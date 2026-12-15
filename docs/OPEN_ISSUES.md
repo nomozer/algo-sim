@@ -6,6 +6,7 @@
 
 ## 1. Trạng Thái Đợt Hoàn Thiện Hệ Thống (`construction-presentation-consolidation`, Candidate `173`)
 
+- **Candidate `174` đang kiểm chuẩn.** Các bài dương bị từ chối trong lượt live với AxoV9 cần được phân loại theo cổng nguồn, parser, ràng buộc metric và khả năng trích xuất trên bản cuối. Kết quả `FRESH_C174` và kiểm tra mọi phương án dựng vẫn thuộc phạm vi nghiệm thu sản phẩm. [Kết quả kiểm chuẩn](evaluation/results.md)
 - **Đã đóng ở Candidate `173` (`660bd9458` / `4418a28d0`):**
   - Hợp nhất và sửa tận gốc lớp lỗi trình bày & phụ thuộc trình tự dựng: dấu nhị diện đối dấu tại chân nội đoạn bản lề (`±u`), lọc `curved_solid` gốc trong `collect_solid_boundary_plane_keys` để khối con dẫn xuất không làm gắn nhầm mặt cắt `CUTTING_PLANE` là `SOLID_FACE`, chỉ giữ `goal_witness` qua mục tiêu vô hướng thực sự thụ động (thoái lui khi mục tiêu sau dựng điểm chiếu `point3` dẫn xuất), sắp xếp thứ tự phụ thuộc giả thiết trước bước đường cao, parity vòng đời học sinh trong `response_projection.py`, và kiểm thử `(MNP)` / thiết diện đồng nhất trên `phase-b-views.test.tsx` (xuất `41/41` fixture `fixtures-hybrid-preview-v173`).
   - Dọn an toàn `2,760` tệp lịch sử dư thừa dưới `docs/` (`6,774` tệp / `343.30 MiB` -> `4,053` tệp / `290.03 MiB` cùng với `fixtures-hybrid-preview-v173`, `0` junction) và cập nhật hook quản trị `.claude/hooks/`.
@@ -23,7 +24,7 @@
 3. **`PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`):**
    - Đã kiểm chứng frontend Vercel (`https://hoclieu.tech`), chưa triển khai backend VPS, PostgreSQL 16 managed, Nginx/TLS hay đẩy nhánh `main` lên remote.
 4. **Docker Linux `4c/4G` Gate E (`com.docker.service` Stopped):**
-   - Trên máy Windows cục bộ dịch vụ `com.docker.service` đang tắt (cần quyền Administrator để khởi chạy Docker Desktop); giữ trạng thái trung thực trong báo cáo kiểm chuẩn cho tới khi Docker khả dụng.
+   - `Start-Service` trả `Cannot open 'com.docker.service' service on computer '.'` trên máy Windows cục bộ. Docker CLI không kết nối được với daemon. Gate E của C174 chưa có kết quả.
 5. **Biên Năng Lực Toán Học & NLU Đã Khai Báo (`TEXT_ONLY_LOCAL_MODEL1`):**
    - Nhận dạng ảnh OCR phát triển độc lập ngoài phạm vi hiện tại (từ chối fail-closed HTTP `503 LOCAL_ONLY_CLOUD_VISION_DISABLED` đối với ảnh trong `local-only-scoped`; `.docx` và `.pdf` có lớp văn bản hoạt động bình thường).
    - `RequestContract` (`semantic_program/route.py::verify_and_compile`) giữ vai trò tương thích nội bộ (`COMPATIBILITY_REQUIRED`, `LEGACY_FULLY_RETIRED = NO`).

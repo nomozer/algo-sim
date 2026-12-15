@@ -5888,11 +5888,14 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
     last_step_idx = len(steps) - 1
     solid_obj = next((o for o in objs if isinstance(o, dict) and o.get("type") == "solid"), None)
 
+    primary_polyhedron: S.Polyhedron | None = None
     has_exterior_pt = False
     if solid_obj and isinstance(solid_obj.get("vertices"), list) and isinstance(solid_obj.get("faces"), list):
         try:
             s_verts = [E.Vec3(*(Fraction(str(c)) for c in v)) for v in solid_obj["vertices"]]
             s_poly = S.Polyhedron(vertices=tuple(s_verts), faces=tuple(tuple(int(i) for i in f) for f in solid_obj["faces"]))
+            if solid_obj.get("authoritative") is not False and solid_obj.get("producer") == "construct_solid":
+                primary_polyhedron = s_poly
             cen = E.Vec3(
                 sum((v.x for v in s_poly.vertices), Fraction(0)) / len(s_poly.vertices),
                 sum((v.y for v in s_poly.vertices), Fraction(0)) / len(s_poly.vertices),
@@ -5920,6 +5923,7 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
     first_step_by_id: dict[str, int] = {}
     active_steps_by_id: dict[str, set[int]] = {}
     section_step: int | None = None
+    section_closed_step: int | None = None
     sph_built_step: int | None = None
 
     for i, st in enumerate(steps):
@@ -5949,6 +5953,10 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
             for c in new_at_step
         ):
             section_step = sidx
+        if section_closed_step is None and any(
+            item.get("closed") for item in st.get("geometry_progress") or () if isinstance(item, dict)
+        ):
+            section_closed_step = sidx
         if any(
             (obj_by_id.get(c, {}).get("type") == "sphere3" or (obj_by_id.get(c, {}).get("type") == "curved_solid" and obj_by_id.get(c, {}).get("curved_kind") == "ball"))
             and first_step_by_id.get(c) != 0
@@ -5956,7 +5964,9 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
         ):
             sph_built_step = sidx
 
-    solid_face_keys = collect_solid_boundary_plane_keys(scene_objs=objs)
+    if section_closed_step is not None:
+        section_step = section_closed_step
+    solid_face_keys = collect_solid_boundary_plane_keys(poly=primary_polyhedron, scene_objs=objs)
     retired_by_step: dict[int, list[str]] = {}
     object_roles: dict[str, dict[str, Any]] = {}
     for o in objs:
@@ -6008,6 +6018,13 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                 or o.get("authoritative") is False
             )
         )
+        if o.get("type") == "plane3" and not o.get("surface_role"):
+            if o.get("coincides_with_solid_face"):
+                o["surface_role"] = "SOLID_FACE"
+            elif is_cut_plane:
+                o["surface_role"] = "CUTTING_PLANE"
+            elif is_aux_plane:
+                o["surface_role"] = "AUXILIARY_PLANE"
         v_role = o.get("visual_role")
         if not v_role:
             if o.get("type") in ("solid", "curved_solid") or (o.get("type") == "sphere3" and first_step == 0):
@@ -6027,8 +6044,17 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
         hide_after = vlc_old.get("hide_after_step")
         reason = vlc_old.get("lifecycle_reason") or "persistent_active"
         if not vlc_old:
-            if v_role == "cutting_plane" and section_step is not None and first_step < section_step and not has_exterior_pt:
-                hide_after = section_step - 1
+            has_polygon_section = any(
+                (other.get("type") == "section" or other.get("surface_role") == "SECTION_REGION")
+                and other.get("type") not in ("circle3", "ellipse3")
+                and (not other.get("depends") or oid in other["depends"])
+                for other in obj_by_id.values()
+            )
+            if (
+                v_role == "cutting_plane" and section_step is not None and first_step < section_step
+                and has_polygon_section and not has_exterior_pt
+            ):
+                hide_after = section_step
                 reason = "retired_after_section_formed"
             elif v_role == "construction_helper" and sph_built_step is not None and is_aux_plane and first_step < sph_built_step:
                 hide_after = sph_built_step - 1

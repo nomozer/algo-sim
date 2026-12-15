@@ -39,20 +39,7 @@ function sceneFromEntry(entry: SampleEntry): Scene3D {
   return sc;
 }
 
-const SAMPLES = (rawSamplesFile as unknown as { khai: string; samples: SampleEntry[]; zero_measure_audit?: unknown[] }).samples;
-const ZERO_MEASURE_AUDIT = (
-  rawSamplesFile as unknown as {
-    zero_measure_audit?: Array<{
-      sample_id: string;
-      object: string;
-      measured_quantity: {
-        quantity_kind: string;
-        value: string;
-        certified_relation: string | null;
-      };
-    }>;
-  }
-).zero_measure_audit ?? [];
+const SAMPLES = (rawSamplesFile as unknown as { khai: string; samples: SampleEntry[] }).samples;
 const COPLANAR_SAMPLES = (rawCoplanarSectionsFixture as unknown as { samples: SampleEntry[] }).samples;
 
 describe("Backend Geometry Contracts Integration", () => {
@@ -148,7 +135,7 @@ describe("Backend Geometry Contracts Integration", () => {
 
   it("consumes measured_quantity metadata, certifies zero-measure perpendicularity only when explicitly certified, and blocks Vec3 leaks", () => {
     const seenKinds = new Set<string>();
-    const inspectedZeroObjects: string[] = [];
+    let certifiedPerpendicular = 0;
 
     for (const s of SAMPLES) {
       const sc = sceneFromEntry(s);
@@ -157,25 +144,15 @@ describe("Backend Geometry Contracts Integration", () => {
         seenKinds.add(obj.measured_quantity.quantity_kind);
         const inspected = inspectMeasuredQuantityContract(sc, obj)!;
         expect(inspected.hasVectorLeak).toBe(false);
-        if (inspected.isZeroMeasure && inspected.isCertifiedPerpendicular) {
-          inspectedZeroObjects.push(`${s.id}:${obj.id}`);
-        }
+        if (obj.origin !== "given") expect(inspected.displayValue).toBeNull();
+        if (inspected.isCertifiedPerpendicular) certifiedPerpendicular += 1;
       }
     }
 
     for (const kind of ["distance", "angle_cos_sq", "volume", "area", "radius"]) {
       expect(seenKinds.has(kind)).toBe(true);
     }
-    expect(ZERO_MEASURE_AUDIT.length).toBeGreaterThanOrEqual(11);
-    for (const entry of ZERO_MEASURE_AUDIT) {
-      const sc = sceneFromEntry(SAMPLES.find((s) => s.id === entry.sample_id)!);
-      const qObj = sc.objects.find((o) => o.id === entry.object)!;
-      const inspected = inspectMeasuredQuantityContract(sc, qObj)!;
-      expect(inspected.quantityKind).toBe(entry.measured_quantity.quantity_kind);
-      expect(inspected.isZeroMeasure).toBe(true);
-      expect(inspected.isCertifiedPerpendicular).toBe(true);
-    }
-    expect(inspectedZeroObjects.length).toBeGreaterThanOrEqual(11);
+    expect(certifiedPerpendicular).toBeGreaterThanOrEqual(11);
 
     const uncertifiedZero: SceneObject = {
       id: "qty_unverified_zero",

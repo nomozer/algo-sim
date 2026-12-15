@@ -517,6 +517,8 @@ DU_KIEN: dict[str, tuple[tuple[str, str, tuple[Any, ...]], ...]] = {
 
 
 def main() -> int:
+    from app.ai.response_projection import project_envelope_for_role
+
     from app.simulation.semantic_program.contract import SemanticProgramSpec
     from app.simulation.semantic_program.formation import hoan_thien_dung_hinh
     from app.simulation.semantic_program.interpreter import (
@@ -594,7 +596,7 @@ def main() -> int:
         env["source"] = "geometry_sample"
         ra.append({"id": ma, "group": nhom,
                    "problemText": spec.description or spec.title,
-                   "envelope": env})
+                   "envelope": project_envelope_for_role(env, audience="student")})
         so_do = sum(1 for o in canh["objects"] if o["type"] == "quantity")
         print(f"  {ma:20} {len(canh['objects']):3} vật · "
               f"{len(env['config']['frames']):3} khung · {so_do} số đo")

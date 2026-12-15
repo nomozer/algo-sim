@@ -30,17 +30,20 @@ phải y hệt — bất kể có bao nhiêu cổng và cổng nào đọc tên 
 from __future__ import annotations
 
 import json
-from pathlib import Path
+import subprocess
+from pathlib import Path, PurePosixPath
 
 import pytest
 
 from app.simulation.semantic_program.contract import SemanticProgramSpec
 from app.simulation.semantic_program.obligations import Obligation
 from app.simulation.semantic_program.request_contract import RequestContract
+from scripts.evidence_identity_collector import get_git_revision_bytes
 from tests.nguon_fixture import verify_and_compile  # W14 5a: ISOLATED (artifact pilot không lưu đề)
 
 GOC = Path(__file__).resolve().parents[3]
 DO = GOC / "docs" / "evaluation" / "geometry" / "stability-6.7"
+RENAME_CORPUS_REVISION = "0146161916971395f4da4d39a453c5ef56c53fe6"
 
 
 def _hd(rc: dict) -> RequestContract:
@@ -160,8 +163,8 @@ def _doi_ten(spec: SemanticProgramSpec, giu: set[str] = frozenset()
     return SemanticProgramSpec.model_validate(json.loads(van))
 
 
-def _moi_luot_da_served() -> list[str]:
-    """MỌI artifact từng `served`, gom từ mọi vòng đo.
+def _moi_luot_da_served() -> list:
+    """MỌI artifact từng `served` tại mốc corpus C172.
 
     ⚠️ Đây là chỗ bất biến này TỪNG THỦNG, và nó thủng vì CORPUS chứ không vì
     logic. Bản đầu chỉ chạy trên hai lượt bài thể tích, nơi witness (`V_S_ABCD`)
@@ -171,26 +174,34 @@ def _moi_luot_da_served() -> list[str]:
     Bài thiết diện thì khác: witness `Q` sinh bằng `construct_point`, tức nó CÓ
     bị đổi tên. Đúng ca ấy đã lộ ra `check_learner_surface` là cổng THỨ TƯ chưa
     nhận ánh xạ — và bất biến cũ không thấy vì nó chưa từng đọc bài thiết diện.
-    Nay nó đọc MỌI lượt đã served, nên corpus không tự thu hẹp được nữa.
+    Đọc từ mốc bất biến trong Git để việc dọn tài liệu không làm mất ca kiểm thử.
     """
-    ra = []
-    for f in sorted(GOC.glob("docs/evaluation/geometry/*/[0-9]*-lan*.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
+    paths = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", RENAME_CORPUS_REVISION, "docs/evaluation/geometry"],
+        cwd=GOC,
+        text=True,
+        encoding="utf-8",
+    ).splitlines()
+    cases = []
+    for rel in paths:
+        path = PurePosixPath(rel)
+        if not path.match("docs/evaluation/geometry/*/[0-9]*-lan*.json"):
+            continue
+        d = json.loads(get_git_revision_bytes(GOC, RENAME_CORPUS_REVISION, rel))
         if d["ban_ghi"].get("servable") and d.get("generated_program"):
-            ra.append(str(f))
-    return ra
+            cases.append(pytest.param(d, id=f"{path.parent.name}/{path.stem}"))
+    assert len(cases) == 62
+    return cases
 
 
-@pytest.mark.parametrize("duong", _moi_luot_da_served(),
-                         ids=lambda p: Path(p).stem)
-def test_DOI_TEN_KHONG_DOI_PHAN_QUYET(duong):
+@pytest.mark.parametrize("d", _moi_luot_da_served())
+def test_DOI_TEN_KHONG_DOI_PHAN_QUYET(d):
     """BẤT BIẾN chặn CẢ LỚP lỗi, không chặn từng ca.
 
     Đổi tên mọi vật dựng mà giữ nguyên topology ⇒ mọi cổng phải cho cùng một
     phán quyết. Cổng nào còn đọc tên gốc của hợp đồng sẽ lệch ở đây, bất kể nó
     nằm ở C₁a, C₁b, C₂, `learner_surface` hay một cổng chưa ai viết.
     """
-    d = json.loads(Path(duong).read_text(encoding="utf-8"))
     hd = RequestContract.model_validate(d["request_contract"])
     spec = SemanticProgramSpec.model_validate(d["generated_program"])
     goc = verify_and_compile(hd, spec)

@@ -1723,6 +1723,10 @@ _KHONG_DON_VI_SAI_DAI = (
     rf"(?!\s*\(?\s*(?:{_DON_VI_MET_CO_SO}\s*(?:²|\^2|2|³|\^3|3)(?![^\W0-9_]|[²³^0-9'])"
     rf"|(?:đvdt|đvtt|độ|radian|rad)(?![^\W0-9_])|°))"
 )
+_BASE_CENTER_CLAUSE = (
+    r"với\s+(?:điểm\s+)?(?P<base_center>(?-i:[A-Z][0-9]*'?))\s+là\s+tâm\s+(?:của\s+)?(?:mặt\s+)?đáy"
+    r"(?:\s+(?-i:(?:[A-Z][0-9]*'?){3,6}))?\s*(?=[.?!](?:\s|$)|[,;]|$)"
+)
 _DUOI_BANG = re.compile(
     rf"\s*(?:(?:{_DON_VI_MET_CO_SO}|đvđd)(?![^\W0-9_]|[²³^0-9'])|đơn vị(?:\s+độ dài)?(?!\w)"
     rf"|\(\s*(?:{_DON_VI_MET_CO_SO}|đvđd|đơn vị(?:\s+độ dài)?(?:\s*:?\s*(?:{_DON_VI_MET_CO_SO}|đvđd))?)\s*\)|{_THAM_KHAO_HINH})?"
@@ -1730,7 +1734,7 @@ _DUOI_BANG = re.compile(
     # A clause that opens right after the value also closes it, even when the source omits the comma or
     # full stop: "biết …" (a new given) or a capitalised word starting a new sentence ("… = 2 Khoảng cách
     # …"). Case-sensitive, so a point label ("2 BC", a multiple) never counts as a sentence start.
-    r"\s*(?:[.?!](?=\s|$)|[,;:)]|$|và(?!\w)|biết(?!\w)|(?-i:(?<=\s)[A-ZĐ][a-zđà-ỹ]))",
+    rf"\s*(?:[.?!](?=\s|$)|[,;:)]|$|và(?!\w)|biết(?!\w)|(?-i:(?<=\s)[A-ZĐ][a-zđà-ỹ])|{_BASE_CENTER_CLAUSE})",
     re.IGNORECASE,
 )
 
@@ -1747,7 +1751,10 @@ def _gia_tri_la_phep_bang(de: str, vts: list[tuple[int, int]], seg: list[str]) -
                 if m_tri:
                     b += m_tri.end()
             so = next((m for m in _SO.finditer(de, dau + b, cuoi) if _doc(m) is not None), None)
-            if so and _NOI_BANG.fullmatch(de[dau + b:so.start()]) and _DUOI_BANG.match(de[so.end():]):
+            if not so or not _NOI_BANG.fullmatch(de[dau + b:so.start()]):
+                continue
+            tail = _DUOI_BANG.match(de[so.end():])
+            if tail and (tail.group("base_center") is None or tail.group("base_center") in seg):
                 return True
     return False
 
@@ -1851,7 +1858,8 @@ _C_CHIEU = re.compile(rf"(?:(?:gọi\s+)?(?:{_L1}|(?:trung\s+điểm|điểm\s+c
                       rf"(?![\w'])(?=\s*(?:[,;.!?]|và\s|$))", re.IGNORECASE)
 _C_DOAN = re.compile(rf"(?:(?:có|với)\s+)?(?:(?:các\s+)?kích\s+thước\s+)?(?:độ\s+dài\s+(?:của\s+)?)?(?:(?P<sv>cạnh\s+bên|chiều\s+cao|đường\s+cao)\s+|(?:cạnh|đoạn(?:\s+thẳng)?|đường\s+chéo|số\s+đo)\s+)?"
                      rf"(?P<seg>{_L1}{_L1})(?![\w'])"
-                     rf"(?:\s*=\s*{_L1}{_L1}(?![\w']))*\s*(?:=|bằng|(?:có\s+)?độ\s+dài(?:\s+bằng)?)\s*{_so_nhom('ss')}",
+                     rf"(?:\s*=\s*{_L1}{_L1}(?![\w']))*\s*(?:=|bằng|(?:có\s+)?độ\s+dài(?:\s+bằng)?)\s*{_so_nhom('ss')}"
+                     rf"(?:\s+{_BASE_CENTER_CLAUSE})?",
                      re.IGNORECASE)
 _C_VUONG = re.compile(rf"(?:(?:có|với|biết)\s+)?(?:(?:đường\s+cao|chiều\s+cao|cạnh\s+bên|cạnh|đường\s+thẳng)\s+)?{_L1}{_L1}\s*(?:vuông\s+góc(?:\s+với)?|vuông|⊥)\s*"
                       rf"(?:mặt\s+phẳng\s+|mp\s*)?(?:\({_NHAN}\)|{_L1}{_L1}\s+và\s+{_L1}{_L1}(?![\w'])(?!\s*(?:=|bằng))|{_NHAN}(?![\w'])"

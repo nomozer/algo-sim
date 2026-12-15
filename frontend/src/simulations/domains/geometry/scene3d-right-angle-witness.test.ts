@@ -150,8 +150,9 @@ describe("G1 — BC ⊥ (SAB) (vuong-goc-chop thật): dấu từ phép đo cos�
   const goc = s.objects.find((o) => o.id === "goc")!;
   const pt = (id: string) => toVec3(s.objects.find((o) => o.id === id)!.xyz!);
 
-  it("backend gắn nhân chứng góc vuông cho đáp số; không còn ANNOTATION_UNBOUND", () => {
-    expect(goc.value).toBe("0");
+  it("gắn nhân chứng góc vuông đã kiểm chứng và ẩn số đo trong đề mẫu", () => {
+    expect(goc.value).toBeUndefined();
+    expect(goc.measured_quantity?.certified_relation).toBe("perpendicular_line_plane");
     expect(goc.annotation?.kind).toBe("angle");
     expect(goc.annotation?.witness?.relation).toBe("line_perpendicular_plane");
     expect(s.diagnostics ?? []).toEqual([]);

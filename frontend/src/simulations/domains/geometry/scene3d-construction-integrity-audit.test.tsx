@@ -12,6 +12,7 @@ import { veKhongGian } from "./scene3d-chart";
 import { withSubEntities, isSubEntity } from "./scene3d-subentities";
 import { auxiliaryObjects } from "./scene3d-auxiliary";
 import { DEFAULT_ANNOTATION_VIEW, annotationsAt, placeAnnotationLabels } from "./scene3d-annotations";
+import { renderIllustrationMode } from "./illustration/illustration-renderer";
 import { buildObject3D } from "./scene3d-view";
 import { PHONG_CACH_SCENE3D } from "./scene3d-roles";
 import {
@@ -20,6 +21,7 @@ import {
   modulateSemanticColor,
   pedagogicalStepList,
   planeSolidEdgeIntersections,
+  resolvePlaneSectionVisibility,
   verifySceneMathematicalConsistency,
 } from "./scene3d-semantic-policy";
 
@@ -179,6 +181,20 @@ function assertAllTwelveConstructionInvariants(rawScene: Scene3D, label: string)
       }),
     );
     for (const pid of prevVisibleNonAux) {
+      if (!currentPrimary.has(pid)) {
+        const plane = byId.get(pid);
+        const completedCut = plane?.type === "plane3" && visObjs.some((obj) =>
+          obj.type === "section" && obj.depends.includes(pid)
+          && scene.formation?.steps[st.anchor]?.geometry_progress?.some((progress) =>
+            progress.object_id === obj.id && progress.closed && progress.fill_visible,
+          ),
+        );
+        if (completedCut && plane) {
+          const decision = resolvePlaneSectionVisibility(scene, plane, st.anchor, false, null, st.startAnchor);
+          expect(decision.lifecycleStage, `${label}/${pid}`).toBe("retired_scaffold");
+          continue;
+        }
+      }
       expect(currentPrimary.has(pid), `${label} step ${i + 1}: primary object ${pid} disappeared`).toBe(true);
     }
     prevVisibleNonAux = currentPrimary;
@@ -1092,5 +1108,21 @@ describe("AXO Construction Integrity Audit & Pedagogical Sequencing (§3–§9)"
         }
       }
     });
+  });
+});
+
+describe("Catalog illustration construction anchors", () => {
+  it("can frame every catalog construction step without drawing a future apex on the base", () => {
+    for (const { id, envelope } of GEOMETRY_SAMPLES) {
+      const plan = buildPedagogicalConstructionPlan(withSubEntities((envelope as unknown as { scene3d: Scene3D }).scene3d));
+      for (const step of plan.steps) {
+        const rendered = renderIllustrationMode({ scene: plan.scene, stepIndex: step.anchor });
+        if (!rendered.ok) throw new Error(`${id}, ${step.title}: ${rendered.reason}`);
+        if (id === "chop-thiet-dien-ba-diem" && step.index === 0) {
+          expect(rendered.svgMarkup).toMatch(/>A<\/text>/u);
+          expect(rendered.svgMarkup).not.toMatch(/>S<\/text>/u);
+        }
+      }
+    }
   });
 });

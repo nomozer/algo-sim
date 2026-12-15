@@ -2,6 +2,12 @@
 
 Notable milestones of **AlgoSim** leading to live acceptance readiness and v1.0 release preparation. For current benchmark summaries and candidate verification procedures, see [`docs/evaluation/results.md`](docs/evaluation/results.md) and [`docs/evaluation/reproducibility.md`](docs/evaluation/reproducibility.md).
 
+## Candidate `174` — Construction Quality and Release Qualification (`2026-12-15`)
+
+- Preserve the first appearance and retirement of construction objects when the workspace reorders or splits events. Use the same construction anchor, grounded points, and section edges and fill in the workspace illustration and Scene3D.
+- Apply student answer projection to the offline catalogs while retaining source-given measurements and certified geometric relationships. Resolve saved sample identifiers from the preceding catalog after its narration changes.
+- Ground supplementary base-center phrases and the requested angle unit in bracketed dihedral notation. Restore 23 historical name-invariance cases through their immutable C172 fixtures and reject duplicate ownership entries in the documentation index.
+
 ## Candidate `173` — Construction & Presentation Consolidation (`2026-12-14`, `CACHE_VERSION = 173`, Freeze `4418a28d0`)
 
 - **Systemic Presentation, Lifecycle & Dependency Closure:** Added opposing `±u` interior dihedral hinge witnesses (`_build_dihedral_ray_perp_cert`, `_is_interior_hinge_foot`), restricted `collect_solid_boundary_plane_keys` / `curved_wits` to given solids so derived sub-solids never stamp cutting planes as `SOLID_FACE`, tightened passive-scalar retention so downstream goals creating derived `point3` projections cleanly retire prior sphere tangent witnesses (`presentation_adapter.py`, `educational_presentation.py`), added prerequisite dependency ordering before altitude steps, aligned student `visibility_lifecycle` parity (`response_projection.py`), aligned `phase-b-views.test.tsx` `(MNP)` section lifecycle assertions, and refreshed `41/41` `fixtures-hybrid-preview-v173` (`v168`/`v170`/`v171`/`v172` preserved).

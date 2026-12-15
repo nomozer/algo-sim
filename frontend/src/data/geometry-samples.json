@@ -255,7 +255,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "B",
@@ -294,7 +312,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "C",
@@ -333,7 +369,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "D",
@@ -372,7 +426,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "S",
@@ -411,7 +483,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "M",
@@ -475,7 +565,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_point.midpoint"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 5,
+        "hide_after_step": null,
+        "active_steps": [
+         5
+        ],
+        "active_windows": [
+         [
+          5,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "N",
@@ -539,7 +649,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_point.midpoint"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 6,
+        "hide_after_step": null,
+        "active_steps": [
+         6
+        ],
+        "active_windows": [
+         [
+          6,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "P",
@@ -603,7 +733,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_point.midpoint"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 7,
+        "hide_after_step": null,
+        "active_steps": [
+         7
+        ],
+        "active_windows": [
+         [
+          7,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "sd",
@@ -671,7 +821,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_line"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 9,
+        "hide_after_step": null,
+        "active_steps": [
+         9
+        ],
+        "active_windows": [
+         [
+          9,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "Q",
@@ -737,7 +907,27 @@
         "plane_id": "mp",
         "pedagogical_limitation": "Giao điểm được tính trực tiếp từ phương trình đường thẳng và mặt phẳng (chưa tách bước dựng đường phụ đồng phẳng trung gian)."
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 10,
+        "hide_after_step": null,
+        "active_steps": [
+         10
+        ],
+        "active_windows": [
+         [
+          10,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chop",
@@ -1054,7 +1244,27 @@
          "surface_role": "SOLID_FACE",
          "occludes_edges": true
         }
-       ]
+       ],
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 4,
+        "hide_after_step": null,
+        "active_steps": [
+         4
+        ],
+        "active_windows": [
+         [
+          4,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "mp",
@@ -1130,7 +1340,28 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "CUTTING_PLANE",
+       "coincides_with_solid_face": false,
+       "visual_role": "cutting_plane",
+       "visibility_lifecycle": {
+        "first_step": 8,
+        "hide_after_step": 14,
+        "active_steps": [
+         8
+        ],
+        "active_windows": [
+         [
+          8,
+          14
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "cutting_plane",
+        "lifecycle_reason": "retired_after_section_formed"
+       }
       },
       {
        "id": "thiet_dien",
@@ -1382,6 +1613,30 @@
         "section:thiet_dien:edge:section:thiet_dien:point:on:chop::edge:B-S:section:thiet_dien:point:on:chop::edge:C-S": "ac687d0c7e3af810:b3b0280c81f60af3",
         "section:thiet_dien:edge:section:thiet_dien:point:on:chop::edge:C-S:section:thiet_dien:point:on:chop::edge:D-S": "b3b0280c81f60af3:c12cca2ac2745cc0",
         "section:thiet_dien:edge:section:thiet_dien:point:on:chop::edge:A-S:section:thiet_dien:point:on:chop::edge:D-S": "c12cca2ac2745cc0:c874f52ac6304923"
+       },
+       "visual_role": "section",
+       "visibility_lifecycle": {
+        "first_step": 11,
+        "hide_after_step": null,
+        "active_steps": [
+         11,
+         12,
+         13,
+         14,
+         15
+        ],
+        "active_windows": [
+         [
+          11,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "section_witness",
+        "lifecycle_reason": "persistent_active"
        }
       },
       {
@@ -1490,7 +1745,27 @@
         "chop::edge:B-C",
         "chop::edge:C-D",
         "chop::edge:A-D"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chieu_cao_SA",
@@ -1631,7 +1906,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:A-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_B",
@@ -1718,7 +2013,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:B-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_C",
@@ -1805,7 +2120,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:C-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_D",
@@ -1892,7 +2227,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:D-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          15
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       }
      ],
      "events": [
@@ -2436,7 +2791,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -2463,7 +2819,8 @@
          "B",
          "C",
          "D"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -2490,7 +2847,8 @@
         "visible_prerequisites": [
          "A",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -2517,7 +2875,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "CONSTRUCT_LATERAL_BOUNDARY"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -2550,7 +2909,8 @@
          "C",
          "D",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 5,
@@ -2581,7 +2941,8 @@
         "visible_prerequisites": [
          "A",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 6,
@@ -2613,7 +2974,8 @@
         "visible_prerequisites": [
          "B",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 7,
@@ -2646,7 +3008,8 @@
         "visible_prerequisites": [
          "C",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 8,
@@ -2681,7 +3044,8 @@
          "M",
          "N",
          "P"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 9,
@@ -2716,7 +3080,8 @@
         "visible_prerequisites": [
          "D",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 10,
@@ -2752,7 +3117,8 @@
         "visible_prerequisites": [
          "mp",
          "sd"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 11,
@@ -2801,7 +3167,8 @@
         "visible_prerequisites": [
          "chop",
          "mp"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 12,
@@ -2852,7 +3219,8 @@
         "visible_prerequisites": [
          "chop",
          "mp"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 13,
@@ -2905,7 +3273,8 @@
         "visible_prerequisites": [
          "chop",
          "mp"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 14,
@@ -2960,7 +3329,8 @@
         "visible_prerequisites": [
          "chop",
          "mp"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 15,
@@ -3015,6 +3385,9 @@
         "visible_prerequisites": [
          "chop",
          "mp"
+        ],
+        "retired_ids": [
+         "mp"
         ]
        }
       ]
@@ -3028,9 +3401,112 @@
      ],
      "unused_auxiliary_ids": [],
      "diagnostics": [],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "B": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "C": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "D": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "S": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "M": {
+        "type": "point3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "N": {
+        "type": "point3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "P": {
+        "type": "point3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "sd": {
+        "type": "line3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "Q": {
+        "type": "point3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "chop": {
+        "type": "solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "mp": {
+        "type": "plane3",
+        "origin": "derived",
+        "visual_role": "cutting_plane"
+       },
+       "thiet_dien": {
+        "type": "section",
+        "origin": "derived",
+        "visual_role": "section"
+       },
+       "day_ABCD": {
+        "type": "polygon3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "chieu_cao_SA": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_B": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_C": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_D": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -3215,7 +3691,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "B",
@@ -3254,7 +3748,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "C",
@@ -3293,7 +3805,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "D",
@@ -3332,7 +3862,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "S",
@@ -3371,7 +3919,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chop",
@@ -3688,7 +4254,27 @@
          "surface_role": "SOLID_FACE",
          "occludes_edges": true
         }
-       ]
+       ],
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 4,
+        "hide_after_step": null,
+        "active_steps": [
+         4
+        ],
+        "active_windows": [
+         [
+          4,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "sac",
@@ -3764,7 +4350,28 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "CUTTING_PLANE",
+       "coincides_with_solid_face": false,
+       "visual_role": "cutting_plane",
+       "visibility_lifecycle": {
+        "first_step": 5,
+        "hide_after_step": 8,
+        "active_steps": [
+         5
+        ],
+        "active_windows": [
+         [
+          5,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "cutting_plane",
+        "lifecycle_reason": "retired_after_section_formed"
+       }
       },
       {
        "id": "thiet_dien",
@@ -4016,6 +4623,29 @@
         "section:thiet_dien:edge:S:A": "c874f72ac6304c89:c874fb2ac6305355",
         "section:thiet_dien:edge:A:C": "c874f72ac6304c89:ee556546e7789029",
         "section:thiet_dien:edge:S:C": "c874fb2ac6305355:ee556546e7789029"
+       },
+       "visual_role": "section",
+       "visibility_lifecycle": {
+        "first_step": 6,
+        "hide_after_step": null,
+        "active_steps": [
+         6,
+         7,
+         8,
+         9
+        ],
+        "active_windows": [
+         [
+          6,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "section_witness",
+        "lifecycle_reason": "persistent_active"
        }
       },
       {
@@ -4124,7 +4754,27 @@
         "chop::edge:B-C",
         "chop::edge:C-D",
         "chop::edge:A-D"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chieu_cao_SA",
@@ -4265,7 +4915,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:A-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_B",
@@ -4352,7 +5022,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:B-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_C",
@@ -4439,7 +5129,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:C-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_D",
@@ -4526,7 +5236,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:D-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          9
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       }
      ],
      "events": [
@@ -4897,7 +5627,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -4924,7 +5655,8 @@
          "B",
          "C",
          "D"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -4951,7 +5683,8 @@
         "visible_prerequisites": [
          "A",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -4978,7 +5711,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "CONSTRUCT_LATERAL_BOUNDARY"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -5011,7 +5745,8 @@
          "C",
          "D",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 5,
@@ -5043,7 +5778,8 @@
          "A",
          "C",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 6,
@@ -5087,7 +5823,8 @@
         "visible_prerequisites": [
          "chop",
          "sac"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 7,
@@ -5133,7 +5870,8 @@
         "visible_prerequisites": [
          "chop",
          "sac"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 8,
@@ -5181,7 +5919,8 @@
         "visible_prerequisites": [
          "chop",
          "sac"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 9,
@@ -5229,6 +5968,9 @@
         "visible_prerequisites": [
          "chop",
          "sac"
+        ],
+        "retired_ids": [
+         "sac"
         ]
        }
       ]
@@ -5242,9 +5984,87 @@
      ],
      "unused_auxiliary_ids": [],
      "diagnostics": [],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "B": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "C": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "D": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "S": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "chop": {
+        "type": "solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "sac": {
+        "type": "plane3",
+        "origin": "derived",
+        "visual_role": "cutting_plane"
+       },
+       "thiet_dien": {
+        "type": "section",
+        "origin": "derived",
+        "visual_role": "section"
+       },
+       "day_ABCD": {
+        "type": "polygon3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "chieu_cao_SA": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_B": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_C": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_D": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -5306,7 +6126,7 @@
       },
       {
        "step_index": 7,
-       "narration": "Tính cos² góc giữa BC và (SAB): cos²(BC, (SAB)) = 0. Do cos² = 0 nên BC vuông góc với (SAB).",
+       "narration": "Quan sát Côsin bình phương của góc giữa BC và (SAB) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -5358,7 +6178,7 @@
        "view_index": 7,
        "frame_lo": 7,
        "frame_hi": 7,
-       "narration": "Tính cos² góc giữa BC và (SAB): cos²(BC, (SAB)) = 0. Do cos² = 0 nên BC vuông góc với (SAB)."
+       "narration": "Quan sát Côsin bình phương của góc giữa BC và (SAB) trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -5405,7 +6225,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "B",
@@ -5444,7 +6282,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "C",
@@ -5483,7 +6339,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "D",
@@ -5522,7 +6396,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "S",
@@ -5561,7 +6453,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chop",
@@ -5878,7 +6788,27 @@
          "surface_role": "SOLID_FACE",
          "occludes_edges": true
         }
-       ]
+       ],
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 4,
+        "hide_after_step": null,
+        "active_steps": [
+         4
+        ],
+        "active_windows": [
+         [
+          4,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "sab",
@@ -5954,7 +6884,28 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "SOLID_FACE"
+       "coincides_with_solid_face": true,
+       "surface_role": "SOLID_FACE",
+       "visual_role": "solid_face_plane",
+       "visibility_lifecycle": {
+        "first_step": 5,
+        "hide_after_step": 5,
+        "active_steps": [
+         5
+        ],
+        "active_windows": [
+         [
+          5,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "retired_after_solid_face_reference"
+       }
       },
       {
        "id": "bc",
@@ -6023,7 +6974,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_line"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 6,
+        "hide_after_step": null,
+        "active_steps": [
+         6
+        ],
+        "active_windows": [
+         [
+          6,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "goc",
@@ -6069,11 +7040,6 @@
         "instruction": "measure.angle_cos_sq"
        },
        "formation_roles": [],
-       "value": "0",
-       "exact": {
-        "kind": "rational",
-        "value": "0"
-       },
        "measured_quantity": {
         "quantity_kind": "angle_cos_sq",
         "producer": "measure.angle_cos_sq",
@@ -6089,11 +7055,6 @@
          "line3",
          "plane3"
         ],
-        "value": "0",
-        "exact": {
-         "kind": "rational",
-         "value": "0"
-        },
         "certified_relation": "perpendicular_line_plane"
        },
        "computational_depends": [
@@ -6105,10 +7066,6 @@
         "sab"
        ],
        "occludes_edges": false,
-       "formula": {
-        "text": "cos²(BC, (SAB)) = 0",
-        "references": []
-       },
        "annotation": {
         "kind": "angle",
         "subject_ids": [
@@ -6250,7 +7207,27 @@
         "chop::edge:B-C",
         "chop::edge:C-D",
         "chop::edge:A-D"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chieu_cao_SA",
@@ -6391,7 +7368,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:A-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_B",
@@ -6478,7 +7475,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:B-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_C",
@@ -6565,7 +7582,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:C-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_D",
@@ -6652,7 +7689,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:D-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       }
      ],
      "events": [
@@ -6861,13 +7918,11 @@
         "bc",
         "sab"
        ],
-       "explanation": "Tính cos² góc giữa BC và (SAB): cos²(BC, (SAB)) = 0. Do cos² = 0 nên BC vuông góc với (SAB).",
+       "explanation": "Quan sát Côsin bình phương của góc giữa BC và (SAB) trên mô hình 3D.",
        "display_label": "Côsin bình phương của góc giữa BC và (SAB)",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": "0"
-       },
-       "learner_text": "Tính côsin bình phương của góc giữa BC và (SAB): cos²(BC, (SAB)) = 0.",
+       "details": {},
+       "learner_text": "Quan sát Côsin bình phương của góc giữa BC và (SAB) trên mô hình 3D.",
        "visible_prerequisites": [
         "bc",
         "sab"
@@ -6887,11 +7942,6 @@
          "line3",
          "plane3"
         ],
-        "value": "0",
-        "exact": {
-         "kind": "rational",
-         "value": "0"
-        },
         "certified_relation": "perpendicular_line_plane"
        }
       }
@@ -6914,7 +7964,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -6941,7 +7992,8 @@
          "B",
          "C",
          "D"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -6968,7 +8020,8 @@
         "visible_prerequisites": [
          "A",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -6995,7 +8048,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "CONSTRUCT_LATERAL_BOUNDARY"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -7028,7 +8082,8 @@
          "C",
          "D",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 5,
@@ -7060,7 +8115,8 @@
          "A",
          "B",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 6,
@@ -7092,6 +8148,9 @@
         "visible_prerequisites": [
          "B",
          "C"
+        ],
+        "retired_ids": [
+         "sab"
         ]
        },
        {
@@ -7118,14 +8177,15 @@
         "readout_ids": [
          "goc"
         ],
-        "learner_text": "Tính côsin bình phương của góc giữa BC và (SAB): cos²(BC, (SAB)) = 0.",
+        "learner_text": "Quan sát Côsin bình phương của góc giữa BC và (SAB) trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "bc",
          "sab"
-        ]
+        ],
+        "retired_ids": []
        }
       ]
      },
@@ -7138,9 +8198,87 @@
      ],
      "unused_auxiliary_ids": [],
      "diagnostics": [],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "B": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "C": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "D": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "S": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "chop": {
+        "type": "solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "sab": {
+        "type": "plane3",
+        "origin": "derived",
+        "visual_role": "solid_face_plane"
+       },
+       "bc": {
+        "type": "line3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "day_ABCD": {
+        "type": "polygon3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "chieu_cao_SA": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_B": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_C": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_D": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -7208,7 +8346,7 @@
       },
       {
        "step_index": 8,
-       "narration": "Xác định khoảng cách giữa S và mpb bằng 5√6/3.",
+       "narration": "Quan sát Khoảng cách giữa S và (α) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -7266,7 +8404,7 @@
        "view_index": 8,
        "frame_lo": 8,
        "frame_hi": 8,
-       "narration": "Xác định khoảng cách giữa S và mpb bằng 5√6/3."
+       "narration": "Quan sát Khoảng cách giữa S và (α) trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -7313,7 +8451,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "B",
@@ -7352,7 +8508,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "C",
@@ -7391,7 +8565,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "D",
@@ -7430,7 +8622,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "S",
@@ -7470,7 +8680,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chop",
@@ -7787,7 +9015,27 @@
          "surface_role": "SOLID_FACE",
          "occludes_edges": true
         }
-       ]
+       ],
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 4,
+        "hide_after_step": null,
+        "active_steps": [
+         4
+        ],
+        "active_windows": [
+         [
+          4,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "sc",
@@ -7855,7 +9103,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_line"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 5,
+        "hide_after_step": null,
+        "active_steps": [
+         5
+        ],
+        "active_windows": [
+         [
+          5,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "day",
@@ -7931,7 +9199,28 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "SOLID_FACE"
+       "coincides_with_solid_face": true,
+       "surface_role": "SOLID_FACE",
+       "visual_role": "solid_face_plane",
+       "visibility_lifecycle": {
+        "first_step": 7,
+        "hide_after_step": 7,
+        "active_steps": [
+         7
+        ],
+        "active_windows": [
+         [
+          7,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "retired_after_solid_face_reference"
+       }
       },
       {
        "id": "mpb",
@@ -8001,7 +9290,28 @@
        },
        "notation_assigned": true,
        "occludes_edges": false,
-       "surface_role": "AUXILIARY_PLANE"
+       "coincides_with_solid_face": false,
+       "surface_role": "AUXILIARY_PLANE",
+       "visual_role": "construction_helper",
+       "visibility_lifecycle": {
+        "first_step": 6,
+        "hide_after_step": null,
+        "active_steps": [
+         6
+        ],
+        "active_windows": [
+         [
+          6,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "scaffolding_helper",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "kc",
@@ -8047,12 +9357,6 @@
         "instruction": "measure.distance"
        },
        "formation_roles": [],
-       "value": "5√6/3",
-       "exact": {
-        "kind": "radical",
-        "coefficient": "5/3",
-        "radicand": 6
-       },
        "measured_quantity": {
         "quantity_kind": "distance",
         "producer": "measure.distance",
@@ -8068,12 +9372,6 @@
          "point3",
          "plane3"
         ],
-        "value": "5√6/3",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "5/3",
-         "radicand": 6
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -8085,10 +9383,6 @@
         "mpb"
        ],
        "occludes_edges": false,
-       "formula": {
-        "text": "d(S, (α)) = 5√6/3",
-        "references": []
-       },
        "annotation": {
         "kind": "distance",
         "subject_ids": [
@@ -8229,7 +9523,27 @@
         "chop::edge:B-C",
         "chop::edge:C-D",
         "chop::edge:A-D"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chieu_cao_SA",
@@ -8370,7 +9684,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:A-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_B",
@@ -8457,7 +9791,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:B-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_C",
@@ -8544,7 +9898,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:C-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_D",
@@ -8631,7 +10005,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:D-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          8
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       }
      ],
      "events": [
@@ -8872,17 +10266,11 @@
         "S",
         "mpb"
        ],
-       "explanation": "Xác định khoảng cách giữa S và (α) bằng 5√6/3.",
+       "explanation": "Quan sát Khoảng cách giữa S và (α) trên mô hình 3D.",
        "display_label": "Khoảng cách giữa S và (α)",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": {
-         "kind": "radical",
-         "coefficient": "5/3",
-         "radicand": 6
-        }
-       },
-       "learner_text": "Tính khoảng cách giữa S và (α): d(S, (α)) = 5√6/3.",
+       "details": {},
+       "learner_text": "Quan sát Khoảng cách giữa S và (α) trên mô hình 3D.",
        "visible_prerequisites": [
         "S",
         "mpb"
@@ -8902,12 +10290,6 @@
          "point3",
          "plane3"
         ],
-        "value": "5√6/3",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "5/3",
-         "radicand": 6
-        },
         "certified_relation": null
        }
       }
@@ -8930,7 +10312,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -8957,7 +10340,8 @@
          "B",
          "C",
          "D"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -8984,7 +10368,8 @@
         "visible_prerequisites": [
          "A",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -9011,7 +10396,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "CONSTRUCT_LATERAL_BOUNDARY"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -9044,7 +10430,8 @@
          "C",
          "D",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 5,
@@ -9075,7 +10462,8 @@
         "visible_prerequisites": [
          "C",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 6,
@@ -9107,7 +10495,8 @@
         "visible_prerequisites": [
          "B",
          "sc"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 7,
@@ -9141,7 +10530,8 @@
          "A",
          "B",
          "C"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 8,
@@ -9168,13 +10558,16 @@
         "readout_ids": [
          "kc"
         ],
-        "learner_text": "Tính khoảng cách giữa S và (α): d(S, (α)) = 5√6/3.",
+        "learner_text": "Quan sát Khoảng cách giữa S và (α) trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "S",
          "mpb"
+        ],
+        "retired_ids": [
+         "day"
         ]
        }
       ]
@@ -9188,9 +10581,92 @@
      ],
      "unused_auxiliary_ids": [],
      "diagnostics": [],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "B": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "C": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "D": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "S": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "chop": {
+        "type": "solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "sc": {
+        "type": "line3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "day": {
+        "type": "plane3",
+        "origin": "derived",
+        "visual_role": "solid_face_plane"
+       },
+       "mpb": {
+        "type": "plane3",
+        "origin": "derived",
+        "visual_role": "construction_helper"
+       },
+       "day_ABCD": {
+        "type": "polygon3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "chieu_cao_SA": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_B": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_C": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_D": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -9246,13 +10722,13 @@
       },
       {
        "step_index": 6,
-       "narration": "Tính thể tích S.ABCD: 16/3.",
+       "narration": "Quan sát Thể tích S.ABCD trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 7,
-       "narration": "Xác định khoảng cách giữa S và (ABCD) bằng 4.",
+       "narration": "Quan sát Khoảng cách giữa S và (ABCD) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -9298,13 +10774,13 @@
        "view_index": 6,
        "frame_lo": 6,
        "frame_hi": 6,
-       "narration": "Tính thể tích S.ABCD: 16/3."
+       "narration": "Quan sát Thể tích S.ABCD trên mô hình 3D."
       },
       {
        "view_index": 7,
        "frame_lo": 7,
        "frame_hi": 7,
-       "narration": "Xác định khoảng cách giữa S và (ABCD) bằng 4."
+       "narration": "Quan sát Khoảng cách giữa S và (ABCD) trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -9351,7 +10827,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "B",
@@ -9390,7 +10884,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "C",
@@ -9429,7 +10941,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "D",
@@ -9468,7 +10998,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "S",
@@ -9508,7 +11056,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chop",
@@ -9826,7 +11392,27 @@
          "surface_role": "SOLID_FACE",
          "occludes_edges": true
         }
-       ]
+       ],
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 4,
+        "hide_after_step": null,
+        "active_steps": [
+         4
+        ],
+        "active_windows": [
+         [
+          4,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "day",
@@ -9902,7 +11488,28 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "SOLID_FACE"
+       "coincides_with_solid_face": true,
+       "surface_role": "SOLID_FACE",
+       "visual_role": "solid_face_plane",
+       "visibility_lifecycle": {
+        "first_step": 5,
+        "hide_after_step": 5,
+        "active_steps": [
+         5
+        ],
+        "active_windows": [
+         [
+          5,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "retired_after_solid_face_reference"
+       }
       },
       {
        "id": "V",
@@ -9943,11 +11550,6 @@
         "instruction": "measure.volume"
        },
        "formation_roles": [],
-       "value": "16/3",
-       "exact": {
-        "kind": "rational",
-        "value": "16/3"
-       },
        "measured_quantity": {
         "quantity_kind": "volume",
         "producer": "measure.volume",
@@ -9960,11 +11562,6 @@
         "subject_types": [
          "solid"
         ],
-        "value": "16/3",
-        "exact": {
-         "kind": "rational",
-         "value": "16/3"
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -10029,11 +11626,6 @@
         "instruction": "measure.distance"
        },
        "formation_roles": [],
-       "value": "4",
-       "exact": {
-        "kind": "rational",
-        "value": "4"
-       },
        "measured_quantity": {
         "quantity_kind": "distance",
         "producer": "measure.distance",
@@ -10049,11 +11641,6 @@
          "point3",
          "plane3"
         ],
-        "value": "4",
-        "exact": {
-         "kind": "rational",
-         "value": "4"
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -10065,10 +11652,6 @@
         "day"
        ],
        "occludes_edges": false,
-       "formula": {
-        "text": "d(S, (ABCD)) = 4",
-        "references": []
-       },
        "annotation": {
         "kind": "length",
         "subject_ids": [
@@ -10187,7 +11770,27 @@
         "chop::edge:B-C",
         "chop::edge:C-D",
         "chop::edge:A-D"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "chieu_cao_SA",
@@ -10328,7 +11931,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:A-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_B",
@@ -10415,7 +12038,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:B-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_C",
@@ -10502,7 +12145,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:C-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "canh_ben_S_D",
@@ -10589,7 +12252,27 @@
        "occludes_edges": false,
        "boundary_edge_ids": [
         "chop::edge:D-S"
-       ]
+       ],
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          7
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       }
      ],
      "events": [
@@ -10773,13 +12456,11 @@
        "depends": [
         "chop"
        ],
-       "explanation": "Tính thể tích S.ABCD: 16/3.",
+       "explanation": "Quan sát Thể tích S.ABCD trên mô hình 3D.",
        "display_label": "Thể tích S.ABCD",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": "16/3"
-       },
-       "learner_text": "Thể tích S.ABCD bằng 16/3.",
+       "details": {},
+       "learner_text": "Quan sát Thể tích S.ABCD trên mô hình 3D.",
        "visible_prerequisites": [
         "chop"
        ],
@@ -10795,11 +12476,6 @@
         "subject_types": [
          "solid"
         ],
-        "value": "16/3",
-        "exact": {
-         "kind": "rational",
-         "value": "16/3"
-        },
         "certified_relation": null
        }
       },
@@ -10811,13 +12487,11 @@
         "S",
         "day"
        ],
-       "explanation": "Xác định khoảng cách giữa S và (ABCD) bằng 4.",
+       "explanation": "Quan sát Khoảng cách giữa S và (ABCD) trên mô hình 3D.",
        "display_label": "Khoảng cách giữa S và (ABCD)",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": "4"
-       },
-       "learner_text": "Tính khoảng cách giữa S và (ABCD): d(S, (ABCD)) = 4.",
+       "details": {},
+       "learner_text": "Quan sát Khoảng cách giữa S và (ABCD) trên mô hình 3D.",
        "visible_prerequisites": [
         "S",
         "day"
@@ -10837,11 +12511,6 @@
          "point3",
          "plane3"
         ],
-        "value": "4",
-        "exact": {
-         "kind": "rational",
-         "value": "4"
-        },
         "certified_relation": null
        }
       }
@@ -10864,7 +12533,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -10891,7 +12561,8 @@
          "B",
          "C",
          "D"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -10918,7 +12589,8 @@
         "visible_prerequisites": [
          "A",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -10945,7 +12617,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "CONSTRUCT_LATERAL_BOUNDARY"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -10978,7 +12651,8 @@
          "C",
          "D",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 5,
@@ -11010,7 +12684,8 @@
          "A",
          "B",
          "C"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 6,
@@ -11035,12 +12710,15 @@
         "readout_ids": [
          "V"
         ],
-        "learner_text": "Thể tích S.ABCD bằng 16/3.",
+        "learner_text": "Quan sát Thể tích S.ABCD trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "chop"
+        ],
+        "retired_ids": [
+         "day"
         ]
        },
        {
@@ -11068,14 +12746,15 @@
          "V",
          "d"
         ],
-        "learner_text": "Tính khoảng cách giữa S và (ABCD): d(S, (ABCD)) = 4.",
+        "learner_text": "Quan sát Khoảng cách giữa S và (ABCD) trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "S",
          "day"
-        ]
+        ],
+        "retired_ids": []
        }
       ]
      },
@@ -11088,9 +12767,82 @@
      ],
      "unused_auxiliary_ids": [],
      "diagnostics": [],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "B": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "C": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "D": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "S": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "chop": {
+        "type": "solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "day": {
+        "type": "plane3",
+        "origin": "derived",
+        "visual_role": "solid_face_plane"
+       },
+       "day_ABCD": {
+        "type": "polygon3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "chieu_cao_SA": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_B": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_C": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "canh_ben_S_D": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -11122,13 +12874,13 @@
       },
       {
        "step_index": 2,
-       "narration": "Tính bán kính của (S): 3.",
+       "narration": "Quan sát Bán kính (S) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 3,
-       "narration": "Tính thể tích (S): 36π.",
+       "narration": "Quan sát Thể tích (S) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -11150,13 +12902,13 @@
        "view_index": 2,
        "frame_lo": 2,
        "frame_hi": 2,
-       "narration": "Tính bán kính của (S): 3."
+       "narration": "Quan sát Bán kính (S) trên mô hình 3D."
       },
       {
        "view_index": 3,
        "frame_lo": 3,
        "frame_hi": 3,
-       "narration": "Tính thể tích (S): 36π."
+       "narration": "Quan sát Thể tích (S) trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -11203,7 +12955,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          3
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "A",
@@ -11242,7 +13012,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          3
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "cau",
@@ -11315,7 +13103,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_curved_solid.ball"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          3
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "R",
@@ -11356,11 +13164,6 @@
         "instruction": "measure.radius"
        },
        "formation_roles": [],
-       "value": "3",
-       "exact": {
-        "kind": "rational",
-        "value": "3"
-       },
        "measured_quantity": {
         "quantity_kind": "radius",
         "producer": "measure.radius",
@@ -11373,11 +13176,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "3",
-        "exact": {
-         "kind": "rational",
-         "value": "3"
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -11386,11 +13184,7 @@
        "visible_prerequisites": [
         "cau"
        ],
-       "occludes_edges": false,
-       "formula": {
-        "text": "Bán kính khối cong = 3",
-        "references": []
-       }
+       "occludes_edges": false
       },
       {
        "id": "V",
@@ -11431,13 +13225,6 @@
         "instruction": "measure.volume"
        },
        "formation_roles": [],
-       "value": "36π",
-       "exact": {
-        "kind": "radical",
-        "coefficient": "36",
-        "radicand": 1,
-        "pi": 1
-       },
        "measured_quantity": {
         "quantity_kind": "volume",
         "producer": "measure.volume",
@@ -11450,13 +13237,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "36π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "36",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -11512,13 +13292,11 @@
        "depends": [
         "cau"
        ],
-       "explanation": "Tính bán kính của (S): 3.",
+       "explanation": "Quan sát Bán kính (S) trên mô hình 3D.",
        "display_label": "Bán kính (S)",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": "3"
-       },
-       "learner_text": "Bán kính (S) bằng 3.",
+       "details": {},
+       "learner_text": "Quan sát Bán kính (S) trên mô hình 3D.",
        "visible_prerequisites": [
         "cau"
        ],
@@ -11534,11 +13312,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "3",
-        "exact": {
-         "kind": "rational",
-         "value": "3"
-        },
         "certified_relation": null
        }
       },
@@ -11549,18 +13322,11 @@
        "depends": [
         "cau"
        ],
-       "explanation": "Tính thể tích (S): 36π.",
+       "explanation": "Quan sát Thể tích (S) trên mô hình 3D.",
        "display_label": "Thể tích (S)",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": {
-         "kind": "radical",
-         "coefficient": "36",
-         "radicand": 1,
-         "pi": 1
-        }
-       },
-       "learner_text": "Thể tích (S) bằng 36π.",
+       "details": {},
+       "learner_text": "Quan sát Thể tích (S) trên mô hình 3D.",
        "visible_prerequisites": [
         "cau"
        ],
@@ -11576,13 +13342,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "36π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "36",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        }
       }
@@ -11602,7 +13361,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -11624,7 +13384,8 @@
         "visible_prerequisites": [
          "A",
          "I"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -11640,13 +13401,14 @@
         "readout_ids": [
          "R"
         ],
-        "learner_text": "Bán kính (S) bằng 3.",
+        "learner_text": "Quan sát Bán kính (S) trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "cau"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -11664,13 +13426,14 @@
          "R",
          "V"
         ],
-        "learner_text": "Thể tích (S) bằng 36π.",
+        "learner_text": "Quan sát Thể tích (S) trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "cau"
-        ]
+        ],
+        "retired_ids": []
        }
       ]
      },
@@ -11683,9 +13446,37 @@
       "ANNOTATION_UNBOUND R: measure radius has no registered anchor",
       "ANNOTATION_UNBOUND V: volume of a curved_solid has no registered anchor"
      ],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "I": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "cau": {
+        "type": "curved_solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -11729,13 +13520,13 @@
       },
       {
        "step_index": 4,
-       "narration": "Tính bán kính của C: 4.",
+       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 5,
-       "narration": "Tính diện tích C: 16π.",
+       "narration": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -11769,13 +13560,13 @@
        "view_index": 4,
        "frame_lo": 4,
        "frame_hi": 4,
-       "narration": "Tính bán kính của C: 4."
+       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D."
       },
       {
        "view_index": 5,
        "frame_lo": 5,
        "frame_hi": 5,
-       "narration": "Tính diện tích C: 16π."
+       "narration": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -11823,7 +13614,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "R",
@@ -11936,7 +13745,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_curved_solid.ball"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "P",
@@ -11987,7 +13816,28 @@
         "producer": "construct_plane_from_equation"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "CUTTING_PLANE",
+       "coincides_with_solid_face": false,
+       "visual_role": "cutting_plane",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "cutting_plane",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "C",
@@ -12057,7 +13907,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "intersect_plane_curved"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "section",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "section_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "r",
@@ -12098,11 +13968,6 @@
         "instruction": "measure.radius"
        },
        "formation_roles": [],
-       "value": "4",
-       "exact": {
-        "kind": "rational",
-        "value": "4"
-       },
        "measured_quantity": {
         "quantity_kind": "radius",
         "producer": "measure.radius",
@@ -12115,11 +13980,6 @@
         "subject_types": [
          "circle3"
         ],
-        "value": "4",
-        "exact": {
-         "kind": "rational",
-         "value": "4"
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -12128,11 +13988,7 @@
        "visible_prerequisites": [
         "C"
        ],
-       "occludes_edges": false,
-       "formula": {
-        "text": "Bán kính đường tròn = 4",
-        "references": []
-       }
+       "occludes_edges": false
       },
       {
        "id": "S",
@@ -12173,13 +14029,6 @@
         "instruction": "measure.area"
        },
        "formation_roles": [],
-       "value": "16π",
-       "exact": {
-        "kind": "radical",
-        "coefficient": "16",
-        "radicand": 1,
-        "pi": 1
-       },
        "measured_quantity": {
         "quantity_kind": "area",
         "producer": "measure.area",
@@ -12192,13 +14041,6 @@
         "subject_types": [
          "circle3"
         ],
-        "value": "16π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "16",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -12207,11 +14049,7 @@
        "visible_prerequisites": [
         "C"
        ],
-       "occludes_edges": false,
-       "formula": {
-        "text": "Diện tích đường tròn = 16π",
-        "references": []
-       }
+       "occludes_edges": false
       }
      ],
      "events": [
@@ -12310,13 +14148,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Tính bán kính của Đường tròn giao của khối cong và (P): 4.",
+       "explanation": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
        "display_label": "Bán kính «Đường tròn giao của khối cong và (P)»",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": "4"
-       },
-       "learner_text": "Bán kính «Đường tròn giao của khối cong và (P)» bằng 4.",
+       "details": {},
+       "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -12332,11 +14168,6 @@
         "subject_types": [
          "circle3"
         ],
-        "value": "4",
-        "exact": {
-         "kind": "rational",
-         "value": "4"
-        },
         "certified_relation": null
        }
       },
@@ -12347,18 +14178,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Tính diện tích Đường tròn giao của khối cong và (P): 16π.",
+       "explanation": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
        "display_label": "Diện tích «Đường tròn giao của khối cong và (P)»",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": {
-         "kind": "radical",
-         "coefficient": "16",
-         "radicand": 1,
-         "pi": 1
-        }
-       },
-       "learner_text": "Diện tích «Đường tròn giao của khối cong và (P)» bằng 16π.",
+       "details": {},
+       "learner_text": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -12374,13 +14198,6 @@
         "subject_types": [
          "circle3"
         ],
-        "value": "16π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "16",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        }
       }
@@ -12402,7 +14219,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -12425,7 +14243,8 @@
         ],
         "visible_prerequisites": [
          "I"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -12447,7 +14266,8 @@
         "formation_roles": [
          "CONSTRUCT_CUTTING_OBJECT"
         ],
-        "visible_prerequisites": []
+        "visible_prerequisites": [],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -12473,7 +14293,8 @@
         "visible_prerequisites": [
          "P",
          "cau"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -12492,13 +14313,14 @@
          "R",
          "r"
         ],
-        "learner_text": "Bán kính «Đường tròn giao của khối cong và (P)» bằng 4.",
+        "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "C"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 5,
@@ -12519,13 +14341,14 @@
          "S",
          "r"
         ],
-        "learner_text": "Diện tích «Đường tròn giao của khối cong và (P)» bằng 16π.",
+        "learner_text": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "C"
-        ]
+        ],
+        "retired_ids": []
        }
       ]
      },
@@ -12539,9 +14362,42 @@
       "ANNOTATION_UNBOUND r: measure radius has no registered anchor",
       "ANNOTATION_UNBOUND S: area of a circle3 has no registered anchor"
      ],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "I": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "cau": {
+        "type": "curved_solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "P": {
+        "type": "plane3",
+        "origin": "derived",
+        "visual_role": "cutting_plane"
+       },
+       "C": {
+        "type": "circle3",
+        "origin": "derived",
+        "visual_role": "section"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -12573,19 +14429,19 @@
       },
       {
        "step_index": 2,
-       "narration": "Tính thể tích hình trụ: 15π.",
+       "narration": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 3,
-       "narration": "Tính diện tích xung quanh của hình trụ: 6π√5.",
+       "narration": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 4,
-       "narration": "Xác định khoảng cách giữa O và O′ bằng 3.",
+       "narration": "Quan sát Khoảng cách giữa O và O′ trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -12607,19 +14463,19 @@
        "view_index": 2,
        "frame_lo": 2,
        "frame_hi": 2,
-       "narration": "Tính thể tích hình trụ: 15π."
+       "narration": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D."
       },
       {
        "view_index": 3,
        "frame_lo": 3,
        "frame_hi": 3,
-       "narration": "Tính diện tích xung quanh của hình trụ: 6π√5."
+       "narration": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D."
       },
       {
        "view_index": 4,
        "frame_lo": 4,
        "frame_hi": 4,
-       "narration": "Xác định khoảng cách giữa O và O′ bằng 3."
+       "narration": "Quan sát Khoảng cách giữa O và O′ trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -12666,7 +14522,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "O_prime",
@@ -12705,7 +14579,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "A",
@@ -12744,7 +14636,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "tru",
@@ -12828,7 +14738,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_curved_solid.cylinder"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "V",
@@ -12869,13 +14799,6 @@
         "instruction": "measure.volume"
        },
        "formation_roles": [],
-       "value": "15π",
-       "exact": {
-        "kind": "radical",
-        "coefficient": "15",
-        "radicand": 1,
-        "pi": 1
-       },
        "measured_quantity": {
         "quantity_kind": "volume",
         "producer": "measure.volume",
@@ -12888,13 +14811,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "15π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "15",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -12944,13 +14860,6 @@
         "instruction": "measure.lateral_area"
        },
        "formation_roles": [],
-       "value": "6π√5",
-       "exact": {
-        "kind": "radical",
-        "coefficient": "6",
-        "radicand": 5,
-        "pi": 1
-       },
        "measured_quantity": {
         "quantity_kind": "lateral_area",
         "producer": "measure.lateral_area",
@@ -12963,13 +14872,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "6π√5",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "6",
-         "radicand": 5,
-         "pi": 1
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -12978,11 +14880,7 @@
        "visible_prerequisites": [
         "tru"
        ],
-       "occludes_edges": false,
-       "formula": {
-        "text": "Diện tích mặt cong của khối cong = 6π√5",
-        "references": []
-       }
+       "occludes_edges": false
       },
       {
        "id": "h",
@@ -13027,11 +14925,6 @@
         "instruction": "measure.distance"
        },
        "formation_roles": [],
-       "value": "3",
-       "exact": {
-        "kind": "rational",
-        "value": "3"
-       },
        "measured_quantity": {
         "quantity_kind": "distance",
         "producer": "measure.distance",
@@ -13047,11 +14940,6 @@
          "point3",
          "point3"
         ],
-        "value": "3",
-        "exact": {
-         "kind": "rational",
-         "value": "3"
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -13063,10 +14951,6 @@
         "O_prime"
        ],
        "occludes_edges": false,
-       "formula": {
-        "text": "d(O, O′) = 3",
-        "references": []
-       },
        "annotation": {
         "kind": "length",
         "subject_ids": [
@@ -13127,18 +15011,11 @@
        "depends": [
         "tru"
        ],
-       "explanation": "Tính thể tích Hình trụ đáy tâm O, tâm đáy trên O′, qua A: 15π.",
+       "explanation": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
        "display_label": "Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A»",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": {
-         "kind": "radical",
-         "coefficient": "15",
-         "radicand": 1,
-         "pi": 1
-        }
-       },
-       "learner_text": "Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» bằng 15π.",
+       "details": {},
+       "learner_text": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
        "visible_prerequisites": [
         "tru"
        ],
@@ -13154,13 +15031,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "15π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "15",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        }
       },
@@ -13171,18 +15041,11 @@
        "depends": [
         "tru"
        ],
-       "explanation": "Tính diện tích xung quanh của Hình trụ đáy tâm O, tâm đáy trên O′, qua A: 6π√5.",
+       "explanation": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
        "display_label": "Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A»",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": {
-         "kind": "radical",
-         "coefficient": "6",
-         "radicand": 5,
-         "pi": 1
-        }
-       },
-       "learner_text": "Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» bằng 6π√5.",
+       "details": {},
+       "learner_text": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
        "visible_prerequisites": [
         "tru"
        ],
@@ -13198,13 +15061,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "6π√5",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "6",
-         "radicand": 5,
-         "pi": 1
-        },
         "certified_relation": null
        }
       },
@@ -13216,13 +15072,11 @@
         "O",
         "O_prime"
        ],
-       "explanation": "Xác định khoảng cách giữa O và O′ bằng 3.",
+       "explanation": "Quan sát Khoảng cách giữa O và O′ trên mô hình 3D.",
        "display_label": "Khoảng cách giữa O và O′",
        "semantic_kind": "MEASUREMENT",
-       "details": {
-        "value": "3"
-       },
-       "learner_text": "Tính khoảng cách giữa O và O′: d(O, O′) = 3.",
+       "details": {},
+       "learner_text": "Quan sát Khoảng cách giữa O và O′ trên mô hình 3D.",
        "visible_prerequisites": [
         "O",
         "O_prime"
@@ -13242,11 +15096,6 @@
          "point3",
          "point3"
         ],
-        "value": "3",
-        "exact": {
-         "kind": "rational",
-         "value": "3"
-        },
         "certified_relation": null
        }
       }
@@ -13267,7 +15116,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -13291,7 +15141,8 @@
          "A",
          "O",
          "O_prime"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -13308,13 +15159,14 @@
         "readout_ids": [
          "V"
         ],
-        "learner_text": "Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» bằng 15π.",
+        "learner_text": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "tru"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -13333,13 +15185,14 @@
          "Sxq",
          "V"
         ],
-        "learner_text": "Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» bằng 6π√5.",
+        "learner_text": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "tru"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -13360,14 +15213,15 @@
          "V",
          "h"
         ],
-        "learner_text": "Tính khoảng cách giữa O và O′: d(O, O′) = 3.",
+        "learner_text": "Quan sát Khoảng cách giữa O và O′ trên mô hình 3D.",
         "semantic_kind": "MEASUREMENT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "O",
          "O_prime"
-        ]
+        ],
+        "retired_ids": []
        }
       ]
      },
@@ -13381,9 +15235,42 @@
       "ANNOTATION_UNBOUND V: volume of a curved_solid has no registered anchor",
       "ANNOTATION_UNBOUND Sxq: measure lateral_area has no registered anchor"
      ],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "O": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "O_prime": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "tru": {
+        "type": "curved_solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -13415,7 +15302,7 @@
       },
       {
        "step_index": 2,
-       "narration": "Dựng điểm M = (0, 0, 2).",
+       "narration": "Quan sát đối tượng mục tiêu trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
@@ -13439,7 +15326,7 @@
       },
       {
        "step_index": 6,
-       "narration": "Tính bán kính của C: 2.",
+       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -13461,7 +15348,7 @@
        "view_index": 2,
        "frame_lo": 2,
        "frame_hi": 2,
-       "narration": "Dựng điểm M = (0, 0, 2)."
+       "narration": "Quan sát đối tượng mục tiêu trên mô hình 3D."
       },
       {
        "view_index": 3,
@@ -13485,7 +15372,7 @@
        "view_index": 6,
        "frame_lo": 6,
        "frame_hi": 6,
-       "narration": "Tính bán kính của C: 2."
+       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -13532,7 +15419,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          6
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "O_prime",
@@ -13571,7 +15476,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          6
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "R",
@@ -13695,7 +15618,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_curved_solid.cylinder"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          6
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "M",
@@ -13759,7 +15702,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_point.midpoint"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          6
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "truc",
@@ -13827,7 +15790,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_line"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          6
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "P",
@@ -13897,7 +15880,28 @@
        },
        "notation_assigned": true,
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "CUTTING_PLANE",
+       "coincides_with_solid_face": false,
+       "visual_role": "cutting_plane",
+       "visibility_lifecycle": {
+        "first_step": 4,
+        "hide_after_step": null,
+        "active_steps": [
+         4
+        ],
+        "active_windows": [
+         [
+          4,
+          6
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "cutting_plane",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "C",
@@ -13967,7 +15971,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "intersect_plane_curved"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "section",
+       "visibility_lifecycle": {
+        "first_step": 5,
+        "hide_after_step": null,
+        "active_steps": [
+         5
+        ],
+        "active_windows": [
+         [
+          5,
+          6
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "section_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "r",
@@ -14008,11 +16032,6 @@
         "instruction": "measure.radius"
        },
        "formation_roles": [],
-       "value": "2",
-       "exact": {
-        "kind": "rational",
-        "value": "2"
-       },
        "measured_quantity": {
         "quantity_kind": "radius",
         "producer": "measure.radius",
@@ -14025,11 +16044,6 @@
         "subject_types": [
          "circle3"
         ],
-        "value": "2",
-        "exact": {
-         "kind": "rational",
-         "value": "2"
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -14038,11 +16052,7 @@
        "visible_prerequisites": [
         "C"
        ],
-       "occludes_edges": false,
-       "formula": {
-        "text": "Bán kính đường tròn = 2",
-        "references": []
-       }
+       "occludes_edges": false
       }
      ],
      "events": [
@@ -14205,13 +16215,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Tính bán kính của Đường tròn giao của khối cong và (α): 2.",
+       "explanation": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D.",
        "display_label": "Bán kính «Đường tròn giao của khối cong và (α)»",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": "2"
-       },
-       "learner_text": "Bán kính «Đường tròn giao của khối cong và (α)» bằng 2.",
+       "details": {},
+       "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -14227,11 +16235,6 @@
         "subject_types": [
          "circle3"
         ],
-        "value": "2",
-        "exact": {
-         "kind": "rational",
-         "value": "2"
-        },
         "certified_relation": null
        }
       }
@@ -14254,7 +16257,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -14279,7 +16283,8 @@
         "visible_prerequisites": [
          "O",
          "O_prime"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -14305,7 +16310,8 @@
         "visible_prerequisites": [
          "O",
          "O_prime"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -14332,7 +16338,8 @@
         "visible_prerequisites": [
          "O",
          "O_prime"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -14360,7 +16367,8 @@
         "visible_prerequisites": [
          "M",
          "truc"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 5,
@@ -14389,7 +16397,8 @@
         "visible_prerequisites": [
          "P",
          "tru"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 6,
@@ -14411,13 +16420,14 @@
          "R",
          "r"
         ],
-        "learner_text": "Bán kính «Đường tròn giao của khối cong và (α)» bằng 2.",
+        "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "C"
-        ]
+        ],
+        "retired_ids": []
        }
       ]
      },
@@ -14431,9 +16441,57 @@
       "ANNOTATION_UNBOUND R: the text gives the number without naming a segment",
       "ANNOTATION_UNBOUND r: measure radius has no registered anchor"
      ],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "O": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "O_prime": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "tru": {
+        "type": "curved_solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "M": {
+        "type": "point3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "truc": {
+        "type": "line3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "P": {
+        "type": "plane3",
+        "origin": "derived",
+        "visual_role": "cutting_plane"
+       },
+       "C": {
+        "type": "circle3",
+        "origin": "derived",
+        "visual_role": "section"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -14471,19 +16529,19 @@
       },
       {
        "step_index": 3,
-       "narration": "Xác định khoảng cách giữa S và A bằng 5.",
+       "narration": "Quan sát Khoảng cách giữa S và A trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 4,
-       "narration": "Tính thể tích hình nón: 12π.",
+       "narration": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 5,
-       "narration": "Tính diện tích xung quanh của hình nón: 15π.",
+       "narration": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -14511,19 +16569,19 @@
        "view_index": 3,
        "frame_lo": 3,
        "frame_hi": 3,
-       "narration": "Xác định khoảng cách giữa S và A bằng 5."
+       "narration": "Quan sát Khoảng cách giữa S và A trên mô hình 3D."
       },
       {
        "view_index": 4,
        "frame_lo": 4,
        "frame_hi": 4,
-       "narration": "Tính thể tích hình nón: 12π."
+       "narration": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D."
       },
       {
        "view_index": 5,
        "frame_lo": 5,
        "frame_hi": 5,
-       "narration": "Tính diện tích xung quanh của hình nón: 15π."
+       "narration": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -14570,7 +16628,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "S",
@@ -14610,7 +16686,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "A",
@@ -14649,7 +16743,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "non",
@@ -14733,7 +16845,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_curved_solid.cone"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "l",
@@ -14779,11 +16911,6 @@
         "instruction": "measure.distance"
        },
        "formation_roles": [],
-       "value": "5",
-       "exact": {
-        "kind": "rational",
-        "value": "5"
-       },
        "measured_quantity": {
         "quantity_kind": "distance",
         "producer": "measure.distance",
@@ -14799,11 +16926,6 @@
          "point3",
          "point3"
         ],
-        "value": "5",
-        "exact": {
-         "kind": "rational",
-         "value": "5"
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -14815,10 +16937,6 @@
         "S"
        ],
        "occludes_edges": false,
-       "formula": {
-        "text": "d(S, A) = 5",
-        "references": []
-       },
        "annotation": {
         "kind": "length",
         "subject_ids": [
@@ -14870,13 +16988,6 @@
         "instruction": "measure.volume"
        },
        "formation_roles": [],
-       "value": "12π",
-       "exact": {
-        "kind": "radical",
-        "coefficient": "12",
-        "radicand": 1,
-        "pi": 1
-       },
        "measured_quantity": {
         "quantity_kind": "volume",
         "producer": "measure.volume",
@@ -14889,13 +17000,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "12π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "12",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -14945,13 +17049,6 @@
         "instruction": "measure.lateral_area"
        },
        "formation_roles": [],
-       "value": "15π",
-       "exact": {
-        "kind": "radical",
-        "coefficient": "15",
-        "radicand": 1,
-        "pi": 1
-       },
        "measured_quantity": {
         "quantity_kind": "lateral_area",
         "producer": "measure.lateral_area",
@@ -14964,13 +17061,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "15π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "15",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -14979,11 +17069,7 @@
        "visible_prerequisites": [
         "non"
        ],
-       "occludes_edges": false,
-       "formula": {
-        "text": "Diện tích mặt cong của khối cong = 15π",
-        "references": []
-       }
+       "occludes_edges": false
       },
       {
        "id": "doan_SA",
@@ -15067,7 +17153,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_segment"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          5
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       }
      ],
      "events": [
@@ -15148,13 +17254,11 @@
         "S",
         "A"
        ],
-       "explanation": "Xác định khoảng cách giữa S và A bằng 5.",
+       "explanation": "Quan sát Khoảng cách giữa S và A trên mô hình 3D.",
        "display_label": "Khoảng cách giữa S và A",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": "5"
-       },
-       "learner_text": "Tính khoảng cách giữa S và A: d(S, A) = 5.",
+       "details": {},
+       "learner_text": "Quan sát Khoảng cách giữa S và A trên mô hình 3D.",
        "visible_prerequisites": [
         "A",
         "S"
@@ -15174,11 +17278,6 @@
          "point3",
          "point3"
         ],
-        "value": "5",
-        "exact": {
-         "kind": "rational",
-         "value": "5"
-        },
         "certified_relation": null
        }
       },
@@ -15189,18 +17288,11 @@
        "depends": [
         "non"
        ],
-       "explanation": "Tính thể tích Hình nón đáy tâm O, đỉnh S, qua A: 12π.",
+       "explanation": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
        "display_label": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A»",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": {
-         "kind": "radical",
-         "coefficient": "12",
-         "radicand": 1,
-         "pi": 1
-        }
-       },
-       "learner_text": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» bằng 12π.",
+       "details": {},
+       "learner_text": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
        "visible_prerequisites": [
         "non"
        ],
@@ -15216,13 +17308,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "12π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "12",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        }
       },
@@ -15233,18 +17318,11 @@
        "depends": [
         "non"
        ],
-       "explanation": "Tính diện tích xung quanh của Hình nón đáy tâm O, đỉnh S, qua A: 15π.",
+       "explanation": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
        "display_label": "Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A»",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": {
-         "kind": "radical",
-         "coefficient": "15",
-         "radicand": 1,
-         "pi": 1
-        }
-       },
-       "learner_text": "Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» bằng 15π.",
+       "details": {},
+       "learner_text": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
        "visible_prerequisites": [
         "non"
        ],
@@ -15260,13 +17338,6 @@
         "subject_types": [
          "curved_solid"
         ],
-        "value": "15π",
-        "exact": {
-         "kind": "radical",
-         "coefficient": "15",
-         "radicand": 1,
-         "pi": 1
-        },
         "certified_relation": null
        }
       }
@@ -15287,7 +17358,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -15311,7 +17383,8 @@
          "A",
          "O",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -15335,7 +17408,8 @@
         "visible_prerequisites": [
          "A",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -15353,14 +17427,15 @@
         "readout_ids": [
          "l"
         ],
-        "learner_text": "Tính khoảng cách giữa S và A: d(S, A) = 5.",
+        "learner_text": "Quan sát Khoảng cách giữa S và A trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "A",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -15380,13 +17455,14 @@
          "V",
          "l"
         ],
-        "learner_text": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» bằng 12π.",
+        "learner_text": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "non"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 5,
@@ -15408,13 +17484,14 @@
          "V",
          "l"
         ],
-        "learner_text": "Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» bằng 15π.",
+        "learner_text": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "non"
-        ]
+        ],
+        "retired_ids": []
        }
       ]
      },
@@ -15428,9 +17505,47 @@
       "ANNOTATION_UNBOUND V: volume of a curved_solid has no registered anchor",
       "ANNOTATION_UNBOUND Sxq: measure lateral_area has no registered anchor"
      ],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "O": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "S": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "non": {
+        "type": "curved_solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "doan_SA": {
+        "type": "segment3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   },
   {
@@ -15474,7 +17589,7 @@
       },
       {
        "step_index": 4,
-       "narration": "Tính diện tích SAB: 12.",
+       "narration": "Quan sát Diện tích SAB trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -15508,7 +17623,7 @@
        "view_index": 4,
        "frame_lo": 4,
        "frame_hi": 4,
-       "narration": "Tính diện tích SAB: 12."
+       "narration": "Quan sát Diện tích SAB trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -15555,7 +17670,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "S",
@@ -15594,7 +17727,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "A",
@@ -15633,7 +17784,25 @@
        ],
        "computational_depends": [],
        "visible_prerequisites": [],
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 0,
+        "hide_after_step": null,
+        "active_steps": [],
+        "active_windows": [
+         [
+          0,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "non",
@@ -15716,7 +17885,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_curved_solid.cone"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "primary_solid",
+       "visibility_lifecycle": {
+        "first_step": 1,
+        "hide_after_step": null,
+        "active_steps": [
+         1
+        ],
+        "active_windows": [
+         [
+          1,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "primary_solid",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "B",
@@ -15780,7 +17969,27 @@
         "mode": "direct_euclidean_primitive",
         "producer": "construct_point.divide_segment"
        },
-       "occludes_edges": false
+       "occludes_edges": false,
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 2,
+        "hide_after_step": null,
+        "active_steps": [
+         2
+        ],
+        "active_windows": [
+         [
+          2,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "td",
@@ -15870,7 +18079,27 @@
         "producer": "construct_polygon"
        },
        "occludes_edges": false,
-       "surface_role": "AUXILIARY_SURFACE"
+       "surface_role": "AUXILIARY_SURFACE",
+       "visual_role": "goal_witness",
+       "visibility_lifecycle": {
+        "first_step": 3,
+        "hide_after_step": null,
+        "active_steps": [
+         3
+        ],
+        "active_windows": [
+         [
+          3,
+          4
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
       },
       {
        "id": "Std",
@@ -15911,11 +18140,6 @@
         "instruction": "measure.area"
        },
        "formation_roles": [],
-       "value": "12",
-       "exact": {
-        "kind": "rational",
-        "value": "12"
-       },
        "measured_quantity": {
         "quantity_kind": "area",
         "producer": "measure.area",
@@ -15928,11 +18152,6 @@
         "subject_types": [
          "polygon3"
         ],
-        "value": "12",
-        "exact": {
-         "kind": "rational",
-         "value": "12"
-        },
         "certified_relation": null
        },
        "computational_depends": [
@@ -15942,10 +18161,6 @@
         "td"
        ],
        "occludes_edges": false,
-       "formula": {
-        "text": "S(SAB) = 12",
-        "references": []
-       },
        "annotation": {
         "kind": "area",
         "subject_ids": [
@@ -16057,13 +18272,11 @@
        "depends": [
         "td"
        ],
-       "explanation": "Tính diện tích SAB: 12.",
+       "explanation": "Quan sát Diện tích SAB trên mô hình 3D.",
        "display_label": "Diện tích SAB",
        "semantic_kind": "FINAL_RESULT",
-       "details": {
-        "value": "12"
-       },
-       "learner_text": "Tính diện tích SAB: S(SAB) = 12.",
+       "details": {},
+       "learner_text": "Quan sát Diện tích SAB trên mô hình 3D.",
        "visible_prerequisites": [
         "td"
        ],
@@ -16079,11 +18292,6 @@
         "subject_types": [
          "polygon3"
         ],
-        "value": "12",
-        "exact": {
-         "kind": "rational",
-         "value": "12"
-        },
         "certified_relation": null
        }
       }
@@ -16104,7 +18312,8 @@
         "geometry_progress": [],
         "formation_roles": [
          "DECLARE_ENTITIES"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 1,
@@ -16128,7 +18337,8 @@
          "A",
          "O",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 2,
@@ -16152,7 +18362,8 @@
         "visible_prerequisites": [
          "A",
          "O"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 3,
@@ -16178,7 +18389,8 @@
          "A",
          "B",
          "S"
-        ]
+        ],
+        "retired_ids": []
        },
        {
         "step_index": 4,
@@ -16197,13 +18409,14 @@
         "readout_ids": [
          "Std"
         ],
-        "learner_text": "Tính diện tích SAB: S(SAB) = 12.",
+        "learner_text": "Quan sát Diện tích SAB trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
         "visible_prerequisites": [
          "td"
-        ]
+        ],
+        "retired_ids": []
        }
       ]
      },
@@ -16214,9 +18427,52 @@
      ],
      "unused_auxiliary_ids": [],
      "diagnostics": [],
-     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+     "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "semantic_presentation_contract": {
+      "schema_version": "semantic-presentation-contract/1",
+      "lifecycle_schema": "active-windows/2",
+      "adapter_mode": "official_sample_normalized",
+      "authoritative_pedagogy": true,
+      "retired_plane_label_policy": "hide_with_plane",
+      "focus_policy": "step_contract_only",
+      "object_roles": {
+       "O": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "S": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "A": {
+        "type": "point3",
+        "origin": "free",
+        "visual_role": "goal_witness"
+       },
+       "non": {
+        "type": "curved_solid",
+        "origin": "derived",
+        "visual_role": "primary_solid"
+       },
+       "B": {
+        "type": "point3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       },
+       "td": {
+        "type": "polygon3",
+        "origin": "derived",
+        "visual_role": "goal_witness"
+       }
+      }
+     }
     },
-    "source": "geometry_sample"
+    "source": "geometry_sample",
+    "audience": "student",
+    "student_projection_version": "student-construction-bundle/1",
+    "answer_disclosure_policy": "no_final_answer_or_worked_solution"
    }
   }
  ]

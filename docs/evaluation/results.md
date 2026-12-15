@@ -2,6 +2,14 @@
 
 > Living summary of separated evaluation metrics, reconciled denominators, selective construction-quality methodology, and live acceptance results. Exact candidate checksums and verification commands live in [`reproducibility.md`](reproducibility.md).
 
+## Candidate 174 qualification in progress
+
+- **Deterministic planner.** The working-tree pooled audit solved `370/370` positives with `0` L4 failures and safely rejected `53/53` negatives and `1/1` out-of-scope case. The closed-loop harness verified `211/211` at L1, L4 and L6. These measurements precede the final candidate freeze. Receipts are `pooled-nondev-working-tree.json` and `l6/receipts/geometry_quality_and_product_path_receipt.json` under `<storage_root>/evidence/construction-quality-closure-c174/`.
+- **Backend test reconciliation.** C172 to C173 lost `23` discovered `served` rename-invariance cases when four historical run directories moved out of the working tree. Two test additions account for the net change from `16,790` to `16,769`. The C174 suite recovers all `23` test instances using the C172 Git objects.
+- **Catalog and rendering.** Before/after browser images show intersection E on SB at its construction step and the explicit auxiliary plane `(SAC)` present at its own step. A construction-anchor test covers all 22 samples in SVG. The first browser pass traversed 163 displayed steps in each view and caught the first-step pyramid base fallback. Rendering staged sections clips the open trace, fills at closure, and restores the open trace when stepping backward.
+- **Student data exposure.** The static bundles apply the same response projection as the API. Derived numerical readouts and the zero-angle numeric audit are absent. Exact Kernel checks retain the internal numbers and the learner scene retains typed witnesses and confirmed givens.
+- **Documentation.** The full `docs/` scan found no reparse points. Four byte-identical historical duplicates were removed. The original content remains at `pedagogy-metrics.json`, `probes-fix.json`, `probes2-fix.json` and `docs-handoff-final.json`. The ownership and internal-link audit passed.
+
 ## 1. Metric Separation Principles
 
 Axo strictly separates metrics across distinct denominators — never combining them into one inflated pass rate:

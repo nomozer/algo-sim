@@ -78,7 +78,7 @@ ROOT = Path(__file__).resolve().parents[2]
 #: interior pyramid altitude promotion + L4 given-prerequisite order, non-base 3-perpendiculars narration,
 #: opposing dihedral hinge markers, multi-goal witness retention across passive solid_volume, and non-mutating
 #: unified semantic normalization; `v172` stays intact.
-FIXTURES = ROOT / 'docs/evaluation/geometry/runs/system-finalization/fixtures-hybrid-preview-v173'
+FIXTURES = ROOT / 'docs/evaluation/geometry/runs/system-finalization/fixtures-hybrid-preview-v174'
 #: The superseded bundle — the one that predates the route D version bump the identity-restore test is about.
 OLD_FIXTURES = ROOT / 'docs/evaluation/geometry/runs/hybrid-preview-contract-hardening/fixtures-adapter-2'
 SCRIPT = ROOT / 'backend/scripts/export_hybrid_preview_fixtures.py'

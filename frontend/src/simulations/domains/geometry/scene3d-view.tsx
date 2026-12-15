@@ -39,7 +39,7 @@ import {
   objectsAt,
   toNumber,
   toVec3,
-  type GeometryProgress,
+  vatThietDienTaiBuoc,
   type Scene3D,
   type SceneObject,
   type Vec3,
@@ -1987,22 +1987,7 @@ export function resolveStepPolygonBoundaryOwnership(
   return allOwnedByActiveSolid ? o : { ...o, boundary_edge_ids: [] };
 }
 
-/**
- * Thiết diện ở MỘT bước: chỉ các cạnh `geometry_progress` đã cho hiện, khép và tô theo
- * cờ CỦA BƯỚC ẤY — tua ngược về bước chưa tô là mất phần tô. `null` ⇔ chưa cạnh nào hiện.
- * Vật không phải thiết diện, hoặc không có tiến độ, giữ nguyên.
- */
-export function vatThietDienTaiBuoc(o: SceneObject, progress?: GeometryProgress): SceneObject | null {
-  if (o.type !== "section" || !progress || !o.polygon) return o;
-  const count = progress.visible_edge_ids.length;
-  if (count === 0) return null;
-  return {
-    ...o,
-    polygon: progress.closed ? o.polygon : o.polygon.slice(0, count + 1),
-    closed: progress.closed,
-    fill_visible: progress.fill_visible,
-  };
-}
+export { vatThietDienTaiBuoc } from "./scene3d-model";
 
 /** Móc đo `__geo3d_set_section_fill_visible`: bật/tắt ĐÚNG các vật `section_fill:<id>`. */
 export function datHienToThietDien(goc: THREE.Object3D, on: boolean): string[] {
@@ -6957,6 +6942,10 @@ export function Scene3DWorkspace({
     for (const id of hiddenSet) {
       const obj = byObjId.get(id);
       if (!obj) continue;
+      if (obj.type === "plane3" && roles.get(id)?.planeLifecycleStage === "consolidated_section_support") {
+        out.delete(id);
+        continue;
+      }
       if (
         (obj.display_group ?? []).includes("sphere_foundation_ref")
         && (roles.get(id)?.visible ?? false)

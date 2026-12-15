@@ -45,6 +45,8 @@ export interface SampleCatalogMeta {
   readonly stepCount: number;
   readonly configHash: string;
   readonly historyId: string;
+  readonly previousConfigHash?: string;
+  readonly previousHistoryId?: string;
   readonly solidFamily: SampleSolidFamily;
   readonly illustration: SampleIllustrationMeta;
 }
@@ -119,8 +121,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông tâm O cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 6. Gọi M là trung điểm của cạnh SA, N là trung điểm của cạnh BC và P là trung điểm của cạnh CD. Mặt phẳng (MNP) cắt cạnh SB tại E và cắt cạnh SD tại F. Xác định các giao tuyến của mặt phẳng (MNP) với các mặt của hình chóp, dựng thiết diện ngũ giác MENPF và tính diện tích thiết diện.",
     "description": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông tâm O cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 6. Gọi M là trung điểm của cạnh SA, N là trung điểm của cạnh BC và P là trung điểm của cạnh CD. Mặt phẳng (MNP) cắt cạnh SB tại E và cắt cạnh SD tại F. Xác định các giao tuyến của mặt phẳng (MNP) với các mặt của hình chóp, dựng thiết diện ngũ giác MENPF và tính diện tích thiết diện.",
     "stepCount": 12,
-    "configHash": "ddb5190b1326d69e",
-    "historyId": "hhvd1wb",
+    "configHash": "4cbeca57b15b823b",
+    "historyId": "h1pklkdp",
+    "previousConfigHash": "ddb5190b1326d69e",
+    "previousHistoryId": "hhvd1wb",
     "solidFamily": "pyramid",
     "illustration": {
       "mode": "verified",
@@ -156,8 +160,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 4. Gọi M là trung điểm cạnh AD, N là trung điểm cạnh CD và P là trung điểm cạnh B'C'. Mặt phẳng (MNP) cắt các cạnh CC', A'B', AA' lần lượt tại các trung điểm E, F, Q tạo thành thiết diện lục giác đều MNEPFQ. Xác định các giao điểm trên 6 cạnh của hình lập phương, dựng thiết diện MNEPFQ và tính diện tích thiết diện.",
     "description": "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 4. Gọi M là trung điểm cạnh AD, N là trung điểm cạnh CD và P là trung điểm cạnh B'C'. Mặt phẳng (MNP) cắt các cạnh CC', A'B', AA' lần lượt tại các trung điểm E, F, Q tạo thành thiết diện lục giác đều MNEPFQ. Xác định các giao điểm trên 6 cạnh của hình lập phương, dựng thiết diện MNEPFQ và tính diện tích thiết diện.",
     "stepCount": 12,
-    "configHash": "8931d62287704613",
-    "historyId": "hf6xwpn",
+    "configHash": "e598069d9accf7c3",
+    "historyId": "h6xuxdr",
+    "previousConfigHash": "8931d62287704613",
+    "previousHistoryId": "hf6xwpn",
     "solidFamily": "cube",
     "illustration": {
       "mode": "verified",
@@ -194,8 +200,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABC) và SA = 6. Từ chân đường cao A, hạ AH vuông góc với mặt phẳng nghiêng (SBC) tại H (H thuộc cạnh SB vì BC ⊥ (SAB)). Xác định hình chiếu vuông góc H, kiểm chứng AH ⊥ (SBC) và tính khoảng cách d(A, (SBC)) = AH.",
     "description": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABC) và SA = 6. Từ chân đường cao A, hạ AH vuông góc với mặt phẳng nghiêng (SBC) tại H (H thuộc cạnh SB vì BC ⊥ (SAB)). Xác định hình chiếu vuông góc H, kiểm chứng AH ⊥ (SBC) và tính khoảng cách d(A, (SBC)) = AH.",
     "stepCount": 7,
-    "configHash": "4eda4293caed8425",
-    "historyId": "ht0aio0",
+    "configHash": "e6d650a238c783bc",
+    "historyId": "h7qbvzo",
+    "previousConfigHash": "4eda4293caed8425",
+    "previousHistoryId": "ht0aio0",
     "solidFamily": "pyramid",
     "illustration": {
       "mode": "verified",
@@ -224,9 +232,11 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "visibility": "public",
     "problemText": "Cho hình chóp S.ABC có đáy ABC là tam giác cân tại A với AB = AC = 5, BC = 6, cạnh bên SA vuông góc với mặt phẳng đáy (ABC) và SA = 4. Xác định giao tuyến BC của hai mặt phẳng (SBC) và (ABC), dựng trung điểm H của BC sao cho AH ⊥ BC và SH ⊥ BC, dựng mặt phẳng (SAH) vuông góc với giao tuyến BC tại H và tính cosin của góc phẳng nhị diện SHA của góc nhị diện [S, BC, A].",
     "description": "Cho hình chóp S.ABC có đáy ABC là tam giác cân tại A với AB = AC = 5, BC = 6, cạnh bên SA vuông góc với mặt phẳng đáy (ABC) và SA = 4. Xác định giao tuyến BC của hai mặt phẳng (SBC) và (ABC), dựng trung điểm H của BC sao cho AH ⊥ BC và SH ⊥ BC, dựng mặt phẳng (SAH) vuông góc với giao tuyến BC tại H và tính cosin của góc phẳng nhị diện SHA của góc nhị diện [S, BC, A].",
-    "stepCount": 9,
-    "configHash": "50a1ad1a4ce52c98",
-    "historyId": "h1cb8s8d",
+    "stepCount": 8,
+    "configHash": "b7c536ca40faef78",
+    "historyId": "h5j106n",
+    "previousConfigHash": "50a1ad1a4ce52c98",
+    "previousHistoryId": "h1cb8s8d",
     "solidFamily": "pyramid",
     "illustration": {
       "mode": "verified",
@@ -256,8 +266,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 4. Hai đường thẳng SC và BD chéo nhau. Gọi Q là giao điểm hai đường chéo AC và BD (trung điểm của BD), từ Q kẻ QP vuông góc với SC tại P. Chứng minh PQ là đoạn vuông góc chung của hai đường thẳng chéo nhau SC và BD, và tính khoảng cách d(SC, BD) = PQ.",
     "description": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 4. Hai đường thẳng SC và BD chéo nhau. Gọi Q là giao điểm hai đường chéo AC và BD (trung điểm của BD), từ Q kẻ QP vuông góc với SC tại P. Chứng minh PQ là đoạn vuông góc chung của hai đường thẳng chéo nhau SC và BD, và tính khoảng cách d(SC, BD) = PQ.",
     "stepCount": 10,
-    "configHash": "e86996ac18f4e95e",
-    "historyId": "hbr5e1e",
+    "configHash": "9e50b869ecb134be",
+    "historyId": "h1dwczv4",
+    "previousConfigHash": "e86996ac18f4e95e",
+    "previousHistoryId": "hbr5e1e",
     "solidFamily": "pyramid",
     "illustration": {
       "mode": "verified",
@@ -289,8 +301,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông cân tại A với AB = AC = 4, cạnh bên AA' = 4. Gọi N là trung điểm cạnh BC, P là trung điểm cạnh CC' và Q là trung điểm cạnh A'C'. Mặt phẳng (NPQ) cắt cạnh AB tại M (AM = 3/4 AB) và cắt cạnh A'B' tại E (A'E = 1/4 A'B'). Xác định các giao tuyến trên cả 5 mặt của lăng trụ, dựng thiết diện ngũ giác MNPQE và tính diện tích thiết diện.",
     "description": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông cân tại A với AB = AC = 4, cạnh bên AA' = 4. Gọi N là trung điểm cạnh BC, P là trung điểm cạnh CC' và Q là trung điểm cạnh A'C'. Mặt phẳng (NPQ) cắt cạnh AB tại M (AM = 3/4 AB) và cắt cạnh A'B' tại E (A'E = 1/4 A'B'). Xác định các giao tuyến trên cả 5 mặt của lăng trụ, dựng thiết diện ngũ giác MNPQE và tính diện tích thiết diện.",
     "stepCount": 11,
-    "configHash": "466ec5b6ca9c3b4c",
-    "historyId": "h12w4uzc",
+    "configHash": "08c5ea87a1721eee",
+    "historyId": "h5bpv8g",
+    "previousConfigHash": "466ec5b6ca9c3b4c",
+    "previousHistoryId": "h12w4uzc",
     "solidFamily": "prism",
     "illustration": {
       "mode": "verified",
@@ -325,8 +339,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Trong không gian, cho mặt cầu (S) có tâm I(0; 0; 0) và bán kính R = 5. Mặt phẳng (P) song song với mặt phẳng Oxy, đi qua ba điểm M(4; 0; 3), N(0; 4; 3), K(-4; 0; 3) (có phương trình z - 3 = 0). Hạ IH vuông góc với mặt phẳng (P) tại H(0; 0; 3). Chứng minh d = IH = 3 < R = 5 nên mặt phẳng (P) cắt mặt cầu (S) theo đường tròn giao tuyến (C) tâm H, kiểm chứng IH ⊥ HM và tính bán kính r = √(R² - d²) = 4 cùng diện tích hình tròn thiết diện.",
     "description": "Trong không gian, cho mặt cầu (S) có tâm I(0; 0; 0) và bán kính R = 5. Mặt phẳng (P) song song với mặt phẳng Oxy, đi qua ba điểm M(4; 0; 3), N(0; 4; 3), K(-4; 0; 3) (có phương trình z - 3 = 0). Hạ IH vuông góc với mặt phẳng (P) tại H(0; 0; 3). Chứng minh d = IH = 3 < R = 5 nên mặt phẳng (P) cắt mặt cầu (S) theo đường tròn giao tuyến (C) tâm H, kiểm chứng IH ⊥ HM và tính bán kính r = √(R² - d²) = 4 cùng diện tích hình tròn thiết diện.",
     "stepCount": 7,
-    "configHash": "81423f59a10cc397",
-    "historyId": "h1a263u3",
+    "configHash": "f6e8932f64a88241",
+    "historyId": "h1tqkhmt",
+    "previousConfigHash": "81423f59a10cc397",
+    "previousHistoryId": "h1a263u3",
     "solidFamily": "sphere",
     "illustration": {
       "mode": "verified",
@@ -352,8 +368,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Trong không gian Oxyz, cho mặt phẳng (P) đi qua ba điểm A(6; 0; 0), B(0; 6; 0), C(0; 0; 6) có phương trình x + y + z - 6 = 0 và đường thẳng d đi qua hai điểm D(1; 1; 0), E(3; 3; 6). Xác định giao điểm duy nhất M = d ∩ (P), dựng hình chiếu vuông góc H của điểm E lên mặt phẳng (P) để biểu diễn góc cắt giữa d và (P), và tính khoảng cách từ gốc tọa độ O đến giao điểm M.",
     "description": "Trong không gian Oxyz, cho mặt phẳng (P) đi qua ba điểm A(6; 0; 0), B(0; 6; 0), C(0; 0; 6) có phương trình x + y + z - 6 = 0 và đường thẳng d đi qua hai điểm D(1; 1; 0), E(3; 3; 6). Xác định giao điểm duy nhất M = d ∩ (P), dựng hình chiếu vuông góc H của điểm E lên mặt phẳng (P) để biểu diễn góc cắt giữa d và (P), và tính khoảng cách từ gốc tọa độ O đến giao điểm M.",
     "stepCount": 7,
-    "configHash": "9f2f78b5162e5c5d",
-    "historyId": "h6o7gba",
+    "configHash": "2e934d4d483daedd",
+    "historyId": "h1acjxum",
+    "previousConfigHash": "9f2f78b5162e5c5d",
+    "previousHistoryId": "h6o7gba",
     "solidFamily": "neutral",
     "illustration": {
       "mode": "verified",
@@ -384,8 +402,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Trong không gian Oxyz, cho mặt cầu (S) có tâm I(0; 0; 0), bán kính R = 5 và điểm A(3; 0; 4) thuộc mặt cầu (S). Dựng bán kính IA và mặt phẳng tiếp diện (P) đi qua A, vuông góc với bán kính IA (có phương trình 3x + 4z - 25 = 0). Lấy hai điểm B(3; 4; 4) và C(-1; 0; 7) trên tiếp diện (P), kiểm chứng IA ⊥ AB, IA ⊥ AC và d(I, (P)) = IA = R = 5 để khẳng định (P) tiếp xúc với mặt cầu (S) tại duy nhất tiếp điểm A.",
     "description": "Trong không gian Oxyz, cho mặt cầu (S) có tâm I(0; 0; 0), bán kính R = 5 và điểm A(3; 0; 4) thuộc mặt cầu (S). Dựng bán kính IA và mặt phẳng tiếp diện (P) đi qua A, vuông góc với bán kính IA (có phương trình 3x + 4z - 25 = 0). Lấy hai điểm B(3; 4; 4) và C(-1; 0; 7) trên tiếp diện (P), kiểm chứng IA ⊥ AB, IA ⊥ AC và d(I, (P)) = IA = R = 5 để khẳng định (P) tiếp xúc với mặt cầu (S) tại duy nhất tiếp điểm A.",
     "stepCount": 6,
-    "configHash": "7534dafca0bd7bc3",
-    "historyId": "h12snrp1",
+    "configHash": "d2e0f94bdabf34ab",
+    "historyId": "hu1g0oj",
+    "previousConfigHash": "7534dafca0bd7bc3",
+    "previousHistoryId": "h12snrp1",
     "solidFamily": "sphere",
     "illustration": {
       "mode": "verified",
@@ -410,8 +430,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình nón đỉnh S, tâm đáy O, bán kính đáy OA = R = 6 và chiều cao SO = h = 8. Mặt phẳng (P) đi qua trung điểm I của trục SO và song song với mặt phẳng đáy, cắt các đường sinh SA, SB lần lượt tại M, N và cắt hình nón theo đường tròn thiết diện (C) tâm I. Xác định tâm thiết diện I, điểm M trên đường sinh SA, dựng đường tròn thiết diện (C) và tính bán kính thiết diện r' = (SI/SO)·R = 3 cùng diện tích thiết diện.",
     "description": "Cho hình nón đỉnh S, tâm đáy O, bán kính đáy OA = R = 6 và chiều cao SO = h = 8. Mặt phẳng (P) đi qua trung điểm I của trục SO và song song với mặt phẳng đáy, cắt các đường sinh SA, SB lần lượt tại M, N và cắt hình nón theo đường tròn thiết diện (C) tâm I. Xác định tâm thiết diện I, điểm M trên đường sinh SA, dựng đường tròn thiết diện (C) và tính bán kính thiết diện r' = (SI/SO)·R = 3 cùng diện tích thiết diện.",
     "stepCount": 12,
-    "configHash": "8340fcac79aefe15",
-    "historyId": "h135atwl",
+    "configHash": "df79ebd6adfdb557",
+    "historyId": "h1fx6091",
+    "previousConfigHash": "8340fcac79aefe15",
+    "previousHistoryId": "h135atwl",
     "solidFamily": "cone",
     "illustration": {
       "mode": "verified",
@@ -438,8 +460,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông tâm O cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 4. Dựng trục đường tròn ngoại tiếp đáy đi qua tâm O, dựng mặt phẳng trung trực của cạnh bên SA qua trung điểm M của SA để xác định tâm I của mặt cầu ngoại tiếp hình chóp S.ABCD. Kiểm chứng IA = IB = IC = ID = IS và tính bán kính R cùng thể tích khối cầu ngoại tiếp.",
     "description": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông tâm O cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 4. Dựng trục đường tròn ngoại tiếp đáy đi qua tâm O, dựng mặt phẳng trung trực của cạnh bên SA qua trung điểm M của SA để xác định tâm I của mặt cầu ngoại tiếp hình chóp S.ABCD. Kiểm chứng IA = IB = IC = ID = IS và tính bán kính R cùng thể tích khối cầu ngoại tiếp.",
     "stepCount": 17,
-    "configHash": "29498ae479457796",
-    "historyId": "h198csmj",
+    "configHash": "8bccb80c938845d3",
+    "historyId": "h1clj2pv",
+    "previousConfigHash": "29498ae479457796",
+    "previousHistoryId": "h198csmj",
     "solidFamily": "pyramid",
     "illustration": {
       "mode": "verified",
@@ -538,8 +562,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Xét đường thẳng BC và mặt phẳng (SAB): hãy dựng hình rồi cho biết góc giữa chúng.",
     "description": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Xét đường thẳng BC và mặt phẳng (SAB): hãy dựng hình rồi cho biết góc giữa chúng.",
     "stepCount": 5,
-    "configHash": "3904300c35a48365",
-    "historyId": "h1nu1huy",
+    "configHash": "89761ad3ddf31629",
+    "historyId": "hdrl1w2",
+    "previousConfigHash": "3904300c35a48365",
+    "previousHistoryId": "h1nu1huy",
     "solidFamily": "pyramid",
     "illustration": {
       "mode": "verified",
@@ -569,8 +595,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Dựng mặt phẳng qua B và vuông góc với đường thẳng SC, rồi tính khoảng cách từ S đến mặt phẳng vừa dựng.",
     "description": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Dựng mặt phẳng qua B và vuông góc với đường thẳng SC, rồi tính khoảng cách từ S đến mặt phẳng vừa dựng.",
     "stepCount": 7,
-    "configHash": "c91607696fa0146a",
-    "historyId": "h1pr6oq1",
+    "configHash": "96c1c82cbf331832",
+    "historyId": "h5d6usv",
+    "previousConfigHash": "c91607696fa0146a",
+    "previousHistoryId": "h1pr6oq1",
     "solidFamily": "pyramid",
     "illustration": {
       "mode": "verified",
@@ -601,8 +629,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Tính thể tích khối chóp và khoảng cách từ S đến mặt phẳng đáy.",
     "description": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Tính thể tích khối chóp và khoảng cách từ S đến mặt phẳng đáy.",
     "stepCount": 4,
-    "configHash": "ff0bcc065348c835",
-    "historyId": "h1edsyhc",
+    "configHash": "d6807e247745a993",
+    "historyId": "hfy8s9o",
+    "previousConfigHash": "ff0bcc065348c835",
+    "previousHistoryId": "h1edsyhc",
     "solidFamily": "pyramid",
     "illustration": {
       "mode": "verified",
@@ -631,8 +661,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho mặt cầu tâm I đi qua điểm A với IA = 3. Tính bán kính và thể tích khối cầu.",
     "description": "Cho mặt cầu tâm I đi qua điểm A với IA = 3. Tính bán kính và thể tích khối cầu.",
     "stepCount": 1,
-    "configHash": "1bc33f3c73ad6764",
-    "historyId": "h2gvfv3",
+    "configHash": "1f3ff3a1ea3d6ac3",
+    "historyId": "h17mh98x",
+    "previousConfigHash": "1bc33f3c73ad6764",
+    "previousHistoryId": "h2gvfv3",
     "solidFamily": "sphere",
     "illustration": {
       "mode": "verified",
@@ -656,8 +688,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho mặt cầu tâm I bán kính 5. Mặt phẳng (P) cách tâm I một khoảng bằng 3 cắt mặt cầu theo một đường tròn. Tính bán kính và diện tích hình tròn đó.",
     "description": "Cho mặt cầu tâm I bán kính 5. Mặt phẳng (P) cách tâm I một khoảng bằng 3 cắt mặt cầu theo một đường tròn. Tính bán kính và diện tích hình tròn đó.",
     "stepCount": 5,
-    "configHash": "332e422272b4cbde",
-    "historyId": "h1adcxcx",
+    "configHash": "d8c4ffcfe19654b1",
+    "historyId": "h1unjeix",
+    "previousConfigHash": "332e422272b4cbde",
+    "previousHistoryId": "h1adcxcx",
     "solidFamily": "sphere",
     "illustration": {
       "mode": "verified",
@@ -683,8 +717,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình trụ có hai tâm đáy là O và O′ với OO′ = 3, và một điểm A trên đường tròn đáy sao cho OA vuông góc với OO′ và OA = √5. Tính thể tích và diện tích xung quanh của hình trụ.",
     "description": "Cho hình trụ có hai tâm đáy là O và O′ với OO′ = 3, và một điểm A trên đường tròn đáy sao cho OA vuông góc với OO′ và OA = √5. Tính thể tích và diện tích xung quanh của hình trụ.",
     "stepCount": 3,
-    "configHash": "6fcd193936264b8d",
-    "historyId": "h1rt44b2",
+    "configHash": "08cc042a90864dfa",
+    "historyId": "h1fze2i8",
+    "previousConfigHash": "6fcd193936264b8d",
+    "previousHistoryId": "h1rt44b2",
     "solidFamily": "cylinder",
     "illustration": {
       "mode": "verified",
@@ -709,8 +745,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình trụ có tâm hai đáy là O và O′, bán kính đáy bằng 2. Mặt phẳng đi qua trung điểm của OO′ và vuông góc với trục cắt hình trụ theo một đường tròn. Tính bán kính đường tròn ấy.",
     "description": "Cho hình trụ có tâm hai đáy là O và O′, bán kính đáy bằng 2. Mặt phẳng đi qua trung điểm của OO′ và vuông góc với trục cắt hình trụ theo một đường tròn. Tính bán kính đường tròn ấy.",
     "stepCount": 6,
-    "configHash": "f1045cc865dfbd24",
-    "historyId": "h1owk0zp",
+    "configHash": "d4ffda2f61726f9a",
+    "historyId": "h1p505un",
+    "previousConfigHash": "f1045cc865dfbd24",
+    "previousHistoryId": "h1owk0zp",
     "solidFamily": "cylinder",
     "illustration": {
       "mode": "verified",
@@ -736,8 +774,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình nón có tâm đáy O, đỉnh S với SO = 4, và một điểm A trên đường tròn đáy với OA = 3. Tính độ dài đường sinh, thể tích và diện tích xung quanh của hình nón.",
     "description": "Cho hình nón có tâm đáy O, đỉnh S với SO = 4, và một điểm A trên đường tròn đáy với OA = 3. Tính độ dài đường sinh, thể tích và diện tích xung quanh của hình nón.",
     "stepCount": 4,
-    "configHash": "cd80616245e496e8",
-    "historyId": "h1wlf0au",
+    "configHash": "297c6f37b7d80344",
+    "historyId": "h52a6sg",
+    "previousConfigHash": "cd80616245e496e8",
+    "previousHistoryId": "h1wlf0au",
     "solidFamily": "cone",
     "illustration": {
       "mode": "verified",
@@ -762,8 +802,10 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Cho hình nón đỉnh S, tâm đáy O với SO = 4 và bán kính đáy bằng 3. Mặt phẳng đi qua trục cắt hình nón theo một tam giác. Tính diện tích thiết diện đó.",
     "description": "Cho hình nón đỉnh S, tâm đáy O với SO = 4 và bán kính đáy bằng 3. Mặt phẳng đi qua trục cắt hình nón theo một tam giác. Tính diện tích thiết diện đó.",
     "stepCount": 5,
-    "configHash": "e1202141a682d0fe",
-    "historyId": "hijp67n",
+    "configHash": "2cf6021b7714d97e",
+    "historyId": "hzcl43p",
+    "previousConfigHash": "e1202141a682d0fe",
+    "previousHistoryId": "hijp67n",
     "solidFamily": "cone",
     "illustration": {
       "mode": "verified",
@@ -809,6 +851,10 @@ for (const m of ALL_SAMPLE_META) {
   _bySlug.set(m.slug.toLowerCase(), m);
   _byConfigHash.set(m.configHash, m);
   if (!_byHistoryId.has(m.historyId)) _byHistoryId.set(m.historyId, m);
+  if (m.previousConfigHash) _byConfigHash.set(m.previousConfigHash, m);
+  if (m.previousHistoryId && !_byHistoryId.has(m.previousHistoryId)) {
+    _byHistoryId.set(m.previousHistoryId, m);
+  }
   const norm = normalizeStmtQuick(m.problemText);
   if (norm && !_byNormStmt.has(norm)) _byNormStmt.set(norm, m);
 }
@@ -993,6 +1039,8 @@ export function cacheSamplePayloads(entries: readonly CachedSampleRecord[]): voi
   for (const entry of entries) {
     _payloadCacheById.set(entry.id, entry);
     _payloadCacheByConfigHash.set(configHashOf(entry.envelope), entry);
+    const previousHash = _byId.get(entry.id)?.previousConfigHash;
+    if (previousHash) _payloadCacheByConfigHash.set(previousHash, entry);
   }
 }
 

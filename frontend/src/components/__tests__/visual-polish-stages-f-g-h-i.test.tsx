@@ -281,9 +281,9 @@ describe("Stages F–I · Visual Polish, Toast Lifecycle, PDF Export & Math Pres
     const cubeScene = cubeEntry.envelope.simulation?.scene3d ?? cubeEntry.envelope.scene3d!;
     const cubeQuantities = extractVerifiedPdfQuantities(cubeScene);
 
-    // Real kernel-verified quantities from sample without hardcoding
-    expect(cubeQuantities.some((q) => q.expression.includes("2√2"))).toBe(true);
-    expect(cubeQuantities.some((q) => q.expression.includes("12√3"))).toBe(true);
+    // The catalog is projected for students before the PDF action reads it.
+    expect(cubeQuantities.some((q) => q.expression.includes("2√2"))).toBe(false);
+    expect(cubeQuantities.some((q) => q.expression.includes("12√3"))).toBe(false);
 
     // Zero angle_cos_sq internal perpendicularity check & witness/vector leak must be omitted
     const filteredQuantities = extractVerifiedPdfQuantities({

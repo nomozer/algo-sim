@@ -605,7 +605,8 @@ describe("AXO Structured Construction Step Scaffolding & Provenance Audit (§3�
     const cauVolPlan = buildPedagogicalConstructionPlan(withSubEntities(catalogScene("cau-the-tich")));
     expect(cauVolPlan.steps.length).toBe(1);
     expect(cauVolPlan.steps.some((s) => s.subtitle.includes("36π"))).toBe(false);
-    expect(cauVolPlan.goalCompletion.items.map((it) => it.valueText)).toContain("36π");
+    expect(cauVolPlan.goalCompletion.items.map((it) => it.kind)).toContain("volume");
+    expect(cauVolPlan.goalCompletion.items.every((it) => it.valueText === null)).toBe(true);
 
     const cauCutPlan = buildPedagogicalConstructionPlan(withSubEntities(catalogScene("cau-cat-mat-phang")));
     expect(cauCutPlan.steps[0].visibleIds).toEqual(expect.arrayContaining(["I", "cau__ref_pt", "cau__radius", "cau"]));

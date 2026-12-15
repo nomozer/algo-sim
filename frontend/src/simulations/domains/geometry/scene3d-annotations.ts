@@ -29,6 +29,7 @@ import {
   isObjectActiveAtStepByContract,
   numericalBasis,
   objectsAt,
+  resolveCertifiedMeasuredRelation,
   toNumber,
   toVec3,
 } from "./scene3d-model";
@@ -1288,7 +1289,7 @@ export function projectionWitnessesAt(
   if (k !== undefined) {
     for (const e of scene.events) {
       if (e.step_index > k || !e.object) continue;
-      if (e.semantic_kind === "FINAL_RESULT" || (!e.semantic_kind && e.action === "MEASURE")) ketLuan.add(e.object);
+      if (e.semantic_kind === "FINAL_RESULT" || e.action === "MEASURE") ketLuan.add(e.object);
     }
   }
   // Owner 2026-10-26: KHÔNG còn nhánh tự suy "đường ⊥ mặt" từ chữ "⊥"/"90°"/cos = 0 của một đại lượng và toạ độ
@@ -1297,7 +1298,10 @@ export function projectionWitnessesAt(
   const tuKetQua = scene.objects.flatMap((o) => {
     const ann = o.type === "quantity" && ketLuan.has(o.id) ? o.annotation : undefined;
     if (!ann) return [];
-    const w = vaiTro(o, ann, scene) === "result" && ann.anchor === "witness" ? ann.witness : undefined;
+    const certifiedPerpendicular = resolveCertifiedMeasuredRelation(o) === "perpendicular_lines";
+    const w = ann.anchor === "witness" && (vaiTro(o, ann, scene) === "result" || certifiedPerpendicular)
+      ? ann.witness
+      : undefined;
     if (!w || !present.has(w.from) || !ann.subject_ids.every((s) => present.has(s))) return [];
     const ws = nhanChungDaKiem(scene, theoId, `perpendicular:${o.id}`, "hinh_chieu", w);
     return ws.filter((x) => !daCo.has(`${x.from.join(",")}|${x.foot.join(",")}`));

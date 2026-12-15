@@ -22,6 +22,51 @@ import {
   stepCount,
 } from "./scene3d-model";
 import { dependencyClosure } from "./interaction-state";
+import { isSubEntity } from "./scene3d-subentities";
+
+/**
+ * Tập các `point3` tự do (`origin === "free"`) CHƯA tham gia vào bất kỳ đối tượng hình học nào đang hiện ở bước `step`
+ * (ví dụ đỉnh `S` ở bước 1 khi mới dựng đáy `ABCD`, chưa dựng đường cao `SA`).
+ * Không áp dụng ở bước `INIT` rỗng hoặc cảnh chỉ có các điểm rời.
+ */
+export function ungroundedFreePointIdsAt(scene: Scene3D, step: number): Set<string> {
+  const k = clampStep(scene, step);
+  const present = objectsAt(scene, k);
+  const nonPointVisualPresent = present.filter(
+    (o) => o.type !== "point3" && o.render !== "readout" && o.render !== "non_visual" && !isSubEntity(o.id),
+  );
+  if (nonPointVisualPresent.length === 0) return new Set();
+
+  const referencedAnywhere = new Set<string>();
+  for (const o of scene.objects) {
+    if (o.type === "point3" || o.render === "readout" || o.render === "non_visual" || isSubEntity(o.id)) continue;
+    for (const id of [...(o.depends ?? []), ...(o.vertex_ids ?? []), ...(o.endpoint_ids ?? [])]) {
+      referencedAnywhere.add(id);
+    }
+  }
+
+  const groundedNow = new Set<string>();
+  for (const o of nonPointVisualPresent) {
+    for (const id of [...(o.depends ?? []), ...(o.vertex_ids ?? []), ...(o.endpoint_ids ?? [])]) {
+      groundedNow.add(id);
+    }
+  }
+  const snap = scene.formation?.steps[k];
+  for (const id of snap?.focus_ids ?? []) groundedNow.add(id);
+  for (const ev of scene.events) {
+    if (ev.step_index > k || ev.action === "INIT") continue;
+    if (ev.object) groundedNow.add(ev.object);
+    for (const id of ev.objects ?? []) groundedNow.add(id);
+  }
+
+  const out = new Set<string>();
+  for (const o of present) {
+    if (o.type === "point3" && o.origin === "free" && referencedAnywhere.has(o.id) && !groundedNow.has(o.id)) {
+      out.add(o.id);
+    }
+  }
+  return out;
+}
 
 export const VAI_PHU = "CONSTRUCT_AUXILIARY_GEOMETRY";
 
@@ -459,6 +504,8 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         contractActive === true
         && Array.isArray(lc?.active_windows)
         && lc.active_windows.length > 0
+        // Legacy formation snapshots keep unnamed construction points after their last use.
+        && !(o.type === "point3" && !o.notation && ra.has(o.id))
       ) {
         // Re-activate only inside an explicit active_windows interval (and never re-open retired dung helpers without windows)
         ra.delete(o.id);

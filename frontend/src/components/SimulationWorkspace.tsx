@@ -1,5 +1,6 @@
 import {
   Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -175,6 +176,11 @@ import {
   hybridViewCua,
   type HybridPreviewView,
 } from "../simulations/domains/geometry/hybrid-preview-adapter";
+
+const WorkspaceIllustration = lazy(() =>
+  import("../simulations/domains/geometry/illustration/IllustrationSurface")
+    .then(({ IllustrationSurface }) => ({ default: IllustrationSurface })),
+);
 
 /**
  * Workspace V6.2 trong Axo V2.7 (Phase C — P3/P4/P5).
@@ -534,6 +540,7 @@ export function AxoWorkspaceV62({
     cameraPose?: SceneCameraPose | null;
   } | null;
 }) {
+  const [illustrationMode, setIllustrationMode] = useState(false);
   const activeHistoryId = useAppStore((s) => (readOnlyShared ? null : s.activeHistoryId));
   const activeSampleId = useAppStore((s) => (readOnlyShared ? null : s.activeSampleId));
   const workspaceTabs = useAppStore((s) =>
@@ -2710,7 +2717,7 @@ export function AxoWorkspaceV62({
         <div
           ref={stageRef}
           role="region"
-          aria-label="Khung mô hình 3D tương tác"
+          aria-label={illustrationMode ? "Khung minh họa hình học 2D" : "Khung mô hình 3D tương tác"}
           className={`stage-3d${!isStudyInfoOpen ? " is-dock-collapsed" : ""}${
             tbCollapsed ? " is-tb-collapsed" : ""
           }${compactStage ? " is-compact-stage" : ""}${isSheetMode ? " is-sheet-mode" : ""}${
@@ -2719,6 +2726,7 @@ export function AxoWorkspaceV62({
               : ""
           }`}
           id="stage-3d-box"
+          data-illustration-mode={illustrationMode || undefined}
         >
           <div
             className={`stage-spatial-grid${luoi ? "" : " grid-off is-hidden"}`}
@@ -2781,6 +2789,18 @@ export function AxoWorkspaceV62({
                   }
                 />
               </div>
+            ) : illustrationMode ? (
+              <Suspense fallback={<div className="empty-state" role="status">Đang tải minh họa 2D…</div>}>
+                <WorkspaceIllustration
+                  scene={renderedScene}
+                  stepIndex={buocHien}
+                  sourceKind="workspace"
+                  sourceId={problemSnapshotKey}
+                  userId={authUser?.id}
+                  ariaLabel="Minh họa hình học 2D của bước hiện tại"
+                  className="ws-illustration"
+                />
+              </Suspense>
             ) : (
               <ErrorBoundary
                 mien="scene3d-viewer"
@@ -2957,7 +2977,7 @@ export function AxoWorkspaceV62({
             <span id="canvas-mobile-prob-text">{`Đề: ${problemTitleText}`}</span>
           </button>
 
-          {/* Top-right compact 2-icon monochrome action bar + management menu */}
+          {/* Top-right view and simulation actions */}
           <div
             ref={actionBarRef}
             className="ws-sim-action-bar"
@@ -2966,6 +2986,21 @@ export function AxoWorkspaceV62({
             aria-label="Hành động mô phỏng"
             data-che-khung=""
           >
+            {invalidSceneReason === null && mathVerification.valid && (
+              <button
+                type="button"
+                className="ws-sim-action-btn"
+                aria-label={illustrationMode ? "Chuyển sang mô hình 3D" : "Chuyển sang minh họa 2D"}
+                onClick={() => {
+                  if (!illustrationMode && latestCameraPoseRef.current) {
+                    setSavedCameraPose(latestCameraPoseRef.current);
+                  }
+                  setIllustrationMode(!illustrationMode);
+                }}
+              >
+                {illustrationMode ? "3D" : "2D"}
+              </button>
+            )}
             {canShowMoreMenu && (
               <button
                 ref={moreBtnRef}

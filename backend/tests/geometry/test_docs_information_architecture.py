@@ -446,6 +446,13 @@ def test_fi_18_unreadable_catalog_rejected():
     assert res["catalog_count"] == 0
 
 
+def test_ownership_catalog_rejects_duplicate_paths():
+    catalog = (REPO / A.HISTORICAL_REPORTS_CATALOG).read_text(encoding="utf-8")
+    result = A.audit_docs_layout(REPO, catalog_text=catalog + "\n" + catalog)
+    assert not result["valid"]
+    assert result["duplicate_targets"]
+
+
 def test_fi_16_dirty_user_file_staged_rejected():
     """FI-16: favicon.svg bị stage phải bị bắt."""
     mock_staged = ["docs/RULES.md", "frontend/public/favicon.svg"]

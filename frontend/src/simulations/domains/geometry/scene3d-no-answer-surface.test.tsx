@@ -19,11 +19,12 @@ const descOf = (id: string) => GEOMETRY_SAMPLES.find(s => s.id === id)!.envelope
 const ANSWER_SURFACE = ['id="dock-goal-reveal"', 'id="dock-goal-conclusion"', "data-conclusion-id", "KẾT LUẬN", "Xem kết quả", "Thu gọn kết quả"];
 
 describe("Scene3D construction flow carries no answer presentation", () => {
-  it("keeps the verified goal certificates (math data is not removed with the UI)", () => {
-    for (const [id, values] of [["cau-the-tich", ["3", "36π"]], ["cau-cat-mat-phang", ["4", "16π"]]] as const) {
+  it("keeps verified geometric goals and omits exact readouts from the catalog payload", () => {
+    for (const [id, goals] of [["cau-the-tich", ["radius", "volume"]], ["cau-cat-mat-phang", ["radius", "area"]]] as const) {
       const g = buildPedagogicalConstructionPlan(sceneOf(id)).goalCompletion;
       expect(g.status).toBe("reached");
-      expect(g.items.map(i => i.valueText)).toEqual([...values]);
+      expect(g.items.map(i => i.kind)).toEqual([...goals]);
+      expect(g.items.every(i => i.valueText === null)).toBe(true);
       expect(g.items.every(i => i.provenance === "DERIVED_VERIFIED")).toBe(true);
     }
   });

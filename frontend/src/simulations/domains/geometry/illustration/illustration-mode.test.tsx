@@ -407,6 +407,39 @@ describe("Illustration Mode (svg-illustration/1)", () => {
 });
 
 describe("Illustration Mode (svg-illustration/2) — Refinement, Grounding, Occlusion & Safety", () => {
+  it("renders section edges and fill at their own step and preserves them when scrubbing back", () => {
+    const sectionScenes = extractPublicCases().filter(({ scene3d }) =>
+      scene3d.objects.some(({ type }) => type === "section"),
+    );
+    expect(sectionScenes.length).toBeGreaterThanOrEqual(3);
+    for (const { id, scene3d } of sectionScenes) {
+      const steps = scene3d.formation!.steps;
+      const firstEdge = steps.findIndex((step) => step.geometry_progress?.some((p) => !p.closed && p.visible_edge_ids.length === 1));
+      const filled = steps.findIndex((step) => step.geometry_progress?.some((p) => p.closed && p.fill_visible));
+      expect(firstEdge, id).toBeGreaterThan(0);
+      expect(filled, id).toBeGreaterThan(firstEdge);
+      const at = (stepIndex: number) => {
+        const view = resolveIllustrationCached({ scene: scene3d, sourceKind: "workspace", sourceId: id, stepIndex });
+        if (!view.ok) throw new Error(`${id} at ${stepIndex}: ${view.reason}`);
+        expect(view.renderState.renderStepIndex).toBe(stepIndex);
+        return view;
+      };
+      const count = (view: ReturnType<typeof at>) => ({
+        edges: view.plan.primitives.filter((p) => p.kind === "line" && p.stroke === ILLUSTRATION_PALETTE.sectionStroke).length,
+        fill: view.plan.primitives.filter((p) => p.kind === "polygon" && p.fill === ILLUSTRATION_PALETTE.sectionFill).length,
+      });
+      const before = at(firstEdge - 1);
+      const open = at(firstEdge);
+      const completed = at(filled);
+      expect(count(before)).toEqual({ edges: 0, fill: 0 });
+      expect(count(open).edges).toBeGreaterThan(0);
+      expect(count(open).fill).toBe(0);
+      expect(count(completed).edges).toBeGreaterThan(count(open).edges);
+      expect(count(completed).fill).toBe(1);
+      expect(at(firstEdge).svgMarkup).toBe(open.svgMarkup);
+    }
+  });
+
   beforeEach(() => {
     clearAllIllustrationCacheForTest();
   });

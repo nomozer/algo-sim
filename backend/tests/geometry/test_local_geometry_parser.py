@@ -49,6 +49,48 @@ def test_normalization_tokenizer_and_clause_splitter_preserve_verbatim_quotes():
         assert norm[cl.start : cl.end] == cl.text
 
 
+@pytest.mark.parametrize(("apex", "base", "center", "side", "height"), [
+    ("Q", "EFGH", "O", "4a", "3a"),
+    ("T", "MNPR", "I", "6a", "2a"),
+])
+def test_named_height_with_declared_base_center_is_grounded(apex, base, center, side, height):
+    text = (
+        f"Cho hình chóp tứ giác đều {apex}.{base} có cạnh đáy bằng {side} "
+        f"và chiều cao {apex}{center} = {height} với {center} là tâm của đáy {base}. "
+        f"Tính thể tích khối chóp {apex}.{base}."
+    )
+    parsed = parse_geometry_problem_locally(text)
+    assert parsed.status == LOCAL_PARSE_COMPLETE, parsed.fallback_reason
+    assert run_typed_fact_next_v2_route(parsed.payload).status == "SERVED"
+
+
+@pytest.mark.parametrize("suffix", [
+    "với I là tâm của đáy ABCD",
+    "với O là tâm của đáy ABCD khi SA = 2a",
+    "với điều kiện O trùng A",
+])
+def test_height_assignment_suffix_cannot_change_subject_or_add_conditions(suffix):
+    from app.simulation.geometry_functions.registry import _gia_tri_la_phep_bang
+
+    quote = "SO = 3a"
+    text = f"Chiều cao {quote} {suffix}."
+    start = text.index(quote)
+    assert not _gia_tri_la_phep_bang(text, [(start, start + len(quote))], ["S", "O"])
+
+
+@pytest.mark.parametrize(("apex", "base", "center"), [("Q", "EFGH", "O"), ("T", "MNPR", "I")])
+def test_named_dihedral_measure_preserves_requested_degree_unit(apex, base, center):
+    text = (
+        f"Cho hình chóp tứ giác đều {apex}.{base} có cạnh đáy bằng 6a "
+        f"và chiều cao {apex}{center} = 3a√3. "
+        f"Tính số đo góc nhị diện [{apex}, {base[1:3]}, {center}]."
+    )
+    parsed = parse_geometry_problem_locally(text)
+    assert parsed.status == LOCAL_PARSE_COMPLETE, parsed.fallback_reason
+    assert parsed.payload["math_goals"][0]["requested_unit"] == "deg"
+    assert run_typed_fact_next_v2_route(parsed.payload).status == "SERVED"
+
+
 @pytest.mark.parametrize(
     ("problem_text", "expected_answer"),
     [

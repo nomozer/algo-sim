@@ -245,6 +245,7 @@ export function buildViewpointContext(
   curvedVolumes: readonly CurvedVolume[],
   scene: Scene3D,
   rawVisible: readonly SceneObject[] = visibleObjects,
+  conicBounds: readonly Vec3[] = [],
 ): ViewpointGeometryContext {
   const semantics = extractSemanticTargets(scene, visibleObjects, quat);
   const goalDepIds = semantics.goalDepIds;
@@ -287,15 +288,15 @@ export function buildViewpointContext(
           }
         }
       }
-    } else if ((o.type === "section" || (o.type === "polygon3" && !o.parent)) && (o.polygon || o.vertices)) {
+    } else if (
+      (o.type === "section" || (o.type === "polygon3" && (!o.parent || vaiTroMien(o) === "base")))
+      && (o.polygon || o.vertices)
+    ) {
       const poly = (o.polygon ?? o.vertices)!;
       const mp = poly.map((v) => addPt(rotateByQuat(toVec3(v), quat)));
-      if (mp.length >= 3) {
-        faces.push(mp);
-        for (let i = 0; i < mp.length; i += 1) {
-          addEdge(mp[i]!, mp[(i + 1) % mp.length]!);
-        }
-      }
+      if (mp.length >= 3 && o.closed !== false) faces.push(mp);
+      for (let i = 1; i < mp.length; i += 1) addEdge(mp[i - 1]!, mp[i]!);
+      if (mp.length >= 3 && o.closed !== false) addEdge(mp[mp.length - 1]!, mp[0]!);
     } else if (o.type === "segment3") {
       const pa = o.point_a ?? o.endpoints?.[0];
       const pb = o.point_b ?? o.endpoints?.[1];
@@ -329,6 +330,9 @@ export function buildViewpointContext(
         addPt([cv.anchor[0] + sign * cv.radius * e2[0], cv.anchor[1] + sign * cv.radius * e2[1], cv.anchor[2] + sign * cv.radius * e2[2]]);
       }
     }
+  }
+  if (pts.length < 2) {
+    for (const point of conicBounds) addPt(point);
   }
 
   const namedPoints: Vec3[] = [];
@@ -369,7 +373,7 @@ export function buildViewpointContext(
       const p2 = rotateByQuat(toVec3(poly[2]!), quat);
       const n = norm3(cross3(sub3(p1, p0), sub3(p2, p0)));
       if (len3(n) > 0.5) focusNormals.push(n);
-    } else if (o.type === "polygon3" && !o.parent && ((o.polygon ?? o.vertices)?.length ?? 0) >= 3) {
+    } else if (o.type === "polygon3" && (!o.parent || vaiTroMien(o) === "base") && ((o.polygon ?? o.vertices)?.length ?? 0) >= 3) {
       const poly = (o.polygon ?? o.vertices)!;
       const p0 = rotateByQuat(toVec3(poly[0]!), quat);
       const p1 = rotateByQuat(toVec3(poly[1]!), quat);

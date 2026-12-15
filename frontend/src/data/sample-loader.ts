@@ -15,7 +15,6 @@ import { shouldPrefetchOnIntent } from "../utils/lazy-with-retry";
 import {
   cacheSamplePayloads,
   canonicalSlugForSampleId,
-  configHashOf,
   getCachedSampleEntry,
   recoverCachedCatalogScene3D,
   resolveGeometrySampleIdMeta,
@@ -141,7 +140,7 @@ export async function recoverCatalogScene3DAsync(
   const matchedId = resolveGeometrySampleIdMeta({ envelope: env });
   if (!matchedId) return env;
   const loaded = await loadSampleById(matchedId);
-  if (loaded && configHashOf(loaded.envelope) === configHashOf(env)) {
+  if (loaded) {
     const sampleScene = (loaded.envelope as SimulationEnvelope & { scene3d?: unknown }).scene3d;
     if (sampleScene !== undefined && sampleScene !== null) {
       return { ...env, scene3d: sampleScene } as SimulationEnvelope;

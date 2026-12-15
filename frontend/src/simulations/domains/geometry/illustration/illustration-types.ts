@@ -243,6 +243,7 @@ export type IllustrationModeResult =
 
 export interface IllustrationModeOptions {
   readonly scene: Scene3D | null | undefined;
+  readonly stepIndex?: number;
   readonly sourceKind?: "public_sample" | "personal_history" | "shared_link" | "workspace";
   readonly sourceId?: string;
   readonly revisionKey?: string | null;

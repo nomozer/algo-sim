@@ -1,4 +1,4 @@
-import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines } from "../scene3d-auxiliary";
+import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines, ungroundedFreePointIdsAt } from "../scene3d-auxiliary";
 import {
   DEFAULT_ANNOTATION_VIEW,
   annotationsAt,
@@ -22,6 +22,7 @@ import {
   objectsAt,
   toNumber,
   toVec3,
+  vatThietDienTaiBuoc,
   type Scene3D,
   type SceneObject,
   type Vec3,
@@ -31,7 +32,7 @@ import { vaiTroKhoi, vaiTroMien } from "../scene3d-roles";
 import { diemTaiDinhThietDien, laDiemPhuDungMatPhang } from "../scene3d-subentities";
 import {
   computeIllustrationFingerprint,
-  resolveFinalIllustrationState,
+  resolveIllustrationState,
 } from "./illustration-identity";
 import {
   adaptiveLabelSizing,
@@ -224,6 +225,39 @@ function segmentMatchesAny(
 ): boolean {
   const tol = 1e-3 * Math.max(1, len3(sub3(b, a)));
   return refs.some(([ra, rb]) => isPointOnPolyEdge(a, ra, rb, tol) && isPointOnPolyEdge(b, ra, rb, tol));
+}
+
+function conicBoundingPoints(visibleObjects: readonly SceneObject[], quat: Quat4): Vec3[] {
+  const points: Vec3[] = [];
+  for (const o of visibleObjects) {
+    if (o.type === "circle3" && o.center && o.normal && o.radius_sq) {
+      const c = safeVec3(o.center, quat);
+      const n = safeVec3(o.normal, quat);
+      const r = Math.sqrt(Math.max(0, toNumber(o.radius_sq)));
+      if (c && n && r > 1e-6) {
+        const [e1, e2] = orthonormalTangentBasis(n);
+        for (let k = 0; k < 8; k += 1) {
+          const th = (k * Math.PI) / 4;
+          points.push(add3(c, add3(scale3(e1, r * Math.cos(th)), scale3(e2, r * Math.sin(th)))));
+        }
+      }
+    } else if (o.type === "ellipse3" && o.center && o.major_dir && o.minor_dir) {
+      const c = safeVec3(o.center, quat);
+      const m1 = safeVec3(o.major_dir, quat);
+      const m2 = safeVec3(o.minor_dir, quat);
+      const a = Math.sqrt(Math.max(0, toNumber(o.semi_major_sq ?? "0")));
+      const b = Math.sqrt(Math.max(0, toNumber(o.semi_minor_sq ?? "0")));
+      if (c && m1 && m2 && a > 1e-6 && b > 1e-6) {
+        const u1 = norm3(m1);
+        const u2 = norm3(m2);
+        for (let k = 0; k < 8; k += 1) {
+          const th = (k * Math.PI) / 4;
+          points.push(add3(c, add3(scale3(u1, a * Math.cos(th)), scale3(u2, b * Math.sin(th)))));
+        }
+      }
+    }
+  }
+  return points;
 }
 
 function computeClippedPlaneQuad(
@@ -481,10 +515,18 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     return emptyFailResult("invalid_scene");
   }
 
-  const renderState = resolveFinalIllustrationState(scene);
+  const renderState = resolveIllustrationState(scene, options.stepIndex);
   const step = renderState.renderStepIndex;
   const fingerprint = computeIllustrationFingerprint(scene, step);
-  const rawVisible = objectsAt(scene, step);
+  const progress = new Map(
+    (scene.formation?.steps[step]?.geometry_progress ?? []).map((item) => [item.object_id, item]),
+  );
+  const ungrounded = ungroundedFreePointIdsAt(scene, step);
+  const rawVisible = objectsAt(scene, step).flatMap((object) => {
+    if (ungrounded.has(object.id)) return [];
+    const visible = vatThietDienTaiBuoc(object, progress.get(object.id));
+    return visible ? [visible] : [];
+  });
   const hiddenAux = auxiliaryHiddenAt(scene, step, false, null);
   const measPlanes = measurementOnlyPlanes(scene);
   const measLines = measurementOnlyLines(scene);
@@ -626,7 +668,8 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
   }
 
-  const viewpointCtx = buildViewpointContext(visibleObjects, quat, curvedVolumes, scene, rawVisible);
+  const conicBounds = conicBoundingPoints(visibleObjects, quat);
+  const viewpointCtx = buildViewpointContext(visibleObjects, quat, curvedVolumes, scene, rawVisible, conicBounds);
   if (viewpointCtx.corePoints.length < 2) {
     return emptyFailResult("empty_framing", viewpointCtx.corePoints.length);
   }
@@ -723,34 +766,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
   }
 
-  for (const o of visibleObjects) {
-    if (o.type === "circle3" && o.center && o.normal && o.radius_sq) {
-      const c = safeVec3(o.center, quat);
-      const n = safeVec3(o.normal, quat);
-      const r = Math.sqrt(Math.max(0, toNumber(o.radius_sq)));
-      if (c && n && r > 1e-6) {
-        const [e1, e2] = orthonormalTangentBasis(n);
-        for (let k = 0; k < 8; k += 1) {
-          const th = (k * Math.PI) / 4;
-          corePts3.push(add3(c, add3(scale3(e1, r * Math.cos(th)), scale3(e2, r * Math.sin(th)))));
-        }
-      }
-    } else if (o.type === "ellipse3" && o.center && o.major_dir && o.minor_dir) {
-      const c = safeVec3(o.center, quat);
-      const m1 = safeVec3(o.major_dir, quat);
-      const m2 = safeVec3(o.minor_dir, quat);
-      const a = Math.sqrt(Math.max(0, toNumber(o.semi_major_sq ?? "0")));
-      const b = Math.sqrt(Math.max(0, toNumber(o.semi_minor_sq ?? "0")));
-      if (c && m1 && m2 && a > 1e-6 && b > 1e-6) {
-        const u1 = norm3(m1);
-        const u2 = norm3(m2);
-        for (let k = 0; k < 8; k += 1) {
-          const th = (k * Math.PI) / 4;
-          corePts3.push(add3(c, add3(scale3(u1, a * Math.cos(th)), scale3(u2, b * Math.sin(th)))));
-        }
-      }
-    }
-  }
+  corePts3.push(...conicBounds);
 
   for (const w of allWitnesses) {
     corePts3.push(rotateByQuat(w.from, quat), rotateByQuat(w.foot, quat));
@@ -1331,7 +1347,6 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     readonly strokeHex: string;
     readonly fillRgba: string;
     readonly fillVisible: boolean;
-    readonly closed: boolean;
     readonly edgeSpans: Array<{ readonly a: Vec3; readonly b: Vec3; readonly spans: ReturnType<typeof classifySegmentSpansOrtho> }>;
     readonly parallelEdgePairs: readonly [Vec3, Vec3][];
   }> = [];
@@ -1351,7 +1366,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       && (o.polygon || o.vertices)?.length
     ) {
       const rawPoly = (o.polygon ?? o.vertices)!.map((v) => rotateByQuat(toVec3(v), quat));
-      if (rawPoly.length < 3) continue;
+      if (rawPoly.length < (o.closed === false ? 2 : 3)) continue;
       const role = vaiTroMien(o);
       const isCoordIntercept = coordInterceptIds.has(o.id);
       const isSection = role === "section" || o.type === "section";
@@ -1366,8 +1381,9 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
           ? ILLUSTRATION_PALETTE.sectionFill
           : "rgba(37, 99, 235, 0.14)";
       const edgeSpans: Array<{ readonly a: Vec3; readonly b: Vec3; readonly spans: ReturnType<typeof classifySegmentSpansOrtho> }> = [];
-      if (!isCoordIntercept && o.closed !== false) {
-        for (let i = 0; i < rawPoly.length; i += 1) {
+      if (!isCoordIntercept) {
+        const edgeCount = o.closed === false ? rawPoly.length - 1 : rawPoly.length;
+        for (let i = 0; i < edgeCount; i += 1) {
           const a = rawPoly[i]!;
           const b = rawPoly[(i + 1) % rawPoly.length]!;
           sectionEdgeRefs3.push([a, b]);
@@ -1382,7 +1398,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         }
       }
       const parallelEdgePairs: [Vec3, Vec3][] = [];
-      if (o.type === "section" && o.steps?.length) {
+      if (o.type === "section" && o.closed !== false && o.steps?.length) {
         for (const st of o.steps) {
           if (st.parallel_face_edge && st.a && st.b) {
             parallelEdgePairs.push([rotateByQuat(toVec3(st.a), quat), rotateByQuat(toVec3(st.b), quat)]);
@@ -1394,8 +1410,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         isCoordIntercept,
         strokeHex,
         fillRgba,
-        fillVisible: o.fill_visible !== false,
-        closed: o.closed !== false,
+        fillVisible: o.closed !== false && o.fill_visible !== false,
         edgeSpans,
         parallelEdgePairs,
       });
@@ -1817,6 +1832,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         kind: "polygon",
         points: poly3.map(toPx),
         fill: ILLUSTRATION_PALETTE.shellFillBase,
+        ...(visibleSolids.length === 0 ? { stroke: ILLUSTRATION_PALETTE.edgeSolid, strokeWidth: 1.3 } : {}),
       });
     }
 
@@ -2025,38 +2041,36 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
           fill: sec.fillRgba,
         });
       }
-      if (sec.closed) {
-        for (const { a, b, spans } of sec.edgeSpans) {
-          const pA = toPx(a);
-          const pB = toPx(b);
-          obstacleSegments2d.push([pA[0], pA[1], pB[0], pB[1]]);
-          const ab = sub3(b, a);
-          for (const sp of spans) {
-            const sA = toPx(add3(a, scale3(ab, sp.t0)));
-            const sB = toPx(add3(a, scale3(ab, sp.t1)));
-            if (sp.visibility === "HIDDEN") {
-              layerSectionHidden.push({
-                kind: "line",
-                x1: sA[0],
-                y1: sA[1],
-                x2: sB[0],
-                y2: sB[1],
-                stroke: sec.strokeHex,
-                strokeWidth: 1.45,
-                strokeDasharray: "3,2.2",
-                strokeOpacity: 0.85,
-              });
-            } else {
-              layerSectionVisible.push({
-                kind: "line",
-                x1: sA[0],
-                y1: sA[1],
-                x2: sB[0],
-                y2: sB[1],
-                stroke: sec.strokeHex,
-                strokeWidth: 2.0,
-              });
-            }
+      for (const { a, b, spans } of sec.edgeSpans) {
+        const pA = toPx(a);
+        const pB = toPx(b);
+        obstacleSegments2d.push([pA[0], pA[1], pB[0], pB[1]]);
+        const ab = sub3(b, a);
+        for (const sp of spans) {
+          const sA = toPx(add3(a, scale3(ab, sp.t0)));
+          const sB = toPx(add3(a, scale3(ab, sp.t1)));
+          if (sp.visibility === "HIDDEN") {
+            layerSectionHidden.push({
+              kind: "line",
+              x1: sA[0],
+              y1: sA[1],
+              x2: sB[0],
+              y2: sB[1],
+              stroke: sec.strokeHex,
+              strokeWidth: 1.45,
+              strokeDasharray: "3,2.2",
+              strokeOpacity: 0.85,
+            });
+          } else {
+            layerSectionVisible.push({
+              kind: "line",
+              x1: sA[0],
+              y1: sA[1],
+              x2: sB[0],
+              y2: sB[1],
+              stroke: sec.strokeHex,
+              strokeWidth: 2.0,
+            });
           }
         }
       }

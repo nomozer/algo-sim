@@ -70,9 +70,10 @@ describe("AXO Pedagogical Simulation Presentation Policy & Cross-Family Verifica
       const { raw, world } = loadCatalogScene("cau-cat-mat-phang");
       const plan = buildPedagogicalConstructionPlan(world);
 
-      // Engine & internal GoalCompletion retain verified r = 4 and S = 16π
+      // The learner's construction includes both target quantities.
       expect(plan.goalCompletion.status).toBe("reached");
-      expect(plan.goalCompletion.items.map((it) => it.valueText)).toEqual(["4", "16π"]);
+      expect(plan.goalCompletion.items.map((it) => it.kind)).toEqual(["radius", "area"]);
+      expect(plan.goalCompletion.items.map((it) => it.valueText)).toEqual([null, null]);
       const analysis = phanTichToanHocCuaCanh(raw, null);
       expect(analysis.requestedResults.length).toBeGreaterThanOrEqual(2);
 

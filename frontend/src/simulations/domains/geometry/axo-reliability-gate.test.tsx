@@ -654,7 +654,7 @@ describe("AXO Mathematical & Pedagogical Reliability Gate", () => {
   });
 
   describe("Gate 5 — Mathematical Result Completeness & Mandatory Sphere Case (cau-cat-mat-phang)", () => {
-    it("verifies cau-cat-mat-phang end-to-end: R=5, d(I,(P))=3, visible right-triangle witnesses (IH, HM, IM) at Step 3, and verified results 4 & 16π without fake 3D answer objects", () => {
+    it("verifies given measurements, the right-triangle witnesses (IH, HM, IM) and both geometric goals for cau-cat-mat-phang", () => {
       const { world, desc, title } = loadCatalogScene("cau-cat-mat-phang");
       const plan = buildPedagogicalConstructionPlan(world);
       expect(plan.steps.length).toBe(5);
@@ -681,18 +681,19 @@ describe("AXO Mathematical & Pedagogical Reliability Gate", () => {
       );
       expect(answerHolders).toEqual([]);
 
-      // 4. Verified GoalCompletion items for r = 4 and S = 16π with clean Vietnamese labels & formulas
+      // 4. Verified geometric goals retain their carriers and Vietnamese labels.
       expect(plan.goalCompletion.status).toBe("reached");
       expect(plan.goalCompletion.items.length).toBe(2);
       const rItem = plan.goalCompletion.items.find((it) => it.id === "r")!;
       const sItem = plan.goalCompletion.items.find((it) => it.id === "S")!;
       expect(rItem.label).toBe("Bán kính đường tròn thiết diện");
-      expect(rItem.valueText).toBe("4");
+      expect(rItem.valueText).toBeNull();
       expect(rItem.provenance).toBe("DERIVED_VERIFIED");
-      expect(rItem.witnessSummary).toMatch(/R\s*=\s*5.*d\(I,\s*\(P\)\)\s*=\s*3/u);
+      expect(rItem.carrierIds).toContain("C");
       expect(sItem.label).toBe("Diện tích hình tròn thiết diện");
-      expect(sItem.valueText).toBe("16π");
+      expect(sItem.valueText).toBeNull();
       expect(sItem.provenance).toBe("DERIVED_VERIFIED");
+      expect(sItem.carrierIds).toContain("C");
 
       // Early steps keep answers hidden; the final conclusion publishes the verified goals.
       const ssrStep1 = renderToString(
@@ -723,7 +724,8 @@ describe("AXO Mathematical & Pedagogical Reliability Gate", () => {
       for (const item of cauPlan.goalCompletion.items) {
         expect(item.label).not.toContain("(S)");
       }
-      expect(cauPlan.goalCompletion.items.map((it) => it.valueText)).toContain("36π");
+      expect(cauPlan.goalCompletion.items.map((it) => it.kind)).toContain("volume");
+      expect(cauPlan.goalCompletion.items.every((it) => it.valueText === null)).toBe(true);
       const cauHtml = renderToString(<AxoWorkspaceV62 scene={cauPlan.scene} de={cauDesc} tieuDe={cauTitle} />);
       expect(cauHtml).not.toContain('id="dock-math-results"');
       expect(cauHtml).not.toContain('id="dock-goal-reveal"');
@@ -851,7 +853,8 @@ describe("AXO Mathematical & Pedagogical Reliability Gate", () => {
       const basePlan = buildPedagogicalConstructionPlan(world);
       expect(basePlan.goalCompletion.status).toBe("reached");
       expect(basePlan.goalCompletion.items[0]?.provenance).toBe("DERIVED_VERIFIED");
-      expect(basePlan.goalCompletion.items[0]?.valueText).toContain("2");
+      expect(basePlan.goalCompletion.items[0]?.carrierIds).toContain("C");
+      expect(basePlan.goalCompletion.items[0]?.valueText).toBeNull();
 
       // 2) Asking for cylinder volume V on the SAME unmodified cylinder (without mutating O′.source!) MUST fail closed
       const cylScene = structuredClone(raw);

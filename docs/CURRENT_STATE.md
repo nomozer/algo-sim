@@ -5,13 +5,14 @@
 ---
 
 ## 1. Version & Identity
+- **Candidate 174 under qualification.** The source and cache lock use `174`. Candidate `173` remains the last completed product qualification baseline. See [evaluation results](evaluation/results.md) for the current Candidate 174 checks and [open issues](OPEN_ISSUES.md) for remaining release blockers.
 - **Product:** AlgoSim — Interactive 3D Spatial Geometry Simulation System (Vietnamese Grades 11–12).
 - **Repository & Branch:** `WT-MAIN`, branch `main` (frontend `package.json`: `"0.1.0"`).
 - **Product / Candidate / Freeze Commits:** Product `660bd94582628c5d5538009df2664caa397c0ebe` (building on `95656fa4d7798530236204a3561a46919aa2f1b0`), Candidate / `v173` Fixtures `617fd251282070d36b07fab331018fd248577c28`, Candidate `173` Freeze `4418a28d057c5007160eb214f40c860efc33ea58` (see [`evaluation/reproducibility.md`](evaluation/reproducibility.md) for full hashes and preserved `research-candidate-168`, `169`, `170`, `171`, `172` identities).
 
 ## 2. Active Evaluation Candidate & Cache Identity
-- **Active Candidate:** `173` (`CACHE_VERSION = "173"`, `188` measured files, `tree_hash = 62f92cace494b8b055c9dda3add72098c78c93279d8eee3fd4b4cdf6797cdfcd`; advancing from Candidate `172`, freeze `0146161916971395f4da4d39a453c5ef56c53fe6`).
-- **Cache Version:** `"173"` (`semantic_environment_hash = 74f117eed23d85975d88e6359719c9076e90381a9667055525335715fb452792`, sync-locked across `backend/app/main.py`, `frontend/vite.config.ts`, `backend/scripts/lock_cache_identity.py`, and [`evaluation/reproducibility.md`](evaluation/reproducibility.md)).
+- **Last qualified evaluation baseline:** `173` (`188` measured files, `tree_hash = 62f92cace494b8b055c9dda3add72098c78c93279d8eee3fd4b4cdf6797cdfcd`).
+- **Working cache version:** `"174"` (`semantic_environment_hash = 4aa78172a272ebd7f1a276df821d81eccb8b62b64bfa2fddb913242f98438dff`). [`reproducibility.md`](evaluation/reproducibility.md) records the verification commands and historical identities.
 - **Preserved References:** Tag `research-candidate-168` (`0d12515989a7863344449bf13f0c8af72acb1098`), Candidates `169` / `170` / `171` / `172`, and preview fixture bundles `fixtures-hybrid-preview-v168` / `v170` / `v171` / `v172` remain untouched alongside `v173` (`41/41` verified).
 
 ## 3. Runtime & Model Configuration
@@ -51,7 +52,7 @@
 
 ## 11. Release Status (Strict Separation)
 - **Local Product Qualification:** Local Gate A/B/C/D passed on Candidate `173` (`4418a28d0`); Gate E (`Docker Linux 4c/4G`) blocked on stopped local `com.docker.service`.
-- **Owner Acceptance:** Ready for live local inspection on `http://localhost:3000` (with Docker Gate E pending `com.docker.service` start).
+- **Owner Acceptance:** Candidate `174` remains under evaluation. The local workspace is `http://localhost:3000` when the development runtime is running.
 - **Software Release / Tagging:** Held pending Owner acceptance (no `git push`, no `v1.0.0` version bump or release tag).
 - **Production Deployment:** Frontend Vercel verified at `https://hoclieu.tech`; backend VPS & managed PG16 `PENDING`.
 - **Scientific Validation (`H-1`):** `NOT_MEASURED`.

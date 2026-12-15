@@ -281,7 +281,7 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
       "chop-thiet-dien-ba-diem": 12,
       "lap-phuong-thiet-dien-bat-ky": 12,
       "khoang-cach-diem-mat-phang-nghieng": 7,
-      "goc-nhi-dien-hai-mat-phang": 9,
+      "goc-nhi-dien-hai-mat-phang": 8, // Mặt bên (SBC) đã được dựng khi khép khối.
       "khoang-cach-hai-duong-cheo-nhau": 10,
       "lang-tru-tam-giac-thiet-dien": 11,
       "mat-cau-cat-mat-phang": 7,

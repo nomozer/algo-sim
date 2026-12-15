@@ -75,7 +75,8 @@ import {
   resolveVisibleEqualSegmentMarks,
 } from "./scene3d-annotations";
 export { isCoplanarOrRedundantRightAngleMarker, resolveVisibleEqualSegmentMarks };
-import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines } from "./scene3d-auxiliary";
+import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines, ungroundedFreePointIdsAt } from "./scene3d-auxiliary";
+export { ungroundedFreePointIdsAt };
 import { diemTaiDinhThietDien, entitiesPresentAt, isSubEntity, laDiemPhuDungMatPhang, parentSolidOf, sectionDetails, withSubEntities } from "./scene3d-subentities";
 import { maTranKhung } from "./scene3d-chart";
 import { chonHuongNhin, huongLenHienThi, type Diem3, type TuyChonHuongNhin } from "./scene3d-camera";
@@ -1159,7 +1160,8 @@ export function resolveStepGoalKind(
         o.type === "perpendicular_witness"
         || o.semantic_role === "CERTIFIED_RELATION_MARKER"
         || (o.type === "quantity"
-          && String((o as unknown as Record<string, unknown>).value ?? "").trim() === "0"),
+          && (resolveCertifiedMeasuredRelation(o) !== null
+            || isLinePerpPlaneRelation(o.annotation?.witness?.relation))),
     )
   ) {
     return "Verify";
@@ -2799,10 +2801,24 @@ export function resolvePlaneSectionVisibility(
 
   const visAtStep = objectsAt(scene, k);
   const visStepIds = new Set(visAtStep.map((o) => o.id));
+  const presentCuts = visAtStep.filter(
+    (x) =>
+      (x.type === "section"
+        || x.type === "circle3"
+        || x.type === "ellipse3"
+        || (x.type === "polygon3" && vaiTroMien(x) === "section" && !isCoordinatePlaneInterceptPolygon(scene, x)))
+      && (x.depends ?? []).includes(planeObj.id),
+  );
+  const hasConsolidatedTraceInCurrentStep = effStart < k && presentCuts.some((cut) =>
+    (cut.type === "section" || cut.type === "polygon3")
+    && scene.events.slice(effStart, k + 1).some((ev) => ev.action === "EXTEND" && ev.object === cut.id),
+  );
+  const carrierActiveDuringTrace = hasConsolidatedTraceInCurrentStep
+    && isObjectActiveAtStepByContract(scene, planeObj, effStart) !== false;
 
   // Mặt phẳng khung dựng trung gian hoặc mặt phẳng cắt đã thu hồi (`visibility_lifecycle.hide_after_step` / `retired_ids`)
   // tự ẩn sau khi hoàn tất bước dựng đối tượng đích, khôi phục khi bật `Hình phụ`, quay lại bước cũ, hoặc chọn trực tiếp.
-  if (!directlySelected) {
+  if (!directlySelected && !carrierActiveDuringTrace) {
     const fSteps = scene.formation?.steps ?? [];
     const curFStep = fSteps.find((s) => s.step_index === k) ?? fSteps[k];
     const contractActive = isObjectActiveAtStepByContract(scene, planeObj, k);
@@ -2926,8 +2942,6 @@ export function resolvePlaneSectionVisibility(
       }),
     );
 
-    const presentCuts = cutResults.filter((c) => visStepIds.has(c.id));
-
     if (cutsSphere) {
       if (directlySelected || isNewlyCreatedPlane) {
         return {
@@ -2978,19 +2992,6 @@ export function resolvePlaneSectionVisibility(
       const filledNow = prog ? prog.fill_visible : c.fill_visible !== false;
       return closedNow && filledNow;
     });
-
-    const hasConsolidatedTraceInCurrentStep =
-      effStart < k
-      && presentCuts.some((c) => {
-        if (c.type !== "section" && c.type !== "polygon3") return false;
-        for (let idx = effStart; idx <= k; idx += 1) {
-          const ev = scene.events[idx];
-          if (ev && ev.action === "EXTEND" && ev.object === c.id) {
-            return true;
-          }
-        }
-        return false;
-      });
 
     const hasExtendedObliqueCut = (() => {
       const depPts = (planeObj.depends ?? [])
@@ -3778,6 +3779,7 @@ export function resolveStepVisualRoles(
     if (
       hiddenAux.has(o.id)
       && (isExplicitLifecycleRetired || lc !== undefined)
+      && o.type !== "plane3"
       && !auxiliaryShown
       && !selectedConnectedAuxIds.has(o.id)
     ) {
@@ -7803,50 +7805,6 @@ function structuralApexSymsOfScene(scene: Pick<Scene3D, "objects">): Set<string>
     }
   }
   return apexSyms;
-}
-
-/**
- * Tập các `point3` tự do (`origin === "free"`) CHƯA tham gia vào bất kỳ đối tượng hình học nào đang hiện ở bước `step`
- * (ví dụ đỉnh `S` ở bước 1 khi mới dựng đáy `ABCD`, chưa dựng đường cao `SA`).
- * Không áp dụng ở bước `INIT` rỗng hoặc cảnh chỉ có các điểm rời.
- */
-export function ungroundedFreePointIdsAt(scene: Scene3D, step: number): Set<string> {
-  const k = clampStep(scene, step);
-  const present = objectsAt(scene, k);
-  const nonPointVisualPresent = present.filter(
-    (o) => o.type !== "point3" && o.render !== "readout" && o.render !== "non_visual" && !isSubEntity(o.id),
-  );
-  if (nonPointVisualPresent.length === 0) return new Set();
-
-  const referencedAnywhere = new Set<string>();
-  for (const o of scene.objects) {
-    if (o.type === "point3" || o.render === "readout" || o.render === "non_visual" || isSubEntity(o.id)) continue;
-    for (const id of [...(o.depends ?? []), ...(o.vertex_ids ?? []), ...(o.endpoint_ids ?? [])]) {
-      referencedAnywhere.add(id);
-    }
-  }
-
-  const groundedNow = new Set<string>();
-  for (const o of nonPointVisualPresent) {
-    for (const id of [...(o.depends ?? []), ...(o.vertex_ids ?? []), ...(o.endpoint_ids ?? [])]) {
-      groundedNow.add(id);
-    }
-  }
-  const snap = scene.formation?.steps[k];
-  for (const id of snap?.focus_ids ?? []) groundedNow.add(id);
-  for (const ev of scene.events) {
-    if (ev.step_index > k || ev.action === "INIT") continue;
-    if (ev.object) groundedNow.add(ev.object);
-    for (const id of ev.objects ?? []) groundedNow.add(id);
-  }
-
-  const out = new Set<string>();
-  for (const o of present) {
-    if (o.type === "point3" && o.origin === "free" && referencedAnywhere.has(o.id) && !groundedNow.has(o.id)) {
-      out.add(o.id);
-    }
-  }
-  return out;
 }
 
 export type EpistemicConclusionLevel =
@@ -14133,6 +14091,60 @@ const _pedPlanNoSplitCache = new WeakMap<Scene3D, CachedPedPlanEntry>();
  * `CONSTRUCT_LATERAL_BOUNDARY` (khi backend gộp `SA` vào cùng sự kiện `canh_ben` với `SB, SC, SD`).
  * Tuyệt đối KHÔNG tự sinh bước `SA ⊥ (ABCD)` khi dữ kiện không có nhân chứng vuông góc hợp lệ.
  */
+const sourceEventIndex = Symbol("sourceEventIndex");
+type SourceIndexedEvent = SceneEvent & { [sourceEventIndex]?: number };
+
+function remapPresentationLifecycle(scene: Scene3D, sourceEventCount: number): Scene3D {
+  const positions = new Map<number, number[]>();
+  const events = scene.events.map((event: SourceIndexedEvent, index) => {
+    const { [sourceEventIndex]: sourceIndex, ...clean } = event;
+    if (sourceIndex !== undefined) {
+      const existing = positions.get(sourceIndex);
+      if (existing) existing.push(index);
+      else positions.set(sourceIndex, [index]);
+    }
+    return clean;
+  });
+  if (events.length === sourceEventCount
+    && events.every((_, index) => positions.get(index)?.[0] === index)) {
+    return { ...scene, events };
+  }
+  const lastStep = events.length - 1;
+  const eventStart = (step: number) => positions.get(step)?.[0] ?? step;
+  const endOfWindow = (step: number) => step >= sourceEventCount - 1 ? lastStep : eventStart(step + 1) - 1;
+
+  const objects = scene.objects.map((obj) => {
+    const life = obj.visibility_lifecycle;
+    if (!life || life.first_step < 0 || life.hide_after_step === -1) return obj;
+    const firstPositions = positions.get(life.first_step);
+    // One source event may create multiple objects that the presentation splits across steps.
+    const objectStart = firstPositions?.find((index) => {
+      const event = events[index];
+      return event.object === obj.id || event.objects?.includes(obj.id);
+    }) ?? eventStart(life.first_step);
+    const startOfWindow = (step: number) => step === life.first_step ? objectStart : eventStart(step);
+    const activeWindows = life.active_windows?.map(([start, end]): [number, number] => {
+      const nextStart = startOfWindow(start);
+      return [nextStart, Math.max(nextStart, endOfWindow(end))];
+    }).sort((a, b) => a[0] - b[0]);
+    const remapSteps = (steps?: number[]) => steps?.map(startOfWindow).sort((a, b) => a - b);
+    return {
+      ...obj,
+      visibility_lifecycle: {
+        ...life,
+        first_step: objectStart,
+        hide_after_step: life.hide_after_step === null
+          ? null
+          : Math.max(objectStart, endOfWindow(life.hide_after_step)),
+        active_windows: activeWindows,
+        active_steps: remapSteps(life.active_steps),
+        reappear_steps: remapSteps(life.reappear_steps),
+      },
+    };
+  });
+  return { ...scene, events, objects };
+}
+
 function splitBundledCertifiedHeight(baseScene: Scene3D): { scene: Scene3D; didSplit: boolean } {
   const byId = new Map(baseScene.objects.map((o) => [o.id, o]));
   let targetEventIdx = -1;
@@ -14196,7 +14208,8 @@ function splitBundledCertifiedHeight(baseScene: Scene3D): { scene: Scene3D; didS
   );
 
   const origEv = baseScene.events[targetEventIdx];
-  const evHeight: SceneEvent = {
+  const evHeight: SourceIndexedEvent = {
+    [sourceEventIndex]: (origEv as SourceIndexedEvent)[sourceEventIndex],
     step_index: targetEventIdx,
     action: "CREATE",
     object: heightId,
@@ -17803,11 +17816,17 @@ export function buildPedagogicalConstructionPlan(
   }
 
   // Bước N1: Triển khai nền tảng khối nguyên khối (đa diện + tròn xoay) và tách đường cao có nhân chứng vuông góc
+  // Keep the original event identity through inserted, split and reordered presentation steps.
+  const indexedInput = {
+    ...cleanInput,
+    events: cleanInput.events.map((event, index) => ({ ...event, [sourceEventIndex]: index })),
+  };
+  propagateSceneLineage(indexedInput, cleanInput);
   const { scene: polyScene, didExpand: didExpandPoly } = splitHeight
-    ? expandPrimaryPolyhedralFoundation(cleanInput)
-    : { scene: cleanInput, didExpand: false };
+    ? expandPrimaryPolyhedralFoundation(indexedInput)
+    : { scene: indexedInput, didExpand: false };
   propagateSceneLineage(polyScene, cleanInput);
-  if (hasRegisteredOrigin && polyScene !== cleanInput) {
+  if (hasRegisteredOrigin && polyScene !== indexedInput) {
     const prevExact = exactSceneOriginOf(cleanInput);
     const exactPoly = expandPrimaryPolyhedralFoundation(prevExact);
     registerExactSceneOrigin(polyScene, exactPoly.scene);
@@ -19493,11 +19512,11 @@ export function buildPedagogicalConstructionPlan(
       rebuiltFormation = { steps: newFormationSteps };
     }
 
-    orderedSemanticScene = {
+    orderedSemanticScene = remapPresentationLifecycle({
       ...workScene,
       events: rebuiltEvents,
       ...(rebuiltFormation ? { formation: rebuiltFormation } : {}),
-    };
+    }, cleanInput.events.length);
   }
 
   const outScene: Scene3D = !needsRebuild
@@ -19556,7 +19575,9 @@ export function buildPedagogicalConstructionPlan(
           && o.render !== "readout"
           && o.render !== "non_visual"
           && !ungrounded.has(o.id)
-          && !auxHidden.has(o.id)
+          && (!auxHidden.has(o.id) || (o.type === "plane3"
+            && resolvePlaneSectionVisibility(orderedSemanticScene, o, anchor, false, null, startAnchor)
+              .lifecycleStage === "consolidated_section_support"))
           && !dupPlaneIds.has(o.id)
           && !measOnlyIds.has(o.id),
       )

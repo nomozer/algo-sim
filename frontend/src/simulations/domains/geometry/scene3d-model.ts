@@ -1449,6 +1449,19 @@ export function objectsAt(scene: Scene3D, step: number): SceneObject[] {
   return scene.objects.filter((o) => hien.has(o.id));
 }
 
+/** Projects the section boundary and fill authorized at a construction step. */
+export function vatThietDienTaiBuoc(o: SceneObject, progress?: GeometryProgress): SceneObject | null {
+  if (o.type !== "section" || !progress || !o.polygon) return o;
+  const count = progress.visible_edge_ids.length;
+  if (count === 0) return null;
+  return {
+    ...o,
+    polygon: progress.closed ? o.polygon : o.polygon.slice(0, count + 1),
+    closed: progress.closed,
+    fill_visible: progress.fill_visible,
+  };
+}
+
 /** Đối tượng vừa được tạo/kéo dài ở bước này — dùng để làm nổi bật. */
 export function highlightedAt(scene: Scene3D, step: number): string[] {
   const k = clampStep(scene, step);
@@ -4718,11 +4731,17 @@ export function isDerivedQuantityMetricallyUnderdetermined(
   q: SceneObject,
 ): boolean {
   if (q.type !== "quantity") return false;
-  if (!hienBieuThucDaiLuong(q)) return true;
 
   const exact = exactSceneOriginOf(scene);
   const byId = new Map(exact.objects.map((o) => [o.id, o]));
   const exactQ = byId.get(q.id) ?? q;
+  const measure = exactQ.measured_quantity;
+  const hasMeasuredSubjects = Boolean(
+    exactQ.producer && measure?.producer === exactQ.producer && measure.quantity_kind
+    && Array.isArray(measure.subject_ids) && measure.subject_ids.length > 0
+    && measure.subject_ids.every((id) => byId.has(id) && exactQ.depends?.includes(id)),
+  );
+  if (!hienBieuThucDaiLuong(q) && !hasMeasuredSubjects) return true;
   if (hasNonRigidMetricSource(exactQ)) return true;
 
   const { illustrativePolyIds, unpinnedPointIds } = analyzeSceneMetricRigidity(scene);

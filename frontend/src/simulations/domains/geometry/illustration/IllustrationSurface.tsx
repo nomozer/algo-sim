@@ -19,6 +19,7 @@ import { ILLUSTRATION_PALETTE, type IllustrationModeResult } from "./illustratio
 
 export interface IllustrationSurfaceProps {
   readonly scene?: Scene3D | null;
+  readonly stepIndex?: number;
   readonly solidFamily?: string | null;
   readonly sourceKind?: "public_sample" | "personal_history" | "shared_link" | "workspace";
   readonly sourceId?: string;
@@ -37,6 +38,7 @@ export interface IllustrationSurfaceProps {
  */
 export const IllustrationSurface = React.memo(function IllustrationSurface({
   scene,
+  stepIndex,
   solidFamily,
   sourceKind = "personal_history",
   sourceId = "inline",
@@ -56,12 +58,13 @@ export const IllustrationSurface = React.memo(function IllustrationSurface({
       return null;
     }
     const scope = resolveIllustrationScope(sourceKind, userId);
-    return `${scope}|${sourceId}|${revisionKey ?? ""}|ref:${getIllustrationSceneRefId(scene)}`;
-  }, [canDeferBrowser, scene, sourceKind, sourceId, revisionKey, userId]);
+    return `${scope}|${sourceId}|${revisionKey ?? ""}|ref:${getIllustrationSceneRefId(scene)}|step:${stepIndex ?? "final"}`;
+  }, [canDeferBrowser, scene, sourceKind, sourceId, revisionKey, userId, stepIndex]);
 
   const warmProbe = useMemo(() => {
     const opts = {
       scene,
+      stepIndex,
       sourceKind,
       sourceId,
       revisionKey,
@@ -78,7 +81,7 @@ export const IllustrationSurface = React.memo(function IllustrationSurface({
     return warmHit
       ? { mode: "warm" as const, result: warmHit }
       : { mode: "cold" as const, result: null };
-  }, [scene, sourceKind, sourceId, revisionKey, userId, ariaLabel, canDeferBrowser]);
+  }, [scene, stepIndex, sourceKind, sourceId, revisionKey, userId, ariaLabel, canDeferBrowser]);
 
   const [asyncEntry, setAsyncEntry] = useState<{
     readonly key: string;
@@ -135,6 +138,7 @@ export const IllustrationSurface = React.memo(function IllustrationSurface({
       queueKey,
       {
         scene,
+        stepIndex,
         sourceKind,
         sourceId,
         revisionKey,
@@ -154,6 +158,7 @@ export const IllustrationSurface = React.memo(function IllustrationSurface({
   }, [
     canDeferBrowser,
     scene,
+    stepIndex,
     queueKey,
     warmProbe,
     needsWarmReveal,
@@ -176,6 +181,9 @@ export const IllustrationSurface = React.memo(function IllustrationSurface({
   }
 
   if (!result.ok) {
+    if (sourceKind === "workspace") {
+      return <div className="empty-state" role="status">Chưa có minh họa 2D ở bước này.</div>;
+    }
     return (
       <div className={className ?? "lib-card-saved-thumb"} data-illustration-status="fallback">
         <GeometryFamilyIcon family={normalizeGeometryFamily(solidFamily ?? "")} size={34} />

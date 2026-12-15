@@ -126,11 +126,25 @@ def resolve_audience_for_session(
         db.close()
 
 
+def _is_source_given(obj: dict[str, Any]) -> bool:
+    if obj.get("origin") == "given":
+        return True
+    source = obj.get("source")
+    return (
+        obj.get("type") == "quantity"
+        and obj.get("origin") == "free"
+        and not obj.get("producer")
+        and isinstance(source, dict)
+        and source.get("provenance") == "GIVEN"
+        and bool(source.get("fact_id"))
+    )
+
+
 def _strip_extra_student_keys_recursive(node: Any) -> Any:
     if isinstance(node, list):
         return [_strip_extra_student_keys_recursive(it) for it in node]
     if isinstance(node, dict):
-        is_non_given_qty = node.get("type") == "quantity" and node.get("origin") != "given"
+        is_non_given_qty = node.get("type") == "quantity" and not _is_source_given(node)
         out: dict[str, Any] = {}
         for k, v in node.items():
             if k in _EXTRA_STUDENT_STRIP_KEYS:
@@ -195,14 +209,13 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
         for obj in objects:
             if not isinstance(obj, dict):
                 continue
-            origin = str(obj.get("origin") or "").strip().lower()
             is_measurement = (
                 obj.get("type") == "quantity"
                 or obj.get("display_role") == "measurement"
                 or str(obj.get("producer") or "").startswith("measure.")
                 or (isinstance(obj.get("annotation"), dict) and obj["annotation"].get("role") == "result")
             )
-            if origin != "given" and is_measurement:
+            if is_measurement and not _is_source_given(obj):
                 oid = obj.get("id")
                 if isinstance(oid, str) and oid:
                     stripped_ids.add(oid)
@@ -235,8 +248,6 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
             )
             if not is_target_event:
                 continue
-            if sem_kind == "FINAL_RESULT":
-                ev["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
             details = ev.get("details")
             if isinstance(details, dict):
                 for mk in _MEASURE_VALUE_KEYS:
@@ -259,18 +270,11 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
             if isinstance(s_idx, int) and not isinstance(s_idx, bool):
                 sanitized_step_copy[s_idx] = safe_txt
 
-    non_meas_by_id = {
-        str(o.get("id")): o
-        for o in (objects if isinstance(objects, list) else ())
-        if isinstance(o, dict) and o.get("id") and str(o.get("id")) not in stripped_ids
-    }
     formation = sc.get("formation")
     if isinstance(formation, dict) and isinstance(formation.get("steps"), list):
         for st in formation["steps"]:
             if not isinstance(st, dict):
                 continue
-            if isinstance(st.get("readout_ids"), list) and stripped_ids:
-                st["readout_ids"] = [rid for rid in st["readout_ids"] if rid not in stripped_ids]
             sem_kind = str(st.get("semantic_kind") or "").strip()
             s_idx = st.get("step_index")
             focus_hit = any(fid in stripped_ids for fid in (st.get("focus_ids") or ()) if isinstance(fid, str))
@@ -280,22 +284,6 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
                 or focus_hit
             )
             if is_target_step:
-                if sem_kind == "FINAL_RESULT":
-                    st["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
-                if isinstance(st.get("focus_ids"), list) and focus_hit:
-                    clean_focus = [fid for fid in st["focus_ids"] if fid not in stripped_ids]
-                    if not clean_focus:
-                        vis_cands = [
-                            str(vid) for vid in (st.get("visible_ids") or ())
-                            if isinstance(vid, str) and vid in non_meas_by_id
-                        ]
-                        clean_focus = [
-                            vid for vid in vis_cands
-                            if non_meas_by_id[vid].get("type") in ("section", "solid", "curved_solid", "sphere3")
-                            or "target" in (non_meas_by_id[vid].get("display_group") or ())
-                            or "distance_witness" in (non_meas_by_id[vid].get("display_group") or ())
-                        ][:4]
-                    st["focus_ids"] = clean_focus
                 safe_txt = _safe_qualitative_measure_copy(
                     st.get("learner_text"),
                     None,

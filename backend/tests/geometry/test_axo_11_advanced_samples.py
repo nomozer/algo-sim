@@ -3,7 +3,9 @@ cho 11 bài toán hình học không gian THPT nâng cao trong Thư viện Axo."
 
 from __future__ import annotations
 
+import json
 from fractions import Fraction
+from pathlib import Path
 import pytest
 
 from app.simulation.geometry import (
@@ -18,6 +20,7 @@ from app.simulation.geometry import (
     kernel as K,
 )
 from app.simulation.geometry.radical import sqrt_rational
+from app.simulation.semantic_program.contract import SemanticProgramSpec
 from app.simulation.semantic_program.interpreter import (
     SemanticExecutionError,
     SemanticProgramInterpreter,
@@ -26,6 +29,62 @@ from scripts.build_advanced_geometry_samples import (
     BAI_MAU_NANG_CAO,
     build_all_advanced_samples,
 )
+from scripts.build_geometry_samples import BAI_MAU
+
+SAMPLE_DATA = Path(__file__).resolve().parents[3] / "frontend" / "src" / "data"
+
+
+@pytest.mark.parametrize("filename", ["advanced-geometry-samples.json", "geometry-samples.json"])
+def test_catalog_payload_exposes_geometry_without_computed_readouts(filename: str) -> None:
+    payload = json.loads((SAMPLE_DATA / filename).read_text(encoding="utf-8"))
+    assert len(payload["samples"]) == 11
+    assert "zero_measure_audit" not in payload
+
+    for sample in payload["samples"]:
+        scene = sample["envelope"]["scene3d"]
+        results = [
+            obj for obj in scene["objects"]
+            if obj["type"] == "quantity" and obj.get("origin") != "given"
+            and (obj.get("source") or {}).get("provenance") != "GIVEN"
+        ]
+        for obj in results:
+            for item in (obj, obj.get("measured_quantity") or {}, obj.get("annotation") or {}):
+                assert not ({"value", "exact", "display_value"} & item.keys()), (sample["id"], obj["id"])
+        for event in scene["events"]:
+            if event["action"] == "MEASURE":
+                assert "value" not in (event.get("measured_quantity") or {}), sample["id"]
+
+    sphere_sample = next(sample for sample in payload["samples"] if sample["id"] in (
+        "mat-cau-cat-mat-phang", "cau-cat-mat-phang",
+    ))
+    radius = next(obj for obj in sphere_sample["envelope"]["scene3d"]["objects"] if obj["id"] == "R")
+    assert radius["source"]["fact_id"]
+    assert radius["value"] == "5"
+
+
+def test_advanced_sample_kernel_still_certifies_zero_angle_measurements() -> None:
+    measurements = [
+        event["measured_quantity"]
+        for sample in build_all_advanced_samples()
+        for event in sample["envelope"]["scene3d"]["events"]
+        if event["action"] == "MEASURE"
+        and (event.get("measured_quantity") or {}).get("value") == "0"
+    ]
+    assert len(measurements) >= 11
+    assert all(mq["certified_relation"] == "perpendicular_lines" for mq in measurements)
+
+
+@pytest.mark.parametrize(("sample_id", "readouts"), [
+    ("cau-the-tich", {"R": "3", "V": "36π"}),
+    ("cau-cat-mat-phang", {"r": "4", "S": "16π"}),
+    ("tru-thiet-dien-tron", {"r": "2"}),
+    ("vuong-goc-chop", {"goc": "0"}),
+])
+def test_legacy_sample_kernel_keeps_exact_readouts(sample_id: str, readouts: dict[str, str]) -> None:
+    build = next(build for name, _, build in BAI_MAU if name == sample_id)
+    execution = SemanticProgramInterpreter().execute(SemanticProgramSpec.model_validate(build()))
+    assert execution.status == "completed"
+    assert {name: str(execution.final_memory[name]) for name in readouts} == readouts
 
 
 def test_11_advanced_samples_catalog_completeness_and_schema() -> None:

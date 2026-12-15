@@ -1,5 +1,6 @@
 import {
   anchorOfGeometryStep,
+  clampStep,
   geometryStepCount,
   geometryStepOf,
   stepCount,
@@ -18,11 +19,11 @@ export interface IllustrationRenderableState {
 }
 
 /**
- * Resolve the canonical completed renderable step using Layer 2 (`geometryTimeline`)
- * mapped back to its Layer 1 raw anchor index (`anchorOfGeometryStep`).
+ * Resolve the chosen raw construction anchor, defaulting to the completed geometry for thumbnails.
  */
-export function resolveFinalIllustrationState(
+export function resolveIllustrationState(
   scene: Scene3D | null | undefined,
+  stepIndex?: number,
 ): IllustrationRenderableState {
   if (!scene) {
     return {
@@ -34,8 +35,11 @@ export function resolveFinalIllustrationState(
   }
   const rawEventCount = stepCount(scene);
   const gCount = geometryStepCount(scene);
+  const requested = typeof stepIndex === "number" && Number.isFinite(stepIndex)
+    ? clampStep(scene, stepIndex)
+    : undefined;
   if (gCount <= 0) {
-    const fallbackStep = Math.max(0, rawEventCount - 1);
+    const fallbackStep = requested ?? Math.max(0, rawEventCount - 1);
     return {
       renderStepIndex: fallbackStep,
       geometryStepNumber: rawEventCount > 0 ? 1 : 0,
@@ -43,7 +47,7 @@ export function resolveFinalIllustrationState(
       rawEventCount,
     };
   }
-  const renderStepIndex = anchorOfGeometryStep(scene, gCount - 1);
+  const renderStepIndex = requested ?? anchorOfGeometryStep(scene, gCount - 1);
   const geometryStepNumber = geometryStepOf(scene, renderStepIndex) + 1;
   return {
     renderStepIndex,
@@ -197,7 +201,7 @@ export function getMemoizedIllustrationFingerprint(
   const resolvedStep =
     typeof renderStepIndex === "number"
       ? renderStepIndex
-      : resolveFinalIllustrationState(scene).renderStepIndex;
+      : resolveIllustrationState(scene).renderStepIndex;
   return sceneFingerprintMemo.get(scene)?.get(`${pipelineVersion}|${resolvedStep}`) ?? null;
 }
 
@@ -220,7 +224,7 @@ export function computeIllustrationFingerprint(
   const resolvedStep =
     typeof renderStepIndex === "number"
       ? renderStepIndex
-      : resolveFinalIllustrationState(scene).renderStepIndex;
+      : resolveIllustrationState(scene).renderStepIndex;
   const isImmutable = immutableScenes.has(scene);
   const memoKey = `${pipelineVersion}|${resolvedStep}`;
   let sceneMap = isImmutable ? sceneFingerprintMemo.get(scene) : undefined;

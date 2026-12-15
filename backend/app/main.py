@@ -1363,7 +1363,8 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       interior altitude causal ordering, non-base 3-perpendiculars face narration, opposing dihedral hinge markers,
 #       multi-goal passive-volume witness retention, student contract projection parity, and selective step explanations;
 #       rows `172:route-d*` MISS.
-CACHE_VERSION = "173"
+# 174: Source Gate grounding, step lifecycle, and student catalog projection.
+CACHE_VERSION = "174"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

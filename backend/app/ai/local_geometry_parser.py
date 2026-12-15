@@ -4958,7 +4958,10 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         pb_dh = m_ang_dh.group("pb").strip()
         if len(edge_dh) == 2 and len({pa_dh, *edge_dh}) == 3 and len({pb_dh, *edge_dh}) == 3:
             q_dh = _clean_quote(raw, ca + m_ang_dh.start("full"), ca + m_ang_dh.end("full"))
-            req_deg_dh = bool(_RX_S177.search(m_ang_dh.group("full")))
+            req_deg_dh = bool(
+                _RX_S176.search(m_ang_dh.group("full"))
+                or _RX_S177.search(ctext_norm[m_ang_dh.end("full"):])
+            )
             angle_spans.append((m_ang_dh.start("full"), m_ang_dh.end("full")))
             builder.math_goals.append(
                 {

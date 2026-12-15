@@ -2,7 +2,7 @@ import { registerPrivateThumbnailCacheClearHandler } from "../../../../state/aut
 import {
   computeIllustrationFingerprint,
   getMemoizedIllustrationFingerprint,
-  resolveFinalIllustrationState,
+  resolveIllustrationState,
   resolveIllustrationScope,
 } from "./illustration-identity";
 import { renderIllustrationMode } from "./illustration-renderer";
@@ -49,7 +49,7 @@ export function buildIllustrationLookupKey(options: IllustrationModeOptions): st
   const scope = resolveIllustrationScope(sourceKind, options.userId);
   let fingerprint = "no-scene";
   try {
-    const state = resolveFinalIllustrationState(options.scene);
+    const state = resolveIllustrationState(options.scene, options.stepIndex);
     fingerprint = computeIllustrationFingerprint(options.scene, state.renderStepIndex);
   } catch {
     return null;
@@ -85,7 +85,7 @@ export function peekIllustrationCachedIfMemoized(
   }
   let state;
   try {
-    state = resolveFinalIllustrationState(options.scene);
+    state = resolveIllustrationState(options.scene, options.stepIndex);
   } catch {
     return null;
   }

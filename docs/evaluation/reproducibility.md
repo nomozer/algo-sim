@@ -5,7 +5,7 @@
 ## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
 
 <!-- Sync-locked by backend/tests/test_current_state_identity.py -->
-- **Product `CACHE_VERSION`:** `"173"` (`backend/app/main.py`, `frontend/vite.config.ts`)
+- **Product `CACHE_VERSION`:** `"174"` (`backend/app/main.py`, `frontend/vite.config.ts`)
 - **Registry Counts:** `len(_CHU_KY) = 11`, `len(_KIEU_DUNG) = 9`, `len(_KIEU_DO) = 7` (`app.simulation.semantic_program.ir_static_check`)
 
 | Candidate | Role | Commit / Tag | `CACHE_VERSION` | `measured_system` Hash | `cache_identity.lock.json` Hash |
@@ -15,7 +15,9 @@
 | **170** | System Finalization (`CACHE_VERSION = 170`) | Freeze `172a35e8a905d7a34a46a24585cc3c90c96e0459` (Product `3241b9628dc7228bf84fc304c2506258d1713406`) | `"170"` (`188` files) | `246ce4e26178091eea86fc440d47ee8a843310220a74a0dd056b395dfd0642c8` | `ebe9a3cc3a6d2b2a84596109e7ded9a92dd472706b4870f541d5e8ae733d8c34` |
 | **171** | System Quality Closure (`CACHE_VERSION = 171`) | Freeze `d3d0ed6d83473585ab0c5733d0921332aaea0b60` (Product `26d3850ed1542c371dbf0eae00daaa701fdfecaf`) | `"171"` (`188` files) | `de166cea7c5ea70b6dcf172bbd51a6c9faea4d4a64a72a4633814d1249261da7` | `0e35e1c5e09e3cef816945509e0407acf0432f59b1b0000673860083ade9cc02` |
 | **172** | Final Quality & Documentation Acceptance (`CACHE_VERSION = 172`) | Freeze `0146161916971395f4da4d39a453c5ef56c53fe6` (Product `0e7aa5ce31bed922da863111c5cfbf3239277316`, Candidate `fef087cabb716572c2dfb080b04b870e9fc7c32a`) | `"172"` (`188` files) | `f0adbffb40f4d58fbf0500f861d15aabbb5528fe6ec79e5a1a360ae79fbb56d2` | `e95ade7dbc97d8739a6afc3f7386edb34fe4cd8d107f2b8e9de2e155802b11a3` |
-| **173** | Construction & Presentation Consolidation (`CACHE_VERSION = 173`) | Freeze `617fd251282070d36b07fab331018fd248577c28` (Product `660bd94582628c5d5538009df2664caa397c0ebe`) | `"173"` (`188` files) | `62f92cace494b8b055c9dda3add72098c78c93279d8eee3fd4b4cdf6797cdfcd` | `74f117eed23d85975d88e6359719c9076e90381a9667055525335715fb452792` |
+| **173** | Construction & Presentation Consolidation (`CACHE_VERSION = 173`) | Freeze `4418a28d057c5007160eb214f40c860efc33ea58` (Product `660bd94582628c5d5538009df2664caa397c0ebe`, Fixtures `617fd251282070d36b07fab331018fd248577c28`) | `"173"` (`188` files) | `62f92cace494b8b055c9dda3add72098c78c93279d8eee3fd4b4cdf6797cdfcd` | `74f117eed23d85975d88e6359719c9076e90381a9667055525335715fb452792` |
+
+The Candidate 174 working cache lock is `4aa78172a272ebd7f1a276df821d81eccb8b62b64bfa2fddb913242f98438dff`. The new live manifest was locked before evaluation at SHA-256 `88ea7794d39fbf34f9de2d764d2d1f644d474fbfc5ea4903498dee7390ea327a`. Runtime evidence lives under `<storage_root>/evidence/construction-quality-closure-c174/`.
 
 Archived manifests live under [`semantic-benchmark/archive/`](semantic-benchmark/archive/).
 

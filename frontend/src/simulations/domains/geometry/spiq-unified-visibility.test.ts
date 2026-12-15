@@ -13,6 +13,7 @@ import {
   type SceneObject,
 } from "./scene3d-model";
 import {
+  buildPedagogicalConstructionPlan,
   isObjectActiveAtStepByContract,
   normalizeOfficialSampleSemanticContract,
   resolvePlaneSectionVisibility,
@@ -269,6 +270,35 @@ function buildStudentAngleScene(goalKind: "angle_line_plane" | "angle_plane_plan
 }
 
 describe("SPIQ Unified Frontend Visibility & Student Angle Witness", () => {
+  it("keeps named intersections active at their reordered construction event", async () => {
+    const samples = [
+      ...(await loadPublicSamplePayloads()).values(),
+      ...(await loadLegacySamplePayloads()).values(),
+    ];
+    const observations: string[] = [];
+    const hidden: string[] = [];
+    for (const sample of samples) {
+      const scene = (sample.envelope as unknown as { scene3d: Scene3D }).scene3d;
+      const plan = buildPedagogicalConstructionPlan(scene);
+      for (const step of plan.steps) {
+        for (const id of step.targetIds) {
+          const point = plan.scene.objects.find((obj) => obj.id === id);
+          if (point?.type !== "point3" || !point.notation || !point.visibility_lifecycle
+            || point.construction_lineage?.mode !== "algebraic_line_plane_intersection") continue;
+          const visible = resolveStepVisualRoles(plan.scene, step.anchor).get(id)?.visible;
+          const ref = `${sample.id}/${id}@${step.anchor}`;
+          observations.push(ref);
+          if (!visible) hidden.push(ref);
+          if (step.startAnchor > 0 && point.visibility_lifecycle.first_step >= step.startAnchor) {
+            expect(isObjectActiveAtStepByContract(plan.scene, point, step.startAnchor - 1), ref).toBe(false);
+          }
+        }
+      }
+    }
+    expect(observations.length).toBeGreaterThan(0);
+    expect(hidden).toEqual([]);
+  });
+
   it("enforces multi-interval active_windows, hide_after_step, and superseded helper rules", () => {
     const sc = buildMultiIntervalReversibleScene();
     const byId = new Map(sc.objects.map((o) => [o.id, o]));

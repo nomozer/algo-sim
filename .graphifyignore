@@ -1,6 +1,7 @@
 .superpowers/
 .venv/
 backend/.venv/
+backend/.tmp/
 node_modules/
 frontend/node_modules/
 frontend/dist/

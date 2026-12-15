@@ -10,6 +10,7 @@ import {
   publicCatalogMeta,
   resolveGeometrySampleIdMeta,
   resolveSampleMetaByRouteToken,
+  sampleMetaByHistoryId,
   sampleMetaById,
   starterMetaEntries,
   stepCountOfEnvelopeLite,
@@ -40,6 +41,10 @@ describe("sample-catalog-meta & on-demand sample-loader parity", () => {
       expect(meta!.visibility).toBe(fullEntry.visibility);
       expect(meta!.configHash).toBe(configHashOf(fullEntry.envelope));
       expect(resolveGeometrySampleIdMeta({ envelope: fullEntry.envelope })).toBe(fullEntry.id);
+      expect(sampleMetaByHistoryId(meta!.historyId)?.id).toBe(fullEntry.id);
+      if (meta!.previousHistoryId) {
+        expect(sampleMetaByHistoryId(meta!.previousHistoryId)?.id).toBe(fullEntry.id);
+      }
 
       const raw = GEOMETRY_SAMPLES.find((s) => s.id === fullEntry.id)!;
       expect(problemTextForSample(fullEntry.id)).toBe(raw.problemText);

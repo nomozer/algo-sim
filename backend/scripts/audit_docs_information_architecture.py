@@ -35,6 +35,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -645,7 +646,8 @@ def audit_docs_layout(repo_root: Path, catalog_text: str | None = None) -> dict[
     if catalog_text is None:
         p = repo_root / HISTORICAL_REPORTS_CATALOG
         catalog_text = p.read_text(encoding="utf-8", errors="ignore") if p.is_file() else ""
-    catalog_targets = re.findall(r"\[`[^`]+`\]\(([^)#]+\.md)\)", catalog_text)
+    ownership_rows = [line for line in catalog_text.splitlines() if line.startswith("| **")]
+    catalog_targets = re.findall(r"\[`[^`]+`\]\(([^)#]+\.md)\)", "\n".join(ownership_rows))
     catalog_dir = (repo_root / HISTORICAL_REPORTS_CATALOG).parent
     resolved_catalog = [(catalog_dir / target).resolve() for target in catalog_targets]
     relative_catalog = [
@@ -666,6 +668,7 @@ def audit_docs_layout(repo_root: Path, catalog_text: str | None = None) -> dict[
     catalog_missing = sorted(
         target for target, path in zip(catalog_targets, resolved_catalog) if not path.is_file()
     )
+    duplicate_targets = sorted(path for path, count in Counter(relative_catalog).items() if count > 1)
     unexpected_dirs = sorted(p.name for p in docs_dir.iterdir() if p.is_dir() and p.name not in DOCS_SUBDIRS)
     return {
         "root_doc_count": len(root_docs),
@@ -674,10 +677,10 @@ def audit_docs_layout(repo_root: Path, catalog_text: str | None = None) -> dict[
         "missing_root": missing_root,
         "catalog_missing": catalog_missing,
         "overlap": [],
-        "duplicate_targets": [],
+        "duplicate_targets": duplicate_targets,
         "unexpected_dirs": unexpected_dirs,
         "valid": bool(catalog_targets) and not (
-            unclassified or missing_root or catalog_missing or unexpected_dirs
+            unclassified or missing_root or catalog_missing or unexpected_dirs or duplicate_targets
         ),
     }
 
