@@ -70,6 +70,7 @@ class SceneProjectionHooks:
     cau_canh_thiet_dien: Callable[[dict[str, Any], dict[str, Any], dict[str, dict[str, Any]]], str]
     nhan_canh_thiet_dien: Callable[[dict[str, Any], dict[str, Any], dict[str, dict[str, Any]]], str]
     cau_thiet_dien: Callable[[dict[str, Any], dict[str, dict[str, Any]]], str]
+    project_student_scene: Callable[[dict[str, Any]], dict[str, Any]]
 
 
 STEP_EDITOR_VERSION = "step-editor/1"
@@ -2305,6 +2306,41 @@ def _verify_point_role_assertion(
         return
 
 
+def _is_redacted_measurement(obj: dict[str, Any]) -> bool:
+    producer = obj.get("producer")
+    measure = obj.get("measured_quantity")
+    subjects = measure.get("subject_ids") if isinstance(measure, dict) else None
+    return bool(
+        obj.get("type") == "quantity"
+        and obj.get("origin") == "derived"
+        and obj.get("value") is None
+        and obj.get("exact") is None
+        and isinstance(producer, str)
+        and producer.startswith("measure.")
+        and isinstance(subjects, list)
+        and subjects
+        and measure.get("producer") == producer
+        and all(subject in (obj.get("depends") or ()) for subject in subjects)
+    )
+
+
+def _replay_redacted_measurements(
+    by_id: dict[str, dict[str, Any]], mem: dict[str, Any],
+) -> dict[str, Fraction | Radical]:
+    replayed: dict[str, Fraction | Radical] = {}
+    for oid, obj in by_id.items():
+        if not _is_redacted_measurement(obj):
+            continue
+        try:
+            value = _reevaluate_object(obj, mem, by_id)
+        except (GeometryError, KeyError, RadicalDomainError, StepEditRefusal):
+            # The continuity validator still rejects unresolved measurements.
+            continue
+        if isinstance(value, (Fraction, Radical)):
+            mem[oid] = replayed[oid] = value
+    return replayed
+
+
 def verify_rebuilt_geometry(
     scene3d: dict[str, Any],
     *,
@@ -2354,6 +2390,8 @@ def verify_rebuilt_geometry(
             val = _hydrate_object_value(o, mem)
             if val is not None:
                 mem[o["id"]] = val
+    with _m.using(metric):
+        replayed_readouts = _replay_redacted_measurements(by_id, mem)
 
     # 1. Preserve root / GIVEN point coordinates immutably
     before_free = {
@@ -2517,6 +2555,7 @@ def verify_rebuilt_geometry(
                 bval = _hydrate_object_value(bo, before_mem)
                 if bval is not None:
                     before_mem[bo["id"]] = bval
+        _replay_redacted_measurements(before_by_id, before_mem)
         for bo in before_scene.get("objects") or ():
             boid = bo.get("id")
             if not boid or bo.get("type") != "curved_solid" or not _is_axisless_curved_kind(bo.get("curved_kind")):
@@ -2638,7 +2677,16 @@ def verify_rebuilt_geometry(
                     checks_passed.append(f"orth_witness:{boid}")
 
     # 4. Continuity validation across all 7 invariants
-    issues = validate_construction_continuity(scene3d)
+    numeric_scene = scene3d
+    if replayed_readouts:
+        numeric_objects = [
+            {**obj, "value": radical_display(replayed_readouts[obj["id"]]),
+             "exact": radical_to_json(replayed_readouts[obj["id"]])}
+            if obj["id"] in replayed_readouts else obj
+            for obj in objs
+        ]
+        numeric_scene = {**scene3d, "objects": numeric_objects}
+    issues = validate_construction_continuity(numeric_scene)
     if issues:
         raise StepEditRefusal(
             issues[0].get("code", "CONTINUITY_VALIDATION_FAILED"),
@@ -4709,6 +4757,9 @@ def execute_step_edit(
     timings["validation_ms"] = round((time.perf_counter() - t_val) * 1000.0, 3)
     timings["total_ms"] = round((time.perf_counter() - t_start) * 1000.0, 3)
 
+    if any(_is_redacted_measurement(obj) for obj in before_objs_map.values()):
+        rebuilt_scene = scene_hooks.project_student_scene(rebuilt_scene)
+    after_objs_map = {obj["id"]: obj for obj in rebuilt_scene["objects"]}
     after_digest = _scene_digest(rebuilt_scene)
     changed_objects: dict[str, dict[str, Any]] = {}
     if not computed_equiv["geometrically_equivalent"]:
@@ -4718,7 +4769,7 @@ def execute_step_edit(
                 pass
             elif oid not in mutated_id_set:
                 continue
-            after_o = next((o for o in surviving_objs if o["id"] == oid), None)
+            after_o = after_objs_map.get(oid)
             before_o = before_objs_map.get(oid)
             if after_o is None:
                 continue

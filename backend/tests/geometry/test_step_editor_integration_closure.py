@@ -1521,6 +1521,9 @@ def test_postgres_real_step_editor_end_to_end_persistence_restart_and_rollback(p
             )
             assert r_s11.status_code == 200
             assert r_s11.json()["committed_version"] == 1
+            for oid in ("R", "V_cau"):
+                result = _find_obj(r_s11.json()["scene3d"], oid)
+                assert result is not None and {"value", "exact"}.isdisjoint(result)
 
     asyncio.run(_pg_phase1())
 
@@ -1604,10 +1607,12 @@ def test_phase_c2_independent_exact_geometry_invariants_across_4_problems():
     from app.simulation.geometry import Line3, Point3, circumscribed_sphere
     from app.simulation.geometry.curved import CurvedSolid, the_tich
     from app.simulation.geometry.exact import hf
+    from scripts.build_advanced_geometry_samples import build_all_advanced_samples
 
     raw = json.loads((DATA_DIR / "advanced-geometry-samples.json").read_text(encoding="utf-8"))
     items = raw if isinstance(raw, list) else raw.get("samples", raw)
     by_slug = {x["id"]: copy.deepcopy(x["envelope"]["scene3d"]) for x in items}
+    internal_by_slug = {x["id"]: x["envelope"]["scene3d"] for x in build_all_advanced_samples()}
 
     # 1) chop-mat-cau-ngoai-tiep: A=(0,0,0), B=(4,0,0), D=(0,4,0), S=(0,0,4) -> I=(2,2,2), R=2√3 (r²=12), V=32π√3
     A, B, C, D, S = Point3(0, 0, 0), Point3(4, 0, 0), Point3(4, 4, 0), Point3(0, 4, 0), Point3(0, 0, 4)
@@ -1622,8 +1627,9 @@ def test_phase_c2_independent_exact_geometry_invariants_across_4_problems():
     mc = _find_obj(s11, "cau_ngoai_tiep")
     assert mc is not None and [hf(x) for x in mc["anchor"]] == [Fraction(2), Fraction(2), Fraction(2)]
     assert hf(mc["radius_sq"]) == Fraction(12)
-    assert _find_obj(s11, "R")["value"] == "2√3"
-    assert _find_obj(s11, "V_cau")["value"] == "32π√3"
+    for oid, expected in (("R", "2√3"), ("V_cau", "32π√3")):
+        assert _find_obj(internal_by_slug["chop-mat-cau-ngoai-tiep"], oid)["value"] == expected
+        assert {"value", "exact"}.isdisjoint(_find_obj(s11, oid))
 
     # 2 & 3) chop-thiet-dien-ba-diem & lang-tru-tam-giac-thiet-dien: coplanar, closed cyclic polygon, valid edge params
     for slug, pl_id in (
@@ -1655,6 +1661,7 @@ def test_phase_c2_independent_exact_geometry_invariants_across_4_problems():
                 scene_hooks=DEFAULT_SCENE3D_HOOKS,
             )
             robjs = {o["id"]: o for o in rebuilt["scene3d"]["objects"]}
+            assert {"value", "exact"}.isdisjoint(robjs["S_td"])
             pl_new = Plane3(Vec3.of(*robjs["mp_MNP"]["point"]), Vec3.of(*robjs["mp_MNP"]["normal"]))
             rsec = next(o for o in rebuilt["scene3d"]["objects"] if o.get("type") == "section")
             rpts = [Vec3.of(*p) for p in rsec["polygon"]]
@@ -1676,7 +1683,8 @@ def test_phase_c2_independent_exact_geometry_invariants_across_4_problems():
     p_c = Vec3.of(*sobjs["C"]["xyz"])
     p_d = Vec3.of(*sobjs["D"]["xyz"])
     assert _find_obj(s_skew, "doan_PQ") is not None
-    assert _find_obj(s_skew, "kc_SC_BD")["value"] == "2√6/3"
+    assert _find_obj(internal_by_slug["khoang-cach-hai-duong-cheo-nhau"], "kc_SC_BD")["value"] == "2√6/3"
+    assert {"value", "exact"}.isdisjoint(_find_obj(s_skew, "kc_SC_BD"))
     ep_p, ep_q = Vec3.of(*sobjs["P"]["xyz"]), Vec3.of(*sobjs["Q"]["xyz"])
     perp_vec = ep_p - ep_q
     assert not perp_vec.is_zero()

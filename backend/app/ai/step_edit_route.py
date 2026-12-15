@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.ai.response_projection import project_scene3d_for_student
 from app.simulation.geometry_functions.step_editor import (
     SceneProjectionHooks,
     execute_step_edit as _execute_step_edit_core,
@@ -24,6 +25,7 @@ DEFAULT_SCENE3D_HOOKS = SceneProjectionHooks(
     cau_canh_thiet_dien=_cau_canh_thiet_dien,
     nhan_canh_thiet_dien=_nhan_canh_thiet_dien,
     cau_thiet_dien=_cau_thiet_dien,
+    project_student_scene=project_scene3d_for_student,
 )
 
 

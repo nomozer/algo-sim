@@ -788,12 +788,11 @@ def test_45b_khai_supported_ma_khong_co_bang_chung_thi_NEM():
 
 def test_45c_sau_bai_mau_cong_CHAY_TRON_va_dung_dap_so():
     """Bài mẫu là bằng chứng TẤT ĐỊNH — 0 lượt gọi model. Đáp số kiểm tay."""
-    import json
-    from pathlib import Path
+    from app.simulation.semantic_program.contract import SemanticProgramSpec
+    from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
+    from scripts.build_geometry_samples import BAI_MAU
 
-    goc = Path(__file__).resolve().parents[3]
-    d = json.loads((goc / "frontend/src/data/geometry-samples.json")
-                   .read_text(encoding="utf-8"))["samples"]
+    programs = {name: build for name, _, build in BAI_MAU}
     mong = {
         "cau-the-tich": {"R": "3", "V": "36π"},
         "cau-cat-mat-phang": {"r": "4", "S": "16π"},
@@ -802,13 +801,8 @@ def test_45c_sau_bai_mau_cong_CHAY_TRON_va_dung_dap_so():
         "non-duong-sinh": {"l": "5", "V": "12π", "Sxq": "15π"},
         "non-thiet-dien-truc": {"Std": "12"},
     }
-    thay = {b["id"] for b in d}
-    assert set(mong) <= thay, f"thiếu bài mẫu cong: {set(mong) - thay}"
-    for b in d:
-        if b["id"] not in mong:
-            continue
-        so = {o["id"]: o.get("value")
-              for o in b["envelope"]["scene3d"]["objects"]
-              if o["type"] == "quantity"}
-        for ten, gt in mong[b["id"]].items():
-            assert so.get(ten) == gt, f"{b['id']}.{ten} = {so.get(ten)}, mong {gt}"
+    assert set(mong) <= programs.keys(), f"thiếu bài mẫu cong: {set(mong) - programs.keys()}"
+    for slug, readouts in mong.items():
+        result = SemanticProgramInterpreter().execute(SemanticProgramSpec.model_validate(programs[slug]()))
+        assert result.status == "completed", slug
+        assert {name: str(result.final_memory[name]) for name in readouts} == readouts, slug

@@ -151,6 +151,27 @@ def test_local_parser_solves_renamed_and_paraphrased_problems_with_zero_ai(
     assert expected_answer in route_res.answers.values()
 
 
+@pytest.mark.parametrize("base, top, midpoints", [
+    ("EFGH", "E′F′G′H′", ("U", "V", "W")),
+    ("JKLM", "J′K′L′M′", ("P", "Q", "R")),
+])
+def test_section_request_with_a_plane_named_by_three_points(base, top, midpoints):
+    a, b, c, _ = base
+    u, v, w = midpoints
+    problem = (
+        f"Cho hình lập phương {base}.{top} cạnh a. "
+        f"Gọi {u}, {v}, {w} lần lượt là trung điểm của {a}{b}, {b}{c} và {c}{c}′. "
+        f"Dựng thiết diện của hình lập phương với mặt phẳng ({u}{v}{w})."
+    )
+    parsed = parse_geometry_problem_locally(problem)
+    assert parsed.status == LOCAL_PARSE_COMPLETE
+    assert parsed.payload["derived_sections"][0]["constraints"] == [
+        {"kind": "contains_points", "operands": list(midpoints)}
+    ]
+    outcome = run_typed_fact_next_v2_route(parsed.payload)
+    assert outcome.status == "SERVED", outcome.code
+
+
 def test_local_parser_rejects_partial_coverage_when_unparsed_fact_or_goal_clause_exists():
     # Appending an unsupported/unparsed fact clause to a valid problem must return LOCAL_PARSE_PARTIAL, never LOCAL_PARSE_COMPLETE
     partial_fact_text = (

@@ -6061,7 +6061,7 @@ _RX_S139 = re.compile(r"(?:giao\s+điểm|nối|cắt\s+nhau)[^,]*$", re.I)
 _RX_S140 = re.compile(r"^(?:đường\s+thẳng|đoạn(?:\s+thẳng)?|cạnh)\s+", re.I)
 _RX_S141 = re.compile(r"(?P<v>Vẽ\s+hình|Mô\s+phỏng\s+hình)\s+(?P<t>rồi\s+tính)\s*$", _RE_IU)
 _RX_S142 = re.compile(rf"(?P<full>(?:(?P<area>tính\s+diện\s+tích)|(?:Xác\s+định|Dựng|Tìm|Vẽ))\s+(?:thiết\s+diện|mặt\s+cắt)(?:\s+của\s+{_SOLID_WORDS}"
-        rf"(?:\s+(?P<sol>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}))?)?\s+(?:(?:khi\s+)?cắt(?:\s+(?:hình|khối)(?:\s+đó)?)?\s+|tạo\s+)?bởi\s+"
+        rf"(?:\s+(?P<sol>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}))?)?\s+(?:(?:(?:khi\s+)?cắt(?:\s+(?:hình|khối)(?:\s+đó)?)?\s+|tạo\s+)?bởi|với)\s+"
         rf"(?:(?:mặt\s+phẳng|mp)\s*(?:\((?P<pl>{_PTS3})\)|(?:đi\s+)?qua\s+(?:(?:ba|3)\s+điểm\s+)?(?P<p1>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p2>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p3>{_PT}))|\((?P<pl_b>{_PTS3})\)))(?![\w'])", _RE_IU)
 _RX_S143 = re.compile(rf"(?P<full>(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+(?:thiết\s+diện|mặt\s+cắt)(?:\s+của\s+{_SOLID_WORDS}"
         rf"(?:\s+(?P<sol>{_SOL_SYM}))?)?\s+(?:(?:cắt\s+|tạo\s+)?bởi|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?"

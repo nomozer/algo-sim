@@ -28,6 +28,12 @@ def _obj(scene, oid):
     return next(o for o in scene["objects"] if o["id"] == oid)
 
 
+def _internal_scene(sample_id=ID):
+    from scripts.build_geometry_samples import build_all_geometry_samples
+
+    return next(s for s in build_all_geometry_samples() if s["id"] == sample_id)["envelope"]["scene3d"]
+
+
 def test_only_source_given_objects_are_free():
     sc = _scene()
     free = {o["id"] for o in sc["objects"] if o.get("origin") == "free"}
@@ -68,7 +74,9 @@ def test_measurement_only_planes_stay_auxiliary():
 def test_intersection_circle_matches_r2_minus_d2():
     sc = _scene()
     assert F(_obj(sc, "C")["radius_sq"]) == 25 - 9
-    assert _obj(sc, "r")["value"] == "4" and _obj(sc, "S")["value"] == "16π"
+    internal = _internal_scene()
+    assert _obj(internal, "r")["value"] == "4" and _obj(internal, "S")["value"] == "16π"
+    assert all({"value", "exact"}.isdisjoint(_obj(sc, oid)) for oid in ("r", "S"))
 
 
 def _layer():
@@ -79,7 +87,7 @@ def _layer():
 
 def _faulted(kind: str) -> dict:
     from copy import deepcopy
-    sc = deepcopy(_scene())
+    sc = deepcopy(_internal_scene())
     cau = _obj(sc, "cau")
     if kind == "radius_sq":
         cau["radius_sq"] = "26"
@@ -98,17 +106,18 @@ def test_cylinder_sample_has_no_invented_rim_point():
     sc = _scene("tru-thiet-dien-tron")
     assert {o["id"] for o in sc["objects"] if o.get("origin") == "free"} == {"O", "O_prime", "R"}
     assert _obj(sc, "R")["label"] == "Bán kính đáy" and _obj(sc, "R")["value"] == "2"
-    assert _obj(sc, "r")["value"] == "2"
+    assert _obj(_internal_scene("tru-thiet-dien-tron"), "r")["value"] == "2"
+    assert {"value", "exact"}.isdisjoint(_obj(sc, "r"))
 
 
 @pytest.mark.parametrize("sample_id", [ID, "tru-thiet-dien-tron"])
 def test_scalar_radius_oracle_layer_verifies_the_sample(sample_id):
-    assert _layer().verify_scene_mathematics(_scene(sample_id), scene_id=sample_id).verdict == "VERIFIED"
+    assert _layer().verify_scene_mathematics(_internal_scene(sample_id), scene_id=sample_id).verdict == "VERIFIED"
 
 
 def test_scalar_radius_oracle_layer_rejects_a_wrong_cylinder_radius():
     from copy import deepcopy
-    sc = deepcopy(_scene("tru-thiet-dien-tron"))
+    sc = deepcopy(_internal_scene("tru-thiet-dien-tron"))
     _obj(sc, "R")["value"] = "3"
     assert _layer().verify_scene_mathematics(sc, scene_id="cyl").verdict == "INVALID"
 

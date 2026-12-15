@@ -516,9 +516,7 @@ DU_KIEN: dict[str, tuple[tuple[str, str, tuple[Any, ...]], ...]] = {
 }
 
 
-def main() -> int:
-    from app.ai.response_projection import project_envelope_for_role
-
+def build_all_geometry_samples() -> list[dict[str, Any]]:
     from app.simulation.semantic_program.contract import SemanticProgramSpec
     from app.simulation.semantic_program.formation import hoan_thien_dung_hinh
     from app.simulation.semantic_program.interpreter import (
@@ -580,12 +578,10 @@ def main() -> int:
         # `limit_reached` = cắt giữa chừng. Một bài mẫu cắt giữa chừng là bài
         # mẫu dạy sai, nên DỪNG chứ không ghi ra.
         if ket.status != "completed":
-            print(f"DỪNG: {ma} không chạy trọn — {ket.status}", file=sys.stderr)
-            return 2
+            raise ValueError(f"{ma} không chạy trọn ({ket.status})")
         canh = build_scene3d(build_simulation_state(spec, ket, hop_dong))
         if not canh["objects"]:
-            print(f"DỪNG: {ma} không dựng ra cảnh 3D nào", file=sys.stderr)
-            return 2
+            raise ValueError(f"{ma} không dựng ra cảnh 3D nào")
         env["scene3d"] = canh
         # Cùng một luật với `pipeline._envelope_tu_route_sinh`: có cảnh 3D ⇒
         # envelope khai miền HÌNH HỌC. Lặp lại ở đây chứ không gọi lại hàm kia
@@ -596,9 +592,23 @@ def main() -> int:
         env["source"] = "geometry_sample"
         ra.append({"id": ma, "group": nhom,
                    "problemText": spec.description or spec.title,
-                   "envelope": project_envelope_for_role(env, audience="student")})
-        so_do = sum(1 for o in canh["objects"] if o["type"] == "quantity")
-        print(f"  {ma:20} {len(canh['objects']):3} vật · "
+                   "envelope": env})
+    return ra
+
+
+def main() -> int:
+    from app.ai.response_projection import project_envelope_for_role
+
+    try:
+        ra = build_all_geometry_samples()
+    except ValueError as exc:
+        print(f"DỪNG: {exc}", file=sys.stderr)
+        return 2
+    for sample in ra:
+        env = sample["envelope"]
+        objects = env["scene3d"]["objects"]
+        so_do = sum(1 for obj in objects if obj["type"] == "quantity")
+        print(f"  {sample['id']:20} {len(objects):3} vật · "
               f"{len(env['config']['frames']):3} khung · {so_do} số đo")
 
     RA.parent.mkdir(parents=True, exist_ok=True)
@@ -607,7 +617,10 @@ def main() -> int:
             "khai": ("Bài mẫu hình học SINH RA, không viết tay. Sửa "
                      "`backend/scripts/build_geometry_samples.py` rồi chạy lại; "
                      "sửa thẳng file này sẽ bị ghi đè."),
-            "samples": ra,
+            "samples": [
+                {**sample, "envelope": project_envelope_for_role(sample["envelope"], audience="student")}
+                for sample in ra
+            ],
         }, ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8", newline="\n")
     print(f"\n→ {RA.relative_to(ROOT)} · {len(ra)} bài")
