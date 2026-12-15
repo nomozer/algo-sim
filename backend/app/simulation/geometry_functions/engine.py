@@ -5232,7 +5232,7 @@ class _Dung:
                 e0, e1 = edge_pts[0], edge_pts[1]
                 if any(p not in self.pts for p in (pa, e0, e1, pb)):
                     raise TuChoi(
-                        "DIHEDRAL_ANGLE_OBTUSE_UNSUPPORTED",
+                        "UNSUPPORTED_CAPABILITY",
                         f"{c.id}: góc nhị diện [{pa}, {e0}{e1}, {pb}] thiếu đỉnh đã dựng trên hình",
                         (c.id,),
                     )
@@ -5250,7 +5250,7 @@ class _Dung:
                 n_ab = gee * gab - gea * geb
                 if gee <= 0 or d_a <= 0 or d_b <= 0 or n_ab < 0:
                     raise TuChoi(
-                        "DIHEDRAL_ANGLE_OBTUSE_UNSUPPORTED",
+                        "UNSUPPORTED_CAPABILITY",
                         f"{c.id}: góc nhị diện [{pa}, {e0}{e1}, {pb}] thuộc (90°, 180°], không được đồng nhất với góc nhọn giữa hai mặt phẳng",
                         (c.id,),
                     )
