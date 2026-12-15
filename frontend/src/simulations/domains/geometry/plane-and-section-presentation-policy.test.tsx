@@ -181,12 +181,31 @@ describe("AXO V9.4.14 — Geometry Visualization Simplification & Pedagogical Co
     expect(skewDec.patchVertices).toHaveLength(3);
     expect(resolvePlaneSectionVisibility(skewScene, sac, stepCount(skewScene) - 1, false).visible).toBe(true);
 
-    // Multi-plane coexisting intersection (SAH) & (SBC) on goc-nhi-dien-hai-mat-phang -> compact 4-gon
     const dihedralScene = veKhongGian(extractScene("goc-nhi-dien-hai-mat-phang"));
-    for (const plId of ["mp_SAH", "sbc"]) {
-      const pl = dihedralScene.objects.find((o) => o.id === plId)!;
-      const dec = resolveAdaptivePlaneVisualization(dihedralScene, pl, dihedralScene.objects);
-      expect(dec.mode).toBe("COMPACT_PLANE_PATCH");
+    const study = dihedralScene.objects.find((o) => o.id === "mp_SAH")!;
+    const face = dihedralScene.objects.find((o) => o.id === "sbc")!;
+    const faceDecision = resolvePlaneSectionVisibility(dihedralScene, face, stepCount(dihedralScene) - 1);
+    expect(faceDecision.subRole).toBe("SOLID_FACE_DUPLICATE_PLANE");
+    expect(faceDecision.visible).toBe(false);
+    const studyDecision = resolveAdaptivePlaneVisualization(dihedralScene, study, dihedralScene.objects);
+    expect(studyDecision.mode).toBe("MINIMAL_GEOMETRY");
+    expect(studyDecision.patchVertices).toHaveLength(3);
+
+    const independentPlane = {
+      ...face,
+      id: "interior-plane",
+      point: ["0", "0", "2"] as [string, string, string],
+      normal: ["0", "0", "1"] as [string, string, string],
+      depends: [],
+      surface_role: "AUXILIARY_PLANE" as const,
+      coincides_with_solid_face: false,
+    };
+    const withTwoPlanes = {
+      objects: [...dihedralScene.objects.filter((o) => o.type === "point3" || o.type === "solid"), study, independentPlane],
+    };
+    for (const pl of [study, independentPlane]) {
+      const dec = resolveAdaptivePlaneVisualization(withTwoPlanes, pl, withTwoPlanes.objects);
+      expect(dec.mode, `${pl.id}: ${dec.reason}`).toBe("COMPACT_PLANE_PATCH");
       expect(dec.patchVertices).toHaveLength(4);
       expect(maxDiagonal(dec.patchVertices)).toBeLessThan(10.0);
     }
