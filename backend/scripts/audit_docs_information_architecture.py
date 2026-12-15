@@ -950,9 +950,11 @@ _HYGIENE_ALLOWED_RUN_DIRS: frozenset[str] = frozenset(
 
 _HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset(
     {
+        "docs/evaluation/geometry/runs/20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair/results/BROWSER_EVIDENCE.json",
         "docs/evaluation/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/authority-regressions.json",
         "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/evidence/v12_responses.jsonl",
         "docs/evaluation/geometry/runs/axo-hybrid-local-model1-finalization-test-consolidation/evidence/responses.jsonl",
+        "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification/raw/comparative_per_case_observations.json",
         "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/cycle5/fixtures/student_http_projection_fixtures.json",
         "docs/evaluation/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json",
         "docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json",
@@ -973,6 +975,7 @@ _HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset(
 _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
     {
         "docs/evaluation/geometry/generic-tier-a-browser-closure-20260927/BROWSER_EVIDENCE.json",
+        "docs/evaluation/geometry/runs/20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair/results/BROWSER_EVIDENCE.json",
         "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair/HANDOFF_VALIDATION.json",
         "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening/HANDOFF_CONTRACT.json",
         "docs/evaluation/geometry/runs/axo-construction-verified-graph-dynamic-planner-feasibility/run.json",

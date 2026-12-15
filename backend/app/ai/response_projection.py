@@ -270,6 +270,11 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
             if isinstance(s_idx, int) and not isinstance(s_idx, bool):
                 sanitized_step_copy[s_idx] = safe_txt
 
+    non_meas_by_id = {
+        str(o.get("id")): o
+        for o in (objects if isinstance(objects, list) else ())
+        if isinstance(o, dict) and o.get("id") and str(o.get("id")) not in stripped_ids
+    }
     formation = sc.get("formation")
     if isinstance(formation, dict) and isinstance(formation.get("steps"), list):
         for st in formation["steps"]:
@@ -284,6 +289,20 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
                 or focus_hit
             )
             if is_target_step:
+                if isinstance(st.get("focus_ids"), list) and focus_hit:
+                    clean_focus = [fid for fid in st["focus_ids"] if fid not in stripped_ids]
+                    if not clean_focus:
+                        vis_cands = [
+                            str(vid) for vid in (st.get("visible_ids") or ())
+                            if isinstance(vid, str) and vid in non_meas_by_id
+                        ]
+                        clean_focus = [
+                            vid for vid in vis_cands
+                            if non_meas_by_id[vid].get("type") in ("section", "solid", "curved_solid", "sphere3")
+                            or "target" in (non_meas_by_id[vid].get("display_group") or ())
+                            or "distance_witness" in (non_meas_by_id[vid].get("display_group") or ())
+                        ][:4]
+                    st["focus_ids"] = clean_focus
                 safe_txt = _safe_qualitative_measure_copy(
                     st.get("learner_text"),
                     None,

@@ -35,6 +35,25 @@ def _obj_ref_name(obj: dict[str, Any]) -> str:
     return "đối tượng hình học"
 
 
+def _is_student_redacted_measurement(qo: dict[str, Any]) -> bool:
+    """Return True iff `qo` is a schema-valid derived measurement intentionally redacted for student view."""
+    if qo.get("type") != "quantity" or qo.get("origin") != "derived":
+        return False
+    if any(k in qo for k in ("value", "exact", "display_value")):
+        return False
+    producer = qo.get("producer")
+    measure = qo.get("measured_quantity")
+    subjects = measure.get("subject_ids") if isinstance(measure, dict) else None
+    return bool(
+        isinstance(producer, str)
+        and producer.startswith("measure.")
+        and isinstance(subjects, list)
+        and subjects
+        and measure.get("producer") == producer
+        and all(subject in (qo.get("depends") or ()) for subject in subjects)
+    )
+
+
 def _step_validity(
     step_idx: int,
     step: dict[str, Any],
@@ -479,7 +498,11 @@ def validate_construction_continuity(
         # Measurement steps (`MEASUREMENT_USES_UNDETERMINED_OBJECT`)
         for qid in read:
             qo = objects.get(qid)
-            if qo is None or qo.get("type") != "quantity" or qo.get("value") is None or qo.get("exact") is None:
+            if (
+                qo is None
+                or qo.get("type") != "quantity"
+                or ((qo.get("value") is None or qo.get("exact") is None) and not _is_student_redacted_measurement(qo))
+            ):
                 issues.append({
                     "code": "MEASUREMENT_USES_UNDETERMINED_OBJECT",
                     "detail": f"readout quantity {qid!r} at step {idx} has undetermined value/exact",
@@ -501,7 +524,10 @@ def validate_construction_continuity(
                 })
                 continue
             if sk == "FINAL_RESULT" or qo.get("type") == "quantity":
-                if qo.get("type") != "quantity" or qo.get("value") is None or qo.get("exact") is None:
+                if (
+                    qo.get("type") != "quantity"
+                    or ((qo.get("value") is None or qo.get("exact") is None) and not _is_student_redacted_measurement(qo))
+                ):
                     issues.append({
                         "code": "MEASUREMENT_USES_UNDETERMINED_OBJECT",
                         "detail": f"measurement event for {qid!r} references undetermined quantity",

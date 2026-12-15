@@ -1,7 +1,7 @@
 {
   "khai": "Cặp (CACHE_VERSION ↔ môi trường sinh ngữ nghĩa). Sinh bởi `scripts/lock_cache_identity.py`; đừng sửa tay. Khoá bởi `tests/test_cache_identity.py`.",
   "cache_version": "174",
-  "semantic_environment_hash": "e2b28b95b1d5b5f90eabba41ef2afc825752f90f25e735b2c5d1260d2e9c7c58",
+  "semantic_environment_hash": "587680d17ea9827f45794ac3acc2b3d76e5907a8818d1c715666613558b0b644",
   "components": {
     "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
     "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
@@ -12,7 +12,7 @@
     "model1_semantic_fingerprint": "c8931160bbbce648488e3054f1eaf4dfa83158241317ed622a7244e35dec9b36",
     "dynamic_construction_surface": "7fbf5948dfe0d1476a8d49654039aa615e654c1587f30bbe26fbc9fd63fe4715",
     "presentation_surface": "39d71acf31c336af7543624f67d3e08f53bedd7d1be559ae4015ac2a08474055",
-    "role_projection_surface": "1e0c6421461286b23eb785c6566b57ac2f50b615f617f54f3e9144aacaeb6571",
+    "role_projection_surface": "96f052d80c1cf653087ae0012d68fac5e2671783b88830edaa8397deb9c0646b",
     "hybrid_route_surface": "093ae21222562d484842ff2efbfc6eb3a189debc4d7c6ff173f590532422155c"
   }
 }

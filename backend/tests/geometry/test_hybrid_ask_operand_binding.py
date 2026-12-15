@@ -421,9 +421,15 @@ MUTANTS = [
      '    if False and not _loai_cum_dung(', ("Tính diện tích thiết diện của khối lập phương cắt bởi (MAB).", SAREA, True)),
 ]
 VALUE_MUTANTS = [
-    ("equality connector not checked", "if so and _NOI_BANG.fullmatch(de[dau + b:so.start()]) and ", "if so and ",
+    ("equality connector not checked", "if not so or not _NOI_BANG.fullmatch(de[dau + b:so.start()]):", "if not so:",
      ("SA ≥ 3.", "SA ≥ 3.", "3")),
-    ("text after the value not checked", " and _DUOI_BANG.match(de[so.end():]):", ":", ("SA bằng 3 lần AB.", "SA bằng 3 lần AB.", "3")),
+    (
+        "text after the value not checked",
+        '            tail = _DUOI_BANG.match(de[so.end():])\n'
+        '            if tail and (tail.group("base_center") is None or tail.group("base_center") in seg):',
+        "            if True:",
+        ("SA bằng 3 lần AB.", "SA bằng 3 lần AB.", "3"),
+    ),
 ]
 
 

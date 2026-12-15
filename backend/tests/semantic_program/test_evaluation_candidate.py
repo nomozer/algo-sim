@@ -928,6 +928,8 @@ class TestIntegratedCandidateLineageAndIsolation:
             | set(self.SYSTEM_FINALIZATION_C170_CORE_CHANGES)
             | set(self.SYSTEM_QUALITY_CLOSURE_C171_CORE_CHANGES)
             | {"backend/app/simulation/step_edit_router.py"}
+            # C174 commit 4d51a0320 wired project_scene3d_for_student into step_edit_route hooks
+            | {"backend/app/ai/step_edit_route.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
 

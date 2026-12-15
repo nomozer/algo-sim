@@ -166,11 +166,14 @@ def test_option_b_retired_cli_scripts_fail_closed():
 
 def test_step_editor_end_to_end_pipeline_persistence_and_conflicts(tmp_path: Path, monkeypatch):
     """Trace HTTP edit -> validation -> dep rebuild -> Scene3D/events/steps -> persistence -> 422/409/restart."""
+    from scripts.build_advanced_geometry_samples import build_all_advanced_samples
+
     test_eng, TestSess = _mount_isolated_step_edit_db(tmp_path, monkeypatch)
-    s11 = _load_sample("chop-mat-cau-ngoai-tiep")
+    internal_samples = {x["id"]: copy.deepcopy(x["envelope"]["scene3d"]) for x in build_all_advanced_samples()}
+    s11 = internal_samples["chop-mat-cau-ngoai-tiep"]
     ev11 = next(e for e in s11["events"] if e.get("object") == "mp_tt_AB")
 
-    s2 = _load_sample("chop-thiet-dien-ba-diem")
+    s2 = internal_samples["chop-thiet-dien-ba-diem"]
     ev2_plane = next(e for e in s2["events"] if e.get("object") == "mp_MNP")
     ev2_m = next(e for e in s2["events"] if e.get("object") == "M")
 

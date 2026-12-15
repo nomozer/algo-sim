@@ -58,9 +58,12 @@ from .registry import (
     LoiGoi,
     TuChoi,
     _BAC_HAM_HOI_TAT_CA,
+    _DIHEDRAL_BRACKET_RE,
+    _P1,
     _cum_hoi,
     _muc_dai_luong_cua_goi,
     binh_phuong,
+    chuan_hoa,
     doc_ke_hoach,
     doc_khang_dinh_loai_hinh,
     doc_so,
@@ -5217,6 +5220,41 @@ class _Dung:
         lenh.append(pt_stmt)
         khai.append(P.memory_declaration(target_var, "point3"))
 
+    def _kiem_nhi_dien_khong_tu(self, c: LoiGoi) -> None:
+        """Fail closed when a bracketed dihedral `[pa, e1e2, pb]` is obtuse (> 90°, N_AB < 0) or underdetermined."""
+        for q in c.quotes:
+            for mb in _DIHEDRAL_BRACKET_RE.finditer(chuan_hoa(q)):
+                pa = mb.group("pa")
+                pb = mb.group("pb")
+                edge_pts = re.findall(_P1, mb.group("edge"))
+                if len(edge_pts) != 2:
+                    continue
+                e0, e1 = edge_pts[0], edge_pts[1]
+                if any(p not in self.pts for p in (pa, e0, e1, pb)):
+                    raise TuChoi(
+                        "DIHEDRAL_ANGLE_OBTUSE_UNSUPPORTED",
+                        f"{c.id}: góc nhị diện [{pa}, {e0}{e1}, {pb}] thiếu đỉnh đã dựng trên hình",
+                        (c.id,),
+                    )
+                ev = self._vec(e0, e1)
+                u_a = self._vec(e0, pa)
+                u_b = self._vec(e0, pb)
+                gee = self.g(ev, ev)
+                gua = self.g(u_a, u_a)
+                gub = self.g(u_b, u_b)
+                gea = self.g(u_a, ev)
+                geb = self.g(u_b, ev)
+                gab = self.g(u_a, u_b)
+                d_a = gee * gua - gea * gea
+                d_b = gee * gub - geb * geb
+                n_ab = gee * gab - gea * geb
+                if gee <= 0 or d_a <= 0 or d_b <= 0 or n_ab < 0:
+                    raise TuChoi(
+                        "DIHEDRAL_ANGLE_OBTUSE_UNSUPPORTED",
+                        f"{c.id}: góc nhị diện [{pa}, {e0}{e1}, {pb}] thuộc (90°, 180°], không được đồng nhất với góc nhọn giữa hai mặt phẳng",
+                        (c.id,),
+                    )
+
     def bien_dich(self, *, skip_scalar_answers: bool = False) -> tuple[dict[str, Any], dict[str, str]]:
         self.emitted_lines: set[str] = set()
         so_huu: set[str] = set()                 # operand lines / planes this compiler names itself (`gop_doi_tuong_trung`)
@@ -5506,6 +5544,8 @@ class _Dung:
                     lenh.append(self._mat_hoi(c, "plane", mp, a.plane))
                     khai += [P.memory_declaration(dt, "line3"), P.memory_declaration(mp, "plane3")]
                 elif c.fn in ("ask_angle_plane_plane", "ask_distance_planes"):
+                    if c.fn == "ask_angle_plane_plane":
+                        self._kiem_nhi_dien_khong_tu(c)
                     m1, m2 = f"mp1_{c.id}", f"mp2_{c.id}"
                     for m, key, mp in ((m1, "plane1", a.plane1), (m2, "plane2", a.plane2)):
                         lenh.append(self._mat_hoi(c, key, m, mp))
@@ -5542,6 +5582,8 @@ class _Dung:
                 khai += [P.memory_declaration(dt, "line3"), P.memory_declaration(mp, "plane3")]
                 lenh.append(P.measure_quantity(kq, "angle_cos_sq", dt, mp))
             elif c.fn in ("ask_angle_plane_plane", "ask_distance_planes"):
+                if c.fn == "ask_angle_plane_plane":
+                    self._kiem_nhi_dien_khong_tu(c)
                 m1, m2 = f"mp1_{c.id}", f"mp2_{c.id}"
                 for m, key, mp in ((m1, "plane1", a.plane1), (m2, "plane2", a.plane2)):
                     lenh.append(self._mat_hoi(c, key, m, mp))
