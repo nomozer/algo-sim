@@ -39,7 +39,7 @@ from app.main import app  # noqa: E402
 from evaluate_unified_input_corpus import run_20_case_evaluation  # noqa: E402
 from tests.route_client import sign_in  # noqa: E402
 
-CORPUS_DIR = ROOT / "docs" / "evaluation" / "geometry" / "photo-problem-to-scene" / "corpus"
+CORPUS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "probes" / "photo-problem-to-scene" / "corpus"
 
 
 def test_twenty_case_ground_truth_corpus_passes_without_data_or_diagram_loss(monkeypatch: pytest.MonkeyPatch) -> None:

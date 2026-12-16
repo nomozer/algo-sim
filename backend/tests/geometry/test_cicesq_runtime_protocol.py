@@ -11,8 +11,8 @@ from pathlib import Path
 import sys
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification"
-TOOLS_DIR = RUN_DIR / "tools"
+RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification"
+TOOLS_DIR = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/construction-intelligence-consolidation-educational-simulation-qualification/tools")
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 

@@ -1,6 +1,6 @@
 /**
  * scene3d-orbit-gate.node-test.mjs — pure parts of the orbit gate (v3 protocol:
- * docs/evaluation/geometry/runs/orbit-gate-v2/protocol-v3.md; v2 failed its validation and is on record there).
+ * tests/fixtures/geometry/runs/orbit-gate-v2/protocol-v3.md; v2 failed its validation and is on record there).
  * Does not open Chrome. Browser validation (known-good window + known-bad injections): run `orbit-gate-v2`.
  */
 import { test } from "node:test";

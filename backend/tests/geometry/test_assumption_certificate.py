@@ -6,7 +6,7 @@ mà route chạy, rồi chứng chỉ. Trạng thái: PROVEN_SAFE chỉ từ C0/
 DEPENDENT_ON_UNSTATED_ASSUMPTION chỉ từ một phản ví dụ HỢP LỆ (giữ MỌI ràng buộc của đề);
 còn lại UNDETERMINED. Hai trạng thái sau đều bị từ chối.
 
-Gốc của từng ca: `docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/`
+Gốc của từng ca: `backend/scripts/eval_tools/runs/w15-assumption-closure/diagnostics/`
 (`TRACK_B_ROOT_CAUSE_TABLE` RC1–RC5, `GOLD_ROW_VERIFICATION` 18/18 hàng được đề xác định).
 Tiền đề của chứng chỉ CHỈ là ràng buộc server đọc từ đề — không bao giờ là chú thích của
 mô hình (`claimed`/`confirmed`/`source_fact_id`/`model_assumption`) — R2 của plan W15.

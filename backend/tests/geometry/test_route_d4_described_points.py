@@ -20,7 +20,7 @@ from app.simulation.geometry_functions import typed_fact_next as T
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 from app.simulation.geometry_functions.typed_fact_next_bridge import _v2_plane_def_quotes
 
-RUN = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-master-backend-replacement"
+RUN = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/hybrid-master-backend-replacement"
 CASES = {c["id"]: c for c in json.loads((RUN / "r1-described-point-probe.json").read_text(encoding="utf-8"))["cases"]}
 POLICY = hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
 COMPOSED = ("C1a", "C1b", "C2", "C3", "C4", "C5", "C6a", "C6b", "C7")

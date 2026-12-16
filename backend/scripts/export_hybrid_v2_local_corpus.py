@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 def build() -> dict:
     from app.ai.hybrid_offline import LOCAL_REPLAY_SCHEMA
 
-    evaluator = runpy.run_path(str(ROOT / "docs/evaluation/geometry/runs/hybrid-contract-v2/evaluate_grammar_set.py"))
+    evaluator = runpy.run_path(str(ROOT / "backend/scripts/eval_tools/runs/hybrid-contract-v2/evaluate_grammar_set.py"))
     cases = evaluator["load_lock"]()
     by_text: dict[str, list[tuple[str, dict]]] = {}
     for case in cases:

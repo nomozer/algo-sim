@@ -26,8 +26,7 @@ if str(GOC / "scripts") not in sys.path:
 
 from score_oblique_ellipse_fresh import cham_synthesis  # noqa: E402
 
-ART = (GOC.parent / "docs" / "evaluation" / "geometry"
-       / "oblique-ellipse-after-axis-scale-repair")
+ART = (GOC.parent / "tests" / "fixtures" / "geometry" / "probes" / "oblique-ellipse-after-axis-scale-repair")
 
 
 def _ct(mp_stmt: dict, tru: dict | None = None) -> dict:

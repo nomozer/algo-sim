@@ -47,7 +47,7 @@ from app.simulation.construction.state import InitialGeometryFrame, make_initial
 from app.simulation.geometry import exact as E, metric as M  # noqa: E402
 
 
-SGCCI_MANIFESTS = REPO_ROOT / "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/manifests"
+SGCCI_MANIFESTS = REPO_ROOT / "tests/fixtures/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/manifests"
 HOLDOUT150_PATH = Path(r"D:\tmp\axo-session2-sgcci\splits\sgcci_final_structural_holdout.json")
 SS1_MANIFEST_PATH = c0.MANIFESTS_DIR / "ss1_verified_payload_manifest.json"
 CAP_MATRIX_PATH = c0.RUN_DIR / "GEOMETRY_CAPABILITY_GAP_AND_CLOSURE_MATRIX.json"

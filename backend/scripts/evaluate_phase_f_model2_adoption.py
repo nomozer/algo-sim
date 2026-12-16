@@ -18,6 +18,12 @@ Writes:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from collections import Counter
 from datetime import datetime, timezone
 import argparse
@@ -69,10 +75,11 @@ from app.simulation.construction.state import PendingConstruction, build_initial
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 import evaluate_session2_construction as S2  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption"
-PROSP75_PATH = RUN_DIR / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
-D144_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
-LFA_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
+RUN_DIR = resolve_script_out_dir(f"local-native-finalization-learned-policy-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+INPUT_RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-finalization-learned-policy-adoption"
+PROSP75_PATH = INPUT_RUN_DIR / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+D144_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
+LFA_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
 
 V5_REL_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
 V5_ABS_PATH = BACKEND_DIR / V5_REL_PATH

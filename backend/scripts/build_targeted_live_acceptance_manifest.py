@@ -13,6 +13,12 @@ with zero real API calls.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import hashlib
 import json
 import math
@@ -30,8 +36,8 @@ os.environ["HYBRID_ROUTE_MODE"] = "local-first"
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "production-runtime-default-cutover"
-IP3_PATH = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "semantic-grounding-adaptive-construction" / "inputs" / "ip3_manifest.json"
+RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+IP3_PATH = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "semantic-grounding-adaptive-construction" / "inputs" / "ip3_manifest.json"
 V7_PATH = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "deterministic-geometry-language-closure-slm-finetuning" / "SLM_V7_HOLDOUT_MANIFEST.json"
 
 if str(BACKEND_DIR) not in sys.path:

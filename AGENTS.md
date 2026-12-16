@@ -54,9 +54,9 @@
   5. Hợp nhất hoặc xóa bỏ nội dung/tài liệu bị thay thế khi không cần bảo toàn lịch sử (không tạo thêm `archive/` mới).
   6. Kiểm tra liên kết, `check_publication_safety.py`, `audit_docs_information_architecture.py` (kể cả `audit_docs_hygiene` cấm `.pyc` lạc, thư mục rỗng, thư mục mới dưới `runs/`, blob > 1 MiB hoặc `REPORT*`/`HANDOFF*`/`run.json`/`BROWSER_EVIDENCE.json` ngoài allowlist) và các guard liên quan.
   7. Báo cáo kết quả nhiệm vụ thông thường trực tiếp trong hội thoại.
-- **Tái sử dụng kiểm thử & harness:** Bổ sung regression test vào suite miền sẵn có (không tạo suite theo tên task/session); không làm yếu assertion hay gộp test làm mất ranh giới nghiên cứu `H-1`; harness dùng chung đặt tại `backend/scripts/`.
+- **Tái sử dụng kiểm thử & harness:** Bổ sung regression test vào suite miền sẵn có (không tạo suite theo tên task/session); không làm yếu assertion hay gộp test làm mất ranh giới nghiên cứu `H-1`; fixture kiểm thử hình học đặt tại `tests/fixtures/geometry/` (tách khỏi `docs/`), tiện ích đánh giá dùng chung đặt tại `backend/scripts/eval_tools/`, và đầu ra script đánh giá ghi ra `<storage_root>/evidence/script-runs/` qua `resolve_script_out_dir()` thay vì ghi vào `docs/`.
 - **Đối soát coverage khi dọn tài liệu:** Kiểm tra cả test phát hiện fixture qua glob hoặc manifest. So sánh test ID được thu thập trước và sau khi dọn, giữ corpus còn hiệu lực qua tham chiếu bất biến khi phù hợp.
-- **Bảo toàn bằng chứng đang dùng:** Không sửa byte artifact/manifest lịch sử còn làm căn cứ kiểm chứng (`test_inv_18`, `test_inv_20`, `research-candidate-168`).
+- **Bảo toàn bằng chứng đang dùng:** Không sửa byte artifact/manifest lịch sử còn làm căn cứ kiểm chứng (`test_inv_18`, `test_inv_20`, `test_inv_02`, `research-candidate-168`, `holdout/`, `hybrid-independent-h1/`).
 - **Trung thực & bảo mật:** Thiếu/lỗi đo ghi `UNKNOWN` hoặc `NOT_RECOVERABLE` (không gán `0`); khẳng định `PROVED` cần bằng chứng chạy thực tế; cấm lưu API key, token, traceback thô hay đường dẫn cá nhân vào Git (kiểm tự động qua `check_publication_safety.py`, CI và hygiene tests).
 
 ---

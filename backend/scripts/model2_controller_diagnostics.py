@@ -28,7 +28,7 @@ import phase9_model2_research as R9  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 
-RUN = BACKEND.parent / "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction"
+RUN = BACKEND.parent / "tests/fixtures/geometry/runs/semantic-grounding-adaptive-construction"
 ARTIFACT = BACKEND / "app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json"
 SHA = "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
 REPS = 5

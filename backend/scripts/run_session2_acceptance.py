@@ -10,6 +10,12 @@ Frontend fixture parity check (`multiplan-scene3d-fixtures.json`).
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import hashlib
 import json
 import os
@@ -37,7 +43,7 @@ from app.simulation.construction.model2_advisor import Needle3Model2Advisor, res
 from app.simulation.construction.operators import verify_operator_contract_compliance  # noqa: E402
 from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "dynamic-construction-planner-model2"
+RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 
 
 def main() -> int:

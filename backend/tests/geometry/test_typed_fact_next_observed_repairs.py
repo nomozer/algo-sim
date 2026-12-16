@@ -169,7 +169,7 @@ def test_gold_shaped_payloads_are_untouched():
 # ── captured live Run 3 replay (offline, contaminated development data: a regression guard, not generalization) ──────
 
 ROOT = Path(__file__).resolve().parents[3]
-LIVE = ROOT / "docs/evaluation/geometry/runs/hybrid-live-validation/live-pilots-8853c4b0"
+LIVE = ROOT / "tests/fixtures/geometry/runs/hybrid-live-validation/live-pilots-8853c4b0"
 
 
 @pytest.mark.skipif(not LIVE.is_dir(), reason="Run 3 receipts absent")

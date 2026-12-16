@@ -593,8 +593,8 @@ def evaluate_ip3_41_isolation(
     allow_parser_reconcile: bool = False,
 ) -> dict[str, Any]:
     """Run isolated SLM + 4-tier semantic/SourceGate/ExactKernel evaluation on IP-3 41 gold cases."""
-    ip3_41_path = ROOT / "docs/evaluation/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json"
-    ip3_188_path = ROOT / "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/inputs/ip3_manifest.json"
+    ip3_41_path = ROOT / "tests/fixtures/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json"
+    ip3_188_path = ROOT / "tests/fixtures/geometry/runs/semantic-grounding-adaptive-construction/inputs/ip3_manifest.json"
     gold_41 = json.loads(ip3_41_path.read_text(encoding="utf-8"))["cases"]
     manifest_188 = json.loads(ip3_188_path.read_text(encoding="utf-8"))
     by_id = {
@@ -723,7 +723,7 @@ def evaluate_ip3_41_isolation(
 
 def _self_verify_scorer() -> None:
     """Verify exact gold identity & hallucination rejection before running live model checks."""
-    ip3_41_path = ROOT / "docs/evaluation/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json"
+    ip3_41_path = ROOT / "tests/fixtures/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json"
     gold_41 = json.loads(ip3_41_path.read_text(encoding="utf-8"))["cases"]
     cube = next(c for c in gold_41 if c["case_id"] == "IP3E09")
 

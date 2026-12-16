@@ -28,7 +28,7 @@ from typing import Any
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "production-runtime-default-cutover"
+RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "production-runtime-default-cutover"
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))

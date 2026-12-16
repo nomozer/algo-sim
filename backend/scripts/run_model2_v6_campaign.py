@@ -7,6 +7,12 @@ Does NOT modify `axo-construction-policy-v5.json` (`bd190eae...`).
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import collections
 from datetime import datetime, timezone
@@ -1104,7 +1110,7 @@ def _eval_arm_suite(
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", type=Path, default=Path(r"D:\tmp\axo-session2-lcp-geometry-intelligence\v6_lab"))
-    ap.add_argument("--run-dir", type=Path, default=REPO_ROOT / "docs/evaluation/geometry/runs/learnable-construction-policy-geometry-intelligence")
+    ap.add_argument("--run-dir", type=Path, default=resolve_script_out_dir("learnable-construction-policy-geometry-intelligence", repo_root=Path(__file__).resolve().parents[2]))
     ap.add_argument("--artifact-out", type=Path, default=BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json")
     ap.add_argument("--historical-dir", type=Path, default=None)
     ap.add_argument("--rounds", type=int, default=5)

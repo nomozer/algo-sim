@@ -34,6 +34,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -763,18 +764,22 @@ _HYGIENE_ACL_LOCKED_PYC: frozenset[str] = frozenset(
     }
 )
 
-# Đã logging WinError 5 không dùng takeown: 14 thư mục khóa ACL ban đầu + 3 thư mục lộ ra sau Phase F pruning
+# Đã logging WinError 5 không dùng takeown: 27 thư mục khóa ACL dưới docs/evaluation/geometry/runs/
 _HYGIENE_ACL_LOCKED_EMPTY_DIRS: frozenset[str] = frozenset(
     {
         "docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/inputs/fixtures",
         "docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/logs",
+        "docs/evaluation/geometry/runs/20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair/inputs",
         "docs/evaluation/geometry/runs/axo-ui-consistency/images",
         "docs/evaluation/geometry/runs/composite-geometry/results/baseline-gold",
         "docs/evaluation/geometry/runs/composite-geometry/results/bh2a",
         "docs/evaluation/geometry/runs/composite-geometry/results/candidate-gold",
         "docs/evaluation/geometry/runs/composite-geometry/results/source-gates",
+        "docs/evaluation/geometry/runs/composite-geometry/verification",
+        "docs/evaluation/geometry/runs/generalized-goal-entry/baseline",
         "docs/evaluation/geometry/runs/generalized-goal-entry/results",
         "docs/evaluation/geometry/runs/generalized-goal-entry/visual/browser-attempt1",
+        "docs/evaluation/geometry/runs/goal-directed-planner-generalization-audit",
         "docs/evaluation/geometry/runs/group-a-integration-readiness",
         "docs/evaluation/geometry/runs/group-a-main-integration",
         "docs/evaluation/geometry/runs/hybrid-go-main/verification",
@@ -782,236 +787,53 @@ _HYGIENE_ACL_LOCKED_EMPTY_DIRS: frozenset[str] = frozenset(
         "docs/evaluation/geometry/runs/hybrid-preview-contract-hardening-go-main/verification",
         "docs/evaluation/geometry/runs/hybrid-v2-wave3-main-integration/tools",
         "docs/evaluation/geometry/runs/hybrid-v2-wave3-main-integration/verification/post-cleanup",
+        "docs/evaluation/geometry/runs/source-bound-result-planning",
+        "docs/evaluation/geometry/runs/two-line-plane-section/benchmark",
+        "docs/evaluation/geometry/runs/two-line-plane-section/cache",
+        "docs/evaluation/geometry/runs/two-line-plane-section/development",
+        "docs/evaluation/geometry/runs/two-line-plane-section/heldout",
         "docs/evaluation/geometry/runs/two-line-plane-section/verification",
+        "docs/evaluation/geometry/runs/two-line-plane-section/visual/swiftshader",
     }
 )
 
+# Chỉ giữ hybrid-independent-h1 và 18 thư mục chứa tàn dư khóa ACL Windows từ các wave trước
 _HYGIENE_ALLOWED_RUN_DIRS: frozenset[str] = frozenset(
     {
         "20260927-cross-family-scene3d-product-semantic-repair",
         "20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair",
-        "axo-construction-proof-integrity-independent-evaluation-controlled-integration",
-        "axo-construction-verified-graph-dynamic-planner-feasibility",
-        "axo-end-to-end-authority-scene3d-usability",
-        "axo-final-educational-viewer-readiness",
-        "axo-final-mathematical-reliability",
-        "axo-hybrid-compositional-geometry-language-grounded-simulation",
-        "axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover",
-        "axo-hybrid-local-model1-finalization-test-consolidation",
-        "axo-hybrid4-capability-scene3d-reliability",
         "axo-ui-consistency",
-        "b3-distance-browser-e2e",
-        "c0-whole-solid-grounding",
-        "c0-whole-solid-reader",
-        "candidate-166-freeze-final-release-gate",
-        "claude-to-codex-takeover",
-        "closed-loop-construction-policy-intelligence",
         "composite-geometry",
-        "construction-intelligence-consolidation-educational-simulation-qualification",
-        "construction-intelligence-neuro-symbolic-learning",
-        "construction-planning-scientific-consolidation-efficiency-qualification",
-        "construction-presentation-policy-final-validation",
-        "construction-reasoning-pedagogical-fidelity",
-        "construction-strategy-intelligence-scientific-validation",
-        "contract-driven-goal-composition",
-        "controlled-vision-real-image-validation",
-        "coordinated-integration-reliability-closure",
-        "correctness-ocr-performance-optimization",
-        "cross-session-geometry-validation-integration-support",
-        "deep-compositional-planning-geometry-failure-closure",
-        "deterministic-geometry-language-closure-slm-finetuning",
-        "dimension-aware-verified-construction",
-        "dynamic-construction-planner-model2",
-        "dynamic-construction-quality-closure",
-        "educational-construction-quality-continual-learning-qualification",
-        "exact-dimensions",
-        "final-integration-construction-quality-qualification",
-        "formal-correctness-real-world-acceptance",
-        "general-polygon-base",
-        "generalization-assurance-and-continual-learning-qualification",
-        "generalized-construction-reliability-pedagogical-qualification",
         "generalized-goal-entry",
-        "geometric-visual-correctness-framing",
-        "geometry-capability-expansion",
-        "geometry-capability-expansion-cross-session-verified-learning",
-        "geometry-generalization-and-pedagogical-construction",
-        "geometry-grounding-safety",
-        "geometry-library-expansion",
-        "goal-directed-function-composition",
         "goal-directed-function-discovery",
         "goal-directed-planner-generalization-audit",
-        "goal-directed-section-planning",
-        "goal-driven-construction-final-qualification",
-        "grounded-geometry-language-recovery",
         "group-a-integration-readiness",
         "group-a-main-integration",
-        "hybrid-ab-pilot-readiness",
-        "hybrid-backend-integration",
-        "hybrid-compiler-selection",
-        "hybrid-contract-v2",
-        "hybrid-disabled-integration",
         "hybrid-go-main",
         "hybrid-independent-h1",
-        "hybrid-live-extraction-retest",
-        "hybrid-live-validation",
         "hybrid-main-integration",
-        "hybrid-master-backend-replacement",
-        "hybrid-offline-consumer",
-        "hybrid-offline-readiness-finalization",
-        "hybrid-preview-contract-hardening",
         "hybrid-preview-contract-hardening-go-main",
-        "hybrid-primary-b1-b2-offline",
-        "hybrid-reasoning-generalization",
-        "hybrid-semantic-extraction-v2",
         "hybrid-semantic-grounding-reliability",
-        "hybrid-semantic-hardening",
-        "hybrid-v2-adapter4-plane-section-certificate",
-        "hybrid-v2-after-main-integration",
-        "hybrid-v2-backend-generalization",
-        "hybrid-v2-holdout-failure-repair",
-        "hybrid-v2-independent-vietnamese-geometry-holdout-wave3",
-        "hybrid-v2-nl-certificates-e2e",
-        "hybrid-v2-planner-generalization",
-        "hybrid-v2-planner-premerge-review",
-        "hybrid-v2-source-kind-consistency",
-        "hybrid-v2-w2-m5-adapter4-category-a-identity-repair",
-        "hybrid-v2-w3-f1-cross-sentence-plane-grounding",
-        "hybrid-v2-w3-f2-ratio-projection-language-grounding",
-        "hybrid-v2-wave2-source-gate-language-generalization",
         "hybrid-v2-wave3-main-integration",
-        "independent-nlu-extraction-evaluation",
-        "independent-validation-local-ai-production-readiness",
-        "integrated-security-release",
-        "local-first-cutover-acceptance",
-        "local-first-cutover-completion",
-        "local-native-default-adoption",
-        "local-native-finalization-learned-policy-adoption",
-        "local-semantic-source-gate-reliability",
-        "model1-capability-closure-reliability-coordinated-integration",
-        "oblique-prism",
-        "pedagogical-construction-sequencing",
-        "pedagogical-simulation-integration",
-        "performance-baseline-profiling",
-        "planner-autonomous-composition-and-search-efficiency",
-        "production-runtime-default-cutover",
-        "publication-safety-remediation",
-        "real-world-printed-handwriting-acquisition",
-        "regular-hexagonal-pyramid",
-        "regular-prisms",
-        "regular-square-pyramid-w01",
-        "regular-square-pyramid-w02",
-        "regular-square-pyramid-w03",
-        "regular-square-pyramid-w04",
-        "regular-square-pyramid-w05",
-        "regular-triangular-pyramid-w01",
-        "release-gate-closure-candidate-167",
-        "release-stabilization-validation-readiness",
-        "scene3d-section-inspector-c0",
-        "scene3d-to-hybrid-v2-replacement",
-        "scene3d-visual-correctness",
-        "scientific-research-freeze-reproducibility-audit",
-        "search-engine-optimization-model2-v3",
-        "segment-witness-cache-invalidation",
-        "semantic-extraction-schema-contract",
-        "semantic-extraction-v3-runtime-revision",
-        "semantic-failure-safe-image-segmentation",
-        "semantic-grounding-adaptive-construction",
-        "semantic-presentation-contract-and-ss2-closure",
-        "simulation-coverage-visual-validation",
-        "simulation-visual-consistency-learning-ux",
         "source-bound-result-planning",
-        "source-gate-hardening",
         "sphere-sample-source-authority",
-        "stage-b-search-budget-runtime-closure",
-        "standalone-visual-acceptance-feedback-learning-readiness",
-        "step-math-validation",
-        "structural-generalization-confidence-aware-construction-intelligence",
-        "student-ready-geometry-simulation-input-reliability",
         "system-finalization",
         "two-line-plane-section",
-        "typedfact-next-adapter3-simulation",
-        "typedfactnext-planner-bridge",
-        "unified-angle-geometry-verified-image-to-3d",
-        "unified-construction-presentation-final-ss2-qualification",
-        "unnamed-pyramid-vertex-binding",
-        "unnamed-regular-pyramid-grounding",
-        "verified-autonomous-continual-learning-implementation",
-        "verified-section-intersection-dihedral-local",
-        "visual-closure-hybrid-readiness",
-        "visual-hybrid-final-corrections",
-        "visual-hybrid-integration",
-        "volume-reasoning",
-        "w09-verify-cleanup",
-        "w10-pedagogical-playback",
-        "w11-pedagogical-polish",
-        "w13-geometry-preregistration",
-        "w14-generic-formation-assumption",
-        "w18-binding-focus",
-        "w20-cleanup-premerge",
     }
 )
 
-_HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset(
-    {
-        "docs/evaluation/geometry/runs/20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair/results/BROWSER_EVIDENCE.json",
-        "docs/evaluation/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/authority-regressions.json",
-        "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/evidence/v12_responses.jsonl",
-        "docs/evaluation/geometry/runs/axo-hybrid-local-model1-finalization-test-consolidation/evidence/responses.jsonl",
-        "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification/raw/comparative_per_case_observations.json",
-        "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/cycle5/fixtures/student_http_projection_fixtures.json",
-        "docs/evaluation/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json",
-        "docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json",
-        "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json",
-        "docs/evaluation/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
-        "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/cases.json",
-        "docs/evaluation/geometry/runs/regular-square-pyramid-w05/results/BROWSER_EVIDENCE.json",
-        "docs/evaluation/geometry/runs/scene3d-section-inspector-c0/results/adapter4-export-final/adapter4-fixtures.json",
-        "docs/evaluation/geometry/runs/scene3d-section-inspector-c0/results/adapter4-export-reviewed/adapter4-fixtures.json",
-        "docs/evaluation/geometry/runs/simulation-visual-consistency-learning-ux/demos/audit_scenes.json",
-        "docs/evaluation/geometry/runs/visual-hybrid-integration/integrated/offline/fixtures.json",
-        "docs/evaluation/geometry/runs/w11-pedagogical-polish/results/BROWSER_EVIDENCE.json",
-    }
-)
+_HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset()
 
 _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
     {
-        "docs/evaluation/geometry/generic-tier-a-browser-closure-20260927/BROWSER_EVIDENCE.json",
         "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair/HANDOFF_VALIDATION.json",
         "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening/HANDOFF_CONTRACT.json",
-        "docs/evaluation/geometry/runs/20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair/results/BROWSER_EVIDENCE.json",
-        "docs/evaluation/geometry/runs/axo-construction-verified-graph-dynamic-planner-feasibility/run.json",
-        "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification/run.json",
-        "docs/evaluation/geometry/runs/construction-strategy-intelligence-scientific-validation/run.json",
-        "docs/evaluation/geometry/runs/contract-driven-goal-composition/run.json",
-        "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/run.json",
-        "docs/evaluation/geometry/runs/goal-directed-function-discovery/run.json",
-        "docs/evaluation/geometry/runs/hybrid-ab-pilot-readiness/run.json",
-        "docs/evaluation/geometry/runs/hybrid-backend-integration/run.json",
-        "docs/evaluation/geometry/runs/hybrid-compiler-selection/run.json",
-        "docs/evaluation/geometry/runs/hybrid-contract-v2/run.json",
-        "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/run.json",
-        "docs/evaluation/geometry/runs/hybrid-reasoning-generalization/run.json",
-        "docs/evaluation/geometry/runs/hybrid-v2-nl-certificates-e2e/run.json",
-        "docs/evaluation/geometry/runs/hybrid-v2-planner-generalization/run.json",
-        "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/run.json",
-        "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/run.json",
-        "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/run.json",
-        "docs/evaluation/geometry/runs/regular-square-pyramid-w05/results/BROWSER_EVIDENCE.json",
-        "docs/evaluation/geometry/runs/release-stabilization-validation-readiness/run.json",
-        "docs/evaluation/geometry/runs/source-bound-result-planning/run.json",
-        "docs/evaluation/geometry/runs/sphere-sample-source-authority/run.json",
-        "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/run.json",
-        "docs/evaluation/geometry/runs/standalone-visual-acceptance-feedback-learning-readiness/run.json",
-        "docs/evaluation/geometry/runs/step-math-validation/run.json",
-        "docs/evaluation/geometry/runs/two-line-plane-section/run.json",
-        "docs/evaluation/geometry/runs/visual-hybrid-final-corrections/run.json",
-        "docs/evaluation/geometry/runs/w11-pedagogical-polish/results/BROWSER_EVIDENCE.json",
     }
 )
 
-# Trần kích thước / số lượng tệp dưới `docs/` (nền sạch C175 = 2575 tệp / 116,539,489 bytes sau khôi phục runtime fixtures + 50 tệp / +5 MiB headroom)
-_HYGIENE_MAX_DOCS_FILES: int = 2625
-_HYGIENE_MAX_DOCS_BYTES: int = 121_782_369
+# Trần kích thước / số lượng tệp dưới `docs/` (nền C176 sau tách fixture = 243 tệp / 10,354,226 bytes + 15 tệp / +1 MiB headroom)
+_HYGIENE_MAX_DOCS_FILES: int = 258
+_HYGIENE_MAX_DOCS_BYTES: int = 11_402_802
 
 
 def audit_docs_hygiene(
@@ -1110,6 +932,146 @@ def audit_docs_hygiene(
     }
 
 
+_DECOUPLING_ALLOWED_PREFIXES: tuple[str, ...] = (
+    "docs/evaluation/geometry/holdout",
+    "docs/evaluation/geometry/harness",
+    "docs/evaluation/geometry/custodian",
+    "docs/evaluation/geometry/HOLDOUT_PROTOCOL.md",
+    "docs/evaluation/geometry/runs/hybrid-independent-h1",
+    "docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-provenance-repair",
+    "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening",
+    "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair",
+)
+
+_DECOUPLING_SKIP_FILES: frozenset[str] = frozenset(
+    {
+        "backend/tests/geometry/test_docs_information_architecture.py",
+    }
+)
+
+
+def _python_docstring_linenos(src: str) -> set[int]:
+    import ast
+
+    doc_lines: set[int] = set()
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return doc_lines
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+            first = node.body[0]
+            if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+                end_ln = getattr(first, "end_lineno", first.lineno) or first.lineno
+                for ln in range(first.lineno, end_ln + 1):
+                    doc_lines.add(ln)
+    return doc_lines
+
+
+def audit_runtime_docs_decoupling(repo_root: Path) -> dict[str, Any]:
+    """Chặn mã sản phẩm và kiểm thử đọc/import fixture từ `docs/evaluation/geometry/runs/` hay probe cũ ngoài allowlist bảo vệ."""
+    violations: list[dict[str, Any]] = []
+    scanned = 0
+    allowed_roots_only = {
+        "docs/evaluation/geometry",
+        "docs/evaluation/geometry/holdout",
+        "docs/evaluation/geometry/harness",
+        "docs/evaluation/geometry/custodian",
+        "docs/evaluation/geometry/HOLDOUT_PROTOCOL.md",
+    }
+    # `backend/*.py` too: top-level test helpers (geometry_regression_fixtures.py) are imported by tests (C176 takeover).
+    for area in ("backend/app", "backend/tests", "frontend/src", "backend"):
+        base = repo_root / area
+        if not base.is_dir():
+            continue
+        for fp in sorted(base.glob("*.py") if area == "backend" else base.rglob("*")):
+            if not fp.is_file() or fp.suffix.lower() not in {".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"}:
+                continue
+            if "node_modules" in fp.parts or "__pycache__" in fp.parts:
+                continue
+            rel = fp.relative_to(repo_root).as_posix()
+            if rel in _DECOUPLING_SKIP_FILES:
+                continue
+            scanned += 1
+            txt = fp.read_text(encoding="utf-8", errors="ignore")
+            doc_lines = _python_docstring_linenos(txt) if fp.suffix.lower() == ".py" else set()
+            lines = txt.splitlines()
+            for idx, line in enumerate(lines, 1):
+                if idx in doc_lines:
+                    continue
+                stripped = line.strip()
+                if stripped.startswith(("#", "//", "*")):
+                    continue
+                for m in re.finditer(r"docs/evaluation/geometry(?:/[A-Za-z0-9_.\-]+)*", line):
+                    hit = m.group(0)
+                    if hit in allowed_roots_only:
+                        continue
+                    if any(hit == p or hit.startswith(p + "/") for p in _DECOUPLING_ALLOWED_PREFIXES):
+                        continue
+                    ctx_win = "\n".join(lines[max(0, idx - 3):min(len(lines), idx + 2)])
+                    if "git" in ctx_win and ("show" in ctx_win or "ls-tree" in ctx_win):
+                        continue
+                    violations.append({"file": rel, "line": idx, "path": hit})
+                if '"runs"' in line or "'runs'" in line:
+                    ctx_win = "\n".join(lines[max(0, idx - 4):min(len(lines), idx + 2)])
+                    if all(tok in ctx_win for tok in ("docs", "evaluation", "geometry", "runs")):
+                        if any(tok in ctx_win for tok in ("hybrid-independent-h1", "git", "show")):
+                            continue
+                        violations.append({"file": rel, "line": idx, "path": "split-path:docs/evaluation/geometry/runs"})
+
+    return {
+        "valid": len(violations) == 0,
+        "scanned_files": scanned,
+        "violation_count": len(violations),
+        "violations": violations,
+    }
+
+
+#: Gốc đường dẫn mà đợt tách tài liệu (C176) đã di chuyển: tham chiếu tới chúng trong tài liệu sống phải còn trỏ đúng.
+MIGRATED_PATH_ROOTS = ("docs/evaluation/geometry/", "tests/fixtures/", "backend/scripts/eval_tools/")
+#: Tài liệu sống được quét (báo cáo lịch sử dưới `docs/evaluation/geometry/` là bất biến, không quét).
+LIVING_DOC_GLOBS = (
+    "AGENTS.md", "docs/*.md", "docs/architecture/*", "docs/reference/*", "docs/development/*",
+    "docs/frontend/*", "docs/deployment/*", "docs/evaluation/*.md",
+)
+
+
+def audit_living_doc_path_refs(repo_root: Path, file_paths: list[Path] | None = None) -> dict[str, Any]:
+    """Đường dẫn (kể cả trong backtick, không chỉ link Markdown) tới các gốc đã di chuyển phải tồn tại.
+
+    `<sha>:đường/dẫn` là tham chiếu lịch sử git — hợp lệ khi đối tượng có trong commit ấy."""
+    if file_paths is None:
+        file_paths = sorted({p for g in LIVING_DOC_GLOBS for p in repo_root.glob(g) if p.is_file()})
+    roots = "|".join(re.escape(r) for r in MIGRATED_PATH_ROOTS)
+    pattern = re.compile(rf"(?:(?P<sha>\b[0-9a-f]{{7,40}}):)?(?P<path>(?:{roots})[A-Za-z0-9_./\-]*)")
+    dangling: list[dict[str, str]] = []
+    checked = 0
+    for f_path in file_paths:
+        try:
+            content = f_path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for m in pattern.finditer(content):
+            ref = m.group("path").rstrip(".,;:)")
+            if any(ch in ref for ch in "*<{"):
+                continue
+            checked += 1
+            if m.group("sha"):
+                ok = subprocess.run(
+                    ["git", "-C", str(repo_root), "cat-file", "-e", f"{m.group('sha')}:{ref.rstrip('/')}"],
+                    capture_output=True, check=False,
+                ).returncode == 0
+            else:
+                ok = (repo_root / ref).exists()
+            if not ok:
+                src = f_path.relative_to(repo_root) if f_path.is_relative_to(repo_root) else f_path
+                dangling.append({
+                    "source_file": str(src).replace("\\", "/"),
+                    "ref": (m.group("sha") + ":" if m.group("sha") else "") + ref,
+                })
+    return {"refs_checked": checked, "dangling_count": len(dangling), "dangling": dangling, "valid": not dangling}
+
+
 def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
     """Chạy toàn bộ các kiểm tra audit tài liệu sống."""
     if repo_root is None:
@@ -1123,6 +1085,8 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
     secrets = audit_secret_scan(repo_root)
     layout = audit_docs_layout(repo_root)
     hygiene = audit_docs_hygiene(repo_root)
+    decoupling = audit_runtime_docs_decoupling(repo_root)
+    path_refs = audit_living_doc_path_refs(repo_root)
     recon = reconcile_test_evidence()
 
     overall_valid = (
@@ -1134,6 +1098,8 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         and secrets["valid"]
         and layout["valid"]
         and hygiene["valid"]
+        and decoupling["valid"]
+        and path_refs["valid"]
         and recon["INVARIANTS"]["BALANCED"]
     )
 
@@ -1147,6 +1113,8 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         "SECRET_SCAN": secrets,
         "DOCS_LAYOUT": layout,
         "DOCS_HYGIENE": hygiene,
+        "RUNTIME_DOCS_DECOUPLING": decoupling,
+        "LIVING_DOC_PATH_REFS": path_refs,
         "TEST_RECONCILIATION": recon,
     }
 
@@ -1173,6 +1141,7 @@ def main() -> int:
         print(f"- Docs root closed list: {lay['valid']} ({lay['root_doc_count']} root docs, "
               f"{lay['catalog_count']} catalogued, unclassified {lay['unclassified']})")
         print(f"- Docs hygiene guard: {res['DOCS_HYGIENE']['valid']}")
+        print(f"- Runtime docs decoupling: {res['RUNTIME_DOCS_DECOUPLING']['valid']}")
         print(f"- Test reconciliation balanced: {res['TEST_RECONCILIATION']['INVARIANTS']['BALANCED']}")
 
     return 0 if res["STATUS"] == "PASS" else 1

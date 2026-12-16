@@ -23,10 +23,10 @@ os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "semantic-grounding-adaptive-construction"
-PRIOR_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "local-first-cutover-acceptance"
+RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "semantic-grounding-adaptive-construction"
+PRIOR_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-acceptance"
 
-NETGUARD_DIR = PRIOR_DIR / "tools" / "netguard"
+NETGUARD_DIR = (Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/runs/local-first-cutover-acceptance/tools") / "netguard"
 NETGUARD_LOG = RUN_DIR / "results" / "local_first_acceptance_netguard.jsonl"
 (RUN_DIR / "results").mkdir(parents=True, exist_ok=True)
 if NETGUARD_LOG.exists():

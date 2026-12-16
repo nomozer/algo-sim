@@ -67,7 +67,7 @@ OUT_MANIFEST = OUT_DIR / "PHASE4_CORRECTIVE_LEARNING_MANIFEST.json"
 
 FRESH_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json"
 PH3_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/model1-geometry-knowledge-expansion-adaptive-learning-optimization/inputs/model1_phase3_capability_holdout.json"
-IP3_41_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json"
+IP3_41_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json"
 
 
 def _axoslm_dir() -> Path:

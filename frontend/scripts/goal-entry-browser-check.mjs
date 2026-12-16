@@ -8,7 +8,7 @@ import { BrowserSession } from './browser-runner.mjs';
 const out=resolve(process.argv[2]??'');
 if(!process.argv[2]||existsSync(out)) throw new Error('fresh output directory required');
 mkdirSync(out,{recursive:true});
-const rows=JSON.parse(readFileSync(new URL('../../docs/evaluation/geometry/runs/generalized-goal-entry/visual/scenes.json',import.meta.url)));
+const rows=JSON.parse(readFileSync(new URL('../../tests/fixtures/geometry/runs/generalized-goal-entry/visual/scenes.json',import.meta.url)));
 const session=new BrowserSession({url:'http://127.0.0.1:3101',viewport:1440,height:1000,webgl:true});
 const results=[],errors=[]; let browser;
 async function shot(page,name){
@@ -53,7 +53,7 @@ try{
     console.log(row.id+' product timeline/selection and harness parity PASS');
   }
   // Existing perpendicular scene exercises the inherited interaction blocker on the Product inspector.
-  const old=JSON.parse(readFileSync(new URL('../../docs/evaluation/geometry/runs/goal-directed-function-discovery/visual/scenes.json',import.meta.url)));
+  const old=JSON.parse(readFileSync(new URL('../../tests/fixtures/geometry/runs/goal-directed-function-discovery/visual/scenes.json',import.meta.url)));
   const row=old.find(x=>x.id==='pyr-midpoint-to-named-line');
   const env={...rows[0].envelope,scene3d:row.scene};
   await page.goto('http://127.0.0.1:3101/');

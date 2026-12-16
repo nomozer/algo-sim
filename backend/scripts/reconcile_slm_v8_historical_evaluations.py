@@ -8,6 +8,12 @@ and genuine mathematical mismatches.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import hashlib
 import importlib.util
@@ -28,7 +34,7 @@ from slm_math_evaluator_v2 import (  # noqa: E402
     infer_goal_kind_from_text,
 )
 
-OUT_DIR = ROOT / "docs/evaluation/geometry/runs/independent-validation-local-ai-production-readiness"
+OUT_DIR = resolve_script_out_dir(f"independent-validation-local-ai-production-readiness", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 EVI_PATH = ROOT / "docs/evaluation/geometry/runs/controlled-vision-real-image-validation/tools/evaluate_images.py"
 
 

@@ -245,7 +245,7 @@ def test_H12_chuong_trinh_lich_su_van_parse():
 
     from app.simulation.semantic_program.contract import SemanticProgramSpec
 
-    goc = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry"
+    goc = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/probes"
     f = goc / "curved-ergonomics-v2-run2/cases/ball_1/final.json"
     spec = SemanticProgramSpec.model_validate(
         json.loads(f.read_text(encoding="utf-8"))["chuong_trinh"])

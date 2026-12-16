@@ -8,6 +8,12 @@ priority heuristics from mathematical proof authority.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import json
 import os
@@ -40,7 +46,7 @@ from app.simulation.construction.state import make_initial_search_state  # noqa:
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 from app.simulation.geometry import metric as M  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/learnable-multi-step-construction-intelligence"
+RUN_DIR = resolve_script_out_dir(f"learnable-multi-step-construction-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 SPLITS_PATH = Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json")
 MS_CAND_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json"
 

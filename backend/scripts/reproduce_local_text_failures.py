@@ -8,6 +8,12 @@ solely from the Vietnamese problem text, never from model outputs).
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import json
 import os
@@ -33,8 +39,8 @@ os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "semantic-grounding-adaptive-construction"
-PRIOR_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "local-first-cutover-acceptance"
+RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+PRIOR_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-acceptance"
 
 NETGUARD_DIR = PRIOR_DIR / "tools" / "netguard"
 NETGUARD_LOG = RUN_DIR / "results" / f"reproduction_netguard{_RUN_SUFFIX}.jsonl"

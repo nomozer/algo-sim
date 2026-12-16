@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -15,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
-RUN_REL = pathlib.Path("docs/evaluation/geometry/runs/coordinated-integration-reliability-closure")
+RUN_REL = pathlib.Path("tests/fixtures/geometry/runs/coordinated-integration-reliability-closure")
 RUN_DIR = REPO_ROOT / RUN_REL
 _SP_ROOT = REPO_ROOT.parents[1] if (REPO_ROOT.parent.name == "worktrees" and REPO_ROOT.parents[1].name == ".superpowers") else (REPO_ROOT / ".superpowers")
 DEFAULT_ARCHIVE_DIR = _SP_ROOT / "archives" / "session2-coordinated-integration-reliability-closure"

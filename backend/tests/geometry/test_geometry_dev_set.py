@@ -17,8 +17,7 @@ import pytest
 
 from app.simulation.semantic_program.obligations import OBLIGATION_KINDS
 
-_F = (Path(__file__).resolve().parents[3] / "docs" / "evaluation" / "geometry"
-      / "dev" / "cases.json")
+_F = (Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "geometry" / "probes" / "dev" / "cases.json")
 
 DATA = json.loads(_F.read_text(encoding="utf-8"))
 CASES = DATA["cases"]

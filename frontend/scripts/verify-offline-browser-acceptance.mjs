@@ -17,11 +17,7 @@ const OUT_JSON =
   process.env.OFFLINE_OUT_JSON ||
   join(
     REPO_ROOT,
-    "docs",
-    "evaluation",
-    "geometry",
-    "runs",
-    "local-native-finalization-learned-policy-adoption",
+    "tests", "fixtures", "geometry", "runs", "local-native-finalization-learned-policy-adoption",
     "OFFLINE_BROWSER_ACCEPTANCE.json",
   );
 

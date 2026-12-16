@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+from pathlib import Path
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -48,7 +49,7 @@ from app.simulation.semantic_program.validator import (  # noqa: E402
 from app.simulation.semantic_program.route import verify_and_compile  # noqa: E402
 
 GOC = pathlib.Path(__file__).resolve().parents[2]
-DE = GOC / "docs" / "evaluation" / "geometry"
+DE = GOC / "tests" / "fixtures" / "geometry" / "probes"
 
 #: Tập demo — `(artifact, case_id, vai trò, kỳ vọng)`.
 #:

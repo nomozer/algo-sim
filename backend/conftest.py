@@ -114,6 +114,22 @@ _SESSION_SQLITE_RESOURCE = (
 )
 
 
+#: Tests load oracles kept under docs/ (custodian, harness) by file path; their bytecode must not stay behind, or the
+#: docs hygiene gate goes red on the next run. Only caches created by THIS session are removed (ACL-locked ones predate it).
+#: Collection imports some of them at module level, before the hygiene test runs, so this process writes no bytecode.
+sys.dont_write_bytecode = True
+_DOCS_ROOT = Path(__file__).resolve().parent.parent / "docs"
+_DOCS_PYCACHE_AT_START = {p for p in _DOCS_ROOT.rglob("__pycache__")} if _DOCS_ROOT.is_dir() else set()
+
+
+def _remove_session_docs_pycache() -> None:
+    import shutil
+
+    for p in _DOCS_ROOT.rglob("__pycache__") if _DOCS_ROOT.is_dir() else ():
+        if p not in _DOCS_PYCACHE_AT_START:
+            shutil.rmtree(p, ignore_errors=True)
+
+
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
@@ -162,6 +178,7 @@ def pytest_sessionfinish(session, exitstatus):
         mark_internal_error(session)
         raise
     finally:
+        _remove_session_docs_pycache()
         if _SESSION_SQLITE_RESOURCE is not None:
             db_mod = sys.modules.get("app.persistence.db")
             if db_mod is not None and getattr(db_mod, "engine", None) is not None:

@@ -39,9 +39,9 @@ os.environ["GEMINI_API_KEY"] = ""
 
 BACKEND = Path(__file__).resolve().parents[1]
 REPO = BACKEND.parent
-PREV_RUN = REPO / "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction"
-PRIOR_RUN = REPO / "docs/evaluation/geometry/runs/local-first-cutover-acceptance"
-RUN = REPO / "docs/evaluation/geometry/runs/production-runtime-default-cutover"
+PREV_RUN = REPO / "tests/fixtures/geometry/runs/semantic-grounding-adaptive-construction"
+PRIOR_RUN = REPO / "tests/fixtures/geometry/runs/local-first-cutover-acceptance"
+RUN = REPO / "tests/fixtures/geometry/runs/production-runtime-default-cutover"
 NETGUARD_DIR = PRIOR_RUN / "tools/netguard"
 NETGUARD_LOG = RUN / "results/phase_c_attribution_netguard.jsonl"
 (RUN / "results").mkdir(parents=True, exist_ok=True)

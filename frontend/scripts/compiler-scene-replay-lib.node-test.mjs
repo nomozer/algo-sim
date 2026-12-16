@@ -419,8 +419,7 @@ test("orbit plan: rotated view keeps quality AND changes the hidden-edge set", (
    các camera ấy (bằng chứng w10, bất biến) phải trượt cổng không suy biến —
    chóp tam giác (A trên SC, C ra khỏi khung), chóp chữ nhật (S–A–B). */
 test("rotated gate rejects the w10 rotated cameras the reviewer flagged", () => {
-  const run = resolve(import.meta.dirname, "..", "..", "docs", "evaluation", "geometry", "runs",
-    "w10-pedagogical-playback");
+  const run = resolve(import.meta.dirname, "..", "..", "tests", "fixtures", "geometry", "runs", "w10-pedagogical-playback");
   const ev = JSON.parse(readFileSync(join(run, "results", "BROWSER_EVIDENCE.json"), "utf-8"));
   for (const family of ["triangular_pyramid", "rectangular_pyramid"]) {
     const fx = JSON.parse(readFileSync(join(run, "inputs", "fixtures", `${family}_positive.json`),
@@ -564,8 +563,7 @@ test("vertex marker diameter is measured through the camera, in CSS px", () => {
 /* W12 — thanh bước đi qua BƯỚC DỰNG. Oracle đọc snapshot formation của sáu
    cảnh w11 (bất biến): mỗi bước sau bước 0 mở ở sự kiện dựng, bước đo/kết luận
    không bao giờ mở bước. */
-const W11_FIXTURES = resolve(import.meta.dirname, "..", "..", "docs", "evaluation", "geometry",
-  "runs", "w11-pedagogical-polish", "inputs", "fixtures");
+const W11_FIXTURES = resolve(import.meta.dirname, "..", "..", "tests", "fixtures", "geometry", "runs", "w11-pedagogical-polish", "inputs", "fixtures");
 const w11Scene = (family) => JSON.parse(readFileSync(join(W11_FIXTURES, `${family}_positive.json`),
   "utf-8")).envelope.scene3d;
 
@@ -611,8 +609,7 @@ test("geometry steps: a genuine observation passes; each injected fault fails it
    nào đạt ngưỡng NHÃN, nhưng ảnh xoay chỉ cần CHIỀU SÂU — không mặt nào bị ép
    dẹt, hình vẫn choán và có độ sâu. Đòi ngưỡng nhãn ở đây là không bao giờ xoay. */
 test("orbit plan: a crowded section scene still gets a rotation that keeps depth", () => {
-  const fx = JSON.parse(readFileSync(resolve(import.meta.dirname, "..", "..", "docs", "evaluation",
-    "geometry", "runs", "20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair",
+  const fx = JSON.parse(readFileSync(resolve(import.meta.dirname, "..", "..", "tests", "fixtures", "geometry", "runs", "20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair",
     "inputs", "fixtures", "cross_section_positive.json"), "utf-8")).envelope.scene3d;
   const plan = planOrbit(fx, [0.81, 0.47, 0.34]);
   assert.ok(plan, "no rotation found");

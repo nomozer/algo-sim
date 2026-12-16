@@ -10,8 +10,8 @@ from typing import Any
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUNS_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs"
-GACLQ_TOOLS = RUNS_DIR / "generalization-assurance-and-continual-learning-qualification" / "tools"
+RUNS_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs"
+GACLQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "generalization-assurance-and-continual-learning-qualification" / "tools"
 SPCSC_DIR = RUNS_DIR / "semantic-presentation-contract-and-ss2-closure"
 CPPFV_DIR = RUNS_DIR / "construction-presentation-policy-final-validation"
 GCRPQ_DIR = RUNS_DIR / "generalized-construction-reliability-pedagogical-qualification"

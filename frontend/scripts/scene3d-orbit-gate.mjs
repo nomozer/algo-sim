@@ -66,7 +66,7 @@ const DIST = CO.dist ? resolve(String(CO.dist)) : join(FE, "dist");
 /** Đo bản dựng ngoài ⇒ `kiemDistMoi` vô nghĩa (nó so với `src/` của kho này). */
 const DIST_NGOAI = Boolean(CO.dist);
 /** v3 ghi vào `scene3d-orbit-gate/v3/` — kết quả v1 ở thư mục cha là lịch sử, không bị ghi đè. */
-const RA = resolve(CO.ra ?? join(GOC, "docs", "evaluation", "geometry", "scene3d-orbit-gate", "v3"));
+const RA = resolve(CO.ra ?? join(GOC, "tests", "fixtures", "geometry", "probes", "scene3d-orbit-gate", "v3"));
 const TAGS = (CO.ca ?? "p1,p6,p7").split(",");
 const TIEM = CO.tiem ? String(CO.tiem) : null;
 
@@ -83,7 +83,7 @@ export const NGUONG = {
 };
 
 /**
- * v3 (đăng ký trước: `docs/evaluation/geometry/runs/orbit-gate-v2/protocol-v3.md`; v2 trượt kiểm định known-good và
+ * v3 (đăng ký trước: `tests/fixtures/geometry/runs/orbit-gate-v2/protocol-v3.md`; v2 trượt kiểm định known-good và
  * nằm trong hồ sơ ở `protocol.md`). v1 kéo cố định 700 px và đọc sau 250 ms: OrbitControls quay `2π·dx/clientHeight`,
  * nên canvas cao lên (545→683 px) làm cú kéo hụt dưới 360°, còn đuôi damping bị cắt. Từ v2: kéo theo chiều cao, đọc
  * sau khi lắng. v3: trục nhất quán tính theo trọng số góc, tiêu chí lắng theo độ/khung. `NGUONG` giữ nguyên.
@@ -717,8 +717,7 @@ export async function chay() {
     await sess._send("Page.addScriptToEvaluateOnNewDocument", { source: MOC });
     await sess._send("Page.reload", {});
     await sleep(2500);
-    const thu = join(GOC, "docs", "evaluation", "geometry",
-      "product-ui-result-rendering", "fixtures");
+    const thu = join(GOC, "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering", "fixtures");
     for (const tag of TAGS) {
       const { readdirSync } = await import("node:fs");
       const ten = readdirSync(thu).find((x) => x.startsWith(`${tag}_`));

@@ -10,6 +10,12 @@ Emits under docs/evaluation/geometry/runs/model2-integration-runtime-qualificati
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -48,7 +54,7 @@ MAIN_REPO = Path(r"D:\Documents\projects\algo-sim")
 SS1_WT = MAIN_REPO / ".superpowers/worktrees/model1-development-optimization"
 PREV_RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/adaptive-construction-policy-runtime-adoption"
 PREV_ARCHIVE_DIR = MAIN_REPO / ".superpowers/archives/session2-adaptive-construction-policy-runtime-adoption"
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/model2-integration-runtime-qualification"
+RUN_DIR = resolve_script_out_dir(f"model2-integration-runtime-qualification", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 FRESH_SPLITS_PATH = Path(r"D:\tmp\axo-session2-adaptive-adoption/splits/ad_fresh_splits.json")
 C166_HEAD = "2864d1fb58693e8dac55649ab5af25cd405be6ff"
 

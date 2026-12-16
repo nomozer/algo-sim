@@ -17,6 +17,12 @@ Emits `docs/evaluation/geometry/runs/model2-integration-runtime-qualification/AU
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 from fractions import Fraction
 import importlib.util
@@ -58,7 +64,7 @@ import evaluate_closed_loop_geometry_quality as GQ  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 import run_model2_qualification_cycle0_1 as C01  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/model2-integration-runtime-qualification"
+RUN_DIR = resolve_script_out_dir(f"model2-integration-runtime-qualification", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_QUAL = Path(r"D:\tmp\axo-session2-runtime-qualification")
 TMP_PORTABLE_OUT = TMP_QUAL / "agv_portable"
 TMP_EXT_OUT = TMP_QUAL / "agv_ext"
@@ -299,7 +305,7 @@ def main() -> int:
     print("Completed Cycle 3/4 extensions & 22-mutant sandbox.", flush=True)
 
     # 3. Historical 211-plan Scene3D suite
-    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
+    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "backend/scripts/eval_tools/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
     scene3d_211 = GQ._run_j5_j6_211_suite()
     print("Completed 211-plan Scene3D quality suite.", flush=True)
 

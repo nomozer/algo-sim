@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 from scripts import run_nlu_extraction_evaluation as V1
 
-RUN = ROOT / "docs/evaluation/geometry/runs/hybrid-semantic-extraction-v2"
+RUN = ROOT / "tests/fixtures/geometry/runs/hybrid-semantic-extraction-v2"
 SCORER_VERSION = "grounded-source-obligations/3"  # /3: point-point distance = segment length (I3), height owned by its apex (M2)
 from app.ai.fact_extraction import SYSTEM_PROMPT as _PRODUCT_PROMPT  # noqa: E402 — the v2 arm is the product prompt
 
@@ -367,11 +367,19 @@ def extraction(case, gold, facts):
     return out
 
 
+def _registered_input(inputs: Path, name: str) -> Path:
+    """Registered inputs are data in tests/fixtures, except the run's .py tools, which moved to eval_tools (C176)."""
+    p = Path(inputs) / name
+    if not p.exists() and name.endswith(".py"):
+        return Path(__file__).resolve().parent / "eval_tools" / "runs" / RUN.name / "inputs" / name
+    return p
+
+
 def load_inputs(inputs=RUN / "inputs"):
     inp = V1.load_inputs(Path(inputs))
     protocol = inp["protocol"]
     for name, want in protocol["file_sha256"].items():
-        if V1._lf_sha(Path(inputs) / name) != want:
+        if V1._lf_sha(_registered_input(Path(inputs), name)) != want:
             raise V1.PilotStopped("INPUT_IDENTITY_MISMATCH")
     families = {}
     for c in inp["corpus"]["cases"]:

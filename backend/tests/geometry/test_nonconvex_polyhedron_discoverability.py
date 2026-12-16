@@ -36,8 +36,7 @@ from score_nonconvex_polyhedron import (  # noqa: E402
     cham_analyze, cham_bang_mat, cham_synthesis,
 )
 
-RA = (GOC / "docs" / "evaluation" / "geometry"
-      / "nonconvex-polyhedron-model-discoverability")
+RA = (GOC / "tests" / "fixtures" / "geometry" / "probes" / "nonconvex-polyhedron-model-discoverability")
 
 
 def _json(ten: str) -> dict:

@@ -7,6 +7,12 @@ against SS2_WT, emitting:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import json
 import os
@@ -49,7 +55,7 @@ from harness import quality_and_scene3d as QS  # noqa: E402
 import evaluate_closed_loop_geometry_quality as GQ  # noqa: E402
 import run_model2_qualification_cycle0_1 as C01  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/model2-integration-runtime-qualification"
+RUN_DIR = resolve_script_out_dir(f"model2-integration-runtime-qualification", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 C166_HEAD = "2864d1fb58693e8dac55649ab5af25cd405be6ff"
 
 NEW_DYNAMIC_OPS = (
@@ -147,7 +153,7 @@ def main() -> int:
     _restore_env()
 
     # 4. End-to-end product route (`adapter4_route.run_typed_fact_next_v2_route`) across solvable + multigoal + refusal + fault
-    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
+    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "backend/scripts/eval_tools/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
     vi = QS._load_vietnamese_138(BACKEND_DIR)
     solv_cases = []
     for c in vi:

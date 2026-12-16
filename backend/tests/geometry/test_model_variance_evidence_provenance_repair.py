@@ -79,7 +79,7 @@ def test_01_full_commit_sha_from_git_rev_parse_only():
         cwd=str(REPO), exit_code=0,
         # Đây là stdout lịch sử của commit 63eb0640, trước khi report được
         # chuyển cạnh package artifact trong đợt docs-organization.
-        stdout="A docs/MODEL_VARIANCE_EVIDENCE_REVIEW.md\nA docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-review/PRECHECK.json",
+        stdout="A docs/MODEL_VARIANCE_EVIDENCE_REVIEW.md\nA tests/fixtures/geometry/probes/photo-problem-to-scene/model-variance-evidence-review/PRECHECK.json",
         stderr="", duration_seconds=0.01, stdout_sha256="", stderr_sha256="", start_utc="", end_utc="",
     )
 
@@ -305,7 +305,7 @@ def test_14_network_call_blocked_guard(monkeypatch):
 
 def test_15_historical_files_immutable():
     """15. Historical files không được ghi / sửa."""
-    hist_dir = REPO / "docs" / "evaluation" / "geometry" / "photo-problem-to-scene" / "model-variance-evidence-review"
+    hist_dir = REPO / "tests" / "fixtures" / "geometry" / "probes" / "photo-problem-to-scene" / "model-variance-evidence-review"
     assert hist_dir.exists()
     p = hist_dir / "PRECHECK.json"
     raw_b = p.read_bytes()

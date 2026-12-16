@@ -23,7 +23,7 @@ registerAllSimulations();
 /** Phản hồi Hybrid /4 THẬT đã đóng băng của main (run hybrid-master-backend-replacement), không dựng tay. */
 type Row = { id: string; problem_text: string; response: Record<string, unknown> & { route_d?: { status?: string } } };
 const bundle = JSON.parse(readFileSync(resolve(__dirname,
-  "../../../docs/evaluation/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json"), "utf8")) as { fixtures: Row[] };
+  "../../../tests/fixtures/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json"), "utf8")) as { fixtures: Row[] };
 const row = bundle.fixtures.find((f) => f.response.route_d?.status === "SERVED")!;
 
 const st = () => useAppStore.getState();

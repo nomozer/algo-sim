@@ -26,7 +26,7 @@
 1. **Reuse existing domain suites:** Add new regression cases to the owning domain suite (e.g., `backend/tests/geometry/test_session2_quality_closure.py`, `backend/tests/geometry/test_presentation_adapter*.py`, `frontend/src/simulations/domains/geometry/scene3d.test.tsx`, `illustration/illustration-mode.test.tsx`). Do not create temporary task/session-named test files.
 2. **No weakened assertions or silent skips:** Never relax numeric tolerances, drop failing checks, or inflate skipped counts to force green CI.
 3. **Preserve frozen research boundaries:** Keep `research-candidate-168` (`--verify-historical`), `test_inv_20`, and independent `H-1` separation intact.
-4. **Promote reusable harnesses:** Long-lived benchmark/audit scripts belong under `backend/scripts/` or `frontend/scripts/`.
+4. **Promote reusable harnesses & decouple runtime fixtures from `docs/`:** Store committed test fixture bundles under `tests/fixtures/geometry/` (`preview/`, `runs/`, `probes/`), keep reusable CLI runners under `backend/scripts/` and `frontend/scripts/` with shared Python evaluation helpers in `backend/scripts/eval_tools/`, and write script outputs out of Git to `<storage_root>/evidence/script-runs/` via `eval_tools.output_paths.resolve_script_out_dir()`.
 5. **Browser capture discipline:** Check pixel invariants in memory (`canvasFrame`) rather than saving thousands of intermediate PNGs into Git. Keep screenshots outside Git under `<storage_root>/evidence/` for Owner review, and isolate headless Chromium temp profiles with cleanup/ownership tracking (`frontend/scripts/capture-policy.mjs`, `browser-runner.mjs`).
 
 ---

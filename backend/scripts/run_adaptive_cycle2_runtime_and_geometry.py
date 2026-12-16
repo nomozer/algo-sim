@@ -86,7 +86,7 @@ def _v5_guide_kw() -> dict[str, Any]:
 
 
 def _load_frozen_20_vi() -> tuple[list[tuple[str, str, dict[str, Any]]], float]:
-    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
+    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "backend/scripts/eval_tools/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
     vi = QS._load_vietnamese_138(BACKEND_DIR)
     samples = [c for c in vi if not (bool(c.get("expect_refused")) or (c.get("expect") or {}).get("expect_refused"))][:20]
     frozen = []

@@ -15,6 +15,12 @@ Writes `RUN_DIR/traces/scientific_closed_loop_traces.json`.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import json
 import os
@@ -39,7 +45,7 @@ from app.simulation.construction.state import make_initial_search_state  # noqa:
 import run_model2_multistep_eval as EV  # noqa: E402
 import collect_and_train_closed_loop_policy as CT  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence"
+RUN_DIR = resolve_script_out_dir(f"closed-loop-construction-policy-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_ROOT = Path(r"D:\tmp\axo-session2-closed-loop")
 SPLITS_PATH = TMP_ROOT / "splits/cl_fresh_splits.json"
 ARTIFACTS_DIR = BACKEND_DIR / "app/simulation/construction/policy_artifacts"

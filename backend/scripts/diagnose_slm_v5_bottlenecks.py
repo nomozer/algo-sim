@@ -10,6 +10,12 @@ and Test C_canon (Gold on span-audited surface-canonicalized source, preserving 
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from collections import Counter
 from datetime import datetime, timezone
 import importlib.util
@@ -28,7 +34,7 @@ os.environ.pop("HYBRID_ROUTE_MODE", None)
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 RUN5_DIR = ROOT / "docs/evaluation/geometry/runs/slm-local-geometry-understanding"
-OUT_DIR = ROOT / "docs/evaluation/geometry/runs/specialized-geometry-extraction-slm-optimization"
+OUT_DIR = resolve_script_out_dir(f"specialized-geometry-extraction-slm-optimization", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
@@ -994,7 +1000,7 @@ def main() -> int:
             print(f"[DIAG] {item['case_id']:32s} A={r['test_a']['ok']} B={r['test_b']['ok']} C_raw={(r['test_c_gold_raw'] or {}).get('ok')} C_can={(r['test_c_gold_canon'] or {}).get('ok')}", flush=True)
             rows.append(r)
         # 3. S2-F-S07
-        s2_cases = json.loads((ROOT / "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
+        s2_cases = json.loads((ROOT / "tests/fixtures/geometry/runs/hybrid-master-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
         s2_s07 = next(c for c in s2_cases if (c.get("id") or c.get("case_id")) == "S2-F-S07_typo_tone")
         r = _diagnose_case(
             "S2-F-S07",

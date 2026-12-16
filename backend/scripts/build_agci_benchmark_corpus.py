@@ -322,7 +322,7 @@ def collect_historical_13_index() -> dict[str, Any]:
                 _rec(CT._hydrate_spec(sp))
 
     # 13. Vietnamese_138 (local deterministic parser only, 0 SLM)
-    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
+    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "backend/scripts/eval_tools/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
     vi = QS._load_vietnamese_138(BACKEND_DIR)
     dataset_counts["Vietnamese_138"] = len(vi)
     for c in vi:

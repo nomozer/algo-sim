@@ -5,7 +5,7 @@ import { buildPedagogicalStepNarration, pedagogicalStepList } from "./scene3d-se
 import { sectionDetails } from "./scene3d-subentities";
 
 const fixtures: { id: string; scene: Scene3D }[] = JSON.parse(readFileSync(new URL(
-  "../../../../../docs/evaluation/geometry/runs/axo-final-educational-viewer-readiness/section-fixtures.json", import.meta.url), "utf8"));
+  "../../../../../tests/fixtures/geometry/runs/axo-final-educational-viewer-readiness/section-fixtures.json", import.meta.url), "utf8"));
 const symbol = (o: SceneObject | undefined) => o?.notation ?? o?.label ?? "";
 const narration = (scene: Scene3D, sec: SceneObject) => {
   const steps = pedagogicalStepList(scene).filter(s => s.targetIds.includes(sec.id));

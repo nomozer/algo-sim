@@ -10,6 +10,12 @@ Protocol:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -35,7 +41,7 @@ if str(BACKEND_DIR) not in sys.path:
 from app.ai import adapter4_route as A4  # noqa: E402
 
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/model1-geometry-knowledge-expansion-adaptive-learning-optimization"
+RUN_DIR = resolve_script_out_dir(f"model1-geometry-knowledge-expansion-adaptive-learning-optimization", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 INPUTS_DIR = RUN_DIR / "inputs"
 HOLDOUT_PATH = INPUTS_DIR / "model1_phase3_capability_holdout.json"
 LOCK_PATH = INPUTS_DIR / "model1_phase3_capability_holdout.lock.json"
@@ -139,13 +145,13 @@ def _collect_prior_texts() -> dict[str, list[str]]:
         except Exception:
             pass
 
-    _add_json_texts("D-144", REPO_ROOT / "docs/evaluation/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json",
+    _add_json_texts("D-144", REPO_ROOT / "tests/fixtures/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json",
                     lambda d: [c.get("problem_text", "") for c in d.get("cases", [])])
-    _add_json_texts("LFA", REPO_ROOT / "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json",
+    _add_json_texts("LFA", REPO_ROOT / "tests/fixtures/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json",
                     lambda d: [c.get("problem_text") or c.get("prompt", "") for st in (d.get("strata") or {}).values() if isinstance(st, list) for c in st if isinstance(c, dict)])
     _add_json_texts("Prospective-28", REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json",
                     lambda d: [c.get("problem_text", "") for c in d.get("cases", [])])
-    _add_json_texts("Prospective-75", REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json",
+    _add_json_texts("Prospective-75", REPO_ROOT / "tests/fixtures/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json",
                     lambda d: [c.get("full_problem_text", "") for c in d.get("cases", [])])
     _add_json_texts("UNSEEN-150", REPO_ROOT / "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json",
                     lambda d: [c.get("source_text", "") for c in d.get("cases", [])])

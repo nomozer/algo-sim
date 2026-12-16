@@ -16,6 +16,12 @@ Writes `RUN_DIR/AUTOMATED_GEOMETRY_VALIDATION.json`.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import importlib.util
 import json
@@ -45,7 +51,7 @@ for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence"
+RUN_DIR = resolve_script_out_dir(f"closed-loop-construction-policy-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_PORTABLE_OUT = Path(r"D:\tmp\axo-session2-closed-loop\agv_portable")
 TMP_EXT_OUT = Path(r"D:\tmp\axo-session2-closed-loop\agv_ext")
 TMP_SANDBOX = Path(r"D:\tmp\axo-session2-closed-loop\mutation_sandbox")

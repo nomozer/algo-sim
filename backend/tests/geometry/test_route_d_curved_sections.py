@@ -18,7 +18,7 @@ from app.ai.adapter4_route import run_typed_fact_next_v2_route
 from app.simulation.geometry.radical import from_json, parse_exact
 
 _P = (Path(__file__).resolve().parents[3]
-      / "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/tools/curved_section_probe.py")
+      / "backend/scripts/eval_tools/runs/hybrid-master-backend-replacement/tools/curved_section_probe.py")
 _spec = importlib.util.spec_from_file_location("curved_section_probe", _P)
 S = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(S)

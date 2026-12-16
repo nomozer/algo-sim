@@ -7,6 +7,12 @@ All inputs are existing authored development/pilot corpora (`hybrid-contract-v2`
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import hashlib
 import importlib.util
@@ -20,8 +26,9 @@ from typing import Any
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN_DIR = ROOT / "docs/evaluation/geometry/runs/hybrid-master-backend-replacement"
-TOOLS_DIR = RUN_DIR / "tools"
+RUN_DIR = resolve_script_out_dir(f"hybrid-master-backend-replacement", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+INPUT_RUN_DIR = ROOT / "tests/fixtures/geometry/runs/hybrid-master-backend-replacement"
+TOOLS_DIR = ROOT / "backend/scripts/eval_tools/runs/hybrid-master-backend-replacement/tools"
 sys.path.insert(0, str(ROOT / "backend"))
 
 MACHINE_ID_RE = re.compile(r"\b(?:kq_|td_|mp_td_)[A-Za-z0-9_]+|section:td_")
@@ -54,7 +61,7 @@ def collect_sources() -> tuple[dict[str, dict[str, Any]], dict[str, list[str]], 
         case_by_id[cid] = {"id": cid, "problem_text": text, "payload": payload, **meta}
 
     # 1. Stage 2 `hybrid-contract-v2` authored lock
-    ev = runpy.run_path(str(ROOT / "docs/evaluation/geometry/runs/hybrid-contract-v2/evaluate_grammar_set.py"))
+    ev = runpy.run_path(str(ROOT / "backend/scripts/eval_tools/runs/hybrid-contract-v2/evaluate_grammar_set.py"))
     base_non_conflicting = build_local_v2()["outputs"]
     for c in ev["load_lock"]():
         text = c["payload"]["problem_text"]
@@ -63,7 +70,7 @@ def collect_sources() -> tuple[dict[str, dict[str, Any]], dict[str, list[str]], 
 
     # 2. K-1, R-1, S-2 authored pilot corpora
     for fname in ("k1-live-pilot-corpus.json", "r1-live-pilot-corpus.json", "s2-student-language-pilot-corpus.json"):
-        data = json.loads((RUN_DIR / fname).read_text(encoding="utf-8"))
+        data = json.loads((INPUT_RUN_DIR / fname).read_text(encoding="utf-8"))
         for c in data["cases"]:
             register(c["id"], c["problem_text"], c["gold_extraction"], {"source": fname, "expected": c["expected"]})
 

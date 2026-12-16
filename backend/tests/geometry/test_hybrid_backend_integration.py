@@ -63,7 +63,7 @@ from tests.geometry.test_function_discovery_planning import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
-RUNS_DIR = ROOT / "docs" / "evaluation" / "geometry" / "runs"
+RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs"
 GOAL_COMP_RUN = RUNS_DIR / "contract-driven-goal-composition"
 STEP_MATH_RUN = RUNS_DIR / "step-math-validation"
 V3_REV_RUN = RUNS_DIR / "semantic-extraction-v3-runtime-revision"
@@ -97,8 +97,8 @@ def _load_module(name: str, path: Path):
     return mod
 
 
-STEP_ORACLE = _load_module("_step_math_oracle_int", STEP_MATH_RUN / "oracle.py")
-GRAM_ORACLE = _load_module("_gram_oracle_int", GOAL_COMP_RUN / "oracle.py")
+STEP_ORACLE = _load_module("_step_math_oracle_int", Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/step-math-validation/oracle.py")
+GRAM_ORACLE = _load_module("_gram_oracle_int", Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/contract-driven-goal-composition/oracle.py")
 GOAL_CORPUS = json.loads((GOAL_COMP_RUN / "corpus.json").read_text(encoding="utf-8"))
 
 

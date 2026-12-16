@@ -22,7 +22,7 @@ def names(cls): return [k for k, c in CASES.items() if c['class'] == cls]
 #: audit corrects it (layer 2, `corrects` layer 1, which stays untouched). A layer may only move a cell between REFUSED codes,
 #: and each layer's `before` must be the previous layer's `after` (asserted) — the composed cell runs registered → last layer.
 def load_transitions() -> dict:
-    run = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-master-backend-replacement"
+    run = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/hybrid-master-backend-replacement"
     out: dict = {}
     for i, name in enumerate(("registered-curved-control-transitions.json", "registered-curved-control-transitions-2.json",
                                   "registered-curved-control-transitions-3.json")):

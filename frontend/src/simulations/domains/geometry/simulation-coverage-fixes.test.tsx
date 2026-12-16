@@ -5,17 +5,17 @@ import { diemHuuHan, objectsAt, stepCount, type Scene3D, type SceneObject } from
 import { veKhongGian } from "./scene3d-chart";
 import { TRANG_THAI_DAU, explode, isolate, select, semanticTree, visualTransformOf } from "./interaction-state";
 import { withSubEntities } from "./scene3d-subentities";
-import demo1 from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo1-pyramid-derived-section.json";
-import demo2 from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo2-unnamed-section-intersections.json";
-import demo3 from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo3-multi-solid-shared-geometry.json";
-import demo4 from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo4-step-by-step-construction.json";
-import demo5 from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo5-selection-and-highlighting.json";
-import demo6a from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo6a-curved-cylinder-sections.json";
-import demo6b from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo6b-curved-cone-frustum-cut.json";
-import demo6c from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo6c-curved-sphere-plane-cut.json";
-import demo7 from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/demos/demo7-invalid-geometry-safe-refusal.json";
-import visualReceipt from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/visual-acceptance-receipt.json";
-import evalSummary from "../../../../../docs/evaluation/geometry/runs/simulation-coverage-visual-validation/eval-summary.json";
+import demo1 from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo1-pyramid-derived-section.json";
+import demo2 from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo2-unnamed-section-intersections.json";
+import demo3 from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo3-multi-solid-shared-geometry.json";
+import demo4 from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo4-step-by-step-construction.json";
+import demo5 from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo5-selection-and-highlighting.json";
+import demo6a from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo6a-curved-cylinder-sections.json";
+import demo6b from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo6b-curved-cone-frustum-cut.json";
+import demo6c from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo6c-curved-sphere-plane-cut.json";
+import demo7 from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/demos/demo7-invalid-geometry-safe-refusal.json";
+import visualReceipt from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/visual-acceptance-receipt.json";
+import evalSummary from "../../../../../tests/fixtures/geometry/runs/simulation-coverage-visual-validation/eval-summary.json";
 
 function makeBaseScene(objects: SceneObject[]): Scene3D {
   return {

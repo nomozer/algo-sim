@@ -14,6 +14,12 @@ Features:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -43,12 +49,13 @@ from app.simulation.construction import presentation_adapter as PA  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 import collect_and_train_closed_loop_policy as CT  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence"
+RUN_DIR = resolve_script_out_dir(f"closed-loop-construction-policy-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_ROOT = Path(r"D:\tmp\axo-session2-closed-loop")
+INPUT_RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/closed-loop-construction-policy-intelligence"
 SPLITS_PATH = TMP_ROOT / "splits/cl_fresh_splits.json"
-GATES_PATH = RUN_DIR / "manifests/preregistered_acceptance_gates.json"
-LEARNING_REPORT_PATH = RUN_DIR / "MODEL2_CLOSED_LOOP_LEARNING_RESULTS.json"
-ONPOLICY_REPORT_PATH = RUN_DIR / "ON_POLICY_VERIFIED_EXPERIENCE_REPORT.json"
+GATES_PATH = INPUT_RUN_DIR / "manifests/preregistered_acceptance_gates.json"
+LEARNING_REPORT_PATH = INPUT_RUN_DIR / "MODEL2_CLOSED_LOOP_LEARNING_RESULTS.json"
+ONPOLICY_REPORT_PATH = INPUT_RUN_DIR / "ON_POLICY_VERIFIED_EXPERIENCE_REPORT.json"
 BENCH_RAW_PATH = TMP_ROOT / "benchmarks/raw_per_case_matched_eval.json"
 
 ARTIFACTS_DIR = BACKEND_DIR / "app/simulation/construction/policy_artifacts"

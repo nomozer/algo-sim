@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS_DIR = ROOT / "backend/scripts"
-CIRC_TOOLS = ROOT / "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/tools"
+CIRC_TOOLS = ROOT / "backend/scripts/eval_tools/runs/coordinated-integration-reliability-closure/tools"
 for _p in (str(SCRIPTS_DIR), str(CIRC_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

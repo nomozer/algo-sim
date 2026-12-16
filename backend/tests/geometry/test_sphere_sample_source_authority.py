@@ -80,7 +80,7 @@ def test_intersection_circle_matches_r2_minus_d2():
 
 
 def _layer():
-    sys.path.insert(0, str(GOC / "docs/evaluation/geometry/runs/sphere-sample-source-authority"))
+    sys.path.insert(0, str(GOC / "tests/fixtures/geometry/runs/sphere-sample-source-authority"))
     import oracle_scalar_radius
     return oracle_scalar_radius
 

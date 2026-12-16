@@ -234,7 +234,7 @@ def main() -> int:
     print(f"[AGV] Cycle 3/4 extensions + 22 mutants completed (kill_score={mut22['kill_score']}).", flush=True)
 
     # 3. Historical 211-plan Scene3D suite + non-overlapping Session 2 corpora
-    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
+    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "backend/scripts/eval_tools/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
     scene3d_211 = GQ._run_j5_j6_211_suite()
     s2_corpora = _verify_s2_corpora(planner)
     print(f"[AGV] Scene3D 211={scene3d_211['total_plans_collected']} & S2 corpora completed.", flush=True)

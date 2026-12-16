@@ -12,6 +12,12 @@ Zero external calls (`ALLOW_LIVE_AI=0`, `netguard` active on both Windows & Linu
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import http.cookiejar
 import json
@@ -31,9 +37,9 @@ from typing import Any
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "production-runtime-default-cutover"
-LFC_NETGUARD_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "semantic-grounding-adaptive-construction" / "tools" / "netguard"
-IP3_MANIFEST_DEFAULT = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "semantic-grounding-adaptive-construction" / "inputs" / "ip3_manifest.json"
+RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+LFC_NETGUARD_DIR = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "semantic-grounding-adaptive-construction" / "tools" / "netguard"
+IP3_MANIFEST_DEFAULT = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "semantic-grounding-adaptive-construction" / "inputs" / "ip3_manifest.json"
 
 M2_SHA256 = "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"
 M2_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json"

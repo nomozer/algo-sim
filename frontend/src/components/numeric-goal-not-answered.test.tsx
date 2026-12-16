@@ -14,7 +14,7 @@ import {
  * The client keeps that record on the view, tells the learner the value is not computed for them, and rejects a record
  * that claims the goal answered or a number shown.
  */
-const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
+const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
 const base = () => structuredClone({ ...rows[0], schema_version: rows[0].route_d.schema_version });
 const SGC = {
   schema_version: "source-goal-completion/1", source_goal_fully_satisfied: false, numeric_answer_shown: false,

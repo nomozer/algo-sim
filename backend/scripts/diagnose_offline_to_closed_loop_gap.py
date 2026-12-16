@@ -11,6 +11,12 @@ and writes:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import heapq
 import itertools
@@ -51,7 +57,7 @@ from app.simulation.construction.planner import (  # noqa: E402
 from app.simulation.construction.state import make_initial_search_state  # noqa: E402
 from app.simulation.construction.verifier import VerificationError, verify_full_proof_and_scene  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence"
+RUN_DIR = resolve_script_out_dir(f"closed-loop-construction-policy-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_REPRO = Path(r"D:\tmp\axo-session2-closed-loop\repro_checkpoints")
 V5_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
 V6_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json"

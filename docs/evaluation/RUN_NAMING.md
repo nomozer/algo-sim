@@ -107,7 +107,7 @@
   (`"w04-panels-probe/1"`) vẫn là giao diện công khai và không đổi.
 - Script chứng nhận thời Tin học từng ghi ở đây (`certify-*-w12.mjs`, `*-w7.mjs`, `accept-classroom-m18.mjs`, `capture-w3-*.mjs`,
   `quiz-dominance-w12.mjs`, `measure-tool-first-w5.mjs`, `transport-w7.test.tsx`) — **đã xử lý ở `repo-cleanup`**: gỡ (miền đã
-  bỏ) hoặc đổi tên (`transport-policy.test.tsx`); danh sách gỡ: `docs/evaluation/geometry/runs/repo-cleanup/inventory.json`.
+  bỏ) hoặc đổi tên (`transport-policy.test.tsx`); danh sách gỡ: `14da0d699:docs/evaluation/geometry/runs/repo-cleanup/inventory.json`.
 
 ## Run (luật trước 2026-10-07, giữ cho run đã đặt tên theo nó)
 

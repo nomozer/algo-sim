@@ -2,13 +2,14 @@
 """c0-whole-solid-grounding — C0 kiểm khẳng định TOÀN KHỐI của đề (lăng trụ đứng/xiên, hộp chữ nhật, lập phương, chóp
 đều, tứ diện đều, số đo, tâm đáy, chiều cao) trên toạ độ đề cho (amendment §22).
 
-Nhãn ghi trước: `docs/evaluation/geometry/runs/c0-whole-solid-grounding/labels.json` (oracle `oracle.py`, chỉ từ đề).
+Nhãn ghi trước: `tests/fixtures/geometry/runs/c0-whole-solid-grounding/labels.json` (oracle `oracle.py`, chỉ từ đề).
 0 lượt gọi model.
 """
 from __future__ import annotations
 
 import asyncio
 import pathlib
+from pathlib import Path
 import subprocess
 import sys
 from fractions import Fraction
@@ -19,8 +20,8 @@ from app.simulation.semantic_program.assumption_gate import _doc_de
 from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
 from app.simulation.semantic_program.route import verify_and_compile
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/c0-whole-solid-grounding"
-sys.path.insert(0, str(RUN / "diagnostics"))
+RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/c0-whole-solid-grounding"
+sys.path.insert(0, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/c0-whole-solid-grounding/diagnostics")))
 from c0_whole_solid_cases import LABELS, hop_dong_va_chuong_trinh  # noqa: E402
 
 MA = "SOURCE_SHAPE_CONTRADICTS_COORDINATES"
@@ -29,7 +30,7 @@ TU_CHOI_TRUOC = {"RSP_C_centre_off": "construction_binding", "P_C_prism_top_not_
 
 
 def test_oracle_doc_lap_dong_y_voi_nhan():
-    assert subprocess.run([sys.executable, str(RUN / "oracle.py")], capture_output=True).returncode == 0
+    assert subprocess.run([sys.executable, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/c0-whole-solid-grounding/oracle.py"))], capture_output=True).returncode == 0
 
 
 @pytest.mark.parametrize("rid", sorted(LABELS))

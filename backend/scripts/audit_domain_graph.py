@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+from pathlib import Path
 import re
 
 GOC = pathlib.Path(__file__).resolve().parents[2]

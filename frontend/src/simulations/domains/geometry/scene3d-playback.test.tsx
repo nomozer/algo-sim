@@ -195,7 +195,7 @@ describe("(5E) vỏ điều khiển", () => {
     // W05: thẻ lời giải (nơi dòng «Dựa trên:» từng sống) đã gỡ; nguồn số đọc ở ô soi khi chọn đại lượng, cùng
     // `quantitySources` và cùng cách gọi ngắn `reference`/`display_label` như ô soi (`ten` của xưởng).
     const that: Scene3D = JSON.parse(readFileSync(join(__dirname,
-      "../../../../../docs/evaluation/geometry/runs/w11-pedagogical-polish/inputs/fixtures/rectangular_pyramid_positive.json"),
+      "../../../../../tests/fixtures/geometry/runs/w11-pedagogical-polish/inputs/fixtures/rectangular_pyramid_positive.json"),
       "utf8")).envelope.scene3d;
     const theoId = new Map(that.objects.map((o) => [o.id, o]));
     const ten = (id: string) => {

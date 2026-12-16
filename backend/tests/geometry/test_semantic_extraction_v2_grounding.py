@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 from pathlib import Path
+
+from scripts.eval_tools.legacy_paths import git_show_at
 import shutil
 import subprocess
 
@@ -79,7 +81,7 @@ def test_product_prompt_has_the_locked_schema_and_no_corpus_example():
     import json
     from pathlib import Path
     from app.ai import fact_extraction as fx
-    run = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-semantic-extraction-v2/inputs"
+    run = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/hybrid-semantic-extraction-v2/inputs"
     assert fx.facts_response_schema() == json.loads((run / "baseline_schema.json").read_text(encoding="utf-8"))
     corpus = json.loads((run / "corpus.json").read_text(encoding="utf-8"))["cases"]
     labels = {c["id"]: c["source_text"] for c in corpus}
@@ -128,7 +130,7 @@ def test_baseline_failure_classes_are_refused_never_served_wrong(name, tmp_path)
     for missing in ("authoring.md", "baseline_prompt.txt"):
         p = inputs_dir / missing
         if not p.is_file():
-            p.write_bytes(subprocess.check_output(["git", "-C", str(E.ROOT), "show", f"ddf319c79:{run_rel}/inputs/{missing}"]))
+            p.write_bytes(git_show_at(E.ROOT, "ddf319c79", f"{run_rel}/inputs/{missing}"))
     inp, applied = E.load_inputs(inputs_dir), 0
     for c in inp["corpus"]["cases"]:
         fs = deepcopy(V1.gold_payload(inp, c["id"])["facts"])

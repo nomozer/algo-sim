@@ -20,6 +20,12 @@ Writes:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import collections
 from datetime import datetime, timezone
 from fractions import Fraction
@@ -70,7 +76,7 @@ from app.simulation.geometry import exact as E  # noqa: E402
 from app.simulation.geometry import metric as M  # noqa: E402
 from app.simulation.geometry import section as S  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence"
+RUN_DIR = resolve_script_out_dir(f"closed-loop-construction-policy-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_ROOT = Path(r"D:\tmp\axo-session2-closed-loop")
 V5_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
 MS_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json"
@@ -305,7 +311,7 @@ def _run_j4_provenance() -> dict[str, Any]:
 
 
 def _run_j5_j6_211_suite() -> dict[str, Any]:
-    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
+    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "backend/scripts/eval_tools/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
     plans, multi_counts = QS._collect_quality_plans(BACKEND_DIR)
     by_source = collections.Counter(p["source"] for p in plans)
     l1_pass = sum(1 for p in plans if p["layer1_math_hard_gate"])
@@ -435,7 +441,7 @@ def _run_i7_i8_profiling_and_cache(
 
 
 def _run_k2_k4_product_path(pol_ms: P.ConstructionPolicy) -> dict[str, Any]:
-    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
+    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "backend/scripts/eval_tools/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
     vi = QS._load_vietnamese_138(BACKEND_DIR)
     samples = [c for c in vi if not (bool(c.get("expect_refused")) or (c.get("expect") or {}).get("expect_refused"))][:20]
 

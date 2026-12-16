@@ -11,11 +11,7 @@ const REPO_ROOT = resolve(FRONTEND_DIR, "..");
 const BACKEND_DIR = join(REPO_ROOT, "backend");
 const DEFAULT_RUN_DIR = join(
   REPO_ROOT,
-  "docs",
-  "evaluation",
-  "geometry",
-  "runs",
-  "dynamic-construction-planner-model2",
+  "tests", "fixtures", "geometry", "runs", "dynamic-construction-planner-model2",
 );
 const DIST_DIR = join(FRONTEND_DIR, "dist");
 // Optional: run the same flows with the Model 2 trained policy (`trained_policy` + AXO_MODEL2_POLICY_* env). Default "off".

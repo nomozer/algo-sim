@@ -45,7 +45,7 @@ import build_multistep_hard_dataset as DS  # noqa: E402
 import build_fresh_closed_loop_eval_splits as BF  # noqa: E402
 import collect_and_train_closed_loop_policy as CT  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence"
+RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/closed-loop-construction-policy-intelligence"
 MS_V1_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json"
 
 

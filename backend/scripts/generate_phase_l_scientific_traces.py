@@ -8,6 +8,12 @@ for nonlinear `tanh` MLP-16 attribution (explicitly bounded as local sensitivity
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -49,8 +55,8 @@ from app.simulation.construction.presentation_adapter import compile_proof_graph
 from app.simulation.construction.state import PendingConstruction, build_initial_frame, make_initial_search_state  # noqa: E402
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption"
-P75_PATH = RUN_DIR / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+RUN_DIR = resolve_script_out_dir(f"local-native-finalization-learned-policy-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+P75_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 V5_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
 V5_SHA256 = "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
 OUT_PATH = RUN_DIR / "CONSTRUCTION_EXECUTION_TRACES.json"

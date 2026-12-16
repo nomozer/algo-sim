@@ -35,9 +35,8 @@ import { BrowserSession, sleep } from "./browser-runner.mjs";
 import { provenance } from "./evidence.mjs";
 
 const GOC = resolve(new URL("../..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const FIXTURES = join(GOC, "docs", "evaluation", "geometry",
-  "product-ui-result-rendering", "fixtures");
-const THU_MUC = join(GOC, "docs", "evaluation", "geometry", "scene3d-hidden-lines");
+const FIXTURES = join(GOC, "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering", "fixtures");
+const THU_MUC = join(GOC, "tests", "fixtures", "geometry", "probes", "scene3d-hidden-lines");
 const ANH = join(THU_MUC, "screenshots");
 
 const VIEWPORT = { viewport: 1440, height: 900 };

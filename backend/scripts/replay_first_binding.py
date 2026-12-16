@@ -50,7 +50,7 @@ from app.simulation.semantic_program.validator import (  # noqa: E402
 from scripts.clean_baseline_cases import CASES  # noqa: E402
 from scripts.verify_baseline_expressibility import bang, mong_doi  # noqa: E402
 
-PROBE = GOC / "docs" / "evaluation" / "geometry" / "clean-baseline-v1" / "probe.json"
+PROBE = GOC / "tests" / "fixtures" / "geometry" / "probes" / "clean-baseline-v1" / "probe.json"
 _ORACLE = {c["id"]: c for c in CASES}
 
 

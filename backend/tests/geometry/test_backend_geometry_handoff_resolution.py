@@ -452,7 +452,7 @@ def test_circumsphere_separates_computational_and_visible_prerequisites() -> Non
     """Circumsphere fixture from probe-contract-waves-2 must preserve vec_OB/vec_OC
     computational provenance while providing clean visible_prerequisites without
     non_visual vector3 carriers."""
-    final_path = REPO_ROOT / "docs" / "evaluation" / "geometry" / "probe-contract-waves-2" / "cases" / "circumsphere" / "final.json"
+    final_path = REPO_ROOT / "tests" / "fixtures" / "geometry" / "probes" / "probe-contract-waves-2" / "cases" / "circumsphere" / "final.json"
     if not final_path.exists():
         pytest.skip(f"Missing probe fixture: {final_path}")
 

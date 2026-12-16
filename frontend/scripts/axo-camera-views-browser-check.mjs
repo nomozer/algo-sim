@@ -22,7 +22,7 @@ mkdirSync(out, { recursive: true });
 const fixtures = Object.fromEntries(readdirSync(fixturesDir).filter((f) => f.endsWith('-response.json'))
   .map((f) => [f.replace(/-response\.json$/, ''), JSON.parse(readFileSync(join(fixturesDir, f), 'utf8'))]));
 const byText = new Map(Object.values(fixtures).map((f) => [f.problem_text.trim(), f.response]));
-const auditScenes = JSON.parse(readFileSync('../docs/evaluation/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json', 'utf8'));
+const auditScenes = JSON.parse(readFileSync('../tests/fixtures/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json', 'utf8'));
 const baseEnvelope = JSON.parse(readFileSync('src/data/geometry-samples.json', 'utf8')).samples[0].envelope;
 const SCENES = [
   { id: 'pyramid-section', route: 'thiet-dien-chop' },

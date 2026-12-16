@@ -12,7 +12,7 @@ import { withSubEntities } from "./scene3d-subentities";
  * "Hạ hình chiếu vuông góc Hình chiếu của I lên (ABC) của I lên (ABC)".
  */
 const fx = JSON.parse(readFileSync(resolve(__dirname,
-  "../../../../../docs/evaluation/geometry/runs/axo-hybrid4-capability-scene3d-reliability/fixtures/tangent-plane-sphere-response.json"),
+  "../../../../../tests/fixtures/geometry/runs/axo-hybrid4-capability-scene3d-reliability/fixtures/tangent-plane-sphere-response.json"),
 "utf8")) as { response: unknown };
 
 describe("projection step titles with unnamed feet", () => {

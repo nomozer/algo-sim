@@ -50,7 +50,7 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 3. Cập nhật trực tiếp tại chỗ (**Update in Place · Single Source of Truth**): [`CURRENT_STATE.md`](CURRENT_STATE.md) giữ tóm tắt chuyển giao hiện hành (không tạo `CURRENT_STATE_V2.md` hay bản sao theo ngày), còn số liệu/hợp đồng chi tiết cập nhật thẳng tại `architecture/`, `development/`, `reference/`, `evaluation/`, `frontend/`, `deployment/`, `OPEN_ISSUES.md`, `../CHANGELOG.md`.
 4. Không tạo `REPORT.md`, `HANDOFF.md`, `run.json` hay thư mục `runs/` mới cho công việc thường ngày; bằng chứng kỹ thuật thô đặt dưới `<storage_root>`.
 5. Xóa bỏ tài liệu/nội dung cũ ngay khi đã hợp nhất xong vào nguồn chuẩn (không tạo thư mục `archive/` mới) và bảo toàn bằng chứng nghiên cứu còn hiệu lực (**Evidence Preservation**).
-6. Chạy `audit_docs_information_architecture.py` (gồm `audit_docs_hygiene` chặn `.pyc` lạc, thư mục rỗng, thư mục con mới dưới `runs/`, blob > 1 MiB hay `REPORT*`/`HANDOFF*`/`run.json`/`BROWSER_EVIDENCE.json` phát sinh mới), hygiene tests và `check_publication_safety.py`.
+6. Chạy `audit_docs_information_architecture.py` (gồm `audit_docs_hygiene` và `audit_runtime_docs_decoupling` chặn `.pyc` lạc, thư mục rỗng, thư mục con mới dưới `runs/`, blob > 1 MiB, `REPORT*`/`HANDOFF*`/`run.json`/`BROWSER_EVIDENCE.json` phát sinh mới và đọc/import fixture từ `docs/evaluation/geometry/runs/` hay probe cũ trong code/test), hygiene tests và `check_publication_safety.py`.
 7. Báo cáo kết quả trực tiếp trong hội thoại.
 
 ### 4.2. Graphify Code Intelligence (Thay thế chỉ mục thủ công)
@@ -60,7 +60,7 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 
 ### 4.3. Chính sách Kiểm thử & Tài nguyên Tạm
 - Định nghĩa bốn tầng `IMPACT_GATE_PASS` (T0), `DOMAIN_GATE_PASS` (T1), `WAVE_GATE_PASS` (T2), `FULL_PRODUCT_GATE_PASS` (T3) và quy tắc **không bao giờ được chọn 0 test** xem tại [`development/testing.md`](development/testing.md).
-- Bổ sung regression test vào suite miền hiện có thay vì tạo file test theo tên session; không nới lỏng assertion; tách biệt ranh giới nghiên cứu `H-1` và ứng viên đã đóng băng.
+- Bổ sung regression test vào suite miền hiện có thay vì tạo file test theo tên session; không nới lỏng assertion; tách biệt ranh giới nghiên cứu `H-1` và ứng viên đã đóng băng. Fixture chạy test nằm ở `tests/fixtures/geometry/` (`preview/`, `runs/`, `probes/`), tiện ích đánh giá ở `backend/scripts/eval_tools/`, còn đầu ra script ghi về `<storage_root>/evidence/script-runs/`.
 
 ---
 

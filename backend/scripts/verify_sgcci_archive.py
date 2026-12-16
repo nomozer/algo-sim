@@ -2,6 +2,12 @@
 """Step 3: Create & independently verify the SGCCI clean-room archive + git bundle + 10 unpack checks."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -39,7 +45,7 @@ from app.simulation.construction.presentation_adapter import (  # noqa: E402
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
 RUN_ID = "structural-generalization-confidence-aware-construction-intelligence"
-RUN_DIR = REPO_ROOT / f"docs/evaluation/geometry/runs/{RUN_ID}"
+RUN_DIR = resolve_script_out_dir(f"{RUN_ID}", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_SGCCI = Path(r"D:\tmp\axo-session2-sgcci")
 TMP_AMOCL = Path(r"D:\tmp\axo-session2-amocl")
 ARCHIVE_DIR = Path(r"D:\Documents\projects\algo-sim\.superpowers\archives\session2-structural-generalization-confidence-aware-construction-intelligence")

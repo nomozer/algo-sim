@@ -11,7 +11,7 @@ from pathlib import Path
 from app.ai import local_geometry_parser as lgp
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_CORPUS_PATH = _REPO_ROOT / "docs/evaluation/geometry/runs/performance-baseline-profiling/BENCHMARK_CORPUS_MANIFEST.json"
+_CORPUS_PATH = _REPO_ROOT / "tests/fixtures/geometry/runs/performance-baseline-profiling/BENCHMARK_CORPUS_MANIFEST.json"
 
 _HOT_IDS = ("D1-001", "D1-002", "D1-005", "D1-025", "D1-026", "D1-029", "D1-050", "D1-086", "D1-104", "D1-110")
 

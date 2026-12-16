@@ -29,7 +29,7 @@ from app.simulation.construction.operators import GoalSpec
 from app.simulation.geometry import exact as E
 from app.simulation.geometry import metric as M
 
-HIST_MANIFEST_PATH = ROOT / "docs/evaluation/geometry/runs/deep-compositional-planning-geometry-failure-closure/manifests/historical_checkpoints_manifest.json"
+HIST_MANIFEST_PATH = ROOT / "tests/fixtures/geometry/runs/deep-compositional-planning-geometry-failure-closure/manifests/historical_checkpoints_manifest.json"
 
 
 def _load_external_split(subdir: str, filename: str) -> dict[str, Any]:

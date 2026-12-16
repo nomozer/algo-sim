@@ -15,7 +15,7 @@ const dist = resolve(arg('--dist', 'dist'));
 const out = resolve(arg('--out'));
 if (existsSync(out)) throw Error('Fresh output directory required');
 mkdirSync(out, { recursive: true });
-const corpus = JSON.parse(readFileSync('../docs/evaluation/geometry/runs/axo-final-mathematical-reliability/inputs/corpus.json', 'utf8'));
+const corpus = JSON.parse(readFileSync('../tests/fixtures/geometry/runs/axo-final-mathematical-reliability/inputs/corpus.json', 'utf8'));
 const prism = corpus.find((r) => r.id === 'right-prism');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 

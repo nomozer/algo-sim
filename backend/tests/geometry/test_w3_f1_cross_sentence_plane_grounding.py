@@ -32,11 +32,7 @@ from app.simulation.geometry_functions import engine, planner, registry
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUN_DIR = (
     REPO_ROOT
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "runs"
-    / "hybrid-v2-w3-f1-cross-sentence-plane-grounding"
+    / "tests" / "fixtures" / "geometry" / "runs" / "hybrid-v2-w3-f1-cross-sentence-plane-grounding"
 )
 
 

@@ -27,10 +27,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const NGUON = resolve(
-  new URL("../../docs/evaluation/geometry/translation-probe/spot-envelopes.json",
+  new URL("../../tests/fixtures/geometry/probes/translation-probe/spot-envelopes.json",
     import.meta.url).pathname.replace(/^[/]/, ""));
 const OUT = resolve(
-  new URL("../../docs/evaluation/geometry/translation-probe/spot-check.json",
+  new URL("../../tests/fixtures/geometry/probes/translation-probe/spot-check.json",
     import.meta.url).pathname.replace(/^[/]/, ""));
 
 const CHROME = [

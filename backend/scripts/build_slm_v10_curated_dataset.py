@@ -22,6 +22,12 @@ Responsibilities:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import collections
 import dataclasses
 from datetime import datetime, timezone
@@ -68,7 +74,7 @@ from evaluate_model1_semantic_scoring import check_raw_source_gate  # noqa: E402
 import verified_corrective_lifecycle as VCL  # noqa: E402
 
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization"
+RUN_DIR = resolve_script_out_dir(f"model1-generalization-corrective-runtime-optimization", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 REPORT_PATH = RUN_DIR / "MODEL1_DATASET_AND_LEARNING_REPORT.json"
 FRESH_HOLDOUT_LOCK_PATH = RUN_DIR / "inputs/model1_fresh_generalization_holdout.lock.json"
 

@@ -21,6 +21,7 @@ import argparse
 import ast
 import json
 import pathlib
+from pathlib import Path
 
 BE = pathlib.Path(__file__).resolve().parents[1]
 APP = BE / "app"

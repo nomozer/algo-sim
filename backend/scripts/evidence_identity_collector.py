@@ -45,15 +45,10 @@ def compute_hash(content: bytes, policy: str) -> str:
 
 
 def get_git_revision_bytes(repo_root: Path, revision: str, rel_path: str) -> bytes:
-    """Đọc byte thô của file tại một git revision cụ thể."""
-    norm_path = rel_path.replace("\\", "/")
-    res = subprocess.run(
-        ["git", "show", f"{revision}:{norm_path}"],
-        cwd=repo_root,
-        capture_output=True,
-        check=True,
-    )
-    return res.stdout
+    """Đọc byte thô của file tại một git revision cụ thể (revision cũ hơn C176 ⇒ đường dẫn docs/ trước khi tách)."""
+    from scripts.eval_tools.legacy_paths import git_show_at
+
+    return git_show_at(repo_root, revision, rel_path)
 
 
 def audit_file_identity(

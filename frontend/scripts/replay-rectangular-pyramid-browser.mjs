@@ -35,13 +35,13 @@ import { chromium } from "playwright";
 const REPO_ROOT = resolve(import.meta.dirname, "..", "..");
 const FE_DIR = join(REPO_ROOT, "frontend");
 const DIST_DIR = join(FE_DIR, "dist");
-const REPLAY_SRC_DIR = join(REPO_ROOT, "docs", "evaluation", "geometry", "rectangular-pyramid-replay");
-const OUT_DIR = join(REPO_ROOT, "docs", "evaluation", "geometry", "rectangular-pyramid-visual-integrity");
+const REPLAY_SRC_DIR = join(REPO_ROOT, "tests", "fixtures", "geometry", "probes", "rectangular-pyramid-replay");
+const OUT_DIR = join(REPO_ROOT, "tests", "fixtures", "geometry", "probes", "rectangular-pyramid-visual-integrity");
 
 mkdirSync(OUT_DIR, { recursive: true });
 
 const RUN_ID = "run_" + Date.now() + "_" + crypto.randomBytes(4).toString("hex");
-const TEMP_DIR = join(REPO_ROOT, "docs", "evaluation", "geometry", "temp_" + RUN_ID);
+const TEMP_DIR = join(REPO_ROOT, "tests", "fixtures", "geometry", "probes", "temp_" + RUN_ID);
 mkdirSync(TEMP_DIR, { recursive: true });
 
 // Ensure envelopes exist in TEMP_DIR and OUT_DIR

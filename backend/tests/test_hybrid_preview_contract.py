@@ -39,7 +39,7 @@ def proof_only():
 
 
 BUNDLE = {r['id']: r for r in json.loads(
-    (ROOT / 'docs/evaluation/geometry/runs/contract-driven-goal-composition/baseline/bundle-174.json')
+    (ROOT / 'tests/fixtures/geometry/runs/contract-driven-goal-composition/baseline/bundle-174.json')
     .read_text(encoding='utf-8'))['rows']}
 
 

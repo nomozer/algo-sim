@@ -49,8 +49,8 @@ MODEL2_LEGACY_V3_S1_POLICY = (
 )
 MODEL2_V5_REG_PATH = (
     REPO_ROOT
-    / "docs"
-    / "evaluation"
+    / "tests"
+    / "fixtures"
     / "geometry"
     / "runs"
     / "coordinated-geometry-integration-learnable-policy"
@@ -58,8 +58,8 @@ MODEL2_V5_REG_PATH = (
 )
 MODEL2_VERSION_REG_PATH = (
     REPO_ROOT
-    / "docs"
-    / "evaluation"
+    / "tests"
+    / "fixtures"
     / "geometry"
     / "runs"
     / "search-engine-optimization-model2-v3"
@@ -67,8 +67,8 @@ MODEL2_VERSION_REG_PATH = (
 )
 MODEL2_V4_REG_PATH = (
     REPO_ROOT
-    / "docs"
-    / "evaluation"
+    / "tests"
+    / "fixtures"
     / "geometry"
     / "runs"
     / "semantic-grounding-adaptive-construction"

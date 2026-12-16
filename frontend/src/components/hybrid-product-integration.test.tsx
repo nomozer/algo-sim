@@ -29,7 +29,7 @@ const bundle = JSON.parse(
   readFileSync(
     resolve(
       __dirname,
-      "../../../docs/evaluation/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json",
+      "../../../tests/fixtures/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json",
     ),
     "utf8",
   ),

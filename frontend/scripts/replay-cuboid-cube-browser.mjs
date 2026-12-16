@@ -20,14 +20,14 @@ const REPO_ROOT = resolve(import.meta.dirname, "..", "..");
 const FE_DIR = join(REPO_ROOT, "frontend");
 const DIST_DIR = join(FE_DIR, "dist");
 const OUT_DIR = resolve(process.env.CUBOID_EVIDENCE_DIR ?? join(
-  REPO_ROOT, "docs", "evaluation", "geometry", "cuboid-cube-visual-integrity",
+  REPO_ROOT, "tests", "fixtures", "geometry", "probes", "cuboid-cube-visual-integrity",
 ));
 const FIXTURE_DIR = resolve(process.env.CUBOID_FIXTURE_DIR ?? OUT_DIR);
 
 mkdirSync(OUT_DIR, { recursive: true });
 
 const RUN_ID = "run_" + Date.now() + "_" + crypto.randomBytes(4).toString("hex");
-const TEMP_DIR = join(REPO_ROOT, "docs", "evaluation", "geometry", "temp_" + RUN_ID);
+const TEMP_DIR = join(REPO_ROOT, "tests", "fixtures", "geometry", "probes", "temp_" + RUN_ID);
 mkdirSync(TEMP_DIR, { recursive: true });
 
 const CUBOID_ENV = JSON.parse(readFileSync(join(FIXTURE_DIR, "cuboid_envelope.json"), "utf8"));

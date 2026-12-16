@@ -29,7 +29,7 @@ def test_console_failure_does_not_override_failure_or_erase_receipt(tmp_path):
 
 
 def _runner():
-    path = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-v2-after-main-integration/tools/run_t3.py"
+    path = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-v2-after-main-integration/tools/run_t3.py"
     spec = importlib.util.spec_from_file_location("recovery_t3_runner", path)
     runner = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(runner)

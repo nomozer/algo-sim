@@ -14,6 +14,12 @@ Outputs under `docs/evaluation/geometry/runs/dynamic-construction-planner-model2
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import hashlib
 import json
 import os
@@ -48,7 +54,7 @@ from app.simulation.construction.presentation_adapter import (  # noqa: E402
 from app.simulation.construction.state import PendingConstruction, build_initial_frame  # noqa: E402
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "dynamic-construction-planner-model2"
+RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 PROSP_DIR = RUN_DIR / "prospective-construction-bench"
 
 

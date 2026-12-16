@@ -31,7 +31,7 @@ BE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BE))
 sys.path.insert(0, str(BE / "scripts"))
 GOC = BE.parent
-RA = GOC / "docs" / "evaluation" / "geometry" / "thesis-final-acceptance"
+RA = GOC / "tests" / "fixtures" / "geometry" / "probes" / "thesis-final-acceptance"
 OUT_MAC_DINH = GOC / "docs" / "evaluation" / "geometry" / "final-system-release"
 
 

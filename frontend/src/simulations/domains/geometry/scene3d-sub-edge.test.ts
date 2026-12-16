@@ -17,7 +17,7 @@ import {
 } from "./scene3d-view";
 
 const nap = (ten: string): Scene3D => JSON.parse(readFileSync(fileURLToPath(new URL(
-  `../../../../../docs/evaluation/geometry/runs/regular-square-pyramid-w04/diagnostics/sm_overlap/fixtures/${ten}.json`,
+  `../../../../../tests/fixtures/geometry/runs/regular-square-pyramid-w04/diagnostics/sm_overlap/fixtures/${ten}.json`,
   import.meta.url)), "utf8")).envelope.scene3d;
 const TRUOC = nap("w04_sm_on_edge_sa_before");
 const SAU = nap("w04_sm_on_edge_sa_after");

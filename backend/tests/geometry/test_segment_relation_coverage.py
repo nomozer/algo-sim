@@ -35,7 +35,7 @@ from app.simulation.semantic_program.request_contract import RequestContract
 from app.simulation.semantic_program.route import verify_and_compile
 
 GOC = Path(__file__).resolve().parents[3]
-E4 = GOC / "docs/evaluation/geometry/obligation-container-binding/cases/e4.json"
+E4 = GOC / "tests/fixtures/geometry/probes/obligation-container-binding/cases/e4.json"
 
 
 def _nap_e4():

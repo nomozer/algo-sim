@@ -2,6 +2,12 @@
 """Cycle 4: Single-Shot Final Structural Holdout Evaluation, 14 Traces, Full Phase M AGV & Consolidation."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import collections
 from datetime import datetime, timezone
@@ -59,7 +65,7 @@ assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong workt
 
 SGCCI_BASE_COMMIT = "4cfda1aad0024a55fccd887db88caf3fda908569"
 RUN_ID = "structural-generalization-confidence-aware-construction-intelligence"
-RUN_DIR = REPO_ROOT / f"docs/evaluation/geometry/runs/{RUN_ID}"
+RUN_DIR = resolve_script_out_dir(f"{RUN_ID}", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
 TMP_SGCCI = Path(r"D:\tmp\axo-session2-sgcci")
 HOLDOUT_PATH = TMP_SGCCI / "splits/sgcci_final_structural_holdout.json"

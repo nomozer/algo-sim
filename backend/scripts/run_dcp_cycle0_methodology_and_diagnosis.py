@@ -2,6 +2,12 @@
 """Cycle 0: Baseline Verification, Checkpoint Manifest, AGCI Methodology Reconciliation & Deep/Failure Diagnosis."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 from fractions import Fraction
 import json
@@ -36,7 +42,7 @@ from app.simulation.construction.state import make_initial_search_state  # noqa:
 
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/deep-compositional-planning-geometry-failure-closure"
+RUN_DIR = resolve_script_out_dir(f"deep-compositional-planning-geometry-failure-closure", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
 TMP_ROOT = Path(r"D:\tmp\axo-session2-deep-compositional")
 AGCI_RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/advanced-geometric-construction-intelligence"

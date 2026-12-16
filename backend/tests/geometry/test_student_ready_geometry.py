@@ -38,7 +38,7 @@ from app.simulation.geometry_functions.typed_fact_next import (
 from tests.route_client import sign_in
 
 ROOT = Path(__file__).resolve().parents[3]
-RUNS_DIR = ROOT / "docs" / "evaluation" / "geometry" / "runs"
+RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs"
 
 LOCKED_SURFACE_HASHES = {
     "function_calling": "7ea511a6e3828c9adcc8402aa2d7d6b1d433e67a01ec4329c3009c46af652b25",

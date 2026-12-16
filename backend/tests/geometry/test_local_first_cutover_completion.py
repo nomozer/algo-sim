@@ -34,11 +34,7 @@ from app.simulation.geometry_functions.typed_fact_next import (
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST_162 = (
     ROOT
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "runs"
-    / "production-runtime-default-cutover"
+    / "tests" / "fixtures" / "geometry" / "runs" / "production-runtime-default-cutover"
     / "TARGETED_LIVE_ACCEPTANCE_MANIFEST.json"
 )
 

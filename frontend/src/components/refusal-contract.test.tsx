@@ -34,10 +34,7 @@ const FIXTURES = join(
   "..",
   "..",
   "..",
-  "docs",
-  "evaluation",
-  "geometry",
-  "product-ui-result-rendering",
+  "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering",
   "fixtures",
 );
 

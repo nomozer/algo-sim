@@ -7,6 +7,12 @@ Emits:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import collections
 from datetime import datetime, timezone
@@ -34,7 +40,7 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 import collect_and_train_closed_loop_policy as CT  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/adaptive-construction-policy-runtime-adoption"
+RUN_DIR = resolve_script_out_dir(f"adaptive-construction-policy-runtime-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_CL = Path(r"D:\tmp\axo-session2-closed-loop")
 CL_SPLITS_PATH = TMP_CL / "splits/cl_fresh_splits.json"
 MS_SPLITS_PATH = Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json")

@@ -23,7 +23,7 @@ def test_point_o_provenance_handoff_patch_applies_at_handoff_base_and_replaces_l
     root = _repo_root()
     patch_path = (
         root
-        / "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/handoff/derived_point_o_provenance.patch"
+        / "tests/fixtures/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/handoff/derived_point_o_provenance.patch"
     )
     assert patch_path.exists()
 

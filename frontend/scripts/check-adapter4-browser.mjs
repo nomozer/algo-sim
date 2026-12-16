@@ -9,7 +9,7 @@ import { docPNG } from './png-pixels.mjs';
 const root = resolve(import.meta.dirname, '../..');
 // Optional 2nd argument: a later export of the same shape (e.g. run `scene3d-plane-section-display-identity`).
 const source = process.argv[3] ? resolve(process.argv[3])
-  : join(root, 'docs/evaluation/geometry/runs/hybrid-offline-consumer/results/fixtures.json');
+  : join(root, 'tests/fixtures/geometry/runs/hybrid-offline-consumer/results/fixtures.json');
 const bytes = readFileSync(source), data = JSON.parse(bytes);
 const sha = b => createHash('sha256').update(b).digest('hex');
 const canonical = x => x === null || typeof x !== 'object' ? JSON.stringify(x)

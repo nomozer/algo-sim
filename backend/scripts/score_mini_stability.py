@@ -27,6 +27,12 @@ Nhưng nó cũng không được biến mất: nó có ô riêng, `served_khong_
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import json
 from collections import Counter
@@ -146,7 +152,7 @@ def cong(d: dict) -> list[str]:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--in-dir", default="docs/evaluation/geometry/wave2-mini")
+    p.add_argument("--in-dir", default=resolve_script_out_dir("wave2-mini", repo_root=Path(__file__).resolve().parents[2]))
     p.add_argument("--k", type=int, default=3)
     a = p.parse_args()
     d = Path(a.in_dir)

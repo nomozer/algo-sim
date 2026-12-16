@@ -45,11 +45,14 @@ sys.path.insert(0, str(BE))
 sys.path.insert(0, str(BE / "scripts"))
 GOC = BE.parent
 
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 RUN_THESIS_FINAL = (
     GOC
-    / "docs"
-    / "evaluation"
+    / "tests"
+    / "fixtures"
     / "geometry"
+    / "probes"
     / "thesis-final-acceptance"
     / "thesis-final-20260908T160224Z"
 )
@@ -76,10 +79,9 @@ def doc_raw_theo_thu_tu(case_id: str) -> dict[str, list[str]]:
         hang[chang].append((int(f.stem.rsplit("_", 1)[1]), j["raw_text"]))
     return {k: [t for _, t in sorted(v)] for k, v in hang.items()}
 
-RUN = (GOC / "docs" / "evaluation" / "geometry" / "thesis-final-acceptance"
+RUN = (GOC / "tests" / "fixtures" / "geometry" / "probes" / "thesis-final-acceptance"
        / "thesis-final-20260908T160224Z")
-OUT_MAC_DINH = (GOC / "docs" / "evaluation" / "geometry"
-                / "product-response-contract-alignment")
+OUT_MAC_DINH = resolve_script_out_dir("product-response-contract-alignment", repo_root=GOC)
 
 CA_AM = ("n1_khoi_tron_xoay_tong_quat", "n2_khoi_ghep_bu_can_boolean")
 

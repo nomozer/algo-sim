@@ -37,17 +37,14 @@ const CO = Object.fromEntries(
 const GOC = resolve(import.meta.dirname, "..", "..");
 const FE = join(GOC, "frontend");
 const DIST = join(FE, "dist");
-const RUN = join(GOC, "docs", "evaluation", "geometry", "runs", "image-capture-crop-extraction");
+const RUN = join(GOC, "tests", "fixtures", "geometry", "runs", "image-capture-crop-extraction");
 const RA = resolve(CO.ra ?? join(RUN, "browser"));
 
 const ENVELOPE = JSON.parse(
   readFileSync(
     join(
       GOC,
-      "docs",
-      "evaluation",
-      "geometry",
-      "product-ui-result-rendering",
+      "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering",
       "fixtures",
       "p3_mat_cau_va_thiet_dien_tron.json",
     ),
@@ -57,10 +54,7 @@ const ENVELOPE = JSON.parse(
 
 const ANH_CORPUS = join(
   GOC,
-  "docs",
-  "evaluation",
-  "geometry",
-  "photo-problem-to-scene",
+  "tests", "fixtures", "geometry", "probes", "photo-problem-to-scene",
   "corpus",
   "c08_de_va_hinh_chop.png",
 );

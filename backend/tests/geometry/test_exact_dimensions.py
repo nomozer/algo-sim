@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """exact-dimensions — chóp tam giác đều / tứ diện đều có kích thước HỮU TỈ qua route sản phẩm (`verify_and_compile`).
 
-Nhãn ghi TRƯỚC thay đổi: `docs/evaluation/geometry/runs/exact-dimensions/labels.json`; oracle độc lập `oracle.py` cùng
+Nhãn ghi TRƯỚC thay đổi: `tests/fixtures/geometry/runs/exact-dimensions/labels.json`; oracle độc lập `oracle.py` cùng
 thư mục. Bố cục chương trình là KHUNG affine (`charts` của nhãn); metric khung dẫn xuất từ đề
 (`assumption_gate.do_luong_cua` → `geometry.metric`).
 """
@@ -18,7 +18,7 @@ from app.simulation.geometry.exact import Vec3
 from tests.geometry import test_regular_triangular_pyramid as T
 from tests.geometry import route_cases as W
 
-_RUN = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/exact-dimensions"
+_RUN = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/exact-dimensions"
 NHAN = json.loads((_RUN / "labels.json").read_text(encoding="utf-8"))["rows"]
 #: Đính chính có ngày + lý do của chính nhãn run này (tệp nhãn giữ nguyên từng byte).
 _DINH_CHINH = json.loads((_RUN / "label_corrections.json").read_text(encoding="utf-8"))["this_run_rows"]["rows"]

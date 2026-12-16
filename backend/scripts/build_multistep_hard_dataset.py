@@ -12,6 +12,12 @@ Strictly segregates:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import collections
 from datetime import datetime, timezone
@@ -1187,7 +1193,7 @@ def main() -> int:
     ap.add_argument(
         "--run-dir",
         type=Path,
-        default=REPO_ROOT / "docs/evaluation/geometry/runs/learnable-multi-step-construction-intelligence",
+        default=resolve_script_out_dir("learnable-multi-step-construction-intelligence", repo_root=Path(__file__).resolve().parents[2]),
     )
     args = ap.parse_args()
 

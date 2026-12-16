@@ -31,7 +31,7 @@ from app.simulation.geometry import metric as M
 from app.simulation.geometry import section as S
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-LFA_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
+LFA_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
 _EYE = M.Metric(((Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(1), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1))))
 _EYE_STR = (("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"))
 

@@ -13,10 +13,10 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-CPPFV_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "construction-presentation-policy-final-validation" / "tools"
-GCRPQ_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "generalized-construction-reliability-pedagogical-qualification" / "tools"
-CRPF_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "construction-reasoning-pedagogical-fidelity" / "tools"
-UCP_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "unified-construction-presentation-final-ss2-qualification" / "tools"
+CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-presentation-policy-final-validation" / "tools"
+GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "generalized-construction-reliability-pedagogical-qualification" / "tools"
+CRPF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-reasoning-pedagogical-fidelity" / "tools"
+UCP_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "unified-construction-presentation-final-ss2-qualification" / "tools"
 for _p in (str(BACKEND_DIR), str(CPPFV_TOOLS), str(GCRPQ_TOOLS), str(CRPF_TOOLS), str(UCP_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -65,11 +65,7 @@ def cppfv_regression_and_diag_suite() -> dict[str, dict[str, Any]]:
     cases22 = {sp["case_id"]: sp for sp in CR.build_22_acceptance_cases()}
     iq_path = (
         REPO_ROOT
-        / "docs"
-        / "evaluation"
-        / "geometry"
-        / "runs"
-        / "generalized-construction-reliability-pedagogical-qualification"
+        / "tests" / "fixtures" / "geometry" / "runs" / "generalized-construction-reliability-pedagogical-qualification"
         / "preregistered"
         / "independent_qualification_set.json"
     )

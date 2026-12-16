@@ -57,8 +57,10 @@ from experimental.construction_planner.scene3d_bridge import compile_proof_graph
 from experimental.construction_planner.verified_input_bridge import bridge_verified_facts_to_construction_input  # noqa: E402
 from slm_math_evaluator_v2 import same_value_v2  # noqa: E402
 
-V1_RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "axo-construction-verified-graph-dynamic-planner-feasibility"
-V2_RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "axo-construction-proof-integrity-independent-evaluation-controlled-integration"
+V1_RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "axo-construction-verified-graph-dynamic-planner-feasibility"
+V2_RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "axo-construction-proof-integrity-independent-evaluation-controlled-integration"
+#: Where the `/1` artifacts lived at commit ddf319c79 — historical git lookups must use this path, not the fixture copy.
+V1_HISTORICAL_REL = "docs/evaluation/geometry/runs/axo-construction-verified-graph-dynamic-planner-feasibility"
 
 
 def _sha_lf(path: Path) -> str:
@@ -69,7 +71,7 @@ def verify_v1_run_immutability() -> dict[str, Any]:
     run_meta = json.loads((V1_RUN_DIR / "run.json").read_text(encoding="utf-8"))
     artifacts = run_meta.get("artifacts", {})
     mismatches = []
-    v1_rel = V1_RUN_DIR.relative_to(REPO_ROOT).as_posix()
+    v1_rel = V1_HISTORICAL_REL
     for rel, info in artifacts.items():
         fp = V1_RUN_DIR / rel
         if fp.is_file():

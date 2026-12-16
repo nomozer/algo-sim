@@ -29,7 +29,7 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN = ROOT / "docs/evaluation/geometry/runs/goal-directed-function-composition"
+RUN = ROOT / "tests/fixtures/geometry/runs/goal-directed-function-composition"
 CORPORA = ("corpus-dev.json", "corpus-holdout.json")
 ARMS = ("goal-directed", "single-step", "no-composition", "rule-based", "pre-composition-main")
 os.environ.setdefault("ALLOW_LIVE_AI", "0")
@@ -155,7 +155,7 @@ def arm(name: str, out: Path, code_root: Path, corpora: tuple[str, ...] = CORPOR
         encoding="utf-8")
 
 
-BUNDLE = ROOT / "docs/evaluation/geometry/runs/contract-driven-goal-composition/baseline/bundle-174.json"
+BUNDLE = ROOT / "tests/fixtures/geometry/runs/contract-driven-goal-composition/baseline/bundle-174.json"
 
 
 def bundle_arm(name: str, out: Path, code_root: Path) -> None:

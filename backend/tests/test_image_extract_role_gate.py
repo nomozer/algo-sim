@@ -5,7 +5,7 @@ Pre-existing defect, present on `main` (`d482ae988`, main.py:1363) and WT3: `_co
 the closed signup enum `Role` has no `admin` (admins are server-owned, `manage_admin.py`), so an admin's image upload
 raises `ValueError` → HTTP 500. Not fixed here: the accounts/admin code is owned by another session; this strict xfail
 is the reproducer and turns red (XPASS) as soon as the owner's fix lands, so it cannot be forgotten.
-Correction proposal: docs/evaluation/geometry/runs/production-runtime-default-cutover/ADMIN_IMAGE_EXTRACTION_PROPOSAL.md
+Correction proposal: tests/fixtures/geometry/runs/production-runtime-default-cutover/ADMIN_IMAGE_EXTRACTION_PROPOSAL.md
 """
 from __future__ import annotations
 

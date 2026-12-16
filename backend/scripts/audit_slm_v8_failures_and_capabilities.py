@@ -9,6 +9,12 @@ then constructs `SLM_CAPABILITY_MATRIX.json` with exact empirical denominators.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from collections import defaultdict
 from datetime import datetime, timezone
 import json
@@ -26,8 +32,8 @@ ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 RUN5_DIR = ROOT / "docs/evaluation/geometry/runs/slm-local-geometry-understanding"
 RUN6_DIR = ROOT / "docs/evaluation/geometry/runs/specialized-geometry-extraction-slm-optimization"
-RUN7_DIR = ROOT / "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning"
-OUT_DIR = ROOT / "docs/evaluation/geometry/runs/independent-validation-local-ai-production-readiness"
+RUN7_DIR = ROOT / "backend/scripts/eval_tools/runs/deterministic-geometry-language-closure-slm-finetuning"
+OUT_DIR = resolve_script_out_dir(f"independent-validation-local-ai-production-readiness", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 if str(BACKEND) not in sys.path:

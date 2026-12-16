@@ -21,7 +21,7 @@ import measure_function_discovery as fd
 import measure_goal_entry as ge
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN = ROOT / "docs/evaluation/geometry/runs/contract-driven-goal-composition"
+RUN = ROOT / "tests/fixtures/geometry/runs/contract-driven-goal-composition"
 os.environ.setdefault("ALLOW_LIVE_AI", "0")
 
 

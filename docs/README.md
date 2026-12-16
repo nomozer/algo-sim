@@ -32,5 +32,5 @@
 ## 2. Chống Phình Tài Liệu & Vòng Đời Báo Cáo
 
 - Mọi cập nhật lâu dài được ghi thẳng vào tài liệu sở hữu tương ứng ở bảng trên (xem quy trình 7 bước trong [`RULES.md`](RULES.md) §4).
-- Không tạo file báo cáo rời (`REPORT.md`, `HANDOFF.md`, `run.json`, `BROWSER_EVIDENCE.json`, thư mục `runs/<wave>`) cho công việc sửa lỗi/tối ưu thường ngày; `audit_docs_hygiene` trong `audit_docs_information_architecture.py` kiểm tự động để chặn `.pyc` lạc, thư mục rỗng, thư mục mới dưới `runs/` và blob > 1 MiB phát sinh ngoài allowlist.
-- Hiện vật bằng chứng lịch sử có tham chiếu từ mã/kiểm thử/nghiên cứu được bảo toàn nguyên vẹn byte theo [`evaluation/README.md`](evaluation/README.md).
+- Không tạo file báo cáo rời (`REPORT.md`, `HANDOFF.md`, `run.json`, `BROWSER_EVIDENCE.json`, thư mục `runs/<wave>`) cho công việc sửa lỗi/tối ưu thường ngày; `audit_docs_hygiene` và `audit_runtime_docs_decoupling` trong `audit_docs_information_architecture.py` kiểm tự động để chặn `.pyc` lạc, thư mục rỗng, thư mục mới dưới `runs/`, blob > 1 MiB phát sinh ngoài allowlist và ngăn mã/test phụ thuộc fixture dưới `docs/` (fixture runtime đặt ở `tests/fixtures/geometry/`, tiện ích đánh giá ở `backend/scripts/eval_tools/`).
+- Hiện vật bằng chứng lịch sử và bộ tiêu chuẩn được bảo toàn nguyên vẹn byte theo [`evaluation/README.md`](evaluation/README.md).

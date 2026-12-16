@@ -40,6 +40,12 @@ nó sẽ xanh kể cả khi engine dùng nhầm công thức.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import asyncio
 import importlib.util
@@ -137,7 +143,7 @@ async def _chay(k: int) -> int:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--k", type=int, default=3)
-    p.add_argument("--out-dir", default="docs/evaluation/geometry/phase7a-pilot")
+    p.add_argument("--out-dir", default=resolve_script_out_dir("phase7a-pilot", repo_root=Path(__file__).resolve().parents[2]))
     a = p.parse_args()
 
     d = Path(a.out_dir)

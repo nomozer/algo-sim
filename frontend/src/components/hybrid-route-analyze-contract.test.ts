@@ -12,7 +12,7 @@ import { hybridViewCua } from "../simulations/domains/geometry/hybrid-preview-ad
 import { useAppStore } from "../state/store";
 
 const rows = JSON.parse(readFileSync(resolve(__dirname,
-  "../../../docs/evaluation/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json"), "utf8")).fixtures;
+  "../../../tests/fixtures/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json"), "utf8")).fixtures;
 const served = () => structuredClone(rows.find((r: any) => r.route_d.status === "SERVED"));
 const refused = () => structuredClone(rows.find((r: any) => r.route_d.status === "REFUSED"));
 

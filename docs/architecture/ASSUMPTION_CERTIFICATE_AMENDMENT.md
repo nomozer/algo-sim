@@ -8,7 +8,7 @@ and browser gates are judged against this text; a mismatch is a code or measurem
 defect, never a reason to edit this registration.
 
 **Verification state:** REGISTERED — not measured. The census verdict lives in
-`docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/ASSUMPTION_MECHANISM_DECISION_W15.json`
+`14da0d699:docs/evaluation/geometry/runs/w15-assumption-closure/diagnostics/ASSUMPTION_MECHANISM_DECISION_W15.json`
 once Task 5 has run.
 
 Tài liệu này sửa đổi §3 của
@@ -822,7 +822,7 @@ Luật mới:
 
 Ngưỡng 1 là đặc trưng nhiễu đo được, đặt TRƯỚC lượt đo lại. Nếu lượt đo lại trượt, đọc hai ảnh đã
 lưu, không nới ngưỡng. Lượt đỏ không lưu khung, nên độ lệch thật của nó là `NOT_RECOVERABLE`. Bằng
-chứng: `docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/browser-final-attempt1-83f101e4/`.
+chứng: `14da0d699:docs/evaluation/geometry/runs/w17-operation-annotations/diagnostics/browser-final-attempt1-83f101e4/`.
 
 ## 16. W18 — binding phép dựng điểm, nhãn tập trung, một nơi giải thích (đăng ký 2026-10-04, TRƯỚC mọi bản sửa)
 
@@ -1120,7 +1120,7 @@ phép khác (tịnh tiến, giao) đi theo §16.3 như trước.
 
 ## 18. regular-triangular-pyramid-w01 — chóp tam giác đều, tứ diện đều, độ dài căn (đăng ký 2026-10-07, TRƯỚC mọi bản sửa)
 
-Nhãn ghi trước: `docs/evaluation/geometry/runs/regular-triangular-pyramid-w01/diagnostics/corpus/LABELS.json` (oracle
+Nhãn ghi trước: `tests/fixtures/geometry/runs/regular-triangular-pyramid-w01/diagnostics/corpus/LABELS.json` (oracle
 độc lập `oracle_rtp_w01.py`). Quyết định người dùng 2026-10-07: miền hẹp ℚ³ — không khung đồng dạng, không toạ độ vô tỉ.
 
 ### 18.1 Từ vựng thêm vào §2.1
@@ -1193,7 +1193,7 @@ giữ đường `ASSUMPTION_INVARIANCE_UNPROVEN`/mã nguồn hiện hành; khôn
 
 ## 19. oblique-prism — T9 lăng trụ xiên, chân đường cao tại một đỉnh đáy (đăng ký 2026-10-09, TRƯỚC mọi bản sửa)
 
-Nhãn ghi trước: `docs/evaluation/geometry/runs/oblique-prism/labels.json` (oracle độc lập `oracle.py`). Từ vựng §2.1
+Nhãn ghi trước: `tests/fixtures/geometry/runs/oblique-prism/labels.json` (oracle độc lập `oracle.py`). Từ vựng §2.1
 KHÔNG đổi: T9 chỉ dùng `prism`, `oblique_prism`, `line_perp_plane`, `right_triangle`/`line_perp_line`,
 `base_rectangle`/`base_square`, `height` đã có.
 
@@ -1232,7 +1232,7 @@ Góc nghiêng theo độ, chân là trung điểm/trọng tâm/hình chiếu đ�
 
 ## 20. general-polygon-base — T10 đáy đa giác xác định bởi chuỗi góc vuông (đăng ký 2026-10-09, TRƯỚC mọi bản sửa)
 
-Nhãn ghi trước: `docs/evaluation/geometry/runs/general-polygon-base/labels.json` (oracle độc lập `oracle.py`).
+Nhãn ghi trước: `tests/fixtures/geometry/runs/general-polygon-base/labels.json` (oracle độc lập `oracle.py`).
 
 ### 20.1 Từ vựng thêm vào §2.1
 
@@ -1284,7 +1284,7 @@ Sửa §5. C0 vẫn là "mọi literal trên lát cắt ghim bởi nguồn", và
 ấy (cùng định nghĩa hình học các khuôn §6.2/§18/§20 dùng; cạnh `value` so bình phương). Sai một ⇒ `UNDETERMINED`, mã
 `SOURCE_SHAPE_CONTRADICTS_COORDINATES`, `subjects` = ràng buộc theo ký hiệu đề, detail `C0_SHAPE_CONTRADICTION <kind>(…)
 @[a,b]`; nguyên nhân `SOURCE` (đề tự mâu thuẫn), không gửi đi sửa. Ràng buộc có thực thể vắng trong chương trình hoặc kind
-ngoài danh sách: không kiểm, không từ chối. Nhãn: `docs/evaluation/geometry/runs/geometry-grounding-safety/labels.json`.
+ngoài danh sách: không kiểm, không từ chối. Nhãn: `tests/fixtures/geometry/runs/geometry-grounding-safety/labels.json`.
 
 ## 22. c0-whole-solid-grounding — C0 kiểm ràng buộc TOÀN KHỐI trên toạ độ (đăng ký 2026-10-09, TRƯỚC mọi bản sửa)
 
@@ -1297,7 +1297,7 @@ tại tâm đáy, ngoài đáy), `regular_triangular_pyramid` (đáy đều + đ
 `apothem` (khoảng cách² từ đỉnh tới trung điểm mọi cạnh đáy = value²), `base_centre` (điểm tâm = trung bình các đỉnh đáy),
 `height` (chóp: khoảng cách² đỉnh → mặt đáy; lăng trụ: khoảng cách² đỉnh đáy trên → mặt đáy; = value² — KHÔNG phải cạnh
 bên). Khối không tên (`entities = ()`) và `prism` trơn không kiểm ở đây. Mã, nguyên nhân, đường từ chối: như §21.
-Nhãn: `docs/evaluation/geometry/runs/c0-whole-solid-grounding/labels.json`.
+Nhãn: `tests/fixtures/geometry/runs/c0-whole-solid-grounding/labels.json`.
 
 ## 23. c0-whole-solid-reader — hai lối viết chóp đều trong từ vựng đóng (2026-10-09)
 
@@ -1306,7 +1306,7 @@ Bộ đọc (`shape_constraint`) nhận thêm, như ký hiệu `hình chóp tứ
 `hình/khối chóp tứ|tam giác đều có đỉnh (là) X (và|,) (mặt) đáy (là) Y` và `hình/khối chóp đều X.Y` (số đỉnh đáy 4 ⇒ chóp
 tứ giác đều, 3 ⇒ chóp tam giác đều; số khác: chỉ `pyramid`, như ngũ/lục giác). Khẳng định chóp đều đứng ngay sau
 "không phải (là)" không phát (phủ định không phải tiền đề) — áp cho cả ký hiệu chuẩn. Chóp đều KHÔNG tên đỉnh/đáy vẫn
-không phát gì (không gắn khi không có căn cứ duy nhất). Nhãn: `docs/evaluation/geometry/runs/c0-whole-solid-reader/`.
+không phát gì (không gắn khi không có căn cứ duy nhất). Nhãn: `tests/fixtures/geometry/runs/c0-whole-solid-reader/`.
 
 ## 24. unnamed-regular-pyramid-grounding — gắn chóp đều KHÔNG TÊN (2026-10-09)
 
@@ -1319,7 +1319,7 @@ hiệu `S.ABCD`, thêm `pyramid`). C1, metric T8 và nhánh thiếu kích thư�
 trên giá trị chương trình — gắn không phải tin. C0 (§22): mâu thuẫn chỉ khi KHÔNG cách đọc nào thoả. Vùng U3 thêm các đề
 gắn được ấy. Đề gọi tên điểm mà không toạ độ (`AB = 4, SA = 3`, `cạnh bên SA`) KHÔNG gắn: đề không nói điểm nào là đỉnh,
 nên chỉ cách đặt tên của chương trình quyết định — giữ như trước (`ISSUE-ARCH-UNNAMED-REGULAR-PYRAMID-OUTSIDE-REFUSAL-ZONE`).
-Nhãn: `docs/evaluation/geometry/runs/unnamed-regular-pyramid-grounding/`.
+Nhãn: `tests/fixtures/geometry/runs/unnamed-regular-pyramid-grounding/`.
 
 ## 25. unnamed-pyramid-vertex-binding — chính sách A: chặn chóp đều không tên không gắn được (2026-10-09)
 
@@ -1341,7 +1341,7 @@ ràng buộc: đáy đối xứng tâm O = A + C − B, AB = BC = CD (theo metri
 chiều cao. Kích thước: một thẩm quyền `kich_thuoc_t11` (chiều cao trực tiếp hoặc từ cạnh bên; nguồn khác nhau ⇒ mâu
 thuẫn; h² ≤ 0 ⇒ suy biến). Khung chính tắc: lưới đơn vị cơ sở 60°. C0 (§22): `regular_hexagonal_pyramid` kiểm Euclid trên
 toạ độ đề cho. Ngoài: lăng trụ lục giác đều, chóp lục giác đều không tên, đa giác đều khác (ngũ giác: không có khung affine
-hữu tỉ). Nhãn: `docs/evaluation/geometry/runs/regular-hexagonal-pyramid/`.
+hữu tỉ). Nhãn: `tests/fixtures/geometry/runs/regular-hexagonal-pyramid/`.
 
 ## 27. regular-prisms — khuôn T12: lăng trụ tam giác đều / lục giác đều (2026-10-09, G05)
 
@@ -1358,4 +1358,4 @@ lục giác: đối xứng tâm O = A + C − B, AB = BC = CD), cạnh đáy, ch
 mâu thuẫn). Khung chính tắc: lưới đơn vị (tam giác (0,0),(1,0),(0,1); lục giác cơ sở 60°), mặt trên z = 1. C0 (§22):
 `right_prism` + `base_equilateral` | `base_regular_hexagon` + cạnh bên lăng trụ (mọi AA′ = cạnh bên đề nói; trước đó
 `lateral_edge` chỉ có nghĩa chóp) kiểm Euclid trên toạ độ đề cho. Ngoài lát cắt: lăng trụ tứ giác đều (đường T3–T6 hiện
-có, không đổi), lăng trụ xiên đáy đều, ngũ giác đều, compiler. Nhãn: `docs/evaluation/geometry/runs/regular-prisms/`.
+có, không đổi), lăng trụ xiên đáy đều, ngũ giác đều, compiler. Nhãn: `tests/fixtures/geometry/runs/regular-prisms/`.

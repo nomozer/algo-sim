@@ -25,9 +25,9 @@ if str(BACKEND_DIR / "scripts") not in sys.path:
 import audit_publication_security_reaudit as APR  # noqa: E402
 import check_publication_safety as CPS  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption"
+RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-finalization-learned-policy-adoption"
 OUT_MD = RUN_DIR / "PUBLICATION_OWNER_DECISION_PACKAGE.md"
-EXCEPTIONS_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/publication-safety-remediation/publication_exceptions.json"
+EXCEPTIONS_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/publication-safety-remediation/publication_exceptions.json"
 
 
 def _git(*args: str, text: bool = True) -> Any:

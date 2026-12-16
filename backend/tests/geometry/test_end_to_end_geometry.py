@@ -34,8 +34,7 @@ from app.simulation.semantic_program.simulation_state import (
     dependency_graph,
 )
 
-_W4 = (Path(__file__).resolve().parents[3] / "docs" / "evaluation" / "geometry"
-       / "dev-results-w4" / "geometry_dev_results.json")
+_W4 = (Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "geometry" / "probes" / "dev-results-w4" / "geometry_dev_results.json")
 _ARTIFACT = json.loads(_W4.read_text(encoding="utf-8"))
 
 #: Bài đi trọn chuỗi ở lượt W4 — bốn bài, và cả bốn được oracle độc lập xác nhận.

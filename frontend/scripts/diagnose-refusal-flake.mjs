@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 
 const FE = fileURLToPath(new URL("..", import.meta.url));
 const GOC = resolve(FE, "..");
-const OUT = join(GOC, "docs", "evaluation", "geometry", "final-system-release");
+const OUT = join(GOC, "tests", "fixtures", "geometry", "probes", "final-system-release");
 const ANH = join(OUT, "flake-diagnosis");
 mkdirSync(ANH, { recursive: true });
 

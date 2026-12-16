@@ -7,6 +7,12 @@ or any file inside `runs/learnable-construction-policy-geometry-intelligence/`.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import collections
 from datetime import datetime, timezone
@@ -458,7 +464,7 @@ def main() -> int:
     ap.add_argument(
         "--prior-run-dir",
         type=Path,
-        default=REPO_ROOT / "docs/evaluation/geometry/runs/learnable-construction-policy-geometry-intelligence",
+        default=resolve_script_out_dir("learnable-construction-policy-geometry-intelligence", repo_root=Path(__file__).resolve().parents[2]),
     )
     ap.add_argument(
         "--hist-dir",
@@ -468,7 +474,7 @@ def main() -> int:
     ap.add_argument(
         "--out",
         type=Path,
-        default=REPO_ROOT / "docs/evaluation/geometry/runs/learnable-multi-step-construction-intelligence/HISTORICAL_EVIDENCE_RECONCILIATION.json",
+        default=resolve_script_out_dir("learnable-multi-step-construction-intelligence__HISTORICAL_EVIDENCE_RECONCILIATION.json", repo_root=Path(__file__).resolve().parents[2]),
     )
     args = ap.parse_args()
 

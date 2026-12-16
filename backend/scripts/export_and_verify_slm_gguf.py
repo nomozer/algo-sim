@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -24,7 +30,7 @@ if str(BACKEND_DIR) not in sys.path:
 from app.ai.local_slm_runtime import resolve_local_slm_cache_dir  # noqa: E402
 
 _SLM_CACHE = resolve_local_slm_cache_dir()
-OUT_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning"
+OUT_DIR = resolve_script_out_dir(f"deterministic-geometry-language-closure-slm-finetuning", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 BACKEND_PY = BACKEND_DIR / ".venv/Scripts/python.exe"
 TRAIN_PY = _SLM_CACHE / "training/.venv/Scripts/python.exe"
 SCORE_SCRIPT = REPO_ROOT / "backend/scripts/score_slm_val_predictions.py"

@@ -2,6 +2,12 @@
 """Cycle 2: V5 F3/F7 Invariance & Stage Collision Audit, Multi-Objective Experience Collection, Conflict Analysis & Learning."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import collections
 import copy
 from datetime import datetime, timezone
@@ -54,7 +60,7 @@ from app.simulation.geometry import radical as R  # noqa: E402
 
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/adaptive-multi-objective-construction-learning"
+RUN_DIR = resolve_script_out_dir(f"adaptive-multi-objective-construction-learning", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
 TMP_AMOCL = Path(r"D:\tmp\axo-session2-amocl")
 CKPT_DIR = TMP_AMOCL / "checkpoints"

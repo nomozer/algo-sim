@@ -10,14 +10,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-RUN = ROOT / "docs/evaluation/geometry/runs/hybrid-v2-planner-premerge-review"
-SYM_RUN = ROOT / "docs/evaluation/geometry/runs/hybrid-v2-source-kind-consistency"
+RUN = ROOT / "tests/fixtures/geometry/runs/hybrid-v2-planner-premerge-review"
+SYM_RUN = ROOT / "tests/fixtures/geometry/runs/hybrid-v2-source-kind-consistency"
 
-_spec = importlib.util.spec_from_file_location("premerge_adversarial", RUN / "tools/adversarial.py")
+_spec = importlib.util.spec_from_file_location("premerge_adversarial", (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-v2-planner-premerge-review/tools/adversarial.py"))
 A = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(A)
 
-_sym_spec = importlib.util.spec_from_file_location("source_kind_symbol_cases", SYM_RUN / "tools/symbol_cases.py")
+_sym_spec = importlib.util.spec_from_file_location("source_kind_symbol_cases", (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-v2-source-kind-consistency/tools/symbol_cases.py"))
 S = importlib.util.module_from_spec(_sym_spec)
 _sym_spec.loader.exec_module(S)
 

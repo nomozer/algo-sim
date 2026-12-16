@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 REGISTRY = (
     ROOT
-    / "docs/evaluation/geometry/runs"
+    / "tests/fixtures/geometry/runs"
     / "20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair"
     / "inputs/human_expected_visibility.json"
 )
@@ -87,7 +87,7 @@ sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import measure_scene3d_occlusion as M  # noqa: E402
 
 PRIOR_RUN = REGISTRY.parents[1]
-PREIMAGES = (ROOT / "docs/evaluation/geometry/runs/w09-verify-cleanup"
+PREIMAGES = (ROOT / "tests/fixtures/geometry/runs/w09-verify-cleanup"
              / "inputs/REGISTERED_CAMERA_PREIMAGES.json")
 #: sha256 prefix of the registry as committed at 80766b90 — byte identity.
 REGISTRY_SHA256 = "8fead2e6dbab3e66"
@@ -184,7 +184,7 @@ def test_canonical_identity_absorbs_float_noise_but_not_real_changes():
 #    stays byte-identical; an expectation transfers only when the registered
 #    scene is the one reviewed, the geometry is unchanged, and the oracle
 #    reproduces the reviewed sets at BOTH the registered and the new camera.
-W10_FIXTURES = (ROOT / "docs/evaluation/geometry/runs/w10-pedagogical-playback"
+W10_FIXTURES = (ROOT / "tests/fixtures/geometry/runs/w10-pedagogical-playback"
                 / "inputs/fixtures")
 FAMILIES = ["triangular_pyramid", "triangular_prism", "rectangular_pyramid",
             "cuboid", "cube", "cross_section"]
@@ -256,7 +256,7 @@ def test_run_fails_closed_without_a_declaration_and_transfers_with_one(tmp_path)
     assert identity["status"] == "DECLARED_CAMERA_CHANGE" and identity["declaration"] == "W10_TEST"
 
 
-W11_FIXTURES = (ROOT / "docs/evaluation/geometry/runs/w11-pedagogical-polish"
+W11_FIXTURES = (ROOT / "tests/fixtures/geometry/runs/w11-pedagogical-polish"
                 / "inputs/fixtures")
 
 
@@ -296,7 +296,7 @@ def test_declared_camera_change_rejects_a_moved_vertex_or_a_foreign_registered_s
 
 
 # ── W15 · quyết định U2: cảnh W14 làm đổi hình học chờ NGƯỜI duyệt, không tính lỗi ──
-W14_INPUTS = ROOT / "docs/evaluation/geometry/runs/w14-generic-formation-assumption/inputs"
+W14_INPUTS = ROOT / "tests/fixtures/geometry/runs/w14-generic-formation-assumption/inputs"
 
 
 def _w14_scene(scenario_id: str) -> dict:

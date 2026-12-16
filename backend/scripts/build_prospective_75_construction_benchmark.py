@@ -10,6 +10,12 @@ Writes `docs/evaluation/geometry/runs/local-native-finalization-learned-policy-a
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from collections import Counter
 from datetime import datetime, timezone
 import hashlib
@@ -34,7 +40,7 @@ from app.simulation.construction.state import PendingConstruction, build_initial
 import construction_policy_pipeline as CPP  # noqa: E402
 import evaluate_session2_construction as S2  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption"
+RUN_DIR = resolve_script_out_dir(f"local-native-finalization-learned-policy-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 OUT_PATH = RUN_DIR / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 
 # Disjoint fresh vertex labels and dimension combinations not used in V5 splits or S2_34

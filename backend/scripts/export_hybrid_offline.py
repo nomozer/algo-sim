@@ -24,7 +24,7 @@ def export_offline(out: Path) -> dict:
     from app.ai.typed_fact_next_extraction import ReplayExtractor
 
     out.mkdir(parents=True, exist_ok=False)
-    evaluator = runpy.run_path(str(ROOT / 'docs/evaluation/geometry/runs/hybrid-contract-v2/evaluate_grammar_set.py'))
+    evaluator = runpy.run_path(str(ROOT / 'backend/scripts/eval_tools/runs/hybrid-contract-v2/evaluate_grammar_set.py'))
     cases = evaluator['load_lock']()
     square_of = evaluator['square_of']
     policy = hybrid_offline_policy({'HYBRID_ROUTE_D_PREVIEW': '1'})

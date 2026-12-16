@@ -22,6 +22,12 @@ Measures across arms (`B0`, `B3`, `P2-C`, `P2-T`):
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -63,15 +69,15 @@ from app.ai.slm_verified_normalizer import normalize_for_slm_grounding  # noqa: 
 import construction_worker_benchmark as CWB  # noqa: E402
 
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization"
+RUN_DIR = resolve_script_out_dir(f"model1-generalization-corrective-runtime-optimization", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 RESULTS_PATH = RUN_DIR / "MODEL1_PHASE2_RUNTIME_BENCHMARK.json"
-D144_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
-LFA_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
+D144_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
+LFA_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
 PROSP_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json"
-PROSP75_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+PROSP75_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 UNSEEN_150_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json"
-LFCA120_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-first-cutover-acceptance/inputs/prospective_manifest.json"
-LFCA80_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-first-cutover-acceptance/inputs/postfix_confirmation_manifest.json"
+LFCA120_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-first-cutover-acceptance/inputs/prospective_manifest.json"
+LFCA80_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-first-cutover-acceptance/inputs/postfix_confirmation_manifest.json"
 
 
 def _axoslm_home() -> Path:

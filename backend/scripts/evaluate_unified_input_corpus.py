@@ -51,8 +51,8 @@ from app.main import app  # noqa: E402
 from app.persistence.db import SessionLocal, SimulationCache, init_db  # noqa: E402
 from tests.route_client import sign_in  # noqa: E402
 
-CORPUS_DIR = ROOT / "docs" / "evaluation" / "geometry" / "photo-problem-to-scene" / "corpus"
-CORPUS_JSON = ROOT / "docs" / "evaluation" / "geometry" / "photo-problem-to-scene" / "CORPUS.json"
+CORPUS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "probes" / "photo-problem-to-scene" / "corpus"
+CORPUS_JSON = ROOT / "tests" / "fixtures" / "geometry" / "probes" / "photo-problem-to-scene" / "CORPUS.json"
 DEFAULT_OUT = (
     ROOT
     / "docs"

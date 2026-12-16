@@ -28,7 +28,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 GEO = ROOT / "docs" / "evaluation" / "geometry"
-RA = GEO / "phase7b-official"
+PROBES = ROOT / "tests" / "fixtures" / "geometry" / "probes"
+RA = PROBES / "phase7b-official"
 LOCK = RA / "BASELINE_LOCK.json"
 
 
@@ -75,8 +76,7 @@ def test_co_SCORER_ERRATUM_va_no_khai_du_sau_muc():
     if f.exists():
         src = f.read_text(encoding="utf-8")
     else:
-        rel = f.relative_to(ROOT).as_posix()
-        res = subprocess.run(["git", "-C", str(ROOT), "show", f"ddf319c79:{rel}"], capture_output=True, check=False)
+        res = subprocess.run(["git", "-C", str(ROOT), "show", "ddf319c79:docs/evaluation/geometry/phase7b-official/SCORER_ERRATUM.md"], capture_output=True, check=False)
         assert res.returncode == 0, "sửa bộ chấm sau khi thấy số mà không có erratum"
         src = res.stdout.decode("utf-8")
     for muc in ("Định nghĩa đã đăng ký", "Phép sửa", "Giá trị nào ĐỔI",
@@ -118,7 +118,7 @@ def test_ca_HOI_QUY_cua_wave_sau_dung_DEV_khong_dung_hp(khoa):
     cj = json.loads((GEO / "holdout" / "cases.json").read_text(encoding="utf-8"))
     de = {re.sub(r"\s+", " ", c["problem_text"]).strip().lower()
           for c in (cj["cases"] if isinstance(cj, dict) else cj)}
-    dev = GEO / "dev" / "cases.json"
+    dev = PROBES / "dev" / "cases.json"
     d = json.loads(dev.read_text(encoding="utf-8"))
     trung = [c["case_id"] for c in d["cases"]
              if re.sub(r"\s+", " ", c["problem_text"]).strip().lower() in de]

@@ -37,7 +37,7 @@ from app.simulation.semantic_program.validator import MAX_MEMORY_DECLARATIONS
 
 _RM_TOOLS = (
     Path(__file__).resolve().parents[3]
-    / "docs/evaluation/geometry/runs/hybrid-reasoning-generalization/tools"
+    / "backend/scripts/eval_tools/runs/hybrid-reasoning-generalization/tools"
 )
 if str(_RM_TOOLS) not in sys.path:
     sys.path.insert(0, str(_RM_TOOLS))

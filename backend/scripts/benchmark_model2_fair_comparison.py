@@ -8,6 +8,12 @@ Generates:
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from collections import deque
 import ctypes
 from ctypes import wintypes
@@ -30,7 +36,7 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = ROOT / "backend"
-RUN_DIR = ROOT / "docs/evaluation/geometry/runs/dynamic-construction-planner-model2"
+RUN_DIR = resolve_script_out_dir(f"dynamic-construction-planner-model2", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 BENCH_DIR = RUN_DIR / "prospective-model2-bench"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))

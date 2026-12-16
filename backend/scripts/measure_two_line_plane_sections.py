@@ -29,7 +29,7 @@ def main():
     candidate = json.loads((ROOT/'docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json').read_text(encoding='utf-8'))
     assert identity['measured_system'] == candidate['measured_system']
     assert identity['product_commit_sha'] == candidate['product_commit_sha']
-    path = ROOT/'docs/evaluation/geometry/runs/two-line-plane-section/inputs'/('heldout.json' if args.split=='heldout' else 'math-corpus.json')
+    path = ROOT/'tests/fixtures/geometry/runs/two-line-plane-section/inputs'/('heldout.json' if args.split=='heldout' else 'math-corpus.json')
     rows = json.loads(path.read_text(encoding='utf-8'))['cases']
     totals = Counter(); groups = {}; results = []; failures = []
     for i,row in enumerate(rows):

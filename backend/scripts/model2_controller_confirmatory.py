@@ -31,7 +31,7 @@ import phase9_model2_research as R9  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 
-RUN = BACKEND.parent / "docs/evaluation/geometry/runs/production-runtime-default-cutover"
+RUN = BACKEND.parent / "tests/fixtures/geometry/runs/production-runtime-default-cutover"
 TEST4 = RUN / "inputs/test4.json"
 TEST4_SHA = "acdb3d53a5ee0728e51b8bd0df246af8ac63a2cf58df6d229019de36397db1a6"
 SHA = "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa"

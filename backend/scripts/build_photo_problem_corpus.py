@@ -51,7 +51,7 @@ from app.ingestion.image_extraction import (  # noqa: E402
 
 RA = GOC / "docs" / "evaluation" / "geometry" / "photo-problem-to-scene"
 ANH_DIR = RA / "corpus"
-FIX = GOC / "docs" / "evaluation" / "geometry" / "product-ui-result-rendering" / "fixtures"
+FIX = GOC / "tests" / "fixtures" / "geometry" / "probes" / "product-ui-result-rendering" / "fixtures"
 FONT = Path("C:/Windows/Fonts/arial.ttf")
 
 NEN_GIAY = (250, 248, 242)

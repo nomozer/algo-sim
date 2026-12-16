@@ -97,7 +97,7 @@ def _ten_bien_trong_chuong_trinh(case_id: str) -> dict[str, str]:
     Tên biến là thứ MÔ HÌNH đặt (`dien_tich_E`, `S_thiet_dien`…). Nó được ghi
     lại để chứng minh phán quyết **không** dựa vào chính tả của nó (`§4`).
     """
-    run = (GOC / "docs" / "evaluation" / "geometry" / "thesis-final-acceptance"
+    run = (GOC / "tests" / "fixtures" / "geometry" / "probes" / "thesis-final-acceptance"
            / "thesis-final-20260908T160224Z")
     ra: dict[str, str] = {}
     for f in ("stage_a_first_attempt.json", "stage_b_recovery.json"):

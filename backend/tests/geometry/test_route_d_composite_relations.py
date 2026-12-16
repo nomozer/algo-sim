@@ -34,7 +34,7 @@ from app.simulation.geometry_functions.typed_fact_next import (
 
 _P = (
     Path(__file__).resolve().parents[3]
-    / "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/tools/composite_relations_probe.py"
+    / "backend/scripts/eval_tools/runs/hybrid-master-backend-replacement/tools/composite_relations_probe.py"
 )
 _spec = importlib.util.spec_from_file_location("composite_relations_probe", _P)
 P = importlib.util.module_from_spec(_spec)

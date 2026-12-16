@@ -45,8 +45,7 @@ const LABEL = co("label", "khong-ten");
 const RUNS = Number(co("runs", "10"));
 const CMD = co("cmd");
 const ARTIFACT = co("artifact");
-const OUT = co("out", join(GOC, "docs", "evaluation", "geometry",
-  "final-system-release", `REPEAT_${LABEL}.json`));
+const OUT = co("out", join(GOC, "tests", "fixtures", "geometry", "probes", "final-system-release", `REPEAT_${LABEL}.json`));
 
 if (!CMD) { console.error("thiếu --cmd"); process.exit(2); }
 

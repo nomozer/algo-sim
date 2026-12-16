@@ -610,7 +610,7 @@ describe("Pedagogical Camera Selection & Focus Surface Openness", () => {
   it("prevents perspective grazing on prism/cuboid top caps and oblique cylinder caps", () => {
     const fixDir = path.resolve(
       __dirname,
-      "../../../../../docs/evaluation/geometry/runs/visual-closure-hybrid-readiness/visual/final-inputs/fixtures",
+      "../../../../../tests/fixtures/geometry/runs/visual-closure-hybrid-readiness/visual/final-inputs/fixtures",
     );
     const prismScene = JSON.parse(fs.readFileSync(path.join(fixDir, "triangular_prism_positive.json"), "utf8")).envelope
       .scene3d as Scene3D;
@@ -852,7 +852,7 @@ describe("Regression: Cutting Plane Full-Penetration Across Solid Bounds (§5 & 
     // 1. Oblique cylinder cut (p6_thiet_dien_elip_cua_hinh_tru: R = 5)
     const p6Path = path.resolve(
       __dirname,
-      "../../../../../docs/evaluation/geometry/product-ui-result-rendering/fixtures/p6_thiet_dien_elip_cua_hinh_tru.json",
+      "../../../../../tests/fixtures/geometry/probes/product-ui-result-rendering/fixtures/p6_thiet_dien_elip_cua_hinh_tru.json",
     );
     const p6Scene = JSON.parse(fs.readFileSync(p6Path, "utf8")).envelope.scene3d as Scene3D;
     const p6Plane = p6Scene.objects.find((o) => o.type === "plane3")!;

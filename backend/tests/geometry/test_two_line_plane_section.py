@@ -11,7 +11,7 @@ from app.simulation.geometry_functions.planner import lap_ke_hoach
 from tests.geometry import hybrid_compiler_benchmark as HB
 from tests.geometry.two_line_plane_oracle import section, fixture_model, dot, sub
 
-RUN = Path(__file__).resolve().parents[3] / 'docs/evaluation/geometry/runs/two-line-plane-section'
+RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/runs/two-line-plane-section'
 CASES = json.loads((RUN/'inputs/math-corpus.json').read_text())['cases']
 
 

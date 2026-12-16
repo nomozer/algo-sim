@@ -25,10 +25,10 @@ import { join, resolve } from "node:path";
 
 const p = (r) => resolve(new URL(r, import.meta.url).pathname.replace(/^[/]/, ""));
 const NGUON = [
-  ["name-contract-probe", p("../../docs/evaluation/geometry/name-contract-probe/spot-envelopes.json")],
-  ["translation-probe", p("../../docs/evaluation/geometry/translation-probe/spot-envelopes.json")],
+  ["name-contract-probe", p("../../tests/fixtures/geometry/probes/name-contract-probe/spot-envelopes.json")],
+  ["translation-probe", p("../../tests/fixtures/geometry/probes/translation-probe/spot-envelopes.json")],
 ];
-const OUT = p("../../docs/evaluation/geometry/DEMO_SPOT_CHECK.json");
+const OUT = p("../../tests/fixtures/geometry/probes/DEMO_SPOT_CHECK.json");
 
 const CHROME = [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",

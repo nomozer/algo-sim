@@ -14,6 +14,12 @@ Modes:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -33,7 +39,7 @@ from typing import Any, Iterator
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "production-runtime-default-cutover"
+RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFEST_PATH = RUN_DIR / "TARGETED_LIVE_ACCEPTANCE_MANIFEST.json"
 AMENDMENT_PATH = RUN_DIR / "TARGETED_LIVE_ACCEPTANCE_AMENDMENT.md"
 

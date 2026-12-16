@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import nl_eval_scoring as SC  # noqa: E402
 import run_nl_eval_offline as RUN  # noqa: E402
 
-RUNDIR = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-v2-nl-certificates-e2e"
+RUNDIR = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/hybrid-v2-nl-certificates-e2e"
 ITEMS = json.loads((RUNDIR / "inputs/nl_dev_authored.json").read_text(encoding="utf-8"))["items"]
 BY_ID = {i["id"]: i for i in ITEMS}
 

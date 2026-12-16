@@ -23,7 +23,7 @@ from app.simulation.geometry_functions.typed_fact_next import TypedFactNextValid
 
 import scope_field_census as C
 
-RUNS = Path(__file__).resolve().parents[3] / 'docs/evaluation/geometry/runs'
+RUNS = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/runs'
 RUN = RUNS / 'hybrid-v2-w3-f2-ratio-projection-language-grounding'
 # v2 = preregistration-amendment-1 (F7 residual ancestry); v1 stays as the originally registered inventory.
 INVENTORY = json.loads((RUN / 'closed-input-contract/schema-census-v3.json').read_text(encoding='utf-8'))

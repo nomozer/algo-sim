@@ -46,7 +46,7 @@ from gold_nonconvex_polyhedron import (  # noqa: E402
 from score_nonconvex_polyhedron import cham_synthesis  # noqa: E402
 
 RUN_ID_PREFIX = "nonconvex-polyhedron-model-discoverability"
-RA = BACKEND.parent / "docs" / "evaluation" / "geometry" / RUN_ID_PREFIX
+RA = BACKEND.parent / "tests" / "fixtures" / "geometry" / "probes" / RUN_ID_PREFIX
 DAP_SO = "45"
 
 

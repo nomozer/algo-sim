@@ -278,8 +278,10 @@ def test_development_corpus_matches_the_independent_oracle():
     import importlib.util
     import json
     from pathlib import Path
-    run = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/composite-geometry"
-    spec = importlib.util.spec_from_file_location("composite_development_oracle", run / "oracle.py")
+    repo = Path(__file__).resolve().parents[3]
+    run = repo / "tests/fixtures/geometry/runs/composite-geometry"
+    spec = importlib.util.spec_from_file_location(
+        "composite_development_oracle", repo / "backend/scripts/eval_tools/runs/composite-geometry/oracle.py")
     oracle = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(oracle)
     for c in json.loads((run / "corpus-dev.json").read_text(encoding="utf-8"))["cases"]:

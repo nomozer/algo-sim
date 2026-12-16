@@ -10,11 +10,11 @@ import { createHistoryStore, fromServerHistoryDto, memoryStorage } from "../../.
 import type { SimulationEnvelope } from "../../types";
 
 const fixture = JSON.parse(readFileSync(new URL(
-  "../../../../../docs/evaluation/geometry/runs/axo-final-mathematical-reliability/inputs/prism-baseline.json",
+  "../../../../../tests/fixtures/geometry/runs/axo-final-mathematical-reliability/inputs/prism-baseline.json",
   import.meta.url,
 ), "utf8"));
 const corpus = JSON.parse(readFileSync(new URL(
-  "../../../../../docs/evaluation/geometry/runs/axo-final-mathematical-reliability/inputs/corpus.json",
+  "../../../../../tests/fixtures/geometry/runs/axo-final-mathematical-reliability/inputs/corpus.json",
   import.meta.url,
 ), "utf8")) as { id: string; input: { problem_text: string }; oracle: string | null;
   response: typeof fixture.response }[];
@@ -22,7 +22,7 @@ const corpus = JSON.parse(readFileSync(new URL(
 // Regenerated on the current backend (run axo-end-to-end-authority-scene3d-usability): every case is SERVED with a
 // certified exact answer; the frontend previously rejected (primed section labels) or downgraded (metric heuristic) 18.
 const regressions = JSON.parse(readFileSync(new URL(
-  "../../../../../docs/evaluation/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/authority-regressions.json",
+  "../../../../../tests/fixtures/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/authority-regressions.json",
   import.meta.url,
 ), "utf8")) as { cases: { key: string; audit: string; answers: Record<string, { coef: string }>;
   response: typeof fixture.response }[] };
@@ -54,7 +54,7 @@ describe("backend certificate is the authority for a source-bound Hybrid /4 answ
   });
 
   const prismLayers = JSON.parse(readFileSync(new URL(
-    "../../../../../docs/evaluation/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/prism-layers.json",
+    "../../../../../tests/fixtures/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/prism-layers.json",
     import.meta.url,
   ), "utf8")) as { oracle: string; rows: Record<string, { "7_adapter4": { status: string; failure_category: string | null };
     response: typeof fixture.response }> };

@@ -13,7 +13,7 @@ import {
  * height-invariant answer) carries `route_d.scene_configuration.unique = false`. The client must keep that label with
  * the view (never present the scene as the unique configuration) and reject a malformed or self-promoted label.
  */
-const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
+const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
 const base = () => structuredClone({ ...rows[0], schema_version: rows[0].route_d.schema_version });
 const CFG = {
   unique: false, kind: "HEIGHT_INVARIANT_ILLUSTRATIVE", free_parameter: "height", free_for: ["S"],

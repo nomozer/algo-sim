@@ -21,7 +21,7 @@ tính đúng `15`.
 
 Fixture là chương trình **mô hình thật sự sinh** trong lượt A/B
 `ab-v1-20260905T164514Z` (arm B), không sửa một byte — trích riêng sang
-`docs/evaluation/geometry/obligation-container-binding/` để artifact lượt A/B
+`tests/fixtures/geometry/probes/obligation-container-binding/` để artifact lượt A/B
 gốc giữ nguyên. Sản phẩm vẫn ở baseline **A**; B chỉ là fixture phát triển.
 """
 from __future__ import annotations
@@ -44,7 +44,7 @@ from app.simulation.semantic_program.request_contract import RequestContract
 from app.simulation.semantic_program.route import verify_and_compile
 
 GOC = Path(__file__).resolve().parents[3]
-CA = GOC / "docs/evaluation/geometry/obligation-container-binding/cases"
+CA = GOC / "tests/fixtures/geometry/probes/obligation-container-binding/cases"
 
 
 def _nap(cid: str):

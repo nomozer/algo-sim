@@ -2,6 +2,12 @@
 """Cycle 0: Phase A Ownership, AMOCL Archive Recovery, Append-Only A3-A9 Reconciliation & Resource Instrumentation."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import hashlib
 import inspect
@@ -39,7 +45,7 @@ from app.simulation.geometry_functions import registry as REG  # noqa: E402
 
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence"
+RUN_DIR = resolve_script_out_dir(f"structural-generalization-confidence-aware-construction-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
 TMP_SGCCI = Path(r"D:\tmp\axo-session2-sgcci")
 

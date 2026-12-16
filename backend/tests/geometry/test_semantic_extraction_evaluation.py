@@ -1,6 +1,8 @@
 """Scorer v2 adversaries: source obligations and executed objects, independent of fact pairing."""
 from copy import deepcopy
 from pathlib import Path
+
+from scripts.eval_tools.legacy_paths import git_show_at
 import shutil
 import subprocess
 
@@ -34,7 +36,7 @@ def test_recorded_l01_live_facts_are_correct_complete_under_v2_and_frozen_verdic
     """Real receipt, 0 model calls: the frozen scorer's L01 WRONG_SERVED came from fact pairing, not the served object."""
     import json
     from app.ai.function_route import run_fact_route
-    old = E.ROOT / "docs/evaluation/geometry/runs/independent-nlu-extraction-evaluation"
+    old = E.ROOT / "tests/fixtures/geometry/runs/independent-nlu-extraction-evaluation"
     row_ = next(r for r in json.loads((old / "results/live-locked/manifest.json").read_bytes())["rows"] if r["case_id"] == "L01")
     case = next(c for c in json.loads((old / "inputs/corpus-authoring/corpus.json").read_bytes())["cases"] if c["id"] == "L01")
     (rid, ev), = case["expected_values"].items()
@@ -394,7 +396,7 @@ def test_baseline_arm_does_not_leak_into_a_later_v2_harness(tmp_path):
     for missing in ("authoring.md", "baseline_prompt.txt"):
         p = inputs_dir / missing
         if not p.is_file():
-            p.write_bytes(subprocess.check_output(["git", "-C", str(E.ROOT), "show", f"ddf319c79:{run_rel}/inputs/{missing}"]))
+            p.write_bytes(git_show_at(E.ROOT, "ddf319c79", f"{run_rel}/inputs/{missing}"))
     inp = E.load_inputs(inputs_dir)
     product = E._PRODUCT_PROMPT
     E.harness("baseline", inp)

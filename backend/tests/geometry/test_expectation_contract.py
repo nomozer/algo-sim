@@ -30,7 +30,8 @@ from app.simulation.semantic_program.obligations import OBLIGATION_KINDS
 GOC = Path(__file__).resolve().parents[3]
 SCRIPTS = GOC / "backend" / "scripts"
 GEO = GOC / "docs" / "evaluation" / "geometry"
-KY_VONG = GEO / "expectations"
+PROBES = GOC / "tests" / "fixtures" / "geometry" / "probes"
+KY_VONG = PROBES / "expectations"
 
 #: Tám nghĩa vụ hình học — cùng danh sách `test_geometry_dev_set` dùng.
 TAM_NGHIA_VU = {
@@ -307,15 +308,16 @@ def test_lan_DOI_THUOC_duoc_khai_kem_SO_CU(CASES):
 
 
 # ══ ③ ĐÓNG BĂNG BỐN CHỈ SỐ CÒN LẠI ═══════════════════════════════════════
-_HD = GEO / "PHASE7_METRIC_CONTRACT.md"
+_HD = PROBES / "PHASE7_METRIC_CONTRACT.md"
 _DONG_BANG = ("served", "oracle", "construction_validity", "stability")
 
 
 def _read_hd() -> str:
     if _HD.is_file():
         return _HD.read_text(encoding="utf-8")
-    rel = _HD.relative_to(GOC).as_posix()
-    return subprocess.check_output(["git", "-C", str(GOC), "show", f"ddf319c79:{rel}"]).decode("utf-8")
+    return subprocess.check_output(
+        ["git", "-C", str(GOC), "show", "ddf319c79:docs/evaluation/geometry/PHASE7_METRIC_CONTRACT.md"]
+    ).decode("utf-8")
 
 
 @pytest.mark.parametrize("chi_so", _DONG_BANG)
@@ -374,7 +376,7 @@ def test_neu_da_co_holdout_thi_o_tang_A_phai_khop_BANG_O(GE):
 
 # ══ tiện ích ═════════════════════════════════════════════════════════════
 def _artifact(thu_muc: str, ten: str) -> dict:
-    return json.loads((GEO / thu_muc / f"{ten}.json").read_text(encoding="utf-8"))
+    return json.loads((PROBES / thu_muc / f"{ten}.json").read_text(encoding="utf-8"))
 
 
 def _spec_gia(dung: list[str], kieu: str = "point3") -> dict:

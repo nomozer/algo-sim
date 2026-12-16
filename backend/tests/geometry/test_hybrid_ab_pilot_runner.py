@@ -164,7 +164,7 @@ def test_response_malformed_content_has_known_usage_and_extraction_taxonomy(tmp_
 
 def test_output_directory_cannot_overwrite_historical_evidence():
     with pytest.raises(P.PilotStopped, match="EVIDENCE_PATH_FORBIDDEN"):
-        P.run_pilot(P.PilotMode.SMOKE_AB, Fake(), P.ROOT / "docs/evaluation/geometry/runs/hybrid-compiler-selection")
+        P.run_pilot(P.PilotMode.SMOKE_AB, Fake(), P.ROOT / "tests/fixtures/geometry/runs/hybrid-compiler-selection")
 
 
 def test_unknown_usage_totals_are_unknown_not_zero(tmp_path):

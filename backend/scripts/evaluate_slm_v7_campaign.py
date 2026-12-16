@@ -14,6 +14,12 @@ Phases:
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
@@ -37,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 RUN5_DIR = ROOT / "docs/evaluation/geometry/runs/slm-local-geometry-understanding"
 RUN6_DIR = ROOT / "docs/evaluation/geometry/runs/specialized-geometry-extraction-slm-optimization"
-OUT_DIR = ROOT / "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning"
+OUT_DIR = resolve_script_out_dir(f"deterministic-geometry-language-closure-slm-finetuning", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 if str(BACKEND) not in sys.path:

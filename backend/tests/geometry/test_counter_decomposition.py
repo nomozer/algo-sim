@@ -27,7 +27,7 @@ for p in (str(GOC), str(GOC / "scripts")):
 from app.ai.api_budget import ApiBudget  # noqa: E402
 from wave_counters import TU_API, TU_ARTIFACT, BoDemWave  # noqa: E402
 
-RA_REPAIR = (GOC.parent / "docs/evaluation/geometry"
+RA_REPAIR = (GOC.parent / "tests/fixtures/geometry/probes"
              / "point-initialization-repair-efficacy")
 DINH_CHINH = RA_REPAIR / "COUNTER_CORRECTION.json"
 

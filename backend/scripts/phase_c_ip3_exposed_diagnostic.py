@@ -19,8 +19,8 @@ os.environ["GEMINI_API_KEY"] = ""
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 REPO = BACKEND.parent
-PREV = REPO / "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction"
-RUN = REPO / "docs/evaluation/geometry/runs/production-runtime-default-cutover"
+PREV = REPO / "tests/fixtures/geometry/runs/semantic-grounding-adaptive-construction"
+RUN = REPO / "tests/fixtures/geometry/runs/production-runtime-default-cutover"
 
 from app.ai import local_slm_extractor as LSE  # noqa: E402
 from app.ai.adaptive_input_router import route_text_input_local_slm  # noqa: E402

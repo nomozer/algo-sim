@@ -6,7 +6,7 @@ import { toVec3, type Scene3D } from "./scene3d-model";
 import { buildObject3D } from "./scene3d-view";
 
 // Real backend output from BOTH fake adapters, not a handwritten renderer scene.
-const rows = JSON.parse(readFileSync(resolve("../docs/evaluation/geometry/runs/geometry-library-expansion/offline-certification/scenes.json"), "utf8")) as { id: string; scene: Scene3D }[];
+const rows = JSON.parse(readFileSync(resolve("../tests/fixtures/geometry/runs/geometry-library-expansion/offline-certification/scenes.json"), "utf8")) as { id: string; scene: Scene3D }[];
 const expected = [[1, 1, 0], [2, 2, 0], [1, 1, 0], [18 / 13, 2, 12 / 13]];
 describe("expanded primitives cross the actual renderer metric boundary", () => {
   for (const row of rows) {

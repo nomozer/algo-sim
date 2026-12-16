@@ -90,7 +90,7 @@ TMP_GCE = Path(r"D:\tmp\axo-session2-gce")
 CORPUS_PATH = TMP_GCE / "splits/gce_fresh_cross_domain_corpus.json"
 RAW_EVAL_OUT = TMP_GCE / "eval/gce_blind_eval_raw.json"
 FULL_SWEEP_PATH = TMP_GCE / "eval/full_dev_geometry_sweep.json"
-SGCCI_MANIFESTS = REPO_ROOT / "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/manifests"
+SGCCI_MANIFESTS = REPO_ROOT / "tests/fixtures/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/manifests"
 
 
 def _sha256_file(p: Path) -> str:

@@ -1,7 +1,7 @@
 """Execute the P1-P6 Independent Mathematical Construction Audit for Scene3D.
 
 Strictly zero live AI calls (`ALLOW_LIVE_AI=0`).
-Generates machine-verifiable receipts in `docs/evaluation/geometry/runs/step-math-validation/`:
+Generates machine-verifiable receipts in `tests/fixtures/geometry/runs/step-math-validation/`:
   - `catalog-audit.json`
   - `counterexamples.json`
   - `run.json`
@@ -21,8 +21,8 @@ from typing import Any
 os.environ["ALLOW_LIVE_AI"] = "0"
 
 WORKTREE_ROOT = Path(__file__).resolve().parents[2]
-RUN_DIR = WORKTREE_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "step-math-validation"
-sys.path.insert(0, str(RUN_DIR))
+RUN_DIR = WORKTREE_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "step-math-validation"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/runs/step-math-validation")); sys.path.insert(0, str(RUN_DIR))
 
 import oracle  # noqa: E402
 
@@ -75,18 +75,18 @@ def collect_and_audit_all_scenes() -> tuple[list[dict[str, Any]], list[dict[str,
 
     # 3. Backend Visual / Offline Certification Scene Catalogs on `main` (4abc4afb)
     backend_json_files = [
-        "docs/evaluation/geometry/runs/scene3d-visual-correctness/visual/scenes.json",
-        "docs/evaluation/geometry/runs/scene3d-annotation-correctness/visual/scenes.json",
-        "docs/evaluation/geometry/runs/scene3d-educational-finalization/visual/scenes.json",
-        "docs/evaluation/geometry/runs/goal-directed-section-planning/visual/scenes.json",
-        "docs/evaluation/geometry/runs/pedagogical-construction-sequencing/visual/scenes.json",
-        "docs/evaluation/geometry/runs/generalized-goal-entry/visual/scenes.json",
-        "docs/evaluation/geometry/runs/source-bound-result-planning/visual/scenes.json",
-        "docs/evaluation/geometry/runs/goal-directed-function-discovery/visual/scenes.json",
-        "docs/evaluation/geometry/runs/two-line-plane-section/visual/scenes.json",
-        "docs/evaluation/geometry/runs/hybrid-semantic-hardening/visual/scenes.json",
-        "docs/evaluation/geometry/runs/hybrid-slice-review/visual/scenes.json",
-        "docs/evaluation/geometry/runs/geometry-library-expansion/offline-certification/scenes.json",
+        "tests/fixtures/geometry/runs/scene3d-visual-correctness/visual/scenes.json",
+        "tests/fixtures/geometry/runs/scene3d-annotation-correctness/visual/scenes.json",
+        "tests/fixtures/geometry/runs/scene3d-educational-finalization/visual/scenes.json",
+        "tests/fixtures/geometry/runs/goal-directed-section-planning/visual/scenes.json",
+        "tests/fixtures/geometry/runs/pedagogical-construction-sequencing/visual/scenes.json",
+        "tests/fixtures/geometry/runs/generalized-goal-entry/visual/scenes.json",
+        "tests/fixtures/geometry/runs/source-bound-result-planning/visual/scenes.json",
+        "tests/fixtures/geometry/runs/goal-directed-function-discovery/visual/scenes.json",
+        "tests/fixtures/geometry/runs/two-line-plane-section/visual/scenes.json",
+        "tests/fixtures/geometry/runs/hybrid-semantic-hardening/visual/scenes.json",
+        "tests/fixtures/geometry/runs/hybrid-slice-review/visual/scenes.json",
+        "tests/fixtures/geometry/runs/geometry-library-expansion/offline-certification/scenes.json",
     ]
     for rel_p in backend_json_files:
         p = WORKTREE_ROOT / rel_p
@@ -122,11 +122,11 @@ def collect_and_audit_all_scenes() -> tuple[list[dict[str, Any]], list[dict[str,
 
     # 4. Backend Individual Offline Scene Directories on `main` (4abc4afb)
     backend_scene_dirs = [
-        "docs/evaluation/geometry/runs/ai-function-route/offline/geometry_expansion_cases/scenes",
-        "docs/evaluation/geometry/runs/ai-function-route/offline/paraphrase_cases/scenes",
-        "docs/evaluation/geometry/runs/ai-function-route/offline/text_to_functions_cases/scenes",
-        "docs/evaluation/geometry/runs/hybrid-compiler-selection/offline/scenes",
-        "docs/evaluation/geometry/runs/text-to-geometry-functions/offline/scenes",
+        "tests/fixtures/geometry/runs/ai-function-route/offline/geometry_expansion_cases/scenes",
+        "tests/fixtures/geometry/runs/ai-function-route/offline/paraphrase_cases/scenes",
+        "tests/fixtures/geometry/runs/ai-function-route/offline/text_to_functions_cases/scenes",
+        "tests/fixtures/geometry/runs/hybrid-compiler-selection/offline/scenes",
+        "tests/fixtures/geometry/runs/text-to-geometry-functions/offline/scenes",
     ]
     for rel_d in backend_scene_dirs:
         d_path = WORKTREE_ROOT / rel_d
@@ -145,9 +145,9 @@ def collect_and_audit_all_scenes() -> tuple[list[dict[str, Any]], list[dict[str,
             backend_reports.append(_serialize_report(rep))
 
     # 5. Frozen `research/contract-driven-goal-composition` (a629ebee) — 23 served scenes
-    local_cdgc_corpus = WORKTREE_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "contract-driven-goal-composition" / "corpus.json"
+    local_cdgc_corpus = WORKTREE_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "contract-driven-goal-composition" / "corpus.json"
     cdgc_wt = WORKTREE_ROOT if local_cdgc_corpus.exists() else (WORKTREE_ROOT.parent / "contract-driven-goal-composition")
-    cdgc_corpus_path = cdgc_wt / "docs" / "evaluation" / "geometry" / "runs" / "contract-driven-goal-composition" / "corpus.json"
+    cdgc_corpus_path = cdgc_wt / "tests" / "fixtures" / "geometry" / "runs" / "contract-driven-goal-composition" / "corpus.json"
     if cdgc_corpus_path.exists():
         if str(cdgc_wt / "backend") not in sys.path:
             sys.path.insert(0, str(cdgc_wt / "backend"))
@@ -251,7 +251,7 @@ def main() -> None:
     ce_path.write_text(json.dumps(ce_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     hashes = {
-        "oracle.py": _sha256_file(RUN_DIR / "oracle.py"),
+        "oracle.py": _sha256_file((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/runs/step-math-validation/oracle.py")),
         "catalog-audit.json": _sha256_file(catalog_path),
         "counterexamples.json": _sha256_file(ce_path),
     }

@@ -28,7 +28,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 GEO = ROOT / "docs" / "evaluation" / "geometry"
-SEL = GEO / "postfix-confirmation" / "CONFIRMATION_SELECTION.json"
+SEL = ROOT / "tests" / "fixtures" / "geometry" / "probes" / "postfix-confirmation" / "CONFIRMATION_SELECTION.json"
 
 
 @pytest.fixture(scope="module")

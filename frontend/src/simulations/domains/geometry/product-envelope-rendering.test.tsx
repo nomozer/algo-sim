@@ -37,8 +37,7 @@ import { displayBrand } from "../../../branding";
  */
 
 const THU_MUC = join(
-  process.cwd(), "..", "docs", "evaluation", "geometry",
-  "product-ui-result-rendering", "fixtures",
+  process.cwd(), "..", "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering", "fixtures",
 );
 
 interface Fixture {
@@ -204,8 +203,7 @@ describe("đáp số giữ nguyên dạng chính xác", () => {
     ]);
 
     const sua = JSON.parse(readFileSync(join(
-      process.cwd(), "..", "docs", "evaluation", "geometry",
-      "thesis-final-acceptance", "thesis-final-20260908T160224Z",
+      process.cwd(), "..", "tests", "fixtures", "geometry", "probes", "thesis-final-acceptance", "thesis-final-20260908T160224Z",
       "SCORING_CORRECTION.json"), "utf-8"));
     const cuaArtifact = Object.values(
       sua.cases as Record<string, { quantities_SUA: Record<string, {

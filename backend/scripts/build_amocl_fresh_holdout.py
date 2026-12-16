@@ -2,6 +2,12 @@
 """Cycle 4 Holdout Builder: Strictly Zero-Overlap Fresh Multi-Objective Compositional Benchmark (>=140 cases, 9 strata)."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 from fractions import Fraction
 import hashlib
@@ -28,7 +34,7 @@ import run_adaptive_cycle0_repro_and_option_b as C0  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/adaptive-multi-objective-construction-learning"
+RUN_DIR = resolve_script_out_dir(f"adaptive-multi-objective-construction-learning", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
 TMP_AMOCL = Path(r"D:\tmp\axo-session2-amocl")
 SPLITS_OUT = TMP_AMOCL / "splits/amocl_fresh_eval.json"

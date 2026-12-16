@@ -22,8 +22,8 @@ import { BrowserSession, sleep } from "./browser-runner.mjs";
 
 const FE = fileURLToPath(new URL("..", import.meta.url));
 const GOC = resolve(FE, "..");
-const FIXTURES = join(GOC, "docs/evaluation/geometry/product-ui-result-rendering/fixtures");
-const OUT = join(GOC, "docs/evaluation/geometry/final-system-release");
+const FIXTURES = join(GOC, "tests/fixtures/geometry/probes/product-ui-result-rendering/fixtures");
+const OUT = join(GOC, "tests/fixtures/geometry/probes/final-system-release");
 const ANH = join(OUT, "demo-screenshots");
 mkdirSync(ANH, { recursive: true });
 

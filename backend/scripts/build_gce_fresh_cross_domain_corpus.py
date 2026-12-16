@@ -11,6 +11,12 @@ Safety & blinding rules:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import collections
 from datetime import datetime, timezone
 from fractions import Fraction
@@ -52,10 +58,10 @@ from app.simulation.geometry import radical as R  # noqa: E402
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
 RUN_ID = "geometry-capability-expansion-cross-session-verified-learning"
-RUN_DIR = REPO_ROOT / f"docs/evaluation/geometry/runs/{RUN_ID}"
+RUN_DIR = resolve_script_out_dir(f"{RUN_ID}", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
 SS1_MANIFEST_PATH = MANIFESTS_DIR / "ss1_verified_payload_manifest.json"
-SGCCI_MANIFESTS = REPO_ROOT / "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/manifests"
+SGCCI_MANIFESTS = REPO_ROOT / "tests/fixtures/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/manifests"
 REL98_CONF_PATH = Path(r"D:\tmp\axo-session2-sgcci\splits\rel98_confirmatory_eval.json")
 HOLDOUT150_PATH = Path(r"D:\tmp\axo-session2-sgcci\splits\sgcci_final_structural_holdout.json")
 TMP_GCE = Path(r"D:\tmp\axo-session2-gce")

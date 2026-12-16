@@ -11,8 +11,7 @@ import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 
 const GOC = resolve(join(import.meta.dirname, "..", ".."));
-const RA = join(GOC, "docs", "evaluation", "geometry",
-  "scene3d-visual-language-browser-acceptance");
+const RA = join(GOC, "tests", "fixtures", "geometry", "probes", "scene3d-visual-language-browser-acceptance");
 const MOCKUP = "D:/tmp/algosim-geometry-visual-mockup/mockup";
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const TAGS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7"];

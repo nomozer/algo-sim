@@ -27,6 +27,7 @@ from app.simulation.semantic_program.domain_profile import (
 
 GOC = Path(__file__).resolve().parents[3]
 GEO = GOC / "docs" / "evaluation" / "geometry"
+PROBES = GOC / "tests" / "fixtures" / "geometry" / "probes"
 
 
 def _nap(ten: str):
@@ -172,7 +173,7 @@ def test_o_NGOAI_PHU_phai_ghi_LY_DO(SH):
 def test_de_TRUNG_DEV_bi_chan(SH):
     """Bốn wave đã sửa hệ theo đúng những đề này. Để lọt một bài DEV vào
     held-out là tự cho điểm ở chỗ mình đã ôn."""
-    dev = json.loads((GEO / "dev" / "cases.json").read_text(encoding="utf-8"))
+    dev = json.loads((PROBES / "dev" / "cases.json").read_text(encoding="utf-8"))
     de = dev["cases"][0]["problem_text"]
     assert any("TRÙNG tập DEV" in d
                for d in SH.kiem_pool([_bai(problem_text=de)]))
@@ -180,7 +181,7 @@ def test_de_TRUNG_DEV_bi_chan(SH):
 
 def test_chan_ca_khi_chi_khac_KHOANG_TRANG_va_HOA_THUONG(SH):
     """Chép lại đề rồi sửa một dấu cách không làm nó thành bài mới."""
-    dev = json.loads((GEO / "dev" / "cases.json").read_text(encoding="utf-8"))
+    dev = json.loads((PROBES / "dev" / "cases.json").read_text(encoding="utf-8"))
     de = dev["cases"][0]["problem_text"]
     doi = ("  " + de.upper().replace(" ", "  ") + "\n")
     assert any("TRÙNG tập DEV" in d for d in SH.kiem_pool([_bai(problem_text=doi)]))

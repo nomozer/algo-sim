@@ -29,9 +29,9 @@ os.environ["GEMINI_API_KEY"] = ""
 
 BACKEND = Path(__file__).resolve().parents[1]
 REPO = BACKEND.parent
-PREV_RUN = REPO / "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction"
-PRIOR_RUN = REPO / "docs/evaluation/geometry/runs/local-first-cutover-acceptance"
-RUN = REPO / "docs/evaluation/geometry/runs/production-runtime-default-cutover"
+PREV_RUN = REPO / "tests/fixtures/geometry/runs/semantic-grounding-adaptive-construction"
+PRIOR_RUN = REPO / "tests/fixtures/geometry/runs/local-first-cutover-acceptance"
+RUN = REPO / "tests/fixtures/geometry/runs/production-runtime-default-cutover"
 MANIFEST = PREV_RUN / "inputs/ip3_manifest.json"
 ORACLE_PATH = REPO / "docs/evaluation/geometry/harness/live-acceptance/scene_oracle.py"
 NETGUARD_DIR = PRIOR_RUN / "tools/netguard"

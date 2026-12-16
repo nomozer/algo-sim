@@ -2,7 +2,7 @@
 """regular-prisms (G05) — lăng trụ tam giác đều / lục giác đều qua đúng route sản phẩm (amendment §27, khuôn T12).
 0 lượt gọi.
 
-Nhãn ghi trước: `docs/evaluation/geometry/runs/regular-prisms/labels.json` (oracle `oracle.py`, từ kích thước đề).
+Nhãn ghi trước: `tests/fixtures/geometry/runs/regular-prisms/labels.json` (oracle `oracle.py`, từ kích thước đề).
 Chương trình kiểu mô hình: đáy đều trong KHUNG AFFINE (lưới đơn vị), mặt trên z = 1, metric dẫn xuất từ đề
 (`do_luong_cua`), như T8/T11.
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+from pathlib import Path
 import subprocess
 import sys
 from collections import Counter
@@ -24,10 +25,11 @@ from app.simulation.semantic_program.interpreter import SemanticProgramInterpret
 from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.shape_constraint import che_muc_tieu, doc_rang_buoc, phan_chua_doc
 
-RUNS = pathlib.Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs"
+RUNS = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs"
 RUN = RUNS / "regular-prisms"
+TOOLS_RUN = pathlib.Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/regular-prisms"
 # tên module riêng: mỗi run có `diagnostics/cases.py`; `import cases` sẽ lấy nhầm bản của run nạp trước
-_spec = importlib.util.spec_from_file_location("regular_prisms_cases", RUN / "diagnostics" / "cases.py")
+_spec = importlib.util.spec_from_file_location("regular_prisms_cases", TOOLS_RUN / "diagnostics" / "cases.py")
 cases = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cases)
 LABELS, hop_dong_va_chuong_trinh = cases.LABELS, cases.hop_dong_va_chuong_trinh
@@ -36,7 +38,7 @@ DEM = {6: (12, 8, 18), 3: (6, 5, 9)}      # đỉnh, mặt, cạnh
 
 
 def test_oracle_doc_lap():
-    assert subprocess.run([sys.executable, str(RUN / "oracle.py")], capture_output=True).returncode == 0
+    assert subprocess.run([sys.executable, str(TOOLS_RUN / "oracle.py")], capture_output=True).returncode == 0
 
 
 @pytest.mark.parametrize("rid", sorted(LABELS))
@@ -133,7 +135,7 @@ _TAM_GIAC = {"A": [1, 0, 0], "B": [0, 1, 0], "C": [0, 0, 1]}
         "tam_giac_canh_ben_sai", "luc_giac_canh_day_sai"])
 def test_c0_lang_tru_deu_toa_do(day, ten, dich, them, mong, monkeypatch):
     """C0: đề cho toạ độ mọi đỉnh — Euclid kiểm khẳng định 'lăng trụ … đều' trên chính toạ độ ấy."""
-    sys.path.insert(0, str(RUNS / "c0-whole-solid-grounding" / "diagnostics"))
+    sys.path.insert(0, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/c0-whole-solid-grounding/diagnostics")))
     import c0_whole_solid_cases as M
     pts = {**day, **{p + "'": [a + b for a, b in zip(v, dich)] for p, v in day.items()}}
     n, t = "".join(day), "".join(p + "'" for p in day)

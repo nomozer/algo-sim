@@ -196,7 +196,7 @@ def _chuan_de(s: str) -> str:
 
 
 def _de_cua_dev() -> set[str]:
-    f = GEO / "dev" / "cases.json"
+    f = GOC / "tests" / "fixtures" / "geometry" / "probes" / "dev" / "cases.json"
     if not f.exists():
         return set()
     return {_chuan_de(c["problem_text"])

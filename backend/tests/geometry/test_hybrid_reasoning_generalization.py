@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import copy
 import subprocess
+
+from scripts.eval_tools.legacy_paths import git_show_at
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -30,7 +32,7 @@ from app.simulation.geometry_functions import engine, planner, typed_fact_next a
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2
 
-_TOOLS = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-reasoning-generalization/tools"
+_TOOLS = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-reasoning-generalization/tools"
 sys.path.insert(0, str(_TOOLS))
 import reasoning_matrix as RM  # noqa: E402  (read-only: case payloads + oracle expectations)
 
@@ -542,13 +544,13 @@ def test_section_iii_1_3_5_reconciliation_and_cross_platform_candidate_invariant
     """Phase 0 verification of Dev 72 positive/negative split (62 + 10 == 72), 12 photo benchmark fixtures,
     G2-G7 namespace registry, and cross-platform candidate hash duplicate entry."""
     repo_root = Path(__file__).resolve().parents[3]
-    r_tools = repo_root / "docs/evaluation/geometry/runs/release-stabilization-validation-readiness/tools"
+    r_tools = repo_root / "backend/scripts/eval_tools/runs/release-stabilization-validation-readiness/tools"
     if str(r_tools) not in sys.path:
         sys.path.insert(0, str(r_tools))
     import reconcile_and_verify_readiness as RVR
     import freeze_evaluation_candidate as FEC
 
-    prev_rel = "docs/evaluation/geometry/runs/independent-geometry-and-vision-evaluation"
+    prev_rel = "tests/fixtures/geometry/runs/independent-geometry-and-vision-evaluation"
     if not (RVR.PREV_RUN_DIR / "workstream_a_vision_receipt.json").is_file():
         prev_tmp = tmp_path / "prev_run"
         prev_tmp.mkdir(parents=True, exist_ok=True)
@@ -558,9 +560,7 @@ def test_section_iii_1_3_5_reconciliation_and_cross_platform_candidate_invariant
             "INDEPENDENT_GEOMETRY_AND_VISION_EVALUATION_REPORT.md",
             "run.json",
         ):
-            (prev_tmp / fname).write_bytes(
-                subprocess.check_output(["git", "-C", str(repo_root), "show", f"ddf319c79:{prev_rel}/{fname}"])
-            )
+            (prev_tmp / fname).write_bytes(git_show_at(repo_root, "ddf319c79", f"{prev_rel}/{fname}"))
         monkeypatch.setattr(RVR, "PREV_RUN_DIR", prev_tmp)
 
     rec = RVR.build_evidence_reconciliation()

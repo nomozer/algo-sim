@@ -18,12 +18,10 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 CINSL_TOOLS_DIR = (
-    REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs"
-    / "construction-intelligence-neuro-symbolic-learning" / "tools"
+    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-intelligence-neuro-symbolic-learning" / "tools"
 )
 SRFRA_TOOLS_DIR = (
-    REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs"
-    / "scientific-research-freeze-reproducibility-audit" / "tools"
+    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
 )
 
 ROUTE_PROBES = [

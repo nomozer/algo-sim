@@ -19,6 +19,12 @@ Locks:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 from fractions import Fraction
 import hashlib
@@ -46,7 +52,7 @@ from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 from app.simulation.construction.state import make_initial_search_state  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence"
+RUN_DIR = resolve_script_out_dir(f"closed-loop-construction-policy-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 TMP_ROOT = Path(r"D:\tmp\axo-session2-closed-loop")
 SPLITS_DIR = TMP_ROOT / "splits"
 FRESH_SPLITS_PATH = SPLITS_DIR / "cl_fresh_splits.json"

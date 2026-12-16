@@ -44,8 +44,7 @@ const FE = join(GOC, "frontend");
 const DIST = CO.dist ? resolve(String(CO.dist)) : join(FE, "dist");
 const NHAN = CO.nhan ?? "candidate";
 const LAP = Number(CO.lap ?? 5);
-const RA = resolve(CO.ra ?? join(GOC, "docs", "evaluation", "geometry",
-  "scene3d-interaction-smoothness"));
+const RA = resolve(CO.ra ?? join(GOC, "tests", "fixtures", "geometry", "probes", "scene3d-interaction-smoothness"));
 const TAGS = (CO.ca ?? "p1,p6,p7").split(",");
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
@@ -211,7 +210,7 @@ const thongKe = (xs) => {
 };
 
 const FIXTURES = () => {
-  const d = join(GOC, "docs", "evaluation", "geometry", "product-ui-result-rendering", "fixtures");
+  const d = join(GOC, "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering", "fixtures");
   return readdirSync(d).filter((f) => /^p[1-7]_/.test(f)).sort()
     .map((f) => ({ tag: f.slice(0, 2), ...JSON.parse(readFileSync(join(d, f), "utf-8")) }));
 };

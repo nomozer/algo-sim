@@ -18,7 +18,7 @@ def main():
     if args.out.exists():
         parser.error('refusing to overwrite measured output')
     root=Path(__file__).resolve().parents[2]
-    source=root/'docs/evaluation/geometry/runs/goal-directed-planner-generalization-audit/next-slice-corpus.json'
+    source=root/'tests/fixtures/geometry/runs/goal-directed-planner-generalization-audit/next-slice-corpus.json'
     corpus=json.loads(source.read_text(encoding='utf-8'))
     receipts,scenes=[],[]
     for group in ('positive','negative'):

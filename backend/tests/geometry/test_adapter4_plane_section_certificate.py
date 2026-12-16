@@ -27,7 +27,7 @@ from app.simulation.geometry_functions.engine import (
     PLANE_SECTION_CERTIFICATE_VERSION,
 )
 
-RUN = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-v2-adapter4-plane-section-certificate"
+RUN = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/hybrid-v2-adapter4-plane-section-certificate"
 DEV = json.loads((RUN / "inputs/development.json").read_text(encoding="utf-8"))["cases"]
 ORACLES = json.loads((RUN / "inputs/oracle.json").read_text(encoding="utf-8"))
 
@@ -37,7 +37,7 @@ NEG = [c for c in DEV if c["group"].startswith("negative")]
 
 
 def _load_tool(name: str):
-    spec = importlib.util.spec_from_file_location(f"adapter4_cert_{name}", RUN / "tools" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(f"adapter4_cert_{name}", (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-v2-adapter4-plane-section-certificate/tools") / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

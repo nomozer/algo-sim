@@ -129,7 +129,7 @@ def adapter4_scenes() -> list[tuple[str, dict]]:
     from app.ai.hybrid_offline import hybrid_offline_policy, run_hybrid_offline
     from app.ai.typed_fact_next_extraction import ReplayExtractor
 
-    lock = runpy.run_path(str(_ROOT / "docs/evaluation/geometry/runs/hybrid-contract-v2/evaluate_grammar_set.py"))
+    lock = runpy.run_path(str(_ROOT / "backend/scripts/eval_tools/runs/hybrid-contract-v2/evaluate_grammar_set.py"))
     policy = hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
     ra = []
     for case in lock["load_lock"]():

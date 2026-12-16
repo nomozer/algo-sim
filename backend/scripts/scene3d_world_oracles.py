@@ -39,7 +39,7 @@ BE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BE))
 GOC = BE.parent
 
-FIXTURES = (GOC / "docs" / "evaluation" / "geometry" / "product-ui-result-rendering"
+FIXTURES = (GOC / "tests" / "fixtures" / "geometry" / "probes" / "product-ui-result-rendering"
             / "fixtures")
 OUT = GOC / "docs" / "evaluation" / "geometry" / "scene3d-visual-fidelity"
 

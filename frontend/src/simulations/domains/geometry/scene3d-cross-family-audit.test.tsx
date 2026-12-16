@@ -382,7 +382,7 @@ describe("AXO Master Continuation §7–§10: Deep Pedagogical Construction, Sym
     // Add Hybrid Adapter /4 served fixtures (covering pyramids + prisms + sections + ratios)
     const hybridPath = path.resolve(
       __dirname,
-      "../../../../../docs/evaluation/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
+      "../../../../../tests/fixtures/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
     );
     const hybridRows = (JSON.parse(fs.readFileSync(hybridPath, "utf8")) as { fixtures?: Record<string, unknown>[] }).fixtures ?? [];
     for (const row of hybridRows) {
@@ -525,7 +525,7 @@ describe("AXO Master Continuation §7–§10: Deep Pedagogical Construction, Sym
     // 4D. Multi-goal configuration sharing premises (`ORDER-goals` in Hybrid corpus) never duplicates construction steps
     const hybridPath = path.resolve(
       __dirname,
-      "../../../../../docs/evaluation/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
+      "../../../../../tests/fixtures/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
     );
     const hybridRows = (JSON.parse(fs.readFileSync(hybridPath, "utf8")) as { fixtures?: Record<string, unknown>[] }).fixtures ?? [];
     const multiGoalRow = hybridRows.find((r) => r.id === "ORDER-goals");
@@ -945,7 +945,7 @@ describe("AXO Master Continuation §7–§10: Deep Pedagogical Construction, Sym
         fs.readFileSync(
           path.resolve(
             __dirname,
-            "../../../../../docs/evaluation/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
+            "../../../../../tests/fixtures/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
           ),
           "utf8",
         ),

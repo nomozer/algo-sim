@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('audit', ROOT/'scripts/audit_scene3d_construction.py')
 audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)
-ROWS = json.loads((ROOT.parent/'docs/evaluation/geometry/runs/two-line-plane-section/visual/scenes.json')
+ROWS = json.loads((ROOT.parent/'tests/fixtures/geometry/runs/two-line-plane-section/visual/scenes.json')
                   .read_text(encoding='utf-8'))
 
 

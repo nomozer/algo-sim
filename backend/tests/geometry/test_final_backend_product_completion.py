@@ -26,8 +26,8 @@ from app.ai.typed_fact_next_extraction import (
 from app.simulation.geometry.radical import parse_exact
 
 ROOT = Path(__file__).resolve().parents[3]
-LIVE_C26_DIR = ROOT / "docs/evaluation/geometry/runs/hybrid-live-extraction-retest"
-TOOLS_DIR = ROOT / "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/tools"
+LIVE_C26_DIR = ROOT / "tests/fixtures/geometry/runs/hybrid-live-extraction-retest"
+TOOLS_DIR = ROOT / "backend/scripts/eval_tools/runs/hybrid-master-backend-replacement/tools"
 PREVIEW_POLICY = hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
 
 FORBIDDEN_LEARNER_SUBSTRINGS = (

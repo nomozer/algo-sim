@@ -19,6 +19,12 @@ Design:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import collections
 import dataclasses
 from datetime import datetime, timezone
@@ -70,7 +76,7 @@ V9_DIR = AXO_SLM_HOME / "training/datasets_v9"
 V10_DIR = AXO_SLM_HOME / "training/datasets_v10"
 V11_DIR = AXO_SLM_HOME / "training/datasets_v11"
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/model1-geometry-knowledge-expansion-adaptive-learning-optimization"
+RUN_DIR = resolve_script_out_dir(f"model1-geometry-knowledge-expansion-adaptive-learning-optimization", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 P3_HOLDOUT_PATH = RUN_DIR / "inputs/model1_phase3_capability_holdout.json"
 P3_LOCK_PATH = RUN_DIR / "inputs/model1_phase3_capability_holdout.lock.json"
 MANIFEST_OUT = RUN_DIR / "MODEL1_DATASET_V11_MANIFEST.json"

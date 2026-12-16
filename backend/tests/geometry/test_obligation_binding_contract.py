@@ -14,7 +14,7 @@ Wave này KHÔNG mở năng lực toán học nào: mặt cầu ngoại tiếp v
     khi vật ấy là vật DẪN XUẤT mà đề không đặt tên.
 
 Fixture là artifact `circumsphere` THẬT, không phải chương trình viết lại cho
-vừa: `docs/evaluation/geometry/probe-contract-waves-2`.
+vừa: `tests/fixtures/geometry/probes/probe-contract-waves-2`.
 """
 from __future__ import annotations
 
@@ -39,8 +39,8 @@ from app.simulation.semantic_program.request_contract import RequestContract
 from app.simulation.semantic_program.route import verify_and_compile
 
 GOC = Path(__file__).resolve().parents[3]
-CA_CONG = GOC / "docs/evaluation/geometry/probe-contract-waves-2/cases/circumsphere/final.json"
-CA_TRU = GOC / "docs/evaluation/geometry/probe-contract-waves/cases/cylinder_2/final.json"
+CA_CONG = GOC / "tests/fixtures/geometry/probes/probe-contract-waves-2/cases/circumsphere/final.json"
+CA_TRU = GOC / "tests/fixtures/geometry/probes/probe-contract-waves/cases/cylinder_2/final.json"
 
 
 def _nap(duong: Path):
@@ -335,7 +335,7 @@ def test_D2_chuong_trinh_LICH_SU_van_parse():
                 _quet(v, ra)
 
     dem = 0
-    for f in (GOC / "docs/evaluation/geometry").rglob("*.json"):
+    for f in (GOC / "tests/fixtures/geometry").rglob("*.json"):
         ra: list = []
         try:
             _quet(json.loads(f.read_text(encoding="utf-8")), ra)

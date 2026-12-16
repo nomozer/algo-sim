@@ -942,7 +942,7 @@ describe("AXO Master Scene3D §4–§7 & §10: Source Grounding, Pedagogical Seq
       readFileSync(
         resolve(
           __dirname,
-          "../../../../../docs/evaluation/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
+          "../../../../../tests/fixtures/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
         ),
         "utf8",
       ),

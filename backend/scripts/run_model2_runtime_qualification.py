@@ -21,6 +21,12 @@ prior frozen runs or `MAIN`/`SS1_WT`:
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -80,7 +86,7 @@ import run_closed_loop_matched_eval as CM  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 import run_model2_qualification_cycle0_1 as C01  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/model2-integration-runtime-qualification"
+RUN_DIR = resolve_script_out_dir(f"model2-integration-runtime-qualification", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
 RECEIPTS_DIR = RUN_DIR / "receipts"
 TMP_QUAL_DIR = Path(r"D:\tmp\axo-session2-runtime-qualification")
@@ -528,7 +534,7 @@ def _run_product_engine_wiring_parity(
 
 def _run_product_text_route_benchmark(*, artifacts: dict[str, Any], rounds: int = 3) -> dict[str, Any]:
     """Run actual product-path text-origin frozen TypedFactNext V2 payloads through `adapter4_route.run_typed_fact_next_v2_route`."""
-    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "docs/evaluation/geometry/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
+    QS._WT2_POST_FIX_TOOL = REPO_ROOT / "backend/scripts/eval_tools/runs/dynamic-construction-quality-closure/tools/run_post_fix_evaluation.py"
     vi = QS._load_vietnamese_138(BACKEND_DIR)
     candidates = [c for c in vi if not (bool(c.get("expect_refused")) or (c.get("expect") or {}).get("expect_refused"))]
 

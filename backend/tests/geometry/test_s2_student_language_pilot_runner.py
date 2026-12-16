@@ -17,7 +17,7 @@ import pytest
 from scripts import run_s2_student_language_pilot as R
 from tests.test_paired_route_evaluation import Provider, _body
 
-CORPUS = (Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-master-backend-replacement"
+CORPUS = (Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/hybrid-master-backend-replacement"
           / "s2-student-language-pilot-corpus.json")
 
 

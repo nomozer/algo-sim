@@ -2,14 +2,17 @@
 """Negative fault-injection and live acceptance gate checks for CIRC Gates A-H."""
 from __future__ import annotations
 
+from scripts.eval_tools.legacy_paths import git_show_at
+
 import copy
 import pathlib
+from pathlib import Path
 import subprocess
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "coordinated-integration-reliability-closure"
-TOOLS_DIR = RUN_DIR / "tools"
+RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "coordinated-integration-reliability-closure"
+TOOLS_DIR = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/coordinated-integration-reliability-closure/tools")
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
@@ -130,13 +133,11 @@ def test_live_circ_gates_a_to_e_and_adversarial_integrity():
     run_rel = RUN_DIR.relative_to(REPO_ROOT).as_posix()
     for spec_name, present in list((bundle.get("cycle5_specs_present") or {}).items()):
         if not present:
-            chk = subprocess.run(
-                ["git", "-C", str(REPO_ROOT), "cat-file", "-e", f"ddf319c79:{run_rel}/{spec_name}"],
-                capture_output=True,
-                check=False,
-            )
-            if chk.returncode == 0:
+            try:
+                git_show_at(REPO_ROOT, "ddf319c79", f"{run_rel}/{spec_name}")
                 bundle["cycle5_specs_present"][spec_name] = True
+            except subprocess.CalledProcessError:
+                pass
     res = evaluate_circ_gates(bundle, require_archive=False, require_full_regression=False)
     for g in (
         "Gate_A_Baseline_Ownership_Lock",

@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE))
 import measure_goal_directed_composition as base  # noqa: E402  (shared value / chain / timeline readers)
 
 ROOT = HERE.parents[1]
-RUN = ROOT / "docs/evaluation/geometry/runs/source-gate-hardening"
+RUN = ROOT / "tests/fixtures/geometry/runs/source-gate-hardening"
 ARMS = ("hardened", "baseline-main")
 os.environ.setdefault("ALLOW_LIVE_AI", "0")
 _POW = {"": 0, "a": 1, "a²": 2, "a³": 3}

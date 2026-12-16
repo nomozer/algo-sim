@@ -11,9 +11,9 @@ if(!out||existsSync(out)) throw Error('Fresh output directory required');
 mkdirSync(out,{recursive:true});
 const read=f=>JSON.parse(readFileSync(f,'utf8'));
 const samples=read('src/data/geometry-samples.json').samples;
-const fixtures=['cross_section','triangular_prism','cuboid'].map(id=>({id,envelope:read(`../docs/evaluation/geometry/runs/visual-closure-hybrid-readiness/visual/final-inputs/fixtures/${id}_positive.json`).envelope}));
+const fixtures=['cross_section','triangular_prism','cuboid'].map(id=>({id,envelope:read(`../tests/fixtures/geometry/runs/visual-closure-hybrid-readiness/visual/final-inputs/fixtures/${id}_positive.json`).envelope}));
 for(const id of ['cau-cat-mat-phang','tru-truc-xien','non-duong-sinh','non-thiet-dien-truc']) fixtures.push({id,envelope:samples.find(x=>x.id===id).envelope});
-const audit=read('../docs/evaluation/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json');
+const audit=read('../tests/fixtures/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json');
 for(const match of ['family07','family12']) {
   const a=audit.find(x=>x.id.startsWith(match));
   if(a) fixtures.push({id:a.id,envelope:{...samples[0].envelope,scene3d:a.scene}});

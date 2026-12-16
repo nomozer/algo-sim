@@ -34,7 +34,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const OUT = join(REPO, "docs/evaluation/integration");
+const OUT = join(process.env.AXO_STORAGE_ROOT || join(REPO, "../axo-storage"), "evidence/script-runs/integration");
 mkdirSync(OUT, { recursive: true });
 const VP = { w: 1600, h: 900 };
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";

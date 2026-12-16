@@ -2,7 +2,7 @@
 """W20 — điểm đề định nghĩa bằng quan hệ §16.1 mà chương trình đặt bằng TOẠ ĐỘ (ISSUE-ARCH-CONSTRUCTION-
 BINDING-LITERAL-TARGET). 0 lượt gọi.
 
-Nhãn ghi TRƯỚC bản sửa ở `docs/evaluation/geometry/runs/w20-cleanup-premerge/diagnostics/
+Nhãn ghi TRƯỚC bản sửa ở `backend/scripts/eval_tools/runs/w20-cleanup-premerge/diagnostics/
 literal_target_corpus/LABELS.json`; test đọc nhãn từ đó. Probe trước bản sửa (biên `run_pipeline`): hình
 chiếu đặt bằng toạ độ ngoài vùng đa diện (L12–L14), toạ độ rồi mới dựng (L16) và bí danh của một điểm đặt
 bằng toạ độ (L17, L18) đều được PHỤC VỤ — L14 với đáp số sai 2√14 (đúng: 3√6).
@@ -22,7 +22,7 @@ import pytest
 from tests.geometry import test_construction_binding as T
 from tests.geometry import route_cases as W
 
-_CORPUS = (Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/w20-cleanup-premerge"
+_CORPUS = (Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/w20-cleanup-premerge"
            / "diagnostics/literal_target_corpus/LABELS.json")
 _L = json.loads(_CORPUS.read_text(encoding="utf-8"))
 NHAN, FD = _L["rows"], _L["fixed_data"]

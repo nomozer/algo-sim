@@ -1,6 +1,12 @@
 """Offline Model 1 regression evaluation using the frozen Phase 4 comparators."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 from fractions import Fraction
 import hashlib
@@ -13,7 +19,7 @@ import time
 import run_model1_phase4_comparative_eval as phase4
 from run_model1_phase2_comparative_eval import PROSP75_PATH
 
-RUN_DIR = phase4.REPO_ROOT / "docs/evaluation/geometry/runs/model1-capability-sync"
+RUN_DIR = resolve_script_out_dir(f"model1-capability-sync", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 HOLDOUT_PATH = RUN_DIR / "inputs/internal-holdout.json"
 HOLDOUT_LOCK_PATH = RUN_DIR / "inputs/internal-holdout.lock.json"
 

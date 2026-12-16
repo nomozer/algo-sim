@@ -52,7 +52,7 @@ from app.simulation.semantic_program.route import verify_and_compile
 
 v = Vec3.of
 PROBE = (Path(__file__).resolve().parents[3]
-         / "docs/evaluation/geometry/curved-ergonomics-probe"
+         / "tests/fixtures/geometry/probes/curved-ergonomics-probe"
          / "stage_8a_one_shot.json")
 
 

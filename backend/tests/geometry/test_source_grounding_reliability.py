@@ -14,7 +14,7 @@ import pytest
 from app.ai.function_route import run_fact_route
 from app.simulation.geometry_functions.registry import _cung_mat, nhom_mat_nguon
 
-RUN = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability"
+RUN = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/hybrid-semantic-grounding-reliability"
 CORPUS = json.loads((RUN / "corpus.json").read_text(encoding="utf-8"))["cases"]
 ORACLE = json.loads((RUN / "oracle.json").read_text(encoding="utf-8"))["values"]
 

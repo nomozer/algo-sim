@@ -21,7 +21,7 @@
 1. **`INDEPENDENT_H1_VALIDATION = NOT_MEASURED` (`BLOCKED_MISSING_EXTERNAL_H1_CORPUS_AND_PROTOCOL_PRECONDITIONS`):**
    - Bộ `94` mẫu VMMU giữ niêm phong (`opened = 0`); chưa mở `H-1C` bên ngoài trước khi có tập đề độc lập và phê duyệt của Owner. Bảo toàn nguyên vẹn tag `research-candidate-168`.
 2. **`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED` (`AXO_VACL_MODE = "off"`):**
-   - `Rel98` và `v5_shipped` giữ nguyên; chưa có dữ liệu lớp học thực tế để bật học trực tuyến; `3` template C21 đã cập nhật tương thích `tree_hash = 87c0fca8712d8c4e` trong `docs/evaluation/geometry/runs/hybrid-master-backend-replacement/` (giữ `PENDING_OWNER_DECISION` / `paid_project_confirmed = false`).
+   - `Rel98` và `v5_shipped` giữ nguyên; chưa có dữ liệu lớp học thực tế để bật học trực tuyến; `3` template C21 đã cập nhật tương thích `tree_hash = 87c0fca8712d8c4e` trong `tests/fixtures/geometry/runs/hybrid-master-backend-replacement/` (giữ `PENDING_OWNER_DECISION` / `paid_project_confirmed = false`).
 3. **`PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`):**
    - Đã kiểm chứng frontend Vercel (`https://hoclieu.tech`), chưa triển khai backend VPS, PostgreSQL 16 managed, Nginx/TLS hay đẩy nhánh `main` lên remote.
 4. **Docker Linux `4c/4G` Gate E (Docker Engine Pipe Unavailable):**

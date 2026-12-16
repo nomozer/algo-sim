@@ -10,6 +10,12 @@ MATCHED_POLICY_PERFORMANCE.json + MODEL2_ADOPTION_DECISION.json.
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import argparse
 import collections
 import ctypes
@@ -46,7 +52,7 @@ from app.simulation.construction.graph import trace_dependencies  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/learnable-multi-step-construction-intelligence"
+RUN_DIR = resolve_script_out_dir(f"learnable-multi-step-construction-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 SPLITS_PATH = Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json")
 SPLIT_MANIFEST_PATH = RUN_DIR / "manifests/ms_split_manifest.json"
 GATES_PATH = RUN_DIR / "manifests/preregistered_acceptance_gates.json"

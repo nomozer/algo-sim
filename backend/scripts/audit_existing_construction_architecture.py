@@ -8,6 +8,12 @@ Exact Kernel /24, Adapter /4, and Scene3D behavior, and emits
 """
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import json
 import os
 import subprocess
@@ -40,7 +46,7 @@ from app.simulation.geometry_functions import (  # noqa: E402
 from app.simulation.semantic_program import formation, interpreter, scene3d, validator  # noqa: E402
 
 RUN_ID = "axo-construction-verified-graph-dynamic-planner-feasibility"
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / RUN_ID
+RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 
 
 def _git_output(*args: str) -> str:

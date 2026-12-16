@@ -36,7 +36,7 @@ import {
 
 const DEMOS_DIR = resolve(
   __dirname,
-  "../../../../../docs/evaluation/geometry/runs/typedfact-next-adapter3-simulation/demos",
+  "../../../../../tests/fixtures/geometry/runs/typedfact-next-adapter3-simulation/demos",
 );
 
 function loadDemo(filename: string): Record<string, any> {

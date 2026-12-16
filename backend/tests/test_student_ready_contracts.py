@@ -35,7 +35,7 @@ from app.learner_messages import (
 from tests.route_client import sign_in
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS_DIR = ROOT / "docs" / "evaluation" / "geometry" / "runs"
+RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs"
 
 _POISONED_SUBJECTS = ["s1", "s2", "c1", "q1", "p1", "d1", "@d1", "@orthocenter_1", "snake_case", "{'raw': 1}"]
 

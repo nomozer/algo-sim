@@ -2,6 +2,12 @@
 """Cycle 0 / Phase A2: Environment, Ownership, Artifact Checksums & Archive Integrity Verification."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -28,7 +34,7 @@ import app.main as MAIN  # noqa: E402
 
 MAIN_REPO = Path(r"D:\Documents\projects\algo-sim")
 SS1_WT = MAIN_REPO / ".superpowers/worktrees/model1-development-optimization"
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/adaptive-construction-policy-runtime-adoption"
+RUN_DIR = resolve_script_out_dir(f"adaptive-construction-policy-runtime-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 PREV_ARCHIVE = MAIN_REPO / ".superpowers/archives/session2-closed-loop-construction-policy-intelligence"
 TMP_ROOT = Path(r"D:\tmp\axo-session2-adaptive-adoption")
 

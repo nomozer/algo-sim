@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Scene3DWorkspace } from "../src/simulations/domains/geometry/scene3d-view";
 import { TRANG_THAI_DAU } from "../src/simulations/domains/geometry/interaction-state";
-import rows from "../../docs/evaluation/geometry/runs/geometry-library-expansion/offline-certification/scenes.json";
+import rows from "../../tests/fixtures/geometry/runs/geometry-library-expansion/offline-certification/scenes.json";
 import "../src/styles/global.css";
 
 function Harness() {

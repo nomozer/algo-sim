@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-INPUTS = ROOT / "docs" / "evaluation" / "geometry" / "runs" / "hybrid-ab-pilot-readiness" / "inputs"
+INPUTS = ROOT / "tests" / "fixtures" / "geometry" / "runs" / "hybrid-ab-pilot-readiness" / "inputs"
 MAX_OUTPUT_TOKENS = 3072
 PROMPT_FRAMING_RESERVE = 4096
 INPUT_USD_PER_MILLION = 0.30
@@ -343,11 +343,13 @@ def run_pilot(mode: PilotMode, provider: Any, out_dir: Path, *, resume: bool = F
     from app.ai import fact_extraction as facts, function_calling as functions
     mode = PilotMode(mode)
     out_dir = Path(out_dir).resolve()
-    docs = (ROOT / "docs").resolve()
+    # Historical evidence lives under docs/ and, since the C176 decoupling, tests/fixtures/.
+    evidence = [(ROOT / "docs").resolve(), (ROOT / "tests" / "fixtures").resolve()]
+    in_evidence = any(out_dir.is_relative_to(r) for r in evidence)
     allowed = (INPUTS.parent / "fake-provider").resolve()
-    if getattr(provider, "is_live", False) and out_dir.is_relative_to(docs):
+    if getattr(provider, "is_live", False) and in_evidence:
         raise PilotStopped("LIVE_EVIDENCE_FORBIDDEN")
-    if out_dir.is_relative_to(docs) and not out_dir.is_relative_to(allowed):
+    if in_evidence and not out_dir.is_relative_to(allowed):
         raise PilotStopped("EVIDENCE_PATH_FORBIDDEN")
     locked = load_locked_inputs(mode)
     limits = caps or CAPS[mode]

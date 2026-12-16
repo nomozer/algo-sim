@@ -13,7 +13,7 @@ const inCircum = JSON.parse(
 const correctedRows = JSON.parse(
   readFileSync(
     new URL(
-      "../../../../../docs/evaluation/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json",
+      "../../../../../tests/fixtures/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json",
       import.meta.url,
     ),
     "utf8",

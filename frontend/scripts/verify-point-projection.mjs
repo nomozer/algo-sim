@@ -15,9 +15,9 @@ import * as THREE from "three";
 import { BrowserSession, sleep } from "./browser-runner.mjs";
 
 const GOC = join(import.meta.dirname, "..", "..");
-const RA = join(GOC, "docs", "evaluation", "geometry", "point-projection-check");
+const RA = join(GOC, "tests", "fixtures", "geometry", "probes", "point-projection-check");
 const env = JSON.parse(readFileSync(
-  join(GOC, "docs", "evaluation", "geometry", "geometry-demo", "envelope.json"), "utf8"));
+  join(GOC, "tests", "fixtures", "geometry", "probes", "geometry-demo", "envelope.json"), "utf8"));
 
 const so = (s) => {
   const [a, b] = String(s).split("/");

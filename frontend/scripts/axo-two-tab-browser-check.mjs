@@ -20,7 +20,7 @@ if (existsSync(out)) throw Error('Fresh output directory required');
 mkdirSync(out, { recursive: true });
 
 const HISTORY_PREFIX = 'algosim.history.v1:';   // one localStorage key per record
-const fixtures = JSON.parse(readFileSync('../docs/evaluation/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json', 'utf8'))
+const fixtures = JSON.parse(readFileSync('../tests/fixtures/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json', 'utf8'))
   .fixtures.filter((f) => f.response.route_d?.status === 'SERVED');
 const byText = new Map(fixtures.map((f) => [f.problem_text.trim(), f]));
 assert.ok(byText.size >= 3, `need ≥3 distinct served fixtures, got ${byText.size}`);

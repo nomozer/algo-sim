@@ -66,7 +66,7 @@ def test_same_byte_count_different_hash():
 
 def test_git_revision_bytes_integrity():
     """Kiểm tra đọc byte qua git show và so sánh revision."""
-    rel = "docs/evaluation/geometry/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_MANIFEST.json"
+    rel = "tests/fixtures/geometry/probes/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_MANIFEST.json"
     bytes_prereg = get_git_revision_bytes(REPO_ROOT, "abb377b8", rel)
     bytes_head = get_git_revision_bytes(REPO_ROOT, "HEAD", rel)
 
@@ -77,8 +77,8 @@ def test_git_revision_bytes_integrity():
 
 def test_preregistration_files_no_drift():
     """Manifest và ground truth trên đĩa phải khớp 100% commit tiền đăng ký abb377b8."""
-    manifest_p = REPO_ROOT / "docs/evaluation/geometry/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_MANIFEST.json"
-    gt_p = REPO_ROOT / "docs/evaluation/geometry/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_GROUND_TRUTH.json"
+    manifest_p = REPO_ROOT / "tests/fixtures/geometry/probes/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_MANIFEST.json"
+    gt_p = REPO_ROOT / "tests/fixtures/geometry/probes/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_GROUND_TRUTH.json"
 
     assert manifest_p.exists()
     assert gt_p.exists()

@@ -2,6 +2,12 @@
 """Cycle 0: Baseline/Archive Verification, DCP Reconciliation, First-Plan vs Continuation Diagnosis & Preregistered Gates."""
 from __future__ import annotations
 
+from pathlib import Path
+import sys as _sys_ep
+if str(Path(__file__).resolve().parent) not in _sys_ep.path:
+    _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
 import collections
 from datetime import datetime, timezone
 import hashlib
@@ -44,9 +50,9 @@ from app.simulation.geometry_functions import registry as REG  # noqa: E402
 
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
-RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/adaptive-multi-objective-construction-learning"
+RUN_DIR = resolve_script_out_dir(f"adaptive-multi-objective-construction-learning", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
-DCP_RUN_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/deep-compositional-planning-geometry-failure-closure"
+DCP_RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/deep-compositional-planning-geometry-failure-closure"
 DCP_ARCHIVE_DIR = MAIN_REPO / ".superpowers/archives/session2-deep-compositional-planning-geometry-failure-closure"
 AGCI_SPLITS_PATH = Path(r"D:\tmp\axo-session2-advanced-construction\splits\agci_splits.json")
 DCP_FRESH_PATH = Path(r"D:\tmp\axo-session2-deep-compositional\splits\dcp_fresh_eval.json")

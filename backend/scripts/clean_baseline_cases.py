@@ -351,7 +351,7 @@ GOC = Path(__file__).resolve().parents[2]
 _NGUON_CU = (
     GOC / "docs" / "evaluation" / "geometry" / "holdout",
     GOC / "docs" / "evaluation" / "geometry" / "fresh-probe",
-    GOC / "docs" / "evaluation" / "geometry" / "generalization-matrix",
+    GOC / "tests" / "fixtures" / "geometry" / "probes" / "generalization-matrix",
 )
 _HOI = re.compile(r"\b(tính|chứng minh|xác định|tìm)\b", re.IGNORECASE)
 

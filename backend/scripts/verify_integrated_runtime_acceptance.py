@@ -33,12 +33,12 @@ os.environ["GEMINI_API_KEY"] = ""
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
 FRONTEND_DIR = REPO_ROOT / "frontend"
-RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "semantic-grounding-adaptive-construction"
-LFC_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "local-first-cutover-acceptance"
+RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "semantic-grounding-adaptive-construction"
+LFC_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-acceptance"
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
-NETGUARD_DIR = LFC_DIR / "tools"
+NETGUARD_DIR = (Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/runs/local-first-cutover-acceptance/tools")
 
 
 def _sha256_file(p: Path) -> str:
