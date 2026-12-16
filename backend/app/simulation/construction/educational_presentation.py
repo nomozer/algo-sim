@@ -157,6 +157,69 @@ def _edge_len_str(u: E.Vec3, v: E.Vec3, chart: M.Metric, unit: str | None) -> st
     return format_exact_length_sq(_metric_norm_sq(v - u, chart), unit)
 
 
+_PRIME_CHARS_TRANS = str.maketrans({"′": "'", "’": "'", "″": "''"})
+
+
+def _is_segment_length_explicitly_given(
+    problem_text: str,
+    u_sym: str,
+    v_sym: str,
+    *,
+    is_altitude: bool = False,
+    is_right_prism: bool = False,
+) -> bool:
+    """Return True iff `problem_text` explicitly specifies the length of edge `(u_sym, v_sym)`."""
+    pt_raw = str(problem_text or "").strip()
+    if not pt_raw or " " not in pt_raw:
+        return True
+    pt_norm = pt_raw.translate(_PRIME_CHARS_TRANS)
+    u_norm = str(u_sym or "").translate(_PRIME_CHARS_TRANS)
+    v_norm = str(v_sym or "").translate(_PRIME_CHARS_TRANS)
+
+    def _prime_aliases(s: str) -> tuple[str, ...]:
+        outs = [s]
+        if s.endswith("'") and len(s) >= 2:
+            outs.append(f"{s[:-1]}1")
+        elif s.endswith("1") and len(s) >= 2:
+            outs.append(f"{s[:-1]}'")
+        return tuple(dict.fromkeys(outs))
+
+    cands: list[str] = []
+    for ua in _prime_aliases(u_norm):
+        for va in _prime_aliases(v_norm):
+            cands.append(f"{ua}{va}")
+            cands.append(f"{va}{ua}")
+    val_tok = r"(?:(?!(?:[A-Z][0-9]*'*){1,2}(?![a-z0-9'√]))(?:[0-9√]|căn\b|(?<![A-Za-zÀ-ỹ])a(?![A-Za-zÀ-ỹ])))"
+    for cand in dict.fromkeys(cands):
+        if re.search(
+            rf"(?<![A-Za-z0-9']){re.escape(cand)}(?:\s*=\s*(?:[A-Z][0-9]*'*){{1,2}})*\s*(?:=|bằng|có\s+độ\s+dài(?:\s+bằng)?)\s*{val_tok}",
+            pt_norm,
+            re.IGNORECASE | re.UNICODE,
+        ):
+            return True
+    if is_altitude and re.search(
+        r"(?:\b(?:chiều\s+cao|đường\s+cao)(?:\s+(?:của\s+)?(?:hình|khối)\s+(?:chóp|tứ\s+diện|lăng\s+trụ(?:\s+(?:đứng|xiên))?))?(?:\s+[A-Z0-9']+)?\s*(?:là|bằng|=)\s*[0-9a-zA-Z√]|\bh\s*=\s*[0-9a-zA-Z√])",
+        pt_norm,
+        re.IGNORECASE | re.UNICODE,
+    ):
+        return True
+    if is_right_prism and (
+        re.search(
+            r"\b(?:cạnh\s+bên(?:\s+dài)?|chiều\s+cao)\s*(?:cùng\s*)?(?:bằng|là|=)\s*[0-9a-zA-Z√]",
+            pt_norm,
+            re.IGNORECASE | re.UNICODE,
+        )
+        or re.search(
+            r"\b(?:cạnh\s+bên|chiều\s+cao)\s+[0-9]+\s*(?:a|cm|dm|mm|m)?\b",
+            pt_norm,
+            re.IGNORECASE | re.UNICODE,
+        )
+        or re.search(r"\blập\s+phương\b[^.?!]*\bcạnh\b", pt_norm, re.IGNORECASE | re.UNICODE)
+    ):
+        return True
+    return False
+
+
 def compute_sphere_great_circle_normal(rad_vec: E.Vec3, chart: M.Metric | None) -> E.Vec3 | None:
     """Compute a minimal exact rational normal vector strictly orthogonal to `rad_vec` under `chart`.
 
@@ -227,11 +290,52 @@ def _classify_polygon_face_vi(verts: list[E.Vec3], chart: M.Metric) -> str:
     return f"đa giác {n} cạnh"
 
 
+def _ancestors_touch_any(
+    oid: str,
+    forbidden_ids: set[str],
+    proof_graph: ConstructionProofGraph | None,
+) -> bool:
+    """Return True if `oid` is in `forbidden_ids` or causally depends on any forbidden object/projection."""
+    if oid in forbidden_ids:
+        return True
+    if proof_graph is None:
+        return False
+    node_map = proof_graph.node_map()
+    visited: set[str] = set()
+    stack: list[str] = [oid]
+    while stack:
+        cur = stack.pop()
+        if cur in forbidden_ids:
+            return True
+        if cur in visited:
+            continue
+        visited.add(cur)
+        obj = proof_graph.objects.get(cur)
+        if obj is None or not obj.supporting_node_id:
+            continue
+        nd = node_map.get(obj.supporting_node_id)
+        if nd is None or nd.node_type == "GIVEN":
+            continue
+        for sub in (*nd.input_object_ids,):
+            if sub in forbidden_ids:
+                return True
+            if sub not in visited:
+                stack.append(sub)
+        for dep_nid in nd.dependency_ids:
+            dnd = node_map.get(dep_nid)
+            if dnd is not None and any(x in forbidden_ids for x in (*dnd.object_refs, *dnd.output_objects)):
+                return True
+    return False
+
+
 def _analyze_polyhedron_topology(
     poly: S.Polyhedron,
     frame: InitialGeometryFrame,
     point_coords: dict[str, E.Vec3],
     names: dict[str, str],
+    *,
+    proof_graph: ConstructionProofGraph | None = None,
+    problem_text: str = "",
 ) -> dict[str, Any] | None:
     """Classify `S.Polyhedron` deterministically as pyramid or prism without hardcoding labels."""
     if not poly.vertices or not poly.faces:
@@ -292,6 +396,57 @@ def _analyze_polyhedron_topology(
                             if is_cube
                             else ("hình hộp chữ nhật" if is_cuboid else ("hình lăng trụ đứng" if is_right else "hình lăng trụ xiên"))
                         )
+                        oblique_altitude: dict[str, Any] | None = None
+                        if not is_right:
+                            try:
+                                bot_pl = E.Plane3.through(b_vecs[0], b_vecs[1], b_vecs[2])
+                            except E.GeometryError:
+                                bot_pl = None
+                            if bot_pl is not None:
+                                v_id_set = set(v_ids)
+                                forbidden_top = {v_ids[k] for k in top_idx} | {"solid_main"}
+                                lat_set = set(lat_pairs)
+                                ob_cands: list[tuple[tuple[int, int, int, int, str], dict[str, Any]]] = []
+                                for ti in top_idx:
+                                    tv = poly.vertices[ti]
+                                    t_vid = v_ids[ti]
+                                    t_sym = _norm_disp(t_vid, names)
+                                    for bi in bot_idx:
+                                        if (bi, ti) in lat_set:
+                                            continue
+                                        edge_vec = tv - poly.vertices[bi]
+                                        if _metric_dot(edge_vec, e_b1, frame.chart_metric) == 0 and _metric_dot(edge_vec, e_b2, frame.chart_metric) == 0:
+                                            f_vid = v_ids[bi]
+                                            f_sym = _norm_disp(f_vid, names)
+                                            in_txt = 0 if _edge_symbol_in_problem_text(problem_text, t_sym, f_sym) else 1
+                                            ob_cands.append((
+                                                (in_txt, 0, 0, ti, f_vid),
+                                                {"top_index": ti, "foot_bot_index": bi, "foot_id": f_vid, "foot_derived_nid": None},
+                                            ))
+                                    for pid_f, pt_f in sorted(point_coords.items()):
+                                        if pid_f in v_id_set or bot_pl.signed_eval(pt_f) != 0:
+                                            continue
+                                        if _ancestors_touch_any(pid_f, forbidden_top, proof_graph):
+                                            continue
+                                        edge_vec = tv - pt_f
+                                        if edge_vec.is_zero():
+                                            continue
+                                        if _metric_dot(edge_vec, e_b1, frame.chart_metric) == 0 and _metric_dot(edge_vec, e_b2, frame.chart_metric) == 0:
+                                            f_sym = _norm_disp(pid_f, names)
+                                            in_txt = 0 if _edge_symbol_in_problem_text(problem_text, t_sym, f_sym) else 1
+                                            is_given_pt = 0 if pid_f in frame.points else 1
+                                            sup_nid = (
+                                                str(proof_graph.objects[pid_f].supporting_node_id or "")
+                                                if (proof_graph is not None and pid_f in proof_graph.objects and proof_graph.objects[pid_f].origin != "GIVEN_OBJECT")
+                                                else ""
+                                            )
+                                            ob_cands.append((
+                                                (in_txt, 1, is_given_pt, ti, pid_f),
+                                                {"top_index": ti, "foot_bot_index": None, "foot_id": pid_f, "foot_derived_nid": sup_nid or None},
+                                            ))
+                                if ob_cands:
+                                    ob_cands.sort(key=lambda item: item[0])
+                                    oblique_altitude = ob_cands[0][1]
                         return {
                             "kind": "prism",
                             "kind_vi": kind_vi,
@@ -301,6 +456,7 @@ def _analyze_polyhedron_topology(
                             "top_indices": top_idx,
                             "lateral_pairs": lat_pairs,
                             "base_shape_vi": b_shape,
+                            "oblique_altitude": oblique_altitude,
                         }
 
     # Try Pyramid detection: 1 base face (highest vertex count, or containing lowest-z vertices) + 1 apex
@@ -325,8 +481,10 @@ def _analyze_polyhedron_topology(
                     perp_foot_idx = bi
                     break
             interior_foot_id: str | None = None
+            interior_foot_derived_nid: str | None = None
             if perp_foot_idx is None:
                 v_id_set = set(v_ids)
+                forbidden_apex = {v_ids[apex_i], "solid_main"}
                 try:
                     b_pl = E.Plane3.through(b_vecs[0], b_vecs[1], b_vecs[2])
                     b_centroid = E.Vec3(
@@ -334,18 +492,31 @@ def _analyze_polyhedron_topology(
                         sum((bv.y for bv in b_vecs), Fraction(0)) / Fraction(len(b_vecs)),
                         sum((bv.z for bv in b_vecs), Fraction(0)) / Fraction(len(b_vecs)),
                     )
-                    foot_cands: list[tuple[int, str]] = []
-                    for pid_f, pt_f in sorted(frame.points.items()):
+                    foot_cands: list[tuple[int, int, str, str | None]] = []
+                    for pid_f, pt_f in sorted(point_coords.items()):
                         if pid_f in v_id_set or b_pl.signed_eval(pt_f) != 0:
                             continue
+                        in_frame = 0 if pid_f in frame.points else 1
+                        if in_frame != 0:
+                            if proof_graph is None or pid_f not in proof_graph.objects:
+                                continue
+                            if _ancestors_touch_any(pid_f, forbidden_apex, proof_graph):
+                                continue
                         edge_vec = apex_v - pt_f
                         if _metric_dot(edge_vec, e1, frame.chart_metric) == 0 and _metric_dot(edge_vec, e2, frame.chart_metric) == 0:
-                            foot_cands.append((0 if pt_f == b_centroid else 1, pid_f))
+                            der_nid: str | None = None
+                            if in_frame != 0 and proof_graph is not None and pid_f in proof_graph.objects:
+                                pgo = proof_graph.objects[pid_f]
+                                if pgo.origin != "GIVEN_OBJECT" and pgo.supporting_node_id:
+                                    der_nid = str(pgo.supporting_node_id)
+                            foot_cands.append((in_frame, 0 if pt_f == b_centroid else 1, pid_f, der_nid))
                     if foot_cands:
                         foot_cands.sort()
-                        interior_foot_id = foot_cands[0][1]
+                        interior_foot_id = foot_cands[0][2]
+                        interior_foot_derived_nid = foot_cands[0][3]
                 except E.GeometryError:
                     interior_foot_id = None
+                    interior_foot_derived_nid = None
             kind_vi = "tứ diện" if n_verts == 4 else "hình chóp"
             return {
                 "kind": "pyramid",
@@ -355,6 +526,7 @@ def _analyze_polyhedron_topology(
                 "base_indices": f_base,
                 "perp_foot_index": perp_foot_idx,
                 "interior_perp_foot_id": interior_foot_id,
+                "interior_perp_foot_derived_nid": interior_foot_derived_nid,
                 "base_shape_vi": b_shape,
             }
 
@@ -827,6 +999,7 @@ def append_missing_source_planes_and_collect_init_steps(
         deferred_out.setdefault("deferred_plane_points", {})
         deferred_out.setdefault("deferred_face_planes", [])
         deferred_out.setdefault("edge_line_ref_ids", [])
+        deferred_out.setdefault("consumed_proof_node_ids", [])
         deferred_out["unit_diagnostics"] = unit_diag
         deferred_out["omitted_unnecessary_points"] = sorted(orphan_point_ids)
 
@@ -891,6 +1064,8 @@ def append_missing_source_planes_and_collect_init_steps(
         subtitle: str = "",
         explanation: str = "",
         retired_ids: list[str] | None = None,
+        pedagogical_category: str = "given",
+        verification_refs: list[str] | None = None,
     ) -> None:
         fresh = [x for x in ids if x in obj_map and x not in released]
         if not fresh:
@@ -904,14 +1079,127 @@ def append_missing_source_planes_and_collect_init_steps(
             "learner_text": text,
             "pedagogical_subtitle": subtitle,
             "justification_text": explanation,
+            "pedagogical_category": pedagogical_category,
         }
+        if verification_refs:
+            spec["verification_refs"] = list(verification_refs)
         if retired_ids:
             spec["retired_ids"] = [r for r in retired_ids if r in obj_map]
         init_steps.append(spec)
 
+    def _remap_base_face_dep_on_seg(seg_oid: str, poly_target_id: str, poly_vids: list[str]) -> None:
+        so = obj_map.get(seg_oid)
+        if so is None or len(poly_vids) < 3:
+            return
+        try:
+            b_pl_r = E.Plane3.through(*(points_coords[v] for v in poly_vids[:3]))
+            b_key = canonical_plane_key(b_pl_r)
+        except Exception:
+            return
+        remap_ids: set[str] = set()
+        for dep in so.get("depends") or ():
+            ds = str(dep)
+            if ds.startswith(("day_", "mat_", "pl_base")) and ds not in released:
+                do = obj_map.get(ds)
+                if do and do.get("type") == "plane3" and isinstance(do.get("point"), list) and isinstance(do.get("normal"), list):
+                    try:
+                        pl_d = E.Plane3(
+                            point=E.Vec3(*(Fraction(str(x)) for x in do["point"])),
+                            normal=E.Vec3(*(Fraction(str(x)) for x in do["normal"])),
+                        )
+                        if canonical_plane_key(pl_d) == b_key:
+                            remap_ids.add(ds)
+                    except Exception:
+                        pass
+        if not remap_ids:
+            return
+        for key_r in ("depends", "visible_prerequisites", "computational_depends"):
+            vals_r = list(so.get(key_r) or ())
+            if vals_r:
+                so[key_r] = list(dict.fromkeys(poly_target_id if str(x) in remap_ids else str(x) for x in vals_r))
+        if isinstance(so.get("dependency_edges"), list):
+            for de in so["dependency_edges"]:
+                if isinstance(de, dict) and str(de.get("source_id") or "") in remap_ids:
+                    de["source_id"] = poly_target_id
+
+    def _collect_foot_prereqs(
+        target_foot_id: str,
+        base_poly: str,
+        base_vs: list[str],
+        forbidden_ids: set[str],
+    ) -> tuple[bool, list[str], list[str]]:
+        """Collect uncreated causal prerequisites of `target_foot_id` in topological order."""
+        if target_foot_id not in obj_map:
+            return False, [], []
+        _remap_base_face_dep_on_seg(target_foot_id, base_poly, base_vs)
+        visited_f: set[str] = set()
+        visiting_f: set[str] = set()
+        prereq_ids: list[str] = []
+        valid_f = True
+
+        def _visit(dep_id: str) -> None:
+            nonlocal valid_f
+            if not valid_f or dep_id in released or dep_id in visited_f:
+                return
+            if dep_id == target_foot_id:
+                for k_dep in ("depends", "visible_prerequisites", "computational_depends"):
+                    for sub in obj_map[target_foot_id].get(k_dep) or ():
+                        ds = str(sub)
+                        if ds and ds != target_foot_id:
+                            _visit(ds)
+                return
+            if dep_id in forbidden_ids or dep_id in visiting_f:
+                valid_f = False
+                return
+            if dep_id.startswith(("day_", "mat_", "pl_base")):
+                valid_f = False
+                return
+            do = obj_map.get(dep_id)
+            if do is None or do.get("render") == "non_visual" or do.get("type") == "quantity":
+                return
+            visiting_f.add(dep_id)
+            _remap_base_face_dep_on_seg(dep_id, base_poly, base_vs)
+            for k_dep in ("depends", "visible_prerequisites", "computational_depends"):
+                for sub in do.get(k_dep) or ():
+                    ds = str(sub)
+                    if ds and ds != dep_id:
+                        _visit(ds)
+            visiting_f.remove(dep_id)
+            visited_f.add(dep_id)
+            if dep_id not in prereq_ids:
+                prereq_ids.append(dep_id)
+
+        _visit(target_foot_id)
+        if not valid_f:
+            return False, [], []
+
+        will_exist = set(released) | set(prereq_ids) | {target_foot_id}
+        node_map_loc = proof_graph.node_map()
+        prereq_nids: list[str] = []
+        for oid_c in prereq_ids:
+            co = obj_map.get(oid_c) or {}
+            snid = str((co.get("source") or {}).get("proof_node_id") or "")
+            if not snid:
+                continue
+            nd = node_map_loc.get(snid)
+            if nd is None or nd.node_type == "GIVEN":
+                continue
+            vis_outs = {
+                out_o
+                for out_o in nd.output_objects
+                if out_o in obj_map
+                and obj_map[out_o].get("type") != "quantity"
+                and obj_map[out_o].get("render") != "non_visual"
+            }
+            if vis_outs.issubset(will_exist) and snid not in prereq_nids:
+                prereq_nids.append(snid)
+        return True, prereq_ids, prereq_nids
+
     # ── Branch 1: Polyhedron Progressive Solid Decomposition ─────────────────────────────────────
     if frame.polyhedron is not None and "solid_main" in obj_map:
-        topo = _analyze_polyhedron_topology(frame.polyhedron, frame, points_coords, names)
+        topo = _analyze_polyhedron_topology(
+            frame.polyhedron, frame, points_coords, names, proof_graph=proof_graph, problem_text=problem_text
+        )
         poly = frame.polyhedron
         if topo is not None and topo["kind"] == "pyramid":
             v_ids = topo["vertex_ids"]
@@ -1015,29 +1303,45 @@ def append_missing_source_planes_and_collect_init_steps(
                     obj_map[heo["id"]] = heo
                     given_seg_by_pair[pair] = heo["id"]
                     h_seg_id = heo["id"]
+                show_h_len = _is_segment_length_explicitly_given(
+                    problem_text, apex_sym, foot_sym, is_altitude=True
+                )
+                h_len_clause = f", {apex_sym}{foot_sym} = {h_len}" if show_h_len else ""
                 _add_step(
                     ids=[apex_id, h_seg_id],
                     focus=[apex_id, foot_id, h_seg_id],
                     action="CREATE",
                     roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
-                    text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}), {apex_sym}{foot_sym} = {h_len}.",
+                    text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}){h_len_clause}.",
                     subtitle=f"{apex_sym}{foot_sym} là chiều cao khối chóp xác định vị trí đỉnh {apex_sym} theo phương thẳng đứng trên đáy.",
                     explanation=f"Vì {apex_sym}{foot_sym} ⊥ ({base_sym}) tại hình chiếu {foot_sym} nên {apex_sym}{foot_sym} vuông góc với mọi đường thẳng nằm trong ({base_sym}).",
                 )
                 rem_base_indices = [k for k in base_idx if k != perp_bi]
             elif int_foot_id and int_foot_id in obj_map and int_foot_id in points_coords:
                 foot_id = str(int_foot_id)
+                int_foot_nid = topo.get("interior_perp_foot_derived_nid")
                 foot_vec = points_coords[foot_id]
                 foot_sym = _norm_disp(foot_id, names)
-                foot_txt, foot_sub = _describe_interior_base_foot(foot_id, base_vids, points_coords, names)
-                _add_step(
-                    ids=[foot_id],
-                    focus=[foot_id, base_poly_id],
-                    action="CREATE",
-                    roles=["CONSTRUCT_BASE"],
-                    text=foot_txt or f"Xác định hình chiếu {foot_sym} của đỉnh {apex_sym} trên đáy ({base_sym}).",
-                    subtitle=foot_sub or f"{foot_sym} là chân đường cao hạ từ đỉnh {apex_sym} xuống mặt đáy ({base_sym}).",
+                ok_foot, foot_prereq_ids, foot_prereq_nids = _collect_foot_prereqs(
+                    foot_id, base_poly_id, base_vids, {apex_id}
                 )
+                if ok_foot:
+                    foot_txt, foot_sub = _describe_interior_base_foot(foot_id, base_vids, points_coords, names)
+                    foot_vrefs = [f"proof_node:{nid_f}" for nid_f in (*foot_prereq_nids, int_foot_nid) if nid_f]
+                    _add_step(
+                        ids=[*foot_prereq_ids, foot_id],
+                        focus=[foot_id, base_poly_id],
+                        action="CREATE",
+                        roles=["CONSTRUCT_BASE"],
+                        text=foot_txt or f"Xác định hình chiếu {foot_sym} của đỉnh {apex_sym} trên đáy ({base_sym}).",
+                        subtitle=foot_sub or f"{foot_sym} là chân đường cao hạ từ đỉnh {apex_sym} xuống mặt đáy ({base_sym}).",
+                        pedagogical_category=("derived" if (int_foot_nid or foot_prereq_nids) else "given"),
+                        verification_refs=foot_vrefs or None,
+                    )
+                    if deferred_out is not None:
+                        for nid_c in (*foot_prereq_nids, int_foot_nid):
+                            if nid_c and nid_c not in deferred_out["consumed_proof_node_ids"]:
+                                deferred_out["consumed_proof_node_ids"].append(nid_c)
                 h_len = _edge_len_str(poly.vertices[apex_i], foot_vec, frame.chart_metric, eff_unit)
                 alt_step_idx = len(init_steps)
                 alt_pw = None
@@ -1072,6 +1376,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 prereq_given_deps: list[str] = []
                 can_promote_existing = False
                 if existing_any_seg and existing_any_seg in obj_map and existing_any_seg not in released:
+                    _remap_base_face_dep_on_seg(existing_any_seg, base_poly_id, base_vids)
                     visited_pr: set[str] = set()
                     can_promote_existing = True
                     exempt_pr = {apex_id, foot_id, existing_any_seg}
@@ -1079,6 +1384,8 @@ def append_missing_source_planes_and_collect_init_steps(
                     def _collect_prereq_given(dep_id: str) -> None:
                         nonlocal can_promote_existing
                         if not can_promote_existing or dep_id in visited_pr or dep_id in released or dep_id in exempt_pr:
+                            return
+                        if dep_id.startswith(("day_", "mat_", "pl_base")):
                             return
                         visited_pr.add(dep_id)
                         dep_obj = obj_map.get(dep_id)
@@ -1097,6 +1404,8 @@ def append_missing_source_planes_and_collect_init_steps(
                             _collect_prereq_given(str(sub))
 
                 h_step_ids: list[str]
+                h_verif_refs: list[str] | None = None
+                h_ped_cat = "given"
                 if existing_any_seg and can_promote_existing:
                     h_seg_id = existing_any_seg
                     if not obj_map[h_seg_id].get("formation_roles"):
@@ -1106,7 +1415,30 @@ def append_missing_source_planes_and_collect_init_steps(
                         pw_cur["min_step"] = alt_step_idx
                     elif alt_pw is not None:
                         obj_map[h_seg_id]["perpendicular_witness"] = alt_pw
-                    h_step_ids = [*prereq_given_deps, apex_id, h_seg_id]
+                    h_step_ids = [apex_id, h_seg_id, *prereq_given_deps]
+                    if obj_map[h_seg_id].get("origin") != "given":
+                        h_ped_cat = "constructed"
+                    src_nid = str((obj_map[h_seg_id].get("source") or {}).get("proof_node_id") or "")
+                    if src_nid:
+                        h_verif_refs = [f"proof_node:{src_nid}"]
+                        src_nd = proof_graph.node_map().get(src_nid)
+                        if (
+                            src_nd is not None
+                            and src_nd.producing_operation_id == "op.project_point_to_plane"
+                            and deferred_out is not None
+                        ):
+                            for out_o in src_nd.output_objects:
+                                if out_o != h_seg_id and out_o in obj_map and obj_map[out_o].get("type") == "line3":
+                                    _remap_base_face_dep_on_seg(out_o, base_poly_id, base_vids)
+                                    dg_l = list(obj_map[out_o].get("display_group") or [])
+                                    if "edge_line_ref" not in dg_l:
+                                        dg_l.append("edge_line_ref")
+                                    obj_map[out_o]["display_group"] = dg_l
+                                    if out_o not in deferred_out["edge_line_ref_ids"]:
+                                        deferred_out["edge_line_ref_ids"].append(out_o)
+                                    released.add(out_o)
+                            if src_nid not in deferred_out["consumed_proof_node_ids"]:
+                                deferred_out["consumed_proof_node_ids"].append(src_nid)
                 else:
                     heo = _make_given_edge_obj(
                         apex_id, foot_id, poly.vertices[apex_i], foot_vec,
@@ -1120,14 +1452,20 @@ def append_missing_source_planes_and_collect_init_steps(
                     given_seg_by_pair[pair] = heo["id"]
                     h_seg_id = heo["id"]
                     h_step_ids = [apex_id, h_seg_id]
+                show_h_len = _is_segment_length_explicitly_given(
+                    problem_text, apex_sym, foot_sym, is_altitude=True
+                )
+                h_len_clause = f", {apex_sym}{foot_sym} = {h_len}" if show_h_len else ""
                 _add_step(
                     ids=h_step_ids,
                     focus=[apex_id, foot_id, h_seg_id],
                     action="CREATE",
                     roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
-                    text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}), {apex_sym}{foot_sym} = {h_len}.",
+                    text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}){h_len_clause}.",
                     subtitle=f"{apex_sym}{foot_sym} là chiều cao khối chóp xác định vị trí đỉnh {apex_sym} theo phương thẳng đứng trên đáy.",
                     explanation=f"Vì {apex_sym}{foot_sym} ⊥ ({base_sym}) tại hình chiếu {foot_sym} nên {apex_sym}{foot_sym} vuông góc với mọi đường thẳng nằm trong ({base_sym}).",
+                    pedagogical_category=h_ped_cat,
+                    verification_refs=h_verif_refs,
                 )
 
             lat_seg_ids: list[str] = []
@@ -1188,7 +1526,7 @@ def append_missing_source_planes_and_collect_init_steps(
             v_join = ", ".join(other_vert_syms)
             close_text = (
                 f"Nối {apex_sym} với {v_join} hoàn thiện {topo['kind_vi']} {solid_name}."
-                if perp_bi is not None
+                if (perp_bi is not None or (int_foot_id and apex_id in released))
                 else f"Xác định đỉnh {apex_sym}, nối {', '.join(lat_syms)} và hoàn thiện {topo['kind_vi']} {solid_name}."
             )
             _add_step(
@@ -1257,6 +1595,133 @@ def append_missing_source_planes_and_collect_init_steps(
                 subtitle=bot_sub,
             )
 
+            ob_alt = topo.get("oblique_altitude") if not topo["is_right"] else None
+            if ob_alt is not None and len(bot_vids) >= 3:
+                top_i_ob = int(ob_alt["top_index"])
+                top_id_ob = v_ids[top_i_ob]
+                top_sym_ob = _norm_disp(top_id_ob, names)
+                foot_id_ob = str(ob_alt["foot_id"])
+                foot_nid_ob = ob_alt.get("foot_derived_nid")
+                foot_sym_ob = _norm_disp(foot_id_ob, names)
+                if ob_alt.get("foot_bot_index") is None and foot_id_ob in obj_map and foot_id_ob not in released and foot_id_ob in points_coords:
+                    top_forbidden_ob = {v_ids[i_top] for i_top in top_idx if v_ids[i_top] not in released}
+                    ok_foot_ob, foot_prereq_ids_ob, foot_prereq_nids_ob = _collect_foot_prereqs(
+                        foot_id_ob, bot_poly_id, bot_vids, top_forbidden_ob
+                    )
+                    if ok_foot_ob:
+                        f_txt_ob, f_sub_ob = _describe_interior_base_foot(foot_id_ob, bot_vids, points_coords, names)
+                        if not f_txt_ob and obj_map[foot_id_ob].get("origin") == "derived":
+                            f_deps_ob = [str(d) for d in (obj_map[foot_id_ob].get("depends") or ()) if d in points_coords]
+                            if len(f_deps_ob) == 2:
+                                da_ob, db_ob = points_coords[f_deps_ob[0]], points_coords[f_deps_ob[1]]
+                                if (points_coords[foot_id_ob] + points_coords[foot_id_ob]) == (da_ob + db_ob):
+                                    sa_ob, sb_ob = _norm_disp(f_deps_ob[0], names), _norm_disp(f_deps_ob[1], names)
+                                    f_txt_ob = f"Lấy trung điểm {foot_sym_ob} của cạnh {sa_ob}{sb_ob} trên đáy ({bot_sym})."
+                                    f_sub_ob = f"{foot_sym_ob} là trung điểm của đoạn {sa_ob}{sb_ob}, đóng vai trò chân đường cao lăng trụ xiên."
+                        foot_vrefs_ob = [f"proof_node:{nid_f}" for nid_f in (*foot_prereq_nids_ob, foot_nid_ob) if nid_f]
+                        _add_step(
+                            ids=[*foot_prereq_ids_ob, foot_id_ob],
+                            focus=[foot_id_ob, bot_poly_id],
+                            action="CREATE",
+                            roles=["CONSTRUCT_BASE"],
+                            text=f_txt_ob or f"Xác định hình chiếu {foot_sym_ob} của đỉnh {top_sym_ob} trên đáy ({bot_sym}).",
+                            subtitle=f_sub_ob or f"{foot_sym_ob} là chân đường cao hạ từ {top_sym_ob} xuống mặt đáy ({bot_sym}).",
+                            pedagogical_category=("derived" if (foot_nid_ob or foot_prereq_nids_ob) else "given"),
+                            verification_refs=foot_vrefs_ob or None,
+                        )
+                        if deferred_out is not None:
+                            for nid_c in (*foot_prereq_nids_ob, foot_nid_ob):
+                                if nid_c and nid_c not in deferred_out["consumed_proof_node_ids"]:
+                                    deferred_out["consumed_proof_node_ids"].append(nid_c)
+
+                if foot_id_ob in points_coords and top_id_ob in obj_map:
+                    foot_vec_ob = points_coords[foot_id_ob]
+                    alt_step_idx_ob = len(init_steps)
+                    alt_pw_ob: dict[str, Any] | None = None
+                    try:
+                        pts_rat_local = {pid_x: [pv_x.x, pv_x.y, pv_x.z] for pid_x, pv_x in points_coords.items()}
+                        cert_ob = certificates.certify_line_plane_perpendicularity(
+                            from_id=top_id_ob,
+                            foot_id=foot_id_ob,
+                            plane_id=bot_poly_id,
+                            plane_vertex_ids=bot_vids[:3],
+                            points_by_id=pts_rat_local,
+                            chart_metric=frame.chart_metric,
+                            provenance_status="PROVEN",
+                            rule="given_oblique_prism_altitude",
+                        )
+                        cert_ob["min_step"] = alt_step_idx_ob
+                        alt_pw_ob = cert_ob
+                    except certificates.CertificateError:
+                        alt_pw_ob = None
+                    pair_ob = frozenset((top_id_ob, foot_id_ob))
+                    alt_seg_ob = given_seg_by_pair.get(pair_ob) or next(
+                        (
+                            so_a["id"]
+                            for so_a in scene_objs
+                            if so_a.get("type") == "segment3"
+                            and len(so_a.get("endpoint_ids") or ()) == 2
+                            and frozenset((str(so_a["endpoint_ids"][0]), str(so_a["endpoint_ids"][1]))) == pair_ob
+                        ),
+                        None,
+                    )
+                    if alt_seg_ob and alt_seg_ob in obj_map:
+                        _remap_base_face_dep_on_seg(alt_seg_ob, bot_poly_id, bot_vids)
+                        if "CONSTRUCT_HEIGHT" not in (obj_map[alt_seg_ob].get("formation_roles") or ()):
+                            obj_map[alt_seg_ob]["formation_roles"] = ["CONSTRUCT_HEIGHT"]
+                        if alt_pw_ob is not None and not obj_map[alt_seg_ob].get("perpendicular_witness"):
+                            obj_map[alt_seg_ob]["perpendicular_witness"] = alt_pw_ob
+                        elif isinstance(obj_map[alt_seg_ob].get("perpendicular_witness"), dict):
+                            obj_map[alt_seg_ob]["perpendicular_witness"]["min_step"] = alt_step_idx_ob
+                    else:
+                        heo_ob = _make_given_edge_obj(
+                            top_id_ob, foot_id_ob, poly.vertices[top_i_ob], foot_vec_ob,
+                            role_desc="Đường cao", names=names,
+                            formation_roles=["CONSTRUCT_HEIGHT"],
+                            perpendicular_witness=alt_pw_ob,
+                        )
+                        scene_objs.append(heo_ob)
+                        included_ids.add(heo_ob["id"])
+                        obj_map[heo_ob["id"]] = heo_ob
+                        given_seg_by_pair[pair_ob] = heo_ob["id"]
+                        alt_seg_ob = heo_ob["id"]
+
+                    alt_verif_ob: list[str] | None = None
+                    alt_ped_cat_ob = "given" if obj_map[alt_seg_ob].get("origin") == "given" else "constructed"
+                    src_nid_ob = str((obj_map[alt_seg_ob].get("source") or {}).get("proof_node_id") or "")
+                    if src_nid_ob:
+                        alt_verif_ob = [f"proof_node:{src_nid_ob}"]
+                        src_nd_ob = proof_graph.node_map().get(src_nid_ob)
+                        if src_nd_ob is not None and src_nd_ob.producing_operation_id == "op.project_point_to_plane" and deferred_out is not None:
+                            for out_o in src_nd_ob.output_objects:
+                                if out_o != alt_seg_ob and out_o in obj_map and obj_map[out_o].get("type") == "line3":
+                                    _remap_base_face_dep_on_seg(out_o, bot_poly_id, bot_vids)
+                                    dg_l = list(obj_map[out_o].get("display_group") or [])
+                                    if "edge_line_ref" not in dg_l:
+                                        dg_l.append("edge_line_ref")
+                                    obj_map[out_o]["display_group"] = dg_l
+                                    if out_o not in deferred_out["edge_line_ref_ids"]:
+                                        deferred_out["edge_line_ref_ids"].append(out_o)
+                                    released.add(out_o)
+                            if src_nid_ob not in deferred_out["consumed_proof_node_ids"]:
+                                deferred_out["consumed_proof_node_ids"].append(src_nid_ob)
+                    alt_len_ob = _edge_len_str(poly.vertices[top_i_ob], foot_vec_ob, frame.chart_metric, eff_unit)
+                    show_ob_len = _is_segment_length_explicitly_given(
+                        problem_text, top_sym_ob, foot_sym_ob, is_altitude=True
+                    )
+                    ob_len_clause = f", {top_sym_ob}{foot_sym_ob} = {alt_len_ob}" if show_ob_len else ""
+                    _add_step(
+                        ids=[top_id_ob, alt_seg_ob],
+                        focus=[top_id_ob, foot_id_ob, alt_seg_ob],
+                        action="CREATE",
+                        roles=["CONSTRUCT_HEIGHT"],
+                        text=f"Từ {foot_sym_ob} dựng {top_sym_ob}{foot_sym_ob} ⊥ ({bot_sym}){ob_len_clause}.",
+                        subtitle=f"{top_sym_ob}{foot_sym_ob} là đường cao hạ từ đỉnh {top_sym_ob} xuống mặt đáy ({bot_sym}), xác định cao độ hình lăng trụ xiên.",
+                        explanation=f"Vì {foot_sym_ob} là hình chiếu vuông góc của {top_sym_ob} lên ({bot_sym}) nên {top_sym_ob}{foot_sym_ob} ⊥ ({bot_sym}) là đường cao của hình lăng trụ.",
+                        pedagogical_category=alt_ped_cat_ob,
+                        verification_refs=alt_verif_ob,
+                    )
+
             lat_seg_ids = []
             lat_syms = []
             lat_len0 = ""
@@ -1321,9 +1786,22 @@ def append_missing_source_planes_and_collect_init_steps(
                         obj_map[lat_sid_p]["perpendicular_witness"] = cert
                     except certificates.CertificateError:
                         pass
-            has_prose_pt = bool(problem_text and " " in problem_text.strip())
             dir_note = "vuông góc với mặt đáy" if topo["is_right"] else "song song và bằng nhau"
-            lat_dim_note = f", {chosen_lat_sym} = {chosen_lat_len}" if (has_prose_pt and chosen_lat_sym and chosen_lat_len) else ""
+            lat_u_disp_chk, lat_w_disp_chk = ("", "")
+            if chosen_lat_sym in lat_pair_by_sym:
+                _, tw_c, tu_c = lat_pair_by_sym[chosen_lat_sym]
+                lat_u_disp_chk, lat_w_disp_chk = _norm_disp(tu_c, names), _norm_disp(tw_c, names)
+            show_lat_len = bool(
+                chosen_lat_sym
+                and chosen_lat_len
+                and _is_segment_length_explicitly_given(
+                    problem_text,
+                    lat_u_disp_chk,
+                    lat_w_disp_chk,
+                    is_right_prism=topo["is_right"],
+                )
+            )
+            lat_dim_note = f", {chosen_lat_sym} = {chosen_lat_len}" if show_lat_len else ""
             _add_step(
                 ids=[*top_vids, *lat_seg_ids],
                 focus=[*top_vids, *lat_seg_ids],

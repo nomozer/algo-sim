@@ -552,13 +552,12 @@ describe("Scene3D Standardization — Semantic Colors, Oxyz, Symbols, Steps & 7 
     expect(footPStep?.title).toBe("Hạ hình chiếu vuông góc P của Q lên SC");
     expect(footPStep?.title).not.toContain("của BD lên SC");
 
-    // C-4: Mọi bước 'Được suy ra' trọng tâm (đoạn vuông góc chung, giao tuyến đường tròn, mặt cầu ngoại tiếp, giao điểm đường-mặt) đều có detailedEvidence cho nút 'Xem giải thích'
+    // C-4: Mọi bước 'Được suy ra' có định lý/chứng minh thực chất (đoạn vuông góc chung, giao tuyến đường tròn, mặt cầu ngoại tiếp) đều có detailedEvidence cho nút 'Xem giải thích'
     for (const id of [
       "khoang-cach-hai-duong-cheo-nhau",
       "mat-cau-cat-mat-phang",
       "hinh-non-cat-song-song-day",
       "chop-mat-cau-ngoai-tiep",
-      "oxyz-giao-diem-duong-mat",
     ]) {
       const plan = buildPedagogicalConstructionPlan(
         veKhongGian(sampleById(id).envelope.scene3d),
@@ -571,6 +570,12 @@ describe("Scene3D Standardization — Semantic Colors, Oxyz, Symbols, Steps & 7 
         `${id} step '${lastDerived!.title}' should provide detailedEvidence`,
       ).toBeGreaterThan(0);
     }
+    const oxyzPlan = buildPedagogicalConstructionPlan(
+      veKhongGian(sampleById("oxyz-giao-diem-duong-mat").envelope.scene3d),
+    );
+    const oxyzCut = oxyzPlan.steps.find((s) => s.targetIds.includes("M"));
+    expect(oxyzCut).toBeDefined();
+    expect(buildPedagogicalStepNarration(oxyzPlan.scene, oxyzCut!).detailedEvidence).toEqual([]);
 
     // C-5: Bài oxyz-giao-diem-duong-mat mang nhãn danh mục 'Tọa độ Oxyz' (không gắn nhầm 'Hình chóp')
     expect(geometryShapeLabel("oxyz-giao-diem-duong-mat")).toBe("Tọa độ Oxyz");

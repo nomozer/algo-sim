@@ -123,3 +123,101 @@ def test_parallel_to_base_at_apex_distance_serves_and_preserves_from_apex_refusa
         )
         FR.kiem_nguon(calls, text)
     assert exc.value.code in ("CURVED_WORDING_UNSUPPORTED", "SOURCE_OBJECT_MISMATCH", "SCHEMA_INVALID", "INVALID_ARGUMENTS"), exc.value.code
+
+
+@pytest.mark.parametrize(
+    "problem_text, expected_answer",
+    [
+        # E1 + E2: cone parallel-base at apex distance & thiet dien hinh tron
+        (
+            "Cho hình nón có bán kính đáy R = 6a, chiều cao h = 9a. "
+            "Mặt phẳng (P) song song với mặt đáy và cách đỉnh 3a cắt hình nón theo thiết diện hình tròn. "
+            "Tính diện tích thiết diện.",
+            "4πa²",
+        ),
+        (
+            "Cho hình nón có bán kính đáy R = 8a, chiều cao h = 12a. "
+            "Mặt phẳng (P) song song với mặt đáy và cách đỉnh 6a cắt hình nón theo thiết diện hình tròn. "
+            "Tính diện tích thiết diện.",
+            "16πa²",
+        ),
+        # Unseen cone paraphrase without '='
+        (
+            "Xét hình nón có bán kính đáy 10a, chiều cao 15a. "
+            "Mặt phẳng (Q) song song với mặt đáy và cách đỉnh 9a cắt hình nón theo thiết diện hình tròn. "
+            "Tính diện tích thiết diện.",
+            "36πa²",
+        ),
+        # E1 + E3: inline sphere+plane & cach <center> without 'tam'
+        (
+            "Cho mặt cầu tâm I bán kính R = 5a bị cắt bởi mặt phẳng (Q) cách tâm I một khoảng bằng 3a theo giao tuyến đường tròn. "
+            "Tính bán kính đường tròn giao tuyến.",
+            "4a",
+        ),
+        (
+            "Cho mặt cầu tâm K bán kính 10a và mặt phẳng (Q) cách K một khoảng 6a. "
+            "Tính bán kính của đường tròn giao tuyến.",
+            "8a",
+        ),
+        # Unseen sphere secant paraphrase
+        (
+            "Cho mặt cầu tâm M bán kính 13a bị cắt bởi mặt phẳng (R) cách M một khoảng 5a theo giao tuyến đường tròn. "
+            "Tính bán kính của đường tròn giao tuyến.",
+            "12a",
+        ),
+    ],
+)
+def test_c175_phase_e_curved_and_sphere_sections_lower_and_serve(problem_text: str, expected_answer: str):
+    from app.ai.adapter4_route import run_typed_fact_next_v2_route
+    from app.ai.local_curved_sphere_lowering import try_lower_curved_or_hosted_sphere_locally
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+
+    local_res = parse_geometry_problem_locally(problem_text, use_cache=False)
+    if local_res.status != LOCAL_PARSE_COMPLETE:
+        lowered = try_lower_curved_or_hosted_sphere_locally(problem_text, local_res)
+        if lowered is not None:
+            local_res = lowered
+    assert local_res.status == LOCAL_PARSE_COMPLETE, (local_res.status, local_res.reason_code, local_res.source_coverage)
+    assert local_res.payload is not None
+    route_res = run_typed_fact_next_v2_route(local_res.payload)
+    assert route_res.status == "SERVED", (route_res.code, getattr(route_res, "message", ""))
+    assert expected_answer in route_res.answers.values(), route_res.answers
+
+
+def test_c175_phase_e_curved_lowering_preserves_anaphora_and_strict_source_guards():
+    from app.ai.adapter4_route import run_typed_fact_next_v2_route
+    from app.ai.local_curved_sphere_lowering import (
+        analyze_unnamed_curved_solid_request,
+        try_lower_curved_or_hosted_sphere_locally,
+    )
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+
+    # E5: 'cat hinh tru' in sentence 2 is anaphora on the single cylinder, NOT two solids
+    cyl_axis = (
+        "Cho hình trụ có bán kính đáy R = 5a, chiều cao h = 8a. "
+        "Một mặt phẳng song song với trục hình trụ và cách trục một khoảng bằng 3a cắt hình trụ theo thiết diện. "
+        "Tính diện tích thiết diện."
+    )
+    info = analyze_unnamed_curved_solid_request(cyl_axis)
+    assert info.get("solid_count") == 1, info
+    assert info.get("reason_code") != "AMBIGUOUS_REFERENCE", info
+
+    # Real two-solid request remains AMBIGUOUS_REFERENCE (solid_count == 2)
+    two_solids = "Cho một hình trụ và một hình nón có cùng bán kính đáy bằng 3a. Tính tổng thể tích."
+    info2 = analyze_unnamed_curved_solid_request(two_solids)
+    assert info2.get("solid_count") == 2 and info2.get("reason_code") == "AMBIGUOUS_REFERENCE", info2
+
+    # Bare number without role noun/=' must not serve, and unread prefix junk before inline sphere section must refuse
+    for bad in (
+        "Cho mặt cầu tâm K 10a và mặt phẳng (Q) cách K một khoảng 6a. Tính bán kính của đường tròn giao tuyến.",
+        "Cho mặt cầu tâm I bán kính 5a xoay tròn vô định và mặt phẳng (Q) cách tâm I một khoảng 3a. Tính bán kính đường tròn giao tuyến.",
+    ):
+        res = parse_geometry_problem_locally(bad, use_cache=False)
+        if res.status != LOCAL_PARSE_COMPLETE:
+            lowered = try_lower_curved_or_hosted_sphere_locally(bad, res)
+            if lowered is not None:
+                res = lowered
+        if res.status == LOCAL_PARSE_COMPLETE and res.payload is not None:
+            rr = run_typed_fact_next_v2_route(res.payload)
+            assert rr.status != "SERVED", (bad, rr.answers)
+

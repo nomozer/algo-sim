@@ -82,7 +82,7 @@ _STANDALONE_CURVED_DECL_RE = re.compile(
 )
 
 _RADIUS_CLAUSE_RE = re.compile(
-    rf"(?:có\s+)?(?:bán\s+kính(?:\s+đáy)?(?:\s+của\s+(?:hình|khối|mặt)\s+(?:nón|trụ|cầu))?(?:\s+(?:(?-i:R)|r))?\s*(?:bằng|là|=)|(?<![A-Za-zÀ-ỹ])(?-i:R)\s*=)\s*(?P<val>{_DIM_TOKEN_RE})",
+    rf"(?:có\s+)?(?:bán\s+kính(?:\s+đáy)?(?:\s+của\s+(?:hình|khối|mặt)\s+(?:nón|trụ|cầu))?(?:\s+(?:(?-i:R)|r))?\s*(?:bằng|là|=)?|(?<![A-Za-zÀ-ỹ])(?-i:R)\s*=)\s*(?P<val>{_DIM_TOKEN_RE})",
     re.IGNORECASE,
 )
 
@@ -92,7 +92,7 @@ _RADIUS_SEG_CLAUSE_RE = re.compile(
 )
 
 _HEIGHT_CLAUSE_RE = re.compile(
-    rf"(?:có\s+)?(?:(?:chiều\s+cao|đường\s+cao)(?:\s+của\s+(?:hình|khối)\s+(?:nón|trụ))?(?:\s+h)?\s*(?:bằng|là|=)|(?<![A-Za-zÀ-ỹ])h\s*=)\s*(?P<val>{_DIM_TOKEN_RE})",
+    rf"(?:có\s+)?(?:(?:chiều\s+cao|đường\s+cao)(?:\s+của\s+(?:hình|khối)\s+(?:nón|trụ))?(?:\s+h)?\s*(?:bằng|là|=)?|(?<![A-Za-zÀ-ỹ])h\s*=)\s*(?P<val>{_DIM_TOKEN_RE})",
     re.IGNORECASE,
 )
 
@@ -157,12 +157,24 @@ _CONE_RATIO_SECTION_RE = re.compile(
 )
 
 _CURVED_PAR_DIST_SECTION_RE = re.compile(
-    rf"^\s*Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+song\s+song\s+với\s+đáy\s+và\s+cách\s+đáy\s+một\s+khoảng(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})\s+cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+một\s+đường\s+tròn\s*[.?!]?\s*$",
+    rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+"
+    rf"song\s+song\s+với\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy\s+và\s+"
+    rf"cách\s+(?P<ref>đáy|đỉnh(?:\s+(?P<ap>[A-Z][0-9]*'*))?)(?:\s+một\s+khoảng)?(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})\s+"
+    rf"cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+(?:một\s+)?(?:đường\s+tròn(?:\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?)\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
 _SPHERE_DIST_SECTION_RE = re.compile(
-    rf"^\s*Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+cách\s+tâm\s+(?P<cpt>[A-Z][0-9]*'*)\s+một\s+khoảng(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})\s+cắt\s+(?:mặt|khối)\s+cầu\s+theo\s+một\s+đường\s+tròn\s*[.?!]?\s*$",
+    rf"^\s*(?:bị\s+cắt\s+bởi\s+|(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+"
+    rf"cách\s+(?:tâm\s+)?(?P<cpt>[A-Z][0-9]*'*)\s+(?:một\s+)?khoảng(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})"
+    rf"(?:\s+(?:cắt\s+(?:mặt|khối)\s+cầu(?:\s+theo\s+(?:một\s+)?(?:giao\s+tuyến\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?))?|"
+    rf"theo\s+(?:một\s+)?(?:giao\s+tuyến\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?)))?\s*[.?!]?\s*$",
+    re.IGNORECASE,
+)
+
+_INLINE_SPHERE_SEC_SPLIT_RE = re.compile(
+    r"(?:\s+và\s+(?P<sec_and>(?:một\s+)?mặt\s+phẳng\s+\([A-Z0-9'α-ω]+\).*)|"
+    r"\s+(?P<sec_bi>bị\s+cắt\s+bởi\s+(?:một\s+)?mặt\s+phẳng\s+\([A-Z0-9'α-ω]+\).*))$",
     re.IGNORECASE,
 )
 
@@ -602,6 +614,15 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
             while mid_sents and _STANDALONE_GOAL_RE.match(mid_sents[-1]):
                 goal_sents.insert(0, mid_sents.pop())
 
+    if "cầu" in m_decl.group("noun").lower():
+        m_sp_inline = _INLINE_SPHERE_SEC_SPLIT_RE.search(stem_quote)
+        if m_sp_inline and m_sp_inline.start() > m_decl.end():
+            stem_prefix = stem_quote[: m_sp_inline.start()].strip().rstrip(".,;: ")
+            inline_sec = (m_sp_inline.group("sec_and") or m_sp_inline.group("sec_bi") or "").strip().rstrip(".,;: ")
+            if stem_prefix and inline_sec and inline_sec in problem_text:
+                stem_quote = stem_prefix
+                mid_sents = [inline_sec, *mid_sents]
+
     if not stem_quote or stem_quote not in problem_text:
         return None
 
@@ -668,19 +689,41 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
         elif m_cd:
             d_val = _compact_dim(m_cd.group("dist"))
             dim_tokens.append(d_val)
-            derived_sections.append(
-                {
-                    "section_id": "td",
-                    "plane_name": m_cd.group("pname").strip(),
-                    "target_solid_id": "s1",
-                    "plane_kind": "parallel_to_base_at_distance",
-                    "distance_from_base": d_val,
-                    "section_shape": "circle",
-                    "quote": sq,
-                }
-            )
+            ref_low = (m_cd.group("ref") or "").lower()
+            if ref_low.startswith("đỉnh"):
+                if stype != _CURVED_KIND_CONE:
+                    return None
+                ap_sec = (m_cd.groupdict().get("ap") or "").strip()
+                if ap_sec and apex_or_top and ap_sec != apex_or_top:
+                    return None
+                derived_sections.append(
+                    {
+                        "section_id": "td",
+                        "plane_name": m_cd.group("pname").strip(),
+                        "target_solid_id": "s1",
+                        "plane_kind": "parallel_to_base_at_apex_distance",
+                        "distance_from_apex": d_val,
+                        "section_shape": "circle",
+                        "quote": sq,
+                    }
+                )
+            else:
+                derived_sections.append(
+                    {
+                        "section_id": "td",
+                        "plane_name": m_cd.group("pname").strip(),
+                        "target_solid_id": "s1",
+                        "plane_kind": "parallel_to_base_at_distance",
+                        "distance_from_base": d_val,
+                        "section_shape": "circle",
+                        "quote": sq,
+                    }
+                )
             sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": sq})
         elif m_sd:
+            cpt_sec = m_sd.group("cpt").strip()
+            if center_pt and cpt_sec != center_pt:
+                return None
             d_val = _compact_dim(m_sd.group("dist"))
             dim_tokens.append(d_val)
             derived_sections.append(
@@ -818,7 +861,7 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                         "quote": goal_quote,
                     }
                 )
-            elif "thiết diện" in sq_low and derived_sections:
+            elif ("thiết diện" in sq_low or "đường tròn giao tuyến" in sq_low or "giao tuyến" in sq_low) and derived_sections:
                 sec_id = derived_sections[-1]["section_id"]
                 gtype = _goal_kind_from_phrase(sq_clean, stype)
                 if gtype not in ("area", "radius"):
@@ -1477,7 +1520,7 @@ def analyze_unnamed_curved_solid_request(problem_text: str) -> dict[str, Any]:
 
     decl_matches = list(
         re.finditer(
-            r"(?:^|[.,;?!]\s*|\b(?:cho|xét|một|cắt|với|và)\s+)(?:một\s+)?(?:(?:hình|khối)\s+(?P<k>nón|trụ)|(?:mặt|hình|khối)\s+(?P<kc>cầu))(?:\s+tròn\s+xoay)?\b",
+            r"(?:^|[.,;?!]\s*|\b(?:cho|xét|một|với|và)\s+)(?:một\s+)?(?:(?:hình|khối)\s+(?P<k>nón|trụ)|(?:mặt|hình|khối)\s+(?P<kc>cầu))(?:\s+tròn\s+xoay)?\b",
             prem_part,
             re.IGNORECASE,
         )

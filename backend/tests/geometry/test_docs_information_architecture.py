@@ -504,3 +504,21 @@ def test_docs_hygiene_guard_passes_and_rejects_injected_bloat():
             if d.exists():
                 shutil.rmtree(d)
 
+
+def test_docs_hygiene_ceiling_fault_injections():
+    """Trần số tệp và tổng dung lượng dưới docs/ phải chặn phình mới khi vượt ngưỡng."""
+    baseline = A.audit_docs_hygiene(REPO)
+    assert baseline["valid"] is True, baseline
+    assert baseline["exceeds_file_ceiling"] is False
+    assert baseline["exceeds_byte_ceiling"] is False
+
+    over_files = A.audit_docs_hygiene(REPO, max_docs_files=baseline["total_docs_files"] - 1)
+    assert over_files["valid"] is False
+    assert over_files["exceeds_file_ceiling"] is True
+    assert over_files["exceeds_byte_ceiling"] is False
+
+    over_bytes = A.audit_docs_hygiene(REPO, max_docs_bytes=baseline["total_docs_bytes"] - 1)
+    assert over_bytes["valid"] is False
+    assert over_bytes["exceeds_byte_ceiling"] is True
+    assert over_bytes["exceeds_file_ceiling"] is False
+

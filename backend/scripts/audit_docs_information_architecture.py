@@ -763,12 +763,15 @@ _HYGIENE_ACL_LOCKED_PYC: frozenset[str] = frozenset(
     }
 )
 
+# Đã logging WinError 5 không dùng takeown: 14 thư mục khóa ACL ban đầu + 3 thư mục lộ ra sau Phase F pruning
 _HYGIENE_ACL_LOCKED_EMPTY_DIRS: frozenset[str] = frozenset(
     {
         "docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/inputs/fixtures",
         "docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/logs",
         "docs/evaluation/geometry/runs/axo-ui-consistency/images",
+        "docs/evaluation/geometry/runs/composite-geometry/results/baseline-gold",
         "docs/evaluation/geometry/runs/composite-geometry/results/bh2a",
+        "docs/evaluation/geometry/runs/composite-geometry/results/candidate-gold",
         "docs/evaluation/geometry/runs/composite-geometry/results/source-gates",
         "docs/evaluation/geometry/runs/generalized-goal-entry/results",
         "docs/evaluation/geometry/runs/generalized-goal-entry/visual/browser-attempt1",
@@ -779,6 +782,7 @@ _HYGIENE_ACL_LOCKED_EMPTY_DIRS: frozenset[str] = frozenset(
         "docs/evaluation/geometry/runs/hybrid-preview-contract-hardening-go-main/verification",
         "docs/evaluation/geometry/runs/hybrid-v2-wave3-main-integration/tools",
         "docs/evaluation/geometry/runs/hybrid-v2-wave3-main-integration/verification/post-cleanup",
+        "docs/evaluation/geometry/runs/two-line-plane-section/verification",
     }
 )
 
@@ -875,7 +879,6 @@ _HYGIENE_ALLOWED_RUN_DIRS: frozenset[str] = frozenset(
         "hybrid-v2-w3-f2-ratio-projection-language-grounding",
         "hybrid-v2-wave2-source-gate-language-generalization",
         "hybrid-v2-wave3-main-integration",
-        "image-capture-crop-extraction",
         "independent-nlu-extraction-evaluation",
         "independent-validation-local-ai-production-readiness",
         "integrated-security-release",
@@ -958,14 +961,12 @@ _HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset(
         "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/cycle5/fixtures/student_http_projection_fixtures.json",
         "docs/evaluation/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json",
         "docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json",
-        "docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer/adapter4-frontend-fixtures.json",
         "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json",
         "docs/evaluation/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
         "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/cases.json",
         "docs/evaluation/geometry/runs/regular-square-pyramid-w05/results/BROWSER_EVIDENCE.json",
         "docs/evaluation/geometry/runs/scene3d-section-inspector-c0/results/adapter4-export-final/adapter4-fixtures.json",
         "docs/evaluation/geometry/runs/scene3d-section-inspector-c0/results/adapter4-export-reviewed/adapter4-fixtures.json",
-        "docs/evaluation/geometry/runs/scene3d-section-inspector-c0/results/adapter4-export/adapter4-fixtures.json",
         "docs/evaluation/geometry/runs/simulation-visual-consistency-learning-ux/demos/audit_scenes.json",
         "docs/evaluation/geometry/runs/visual-hybrid-integration/integrated/offline/fixtures.json",
         "docs/evaluation/geometry/runs/w11-pedagogical-polish/results/BROWSER_EVIDENCE.json",
@@ -975,27 +976,21 @@ _HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset(
 _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
     {
         "docs/evaluation/geometry/generic-tier-a-browser-closure-20260927/BROWSER_EVIDENCE.json",
-        "docs/evaluation/geometry/runs/20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair/results/BROWSER_EVIDENCE.json",
         "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair/HANDOFF_VALIDATION.json",
         "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening/HANDOFF_CONTRACT.json",
+        "docs/evaluation/geometry/runs/20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair/results/BROWSER_EVIDENCE.json",
         "docs/evaluation/geometry/runs/axo-construction-verified-graph-dynamic-planner-feasibility/run.json",
-        "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/run.json",
-        "docs/evaluation/geometry/runs/axo-hybrid-local-model1-finalization-test-consolidation/run.json",
         "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification/run.json",
-        "docs/evaluation/geometry/runs/construction-presentation-policy-final-validation/run.json",
         "docs/evaluation/geometry/runs/construction-strategy-intelligence-scientific-validation/run.json",
         "docs/evaluation/geometry/runs/contract-driven-goal-composition/run.json",
         "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/run.json",
         "docs/evaluation/geometry/runs/goal-directed-function-discovery/run.json",
-        "docs/evaluation/geometry/runs/grounded-geometry-language-recovery/run.json",
         "docs/evaluation/geometry/runs/hybrid-ab-pilot-readiness/run.json",
         "docs/evaluation/geometry/runs/hybrid-backend-integration/run.json",
         "docs/evaluation/geometry/runs/hybrid-compiler-selection/run.json",
         "docs/evaluation/geometry/runs/hybrid-contract-v2/run.json",
         "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/run.json",
         "docs/evaluation/geometry/runs/hybrid-reasoning-generalization/run.json",
-        "docs/evaluation/geometry/runs/hybrid-v2-adapter4-plane-section-certificate/run.json",
-        "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-geometry-holdout-wave3/run.json",
         "docs/evaluation/geometry/runs/hybrid-v2-nl-certificates-e2e/run.json",
         "docs/evaluation/geometry/runs/hybrid-v2-planner-generalization/run.json",
         "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/run.json",
@@ -1003,7 +998,6 @@ _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
         "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/run.json",
         "docs/evaluation/geometry/runs/regular-square-pyramid-w05/results/BROWSER_EVIDENCE.json",
         "docs/evaluation/geometry/runs/release-stabilization-validation-readiness/run.json",
-        "docs/evaluation/geometry/runs/segment-witness-cache-invalidation/run.json",
         "docs/evaluation/geometry/runs/source-bound-result-planning/run.json",
         "docs/evaluation/geometry/runs/sphere-sample-source-authority/run.json",
         "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/run.json",
@@ -1012,17 +1006,29 @@ _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
         "docs/evaluation/geometry/runs/two-line-plane-section/run.json",
         "docs/evaluation/geometry/runs/visual-hybrid-final-corrections/run.json",
         "docs/evaluation/geometry/runs/w11-pedagogical-polish/results/BROWSER_EVIDENCE.json",
-        "docs/evaluation/geometry/worktree-recovery/recovered/23368760/diagnostics/docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/results/BROWSER_EVIDENCE.json",
-        "docs/evaluation/geometry/worktree-recovery/recovered/c01c453a/diagnostics/docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/results/BROWSER_EVIDENCE.json",
     }
 )
 
+# Trần kích thước / số lượng tệp dưới `docs/` (nền sạch C175 = 2402 tệp / 113,639,841 bytes + 50 tệp / +5 MiB headroom)
+_HYGIENE_MAX_DOCS_FILES: int = 2452
+_HYGIENE_MAX_DOCS_BYTES: int = 118_882_721
 
-def audit_docs_hygiene(repo_root: Path) -> dict[str, Any]:
-    """Chặn phình tài liệu, .pyc lạc, thư mục rỗng và báo cáo/run blob mới phát sinh dưới `docs/`."""
+
+def audit_docs_hygiene(
+    repo_root: Path,
+    *,
+    max_docs_files: int | None = None,
+    max_docs_bytes: int | None = None,
+) -> dict[str, Any]:
+    """Chặn phình tài liệu, .pyc lạc, thư mục rỗng, vượt trần số tệp/dung lượng và báo cáo/run blob mới dưới `docs/`."""
     docs_dir = repo_root / "docs"
     runs_dir = docs_dir / "evaluation" / "geometry" / "runs"
 
+    eff_max_files = _HYGIENE_MAX_DOCS_FILES if max_docs_files is None else max_docs_files
+    eff_max_bytes = _HYGIENE_MAX_DOCS_BYTES if max_docs_bytes is None else max_docs_bytes
+
+    total_docs_files = 0
+    total_docs_bytes = 0
     unexpected_pyc: list[str] = []
     unexpected_empty_dirs: list[str] = []
     unexpected_run_dirs: list[str] = []
@@ -1038,6 +1044,7 @@ def audit_docs_hygiene(repo_root: Path) -> dict[str, Any]:
             pass
 
     def walk_tree(cur: Path) -> None:
+        nonlocal total_docs_files, total_docs_bytes
         try:
             entries = list(os.scandir(cur))
         except PermissionError:
@@ -1053,12 +1060,14 @@ def audit_docs_hygiene(repo_root: Path) -> dict[str, Any]:
                 walk_tree(ep)
             elif ent.is_file(follow_symlinks=False):
                 rel = ep.relative_to(repo_root).as_posix()
+                total_docs_files += 1
                 try:
                     sz = ep.stat(follow_symlinks=False).st_size
                 except PermissionError:
                     if ep.suffix == ".pyc" and rel not in _HYGIENE_ACL_LOCKED_PYC:
                         unexpected_pyc.append(rel)
                     continue
+                total_docs_bytes += sz
                 if ep.suffix == ".pyc" and rel not in _HYGIENE_ACL_LOCKED_PYC:
                     unexpected_pyc.append(rel)
                 if rel.startswith("docs/evaluation/geometry/runs/") and sz > 1_048_576:
@@ -1074,15 +1083,25 @@ def audit_docs_hygiene(repo_root: Path) -> dict[str, Any]:
     if docs_dir.is_dir():
         walk_tree(docs_dir)
 
+    exceeds_file_ceiling = total_docs_files > eff_max_files
+    exceeds_byte_ceiling = total_docs_bytes > eff_max_bytes
     valid = (
         len(unexpected_pyc) == 0
         and len(unexpected_empty_dirs) == 0
         and len(unexpected_run_dirs) == 0
         and len(unexpected_large_run_files) == 0
         and len(unexpected_report_artifacts) == 0
+        and not exceeds_file_ceiling
+        and not exceeds_byte_ceiling
     )
     return {
         "valid": valid,
+        "total_docs_files": total_docs_files,
+        "total_docs_bytes": total_docs_bytes,
+        "max_docs_files": eff_max_files,
+        "max_docs_bytes": eff_max_bytes,
+        "exceeds_file_ceiling": exceeds_file_ceiling,
+        "exceeds_byte_ceiling": exceeds_byte_ceiling,
         "unexpected_pyc": sorted(unexpected_pyc),
         "unexpected_empty_dirs": sorted(unexpected_empty_dirs),
         "unexpected_run_dirs": sorted(unexpected_run_dirs),

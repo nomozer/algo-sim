@@ -25,6 +25,7 @@ from app.simulation.geometry_functions import (
 from .graph import (
     ConstructionNode,
     ConstructionProofGraph,
+    polyhedron_vertex_ids,
     prune_to_goal_closure,
 )
 from .objects import (
@@ -881,6 +882,7 @@ def make_initial_search_state(frame: InitialGeometryFrame) -> PlannerSearchState
         nid = "n_given_solid"
         sk = canonical_polygon_key(frame.polyhedron.vertices, kind="solid")
         _reg_key(sk, "solid_main")
+        solid_vids = polyhedron_vertex_ids(frame.polyhedron, frame.points, fallback_ids=pt_ids)
         objects["solid_main"] = ConstructionObject(
             object_id="solid_main",
             object_kind="solid",
@@ -890,7 +892,7 @@ def make_initial_search_state(frame: InitialGeometryFrame) -> PlannerSearchState
             exact_value=frame.polyhedron,
             source_fact_refs=frame.source_fact_refs.get("solid", ("s1",)),
             supporting_node_id=nid,
-            metadata={"vertex_ids": pt_ids},
+            metadata={"vertex_ids": solid_vids},
         )
         nodes.append(
             ConstructionNode(

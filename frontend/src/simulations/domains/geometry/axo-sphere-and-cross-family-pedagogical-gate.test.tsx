@@ -802,7 +802,8 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
       const idxP = cutAdvPlan.steps.findIndex((s) => s.targetIds.includes("mp_P"));
       expect(idxP).toBeGreaterThan(0);
       const cutBallNarr = buildPedagogicalStepNarration(cutAdvPlan.scene, cutAdvPlan.steps[0]);
-      expect(cutBallNarr.detailedEvidence.join(" ")).toMatch(/đường kính nằm trong mặt phẳng|nét liền/iu);
+      expect(cutBallNarr.conciseRationale).toMatch(/đường kính|đường tròn lớn|bán kính/iu);
+      expect(cutBallNarr.detailedEvidence).toEqual([]);
 
       // 2. mat-phang-tiep-xuc-mat-cau: doan_IA reused with zero duplicate cau__radius
       const tanAdvPlan = buildPedagogicalConstructionPlan(loadSampleScene("mat-phang-tiep-xuc-mat-cau"));
@@ -810,7 +811,7 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
       expect(tanAdvPlan.scene.objects.some((o) => o.id === "doan_IA")).toBe(true);
       const tanBallIdx = tanAdvPlan.steps.findIndex((s) => s.targetIds.includes("cau"));
       expect(tanBallIdx).toBe(0);
-      expect(buildPedagogicalStepNarration(tanAdvPlan.scene, tanAdvPlan.steps[tanBallIdx]).detailedEvidence.length).toBeGreaterThanOrEqual(1);
+      expect(buildPedagogicalStepNarration(tanAdvPlan.scene, tanAdvPlan.steps[tanBallIdx]).detailedEvidence).toEqual([]);
 
       // 3. chop-mat-cau-ngoai-tiep: radius segments doan_IS and doan_IA emitted BEFORE sphere cau_ngoai_tiep
       const circumPlan = buildPedagogicalConstructionPlan(loadSampleScene("chop-mat-cau-ngoai-tiep"));
@@ -825,14 +826,14 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
       expect(circumNarr.detailedEvidence.length).toBeGreaterThanOrEqual(2);
       expect(circumNarr.detailedEvidence.join(" ")).toMatch(/nằm\s+trong\s+mặt\s+phẳng\s+của\s+(?:nó|đường\s+tròn)/iu);
 
-      // 4. cau-the-tich & cau-cat-mat-phang preserve substantive detailedEvidence
+      // 4. cau-the-tich & cau-cat-mat-phang omit boilerplate detailedEvidence on given sphere setup while keeping clean conciseRationale
       for (const sid of ["cau-the-tich", "cau-cat-mat-phang"] as const) {
         const pl = buildPedagogicalConstructionPlan(loadSampleScene(sid));
         const sIdx = pl.steps.findIndex((s) => s.targetIds.some((t) => t === "cau" || t === "cau__radius"));
         expect(sIdx).toBeGreaterThanOrEqual(0);
         const narr = buildPedagogicalStepNarration(pl.scene, pl.steps[sIdx]);
-        expect(narr.detailedEvidence.length).toBeGreaterThanOrEqual(1);
-        expect(narr.detailedEvidence.join(" ")).toMatch(/đường tròn lớn|khối cầu|nét liền/iu);
+        expect(narr.conciseRationale).toMatch(/đường tròn lớn|đường kính|bán kính/iu);
+        expect(narr.detailedEvidence).toEqual([]);
       }
     });
 

@@ -1824,6 +1824,7 @@ _C_KHOI = re.compile(rf"(?:(?:cho|xét|{_DONG_TU_MO_PHONG})\s+)?(?:một\s+)?(?:
 def _km_khoi(m: re.Match[str]) -> str:
     return re.sub(r"\s+", " ", f"{m['km'] or ''} {m.groupdict().get('km2') or ''}".lower()).strip()
 _C_DAY = re.compile(rf"(?:(?:có|với)\s+)?(?:(?:mặt|tứ\s+giác|tam\s+giác)\s+)?đáy(?:\s+(?P<d>{_NHAN}))?\s+(?:là\s+(?:một\s+)?{_HINH}(?:\s+(?P<d2>{_NHAN}))?(?:\s+vuông(?:\s+cân)?\s+(?:tại|ở)\s+{_L1})?|đều|vuông(?:\s+cân)?\s+(?:tại|ở)\s+{_L1})(?![\w'])"
+                    rf"(?:\s*(?:,\s*)?(?:có\s+)?tâm\s+(?:là\s+)?{_L1}(?![\w']))?"
                     rf"(?:(?:\s*,\s*|\s+)(?:(?:và|với)\s+)?(?:có\s+)?(?:(?:các|mọi|mỗi)\s+)?(?:độ\s+dài\s+)?cạnh\s*(?:(?:bằng|=|là)\s*)?{_so_nhom('ds')})?"
                     rf"(?:\s*(?:,\s*)?(?:có\s+)?tâm\s+(?:là\s+)?{_L1}(?![\w']))?", re.IGNORECASE)
 _C_VAI = re.compile(rf"(?:(?:có|với)\s+)?(?:(?P<tatca>tất\s+cả\s+(?:các\s+)?|mọi\s+|mỗi\s+)|(?:các\s+))?(?:độ\s+dài\s+(?:của\s+)?(?:(?P<tatca2>tất\s+cả\s+(?:các\s+)?|mọi\s+|mỗi\s+)|(?:các\s+))?)?(?P<vai>cạnh\s+đáy|cạnh\s+bên|chiều\s+cao|đường\s+cao|cạnh)(?:\s+của\s+nó|\s+(?:của\s+(?:(?:hình|khối)\s+)?|(?:hình|khối)\s+|(?=chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện))"
@@ -5286,7 +5287,14 @@ _CAT_BOI = [re.compile(p, re.IGNORECASE) for p in (
     r"thiết diện\s+(?:của\s+|(?:được\s+)?tạo bởi\s+)?" + _KHOI_NGU + r"(?:với|và)\s+" + _MAT_TOAN_HANG + _MAT_DONG_VI,
     r"(?<!\w)do\s+" + _MAT_TOAN_HANG + r"\s+cắt(?!\w)",
     _DAU_MENH_DE + _MAT_TOAN_HANG + r"\s+cắt\s+(?:hình|khối)(?:[^.;]|\.(?=[A-Z]))*?theo\s+(?:một\s+)?thiết diện",
+    r"các\s+giao\s+tuyến\s+của\s+" + _MAT_TOAN_HANG + r"\s+với\s+các\s+mặt(?:\s+bên)?\s+của\s+"
+    + rf"(?:{_TU_KHOI}(?:\s+(?:đứng|đều|tam\s+giác|tứ\s+giác|chữ\s+nhật|lục\s+giác))*(?:\s+(?-i:[A-Z][0-9]*'?(?:[A-Z0-9']*)(?:\.[A-Z][0-9]*'?(?:[A-Z0-9']*))?))?)?"
+    + r"(?:\s*,\s*(?:rồi\s+|sau\s+đó\s+)?dựng\s+thiết\s+diện(?:\s+(?:là\s+)?(?P<td_loai>tam\s+giác|tứ\s+giác|ngũ\s+giác|lục\s+giác|đa\s+giác))?(?:\s+(?P<td_pts>(?-i:[A-Z][0-9]*'?){3,})(?![\w']))?)?",
 )]
+_CUM_DUNG_GIAO_TUYEN_THIET_DIEN = re.compile(
+    r"(?:hãy\s+)?(?:xác\s+định|tìm|dựng|vẽ)\s+" + _CAT_BOI[4].pattern,
+    re.IGNORECASE,
+)
 _GIAO_TUYEN = re.compile(r"giao tuyến\s+(?:của\s+)?" + _MAT_TOAN_HANG + r"\s+(?:và|với)\s+" + _MAT_TOAN_HANG, re.IGNORECASE)
 
 # ── S1: CỤM ĐỐI TƯỢNG của câu hỏi, buộc toán hạng (run `hybrid-semantic-hardening`) ────────────────────────────────────
@@ -6105,7 +6113,16 @@ _CUM_HOI = {
          lambda m, a, k: (
              {frozenset(_nhan_cum(x[1] or x[2])) for mau in _CAT_BOI for x in mau.finditer(m.string) if x[1] or x[2]}
              | {tm[x["ten"] or x["ten2"]] for tm in (_mat_ten_diem([m.string]),) for x in _CAT_BOI_TEN.finditer(m.string) if (x["ten"] or x["ten2"]) in tm}
-         ) == {frozenset(a.plane)})],
+         ) == {frozenset(a.plane)}),
+        (_cum(r"diện tích(?:\s+của)?\s+thiết diện(?![\w'])(?!\s*(?:đó|này|trên|của|được|cắt|tạo|với|do\b)(?!\w))"),
+         lambda m, a, k: (
+             bool(re.search(r"\b(?:dựng|xác\s+định|tìm)\s+thiết\s+diện\b|\bcác\s+giao\s+tuyến\b",
+                            m.string[_bien_cau(m.string, m.start())[0]:m.start()], re.IGNORECASE))
+             and (
+                 {frozenset(_nhan_cum(x[1] or x[2])) for mau in _CAT_BOI for x in mau.finditer(m.string) if x[1] or x[2]}
+                 | {tm[x["ten"] or x["ten2"]] for tm in (_mat_ten_diem([m.string]),) for x in _CAT_BOI_TEN.finditer(m.string) if (x["ten"] or x["ten2"]) in tm}
+             ) == {frozenset(a.plane)}
+         ))],
     "ask_volume_ratio": [
         (_cum(rf"(?:tỉ|tỷ)\s+số(?:\s+giữa)?(?:\s+thể\s+tích)?(?:\s+(?:của|giữa))?"
               rf"(?:\s+(?:hai|2)\s+(?P<hk>(?:(?:hình|khối)(?:\s+(?:chóp|lăng trụ|lập phương|hộp|tứ diện|đa diện))?|(?:chóp|lăng trụ|lập phương|hộp|tứ diện|đa diện))(?:\s+(?:đứng|đều|tam giác|tứ giác|chữ nhật|lục giác))*))?"
@@ -7039,6 +7056,24 @@ def _doc_phep_dung_cau_hoi(de: str, start: int, end: int, calls: tuple[LoiGoi, .
             if any(_mat_ten_diem(c.quotes).get(ten_m_q) == frozenset(c.args.plane)
                    and _cum_goi_khoi("thiết diện của " + khoi_m_q, c.args.solid, calls) for c in sec_calls):
                 spans.append((m.start(), m.end()))
+        for m in _CUM_DUNG_GIAO_TUYEN_THIET_DIEN.finditer(de, start, end):
+            for c in sec_calls:
+                if _cung_mat(frozenset(_nhan_cum(m[1] or m[2])), c.args.plane) and _cum_goi_khoi(m[0], c.args.solid, calls):
+                    td_pts_raw = m.groupdict().get("td_pts")
+                    if td_pts_raw:
+                        td_pts = _nhan_cum(td_pts_raw)
+                        td_loai = re.sub(r"\s+", " ", m["td_loai"].lower()) if m.groupdict().get("td_loai") else ""
+                        if td_loai and td_loai != "đa giác" and len(td_pts) != _SO_DINH_TU.get(td_loai, -1):
+                            continue
+                        allowed_pts = frozenset(c.args.plane) | {
+                            d.args.point for d in calls
+                            if d.fn in ("intersect_line_plane", "intersect_line_line")
+                            and hasattr(d.args, "plane") and _cung_mat(frozenset(d.args.plane), c.args.plane)
+                        }
+                        if frozenset(td_pts) - allowed_pts:
+                            continue
+                    spans.append((m.start(), m.end()))
+                    break
     if any(c.id in phu and c.fn in ("section", "ask_section_area") for c in calls):
         for pat in (_CUM_DUNG_MAT_PHU, _CUM_DUNG_THIET_DIEN_PHU):
             for m in pat.finditer(de, start, end):
@@ -7256,7 +7291,7 @@ _HOI_DIEN_TICH_TEN_TD = re.compile(
     re.IGNORECASE,
 )
 _CUM_TEN_THIET_DIEN = re.compile(
-    r"thiết diện(?:\s+là)?(?:\s+(?:tam\s+giác|tứ\s+giác|đa\s+giác))?\s+(?P<poly>(?-i:[A-Z][0-9]*'?){3,})(?![\w'])",
+    r"thiết diện(?:\s+là)?(?:\s+(?:tam\s+giác|tứ\s+giác|ngũ\s+giác|lục\s+giác|đa\s+giác))?\s+(?P<poly>(?-i:[A-Z][0-9]*'?){3,})(?![\w'])",
     re.IGNORECASE,
 )
 #: "thiết diện đó / này / trên" closing the asked object (matched right after the word "thiết diện").
@@ -7272,7 +7307,8 @@ def _cum_goi_khoi(cum: str, solid: str, calls: tuple | None = None) -> bool:
     m = (re.match(rf"thiết diện\s+(?:được\s+)?(?:cắt bởi|tạo bởi)\s+(?:(?:mặt phẳng|mp)\s*)?\([^)]+\)\s+(?:với|và|của)\s+(.*)$", cum, re.I)
          or re.match(rf"thiết diện\s+do\s+(?:(?:mặt phẳng|mp)\s*)?\([^)]+\)\s+cắt\s+(.*)$", cum, re.I)
          or re.match(rf"thiết diện\s+(?:của\s+|(?:được\s+)?tạo bởi\s+)?({_KHOI_NGU})", cum, re.I)
-         or re.search(r"cắt\s+(.*?)\s+theo", cum, re.I | re.S))
+         or re.search(r"cắt\s+(.*?)\s+theo", cum, re.I | re.S)
+         or re.search(r"với\s+các\s+mặt(?:\s+bên)?\s+của\s+([^,]+?)(?:\s*,|$)", cum, re.I))
     cum = m[1] if m else ""
     if ky := [phan for _a, _b, phan in _tu_nhan(cum)]:
         return all(".".join(map("".join, p)) == solid if len(p) == 2 else set(p[0]) == set(_nhan_cum(solid)) for p in ky) and _loai_cum_dung(cum, solid, calls)
@@ -8308,7 +8344,7 @@ _KHOANG_CACH_GIAO_TUYEN = re.compile(
 )
 _CUM_HOI_THIET_DIEN_PHU = re.compile(
     rf"diện tích(?:\s+của)?\s+(?:{_td_mat_truoc_khoi(f'(?:{_P1}|[α-ω]\x27?)')}|{_DAN_THIET_DIEN}(?:{_QUA_SONG_SONG_ANON}|{_QUA_VUONG_DUONG_ANON}|{_QUA_HAI_DUONG_ANON}|(?:(?:mặt phẳng|mp)\s*)?\((?:{_P1}|[α-ω]'?)\))"
-    rf"|thiết diện(?:\s+(?:là\s+)?(?:tam\s+giác|tứ\s+giác|đa\s+giác))?\s+(?-i:{_P1}){{3,}}(?![\w'])"
+    rf"|thiết diện(?:\s+(?:là\s+)?(?:tam\s+giác|tứ\s+giác|ngũ\s+giác|lục\s+giác|đa\s+giác))?\s+(?-i:{_P1}){{3,}}(?![\w'])"
     rf"|nó(?![\w']))",
     re.IGNORECASE,
 )
@@ -8332,7 +8368,7 @@ _MO_KHOI_DUNG = (rf"(?:(?:từng\s+bước\s+)?(?:hình|khối)?\s*(?:chóp(?:\s
 _CUM_DUNG_THIET_DIEN_PHU = re.compile(
     rf"(?:(?:hãy\s+)?(?:xác định|tìm|dựng|vẽ)\s+{_MO_KHOI_DUNG}(?:{_td_mat_truoc_khoi(f'(?:{_P1}|[α-ω]\x27?)')}|{_DAN_THIET_DIEN}"
     rf"(?:{_QUA_SONG_SONG_ANON}|{_QUA_VUONG_DUONG_ANON}|{_QUA_HAI_DUONG_ANON}|(?:(?:mặt phẳng|mp)\s*)?\((?:{_P1}|[α-ω]'?)\))"
-    rf"|thiết diện(?:\s+(?:là\s+)?(?:tam\s+giác|tứ\s+giác|đa\s+giác))?(?:\s+(?-i:{_P1}){{3,}}(?![\w']))?\s*(?:,\s*(?=(?:khối|hình)\s+chóp\b))?)"
+    rf"|thiết diện(?:\s+(?:là\s+)?(?:tam\s+giác|tứ\s+giác|ngũ\s+giác|lục\s+giác|đa\s+giác))?(?:\s+(?-i:{_P1}){{3,}}(?![\w']))?\s*(?:,\s*(?=(?:khối|hình)\s+chóp\b))?)"
     rf"|(?:(?:mặt phẳng|mp)\s*)?\((?:{_P1}|[α-ω]'?)\)\s+cắt\s+(?:hình|khối)(?:[^.;]|\.(?=[A-Z]))*?theo\s+(?:một\s+)?thiết diện)",
     re.IGNORECASE,
 )
@@ -8952,6 +8988,7 @@ _VAI_CONG = {"radius": r"(?:(?i:bán\s+kính)(?:\s+(?i:đáy))?|(?<![\w'])R(?![\
 
 _L = r"[A-Z][0-9]*'?"
 _SO_VB = r"(?P<v>(?:\d+(?:/\d+)?)?a?(?:√\d+)?(?:/\d+)?)(?![\w'√/])"
+_SO_VB_NE = r"(?=[0-9√]|(?-i:a)(?![A-Za-zÀ-ỹ']))" + _SO_VB
 _KIEU_TU = r"(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)"
 #: The CLOSED clause grammar of a curved declaration (independent review rounds 1–2): the whole quote must parse into these
 #: clauses after the kind word — an allowlist, so another solid, circle, plane, sector, triangle or an unread qualifier
@@ -8971,9 +9008,10 @@ _CAU_CONG = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
     ("apex", rf"(?:có\s+)?đỉnh\s+(?-i:(?P<x>{_L}))(?![\w'])"),
     ("rim", rf"(?:điểm\s+)?(?-i:(?P<x>{_L}))\s+(?:thuộc|nằm\s+trên|trên)\s+(?:(?P<day>đường\s+tròn\s+đáy)"
             rf"(?:\s+(?P<tang>dưới|trên))?(?:\s+tâm\s+(?-i:(?P<c>{_L}))|\s+\((?-i:(?P<c2>{_L}))\))?|(?P<cau>mặt\s+cầu))(?![\w'])"),
-    ("radius", rf"(?:có\s+)?(?:bán\s+kính(?:\s+đáy)?(?:\s+(?-i:[Rr]))?|(?-i:[Rr]))(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*)"
-               rf"{_SO_VB}"),
-    ("height", rf"(?:có\s+)?(?:chiều\s+cao(?:\s+(?-i:h))?|(?-i:h))(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*){_SO_VB}"),
+    ("radius", rf"(?:có\s+)?bán\s+kính(?:\s+đáy)?(?:\s+(?-i:[Rr]))?(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*)?{_SO_VB_NE}"),
+    ("radius", rf"(?:có\s+)?(?-i:[Rr])(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*){_SO_VB}"),
+    ("height", rf"(?:có\s+)?(?:chiều\s+cao|đường\s+cao)(?:\s+(?-i:h))?(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*)?{_SO_VB_NE}"),
+    ("height", rf"(?:có\s+)?(?-i:h)(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*){_SO_VB}"),
     # a dimension written as the segment that realises it (registry /25): "chiều cao SO = 15", "bán kính OB = 9"
     ("height_seg", rf"(?:có\s+)?chiều\s+cao\s+(?-i:(?P<p>{_L})(?P<q>{_L}))(?![\w'])\s*(?:bằng\s+|là\s+|=\s*){_SO_VB}"),
     ("radius_seg", rf"(?:có\s+)?bán\s+kính(?:\s+đáy)?\s+(?-i:(?P<p>{_L})(?P<q>{_L}))(?![\w'])\s*(?:bằng\s+|là\s+|=\s*){_SO_VB}"),
@@ -9248,7 +9286,8 @@ _TEN_MP = rf"(?:\s+\((?-i:(?P<mp>{_L}|[α-ω]))\))?"
 #: The CLOSED grammar of a curved section sentence (an allowlist, like `_CAU_CONG`): the whole quote must parse.
 _MO_MAT_CAT = (re.compile(rf"\s*(?:(?:cho|gọi)\s+)?(?:một\s+)?mặt\s+phẳng{_TEN_MP}", re.IGNORECASE),
                re.compile(rf"\s*cắt\s+(?:hình|khối|mặt)\s+(?P<k>trụ|nón|cầu)(?:\s+(?-i:(?P<n>{_L}(?:\.{_L})?)))?\s+bởi\s+(?:một\s+)?mặt\s+phẳng"
-                          rf"{_TEN_MP}", re.IGNORECASE))
+                          rf"{_TEN_MP}", re.IGNORECASE),
+               re.compile(rf"\s*(?P<passive_bi>bị\s+cắt\s+bởi)\s+(?:một\s+)?mặt\s+phẳng{_TEN_MP}", re.IGNORECASE))
 _CAU_MAT_CAT = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
     ("parallel", r"song\s+song\s+với\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy(?![\w])"),
     ("distance", rf"cách\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy\s+(?:một\s+khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
@@ -9261,10 +9300,12 @@ _CAU_MAT_CAT = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
                    rf"(?-i:(?P<b1>{_L})(?P<b2>{_L}))\s*=\s*(?P<k>\d+(?:/\d+)?)(?![\w'√/])"),
     ("axis_ratio", rf"cắt\s+(?:trục\s+|đường\s+cao\s+)?(?-i:(?P<x>{_L})(?P<y>{_L}))(?![\w'])\s+theo\s+tỉ\s+(?P<w>lệ|số)\s+"
                    rf"(?P<k>\d+(?:/\d+)?)(?![\w'√/])\s+(?:tính\s+)?từ\s+(?:đỉnh\s+|điểm\s+)?(?-i:(?P<z>{_L}))(?![\w'])"),
-    ("cuts", r"cắt\s+(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)(?:\s+theo\s+(?:một\s+)?(?P<shape>đường\s+tròn\s+thiết\s+diện|thiết\s+diện|đường\s+tròn|"
+    ("cuts", r"cắt\s+(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)(?:\s+theo\s+(?:một\s+)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|thiết\s+diện|đường\s+tròn|"
              r"hình\s+chữ\s+nhật|tam\s+giác(?:\s+cân)?)(?:\s+giao\s+tuyến)?)?(?![\w])"),
-    # a sphere's plane, placed from its centre (seventh continuation): "cách tâm O một khoảng bằng d" / "(đi) qua tâm O"
-    ("center_distance", rf"cách\s+tâm(?:\s+(?-i:(?P<c>{_L})))?(?![\w'])\s+(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
+    # passive inline sphere cut shape after "bị cắt bởi" (only accepted by `_phan_cong_dung_nguon` when the preceding solid prefix parses whole)
+    ("passive_cut_shape", r"theo\s+(?:một\s+)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|đường\s+tròn|thiết\s+diện)(?![\w])"),
+    # a sphere's plane, placed from its centre (seventh continuation): "cách tâm O một khoảng bằng d" / "cách K một khoảng d" / "(đi) qua tâm O"
+    ("center_distance", rf"cách\s+(?:tâm(?:\s+(?-i:(?P<c>{_L})))?|(?-i:(?P<c2>{_L})))(?![\w'])\s+(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
     ("through_center", rf"(?:đi\s+)?qua\s+tâm(?:\s+(?-i:(?P<c>{_L})))?(?![\w'])"),
 ))
 #: "Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt" — the derived cone, closed form.
@@ -9312,8 +9353,33 @@ def _phan_cong_dung_nguon(c: LoiGoi, calls: tuple[LoiGoi, ...], de: str = "") ->
     if len(solids) != 1:
         return "UNKNOWN_SOLID"
     k = solids[0].args
+    inline_sphere_conn: str | None = None
     if de and not all(_dau_cau(de, q) for q in c.quotes):
-        return "SOURCE_OBJECT_MISMATCH"
+        if (c.fn == "curved_section" and a.kind in ("at_distance_from_center", "through_center")
+                and len(c.quotes) == 1 and (vt_sec := _vi_tri(de, c.quotes[0])) is not None):
+            cs_sec, _ce_sec = _bien_cau(de, vt_sec[0])
+            pref_sec = de[cs_sec:vt_sec[0]]
+            q_low = chuan_hoa(c.quotes[0]).lstrip().lower()
+            if q_low.startswith("bị cắt bởi "):
+                sp_txt = pref_sec.strip()
+                parsed_sp = _doc_cau_cong(chuan_hoa(sp_txt)) if sp_txt else None
+                if parsed_sp is not None and any(
+                    chuan_hoa(sp_txt) == chuan_hoa(sq_item) or chuan_hoa(sp_txt) in chuan_hoa(sq_item)
+                    for sq_item in solids[0].quotes
+                ):
+                    inline_sphere_conn = "bị cắt bởi"
+            else:
+                m_pref = re.match(r"^(?P<sp>.+?)\s+(?P<conn>bị\s+cắt\s+bởi|và)\s*$", pref_sec, re.IGNORECASE)
+                if m_pref is not None:
+                    sp_txt = m_pref["sp"].strip()
+                    parsed_sp = _doc_cau_cong(chuan_hoa(sp_txt))
+                    if parsed_sp is not None and any(
+                        chuan_hoa(sp_txt) == chuan_hoa(sq_item) or chuan_hoa(sp_txt) in chuan_hoa(sq_item)
+                        for sq_item in solids[0].quotes
+                    ):
+                        inline_sphere_conn = m_pref["conn"].lower()
+        if inline_sphere_conn is None:
+            return "SOURCE_OBJECT_MISMATCH"
     s = " ".join(chuan_hoa(q) for q in c.quotes)
     if c.fn == "curved_subsolid":
         m = _CHIA_NON.fullmatch(s)
@@ -9332,19 +9398,27 @@ def _phan_cong_dung_nguon(c: LoiGoi, calls: tuple[LoiGoi, ...], de: str = "") ->
         return "CURVED_WORDING_UNSUPPORTED"
     mo, clauses = doc
     vai = [v for v, _m in clauses]
+    if mo.groupdict().get("passive_bi") and inline_sphere_conn != "bị cắt bởi":
+        return "CURVED_WORDING_UNSUPPORTED"
+    if "passive_cut_shape" in vai and (inline_sphere_conn is None or "bị" not in inline_sphere_conn):
+        return "CURVED_WORDING_UNSUPPORTED"
     kinds = [x for x in [mo.groupdict().get("k")] + [m.groupdict().get("k2") for _v, m in clauses] if x]
     kc = CV.KHOI_CONG[CV.LOAI_TU_NGUON[k.kind]]
-    shapes = {" ".join(m["shape"].lower().split()) for v, m in clauses if v == "cuts" and m["shape"]}
-    hop = ({"thiết diện", "đường tròn", "đường tròn thiết diện"} if a.kind != "axial_section" else
+    shapes = {" ".join(m["shape"].lower().split()) for v, m in clauses if v in ("cuts", "passive_cut_shape") and m["shape"]}
+    hop = ({"thiết diện", "đường tròn", "đường tròn thiết diện", "thiết diện hình tròn", "giao tuyến đường tròn", "đường tròn giao tuyến"} if a.kind != "axial_section" else
            {"thiết diện", "tam giác", "tam giác cân"} if kc.vai_dinh == "đỉnh" else {"thiết diện", "hình chữ nhật"})
-    if (not kinds or any(_KIEU_CONG[x.lower()] != k.kind for x in kinds) or mo["mp"] not in (None, a.plane)
+    if ((not kinds and not (inline_sphere_conn is not None and not kc.co_truc))
+            or any(_KIEU_CONG[x.lower()] != k.kind for x in kinds) or mo["mp"] not in (None, a.plane)
             or len(set(vai)) != len(vai) or (mo.groupdict().get("n") or a.solid) != a.solid or shapes - hop):
         return "SOURCE_OBJECT_MISMATCH"      # a shape word that contradicts the section kind is refused (review M2)
     tam = [(v, m) for v, m in clauses if v in ("center_distance", "through_center")]
     if a.kind in ("at_distance_from_center", "through_center"):
         want = "center_distance" if a.kind == "at_distance_from_center" else "through_center"
-        if kc.co_truc or len(tam) != 1 or tam[0][0] != want or tam[0][1]["c"] not in (None, k.center) \
-                or set(vai) - {want, "cuts"} or a.ratio is not None or a.point is not None:
+        c_lbl = tam[0][1]["c"] or tam[0][1].groupdict().get("c2") if tam else None
+        c2_used = bool(tam and tam[0][1].groupdict().get("c2"))
+        if kc.co_truc or len(tam) != 1 or tam[0][0] != want or c_lbl not in (None, k.center) \
+                or (c2_used and k.center is None) \
+                or set(vai) - {want, "cuts", "passive_cut_shape"} or a.ratio is not None or a.point is not None:
             return "SOURCE_OBJECT_MISMATCH"      # the centre of THIS sphere, one placement, nothing about a base or an axis
         if a.kind == "through_center":
             return None if a.distance is None else "UNGROUNDED_VALUE"
@@ -9529,7 +9603,7 @@ def construction_source_bound(c: LoiGoi, de: str = "") -> bool:
     """
     token = r"[A-Z][0-9]*'?(?:[A-Z][0-9]*'?)*"
     point = r"[A-Z][0-9]*'?"
-    operand = rf"(?:đường thẳng\s+|mặt phẳng\s+)?\(?({token}|đáy)\)?"
+    operand = rf"(?:đường thẳng\s+|cạnh(?:\s+(?:bên|đáy))?\s+|mặt phẳng\s+|mp\s*)?\(?({token}|đáy)\)?"
     a = c.args
     def labels(s):
         return re.findall(point, s)
@@ -9550,9 +9624,15 @@ def construction_source_bound(c: LoiGoi, de: str = "") -> bool:
         if c.fn.startswith("intersect_line_"):
             pattern = rf"(?<![\w'])({point})\s+là\s+giao điểm\s+(?:của\s+)?{operand}\s+(?:và|với)\s+{operand}(?![\w'])"
             pattern_cat = rf"{operand}\s+(?:(?:và|với)\s+{operand}\s+cắt\s+nhau|cắt\s+{operand})\s+(?:tại|ở)\s+(?:(?:điểm|giao\s+điểm)\s+)?({point})(?![\w'])"
+            pattern_cat_tail = re.compile(rf"\s*(?:,\s*(?:và\s+)?|\bvà\s+)cắt\s+{operand}\s+(?:tại|ở)\s+(?:(?:điểm|giao\s+điểm)\s+)?({point})(?![\w'])")
             cand_triples: list[tuple[str, str, str]] = [m.groups() for m in re.finditer(pattern, q)]
             for mc in re.finditer(pattern_cat, q):
                 cand_triples.append((mc[4], mc[1], mc[2] or mc[3]))
+                if mc[3] and mc[1]:
+                    pos_tail = mc.end()
+                    while m_tail := pattern_cat_tail.match(q, pos_tail):
+                        cand_triples.append((m_tail[2], mc[1], m_tail[1]))
+                        pos_tail = m_tail.end()
             for out, x, y in cand_triples:
                 if c.fn == "intersect_line_line":
                     actual = {frozenset(labels(x)), frozenset(labels(y))}

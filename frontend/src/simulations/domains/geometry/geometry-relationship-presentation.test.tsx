@@ -118,7 +118,7 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
 
     const mpRaw = raw.objects.find((o) => o.id === "mp_tiep_dien")!;
     const mpDisp = disp.objects.find((o) => o.id === "mp_tiep_dien")!;
-    expect(mpRaw.notation).toBeNull();
+    expect(mpRaw.notation).toBe("(P)");
     expect(resolveCertifiedPlaneSymbolFromContext(mpDisp, disp, sample.problemText)).toBe("(P)");
     expect(formatPlaneDisplayNotation(mpDisp, disp)).toBe("(P)");
     expect(shortSym(mpDisp, disp)).toBe("(P)");

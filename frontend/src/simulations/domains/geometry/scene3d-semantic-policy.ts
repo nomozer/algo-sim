@@ -13834,7 +13834,11 @@ function buildGoalCompletionSummary(scene: Scene3D, steps: PedagogicalStepItem[]
         : cleanLabel;
 
       const singleDep = (q.depends ?? []).length === 1 ? byId.get(q.depends![0]) : undefined;
-      if (singleDep?.type === "circle3" && vaiTroMien(singleDep) === "section" && /Đường\s+tròn\s+giao\s+của\s+khối\s+cong/iu.test(cleanLabel)) {
+      if (
+        singleDep?.type === "circle3"
+        && vaiTroMien(singleDep) === "section"
+        && /(?:Đường\s+tròn\s+giao\s+của\s+khối\s+cong|^(?:Bán\s+kính|Diện\s+tích)\s+đường\s+tròn$)/iu.test(cleanLabel)
+      ) {
         if (kind === "radius") displayLabel = "Bán kính đường tròn thiết diện";
         else if (kind === "area") displayLabel = "Diện tích hình tròn thiết diện";
       } else if (singleDep?.type === "curved_solid") {
@@ -24506,9 +24510,21 @@ export function buildPedagogicalStepNarration(
       conciseRationale = `${givenNames.length ? `Ngoài các điểm ${givenNames.join(", ")}, mặt` : "Mặt"} phẳng cắt còn gặp ${cutEdges.length === 1 ? "cạnh" : "các cạnh"} ${cutEdges.map(e => e.edge).join(", ")}. Các giao điểm này cùng các đỉnh đã có tạo thành thiết diện ${topologicalPolygonNoun(secPts.length)}.`;
     }
     const outPolyConcise = isParaphraseOrFillerRationale(actionTitle, conciseRationale) ? "" : conciseRationale;
+    const hasSummaryTrace = [canonicalSubtitle, ...normalizedJusts].some((item) =>
+      /giao tuyến trên từng mặt:|định lý giao tuyến song song/iu.test(item),
+    );
     const filteredPolyJusts = [canonicalSubtitle, ...normalizedJusts].filter((item) => {
       const s = item.trim();
-      return s.length > 0 && !_CPPFV_SUBTITLE_FILLER_RE.test(s) && !isTechnicalContinuityBoilerplate(s);
+      if (s.length === 0 || _CPPFV_SUBTITLE_FILLER_RE.test(s) || isTechnicalContinuityBoilerplate(s)) {
+        return false;
+      }
+      if (
+        hasSummaryTrace
+        && /có chung\s+[A-Z0-9′']+\s+và\s+[A-Z0-9′']+\s+nên giao tuyến của chúng là đường thẳng nối hai điểm đó\.?/iu.test(s)
+      ) {
+        return false;
+      }
+      return true;
     });
     const detailedEvidence = filterDistinctEvidence(actionTitle, outPolyConcise, [
       ...filteredPolyJusts,
@@ -24650,7 +24666,10 @@ export function buildPedagogicalStepNarration(
         if (canonicalSubtitle && !isGenericStepBoilerplate(canonicalSubtitle)) {
           extraEvidenceCandidates.push(canonicalSubtitle);
         }
-        conciseRationale = `Giao tuyến ${interSym} song song với ${parNames.join(", ")} theo tính chất giao tuyến của các mặt phẳng chứa đường thẳng song song.`;
+        const subj = /^giao\s+tuyến\b/iu.test(interSym)
+          ? interSym.charAt(0).toUpperCase() + interSym.slice(1)
+          : `Giao tuyến ${interSym}`;
+        conciseRationale = `${subj} song song với ${parNames.join(", ")} theo tính chất giao tuyến của các mặt phẳng chứa đường thẳng song song.`;
         break;
       }
     }
@@ -24791,8 +24810,6 @@ export function buildPedagogicalStepNarration(
         );
       } else if (exTarget.type === "point3") {
         const pSym = shortSym(exTarget);
-        const interRel = findLinePlaneIntersectionMidpoint(exactOrigin, exTarget);
-        const diagRel = !interRel ? findPolygonDiagonalIntersectionRelation(exactOrigin, exTarget) : null;
         const hasBisectorDeps = (exTarget.depends ?? []).some((d) => {
           const dep = byId.get(d);
           return dep?.type === "plane3" && /trung trực/iu.test(`${dep.label ?? ""} ${dep.role ?? ""}`);
@@ -24801,22 +24818,7 @@ export function buildPedagogicalStepNarration(
           pushSafeEvidence(
             `Điểm ${pSym} đồng thời thuộc giao tuyến các mặt phẳng trung trực của cạnh đáy và mặt phẳng trung trực của cạnh bên, nên cách đều tất cả các đỉnh của khối.`,
           );
-        } else if (interRel && pSym) {
-          pushSafeEvidence(
-            `Điểm ${pSym} đồng thời thuộc đường thẳng ${interRel.lineSym} và mặt phẳng ${interRel.planeSym}; vì đường thẳng cắt mặt phẳng nên giao điểm ${pSym} được xác định duy nhất.`,
-          );
-        } else if (diagRel && pSym) {
-          pushSafeEvidence(
-            `Hai đường chéo ${diagRel.d1Sym} và ${diagRel.d2Sym} đồng phẳng trong ${diagRel.polySym} và không song song nên cắt nhau tại điểm duy nhất ${pSym}.`,
-          );
         }
-      } else if (
-        isIntersectionLineOrSegment(scTarget, scene)
-        && !/song song|∥/u.test(conciseRationale)
-      ) {
-        pushSafeEvidence(
-          `Hai mặt phẳng không song song và có điểm chung nên cắt nhau theo một giao tuyến thẳng duy nhất đi qua mọi điểm chung của hai mặt phẳng.`,
-        );
       } else if (exTarget.type === "angle") {
         pushSafeEvidence(
           `Hai tia tạo góc lần lượt nằm trong hai nửa mặt phẳng và cùng vuông góc với giao tuyến tại một điểm, nên góc phẳng này biểu diễn đúng góc nhị diện cần xét.`,
@@ -24830,7 +24832,8 @@ export function buildPedagogicalStepNarration(
     const scTarget = scene.objects.find((x) => x.id === tid) ?? exTarget;
     if (!exTarget || !scTarget) continue;
     if (
-      exTarget.type === "curved_solid"
+      step.epistemicCategory !== "given"
+      && exTarget.type === "curved_solid"
       && exTarget.curved_kind === "ball"
       && !normalizedJusts.some((j) => /đường\s+tròn\s+lớn|elip\s+phối\s+cảnh|đường\s+kính\s+nằm\s+trong/iu.test(j))
     ) {
@@ -24864,22 +24867,11 @@ export function buildPedagogicalStepNarration(
   ]).filter((item) => isSubstantiveJustification(actionTitle, finalConciseRationale, item));
   const fstAnchor = scene.formation?.steps?.[step.anchor] ?? scene.formation?.steps?.find((s) => s.step_index === step.anchor);
   const fRolesAnchor = fstAnchor?.formation_roles ?? [];
-  const hasSphereTarget = step.targetIds.some((tid) => {
-    const o = byId.get(tid);
-    return Boolean(o && (o.type === "sphere3" || (o.type === "curved_solid" && o.curved_kind === "ball")));
-  });
-  const hasSphereDrawingRule = candidateEvidence.some((ev) =>
-    /đường kính nằm trong mặt phẳng|vòng tròn lớn|nét liền|nét đứt/iu.test(ev),
-  );
   const isTrivialSolidClosing =
-    !hasSphereTarget
-    && !hasSphereDrawingRule
-    && (/hoàn thiện\s+(?:hình\s+chóp|tứ\s+diện|hình\s+lăng\s+trụ|hình\s+nón|hình\s+trụ|hình\s+hộp|hình\s+lập\s+phương)/iu.test(actionTitle)
-      || fRolesAnchor.includes("CLOSE_SOLID"));
+    /hoàn thiện\s+(?:hình\s+chóp|tứ\s+diện|hình\s+lăng\s+trụ|hình\s+nón|hình\s+trụ|hình\s+hộp|hình\s+lập\s+phương)/iu.test(actionTitle)
+    || fRolesAnchor.includes("CLOSE_SOLID");
   const isTrivialSetup =
-    !hasSphereTarget
-    && !hasSphereDrawingRule
-    && step.epistemicCategory === "given"
+    step.epistemicCategory === "given"
     && !fRolesAnchor.includes("CONSTRUCT_HEIGHT")
     && !fRolesAnchor.includes("CONSTRUCT_CUTTING_OBJECT")
     && !/(?:⊥|vuông\s+góc|song\s+song|∥|nhị\s+diện|ngoại\s+tiếp|nội\s+tiếp|tiếp\s+xúc|thiết\s+diện|Pythagore|đồng\s+dạng|ba\s+đường)/iu.test(actionTitle);

@@ -1472,4 +1472,200 @@ def test_svpr_aux_plane_on_solid_face_and_edge_line_ref_lifecycle() -> None:
             assert fc[0] not in face_refs, f"background face_plane_ref led focus_ids: {fc}"
 
 
+# ---------------------------------------------------------------------------
+# C175 Phase B: Construction Integrity & Pedagogical Ordering Closure
+# ---------------------------------------------------------------------------
+def _all_step_texts(sc: dict) -> list[str]:
+    out: list[str] = []
+    for ev in sc.get("events") or ():
+        for k in ("learner_text", "explanation", "pedagogical_subtitle", "justification_text"):
+            if ev.get(k):
+                out.append(str(ev[k]))
+    for st in (sc.get("formation") or {}).get("steps") or ():
+        for k in ("learner_text", "pedagogical_subtitle", "justification_text"):
+            if st.get(k):
+                out.append(str(st[k]))
+    return out
+
+
+def _first_step_by_id(sc: dict) -> dict[str, int]:
+    res: dict[str, int] = {}
+    for st in (sc.get("formation") or {}).get("steps") or ():
+        sidx = int(st.get("step_index") or 0)
+        for oid in st.get("created_ids") or ():
+            res.setdefault(str(oid), sidx)
+    return res
+
+
+def test_c175_phase_b_regular_sq_pyramid_no_duplicate_height_or_leaked_length() -> None:
+    from app.simulation.construction.verifier import verify_full_proof_and_scene
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    prompt = (
+        "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và cạnh bên bằng 3a. "
+        "Tính thể tích khối chóp S.ABCD."
+    )
+    br, res = _solve(prompt, "C175_B_REG_SQ_PYR", max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    p0 = res.plans[0]
+    sc = compile_proof_graph_to_scene3d(br.frame, p0.proof_graph, p0.presentation_graph)
+    assert _CC.validate_construction_continuity(sc) == []
+    assert verify_full_proof_and_scene(p0.proof_graph, br.frame.chart_metric, scene3d=sc, strict_node_replay=True).passed
+
+    joined = "\n".join(_all_step_texts(sc))
+    assert "a√7" not in joined, f"Ungrounded derived altitude leaked: {joined}"
+
+    events = sc.get("events") or []
+    assert all(ev.get("object") != "day_ABCD" for ev in events), [(ev.get("step_index"), ev.get("object"), ev.get("learner_text")) for ev in events]
+    height_mentions = [
+        ev for ev in events
+        if "vuông góc" in str(ev.get("learner_text") or "").lower() or "⊥" in str(ev.get("learner_text") or "")
+    ]
+    assert len(height_mentions) == 1, [(ev.get("step_index"), ev.get("learner_text")) for ev in events]
+
+    close_ev = next(ev for ev in events if "solid_main" in (ev.get("objects") or ()))
+    assert not str(close_ev.get("learner_text") or "").startswith("Xác định đỉnh S"), close_ev
+
+
+def test_c175_phase_b_regular_sq_pyramid_center_height_apex_ordering() -> None:
+    from app.simulation.construction.verifier import verify_full_proof_and_scene
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    prompt = (
+        "Cho hình chóp tứ giác đều S.ABCD có đáy là hình vuông cạnh a, tâm O, đường cao SO = 2a. "
+        "Tính thể tích khối chóp S.ABCD."
+    )
+    br, res = _solve(prompt, "C175_B_REG_SQ_CTR_H", max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    p0 = res.plans[0]
+    sc = compile_proof_graph_to_scene3d(br.frame, p0.proof_graph, p0.presentation_graph)
+    assert _CC.validate_construction_continuity(sc) == []
+    assert verify_full_proof_and_scene(p0.proof_graph, br.frame.chart_metric, scene3d=sc, strict_node_replay=True).passed
+
+    first = _first_step_by_id(sc)
+    assert first["O"] < first["S"] <= first["solid_main"], first
+    assert first["O"] < first["seg_S_O"] <= first["solid_main"], first
+    joined = "\n".join(_all_step_texts(sc))
+    assert "SO = 2a" in joined
+    height_mentions = [
+        ev for ev in (sc.get("events") or ())
+        if "⊥" in str(ev.get("learner_text") or "") or "hạ đường vuông góc" in str(ev.get("learner_text") or "").lower()
+    ]
+    assert len(height_mentions) == 1, [ev.get("learner_text") for ev in (sc.get("events") or ())]
+
+
+def test_c175_phase_b_hexagonal_pyramid_shape_class_and_grounded_lengths() -> None:
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    prompt = "Cho hình chóp đều S.ABCDEF có cạnh đáy bằng a và cạnh bên bằng 2a. Tính thể tích khối chóp S.ABCDEF."
+    br, res = _solve(prompt, "C175_B_HEX_PYR", max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+    assert _CC.validate_construction_continuity(sc) == []
+
+    sol = next(o for o in sc["objects"] if o["id"] == "solid_main")
+    assert sol.get("shape_class") == "PYRAMID_LIKE", sol
+    assert sol.get("label") == "Hình chóp", sol
+    joined = "\n".join(_all_step_texts(sc))
+    assert "a√3" not in joined, f"Ungrounded derived altitude leaked on hex pyramid: {joined}"
+    assert "hạ đường vuông góc" not in joined.lower()
+
+
+def test_c175_phase_b_reg_tri_pyramid_circumsphere_excludes_base_center() -> None:
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    prompt = (
+        "Cho hình chóp tam giác đều G.HIJ có cạnh đáy bằng a và cạnh bên bằng 2a. "
+        "Tính bán kính mặt cầu ngoại tiếp hình chóp G.HIJ."
+    )
+    br, res = _solve(prompt, "C175_B_CIRCUM_GHIJ", max_plans=2)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+    assert _CC.validate_construction_continuity(sc) == []
+
+    sol = next(o for o in sc["objects"] if o["id"] == "solid_main")
+    assert sol.get("vertex_ids") == ["G", "H", "I", "J"], sol.get("vertex_ids")
+    day_pl = next((o for o in sc["objects"] if o["id"] == "day_HIJ"), None)
+    assert day_pl is not None and day_pl.get("notation") == "(HIJ)", day_pl
+
+    joined = "\n".join(_all_step_texts(sc))
+    assert "(HIJO)" not in joined
+    assert "G, H, I, J, O" not in joined
+    assert "KO = R" not in joined
+    assert "a√33" not in joined
+
+
+@pytest.mark.parametrize(
+    ("cid", "prompt", "expected_h"),
+    [
+        (
+            "C175_B_OBLIQUE_VERTEX_FOOT",
+            "Cho hình lăng trụ ABC.A1B1C1 có đáy ABC là tam giác vuông cân tại A, AB = 3a. "
+            "Hình chiếu vuông góc của A1 lên (ABC) là B và A1B = 5a. Tính thể tích khối lăng trụ ABC.A1B1C1.",
+            "5a",
+        ),
+        (
+            "C175_B_OBLIQUE_MIDPOINT_FOOT",
+            "Cho lăng trụ xiên ABC.A'B'C' có đáy ABC là tam giác đều cạnh 4a. "
+            "Hình chiếu vuông góc của đỉnh A' xuống mặt phẳng (ABC) trùng với trung điểm H của cạnh AB, "
+            "biết A'H = 6a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+            "6a",
+        ),
+    ],
+)
+def test_c175_phase_b_oblique_prism_altitude_step_and_no_derived_lateral_length(
+    cid: str, prompt: str, expected_h: str
+) -> None:
+    from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    norm_prompt = normalize_for_slm_grounding(prompt, normalizer_version="v4").canonical_text
+    br, res = _solve(norm_prompt, cid, max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+    assert _CC.validate_construction_continuity(sc) == []
+
+    fsteps = (sc.get("formation") or {}).get("steps") or []
+    assert any("CONSTRUCT_HEIGHT" in (st.get("formation_roles") or ()) for st in fsteps), [
+        (st.get("formation_roles"), st.get("learner_text")) for st in fsteps
+    ]
+    assert any(o.get("perpendicular_witness") is not None for o in sc["objects"] if o.get("type") == "segment3")
+    joined = "\n".join(_all_step_texts(sc))
+    assert expected_h in joined
+    assert "a√34" not in joined, f"Derived lateral length leaked: {joined}"
+    assert "2a√13" not in joined and "4a√3" not in joined
+
+
+def test_c175_phase_b_tetra_insphere_perp_witness_and_no_ungrounded_height() -> None:
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    prompt = "Cho tứ diện đều ABCD cạnh a. Tính bán kính mặt cầu nội tiếp tứ diện ABCD."
+    br, res = _solve(prompt, "C175_B_TETRA_INSPH", max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+    assert _CC.validate_construction_continuity(sc) == []
+
+    joined = "\n".join(_all_step_texts(sc))
+    assert "a√6" not in joined, f"Ungrounded derived altitude leaked: {joined}"
+    rad = next(o for o in sc["objects"] if o["id"] == "seg_circ_radius_sph_in")
+    assert rad.get("perpendicular_witness") is not None, "Insphere contact radius must carry certified perpendicular_witness"
+
+
+def test_c175_phase_b_skew_common_perp_clean_learner_names() -> None:
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    prompt = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với (ABCD) và SA = a. "
+        "Tính khoảng cách giữa hai đường thẳng SB và AD."
+    )
+    br, res = _solve(prompt, "C175_B_SKEW_CLEAN", max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+    assert _CC.validate_construction_continuity(sc) == []
+
+    joined = "\n".join(_all_step_texts(sc))
+    assert "P1" not in joined and "P2" not in joined, f"Machine symbol leaked: {joined}"
+
+
+
 

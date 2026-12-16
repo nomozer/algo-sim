@@ -35,6 +35,56 @@ ERR_INVALID_REF = "INVALID_REFERENCE"
 ERR_UNSUPPORTED_OP = "UNSUPPORTED_OPERATOR"
 
 
+def classify_polyhedron_shape(poly: Any) -> tuple[str, str]:
+    """Classify a `Polyhedron` deterministically from vertex/face topology: `(shape_class, vi_label)`."""
+    verts = getattr(poly, "vertices", None) or ()
+    faces = [list(f) for f in (getattr(poly, "faces", None) or ()) if len(f) >= 3]
+    v_cnt = len(verts)
+    if faces and v_cnt >= 6:
+        for i in range(len(faces)):
+            f1 = faces[i]
+            s1 = set(f1)
+            if len(s1) * 2 != v_cnt:
+                continue
+            for j in range(i + 1, len(faces)):
+                f2 = faces[j]
+                if len(f2) == len(f1) and s1.isdisjoint(f2) and len(s1 | set(f2)) == v_cnt:
+                    return ("PRISM_LIKE", "Hình lăng trụ")
+    if faces and any(len(set(f)) == v_cnt - 1 for f in faces):
+        return ("PYRAMID_LIKE", "Tứ diện" if v_cnt == 4 else "Hình chóp")
+    if v_cnt == 4:
+        return ("PYRAMID_LIKE", "Tứ diện")
+    if v_cnt == 5:
+        return ("PYRAMID_LIKE", "Hình chóp")
+    if v_cnt >= 6:
+        return ("PRISM_LIKE", "Hình lăng trụ")
+    return ("PYRAMID_LIKE", "Khối đa diện")
+
+
+def polyhedron_vertex_ids(
+    poly: Any,
+    points_map: dict[str, Any],
+    *,
+    fallback_ids: Iterable[str] = (),
+) -> list[str]:
+    """Map `poly.vertices` strictly to matching vertex point IDs in `points_map` (excluding interior points)."""
+    verts = getattr(poly, "vertices", None) or ()
+    if not verts:
+        return [str(x) for x in fallback_ids]
+    coord_to_pid: dict[tuple[Any, Any, Any], str] = {}
+    for pid, val in sorted(points_map.items()):
+        pt_v = getattr(val, "exact_value", val)
+        if hasattr(pt_v, "x") and hasattr(pt_v, "y") and hasattr(pt_v, "z"):
+            coord_to_pid[(pt_v.x, pt_v.y, pt_v.z)] = str(pid)
+    vids: list[str] = []
+    for pv in verts:
+        pid = coord_to_pid.get((pv.x, pv.y, pv.z))
+        if pid is None:
+            return [str(x) for x in fallback_ids]
+        vids.append(pid)
+    return vids
+
+
 class GraphValidationError(ValueError):
     """Fail-closed validation error for `ConstructionProofGraph`."""
 
@@ -568,7 +618,7 @@ def learner_display_names(
             if cand not in taken_pts and cand not in used_derived_labels:
                 return cand
         lead = pid.split("_")[0]
-        if _TEXTBOOK_POINT.match(lead) and lead not in taken_pts and lead not in used_derived_labels:
+        if re.fullmatch(r"[A-Z]", lead) and lead not in taken_pts and lead not in used_derived_labels:
             return lead
         return next(
             (c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in taken_pts and c not in used_derived_labels),
@@ -620,7 +670,7 @@ def learner_display_names(
                     if _matched:
                         _idx_to_pid[_idx_v] = _matched
             for _face in _poly.faces:
-                if len(_face) >= 4 and all(_idx in _idx_to_pid for _idx in _face):
+                if len(_face) >= 3 and all(_idx in _idx_to_pid for _idx in _face):
                     solid_face_vertex_lists.append([_idx_to_pid[_idx] for _idx in _face])
 
     taken_spheres: set[str] = set()
@@ -744,13 +794,7 @@ def learner_display_names(
             }.get(ckind, "Khối tròn xoay")
 
         elif o.object_kind == "solid":
-            v_cnt = len(getattr(val, "vertices", None) or ())
-            if v_cnt == 4:
-                named[oid] = "Tứ diện"
-            elif v_cnt == 5:
-                named[oid] = "Hình chóp"
-            else:
-                named[oid] = "Hình lăng trụ" if v_cnt >= 6 else "Khối đa diện"
+            _, named[oid] = classify_polyhedron_shape(val)
 
         elif o.object_kind == "section":
             poly = getattr(val, "polygon", None) or ()
@@ -2167,7 +2211,17 @@ def project_to_presentation_graph(
             sph_sym = _obj_sym(out_objs[0], full_names)
 
             solid_obj = proof_graph.objects.get(solid_id)
-            v_ids = list((solid_obj.metadata.get("vertex_ids") or ()) if solid_obj else ())
+            raw_v_ids = list((solid_obj.metadata.get("vertex_ids") or ()) if solid_obj else ())
+            if solid_obj is not None and hasattr(solid_obj.exact_value, "vertices"):
+                given_pts_map = {
+                    oid: o for oid, o in proof_graph.objects.items()
+                    if o.object_kind == "point3" and hasattr(o.exact_value, "x")
+                }
+                v_ids = polyhedron_vertex_ids(
+                    solid_obj.exact_value, given_pts_map, fallback_ids=raw_v_ids
+                )
+            else:
+                v_ids = raw_v_ids
             if not v_ids:
                 v_ids = [oid for oid, o in sorted(proof_graph.objects.items()) if o.object_kind == "point3" and o.origin == "GIVEN_OBJECT"][:6]
             v_desc = ", ".join(_obj_sym(vid, full_names) for vid in v_ids) if v_ids else "tất cả đỉnh"

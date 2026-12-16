@@ -1022,22 +1022,41 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         (o.display_group ?? []).includes("target")
         || goalDepIds.has(o.id)
         || Boolean(o.perpendicular_witness);
-      const hasSolidOrCurved = visibleSolids.length > 0 || rawVisible.some((s) => s.type === "curved_solid");
-      if (hasSolidOrCurved && !isTarget) {
+      const isBoundaryOrInter =
+        o.semantic_role === "BOUNDARY_AND_INTERSECTION"
+        || (o.depends ?? []).filter((id) => byId.get(id)?.type === "plane3").length >= 2;
+      if (!isTarget && isObjectActiveAtStepByContract(scene, o, step) === false) {
         return false;
       }
-      if (!isTarget) {
-        const deps = (o.depends ?? []).filter((id) => byId.get(id)?.type === "point3");
-        if (
-          deps.length === 2
-          && rawVisible.some(
-            (s) =>
-              s.type === "segment3"
-              && deps.every((d) => (s.endpoint_ids ?? s.depends ?? []).includes(d)),
-          )
-        ) {
-          return false;
-        }
+      const deps = (o.depends ?? []).filter((id) => byId.get(id)?.type === "point3");
+      const matchesSegment =
+        deps.length === 2
+        && rawVisible.some(
+          (s) =>
+            s.type === "segment3"
+            && deps.every((d) => (s.endpoint_ids ?? s.depends ?? []).includes(d)),
+        );
+      const matchesSolidEdge =
+        deps.length === 2
+        && visibleSolids.some((sol) => {
+          const vids = sol.vertex_ids ?? [];
+          return (sol.faces ?? []).some((f) =>
+            f.some((vi, idx) => {
+              const aId = vids[vi];
+              const bId = vids[f[(idx + 1) % f.length]!];
+              return (
+                aId && bId
+                && ((aId === deps[0] && bId === deps[1]) || (aId === deps[1] && bId === deps[0]))
+              );
+            }),
+          );
+        });
+      if (!isTarget && (matchesSegment || matchesSolidEdge)) {
+        return false;
+      }
+      const hasSolidOrCurved = visibleSolids.length > 0 || rawVisible.some((s) => s.type === "curved_solid");
+      if (hasSolidOrCurved && !isTarget && !isBoundaryOrInter) {
+        return false;
       }
       return true;
     }
@@ -1258,9 +1277,14 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
     const isCurvedCapPlane =
       curvedVolumes.some((cv) => cv.kind === "cone" || cv.kind === "cylinder")
-      && (pl.coincides_with_solid_face === true || pl.visual_role === "solid_face_plane");
+      && (pl.coincides_with_solid_face === true || pl.visual_role === "solid_face_plane" || pl.surface_role === "SOLID_FACE");
     const isBaseRef =
-      /mp_day|day_tren|cau_sph_out_[123]/i.test(pl.id)
+      pl.surface_role === "SOLID_FACE"
+      || pl.surface_role === "BASE_REGION"
+      || pl.visual_role === "solid_face_plane"
+      || pl.coincides_with_solid_face === true
+      || (pl.formation_roles ?? []).includes("CONSTRUCT_BASE")
+      || (pl.formation_roles ?? []).includes("CONSTRUCT_TRANSLATED_FACE")
       || (curvedVolumes.some((cv) => cv.kind === "cone" || cv.kind === "cylinder")
         && pl.surface_role === "CUTTING_PLANE"
         && pl.point
@@ -2078,7 +2102,16 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     const k = segKey(a3, b3);
     const isDistTarget = semantics.targetDistanceSegKeys.has(k);
     const isSkewTarget = semantics.targetSkewSegKeys.has(k);
-    const isTarget = isDistTarget || isSkewTarget || (obj.display_group ?? []).includes("target") || semantics.goalDepIds.has(obj.id);
+    const isPrimaryAtStep = Boolean(
+      scene.formation?.steps?.find((fs) => fs.step_index === step)?.created_ids?.includes(obj.id)
+      || scene.events?.[step]?.object === obj.id,
+    );
+    const isTarget =
+      isDistTarget
+      || isSkewTarget
+      || (obj.display_group ?? []).includes("target")
+      || semantics.goalDepIds.has(obj.id)
+      || isPrimaryAtStep;
     const isSkewOrInter = isSkewTarget || obj.semantic_role === "BOUNDARY_AND_INTERSECTION";
     totalSemanticLines += 1;
     const color = isDistTarget
@@ -2152,10 +2185,18 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
 
   for (const o of visibleObjects) {
     if (o.type !== "segment3") continue;
+    const isLatBoundary =
+      (o.formation_roles ?? []).includes("CONSTRUCT_LATERAL_BOUNDARY")
+      || Boolean(o.boundary_edge_ids?.length);
+    if (isLatBoundary && latPerpSegmentsCount > 1 && !semantics.goalDepIds.has(o.id)) continue;
     const sw = o.perpendicular_witness ?? o.annotation?.witness;
     if (!sw?.foot || !sw.marker?.u || !sw.marker?.v) continue;
     if (typeof sw.min_step === "number" && step < sw.min_step) continue;
-    if (sw.status !== "PROVEN" && typeof sw.min_step !== "number" && !semantics.goalDepIds.has(o.id)) continue;
+    const isProvenOrVerified =
+      sw.status === "PROVEN"
+      || sw.status === "ENGINE_VERIFIED"
+      || sw.can_present_as_proven === true;
+    if (!isProvenOrVerified && typeof sw.min_step !== "number" && !semantics.goalDepIds.has(o.id)) continue;
     preRightAngles.push({
       at3: rotateByQuat(toVec3(sw.foot), quat),
       u: rotateByQuat(toVec3(sw.marker.u), quat),
@@ -2639,6 +2680,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       const uN = norm3(uRaw);
       const vN = norm3(vRaw);
       if (len3(uN) < 0.5 || len3(vN) < 0.5) return;
+      if (Math.abs(dot3(uN, vN)) > 0.08) return;
       if (isCoplanarOrRedundantRightAngleMarker(at3, uN, vN, drawnRightAngles)) return;
       drawnRightAngles.push({ foot: at3, u: uN, v: vN });
       const p0 = add3(at3, scale3(uN, legWorld));

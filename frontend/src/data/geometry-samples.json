@@ -6794,7 +6794,8 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         7
         ],
         "active_windows": [
          [
@@ -6980,7 +6981,8 @@
         "first_step": 6,
         "hide_after_step": null,
         "active_steps": [
-         6
+         6,
+         7
         ],
         "active_windows": [
          [
@@ -8172,7 +8174,8 @@
          "sab"
         ],
         "focus_ids": [
-         "goc"
+         "bc",
+         "chop"
         ],
         "readout_ids": [
          "goc"
@@ -8685,7 +8688,9 @@
        "visibility_lifecycle": {
         "first_step": 0,
         "hide_after_step": null,
-        "active_steps": [],
+        "active_steps": [
+         8
+        ],
         "active_windows": [
          [
           0,
@@ -9021,7 +9026,8 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         8
         ],
         "active_windows": [
          [
@@ -10553,7 +10559,8 @@
          "sc"
         ],
         "focus_ids": [
-         "kc"
+         "S",
+         "chop"
         ],
         "readout_ids": [
          "kc"
@@ -11061,7 +11068,10 @@
        "visibility_lifecycle": {
         "first_step": 0,
         "hide_after_step": null,
-        "active_steps": [],
+        "active_steps": [
+         6,
+         7
+        ],
         "active_windows": [
          [
           0,
@@ -11398,7 +11408,9 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         6,
+         7
         ],
         "active_windows": [
          [
@@ -12705,7 +12717,8 @@
          "day_ABCD"
         ],
         "focus_ids": [
-         "V"
+         "S",
+         "chop"
         ],
         "readout_ids": [
          "V"
@@ -12740,7 +12753,8 @@
          "day_ABCD"
         ],
         "focus_ids": [
-         "d"
+         "S",
+         "chop"
         ],
         "readout_ids": [
          "V",
@@ -13109,7 +13123,9 @@
         "first_step": 1,
         "hide_after_step": null,
         "active_steps": [
-         1
+         1,
+         2,
+         3
         ],
         "active_windows": [
          [
@@ -13396,7 +13412,7 @@
          "cau"
         ],
         "focus_ids": [
-         "R"
+         "cau"
         ],
         "readout_ids": [
          "R"
@@ -13420,7 +13436,7 @@
          "cau"
         ],
         "focus_ids": [
-         "V"
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -13520,13 +13536,13 @@
       },
       {
        "step_index": 4,
-       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+       "narration": "Quan sát Bán kính đường tròn trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 5,
-       "narration": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+       "narration": "Quan sát Diện tích đường tròn trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -13560,13 +13576,13 @@
        "view_index": 4,
        "frame_lo": 4,
        "frame_hi": 4,
-       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D."
+       "narration": "Quan sát Bán kính đường tròn trên mô hình 3D."
       },
       {
        "view_index": 5,
        "frame_lo": 5,
        "frame_hi": 5,
-       "narration": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D."
+       "narration": "Quan sát Diện tích đường tròn trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -13751,7 +13767,9 @@
         "first_step": 1,
         "hide_after_step": null,
         "active_steps": [
-         1
+         1,
+         4,
+         5
         ],
         "active_windows": [
          [
@@ -13843,7 +13861,7 @@
        "id": "C",
        "label": "Đường tròn giao của (S) và (P)",
        "notation": null,
-       "reference": "Đường tròn giao của khối cong và (P)",
+       "reference": "đường tròn",
        "role": "Đường tròn",
        "display_label": "Đường tròn giao của (S) và (P)",
        "type": "circle3",
@@ -13913,7 +13931,9 @@
         "first_step": 3,
         "hide_after_step": null,
         "active_steps": [
-         3
+         3,
+         4,
+         5
         ],
         "active_windows": [
          [
@@ -13931,11 +13951,11 @@
       },
       {
        "id": "r",
-       "label": "Bán kính «Đường tròn giao của khối cong và (P)»",
+       "label": "Bán kính đường tròn",
        "notation": null,
        "reference": "Bán kính đường tròn",
        "role": "Bán kính",
-       "display_label": "Bán kính «Đường tròn giao của khối cong và (P)»",
+       "display_label": "Bán kính đường tròn",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -13975,7 +13995,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (P)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -13992,11 +14012,11 @@
       },
       {
        "id": "S",
-       "label": "Diện tích «Đường tròn giao của khối cong và (P)»",
+       "label": "Diện tích đường tròn",
        "notation": null,
        "reference": "Diện tích đường tròn",
        "role": "Diện tích",
-       "display_label": "Diện tích «Đường tròn giao của khối cong và (P)»",
+       "display_label": "Diện tích đường tròn",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -14036,7 +14056,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (P)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -14148,11 +14168,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
-       "display_label": "Bán kính «Đường tròn giao của khối cong và (P)»",
+       "explanation": "Quan sát Bán kính đường tròn trên mô hình 3D.",
+       "display_label": "Bán kính đường tròn",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+       "learner_text": "Quan sát Bán kính đường tròn trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -14163,7 +14183,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (P)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -14178,11 +14198,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
-       "display_label": "Diện tích «Đường tròn giao của khối cong và (P)»",
+       "explanation": "Quan sát Diện tích đường tròn trên mô hình 3D.",
+       "display_label": "Diện tích đường tròn",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+       "learner_text": "Quan sát Diện tích đường tròn trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -14193,7 +14213,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (P)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -14307,13 +14327,14 @@
          "r"
         ],
         "focus_ids": [
-         "r"
+         "C",
+         "cau"
         ],
         "readout_ids": [
          "R",
          "r"
         ],
-        "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+        "learner_text": "Quan sát Bán kính đường tròn trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -14334,14 +14355,15 @@
          "r"
         ],
         "focus_ids": [
-         "S"
+         "C",
+         "cau"
         ],
         "readout_ids": [
          "R",
          "S",
          "r"
         ],
-        "learner_text": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+        "learner_text": "Quan sát Diện tích đường tròn trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -14429,13 +14451,13 @@
       },
       {
        "step_index": 2,
-       "narration": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
+       "narration": "Quan sát Thể tích hình trụ trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 3,
-       "narration": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
+       "narration": "Quan sát Diện tích mặt cong của hình trụ trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
@@ -14463,13 +14485,13 @@
        "view_index": 2,
        "frame_lo": 2,
        "frame_hi": 2,
-       "narration": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D."
+       "narration": "Quan sát Thể tích hình trụ trên mô hình 3D."
       },
       {
        "view_index": 3,
        "frame_lo": 3,
        "frame_hi": 3,
-       "narration": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D."
+       "narration": "Quan sát Diện tích mặt cong của hình trụ trên mô hình 3D."
       },
       {
        "view_index": 4,
@@ -14660,7 +14682,7 @@
        "id": "tru",
        "label": "hình trụ",
        "notation": null,
-       "reference": "Hình trụ đáy tâm O, tâm đáy trên O′, qua A",
+       "reference": "hình trụ",
        "role": "Hình trụ đáy tâm O, tâm đáy trên O′, qua A",
        "display_label": "hình trụ",
        "type": "curved_solid",
@@ -14744,7 +14766,10 @@
         "first_step": 1,
         "hide_after_step": null,
         "active_steps": [
-         1
+         1,
+         2,
+         3,
+         4
         ],
         "active_windows": [
          [
@@ -14762,11 +14787,11 @@
       },
       {
        "id": "V",
-       "label": "Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A»",
+       "label": "Thể tích hình trụ",
        "notation": null,
        "reference": "Thể tích khối cong",
        "role": "Thể tích khối",
-       "display_label": "Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A»",
+       "display_label": "Thể tích hình trụ",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -14806,7 +14831,7 @@
          "tru"
         ],
         "subject_labels": [
-         "Hình trụ đáy tâm O, tâm đáy trên O′, qua A"
+         "hình trụ"
         ],
         "subject_types": [
          "curved_solid"
@@ -14823,11 +14848,11 @@
       },
       {
        "id": "Sxq",
-       "label": "Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A»",
+       "label": "Diện tích mặt cong của hình trụ",
        "notation": null,
        "reference": "Diện tích mặt cong của khối cong",
        "role": "Diện tích mặt cong",
-       "display_label": "Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A»",
+       "display_label": "Diện tích mặt cong của hình trụ",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -14867,7 +14892,7 @@
          "tru"
         ],
         "subject_labels": [
-         "Hình trụ đáy tâm O, tâm đáy trên O′, qua A"
+         "hình trụ"
         ],
         "subject_types": [
          "curved_solid"
@@ -15011,11 +15036,11 @@
        "depends": [
         "tru"
        ],
-       "explanation": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
-       "display_label": "Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A»",
+       "explanation": "Quan sát Thể tích hình trụ trên mô hình 3D.",
+       "display_label": "Thể tích hình trụ",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
+       "learner_text": "Quan sát Thể tích hình trụ trên mô hình 3D.",
        "visible_prerequisites": [
         "tru"
        ],
@@ -15026,7 +15051,7 @@
          "tru"
         ],
         "subject_labels": [
-         "Hình trụ đáy tâm O, tâm đáy trên O′, qua A"
+         "hình trụ"
         ],
         "subject_types": [
          "curved_solid"
@@ -15041,11 +15066,11 @@
        "depends": [
         "tru"
        ],
-       "explanation": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
-       "display_label": "Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A»",
+       "explanation": "Quan sát Diện tích mặt cong của hình trụ trên mô hình 3D.",
+       "display_label": "Diện tích mặt cong của hình trụ",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
+       "learner_text": "Quan sát Diện tích mặt cong của hình trụ trên mô hình 3D.",
        "visible_prerequisites": [
         "tru"
        ],
@@ -15056,7 +15081,7 @@
          "tru"
         ],
         "subject_labels": [
-         "Hình trụ đáy tâm O, tâm đáy trên O′, qua A"
+         "hình trụ"
         ],
         "subject_types": [
          "curved_solid"
@@ -15154,12 +15179,12 @@
          "tru"
         ],
         "focus_ids": [
-         "V"
+         "tru"
         ],
         "readout_ids": [
          "V"
         ],
-        "learner_text": "Quan sát Thể tích «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
+        "learner_text": "Quan sát Thể tích hình trụ trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -15179,13 +15204,13 @@
          "tru"
         ],
         "focus_ids": [
-         "Sxq"
+         "tru"
         ],
         "readout_ids": [
          "Sxq",
          "V"
         ],
-        "learner_text": "Quan sát Diện tích mặt cong của «Hình trụ đáy tâm O, tâm đáy trên O′, qua A» trên mô hình 3D.",
+        "learner_text": "Quan sát Diện tích mặt cong của hình trụ trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -15206,7 +15231,7 @@
          "tru"
         ],
         "focus_ids": [
-         "h"
+         "tru"
         ],
         "readout_ids": [
          "Sxq",
@@ -15326,7 +15351,7 @@
       },
       {
        "step_index": 6,
-       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D.",
+       "narration": "Quan sát Bán kính đường tròn trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -15372,7 +15397,7 @@
        "view_index": 6,
        "frame_lo": 6,
        "frame_hi": 6,
-       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D."
+       "narration": "Quan sát Bán kính đường tròn trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -15545,7 +15570,7 @@
        "id": "tru",
        "label": "hình trụ",
        "notation": null,
-       "reference": "Hình trụ đáy tâm O, tâm đáy trên O′",
+       "reference": "hình trụ",
        "role": "Hình trụ đáy tâm O, tâm đáy trên O′",
        "display_label": "hình trụ",
        "type": "curved_solid",
@@ -15624,7 +15649,8 @@
         "first_step": 1,
         "hide_after_step": null,
         "active_steps": [
-         1
+         1,
+         6
         ],
         "active_windows": [
          [
@@ -15905,11 +15931,11 @@
       },
       {
        "id": "C",
-       "label": "Đường tròn giao của «Hình trụ đáy tâm O, tâm đáy trên O′» và (α)",
+       "label": "Đường tròn giao của hình trụ và (α)",
        "notation": null,
-       "reference": "Đường tròn giao của khối cong và (α)",
+       "reference": "đường tròn",
        "role": "Đường tròn",
-       "display_label": "Đường tròn giao của «Hình trụ đáy tâm O, tâm đáy trên O′» và (α)",
+       "display_label": "Đường tròn giao của hình trụ và (α)",
        "type": "circle3",
        "render": "circle",
        "display_role": "visual_owner",
@@ -15977,7 +16003,8 @@
         "first_step": 5,
         "hide_after_step": null,
         "active_steps": [
-         5
+         5,
+         6
         ],
         "active_windows": [
          [
@@ -15995,11 +16022,11 @@
       },
       {
        "id": "r",
-       "label": "Bán kính «Đường tròn giao của khối cong và (α)»",
+       "label": "Bán kính đường tròn",
        "notation": null,
        "reference": "Bán kính đường tròn",
        "role": "Bán kính",
-       "display_label": "Bán kính «Đường tròn giao của khối cong và (α)»",
+       "display_label": "Bán kính đường tròn",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -16039,7 +16066,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (α)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -16183,8 +16210,8 @@
         "tru",
         "P"
        ],
-       "explanation": "Dựng đường tròn giao của «Hình trụ đáy tâm O, tâm đáy trên O′» và (α).",
-       "display_label": "Đường tròn giao của «Hình trụ đáy tâm O, tâm đáy trên O′» và (α)",
+       "explanation": "Dựng đường tròn giao của hình trụ và (α).",
+       "display_label": "Đường tròn giao của hình trụ và (α)",
        "semantic_kind": "GEOMETRY_CONSTRUCTION",
        "details": {
         "value": {
@@ -16202,7 +16229,7 @@
          "radius_sq": "4"
         }
        },
-       "learner_text": "Dựng đường tròn giao của «Hình trụ đáy tâm O, tâm đáy trên O′» và (α).",
+       "learner_text": "Dựng đường tròn giao của hình trụ và (α).",
        "visible_prerequisites": [
         "P",
         "tru"
@@ -16215,11 +16242,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D.",
-       "display_label": "Bán kính «Đường tròn giao của khối cong và (α)»",
+       "explanation": "Quan sát Bán kính đường tròn trên mô hình 3D.",
+       "display_label": "Bán kính đường tròn",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D.",
+       "learner_text": "Quan sát Bán kính đường tròn trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -16230,7 +16257,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (α)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -16388,7 +16415,7 @@
         "readout_ids": [
          "R"
         ],
-        "learner_text": "Dựng đường tròn giao của «Hình trụ đáy tâm O, tâm đáy trên O′» và (α).",
+        "learner_text": "Dựng đường tròn giao của hình trụ và (α).",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -16414,13 +16441,14 @@
          "truc"
         ],
         "focus_ids": [
-         "r"
+         "C",
+         "tru"
         ],
         "readout_ids": [
          "R",
          "r"
         ],
-        "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (α)» trên mô hình 3D.",
+        "learner_text": "Quan sát Bán kính đường tròn trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -16535,13 +16563,13 @@
       },
       {
        "step_index": 4,
-       "narration": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+       "narration": "Quan sát Thể tích hình nón trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 5,
-       "narration": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+       "narration": "Quan sát Diện tích mặt cong của hình nón trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -16575,13 +16603,13 @@
        "view_index": 4,
        "frame_lo": 4,
        "frame_hi": 4,
-       "narration": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D."
+       "narration": "Quan sát Thể tích hình nón trên mô hình 3D."
       },
       {
        "view_index": 5,
        "frame_lo": 5,
        "frame_hi": 5,
-       "narration": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D."
+       "narration": "Quan sát Diện tích mặt cong của hình nón trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -16691,7 +16719,11 @@
        "visibility_lifecycle": {
         "first_step": 0,
         "hide_after_step": null,
-        "active_steps": [],
+        "active_steps": [
+         3,
+         4,
+         5
+        ],
         "active_windows": [
          [
           0,
@@ -16767,7 +16799,7 @@
        "id": "non",
        "label": "hình nón",
        "notation": null,
-       "reference": "Hình nón đáy tâm O, đỉnh S, qua A",
+       "reference": "hình nón",
        "role": "Hình nón đáy tâm O, đỉnh S, qua A",
        "display_label": "hình nón",
        "type": "curved_solid",
@@ -16851,7 +16883,10 @@
         "first_step": 1,
         "hide_after_step": null,
         "active_steps": [
-         1
+         1,
+         3,
+         4,
+         5
         ],
         "active_windows": [
          [
@@ -16951,11 +16986,11 @@
       },
       {
        "id": "V",
-       "label": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "label": "Thể tích hình nón",
        "notation": null,
        "reference": "Thể tích khối cong",
        "role": "Thể tích khối",
-       "display_label": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "display_label": "Thể tích hình nón",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -16995,7 +17030,7 @@
          "non"
         ],
         "subject_labels": [
-         "Hình nón đáy tâm O, đỉnh S, qua A"
+         "hình nón"
         ],
         "subject_types": [
          "curved_solid"
@@ -17012,11 +17047,11 @@
       },
       {
        "id": "Sxq",
-       "label": "Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "label": "Diện tích mặt cong của hình nón",
        "notation": null,
        "reference": "Diện tích mặt cong của khối cong",
        "role": "Diện tích mặt cong",
-       "display_label": "Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "display_label": "Diện tích mặt cong của hình nón",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -17056,7 +17091,7 @@
          "non"
         ],
         "subject_labels": [
-         "Hình nón đáy tâm O, đỉnh S, qua A"
+         "hình nón"
         ],
         "subject_types": [
          "curved_solid"
@@ -17288,11 +17323,11 @@
        "depends": [
         "non"
        ],
-       "explanation": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
-       "display_label": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "explanation": "Quan sát Thể tích hình nón trên mô hình 3D.",
+       "display_label": "Thể tích hình nón",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+       "learner_text": "Quan sát Thể tích hình nón trên mô hình 3D.",
        "visible_prerequisites": [
         "non"
        ],
@@ -17303,7 +17338,7 @@
          "non"
         ],
         "subject_labels": [
-         "Hình nón đáy tâm O, đỉnh S, qua A"
+         "hình nón"
         ],
         "subject_types": [
          "curved_solid"
@@ -17318,11 +17353,11 @@
        "depends": [
         "non"
        ],
-       "explanation": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
-       "display_label": "Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "explanation": "Quan sát Diện tích mặt cong của hình nón trên mô hình 3D.",
+       "display_label": "Diện tích mặt cong của hình nón",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+       "learner_text": "Quan sát Diện tích mặt cong của hình nón trên mô hình 3D.",
        "visible_prerequisites": [
         "non"
        ],
@@ -17333,7 +17368,7 @@
          "non"
         ],
         "subject_labels": [
-         "Hình nón đáy tâm O, đỉnh S, qua A"
+         "hình nón"
         ],
         "subject_types": [
          "curved_solid"
@@ -17422,7 +17457,8 @@
          "non"
         ],
         "focus_ids": [
-         "l"
+         "S",
+         "non"
         ],
         "readout_ids": [
          "l"
@@ -17449,13 +17485,14 @@
          "non"
         ],
         "focus_ids": [
-         "V"
+         "S",
+         "non"
         ],
         "readout_ids": [
          "V",
          "l"
         ],
-        "learner_text": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+        "learner_text": "Quan sát Thể tích hình nón trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -17477,14 +17514,15 @@
          "non"
         ],
         "focus_ids": [
-         "Sxq"
+         "S",
+         "non"
         ],
         "readout_ids": [
          "Sxq",
          "V",
          "l"
         ],
-        "learner_text": "Quan sát Diện tích mặt cong của «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+        "learner_text": "Quan sát Diện tích mặt cong của hình nón trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -17808,7 +17846,7 @@
        "id": "non",
        "label": "hình nón",
        "notation": null,
-       "reference": "Hình nón đáy tâm O, đỉnh S, qua A",
+       "reference": "hình nón",
        "role": "Hình nón đáy tâm O, đỉnh S, qua A",
        "display_label": "hình nón",
        "type": "curved_solid",
@@ -17891,7 +17929,8 @@
         "first_step": 1,
         "hide_after_step": null,
         "active_steps": [
-         1
+         1,
+         4
         ],
         "active_windows": [
          [
@@ -18085,7 +18124,8 @@
         "first_step": 3,
         "hide_after_step": null,
         "active_steps": [
-         3
+         3,
+         4
         ],
         "active_windows": [
          [
@@ -18404,7 +18444,8 @@
          "td"
         ],
         "focus_ids": [
-         "Std"
+         "non",
+         "td"
         ],
         "readout_ids": [
          "Std"

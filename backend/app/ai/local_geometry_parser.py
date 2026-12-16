@@ -3789,26 +3789,44 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
              "solid_id": builder._primary_solid_id})
         mapped_fact = True
 
-    # 5g. Line-plane intersection point: "(Gọi )?I là giao điểm của AC' và mặt phẳng (A'BD)" or "Mặt phẳng (SAD) và đường thẳng ME cắt nhau tại I"
+    # 5g. Line-plane intersection point: "(Gọi )?I là giao điểm của AC' và mặt phẳng (A'BD)" or "Mặt phẳng (MNP) cắt cạnh SB tại E và cắt cạnh SD tại F"
+    _rx_s119_tail = re.compile(
+        rf"\s*(?:,\s*(?:và\s+)?|\bvà\s+)cắt\s+(?:đường\s+thẳng\s+|cạnh(?:\s+(?:bên|đáy))?\s+)?(?P<ln_t>{_PTS2})\s+(?:tại|ở)\s+(?:(?:điểm|giao\s+điểm)\s+)?(?P<pt_t>{_PT})(?![\w'])",
+        _RE_IU,
+    )
     for m_ilp in _RX_S119.finditer(ctext_norm):
         pt_i = m_ilp.group("pt") or m_ilp.group("pt2")
-        ln_i = m_ilp.group("line") or m_ilp.group("ln2") or m_ilp.group("ln3")
-        pl_i = m_ilp.group("plane") or m_ilp.group("pl2") or m_ilp.group("pl3") or m_ilp.group("pl4")
+        ln_i = m_ilp.group("line") or m_ilp.group("ln2") or m_ilp.group("ln3") or m_ilp.groupdict().get("ln5")
+        pl_i = m_ilp.group("plane") or m_ilp.group("pl2") or m_ilp.group("pl3") or m_ilp.group("pl4") or m_ilp.groupdict().get("pl5")
         if not pt_i or not pt_i[0].isupper() or not ln_i or not pl_i:
             continue
-        q_ilp = _clean_quote(raw, ca + m_ilp.start("full"), ca + m_ilp.end("full"))
-        builder.premises.append(
-            {
-                "kind": "intersect_line_plane",
-                "args": {
-                    "point": pt_i,
-                    "line": _split_pts(ln_i),
-                    "plane": _split_pts(pl_i),
-                },
-                "quote": q_ilp,
-                "solid_id": builder._primary_solid_id,
-            }
-        )
+        pairs: list[tuple[str, str]] = [(pt_i, ln_i)]
+        end_off = m_ilp.end("full")
+        if m_ilp.groupdict().get("pl5") or m_ilp.group("pl4"):
+            pos_t = end_off
+            while m_tail := _rx_s119_tail.match(ctext_norm, pos_t):
+                pt_t = m_tail.group("pt_t")
+                ln_t = m_tail.group("ln_t")
+                if pt_t and pt_t[0].isupper() and ln_t:
+                    pairs.append((pt_t, ln_t))
+                    end_off = m_tail.end()
+                    pos_t = end_off
+                else:
+                    break
+        q_ilp = _clean_quote(raw, ca + m_ilp.start("full"), ca + end_off)
+        for p_item, l_item in pairs:
+            builder.premises.append(
+                {
+                    "kind": "intersect_line_plane",
+                    "args": {
+                        "point": p_item,
+                        "line": _split_pts(l_item),
+                        "plane": _split_pts(pl_i),
+                    },
+                    "quote": q_ilp,
+                    "solid_id": builder._primary_solid_id,
+                }
+            )
         mapped_fact = True
 
     # 5g-2. Area symbol definition (`Gọi S1; S2 lần lượt là diện tích tam giác SMI và tứ giác BCEM`)
@@ -4232,12 +4250,17 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     # the clause must be the declared one. Nothing is assumed about the plane beyond the three points the source names.
     m_sec3 = _RX_S142.search(ctext_norm)
     if m_sec3 and builder._primary_solid_id and not builder.derived_sections:
-        pl_raw3 = m_sec3.group("pl") or m_sec3.group("pl_b")
+        pl_raw3 = m_sec3.group("pl") or m_sec3.group("pl_b") or m_sec3.groupdict().get("pl_gt")
         pl = _split_pts(pl_raw3) if pl_raw3 else [m_sec3.group("p1"), m_sec3.group("p2"), m_sec3.group("p3")]
-        sol = m_sec3.group("sol")
+        sol = m_sec3.group("sol") or m_sec3.groupdict().get("sol_gt")
         primary = next((sd for sd in builder.solids if sd.get("solid_id") == builder._primary_solid_id), {})
         if len(set(pl)) == 3 and (sol is None or sol == primary.get("notation")):
-            q_s3 = _clean_quote(raw, ca + m_sec3.start("full"), ca + m_sec3.end("full"))
+            has_sec_area_same_sent = bool(_RX_S150.search(ctext_norm))
+            q_s3 = (
+                _clean_quote(raw, ca, cb)
+                if has_sec_area_same_sent
+                else _clean_quote(raw, ca + m_sec3.start("full"), ca + m_sec3.end("full"))
+            )
             builder.derived_sections.append({
                 "section_id": "sec", "target_solid_id": builder._primary_solid_id, "plane_kind": "constrained",
                 "constraints": [{"kind": "contains_points", "operands": pl}], "stated_intersections": [], "quote": q_s3})
@@ -4471,6 +4494,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         # Check if sentence also asks for another quantity (e.g. `và thể tích khối cầu (S)`)
         has_compound_tail = bool(
             _RX_S152.search(ctext_norm[m_sec_area.end("full") :])
+            or m_sec3 is not None
         )
         q_sa = (
             _clean_quote(raw, ca, cb)
@@ -6085,6 +6109,7 @@ _RX_S118 = re.compile(rf"(?P<full>(?:mặt\s+bên\s+|tam\s+giác\s+)\(?(?P<face>
         rf"(?:(?:mặt\s+phẳng\s+)?(?P<day2>đáy)|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<base2>{_PTS3_6})\)))(?![\w'])", _RE_IU)
 _RX_S119 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?\s+(?:đường\s+thẳng\s+|cạnh\s+|đường\s+chéo\s+)?(?P<line>{_PTS2})\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)"
         rf"|(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl2>{_PTS3_6})\)\s+(?:và|với)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<ln2>{_PTS2})\s+cắt\s+nhau"
+        rf"|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl5>{_PTS3_6})\)\s+cắt\s+(?:đường\s+thẳng\s+|cạnh(?:\s+(?:bên|đáy))?\s+)?(?P<ln5>{_PTS2})"
         rf"|(?:đường\s+thẳng\s+|cạnh\s+)?(?P<ln3>{_PTS2})\s+(?:(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl3>{_PTS3_6})\)\s+cắt\s+nhau|cắt\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pl4>{_PTS3_6})\)))\s+(?:tại|ở)\s+(?:(?:điểm|giao\s+điểm)\s+)?(?P<pt2>{_PT}))(?![\w'])", _RE_IU)
 _RX_S120 = re.compile(rf"(?P<full>(?:Gọi|Kí\s+hiệu|Đặt)\s+(?P<s1>S\d+)\s*[,;]\s*(?P<s2>S\d+)\s+lần\s+lượt\s+là\s+diện\s+tích(?:\s+của)?\s+(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<p1>{_PTS3_6})\s+và\s+(?:diện\s+tích(?:\s+của)?\s+)?(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<p2>{_PTS3_6}))(?![\w'])", _RE_IU)
 _RX_S121 = re.compile(rf"(?P<full>(?:(?:Gọi|Lấy)\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?(?:\s+(?:hai\s+)?(?:đường\s+thẳng|đường\s+chéo|cạnh))?\s+(?P<l1>{_PTS2})\s+(?:và|với)\s+(?:(?:đường\s+thẳng|đường\s+chéo|cạnh)\s+)?(?P<l2>{_PTS2}))(?![\w'(])", _RE_IU)
@@ -6113,7 +6138,10 @@ _RX_S140 = re.compile(r"^(?:đường\s+thẳng|đoạn(?:\s+thẳng)?|cạnh)\s
 _RX_S141 = re.compile(r"(?P<v>Vẽ\s+hình|Mô\s+phỏng\s+hình)\s+(?P<t>rồi\s+tính)\s*$", _RE_IU)
 _RX_S142 = re.compile(rf"(?P<full>(?:(?P<area>tính\s+diện\s+tích)|(?:Xác\s+định|Dựng|Tìm|Vẽ))\s+(?:thiết\s+diện|mặt\s+cắt)(?:\s+của\s+{_SOLID_WORDS}"
         rf"(?:\s+(?P<sol>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}))?)?\s+(?:(?:(?:khi\s+)?cắt(?:\s+(?:hình|khối)(?:\s+đó)?)?\s+|tạo\s+)?bởi|với)\s+"
-        rf"(?:(?:mặt\s+phẳng|mp)\s*(?:\((?P<pl>{_PTS3})\)|(?:đi\s+)?qua\s+(?:(?:ba|3)\s+điểm\s+)?(?P<p1>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p2>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p3>{_PT}))|\((?P<pl_b>{_PTS3})\)))(?![\w'])", _RE_IU)
+        rf"(?:(?:mặt\s+phẳng|mp)\s*(?:\((?P<pl>{_PTS3})\)|(?:đi\s+)?qua\s+(?:(?:ba|3)\s+điểm\s+)?(?P<p1>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p2>{_PT})\s*(?:,\s*|\s+và\s+)(?P<p3>{_PT}))|\((?P<pl_b>{_PTS3})\))"
+        rf"|(?:Xác\s+định|Tìm|Dựng)\s+các\s+giao\s+tuyến\s+của\s+(?:mặt\s+phẳng|mp)\s+\((?P<pl_gt>{_PTS3})\)\s+với\s+các\s+mặt(?:\s+bên)?\s+của\s+{_SOLID_WORDS}"
+        rf"(?:\s+(?P<sol_gt>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}))?"
+        rf"(?:\s*,\s*(?:rồi\s+|sau\s+đó\s+)?dựng\s+thiết\s+diện(?:\s+(?:là\s+)?(?:tam\s+giác|tứ\s+giác|ngũ\s+giác|lục\s+giác|đa\s+giác))?(?:\s+{_PTS3_6})?)?)(?![\w'])", _RE_IU)
 _RX_S143 = re.compile(rf"(?P<full>(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+(?:thiết\s+diện|mặt\s+cắt)(?:\s+của\s+{_SOLID_WORDS}"
         rf"(?:\s+(?P<sol>{_SOL_SYM}))?)?\s+(?:(?:cắt\s+|tạo\s+)?bởi|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?"
         rf"\((?P<pl>{_PT}|[α-ω]'?)\)"

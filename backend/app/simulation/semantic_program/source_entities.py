@@ -211,16 +211,36 @@ def ky_hieu_toan(ten: str) -> str | None:
 
 
 #: Tên một chữ của mặt phẳng viết trong ngoặc: `(P)`, `(Q′)`, `(α)`. `(ABC)` là mặt gọi qua điểm, không phải tên.
-_TEN_MP_NGOAC = re.compile(r"\(\s*((?:[A-Z][0-9₀-₉]*|[α-ω])['’′]?)\s*\)")
+_TEN_MP_PAT = r"\(\s*((?:[A-Z][0-9₀-₉]*|[α-ω])['’′]?)\s*\)"
+_TEN_MP_NGOAC = re.compile(_TEN_MP_PAT)
+_NON_PLANE_NGOAC = re.compile(
+    r"(?:mặt\s+cầu|khối\s+cầu|hình\s+cầu|đường\s+tròn(?:\s+(?:thiết\s+diện|giao\s+tuyến|lớn|đáy))?"
+    r"|hình\s+nón|khối\s+nón|hình\s+trụ|khối\s+trụ|elip|thiết\s+diện(?:\s+tròn)?)\s*"
+    + _TEN_MP_PAT,
+    re.IGNORECASE,
+)
+_PLANE_INTRO_NGOAC = re.compile(
+    r"(?:mặt\s+phẳng(?:\s+tiếp\s+diện)?|tiếp\s+diện|mp)\s*" + _TEN_MP_PAT,
+    re.IGNORECASE,
+)
 
 
 def ten_mat_phang_nguon(de: str | None) -> frozenset[str]:
     """Tên mặt phẳng một chữ mà ĐỀ viết trong ngoặc, dấu phẩy trên chuẩn về `'`: *"Mặt phẳng (P′) …"* → `{P'}`.
 
+    Loại trừ các ký hiệu trong ngoặc dùng để gọi tên mặt cầu / đường tròn / hình nón / hình trụ / elip
+    (như `mặt cầu (S)`, `đường tròn thiết diện (C)`), trừ khi chính tên ấy cũng được giới thiệu là `mặt phẳng (X)`.
     Khác `la_ten_nguon`: chữ hoa trần (`điểm P`) không neo được `(P)`, và đề rỗng là KHÔNG có tên nào — ở đây
     câu hỏi là *"đề có gọi mặt phẳng này bằng tên ấy không"*, nên "chưa kiểm được" không được tính là có.
     """
-    return frozenset(m.group(1).replace("’", "'").replace("′", "'") for m in _TEN_MP_NGOAC.finditer(de or ""))
+    src = de or ""
+    norm = lambda s: s.replace("’", "'").replace("′", "'")
+    tat_ca = {norm(m.group(1)) for m in _TEN_MP_NGOAC.finditer(src)}
+    if not tat_ca:
+        return frozenset()
+    khong_mp = {norm(m.group(1)) for m in _NON_PLANE_NGOAC.finditer(src)}
+    ro_mp = {norm(m.group(1)) for m in _PLANE_INTRO_NGOAC.finditer(src)}
+    return frozenset(tat_ca - (khong_mp - ro_mp))
 
 
 def la_ten_nguon(ten: str, de: str) -> bool:

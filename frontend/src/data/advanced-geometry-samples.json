@@ -1415,7 +1415,9 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         21,
+         22
         ],
         "active_windows": [
          [
@@ -2190,7 +2192,9 @@
          17,
          18,
          19,
-         20
+         20,
+         21,
+         22
         ],
         "active_windows": [
          [
@@ -4598,7 +4602,8 @@
          "thiet_dien"
         ],
         "focus_ids": [
-         "S_td"
+         "chop",
+         "thiet_dien"
         ],
         "readout_ids": [
          "S_td"
@@ -4661,7 +4666,8 @@
          "thiet_dien"
         ],
         "focus_ids": [
-         "V_chop"
+         "chop",
+         "thiet_dien"
         ],
         "readout_ids": [
          "S_td",
@@ -5688,7 +5694,9 @@
         "first_step": 5,
         "hide_after_step": null,
         "active_steps": [
-         5
+         5,
+         23,
+         24
         ],
         "active_windows": [
          [
@@ -6566,7 +6574,9 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         23,
+         24
         ],
         "active_windows": [
          [
@@ -7392,7 +7402,9 @@
          18,
          19,
          20,
-         21
+         21,
+         23,
+         24
         ],
         "active_windows": [
          [
@@ -10509,7 +10521,9 @@
          "thiet_dien"
         ],
         "focus_ids": [
-         "canh_MN"
+         "M",
+         "lap_phuong",
+         "thiet_dien"
         ],
         "readout_ids": [
          "canh_MN"
@@ -10580,7 +10594,9 @@
          "thiet_dien"
         ],
         "focus_ids": [
-         "S_td"
+         "M",
+         "lap_phuong",
+         "thiet_dien"
         ],
         "readout_ids": [
          "S_td",
@@ -11044,7 +11060,11 @@
        "visibility_lifecycle": {
         "first_step": 0,
         "hide_after_step": null,
-        "active_steps": [],
+        "active_steps": [
+         13,
+         14,
+         15
+        ],
         "active_windows": [
          [
           0,
@@ -11576,7 +11596,10 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         13,
+         14,
+         15
         ],
         "active_windows": [
          [
@@ -13926,7 +13949,8 @@
          "sbc"
         ],
         "focus_ids": [
-         "goc_AH_SB"
+         "A",
+         "chop"
         ],
         "readout_ids": [
          "goc_AH_SB"
@@ -13965,7 +13989,8 @@
          "sbc"
         ],
         "focus_ids": [
-         "goc_AH_BC"
+         "A",
+         "chop"
         ],
         "readout_ids": [
          "goc_AH_BC",
@@ -14006,7 +14031,8 @@
          "sbc"
         ],
         "focus_ids": [
-         "kc_A_SBC"
+         "A",
+         "chop"
         ],
         "readout_ids": [
          "goc_AH_BC",
@@ -14605,7 +14631,13 @@
        "visibility_lifecycle": {
         "first_step": 0,
         "hide_after_step": null,
-        "active_steps": [],
+        "active_steps": [
+         14,
+         15,
+         16,
+         17,
+         18
+        ],
         "active_windows": [
          [
           0,
@@ -14966,7 +14998,12 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         14,
+         15,
+         16,
+         17,
+         18
         ],
         "active_windows": [
          [
@@ -15159,14 +15196,19 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 6,
-        "hide_after_step": 6,
+        "hide_after_step": null,
         "active_steps": [
-         6
+         6,
+         14,
+         15,
+         16,
+         17,
+         18
         ],
         "active_windows": [
          [
           6,
-          6
+          18
          ]
         ],
         "reappear_steps": [],
@@ -15174,7 +15216,7 @@
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "retired_after_solid_face_reference"
+        "lifecycle_reason": "persistent_active"
        }
       },
       {
@@ -17493,9 +17535,7 @@
          "B",
          "C"
         ],
-        "retired_ids": [
-         "sbc"
-        ]
+        "retired_ids": []
        },
        {
         "step_index": 8,
@@ -17735,7 +17775,9 @@
          "sh"
         ],
         "focus_ids": [
-         "len_AH"
+         "S",
+         "chop",
+         "sbc"
         ],
         "readout_ids": [
          "len_AH"
@@ -17775,7 +17817,9 @@
          "sh"
         ],
         "focus_ids": [
-         "len_SH"
+         "S",
+         "chop",
+         "sbc"
         ],
         "readout_ids": [
          "len_AH",
@@ -17817,7 +17861,9 @@
          "sh"
         ],
         "focus_ids": [
-         "goc_AH_BC"
+         "S",
+         "chop",
+         "sbc"
         ],
         "readout_ids": [
          "goc_AH_BC",
@@ -17861,7 +17907,9 @@
          "sh"
         ],
         "focus_ids": [
-         "goc_SH_BC"
+         "S",
+         "chop",
+         "sbc"
         ],
         "readout_ids": [
          "goc_AH_BC",
@@ -17907,7 +17955,9 @@
          "sh"
         ],
         "focus_ids": [
-         "cos_nhi_dien"
+         "S",
+         "chop",
+         "sbc"
         ],
         "readout_ids": [
          "cos_nhi_dien",
@@ -19059,7 +19109,10 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         15,
+         16,
+         17
         ],
         "active_windows": [
          [
@@ -19342,7 +19395,10 @@
         "first_step": 8,
         "hide_after_step": null,
         "active_steps": [
-         8
+         8,
+         15,
+         16,
+         17
         ],
         "active_windows": [
          [
@@ -21850,7 +21906,8 @@
          "sc"
         ],
         "focus_ids": [
-         "goc_PQ_SC"
+         "chop",
+         "sc"
         ],
         "readout_ids": [
          "goc_PQ_SC"
@@ -21893,7 +21950,8 @@
          "sc"
         ],
         "focus_ids": [
-         "goc_PQ_BD"
+         "chop",
+         "sc"
         ],
         "readout_ids": [
          "goc_PQ_BD",
@@ -21938,7 +21996,8 @@
          "sc"
         ],
         "focus_ids": [
-         "kc_SC_BD"
+         "chop",
+         "sc"
         ],
         "readout_ids": [
          "goc_PQ_BD",
@@ -23482,7 +23541,9 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         19,
+         20
         ],
         "active_windows": [
          [
@@ -24160,7 +24221,9 @@
          15,
          16,
          17,
-         18
+         18,
+         19,
+         20
         ],
         "active_windows": [
          [
@@ -26530,7 +26593,8 @@
          "thiet_dien"
         ],
         "focus_ids": [
-         "S_td"
+         "lang_tru",
+         "thiet_dien"
         ],
         "readout_ids": [
          "S_td"
@@ -26592,7 +26656,8 @@
          "thiet_dien"
         ],
         "focus_ids": [
-         "V_lt"
+         "lang_tru",
+         "thiet_dien"
         ],
         "readout_ids": [
          "S_td",
@@ -26852,13 +26917,13 @@
       },
       {
        "step_index": 12,
-       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+       "narration": "Quan sát Bán kính đường tròn trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 13,
-       "narration": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+       "narration": "Quan sát Diện tích đường tròn trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -26940,13 +27005,13 @@
        "view_index": 12,
        "frame_lo": 12,
        "frame_hi": 12,
-       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D."
+       "narration": "Quan sát Bán kính đường tròn trên mô hình 3D."
       },
       {
        "view_index": 13,
        "frame_lo": 13,
        "frame_hi": 13,
-       "narration": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D."
+       "narration": "Quan sát Diện tích đường tròn trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -27384,7 +27449,11 @@
         "first_step": 1,
         "hide_after_step": null,
         "active_steps": [
-         1
+         1,
+         10,
+         11,
+         12,
+         13
         ],
         "active_windows": [
          [
@@ -27501,7 +27570,7 @@
        "id": "C",
        "label": "Đường tròn giao của (S) và (P)",
        "notation": null,
-       "reference": "Đường tròn giao của khối cong và (P)",
+       "reference": "đường tròn",
        "role": "Đường tròn",
        "display_label": "Đường tròn giao của (S) và (P)",
        "type": "circle3",
@@ -27571,7 +27640,11 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         10,
+         11,
+         12,
+         13
         ],
         "active_windows": [
          [
@@ -28262,11 +28335,11 @@
       },
       {
        "id": "r",
-       "label": "Bán kính «Đường tròn giao của khối cong và (P)»",
+       "label": "Bán kính đường tròn",
        "notation": null,
        "reference": "Bán kính đường tròn",
        "role": "Bán kính",
-       "display_label": "Bán kính «Đường tròn giao của khối cong và (P)»",
+       "display_label": "Bán kính đường tròn",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -28306,7 +28379,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (P)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -28323,11 +28396,11 @@
       },
       {
        "id": "S",
-       "label": "Diện tích «Đường tròn giao của khối cong và (P)»",
+       "label": "Diện tích đường tròn",
        "notation": null,
        "reference": "Diện tích đường tròn",
        "role": "Diện tích",
-       "display_label": "Diện tích «Đường tròn giao của khối cong và (P)»",
+       "display_label": "Diện tích đường tròn",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -28367,7 +28440,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (P)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -28719,11 +28792,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
-       "display_label": "Bán kính «Đường tròn giao của khối cong và (P)»",
+       "explanation": "Quan sát Bán kính đường tròn trên mô hình 3D.",
+       "display_label": "Bán kính đường tròn",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+       "learner_text": "Quan sát Bán kính đường tròn trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -28734,7 +28807,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (P)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -28749,11 +28822,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
-       "display_label": "Diện tích «Đường tròn giao của khối cong và (P)»",
+       "explanation": "Quan sát Diện tích đường tròn trên mô hình 3D.",
+       "display_label": "Diện tích đường tròn",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+       "learner_text": "Quan sát Diện tích đường tròn trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -28764,7 +28837,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và (P)"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -29104,7 +29177,8 @@
          "mp_P"
         ],
         "focus_ids": [
-         "goc_IH_HM"
+         "C",
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -29141,7 +29215,8 @@
          "mp_P"
         ],
         "focus_ids": [
-         "d_I_P"
+         "C",
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -29180,7 +29255,8 @@
          "r"
         ],
         "focus_ids": [
-         "r"
+         "C",
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -29188,7 +29264,7 @@
          "goc_IH_HM",
          "r"
         ],
-        "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+        "learner_text": "Quan sát Bán kính đường tròn trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -29220,7 +29296,8 @@
          "r"
         ],
         "focus_ids": [
-         "S"
+         "C",
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -29229,7 +29306,7 @@
          "goc_IH_HM",
          "r"
         ],
-        "learner_text": "Quan sát Diện tích «Đường tròn giao của khối cong và (P)» trên mô hình 3D.",
+        "learner_text": "Quan sát Diện tích đường tròn trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -29584,7 +29661,11 @@
        "visibility_lifecycle": {
         "first_step": 0,
         "hide_after_step": null,
-        "active_steps": [],
+        "active_steps": [
+         12,
+         13,
+         14
+        ],
         "active_windows": [
          [
           0,
@@ -29870,7 +29951,11 @@
        "visibility_lifecycle": {
         "first_step": 0,
         "hide_after_step": null,
-        "active_steps": [],
+        "active_steps": [
+         12,
+         13,
+         14
+        ],
         "active_windows": [
          [
           0,
@@ -32021,7 +32106,8 @@
          "tam_giac_ABC"
         ],
         "focus_ids": [
-         "goc_EH_HM"
+         "E",
+         "O"
         ],
         "readout_ids": [
          "goc_EH_HM"
@@ -32060,7 +32146,8 @@
          "tam_giac_ABC"
         ],
         "focus_ids": [
-         "kc_E_P"
+         "E",
+         "O"
         ],
         "readout_ids": [
          "goc_EH_HM",
@@ -32101,7 +32188,8 @@
          "tam_giac_ABC"
         ],
         "focus_ids": [
-         "do_dai_OM"
+         "E",
+         "O"
         ],
         "readout_ids": [
          "do_dai_OM",
@@ -32322,7 +32410,7 @@
       },
       {
        "step_index": 12,
-       "narration": "Quan sát Khoảng cách giữa I và «Mặt phẳng qua A và vuông góc với IA» trên mô hình 3D.",
+       "narration": "Quan sát Khoảng cách giữa I và (P) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
@@ -32410,7 +32498,7 @@
        "view_index": 12,
        "frame_lo": 12,
        "frame_hi": 12,
-       "narration": "Quan sát Khoảng cách giữa I và «Mặt phẳng qua A và vuông góc với IA» trên mô hình 3D."
+       "narration": "Quan sát Khoảng cách giữa I và (P) trên mô hình 3D."
       },
       {
        "view_index": 13,
@@ -32469,7 +32557,12 @@
        "visibility_lifecycle": {
         "first_step": 0,
         "hide_after_step": null,
-        "active_steps": [],
+        "active_steps": [
+         10,
+         11,
+         12,
+         13
+        ],
         "active_windows": [
          [
           0,
@@ -32776,7 +32869,11 @@
         "first_step": 3,
         "hide_after_step": null,
         "active_steps": [
-         3
+         3,
+         10,
+         11,
+         12,
+         13
         ],
         "active_windows": [
          [
@@ -33059,8 +33156,8 @@
       {
        "id": "mp_tiep_dien",
        "label": "Mặt phẳng qua A và vuông góc với IA",
-       "notation": null,
-       "reference": "Mặt phẳng qua A và vuông góc với IA",
+       "notation": "(P)",
+       "reference": "(P)",
        "role": "Mặt phẳng",
        "display_label": "Mặt phẳng qua A và vuông góc với IA",
        "type": "plane3",
@@ -33122,6 +33219,7 @@
         "mode": "direct_euclidean_primitive",
         "producer": "plane_perpendicular_to_line"
        },
+       "notation_assigned": true,
        "occludes_edges": false,
        "coincides_with_solid_face": false,
        "surface_role": "AUXILIARY_PLANE",
@@ -33772,11 +33870,11 @@
       },
       {
        "id": "d_I_P",
-       "label": "Khoảng cách giữa I và «Mặt phẳng qua A và vuông góc với IA»",
-       "notation": null,
-       "reference": "Khoảng cách giữa I và mặt phẳng",
+       "label": "Khoảng cách giữa I và (P)",
+       "notation": "d(I, (P))",
+       "reference": "d(I, (P))",
        "role": "Khoảng cách",
-       "display_label": "Khoảng cách giữa I và «Mặt phẳng qua A và vuông góc với IA»",
+       "display_label": "Khoảng cách giữa I và (P)",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -33823,7 +33921,7 @@
         ],
         "subject_labels": [
          "I",
-         "Mặt phẳng qua A và vuông góc với IA"
+         "(P)"
         ],
         "subject_types": [
          "point3",
@@ -34034,7 +34132,7 @@
         "A",
         "ia"
        ],
-       "explanation": "Dựng mặt phẳng qua A và vuông góc với IA.",
+       "explanation": "Gọi (P) là mặt phẳng qua A và vuông góc với IA.",
        "display_label": "Mặt phẳng qua A và vuông góc với IA",
        "semantic_kind": "GEOMETRY_CONSTRUCTION",
        "details": {
@@ -34052,7 +34150,7 @@
          ]
         }
        },
-       "learner_text": "Dựng mặt phẳng qua A và vuông góc với IA.",
+       "learner_text": "Gọi (P) là mặt phẳng qua A và vuông góc với IA.",
        "visible_prerequisites": [
         "A",
         "ia"
@@ -34274,11 +34372,11 @@
         "I",
         "mp_tiep_dien"
        ],
-       "explanation": "Quan sát Khoảng cách giữa I và «Mặt phẳng qua A và vuông góc với IA» trên mô hình 3D.",
-       "display_label": "Khoảng cách giữa I và «Mặt phẳng qua A và vuông góc với IA»",
+       "explanation": "Quan sát Khoảng cách giữa I và (P) trên mô hình 3D.",
+       "display_label": "Khoảng cách giữa I và (P)",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Khoảng cách giữa I và «Mặt phẳng qua A và vuông góc với IA» trên mô hình 3D.",
+       "learner_text": "Quan sát Khoảng cách giữa I và (P) trên mô hình 3D.",
        "visible_prerequisites": [
         "I",
         "mp_tiep_dien"
@@ -34292,7 +34390,7 @@
         ],
         "subject_labels": [
          "I",
-         "Mặt phẳng qua A và vuông góc với IA"
+         "(P)"
         ],
         "subject_types": [
          "point3",
@@ -34466,7 +34564,7 @@
         "readout_ids": [
          "R"
         ],
-        "learner_text": "Dựng mặt phẳng qua A và vuông góc với IA.",
+        "learner_text": "Gọi (P) là mặt phẳng qua A và vuông góc với IA.",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -34668,7 +34766,8 @@
          "mp_tiep_dien"
         ],
         "focus_ids": [
-         "goc_IA_AB"
+         "I",
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -34705,7 +34804,8 @@
          "mp_tiep_dien"
         ],
         "focus_ids": [
-         "goc_IA_AC"
+         "I",
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -34744,7 +34844,8 @@
          "mp_tiep_dien"
         ],
         "focus_ids": [
-         "d_I_P"
+         "I",
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -34752,7 +34853,7 @@
          "goc_IA_AB",
          "goc_IA_AC"
         ],
-        "learner_text": "Quan sát Khoảng cách giữa I và «Mặt phẳng qua A và vuông góc với IA» trên mô hình 3D.",
+        "learner_text": "Quan sát Khoảng cách giữa I và (P) trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -34785,7 +34886,8 @@
          "mp_tiep_dien"
         ],
         "focus_ids": [
-         "do_dai_IB"
+         "I",
+         "cau"
         ],
         "readout_ids": [
          "R",
@@ -35025,19 +35127,19 @@
       },
       {
        "step_index": 18,
-       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D.",
+       "narration": "Quan sát Bán kính đường tròn trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 19,
-       "narration": "Quan sát Diện tích «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D.",
+       "narration": "Quan sát Diện tích đường tròn trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 20,
-       "narration": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+       "narration": "Quan sát Thể tích hình nón trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       }
@@ -35155,19 +35257,19 @@
        "view_index": 18,
        "frame_lo": 18,
        "frame_hi": 18,
-       "narration": "Quan sát Bán kính «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D."
+       "narration": "Quan sát Bán kính đường tròn trên mô hình 3D."
       },
       {
        "view_index": 19,
        "frame_lo": 19,
        "frame_hi": 19,
-       "narration": "Quan sát Diện tích «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D."
+       "narration": "Quan sát Diện tích đường tròn trên mô hình 3D."
       },
       {
        "view_index": 20,
        "frame_lo": 20,
        "frame_hi": 20,
-       "narration": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D."
+       "narration": "Quan sát Thể tích hình nón trên mô hình 3D."
       }
      ],
      "grouping_level": "step",
@@ -35493,7 +35595,7 @@
        "label": "M",
        "notation": "M",
        "reference": "M",
-       "role": "Giao điểm của SA và «Mặt phẳng qua I và vuông góc với SO»",
+       "role": "Giao điểm của SA và (P)",
        "display_label": "M",
        "type": "point3",
        "render": "point_marker",
@@ -35578,7 +35680,7 @@
        "label": "N",
        "notation": "N",
        "reference": "N",
-       "role": "Giao điểm của SB và «Mặt phẳng qua I và vuông góc với SO»",
+       "role": "Giao điểm của SB và (P)",
        "display_label": "N",
        "type": "point3",
        "render": "point_marker",
@@ -35662,7 +35764,7 @@
        "id": "non",
        "label": "Hình nón",
        "notation": null,
-       "reference": "Hình nón đáy tâm O, đỉnh S, qua A",
+       "reference": "hình nón",
        "role": "Hình nón đáy tâm O, đỉnh S, qua A",
        "display_label": "Hình nón",
        "type": "curved_solid",
@@ -35746,7 +35848,11 @@
         "first_step": 1,
         "hide_after_step": null,
         "active_steps": [
-         1
+         1,
+         17,
+         18,
+         19,
+         20
         ],
         "active_windows": [
          [
@@ -36117,8 +36223,8 @@
       {
        "id": "mp_P",
        "label": "Mặt phẳng qua I và vuông góc với SO",
-       "notation": null,
-       "reference": "Mặt phẳng qua I và vuông góc với SO",
+       "notation": "(P)",
+       "reference": "(P)",
        "role": "Mặt phẳng",
        "display_label": "Mặt phẳng qua I và vuông góc với SO",
        "type": "plane3",
@@ -36180,6 +36286,7 @@
         "mode": "direct_euclidean_primitive",
         "producer": "plane_perpendicular_to_line"
        },
+       "notation_assigned": true,
        "occludes_edges": false,
        "surface_role": "CUTTING_PLANE",
        "coincides_with_solid_face": false,
@@ -36206,11 +36313,11 @@
       },
       {
        "id": "C",
-       "label": "Đường tròn giao của «Hình nón đáy tâm O, đỉnh S, qua A» và «Mặt phẳng qua I và vuông góc với SO»",
+       "label": "Đường tròn giao của hình nón và (P)",
        "notation": null,
-       "reference": "Đường tròn giao của khối cong và mặt phẳng",
+       "reference": "đường tròn",
        "role": "Đường tròn",
-       "display_label": "Đường tròn giao của «Hình nón đáy tâm O, đỉnh S, qua A» và «Mặt phẳng qua I và vuông góc với SO»",
+       "display_label": "Đường tròn giao của hình nón và (P)",
        "type": "circle3",
        "render": "circle",
        "display_role": "visual_owner",
@@ -36278,7 +36385,11 @@
         "first_step": 13,
         "hide_after_step": null,
         "active_steps": [
-         13
+         13,
+         17,
+         18,
+         19,
+         20
         ],
         "active_windows": [
          [
@@ -37024,11 +37135,11 @@
       },
       {
        "id": "r_prime",
-       "label": "Bán kính «Đường tròn giao của khối cong và mặt phẳng»",
+       "label": "Bán kính đường tròn",
        "notation": null,
        "reference": "Bán kính đường tròn",
        "role": "Bán kính",
-       "display_label": "Bán kính «Đường tròn giao của khối cong và mặt phẳng»",
+       "display_label": "Bán kính đường tròn",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -37068,7 +37179,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và mặt phẳng"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -37085,11 +37196,11 @@
       },
       {
        "id": "S_td",
-       "label": "Diện tích «Đường tròn giao của khối cong và mặt phẳng»",
+       "label": "Diện tích đường tròn",
        "notation": null,
        "reference": "Diện tích đường tròn",
        "role": "Diện tích",
-       "display_label": "Diện tích «Đường tròn giao của khối cong và mặt phẳng»",
+       "display_label": "Diện tích đường tròn",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -37129,7 +37240,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và mặt phẳng"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -37146,11 +37257,11 @@
       },
       {
        "id": "V_non",
-       "label": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "label": "Thể tích hình nón",
        "notation": null,
        "reference": "Thể tích khối cong",
        "role": "Thể tích khối",
-       "display_label": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "display_label": "Thể tích hình nón",
        "type": "quantity",
        "render": "readout",
        "display_role": "measurement",
@@ -37197,7 +37308,7 @@
          "S_td"
         ],
         "subject_labels": [
-         "Hình nón đáy tâm O, đỉnh S, qua A",
+         "hình nón",
          "Diện tích đường tròn"
         ],
         "subject_types": [
@@ -37482,7 +37593,7 @@
         "I",
         "truc_SO"
        ],
-       "explanation": "Dựng mặt phẳng qua I và vuông góc với SO.",
+       "explanation": "Gọi (P) là mặt phẳng qua I và vuông góc với SO.",
        "display_label": "Mặt phẳng qua I và vuông góc với SO",
        "semantic_kind": "GEOMETRY_CONSTRUCTION",
        "details": {
@@ -37500,7 +37611,7 @@
          ]
         }
        },
-       "learner_text": "Dựng mặt phẳng qua I và vuông góc với SO.",
+       "learner_text": "Gọi (P) là mặt phẳng qua I và vuông góc với SO.",
        "visible_prerequisites": [
         "I",
         "truc_SO"
@@ -37564,8 +37675,8 @@
         "non",
         "mp_P"
        ],
-       "explanation": "Dựng đường tròn giao của «Hình nón đáy tâm O, đỉnh S, qua A» và «Mặt phẳng qua I và vuông góc với SO».",
-       "display_label": "Đường tròn giao của «Hình nón đáy tâm O, đỉnh S, qua A» và «Mặt phẳng qua I và vuông góc với SO»",
+       "explanation": "Dựng đường tròn giao của hình nón và (P).",
+       "display_label": "Đường tròn giao của hình nón và (P)",
        "semantic_kind": "GEOMETRY_CONSTRUCTION",
        "details": {
         "value": {
@@ -37583,7 +37694,7 @@
          "radius_sq": "9"
         }
        },
-       "learner_text": "Dựng đường tròn giao của «Hình nón đáy tâm O, đỉnh S, qua A» và «Mặt phẳng qua I và vuông góc với SO».",
+       "learner_text": "Dựng đường tròn giao của hình nón và (P).",
        "visible_prerequisites": [
         "mp_P",
         "non"
@@ -37715,11 +37826,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Quan sát Bán kính «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D.",
-       "display_label": "Bán kính «Đường tròn giao của khối cong và mặt phẳng»",
+       "explanation": "Quan sát Bán kính đường tròn trên mô hình 3D.",
+       "display_label": "Bán kính đường tròn",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D.",
+       "learner_text": "Quan sát Bán kính đường tròn trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -37730,7 +37841,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và mặt phẳng"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -37745,11 +37856,11 @@
        "depends": [
         "C"
        ],
-       "explanation": "Quan sát Diện tích «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D.",
-       "display_label": "Diện tích «Đường tròn giao của khối cong và mặt phẳng»",
+       "explanation": "Quan sát Diện tích đường tròn trên mô hình 3D.",
+       "display_label": "Diện tích đường tròn",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Diện tích «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D.",
+       "learner_text": "Quan sát Diện tích đường tròn trên mô hình 3D.",
        "visible_prerequisites": [
         "C"
        ],
@@ -37760,7 +37871,7 @@
          "C"
         ],
         "subject_labels": [
-         "Đường tròn giao của khối cong và mặt phẳng"
+         "đường tròn"
         ],
         "subject_types": [
          "circle3"
@@ -37776,11 +37887,11 @@
         "non",
         "S_td"
        ],
-       "explanation": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
-       "display_label": "Thể tích «Hình nón đáy tâm O, đỉnh S, qua A»",
+       "explanation": "Quan sát Thể tích hình nón trên mô hình 3D.",
+       "display_label": "Thể tích hình nón",
        "semantic_kind": "FINAL_RESULT",
        "details": {},
-       "learner_text": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+       "learner_text": "Quan sát Thể tích hình nón trên mô hình 3D.",
        "visible_prerequisites": [
         "C",
         "non"
@@ -37793,7 +37904,7 @@
          "S_td"
         ],
         "subject_labels": [
-         "Hình nón đáy tâm O, đỉnh S, qua A",
+         "hình nón",
          "Diện tích đường tròn"
         ],
         "subject_types": [
@@ -38108,7 +38219,7 @@
          "mp_P"
         ],
         "readout_ids": [],
-        "learner_text": "Dựng mặt phẳng qua I và vuông góc với SO.",
+        "learner_text": "Gọi (P) là mặt phẳng qua I và vuông góc với SO.",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -38216,7 +38327,7 @@
          "C"
         ],
         "readout_ids": [],
-        "learner_text": "Dựng đường tròn giao của «Hình nón đáy tâm O, đỉnh S, qua A» và «Mặt phẳng qua I và vuông góc với SO».",
+        "learner_text": "Dựng đường tròn giao của hình nón và (P).",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -38371,7 +38482,8 @@
          "truc_SO"
         ],
         "focus_ids": [
-         "goc_SO_IM"
+         "C",
+         "non"
         ],
         "readout_ids": [
          "goc_SO_IM"
@@ -38413,13 +38525,14 @@
          "truc_SO"
         ],
         "focus_ids": [
-         "r_prime"
+         "C",
+         "non"
         ],
         "readout_ids": [
          "goc_SO_IM",
          "r_prime"
         ],
-        "learner_text": "Quan sát Bán kính «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D.",
+        "learner_text": "Quan sát Bán kính đường tròn trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -38456,14 +38569,15 @@
          "truc_SO"
         ],
         "focus_ids": [
-         "S_td"
+         "C",
+         "non"
         ],
         "readout_ids": [
          "S_td",
          "goc_SO_IM",
          "r_prime"
         ],
-        "learner_text": "Quan sát Diện tích «Đường tròn giao của khối cong và mặt phẳng» trên mô hình 3D.",
+        "learner_text": "Quan sát Diện tích đường tròn trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -38501,7 +38615,8 @@
          "truc_SO"
         ],
         "focus_ids": [
-         "V_non"
+         "C",
+         "non"
         ],
         "readout_ids": [
          "S_td",
@@ -38509,7 +38624,7 @@
          "goc_SO_IM",
          "r_prime"
         ],
-        "learner_text": "Quan sát Thể tích «Hình nón đáy tâm O, đỉnh S, qua A» trên mô hình 3D.",
+        "learner_text": "Quan sát Thể tích hình nón trên mô hình 3D.",
         "semantic_kind": "FINAL_RESULT",
         "geometry_progress": [],
         "formation_roles": [],
@@ -39612,7 +39727,7 @@
        "label": "I",
        "notation": "I",
        "reference": "I",
-       "role": "Giao điểm của «Giao tuyến của (α) và (β)» và (γ)",
+       "role": "Giao điểm của giao tuyến và (γ)",
        "display_label": "I",
        "type": "point3",
        "render": "point_marker",
@@ -40013,7 +40128,9 @@
         "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         4
+         4,
+         24,
+         25
         ],
         "active_windows": [
          [
@@ -40392,11 +40509,11 @@
       },
       {
        "id": "mp_tt_AB",
-       "label": "Mặt phẳng qua «Trung điểm của A và B» và vuông góc với AB",
+       "label": "Mặt phẳng trung trực của đoạn AB",
        "notation": "(α)",
        "reference": "(α)",
        "role": "Mặt phẳng",
-       "display_label": "Mặt phẳng qua «Trung điểm của A và B» và vuông góc với AB",
+       "display_label": "Mặt phẳng trung trực của đoạn AB",
        "type": "plane3",
        "render": "surface",
        "display_role": "visual_owner",
@@ -40483,11 +40600,11 @@
       },
       {
        "id": "mp_tt_AD",
-       "label": "Mặt phẳng qua «Trung điểm của A và D» và vuông góc với AD",
+       "label": "Mặt phẳng trung trực của đoạn AD",
        "notation": "(β)",
        "reference": "(β)",
        "role": "Mặt phẳng",
-       "display_label": "Mặt phẳng qua «Trung điểm của A và D» và vuông góc với AD",
+       "display_label": "Mặt phẳng trung trực của đoạn AD",
        "type": "plane3",
        "render": "surface",
        "display_role": "visual_owner",
@@ -40667,7 +40784,7 @@
        "id": "truc_day",
        "label": "Giao tuyến của (α) và (β)",
        "notation": null,
-       "reference": "Giao tuyến của (α) và (β)",
+       "reference": "giao tuyến",
        "role": "Đường thẳng",
        "display_label": "Giao tuyến của (α) và (β)",
        "type": "line3",
@@ -41356,7 +41473,9 @@
         "first_step": 23,
         "hide_after_step": null,
         "active_steps": [
-         23
+         23,
+         24,
+         25
         ],
         "active_windows": [
          [
@@ -42489,8 +42608,8 @@
         "M_AB",
         "ab"
        ],
-       "explanation": "Gọi (α) là mặt phẳng qua «Trung điểm của A và B» và vuông góc với AB.",
-       "display_label": "Mặt phẳng qua «Trung điểm của A và B» và vuông góc với AB",
+       "explanation": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
+       "display_label": "Mặt phẳng trung trực của đoạn AB",
        "semantic_kind": "GEOMETRY_CONSTRUCTION",
        "details": {
         "value": {
@@ -42507,7 +42626,7 @@
          ]
         }
        },
-       "learner_text": "Gọi (α) là mặt phẳng qua «Trung điểm của A và B» và vuông góc với AB.",
+       "learner_text": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
        "visible_prerequisites": [
         "M_AB",
         "ab"
@@ -42521,8 +42640,8 @@
         "M_AD",
         "ad"
        ],
-       "explanation": "Gọi (β) là mặt phẳng qua «Trung điểm của A và D» và vuông góc với AD.",
-       "display_label": "Mặt phẳng qua «Trung điểm của A và D» và vuông góc với AD",
+       "explanation": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
+       "display_label": "Mặt phẳng trung trực của đoạn AD",
        "semantic_kind": "GEOMETRY_CONSTRUCTION",
        "details": {
         "value": {
@@ -42539,7 +42658,7 @@
          ]
         }
        },
-       "learner_text": "Gọi (β) là mặt phẳng qua «Trung điểm của A và D» và vuông góc với AD.",
+       "learner_text": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
        "visible_prerequisites": [
         "M_AD",
         "ad"
@@ -43335,7 +43454,7 @@
          "mp_tt_AB"
         ],
         "readout_ids": [],
-        "learner_text": "Gọi (α) là mặt phẳng qua «Trung điểm của A và B» và vuông góc với AB.",
+        "learner_text": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -43377,7 +43496,7 @@
          "mp_tt_AD"
         ],
         "readout_ids": [],
-        "learner_text": "Gọi (β) là mặt phẳng qua «Trung điểm của A và D» và vuông góc với AD.",
+        "learner_text": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -43801,7 +43920,8 @@
          "truc_day"
         ],
         "focus_ids": [
-         "R"
+         "cau_ngoai_tiep",
+         "chop"
         ],
         "readout_ids": [
          "R"
@@ -43852,7 +43972,8 @@
          "truc_day"
         ],
         "focus_ids": [
-         "V_cau"
+         "cau_ngoai_tiep",
+         "chop"
         ],
         "readout_ids": [
          "R",

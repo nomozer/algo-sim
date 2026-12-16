@@ -218,9 +218,11 @@ from .educational_presentation import (
 from .graph import (
     ConstructionProofGraph,
     PresentationStepGraph,
+    classify_polyhedron_shape,
     derive_section_constituents,
     graph_sha256,
     learner_display_names,
+    polyhedron_vertex_ids,
     presentation_sha256,
 )
 from .objects import (
@@ -549,7 +551,7 @@ def _scene_object_from_construction_obj(
             )
         base["faces"] = [list(f) for f in val.faces]
         base["depends"] = [vid for vid in base["vertex_ids"] if vid in points_rat_map]
-        base["shape_class"] = "PYRAMID_LIKE" if len(val.vertices) <= 5 else "PRISM_LIKE"
+        base["shape_class"], _ = classify_polyhedron_shape(val)
         base["formation_requirements"] = ["CONSTRUCT_BASE", "CONSTRUCT_LATERAL_BOUNDARY", "CLOSE_SOLID"]
     elif obj.object_kind == "section" and isinstance(val, S.Section):
         base["render"] = "polygon"
@@ -1035,6 +1037,7 @@ def _append_sphere_and_section_radius_witnesses(
                 c_sym = _norm_disp(c_pid, all_names)
                 r_sym = _norm_disp(r_pid, all_names)
                 pair_key = frozenset((c_pid, r_pid))
+                rad_seg_obj: dict[str, Any] | None = None
                 if pair_key not in existing_seg_pairs:
                     rad_seg_id = f"seg_circ_radius_{oid}"
                     if rad_seg_id not in included_ids:
@@ -1060,10 +1063,81 @@ def _append_sphere_and_section_radius_witnesses(
                             proof_node_id=obj.supporting_node_id,
                             authoritative=False,
                         )
+                        rad_seg_obj = scene_objs[-1]
                         existing_seg_pairs.add(pair_key)
                         extra_by_target.setdefault(oid, []).append(rad_seg_id)
                 else:
-                    rad_seg_id = str(existing_seg_by_pair[pair_key]["id"])
+                    rad_seg_obj = existing_seg_by_pair[pair_key]
+                    rad_seg_id = str(rad_seg_obj["id"])
+                if (
+                    is_inscribed_sph
+                    and rad_seg_obj is not None
+                    and not rad_seg_obj.get("perpendicular_witness")
+                    and frame.polyhedron is not None
+                    and len(frame.polyhedron.vertices) >= 4
+                ):
+                    poly_vids_ins = polyhedron_vertex_ids(frame.polyhedron, frame.points, fallback_ids=())
+                    for face_idx in frame.polyhedron.faces:
+                        if len(face_idx) < 3 or len(poly_vids_ins) != len(frame.polyhedron.vertices):
+                            continue
+                        f_vids = [poly_vids_ins[idx] for idx in face_idx]
+                        if any(fv not in points_rat_map or fv not in included_ids for fv in f_vids[:3]):
+                            continue
+                        f_vecs = [frame.polyhedron.vertices[idx] for idx in face_idx]
+                        try:
+                            f_pl = E.Plane3.through(f_vecs[0], f_vecs[1], f_vecs[2])
+                        except Exception:
+                            continue
+                        if f_pl.signed_eval(r_vec) == 0:
+                            r_dir = r_vec - val.center
+                            if (
+                                not r_dir.is_zero()
+                                and _metric_dot(r_dir, f_vecs[1] - f_vecs[0], frame.chart_metric) == 0
+                                and _metric_dot(r_dir, f_vecs[2] - f_vecs[0], frame.chart_metric) == 0
+                            ):
+                                f_key = canonical_plane_key(f_pl)
+                                target_on_id: str | None = None
+                                target_vids: list[str] = f_vids[:3]
+                                for cand_o in scene_objs:
+                                    if cand_o.get("type") == "polygon3":
+                                        c_vids = [str(v) for v in (cand_o.get("vertex_ids") or ()) if str(v) in points_rat_map]
+                                        if len(c_vids) >= 3:
+                                            try:
+                                                c_pl = E.Plane3.through(*(E.Vec3(*points_rat_map[v]) for v in c_vids[:3]))
+                                                if canonical_plane_key(c_pl) == f_key:
+                                                    target_on_id = str(cand_o["id"])
+                                                    target_vids = c_vids[:3]
+                                                    break
+                                            except Exception:
+                                                pass
+                                if target_on_id is None:
+                                    for cand_o in scene_objs:
+                                        if cand_o.get("type") == "plane3" and isinstance(cand_o.get("point"), list) and isinstance(cand_o.get("normal"), list):
+                                            try:
+                                                c_pl = E.Plane3(
+                                                    point=E.Vec3(*(cand_o["point"][k] for k in range(3))),
+                                                    normal=E.Vec3(*(cand_o["normal"][k] for k in range(3))),
+                                                )
+                                                if canonical_plane_key(c_pl) == f_key:
+                                                    target_on_id = str(cand_o["id"])
+                                                    break
+                                            except Exception:
+                                                pass
+                                if target_on_id:
+                                    try:
+                                        rad_seg_obj["perpendicular_witness"] = certificates.certify_line_plane_perpendicularity(
+                                            from_id=c_pid,
+                                            foot_id=r_pid,
+                                            plane_id=target_on_id,
+                                            plane_vertex_ids=target_vids,
+                                            points_by_id=points_rat_map,
+                                            chart_metric=frame.chart_metric,
+                                            provenance_status="PROVEN",
+                                            rule="inscribed_sphere_face_tangency",
+                                        )
+                                    except certificates.CertificateError:
+                                        pass
+                                break
 
                 gc_norm = compute_sphere_great_circle_normal(r_vec - val.center, frame.chart_metric)
                 gc_id = f"circ_great_circle_{oid}"
@@ -2320,7 +2394,7 @@ def compile_proof_graph_to_scene3d(
                 exact_value=frame.polyhedron,
                 source_fact_refs=frame.source_fact_refs.get("solid", ("s1",)),
                 supporting_node_id=None,
-                metadata={"vertex_ids": sorted(frame.points.keys())},
+                metadata={"vertex_ids": polyhedron_vertex_ids(frame.polyhedron, frame.points, fallback_ids=sorted(frame.points.keys()))},
             )
             scene_objs.append(_scene_object_from_construction_obj(frame_solid_obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid, avail_point_ids=_causally_available_point_ids(None)))
             included_ids.add("solid_main")
@@ -2491,6 +2565,7 @@ def compile_proof_graph_to_scene3d(
     deferred_plane_points: dict[str, list[dict[str, Any]]] = dict(deferred_curved.get("deferred_plane_points") or {})
     deferred_face_plane_ids: set[str] = set(deferred_curved.get("deferred_face_planes") or ())
     edge_line_ref_ids: set[str] = set(deferred_curved.get("edge_line_ref_ids") or ())
+    consumed_proof_node_ids: set[str] = set(deferred_curved.get("consumed_proof_node_ids") or ())
     extra_witnesses_by_target, witness_step_meta, dihedral_node_meta, superseded_dihedral_helpers = _append_sphere_and_section_radius_witnesses(
         frame, proof_graph, node_map, scene_objs, included_ids, points_rat_map, coord_to_pid, all_names,
         causally_available_fn=_causally_available_point_ids,
@@ -2925,6 +3000,16 @@ def compile_proof_graph_to_scene3d(
 
         if comp_phase == "skew_check":
             continue
+        if parent_node is not None and parent_node.node_id in consumed_proof_node_ids:
+            rem_node_objs = [
+                oid for oid in pstep.object_ids
+                if oid in obj_map
+                and oid not in seen_created
+                and oid not in edge_line_ref_ids
+                and obj_map[oid].get("type") != "quantity"
+            ]
+            if not rem_node_objs:
+                continue
 
         # Avoid emitting redundant zero-object highlight for `edge_intersections` & defer parallel-trace pts via multi-pass wave closure
         if comp_phase == "edge_intersections" and parent_node is not None and parent_node.output_objects:
@@ -3241,6 +3326,15 @@ def compile_proof_graph_to_scene3d(
                     or (cand_st.get("pedagogical_category") in ("constructed", "auxiliary", "derived") and bool(cand_st.get("created_ids") or cand_st.get("highlighted_ids")))
                 )
                 if not is_elig:
+                    continue
+                cand_vis = set(cand_st.get("visible_ids") or ()) | set(cand_st.get("created_ids") or ())
+                read_deps_req = {
+                    str(d)
+                    for rid in all_read_objs
+                    for d in (obj_map.get(rid, {}).get("depends") or ())
+                    if str(d) in obj_map and str(d) not in edge_line_ref_ids and str(d) not in deferred_face_plane_ids
+                }
+                if not read_deps_req.issubset(cand_vis):
                     continue
                 if gk_chk == "construct_section" and "CLOSE_SECTION" in cand_roles:
                     rk = (0, 0, -s_idx)

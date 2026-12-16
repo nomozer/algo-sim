@@ -52,7 +52,10 @@ import {
 } from "../simulations/domains/geometry/scene3d-model";
 import { buildObject3D } from "../simulations/domains/geometry/scene3d-view";
 import { chonHuongNhin, khungNhinSuPham } from "../simulations/domains/geometry/scene3d-camera";
-import { cauTrucSuPham } from "../simulations/domains/geometry/scene3d-semantic-policy";
+import {
+  buildPedagogicalConstructionPlan,
+  cauTrucSuPham,
+} from "../simulations/domains/geometry/scene3d-semantic-policy";
 import { withSubEntities } from "../simulations/domains/geometry/scene3d-subentities";
 import { veKhongGian } from "../simulations/domains/geometry/scene3d-chart";
 import { canSubmitComposer, validateComposerFile } from "../llm/input";
@@ -2296,5 +2299,62 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(globalCss).toMatch(
       /\.home-composer-box\s*\{[^}]*min-height:\s*118px;[^}]*border-radius:\s*14px;/s,
     );
+  });
+
+  it("C175 Phase C4: Bước dựng sư phạm tiến/lùi đơn điệu trên chop-thiet-dien-ba-diem (12 bước) và toàn bộ 22 bài mẫu", () => {
+    const resolveIdx = (steps: ReturnType<typeof buildPedagogicalConstructionPlan>["steps"], anchorStep: number): number => {
+      const exactOrRange = steps.findIndex((b) => anchorStep >= b.startAnchor && anchorStep <= b.anchor);
+      if (exactOrRange >= 0) return exactOrRange;
+      for (let i = steps.length - 1; i >= 0; i -= 1) {
+        if (steps[i]!.anchor <= anchorStep) return i;
+      }
+      return 0;
+    };
+
+    const entries = offlineCatalog();
+    expect(entries).toHaveLength(22);
+
+    const chopEntry = entries.find((e) => e.id === "chop-thiet-dien-ba-diem");
+    expect(chopEntry).toBeDefined();
+
+    for (const entry of entries) {
+      const rawScene = (entry.envelope as unknown as { scene3d: Scene3D }).scene3d;
+      const plan = buildPedagogicalConstructionPlan(withSubEntities(veKhongGian(rawScene)));
+      const steps = plan.steps;
+      expect(steps.length, `${entry.id} empty steps`).toBeGreaterThanOrEqual(1);
+      if (entry.id === "chop-thiet-dien-ba-diem") {
+        expect(steps).toHaveLength(12);
+      }
+
+      for (let i = 0; i < steps.length; i += 1) {
+        expect(steps[i]!.startAnchor, `${entry.id} step ${i}`).toBeLessThanOrEqual(steps[i]!.anchor);
+        if (i > 0) {
+          expect(steps[i - 1]!.anchor, `${entry.id} non-monotonic anchor at ${i}`).toBeLessThan(steps[i]!.anchor);
+        }
+        expect(resolveIdx(steps, steps[i]!.anchor), `${entry.id} resolveIdx at ${i}`).toBe(i);
+      }
+
+      // Forward sweep 0 -> N-1
+      const forwardIndices: number[] = [0];
+      let anchor = steps[0]!.anchor;
+      for (let k = 1; k < steps.length; k += 1) {
+        const curIdx = resolveIdx(steps, anchor);
+        anchor = steps[Math.min(steps.length - 1, curIdx + 1)]!.anchor;
+        forwardIndices.push(resolveIdx(steps, anchor));
+      }
+      expect(forwardIndices, `${entry.id} forward trace`).toEqual(steps.map((_, i) => i));
+
+      // Backward sweep N-1 -> 0
+      const backwardIndices: number[] = [steps.length - 1];
+      anchor = steps[steps.length - 1]!.anchor;
+      for (let k = 1; k < steps.length; k += 1) {
+        const curIdx = resolveIdx(steps, anchor);
+        anchor = steps[Math.max(0, curIdx - 1)]!.anchor;
+        backwardIndices.push(resolveIdx(steps, anchor));
+      }
+      expect(backwardIndices, `${entry.id} backward trace`).toEqual(
+        steps.map((_, i) => steps.length - 1 - i),
+      );
+    }
   });
 });

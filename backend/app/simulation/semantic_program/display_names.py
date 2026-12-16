@@ -163,15 +163,18 @@ _DANH_TU_NGAN: dict[str, str] = {
 #: phẳng* trong ký hiệu hình học (`(ABC)`), và mượn nó ở đây là dựng một nghĩa
 #: thứ hai cho cùng một dấu.
 _MO, _DONG = "«", "»"
+_NO_WRAP_NOUNS: frozenset[str] = frozenset(_DANH_TU_NGAN.values()) | frozenset({
+    "hình nón", "hình trụ", "hình nón cụt", "đường tròn giao tuyến", "giao tuyến",
+})
 
 
 def _boc(t: str) -> str:
     """Cụm nhiều chữ thì bọc; một ký hiệu thì để trần.
 
-    Danh từ chung theo kiểu (*"thiết diện"*) không phải một tên lồng, nên không
-    bọc: *"Diện tích thiết diện"*, không *"Diện tích «thiết diện»"*.
+    Danh từ chung theo kiểu (*"thiết diện"*, *"hình nón"*, *"hình trụ"*) không
+    phải một tên lồng, nên không bọc: *"Diện tích thiết diện"*, *"Thể tích hình nón"*.
     """
-    return f"{_MO}{t}{_DONG}" if " " in t and t not in _DANH_TU_NGAN.values() else t
+    return f"{_MO}{t}{_DONG}" if " " in t and t not in _NO_WRAP_NOUNS else t
 
 
 def _ghep(*phan: Optional[str]) -> Optional[str]:
@@ -448,7 +451,22 @@ def ten_hien_thi(
     trong = [t for t, o in thong_tin.items() if o.get("type") == "plane3" and ra[t]["notation"] is None
              and _ten_mp_khai(o.get("label")) is None]
     da_hien = {(r["notation"] or "").strip("()").replace("′", "'") for r in ra.values()}
-    if not trong or set(source_plane_names) - da_hien:
+    thieu = sorted(set(source_plane_names) - da_hien)
+    if not trong:
+        return ra
+    if thieu:
+        # Chỉ gán tên từ đề khi có đúng 1 mặt phẳng vô danh (`label=None`) dựng vuông góc với đường thẳng
+        # và đúng 1 tên trong đề chưa có chủ (tránh đoán sai khi có nhiều mặt/tên như `_HAI_MP_TRONG`).
+        if (
+            len(trong) == 1
+            and len(thieu) == 1
+            and thong_tin[trong[0]].get("label") is None
+            and thong_tin[trong[0]].get("producer") == "plane_perpendicular_to_line"
+        ):
+            gan = {trong[0]: f"({thieu[0]})"}
+            if unresolved is not None:
+                unresolved.clear()
+            return _mot_luot(thong_tin, gan, prefer_declared_plane_names, source_plane_names, unresolved)
         return ra
     chu_da_dung = set(source_plane_names) | da_hien | {
         c for o in thong_tin.values() for c in str(o.get("label") or "") if c in _CHU_MP_GAN}
@@ -628,13 +646,53 @@ def _mot_luot(
             dung_som.add(ten)              # an operand is half-built: this sentence is redone once every symbol is final
         if du_nguon:
             try:
-                cau = cong_thuc[0](
-                    [_boc(ky_hieu.get(s) or _goi_tam(s)) for s in nguon])
-                cau_ngan = cong_thuc[0]([
-                    ky_hieu.get(s)
-                    or _DANH_TU_NGAN.get(thong_tin.get(s, {}).get("type") or "",
-                                         "đối tượng")
-                    for s in nguon])
+                if prod == "plane_perpendicular_to_line" and len(nguon) == 2:
+                    pt_s, ln_s = nguon[0], nguon[1]
+                    pt_info = thong_tin.get(pt_s) or {}
+                    ln_info = thong_tin.get(ln_s) or {}
+                    pt_src = list(pt_info.get("sources") or ())
+                    ln_src = list(ln_info.get("sources") or ())
+                    ln_disp = ky_hieu.get(ln_s)
+                    pt_pair_syms = (
+                        {f"{ky_hieu.get(pt_src[0])}{ky_hieu.get(pt_src[1])}",
+                         f"{ky_hieu.get(pt_src[1])}{ky_hieu.get(pt_src[0])}"}
+                        if len(pt_src) == 2 and ky_hieu.get(pt_src[0]) and ky_hieu.get(pt_src[1]) else set()
+                    )
+                    if (
+                        ky_hieu.get(pt_s) is None
+                        and pt_info.get("producer") == "construct_point.midpoint"
+                        and len(pt_src) == 2
+                        and (
+                            (ln_src and set(pt_src) == set(ln_src))
+                            or (ln_disp and ln_disp in pt_pair_syms)
+                        )
+                    ):
+                        ln_str = _boc(ln_disp or _goi_tam(ln_s))
+                        cau = f"Mặt phẳng trung trực của đoạn {ln_str}"
+                        ln_short = ln_disp or _DANH_TU_NGAN.get(ln_info.get("type") or "", "đoạn thẳng")
+                        cau_ngan = f"Mặt phẳng trung trực của đoạn {ln_short}"
+                if cau is None:
+                    args_cau: list[str] = []
+                    for s in nguon:
+                        s_info = thong_tin.get(s) or {}
+                        if (
+                            prod == "construct_point.divide_segment"
+                            and ky_hieu.get(s) is None
+                            and s_info.get("producer") == "construct_point.midpoint"
+                            and len(s_info.get("sources") or ()) == 2
+                        ):
+                            ma, mb = s_info["sources"][:2]
+                            ka, kb = ky_hieu.get(ma), ky_hieu.get(mb)
+                            if ka and kb:
+                                args_cau.append(f"trung điểm {ka}{kb}")
+                                continue
+                        args_cau.append(_boc(ky_hieu.get(s) or _goi_tam(s)))
+                    cau = cong_thuc[0](args_cau)
+                    cau_ngan = cong_thuc[0]([
+                        ky_hieu.get(s)
+                        or _DANH_TU_NGAN.get(thong_tin.get(s, {}).get("type") or "",
+                                             "đối tượng")
+                        for s in nguon])
             except (IndexError, TypeError):
                 cau = cau_ngan = None
 
@@ -677,10 +735,23 @@ def _mot_luot(
                      and " " not in str(o["label"]).strip() else None)
         goi_ngan[ten] = (kh or nhan_ngan or cau_ngan
                          or _DANH_TU_NGAN.get(loai, "đối tượng"))
-        if loai == "section" and kh is None:
-            # Thiết diện không có tên đỉnh bị nhắc trong câu khác bằng danh từ:
-            # *"Diện tích thiết diện"*, không lồng cả câu gọi tên của nó.
-            goi_ngan[ten] = _DANH_TU_NGAN["section"]
+        if kh is None and nhan_ngan is None:
+            if loai == "section":
+                # Thiết diện không có tên đỉnh bị nhắc trong câu khác bằng danh từ:
+                # *"Diện tích thiết diện"*, không lồng cả câu gọi tên của nó.
+                goi_ngan[ten] = _DANH_TU_NGAN["section"]
+            elif prod == "intersect_plane_plane":
+                goi_ngan[ten] = "giao tuyến"
+            elif loai == "circle3":
+                goi_ngan[ten] = _DANH_TU_NGAN["circle3"]
+            elif loai == "plane3":
+                goi_ngan[ten] = _DANH_TU_NGAN["plane3"]
+            elif prod in ("construct_curved_solid.cone", "construct_curved_solid.cylinder", "construct_curved_solid.frustum"):
+                goi_ngan[ten] = {
+                    "construct_curved_solid.cone": "hình nón",
+                    "construct_curved_solid.cylinder": "hình trụ",
+                    "construct_curved_solid.frustum": "hình nón cụt",
+                }[prod]
 
         # ── VAI TRÒ — *"vật này là gì"*, một dòng dưới tên ────────────────
         #

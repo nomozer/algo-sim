@@ -218,6 +218,77 @@ def test_local_parser_detects_ambiguous_and_out_of_scope_inputs_deterministicall
     assert res_oos.reason_code == "GATE_OUT_OF_SCOPE"
 
 
+@pytest.mark.parametrize(
+    "problem_text, expected_intersections",
+    [
+        (
+            "Cho hình chóp S.ABCD có đáy ABCD là hình vuông tâm O cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 6. "
+            "Gọi M là trung điểm của cạnh SA, N là trung điểm của cạnh BC và P là trung điểm của cạnh CD. "
+            "Mặt phẳng (MNP) cắt cạnh SB tại E và cắt cạnh SD tại F. "
+            "Xác định các giao tuyến của mặt phẳng (MNP) với các mặt của hình chóp, dựng thiết diện ngũ giác MENPF và tính diện tích thiết diện.",
+            ("E", "F"),
+        ),
+        (
+            "Cho hình chóp T.EFGH có đáy EFGH là hình vuông tâm O cạnh bằng 4, cạnh bên TE vuông góc với mặt phẳng đáy (EFGH) và TE = 6. "
+            "Gọi U là trung điểm của cạnh TE, V là trung điểm của cạnh FG và W là trung điểm của cạnh GH. "
+            "Mặt phẳng (UVW) cắt cạnh TF tại X và cắt cạnh TH tại Y. "
+            "Xác định các giao tuyến của mặt phẳng (UVW) với các mặt của hình chóp, dựng thiết diện ngũ giác UXVWY và tính diện tích thiết diện.",
+            ("X", "Y"),
+        ),
+    ],
+)
+def test_c175_phase_e_flagship_pentagon_section_and_paraphrase(
+    problem_text: str,
+    expected_intersections: tuple[str, str],
+):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    clear_local_geometry_parser_cache()
+    res = parse_geometry_problem_locally(problem_text, use_cache=False)
+    assert res.status == LOCAL_PARSE_COMPLETE, (res.status, res.reason_code, res.source_coverage)
+    assert res.payload is not None
+    # Three-point sections must NEVER emit stated_intersections; instead E, F come from intersect_line_plane premises.
+    for sec in res.payload.get("derived_sections") or []:
+        assert not sec.get("stated_intersections"), sec
+    ilp_pts = {
+        p["args"].get("point")
+        for p in (res.payload.get("premises") or [])
+        if p.get("kind") == "intersect_line_plane"
+    }
+    assert set(expected_intersections).issubset(ilp_pts)
+
+    route_res = run_typed_fact_next_v2_route(res.payload)
+    assert route_res.status == "SERVED", (route_res.code, getattr(route_res, "message", ""))
+    assert len(route_res.answers) >= 1
+
+
+@pytest.mark.parametrize(
+    "problem_text",
+    [
+        "Cho hình nón có đỉnh T, tâm đáy O, bán kính đáy 4a và chiều cao TO = 9a. Gọi M, N là hai đầu của một đường kính đáy. Tính diện tích thiết diện của hình nón với mặt phẳng (TMN).",
+        "Trong không gian Oxyz, cho A(2; 0; 5), B(2; 0; 1) và mặt phẳng (P): z = 3. Xác định giao điểm của đường thẳng AB với (P).",
+        "Cho hình chóp đều M.EFGH có cạnh đáy bằng 4a và cạnh bên bằng 2a√6. Tính góc nhị diện [M, GH, O].",
+        "Cho hình chóp tam giác đều Q.XYZ có cạnh đáy bằng 4a√3 và cạnh bên bằng 6a. Tính bán kính mặt cầu nội tiếp hình chóp Q.XYZ.",
+        "Cho hình chóp T.KLM có đáy KLM là tam giác với KL = 2a, LM = 3a, KM = 8a. Cạnh TK vuông góc với mặt phẳng (KLM), TK = 4a. Tính thể tích khối chóp.",
+        "Phân tích vai trò của quang hợp trong quá trình trao đổi vật chất của thực vật.",
+    ],
+)
+def test_c175_phase_e_locked_refusals_and_out_of_scope_remain_fail_closed(problem_text: str):
+    from app.ai.local_curved_sphere_lowering import try_lower_curved_or_hosted_sphere_locally
+
+    res = parse_geometry_problem_locally(problem_text, use_cache=False)
+    if res.status != LOCAL_PARSE_COMPLETE and res.reason_code != "GATE_OUT_OF_SCOPE":
+        lowered = try_lower_curved_or_hosted_sphere_locally(problem_text, res)
+        if lowered is not None:
+            res = lowered
+    if res.status == LOCAL_PARSE_COMPLETE and res.payload is not None:
+        route_res = run_typed_fact_next_v2_route(res.payload)
+        assert route_res.status != "SERVED", (problem_text, route_res.answers)
+    else:
+        assert res.status != LOCAL_PARSE_COMPLETE or res.payload is None
+
+
+
 def test_local_parser_benchmark_corpora_zero_ai_zero_wrong_served(monkeypatch: pytest.MonkeyPatch):
     """Verify that `parse_geometry_problem_locally` + `run_typed_fact_next_v2_route` solves all supported cases
     in `K-1` (16/16), `R-1` (18/18), and `S-2` (36/36) with 0 AI calls and 0 wrong served."""
