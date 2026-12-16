@@ -174,7 +174,13 @@ def _boc(t: str) -> str:
     Danh từ chung theo kiểu (*"thiết diện"*, *"hình nón"*, *"hình trụ"*) không
     phải một tên lồng, nên không bọc: *"Diện tích thiết diện"*, *"Thể tích hình nón"*.
     """
-    return f"{_MO}{t}{_DONG}" if " " in t and t not in _NO_WRAP_NOUNS else t
+    if (
+        " " not in t
+        or t in _NO_WRAP_NOUNS
+        or (t.startswith("giao tuyến ") and _MO not in t)
+    ):
+        return t
+    return f"{_MO}{t}{_DONG}"
 
 
 def _ghep(*phan: Optional[str]) -> Optional[str]:
@@ -741,7 +747,14 @@ def _mot_luot(
                 # *"Diện tích thiết diện"*, không lồng cả câu gọi tên của nó.
                 goi_ngan[ten] = _DANH_TU_NGAN["section"]
             elif prod == "intersect_plane_plane":
-                goi_ngan[ten] = "giao tuyến"
+                if len(nguon) == 2:
+                    p1, p2 = ky_hieu.get(nguon[0]), ky_hieu.get(nguon[1])
+                    if p1 and p2 and " " not in p1 and " " not in p2:
+                        goi_ngan[ten] = f"giao tuyến {p1} ∩ {p2}"
+                    else:
+                        goi_ngan[ten] = "giao tuyến"
+                else:
+                    goi_ngan[ten] = "giao tuyến"
             elif loai == "circle3":
                 goi_ngan[ten] = _DANH_TU_NGAN["circle3"]
             elif loai == "plane3":

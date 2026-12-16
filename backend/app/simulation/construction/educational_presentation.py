@@ -1426,6 +1426,7 @@ def append_missing_source_planes_and_collect_init_steps(
                             src_nd is not None
                             and src_nd.producing_operation_id == "op.project_point_to_plane"
                             and deferred_out is not None
+                            and not ({"target", "distance_witness"} & set(obj_map[h_seg_id].get("display_group") or ()))
                         ):
                             for out_o in src_nd.output_objects:
                                 if out_o != h_seg_id and out_o in obj_map and obj_map[out_o].get("type") == "line3":
@@ -1692,7 +1693,12 @@ def append_missing_source_planes_and_collect_init_steps(
                     if src_nid_ob:
                         alt_verif_ob = [f"proof_node:{src_nid_ob}"]
                         src_nd_ob = proof_graph.node_map().get(src_nid_ob)
-                        if src_nd_ob is not None and src_nd_ob.producing_operation_id == "op.project_point_to_plane" and deferred_out is not None:
+                        if (
+                            src_nd_ob is not None
+                            and src_nd_ob.producing_operation_id == "op.project_point_to_plane"
+                            and deferred_out is not None
+                            and not ({"target", "distance_witness"} & set(obj_map[alt_seg_ob].get("display_group") or ()))
+                        ):
                             for out_o in src_nd_ob.output_objects:
                                 if out_o != alt_seg_ob and out_o in obj_map and obj_map[out_o].get("type") == "line3":
                                     _remap_base_face_dep_on_seg(out_o, bot_poly_id, bot_vids)

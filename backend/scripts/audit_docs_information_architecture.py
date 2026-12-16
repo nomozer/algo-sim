@@ -1009,9 +1009,9 @@ _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
     }
 )
 
-# Trần kích thước / số lượng tệp dưới `docs/` (nền sạch C175 = 2402 tệp / 113,639,841 bytes + 50 tệp / +5 MiB headroom)
-_HYGIENE_MAX_DOCS_FILES: int = 2452
-_HYGIENE_MAX_DOCS_BYTES: int = 118_882_721
+# Trần kích thước / số lượng tệp dưới `docs/` (nền sạch C175 = 2575 tệp / 116,539,489 bytes sau khôi phục runtime fixtures + 50 tệp / +5 MiB headroom)
+_HYGIENE_MAX_DOCS_FILES: int = 2625
+_HYGIENE_MAX_DOCS_BYTES: int = 121_782_369
 
 
 def audit_docs_hygiene(
