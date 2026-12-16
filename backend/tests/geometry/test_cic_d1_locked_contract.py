@@ -37,9 +37,18 @@ def schema_code(payload):
     return None
 
 
+def _registered_file(name):
+    """Data stayed under tests/fixtures; the run's .py tools moved to backend/scripts/eval_tools (C176 decoupling)."""
+    p = D1 / name
+    if p.exists():
+        return p
+    rel = D1.relative_to(F.RUN.parents[1]).as_posix()  # runs/<run>/...
+    return F.RUN.parents[4] / 'backend' / 'scripts' / 'eval_tools' / rel / name
+
+
 def test_cases_are_registered():
     for name, sha in REG['sha256_lf'].items():
-        assert hashlib.sha256((D1 / name).read_bytes().replace(b'\r\n', b'\n')).hexdigest() == sha, name
+        assert hashlib.sha256(_registered_file(name).read_bytes().replace(b'\r\n', b'\n')).hexdigest() == sha, name
 
 
 # ── CIC-D1-A/B: scope keys inside a geometric target are refused at the schema, on /1 and /2 ────────────────────────

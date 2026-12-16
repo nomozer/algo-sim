@@ -18,8 +18,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-CRPF_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "construction-reasoning-pedagogical-fidelity" / "tools"
-UCP_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "unified-construction-presentation-final-ss2-qualification" / "tools"
+CRPF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-reasoning-pedagogical-fidelity" / "tools"
+UCP_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "unified-construction-presentation-final-ss2-qualification" / "tools"
 for _p in (str(BACKEND_DIR), str(CRPF_TOOLS), str(UCP_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -460,7 +460,7 @@ def test_gcrpq_h5_frozen_research_and_config_preservation() -> None:
     rel98_bytes = rel98_path.read_bytes()
     assert hashlib.sha256(rel98_bytes).hexdigest() == FROZEN_REL98_SHA256
     assert str(json.loads(rel98_bytes.decode("utf-8")).get("weights_sha256")) == FROZEN_REL98_WEIGHTS_SHA256
-    assert str(app_main.CACHE_VERSION) == "175"
+    assert str(app_main.CACHE_VERSION) == "176"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert DEFAULT_VACL_MODE == "off"

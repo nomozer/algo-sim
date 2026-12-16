@@ -1465,8 +1465,11 @@ export function vatThietDienTaiBuoc(o: SceneObject, progress?: GeometryProgress)
 /** Đối tượng vừa được tạo/kéo dài ở bước này — dùng để làm nổi bật. */
 export function highlightedAt(scene: Scene3D, step: number): string[] {
   const k = clampStep(scene, step);
+  // Superseded helpers are never drawn; highlighting them would recolour the visible edge they coincide with.
+  const neverDrawn = new Set(scene.objects.filter((o) => o.visual_role === "superseded_math_helper").map((o) => o.id));
+  const keep = (ids: string[]) => ids.filter((id) => !neverDrawn.has(id));
   const snapshot = scene.formation?.steps[k];
-  if (snapshot) return [...new Set(snapshot.focus_ids)];
+  if (snapshot) return keep([...new Set(snapshot.focus_ids)]);
   const e = scene.events.find((x) => x.step_index === k);
   if (!e) return [];
   const objs = [
@@ -1474,7 +1477,7 @@ export function highlightedAt(scene: Scene3D, step: number): string[] {
     ...(Array.isArray(e.objects) ? e.objects : []),
   ];
   if (objs.length === 0) return [];
-  return [...objs, ...e.depends];
+  return keep([...objs, ...e.depends]);
 }
 
 /**

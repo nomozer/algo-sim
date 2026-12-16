@@ -676,8 +676,8 @@ class TestIntegratedCandidateLineageAndIsolation:
 
     PRIOR_ARCHIVE = (
         ROOT
-        / "docs"
-        / "evaluation"
+        / "tests"
+        / "fixtures"
         / "geometry"
         / "runs"
         / "integrated-security-release"
@@ -688,7 +688,7 @@ class TestIntegratedCandidateLineageAndIsolation:
     # owner-approved local-first fixes (CACHE 160) and by run semantic-grounding-adaptive-construction (CACHE 161, owner
     # decision Phase 12); main's authentication release must not touch them.
     INTEGRATED_PRE_MAIN_ARCHIVE = (
-        ROOT / "docs" / "evaluation" / "geometry" / "runs" / "local-first-cutover-acceptance" / "archive"
+        ROOT / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-acceptance" / "archive"
         / "wt3-EVALUATION_CANDIDATE-119e30dc1.json"
     )
     LOCAL_FIRST_CORE_CHANGES = [
@@ -799,8 +799,8 @@ class TestIntegratedCandidateLineageAndIsolation:
     ]
     RUN_LOGS = (
         ROOT
-        / "docs"
-        / "evaluation"
+        / "tests"
+        / "fixtures"
         / "geometry"
         / "runs"
         / "integrated-security-release"
@@ -808,8 +808,8 @@ class TestIntegratedCandidateLineageAndIsolation:
     )
     C165_ARCHIVE = (
         ROOT
-        / "docs"
-        / "evaluation"
+        / "tests"
+        / "fixtures"
         / "geometry"
         / "runs"
         / "candidate-166-freeze-final-release-gate"
@@ -818,8 +818,8 @@ class TestIntegratedCandidateLineageAndIsolation:
     )
     C166_ARCHIVE = (
         ROOT
-        / "docs"
-        / "evaluation"
+        / "tests"
+        / "fixtures"
         / "geometry"
         / "runs"
         / "release-gate-closure-candidate-167"
@@ -828,8 +828,8 @@ class TestIntegratedCandidateLineageAndIsolation:
     )
     C167_ARCHIVE = (
         ROOT
-        / "docs"
-        / "evaluation"
+        / "tests"
+        / "fixtures"
         / "geometry"
         / "runs"
         / "final-integration-construction-quality-qualification"
@@ -909,7 +909,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         # 171 = system-quality-closure (rational Gram insphere, AUXILIARY_PLANE/edge_line_ref lifecycles, spoken can & compound NLU/v4 normalizer/registry fixes).
         # 172 = final-quality-and-documentation-acceptance.
         # 173 = construction-presentation-consolidation (unified solid-face/curved-cap suppression, interior altitude promotion, lateral-face narration, opposing dihedral markers, passive multi-goal retention, student projection parity, selective explanations).
-        assert manifest["cache_version"] == CACHE_VERSION == "175"
+        assert manifest["cache_version"] == CACHE_VERSION == "176"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
@@ -1048,7 +1048,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "175"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze, 167 release gate closure, 168 final integration & construction quality, 169 system finalization, 170 system finalization closure, 171 system quality closure, 172 final quality and documentation acceptance, 173 construction presentation consolidation, 174 source gate & catalog closure
+        assert real_lock["cache_version"] == CACHE_VERSION == "176"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze, 167 release gate closure, 168 final integration & construction quality, 169 system finalization, 170 system finalization closure, 171 system quality closure, 172 final quality and documentation acceptance, 173 construction presentation consolidation, 174 source gate & catalog closure, 175 construction integrity & docs hygiene
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),

@@ -29,7 +29,7 @@ from app.simulation.construction.policy import (
 )
 from app.simulation.construction.router import routes_mode
 from app.simulation.construction.worker_pool import execution_mode
-from tests.cache_policy import assert_cache_policy_at_least
+from tests.cache_policy import assert_cache_policy_at_least, assert_route_d_row_misses
 from tests.route_client import sign_in
 
 CIRCUMSPHERE_TEXT = (
@@ -58,6 +58,17 @@ UNSET_ENV_KEYS = (
 def _clear_config_env(monkeypatch) -> None:
     for k in UNSET_ENV_KEYS:
         monkeypatch.delenv(k, raising=False)
+
+
+def test_c176_rows_cached_under_175_miss(monkeypatch, tmp_path):
+    """C176 changed served Scene3D content (witness marker arms, superseded-helper highlights): 175 rows must MISS."""
+    _clear_config_env(monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    assert_cache_policy_at_least(176)
+    assert M.CACHE_VERSION == "176"
+    suffix_now = dynamic_cache_policy_suffix()
+    assert_route_d_row_misses(f"175:route-d{suffix_now}")
+    assert_route_d_row_misses("175:route-d")
 
 
 def test_c169_zero_manual_env_source_defaults(monkeypatch, tmp_path):
@@ -140,7 +151,7 @@ def test_c171_zero_manual_env_and_invalidates_stale_170_cache(monkeypatch, tmp_p
     monkeypatch.chdir(tmp_path)
 
     assert_cache_policy_at_least(171)
-    assert M.CACHE_VERSION == "175"
+    assert M.CACHE_VERSION == "176"
     assert SCENE3D_BRIDGE_VERSION == "construction-scene3d-bridge/4"
 
     init_db()
@@ -249,7 +260,7 @@ def test_c171_zero_manual_env_and_invalidates_stale_170_cache(monkeypatch, tmp_p
     monkeypatch.chdir(tmp_path)
 
     assert_cache_policy_at_least(171)
-    assert M.CACHE_VERSION == "175"
+    assert M.CACHE_VERSION == "176"
     assert SCENE3D_BRIDGE_VERSION == "construction-scene3d-bridge/4"
 
     init_db()

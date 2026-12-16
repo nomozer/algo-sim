@@ -14,8 +14,8 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
-SRFRA_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
-SVAF_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "standalone-visual-acceptance-feedback-learning-readiness" / "tools"
+SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
+SVAF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "standalone-visual-acceptance-feedback-learning-readiness" / "tools"
 for _p in (str(BACKEND_DIR), str(SRFRA_TOOLS), str(SVAF_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -684,7 +684,7 @@ def test_e1_production_defaults_and_frozen_research_preserved():
     assert resolve_vacl_mode(None) == "off"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
-    assert app_main.CACHE_VERSION == "175"
+    assert app_main.CACHE_VERSION == "176"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     assert hashlib.sha256(REL98_PATH.read_bytes()).hexdigest() == FROZEN_REL98_FILE_SHA256
     art = json.loads(REL98_PATH.read_text(encoding="utf-8"))

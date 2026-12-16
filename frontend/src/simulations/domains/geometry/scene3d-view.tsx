@@ -10834,6 +10834,25 @@ export function Scene3DWorkspace({
     if (hasWork) {
       const doanCo = doanDaVe(scene.objects);
       const diemCoTen = objectsAt(scene, buoc).flatMap((o) => (o.type === "point3" && o.xyz ? [toVec3(o.xyz)] : []));
+      const renderedWitnessMarkers: { foot: Vec3; u: Vec3; v: Vec3 }[] = [];
+      for (const o of scene.objects) {
+        if (o.type !== "segment3" || !coMatNhan.has(o.id)) continue;
+        const pw = o.perpendicular_witness ?? o.annotation?.witness;
+        if (!pw?.foot || !pw.marker?.u || !pw.marker?.v) continue;
+        if (typeof pw.min_step === "number" && buoc < pw.min_step) continue;
+        // isCoplanarOrRedundantRightAngleMarker normalizes its inputs itself.
+        const uW = toVec3(pw.marker.u);
+        const vW = toVec3(pw.marker.v);
+        if (Math.hypot(...uW) > 1e-6 && Math.hypot(...vW) > 1e-6) {
+          renderedWitnessMarkers.push({ foot: toVec3(pw.foot), u: uW, v: vW });
+        }
+      }
+      const tryRecordWitnessMarker = (foot: Vec3, u: Vec3, v: Vec3): boolean => {
+        if (!(Math.hypot(...u) > 1e-6 && Math.hypot(...v) > 1e-6)) return true;
+        if (isCoplanarOrRedundantRightAngleMarker(foot, u, v, renderedWitnessMarkers)) return false;
+        renderedWitnessMarkers.push({ foot, u, v });
+        return true;
+      };
       for (const w of ds) {
         const chuId = w.vai === "hinh_chieu" ? w.id.slice("perpendicular:".length) : w.id;
         const ptWitness = w.vai === "hinh_chieu"
@@ -10875,6 +10894,7 @@ export function Scene3DWorkspace({
           });
           if (coveredByDistSeg) continue;
         }
+        if (!tryRecordWitnessMarker(w.foot, w.u, w.v)) continue;
         const t = tang?.get(chuId);
         const dangDungDiem = !tang && tapNoiBat.has(chuId) && loaiRef.current.get(chuId) === "point3";
         const mauGocNhanChung = mauNhanChung(w.vai);
@@ -10886,6 +10906,7 @@ export function Scene3DWorkspace({
       }
       for (const g of dungGoc) nhom.add(vatDungGoc(g, diemToanCanh, doanCo));
       for (const h of duongCao) {
+        if (!tryRecordWitnessMarker(h.foot, h.u, h.v)) continue;
         nhom.add(vatNhanChung({ id: `altitude:${h.id}`, vai: "hinh_chieu", from: h.from, foot: h.foot, u: h.u, v: h.v, uTo: h.uTo },
           diemToanCanh, undefined, false, doanCo, diemCoTen));
       }

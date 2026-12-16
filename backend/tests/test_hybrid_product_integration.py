@@ -256,7 +256,8 @@ def test_rollback_to_off_and_runtime_identity_without_gemini_fields(staging_env,
 
 
 def test_staging_replay_serves_and_refuses_all_16_scope_classes():
-    from scripts.export_hybrid_product_integration_corpus import RUN_DIR, verify_16_classes
+    # The committed corpus (INPUT_RUN_DIR); RUN_DIR is where a re-export writes (C176: never into the repo).
+    from scripts.export_hybrid_product_integration_corpus import INPUT_RUN_DIR as RUN_DIR, verify_16_classes
 
     corpus_path = RUN_DIR / "product-integration-staging-corpus.json"
     assert corpus_path.is_file(), f"Missing staging corpus {corpus_path}"
@@ -294,7 +295,7 @@ def test_stated_line_perpendicular_to_base_is_drawn_with_exact_witness_and_edges
         staging_env, monkeypatch):
     """«hình chiếu vuông góc của A′ lên (ABC) là H» is a GIVEN ⊥ relation: the scene draws A′H (no solid edge) and the
     exact right-angle witness sits on it; «SA ⊥ (ABCD)» keeps its witness on the lateral edge SA, no second segment."""
-    from scripts.export_hybrid_product_integration_corpus import RUN_DIR
+    from scripts.export_hybrid_product_integration_corpus import INPUT_RUN_DIR as RUN_DIR
 
     corpus = RUN_DIR / "product-integration-staging-corpus.json"
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "staging-replay")

@@ -2,6 +2,10 @@
 """SVAF Executable Guard Suite: Visual Acceptance, Step Editor Readiness, VACL Ownership & Reproducibility."""
 from __future__ import annotations
 
+import pytest
+
+from scripts.eval_tools.legacy_paths import git_show_at
+
 import hashlib
 import json
 from pathlib import Path
@@ -28,13 +32,9 @@ POST_CPSEQ_SS2_ALLOWED_FILES = frozenset({
 })
 SVAF_DIR = (
     ROOT
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "runs"
-    / "standalone-visual-acceptance-feedback-learning-readiness"
+    / "tests" / "fixtures" / "geometry" / "runs" / "standalone-visual-acceptance-feedback-learning-readiness"
 )
-SVAF_TOOLS = SVAF_DIR / "tools"
+SVAF_TOOLS = ROOT / "backend/scripts/eval_tools/runs" / SVAF_DIR.name / "tools"
 if str(SVAF_TOOLS) not in sys.path:
     sys.path.insert(0, str(SVAF_TOOLS))
 
@@ -50,9 +50,7 @@ def _read_json(rel: str) -> dict:
 def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     res = RS.verify()
     manifest = SVAF_DIR / "SHA256SUMS.txt"
-    historical_manifest = subprocess.check_output(
-        ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{manifest.relative_to(ROOT).as_posix()}"],
-    )
+    historical_manifest = git_show_at(ROOT, SS2_PRESENTATION_HANDOFF, manifest.relative_to(ROOT).as_posix())
     if manifest.is_file():
         assert manifest.read_bytes().replace(b"\r\n", b"\n") == historical_manifest
     recorded = {}
@@ -66,9 +64,7 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
             continue  # Verify historical SS2 tree, cache lock, pruned reports, and SHA manifest against git handoff below.
         assert kind == "SHA256_MISMATCH", issue
         path = SVAF_DIR / name
-        git_bytes = subprocess.check_output(
-            ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{path.relative_to(ROOT).as_posix()}"],
-        )
+        git_bytes = git_show_at(ROOT, SS2_PRESENTATION_HANDOFF, path.relative_to(ROOT).as_posix())
         assert path.suffix.lower() in RS.TEXT_SUFFIXES, issue
         assert path.read_bytes().replace(b"\r\n", b"\n") == git_bytes, issue
         assert hashlib.sha256(git_bytes).hexdigest() == recorded[name], issue
@@ -78,16 +74,12 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
             raw = path.read_bytes()
             actual_hex = hashlib.sha256(raw).hexdigest()
             if actual_hex != rec_digest and path.suffix.lower() in RS.TEXT_SUFFIXES:
-                git_bytes = subprocess.check_output(
-                    ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{path.relative_to(ROOT).as_posix()}"],
-                )
+                git_bytes = git_show_at(ROOT, SS2_PRESENTATION_HANDOFF, path.relative_to(ROOT).as_posix())
                 assert raw.replace(b"\r\n", b"\n") == git_bytes, rel_name
                 actual_hex = hashlib.sha256(git_bytes).hexdigest()
             assert actual_hex == rec_digest, rel_name
         else:
-            git_bytes = subprocess.check_output(
-                ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{path.relative_to(ROOT).as_posix()}"],
-            )
+            git_bytes = git_show_at(ROOT, SS2_PRESENTATION_HANDOFF, path.relative_to(ROOT).as_posix())
             lf_hex = hashlib.sha256(git_bytes).hexdigest()
             if path.suffix.lower() in RS.TEXT_SUFFIXES:
                 crlf_hex = hashlib.sha256(git_bytes.replace(b"\n", b"\r\n")).hexdigest()
@@ -98,9 +90,7 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     master_txt = (
         master_p.read_text(encoding="utf-8")
         if master_p.is_file()
-        else subprocess.check_output(
-            ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{master_p.relative_to(ROOT).as_posix()}"],
-        ).decode("utf-8")
+        else git_show_at(ROOT, SS2_PRESENTATION_HANDOFF, master_p.relative_to(ROOT).as_posix()).decode("utf-8")
     )
     qas_present = sum(1 for i in range(1, 33) if f"### Q{i}." in master_txt)
     assert qas_present == 32
@@ -129,7 +119,7 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     )
     assert str(hist_lock["cache_version"]) == "166"
     assert res["rel98_sha256"] == "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
-    assert res["cache_version"] == "175"
+    assert res["cache_version"] == "176"
     assert res["holdout_leaks"] == 0
 
 
@@ -177,11 +167,10 @@ def test_svaf_ownership_matrix_and_screenshots_manifest() -> None:
     for ent in man["entries"]:
         ent_path = SVAF_DIR / ent["file"]
         if not ent_path.is_file():
-            chk = subprocess.run(
-                ["git", "-C", str(ROOT), "cat-file", "-e", f"{SS2_PRESENTATION_HANDOFF}:{ent_path.relative_to(ROOT).as_posix()}"],
-                capture_output=True,
-            )
-            assert chk.returncode == 0, f"Missing screenshot in disk and git history: {ent['file']}"
+            try:
+                git_show_at(ROOT, SS2_PRESENTATION_HANDOFF, ent_path.relative_to(ROOT).as_posix())
+            except subprocess.CalledProcessError:
+                pytest.fail(f"Missing screenshot in disk and git history: {ent['file']}")
 
     mat = _read_json("VACL_OWNERSHIP_MATRIX.json")
     assert set(mat["roles_covered"]) >= {"SS1", "SS2", "SHARED_CORE", "BACKEND", "FRONTEND", "RELEASE_QUALIFICATION"}

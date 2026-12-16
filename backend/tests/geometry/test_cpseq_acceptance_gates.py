@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 import hashlib
+
+from scripts.eval_tools.legacy_paths import git_show_at
 import json
 from pathlib import Path
 import subprocess
@@ -38,16 +40,22 @@ def _repo_root() -> Path:
 
 def _publication_blob(path: Path) -> bytes:
     root = _repo_root()
-    return subprocess.check_output(
-        ["git", "-C", str(root), "show", f"{FROZEN_CPSEQ_PUBLICATION}:{path.relative_to(root).as_posix()}"],
-    )
+    return git_show_at(root, FROZEN_CPSEQ_PUBLICATION, path.relative_to(root).as_posix())
 
 
 def _run_dir() -> Path:
     return (
         _repo_root()
-        / "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification"
+        / "tests/fixtures/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification"
     )
+
+
+def _artifact(rdir: Path, rel: str) -> Path:
+    """Run data stayed in tests/fixtures; the run's .py tools moved to backend/scripts/eval_tools (C176)."""
+    p = rdir / rel
+    if rel.endswith(".py") and not p.is_file():
+        return _repo_root() / "backend/scripts/eval_tools/runs" / rdir.name / rel
+    return p
 
 
 def test_gate_a_public_contracts_and_frozen_model2_invariants() -> None:
@@ -55,7 +63,7 @@ def test_gate_a_public_contracts_and_frozen_model2_invariants() -> None:
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     lock_doc = json.loads((_repo_root() / "backend/cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock_doc["cache_version"]) == "175"
+    assert str(lock_doc["cache_version"]) == "176"
     rel98_path = _repo_root() / "backend" / P.UNIFIED_REL98_MODEL2_POLICY_PATH
     assert rel98_path.is_file()
     digest = hashlib.sha256(rel98_path.read_bytes()).hexdigest()
@@ -240,7 +248,7 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
     ]
     if (rdir / "FINAL_RESEARCH_CANDIDATE_AND_ADOPTION_DECISION.json").is_file():
         for rel in cycle5_files:
-            p = rdir / rel
+            p = _artifact(rdir, rel)
             if rel in pruned_prose_docs and not p.is_file():
                 txt = _publication_blob(p).decode("utf-8")
             else:
@@ -260,7 +268,16 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
         assert len(sha_lines) >= 20
         for ln in sha_lines:
             expected_hex, rel_path = ln.split("  ", 1)
-            target = rdir / rel_path
+            target = _artifact(rdir, rel_path)
+            if target != rdir / rel_path:
+                # Tool relocated to eval_tools (C176): the runnable copy carries the new data paths, so the published
+                # artifact itself is verified from its immutable blob at the publication commit.
+                assert target.is_file(), f"Relocated tool missing: {rel_path}"
+                blob = _publication_blob(target)
+                lf_hex = hashlib.sha256(blob).hexdigest()
+                crlf_hex = hashlib.sha256(blob.replace(b"\n", b"\r\n")).hexdigest()
+                assert expected_hex in (lf_hex, crlf_hex), f"SHA mismatch for {rel_path}"
+                continue
             if target.is_file():
                 actual = target.read_bytes()
                 actual_hex = hashlib.sha256(actual).hexdigest()

@@ -822,7 +822,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 9,
         "hide_after_step": null,
@@ -839,7 +839,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -3453,7 +3453,7 @@
        "sd": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "Q": {
         "type": "point3",
@@ -9110,7 +9110,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 5,
         "hide_after_step": null,
@@ -9127,7 +9127,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -9210,22 +9210,17 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 7,
-        "hide_after_step": 7,
+        "hide_after_step": -1,
         "active_steps": [
          7
         ],
-        "active_windows": [
-         [
-          7,
-          7
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "retired_after_solid_face_reference"
+        "lifecycle_reason": "superseded_base_face_plane"
        }
       },
       {
@@ -10573,9 +10568,7 @@
          "S",
          "mpb"
         ],
-        "retired_ids": [
-         "day"
-        ]
+        "retired_ids": []
        }
       ]
      },
@@ -10630,7 +10623,7 @@
        "sc": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "day": {
         "type": "plane3",
@@ -11505,22 +11498,17 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 5,
-        "hide_after_step": 5,
+        "hide_after_step": -1,
         "active_steps": [
          5
         ],
-        "active_windows": [
-         [
-          5,
-          5
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "retired_after_solid_face_reference"
+        "lifecycle_reason": "superseded_base_face_plane"
        }
       },
       {
@@ -12730,9 +12718,7 @@
         "visible_prerequisites": [
          "chop"
         ],
-        "retired_ids": [
-         "day"
-        ]
+        "retired_ids": []
        },
        {
         "step_index": 7,

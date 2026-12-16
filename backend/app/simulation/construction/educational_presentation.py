@@ -6451,6 +6451,53 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
     if section_closed_step is not None:
         section_step = section_closed_step
     solid_face_keys = collect_solid_boundary_plane_keys(poly=primary_polyhedron, scene_objs=objs)
+    finite_edge_pairs: set[frozenset[str]] = set()
+    non_qty_consumers_by_id: dict[str, set[str]] = {}
+    base_poly_plane_keys: set[tuple[Any, ...]] = set()
+    if solid_obj and isinstance(solid_obj.get("vertex_ids"), list) and isinstance(solid_obj.get("faces"), list):
+        s_vids = [str(v) for v in solid_obj["vertex_ids"]]
+        for f in solid_obj["faces"]:
+            if not isinstance(f, list) or len(f) < 3:
+                continue
+            for idx in range(len(f)):
+                ia, ib = f[idx], f[(idx + 1) % len(f)]
+                if isinstance(ia, int) and isinstance(ib, int) and 0 <= ia < len(s_vids) and 0 <= ib < len(s_vids) and ia != ib:
+                    finite_edge_pairs.add(frozenset((s_vids[ia], s_vids[ib])))
+    for co in objs:
+        if not isinstance(co, dict) or not co.get("id"):
+            continue
+        ctype = co.get("type")
+        if ctype == "segment3":
+            eps = co.get("endpoint_ids") or co.get("depends") or ()
+            if len(eps) == 2 and eps[0] != eps[1]:
+                finite_edge_pairs.add(frozenset((str(eps[0]), str(eps[1]))))
+        elif ctype in ("polygon3", "section"):
+            vids = list(co.get("vertex_ids") or ())
+            for idx in range(len(vids)):
+                a, b = str(vids[idx]), str(vids[(idx + 1) % len(vids)])
+                if a != b:
+                    finite_edge_pairs.add(frozenset((a, b)))
+            if ctype == "polygon3" and "CONSTRUCT_BASE" in (co.get("formation_roles") or ()) and len(vids) >= 3:
+                pts_b: list[E.Vec3] = []
+                for vid in vids:
+                    pt_o = obj_by_id.get(vid)
+                    if isinstance(pt_o, dict) and isinstance(pt_o.get("xyz"), list) and len(pt_o["xyz"]) == 3:
+                        try:
+                            pts_b.append(E.Vec3(*(Fraction(str(c)) for c in pt_o["xyz"])))
+                        except Exception:
+                            pass
+                if len(pts_b) >= 3:
+                    p0 = pts_b[0]
+                    for j in range(1, len(pts_b) - 1):
+                        if not (pts_b[j] - p0).cross(pts_b[j + 1] - p0).is_zero():
+                            try:
+                                base_poly_plane_keys.add(canonical_plane_key(E.Plane3.through(p0, pts_b[j], pts_b[j + 1])))
+                            except Exception:
+                                pass
+                            break
+        if ctype != "quantity" and not co.get("parent"):
+            for dep in co.get("depends") or ():
+                non_qty_consumers_by_id.setdefault(str(dep), set()).add(str(co["id"]))
     retired_by_step: dict[int, list[str]] = {}
     object_roles: dict[str, dict[str, Any]] = {}
     for o in objs:
@@ -6510,6 +6557,36 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
             elif is_aux_plane:
                 o["surface_role"] = "AUXILIARY_PLANE"
         v_role = o.get("visual_role")
+        non_qty_cons = non_qty_consumers_by_id.get(oid, set())
+        is_target_obj = "target" in (o.get("display_group") or ())
+        line_pt_deps = (
+            [str(d) for d in (o.get("depends") or ()) if obj_by_id.get(str(d), {}).get("type") == "point3"]
+            if o.get("type") == "line3"
+            else []
+        )
+        coincides_with_finite_edge = (
+            o.get("type") == "line3"
+            and len(line_pt_deps) == 2
+            and frozenset(line_pt_deps) in finite_edge_pairs
+        )
+        max_non_qty_cons_step = max((first_step_by_id.get(cid, first_step) for cid in non_qty_cons), default=first_step)
+        is_redundant_base_face = (
+            o.get("type") == "plane3"
+            and bool(o.get("coincides_with_solid_face"))
+            and o.get("surface_role") != "AUXILIARY_PLANE"
+            and not is_target_obj
+            and not non_qty_cons
+            and bool(base_poly_plane_keys)
+        )
+        if is_redundant_base_face and isinstance(o.get("point"), list) and isinstance(o.get("normal"), list):
+            try:
+                pl_chk = E.Plane3(
+                    point=E.Vec3(*(Fraction(str(c)) for c in o["point"])),
+                    normal=E.Vec3(*(Fraction(str(c)) for c in o["normal"])),
+                )
+                is_redundant_base_face = canonical_plane_key(pl_chk) in base_poly_plane_keys
+            except Exception:
+                is_redundant_base_face = False
         if not v_role:
             if o.get("type") in ("solid", "curved_solid") or (o.get("type") == "sphere3" and first_step == 0):
                 v_role = "primary_solid"
@@ -6519,7 +6596,14 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                 v_role = "cutting_plane"
             elif o.get("type") == "plane3" and o.get("coincides_with_solid_face") and o.get("surface_role") != "AUXILIARY_PLANE":
                 v_role = "solid_face_plane"
-            elif is_aux_plane or o.get("authoritative") is False or "auxiliary" in (o.get("display_group") or ()):
+            elif coincides_with_finite_edge and not non_qty_cons and not is_target_obj:
+                v_role = "superseded_math_helper"
+            elif (
+                (coincides_with_finite_edge and bool(non_qty_cons) and not is_target_obj)
+                or is_aux_plane
+                or o.get("authoritative") is False
+                or "auxiliary" in (o.get("display_group") or ())
+            ):
                 v_role = "construction_helper"
             else:
                 v_role = "goal_witness"
@@ -6534,7 +6618,13 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                 and (not other.get("depends") or oid in other["depends"])
                 for other in obj_by_id.values()
             )
-            if (
+            if v_role == "superseded_math_helper":
+                hide_after = -1
+                reason = "superseded_measurement_only_line"
+            elif is_redundant_base_face:
+                hide_after = -1
+                reason = "superseded_base_face_plane"
+            elif (
                 v_role == "cutting_plane" and section_step is not None and first_step < section_step
                 and has_polygon_section and not has_exterior_pt
             ):

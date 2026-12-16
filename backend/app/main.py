@@ -1364,7 +1364,10 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       multi-goal passive-volume witness retention, student contract projection parity, and selective step explanations;
 #       rows `172:route-d*` MISS.
 # 175: Causal base-foot construction integrity, unified 2D/3D presentation, selective explain policy, NLU curved/pentagon generalization, and slim docs hygiene.
-CACHE_VERSION = "175"
+# 176 — 2026-12-16 (live-construction-integrity, Candidate 176): perpendicular witness marker arms never rest on a
+#       later construction (`quantity_annotations` step order), never-drawn superseded helpers excluded from step
+#       highlights, helper/marker lifecycle fixes; rows `175:route-d*` MISS.
+CACHE_VERSION = "176"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

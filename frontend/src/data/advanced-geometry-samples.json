@@ -1512,22 +1512,17 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 5,
-        "hide_after_step": 5,
+        "hide_after_step": -1,
         "active_steps": [
          5
         ],
-        "active_windows": [
-         [
-          5,
-          5
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "retired_after_solid_face_reference"
+        "lifecycle_reason": "superseded_base_face_plane"
        }
       },
       {
@@ -1694,7 +1689,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 11,
         "hide_after_step": null,
@@ -1711,7 +1706,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -1782,7 +1777,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 12,
         "hide_after_step": null,
@@ -1799,7 +1794,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -3915,9 +3910,7 @@
          "A",
          "C"
         ],
-        "retired_ids": [
-         "day"
-        ]
+        "retired_ids": []
        },
        {
         "step_index": 7,
@@ -4798,12 +4791,12 @@
        "sb": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "sd": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "thiet_dien": {
         "type": "section",
@@ -6756,7 +6749,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 9,
         "hide_after_step": null,
@@ -6773,7 +6766,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -6844,7 +6837,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 10,
         "hide_after_step": null,
@@ -6861,7 +6854,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -6932,7 +6925,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 11,
         "hide_after_step": null,
@@ -6949,7 +6942,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -10739,17 +10732,17 @@
        "cc_prime": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "ab_prime": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "aa_prime": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "thiet_dien": {
         "type": "section",
@@ -11694,22 +11687,17 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 5,
-        "hide_after_step": 5,
+        "hide_after_step": -1,
         "active_steps": [
          5
         ],
-        "active_windows": [
-         [
-          5,
-          5
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "retired_after_solid_face_reference"
+        "lifecycle_reason": "superseded_base_face_plane"
        }
       },
       {
@@ -11876,25 +11864,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 10,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          10
         ],
-        "active_windows": [
-         [
-          10,
-          15
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -11964,25 +11947,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 11,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          11
         ],
-        "active_windows": [
-         [
-          11,
-          15
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -12052,25 +12030,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 12,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          12
         ],
-        "active_windows": [
-         [
-          12,
-          15
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -12143,6 +12116,59 @@
         "A",
         "H"
        ],
+       "perpendicular_witness": {
+        "certificate": "exact-gram-line-plane-orthogonality/1",
+        "relation": "line_perpendicular_plane",
+        "status": "ENGINE_VERIFIED",
+        "rule": "projection_perpendicular_witness",
+        "from": "A",
+        "foot_id": "H",
+        "foot": [
+         "12/5",
+         "0",
+         "6/5"
+        ],
+        "on": "sbc",
+        "plane_vertex_ids": [
+         "S",
+         "B",
+         "C"
+        ],
+        "line_direction": [
+         "-12/5",
+         "0",
+         "-6/5"
+        ],
+        "plane_directions": [
+         [
+          "3/5",
+          "0",
+          "-6/5"
+         ],
+         [
+          "3/5",
+          "4",
+          "-6/5"
+         ]
+        ],
+        "supporting_calls": [],
+        "supporting_step_index": null,
+        "conclusion_step_index": null,
+        "can_present_as_proven": true,
+        "marker": {
+         "u": [
+          "3/5",
+          "0",
+          "-6/5"
+         ],
+         "v": [
+          "-12/5",
+          "0",
+          "-6/5"
+         ],
+         "u_to": "B"
+        }
+       },
        "computational_depends": [
         "A",
         "H"
@@ -13713,9 +13739,7 @@
          "C",
          "S"
         ],
-        "retired_ids": [
-         "day"
-        ]
+        "retired_ids": []
        },
        {
         "step_index": 7,
@@ -14113,17 +14137,17 @@
        "ah": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "sb": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "bc": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "doan_AH": {
         "type": "segment3",
@@ -15098,22 +15122,17 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 5,
-        "hide_after_step": 5,
+        "hide_after_step": -1,
         "active_steps": [
          5
         ],
-        "active_windows": [
-         [
-          5,
-          5
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "retired_after_solid_face_reference"
+        "lifecycle_reason": "superseded_base_face_plane"
        }
       },
       {
@@ -15383,7 +15402,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 7,
         "hide_after_step": null,
@@ -15400,7 +15419,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -15471,25 +15490,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 12,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          12
         ],
-        "active_windows": [
-         [
-          12,
-          18
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -15559,25 +15573,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 13,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          13
         ],
-        "active_windows": [
-         [
-          13,
-          18
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -15650,6 +15659,37 @@
         "A",
         "H"
        ],
+       "perpendicular_witness": {
+        "certificate": "exact-gram-line-line-orthogonality/1",
+        "relation": "line_perpendicular_line",
+        "status": "ENGINE_VERIFIED",
+        "rule": "projection_perpendicular_witness",
+        "from": "A",
+        "foot_id": "H",
+        "foot": [
+         "4",
+         "0",
+         "0"
+        ],
+        "on": "bc",
+        "supporting_calls": [],
+        "supporting_step_index": null,
+        "conclusion_step_index": null,
+        "can_present_as_proven": true,
+        "marker": {
+         "u": [
+          "0",
+          "-3",
+          "0"
+         ],
+         "v": [
+          "-4",
+          "0",
+          "0"
+         ],
+         "u_to": "B"
+        }
+       },
        "computational_depends": [
         "A",
         "H"
@@ -17501,9 +17541,7 @@
          "C",
          "S"
         ],
-        "retired_ids": [
-         "day"
-        ]
+        "retired_ids": []
        },
        {
         "step_index": 7,
@@ -18045,17 +18083,17 @@
        "bc": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "ah": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "sh": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "doan_AH": {
         "type": "segment3",
@@ -19207,22 +19245,17 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 5,
-        "hide_after_step": 5,
+        "hide_after_step": -1,
         "active_steps": [
          5
         ],
-        "active_windows": [
-         [
-          5,
-          5
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "retired_after_solid_face_reference"
+        "lifecycle_reason": "superseded_base_face_plane"
        }
       },
       {
@@ -19481,25 +19514,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 9,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          9
         ],
-        "active_windows": [
-         [
-          9,
-          17
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -19569,25 +19597,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 14,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          14
         ],
-        "active_windows": [
-         [
-          14,
-          17
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -19868,6 +19891,37 @@
         "P",
         "Q"
        ],
+       "perpendicular_witness": {
+        "certificate": "exact-gram-line-line-orthogonality/1",
+        "relation": "line_perpendicular_line",
+        "status": "ENGINE_VERIFIED",
+        "rule": "projection_perpendicular_witness",
+        "from": "Q",
+        "foot_id": "P",
+        "foot": [
+         "8/3",
+         "8/3",
+         "4/3"
+        ],
+        "on": "sc",
+        "supporting_calls": [],
+        "supporting_step_index": null,
+        "conclusion_step_index": null,
+        "can_present_as_proven": true,
+        "marker": {
+         "u": [
+          "4/3",
+          "4/3",
+          "-4/3"
+         ],
+         "v": [
+          "-2/3",
+          "-2/3",
+          "-4/3"
+         ],
+         "u_to": "C"
+        }
+       },
        "computational_depends": [
         "P",
         "Q"
@@ -21574,9 +21628,7 @@
          "A",
          "C"
         ],
-        "retired_ids": [
-         "day"
-        ]
+        "retired_ids": []
        },
        {
         "step_index": 7,
@@ -22092,12 +22144,12 @@
        "bd": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "pq": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "doan_AC": {
         "type": "segment3",
@@ -23723,7 +23775,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 9,
         "hide_after_step": null,
@@ -23740,7 +23792,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -23811,7 +23863,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 10,
         "hide_after_step": null,
@@ -23828,7 +23880,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -26782,12 +26834,12 @@
        "ab": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "ab_prime": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "thiet_dien": {
         "type": "section",
@@ -27727,25 +27779,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 8,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          8
         ],
-        "active_windows": [
-         [
-          8,
-          13
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -27815,25 +27862,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 9,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          9
         ],
-        "active_windows": [
-         [
-          9,
-          13
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -27906,6 +27948,58 @@
         "I",
         "H"
        ],
+       "perpendicular_witness": {
+        "certificate": "exact-gram-line-plane-orthogonality/1",
+        "relation": "line_perpendicular_plane",
+        "status": "ENGINE_VERIFIED",
+        "rule": "projection_perpendicular_witness",
+        "from": "I",
+        "foot_id": "H",
+        "foot": [
+         "0",
+         "0",
+         "3"
+        ],
+        "on": "mp_P",
+        "plane_vertex_ids": [
+         "M",
+         "N",
+         "K"
+        ],
+        "line_direction": [
+         "0",
+         "0",
+         "-3"
+        ],
+        "plane_directions": [
+         [
+          "4",
+          "0",
+          "0"
+         ],
+         [
+          "0",
+          "4",
+          "0"
+         ]
+        ],
+        "supporting_calls": [],
+        "supporting_step_index": null,
+        "conclusion_step_index": null,
+        "can_present_as_proven": true,
+        "marker": {
+         "u": [
+          "4",
+          "0",
+          "0"
+         ],
+         "v": [
+          "0",
+          "0",
+          "-3"
+         ]
+        }
+       },
        "computational_depends": [
         "H",
         "I"
@@ -29382,12 +29476,12 @@
        "ih": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "hm": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "doan_IH": {
         "type": "segment3",
@@ -30411,7 +30505,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 3,
         "hide_after_step": null,
@@ -30428,7 +30522,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -30499,25 +30593,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 10,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          10
         ],
-        "active_windows": [
-         [
-          10,
-          14
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -30587,25 +30676,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 11,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          11
         ],
-        "active_windows": [
-         [
-          11,
-          14
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -30782,6 +30866,58 @@
         "E",
         "H"
        ],
+       "perpendicular_witness": {
+        "certificate": "exact-gram-line-plane-orthogonality/1",
+        "relation": "line_perpendicular_plane",
+        "status": "ENGINE_VERIFIED",
+        "rule": "projection_perpendicular_witness",
+        "from": "E",
+        "foot_id": "H",
+        "foot": [
+         "1",
+         "1",
+         "4"
+        ],
+        "on": "mp_P",
+        "plane_vertex_ids": [
+         "A",
+         "B",
+         "C"
+        ],
+        "line_direction": [
+         "2",
+         "2",
+         "2"
+        ],
+        "plane_directions": [
+         [
+          "4/5",
+          "4/5",
+          "-8/5"
+         ],
+         [
+          "5",
+          "-1",
+          "-4"
+         ]
+        ],
+        "supporting_calls": [],
+        "supporting_step_index": null,
+        "conclusion_step_index": null,
+        "can_present_as_proven": true,
+        "marker": {
+         "u": [
+          "4/5",
+          "4/5",
+          "-8/5"
+         ],
+         "v": [
+          "2",
+          "2",
+          "2"
+         ]
+        }
+       },
        "computational_depends": [
         "E",
         "H"
@@ -32280,17 +32416,17 @@
        "duong_d": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "eh": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "hm": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "doan_DE": {
         "type": "segment3",
@@ -32956,7 +33092,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 1,
         "hide_after_step": null,
@@ -32973,7 +33109,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -33044,25 +33180,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 8,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          8
         ],
-        "active_windows": [
-         [
-          8,
-          13
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -33132,25 +33263,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 9,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          9
         ],
-        "active_windows": [
-         [
-          9,
-          13
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -34956,17 +35082,17 @@
        "ia": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "ab": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "ac": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "mp_tiep_dien": {
         "type": "plane3",
@@ -35935,7 +36061,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 6,
         "hide_after_step": null,
@@ -35952,7 +36078,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -36023,7 +36149,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 7,
         "hide_after_step": null,
@@ -36040,7 +36166,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -36111,7 +36237,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 8,
         "hide_after_step": null,
@@ -36128,7 +36254,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -36199,25 +36325,20 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
         "first_step": 16,
-        "hide_after_step": null,
+        "hide_after_step": -1,
         "active_steps": [
          16
         ],
-        "active_windows": [
-         [
-          16,
-          20
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "superseded_measurement_only_line"
        }
       },
       {
@@ -38700,22 +38821,22 @@
        "truc_SO": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "sa": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "sb": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "im": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "superseded_math_helper"
        },
        "mp_P": {
         "type": "plane3",
@@ -40225,22 +40346,17 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 5,
-        "hide_after_step": 5,
+        "hide_after_step": -1,
         "active_steps": [
          5
         ],
-        "active_windows": [
-         [
-          5,
-          5
-         ]
-        ],
+        "active_windows": [],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "retired_after_solid_face_reference"
+        "lifecycle_reason": "superseded_base_face_plane"
        }
       },
       {
@@ -40310,7 +40426,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 11,
         "hide_after_step": null,
@@ -40327,7 +40443,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -40398,7 +40514,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 12,
         "hide_after_step": null,
@@ -40415,7 +40531,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -40486,7 +40602,7 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "goal_witness",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
         "first_step": 13,
         "hide_after_step": null,
@@ -40503,7 +40619,7 @@
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -43162,9 +43278,7 @@
          "A",
          "C"
         ],
-        "retired_ids": [
-         "day"
-        ]
+        "retired_ids": []
        },
        {
         "step_index": 7,
@@ -44074,17 +44188,17 @@
        "ab": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "ad": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "sa": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "goal_witness"
+        "visual_role": "construction_helper"
        },
        "mp_tt_AB": {
         "type": "plane3",

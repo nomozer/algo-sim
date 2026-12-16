@@ -67,6 +67,7 @@ import {
   type SceneObject,
   type Vec3,
 } from "./scene3d-model";
+import { angleConstructionQuantitiesAt } from "./scene3d-angle-construction";
 export { isObjectActiveAtStepByContract, normalizeOfficialSampleSemanticContract };
 import {
   annotationsAt,
@@ -930,8 +931,10 @@ export function computeStepHighlightTargets(
   if (tl.length === 0) return { newIds, depIds };
   const k = clampStep(scene, step);
   const byId = new Map(scene.objects.map((o) => [o.id, o]));
+  // A superseded helper is never drawn: "highlighting" it only recolours the visible edge it coincides with
+  // (hidden line `sb` → edge SB blue at the HC step), i.e. emphasis on an object that is not the step's target.
   const isVisualTarget = (o: SceneObject | undefined) =>
-    Boolean(o && o.render !== "readout" && o.render !== "non_visual");
+    Boolean(o && o.render !== "readout" && o.render !== "non_visual" && o.visual_role !== "superseded_math_helper");
   const isDynamicScene = Boolean((scene.diagnostics as Record<string, unknown> | undefined)?.dynamic_planner_used);
   if (isDynamicScene) {
     const fSteps = scene.formation?.steps ?? [];
@@ -5492,6 +5495,24 @@ export function cauTrucSuPham(
           canh.push(ia < ib ? [ia, ib] : [ib, ia]);
         }
       }
+    }
+  }
+  const perpSegPointIds = new Set<string>();
+  for (const o of objects) {
+    if (o.type === "segment3" && o.perpendicular_witness) {
+      for (const eid of o.endpoint_ids ?? o.depends ?? []) {
+        perpSegPointIds.add(eid);
+      }
+    }
+  }
+  for (const o of objects) {
+    if (
+      o.type === "point3"
+      && o.origin === "derived"
+      && (o.visual_role === "goal_witness" || Boolean(o.perpendicular_witness) || perpSegPointIds.has(o.id))
+    ) {
+      const pt = pointById.get(o.id);
+      if (pt) ensurePointIndex(pt);
     }
   }
   let coKhoiCong = false;
@@ -12009,6 +12030,25 @@ export function resolveVerifiedAngleArcs(
   return out;
 }
 
+const ANGLE_CONSTRUCTION_RULE: Record<string, string> = {
+  plane_plane: "Từ một điểm trên giao tuyến, dựng trong mỗi mặt phẳng một tia vuông góc với giao tuyến; góc giữa hai tia là góc cần tìm",
+  line_plane: "Chiếu đường thẳng lên mặt phẳng; góc giữa đường thẳng và hình chiếu của nó là góc cần tìm",
+  line_line: "Hai đường thẳng cắt nhau tạo góc; góc không tù giữa chúng là góc cần tìm",
+  line_line_skew: "Từ một điểm, dựng đường song song với một đường thẳng để đưa về hai đường cắt nhau; góc giữa chúng là góc cần tìm",
+};
+
+function angleGoalLabel(q: SceneObject): string {
+  const [a, b] = q.measured_quantity?.subject_labels ?? [];
+  return a && b ? `góc giữa ${a} và ${b}` : "góc cần tìm";
+}
+
+/** Nhãn các góc mà renderer (`angleConstructionsAt`) bắt đầu vẽ trong khoảng bước (from, to]. */
+function anglesFirstDrawnIn(scene: Scene3D, from: number, to: number): string[] {
+  const presentAt = (k: number) => new Set(objectsAt(scene, k).map((o) => o.id));
+  const before = new Set(from >= 0 ? angleConstructionQuantitiesAt(scene, from, presentAt(from)).map((q) => q.id) : []);
+  return angleConstructionQuantitiesAt(scene, to, presentAt(to)).filter((q) => !before.has(q.id)).map(angleGoalLabel);
+}
+
 function buildPedagogicalNarrationForRange(
   scene: Scene3D,
   startAnchor: number,
@@ -12023,6 +12063,13 @@ function buildPedagogicalNarrationForRange(
   const appendMeasuredResultSuffix = (baseSubtitle: string): string => baseSubtitle;
 
   if (directEvs.length > 0 && directEvs.every((ev) => ev.action === "MEASURE")) {
+    // Bước đo mang `angle_construction` vẽ chính phép dựng góc ⇒ gọi tên phép dựng (không kèm số đo).
+    const angQ = directEvs.map((ev) => (ev.object ? byId.get(ev.object) : undefined)).find((q) => q?.angle_construction);
+    if (angQ?.angle_construction) {
+      const title = `Dựng ${angleGoalLabel(angQ)}`;
+      const subtitle = ANGLE_CONSTRUCTION_RULE[angQ.angle_construction.relation] ?? "Dựng hai tia chung gốc xác định góc cần tìm";
+      return { title, subtitle, label: title };
+    }
     return {
       title: "Quan sát cấu hình đề bài",
       subtitle: "Quan sát các yếu tố hình học đã xác định trong không gian từ dữ kiện đề bài",
@@ -19587,6 +19634,13 @@ export function buildPedagogicalConstructionPlan(
       narrateAnchor,
       unit.absorbedAuxIds.length > 0 ? new Set(unit.absorbedAuxIds) : undefined,
     );
+    // Bước đo góc gộp vào bước này vẫn VẼ phép dựng góc (cạnh, cung, dấu vuông) ⇒ tên bước phải nói điều đó.
+    for (const label of anglesFirstDrawnIn(orderedSemanticScene, startAnchor - 1, anchor)) {
+      if (!nar.title.includes(label)) {
+        nar.title = `${nar.title}; dựng ${label}`;
+        nar.label = nar.title;
+      }
+    }
     const ungrounded = ungroundedFreePointIdsAt(orderedSemanticScene, anchor);
     const auxHidden = auxiliaryHiddenAt(orderedSemanticScene, anchor, false, null);
 

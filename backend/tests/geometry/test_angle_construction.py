@@ -119,6 +119,24 @@ def test_dihedral_plane_angle_rays_are_orthogonal_to_the_common_line(text, edge)
     assert _dot(g, a1, e) == 0 and _dot(g, a2, e) == 0 and _cos2(g, a1, a2) == served
 
 
+def test_dihedral_ray_stops_at_the_nearest_named_point_on_it():
+    """C176: [Q, FG, O] of a regular pyramid — the ray in (OFG) is MO, not M → midpoint of EH past O (overshoot)."""
+    pts = {"E": Vec3.of(0, 0, 0), "F": Vec3.of(1, 0, 0), "G": Vec3.of(1, 1, 0), "H": Vec3.of(0, 1, 0),
+           "Q": Vec3.of(Fraction(1, 2), Fraction(1, 2), 1), "O": Vec3.of(Fraction(1, 2), Fraction(1, 2), 0)}
+    mem = dict(pts)
+    mem["m1"] = Plane3.through(pts["Q"], pts["F"], pts["G"])
+    mem["m2"] = Plane3.through(pts["O"], pts["F"], pts["G"])
+    ac = QA._dung_goc("m1", "m2", Fraction(1, 5), mem, {}, list(pts.items()))
+    assert isinstance(ac, dict) and ac["relation"] == "plane_plane"
+    assert ac["arms"][0].get("to_id") == "Q" and ac["arms"][1].get("to_id") == "O"
+    assert ac["vertex"] == ["1", "1/2", "0"]
+    # Without O the ray falls back to its plain projection end (no named point on it) — still certified.
+    no_o = [(n, p) for n, p in pts.items() if n != "O"]
+    mem.pop("O")
+    fb = QA._dung_goc("m1", "m2", Fraction(1, 5), mem, {}, no_o)
+    assert isinstance(fb, dict) and "to_id" not in fb["arms"][1]
+
+
 def test_right_angle_keeps_its_angle_witness_and_no_angle_construction():
     sc, g, pts, q, served = _serve(P + "Tính góc giữa đường thẳng SA và mặt phẳng (ABCD).")
     assert served == 0 and "angle_construction" not in q

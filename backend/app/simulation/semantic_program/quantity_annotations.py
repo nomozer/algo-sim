@@ -82,6 +82,8 @@ def gan_so_do(spec: Any, final_memory: dict[str, Any], contract: Any,
         else:
             da_co[k] = q
     _gan_chung_chi_vuong_goc_doan(objects, final_memory)
+    thu_tu = {str(getattr(s, "target_var", "")): i for i, s in enumerate(spec.statements)}
+    _gan_chung_chi_vuong_goc_hinh_chieu(objects, final_memory, thu_tu)
     chan_doan += gan_dung_goc(dinh_nghia, objects, final_memory)
     chan_doan += gan_duong_cao(dinh_nghia, objects, final_memory)
     return gan, chan_doan
@@ -365,6 +367,11 @@ def _goc_hai_mat(m1: Plane3, m2: Plane3, c2: Fraction, co_ten: list[tuple[str, V
     a1 = x1[1] - m
     ten_q, q = _khong_tu(m, x1[1], _ten_cua(m + a2, co_ten), m + a2, co_ten)
     a2 = q - m
+    # Tia thứ hai dừng ở điểm CÓ TÊN gần gốc nhất trên chính tia (góc QMO chứ không vượt O tới trung điểm cạnh xa).
+    tren_tia = [(n, p) for n, p in co_ten if p != m and (p - m).cross(a2).is_zero() and _m.dot(p - m, a2) > 0]
+    if tren_tia:
+        ten_q, q = min(tren_tia, key=lambda np: _m.dot(np[1] - m, a2))
+        a2 = q - m
     if (a2.is_zero() or _m.dot(a1, e.direction) != 0 or _m.dot(a2, e.direction) != 0
             or m1.signed_eval(m) != 0 or m2.signed_eval(m) != 0 or m2.signed_eval(q) != 0):
         return "the plane-angle rays are not perpendicular to the common line inside their planes"
@@ -476,6 +483,209 @@ def _gan_chung_chi_vuong_goc_doan(objects: list[dict[str, Any]], mem: dict[str, 
             "can_present_as_proven": True,
             "marker": {"u": _xau(u_vec), "v": _xau(v_vec)},
         }
+
+
+def _gan_chung_chi_vuong_goc_hinh_chieu(objects: list[dict[str, Any]], mem: dict[str, Any],
+                                        thu_tu: dict[str, int] | None = None) -> None:
+    """C176: Gắn `perpendicular_witness` có chứng chỉ Gram chính xác cho mọi đoạn hình chiếu dựng từ
+    `construct_point.project_onto` lên mặt phẳng hoặc đường thẳng/đoạn thẳng.
+
+    `thu_tu`: thứ tự câu lệnh dựng (vật không có câu lệnh = dữ kiện, thứ tự -1). Cạnh trong của dấu vuông góc chỉ được
+    tựa vào một đoạn/cạnh đã có KHÔNG MUỘN HƠN chính đoạn được chứng — tựa vào đoạn dựng ở bước sau làm renderer vẽ
+    trước cạnh chân → điểm ấy thành nét đứt, tức đối tượng hiện ra trước bước dựng của nó."""
+    thu_tu = thu_tu or {}
+    theo_id = {o["id"]: o for o in objects if isinstance(o, dict) and o.get("id")}
+    # (đầu, cuối, thứ tự của vật sở hữu): mọi đoạn/cạnh hữu hạn có trên hình.
+    canh_ve: list[tuple[str, str, int]] = []
+    for o in objects:
+        if not isinstance(o, dict):
+            continue
+        otype = o.get("type")
+        tt = thu_tu.get(str(o.get("id")), -1)
+        if otype == "segment3":
+            eps = o.get("endpoint_ids") or o.get("depends") or o.get("sources") or ()
+            if len(eps) == 2 and eps[0] != eps[1]:
+                canh_ve.append((str(eps[0]), str(eps[1]), tt))
+        elif otype in ("polygon3", "section"):
+            vids = list(o.get("vertex_ids") or ())
+            for i in range(len(vids)):
+                a, b = vids[i], vids[(i + 1) % len(vids)]
+                if a != b:
+                    canh_ve.append((str(a), str(b), tt))
+        elif otype == "solid":
+            vids = list(o.get("vertex_ids") or ())
+            for f in o.get("faces") or ():
+                if not isinstance(f, list) or len(f) < 3:
+                    continue
+                for i in range(len(f)):
+                    ia, ib = f[i], f[(i + 1) % len(f)]
+                    if isinstance(ia, int) and isinstance(ib, int) and 0 <= ia < len(vids) and 0 <= ib < len(vids) and ia != ib:
+                        canh_ve.append((str(vids[ia]), str(vids[ib]), tt))
+
+    def _tua_canh_co_san(foot_id: str, pid: str, han: int) -> bool:
+        """Tia chân → `pid` nằm trên một đoạn/cạnh đã có (thứ tự ≤ `han`): chung đầu mút, hoặc chân nằm TRONG đoạn
+        và `pid` là một đầu mút (H trên cạnh SB ⇒ tia HB/HS)."""
+        foot = mem.get(foot_id)
+        for a, b, tt in canh_ve:
+            if tt > han:
+                continue
+            if {a, b} == {foot_id, pid}:
+                return True
+            if pid not in (a, b) or foot_id in (a, b):
+                continue
+            pa, pb = mem.get(a), mem.get(b)
+            if not (isinstance(foot, Vec3) and isinstance(pa, Vec3) and isinstance(pb, Vec3)):
+                continue
+            ab, af = pb - pa, foot - pa
+            if ab.is_zero() or not af.cross(ab).is_zero():
+                continue
+            t = af.dot(ab)
+            if 0 < t < ab.dot(ab):
+                return True
+        return False
+
+    def _chon_canh_trong(ung_vien: list[str], foot_id: str, han: int, uu_tien: list[str]) -> tuple[str | None, str | None]:
+        """→ (`u_to` ghi vào marker, điểm cho phương `u`). Ba bậc:
+        1. tựa cạnh đã có không muộn hơn đoạn được chứng ⇒ ghi `u_to` (không cần nét chân → điểm);
+        2. chỉ tựa đoạn dựng SAU ⇒ lấy phương theo nó nhưng KHÔNG ghi `u_to`: renderer không vẽ nét chân → điểm sớm,
+           dấu vuông góc hiện khi đoạn ấy được dựng;
+        3. không có gì ⇒ hành vi cũ: `u_to` tới điểm của vật nhận (`uu_tien` trước), renderer vẽ nét chứng."""
+        truoc = [pid for pid in ung_vien if _tua_canh_co_san(foot_id, pid, han)]
+        if truoc:
+            return truoc[0], truoc[0]
+        sau = [pid for pid in ung_vien if _tua_canh_co_san(foot_id, pid, 10**9)]
+        if sau:
+            return None, sau[0]
+        chon = next(iter(uu_tien or ung_vien), None)
+        return chon, chon
+
+    for seg in objects:
+        if not isinstance(seg, dict) or seg.get("type") != "segment3" or seg.get("perpendicular_witness") is not None:
+            continue
+        eps = seg.get("endpoint_ids") or ()
+        if len(eps) != 2 or not all(isinstance(mem.get(p), Vec3) for p in eps):
+            continue
+        p0, p1 = str(eps[0]), str(eps[1])
+        han = thu_tu.get(str(seg.get("id")), -1)
+        for foot_id, from_id in ((p0, p1), (p1, p0)):
+            foot_obj = theo_id.get(foot_id)
+            if not foot_obj or foot_obj.get("producer") != "construct_point.project_onto":
+                continue
+            deps = [str(d) for d in (foot_obj.get("depends") or foot_obj.get("sources") or ())]
+            if from_id not in deps:
+                continue
+            target_id = next(
+                (d for d in deps if d != from_id and (isinstance(mem.get(d), Plane3) or _duong(mem.get(d)) is not None)),
+                None,
+            )
+            if target_id is None:
+                continue
+            foot_pt, from_pt = mem[foot_id], mem[from_id]
+            v_vec = from_pt - foot_pt
+            if v_vec.is_zero():
+                continue
+            target_val = mem.get(target_id)
+            if isinstance(target_val, Plane3):
+                if (
+                    target_val.signed_eval(foot_pt) != 0
+                    or target_val.signed_eval(from_pt) == 0
+                    or foot_pt != K.project_point_onto_plane(from_pt, target_val)
+                ):
+                    continue
+                target_deps = [
+                    str(d)
+                    for d in (
+                        theo_id.get(target_id, {}).get("depends")
+                        or theo_id.get(target_id, {}).get("sources")
+                        or ()
+                    )
+                    if isinstance(mem.get(d), Vec3)
+                ]
+                pts_on = [
+                    pid
+                    for pid, pv in mem.items()
+                    if pid not in (from_id, foot_id)
+                    and isinstance(pv, Vec3)
+                    and ky_hieu_toan(pid) is not None
+                    and pv != foot_pt
+                    and target_val.signed_eval(pv) == 0
+                ]
+                u_to, u_diem = _chon_canh_trong(pts_on, foot_id, han, [pid for pid in pts_on if pid in target_deps])
+                u_vec = (mem[u_diem] - foot_pt) if u_diem is not None else _phuong_trong_mat(target_val)[0]
+                uu = _m.dot(u_vec, u_vec)
+                w_candidates = [mem[pid] - foot_pt for pid in pts_on if pid != u_diem] + _phuong_trong_mat(target_val)
+                w_vec = None
+                for cand in w_candidates:
+                    ww = _m.dot(cand, cand)
+                    uw = _m.dot(u_vec, cand)
+                    if ww > 0 and uu * ww - uw * uw > 0:
+                        w_vec = cand
+                        break
+                if w_vec is None or _m.dot(v_vec, u_vec) != 0 or _m.dot(v_vec, w_vec) != 0:
+                    continue
+                marker: dict[str, Any] = {"u": _xau(u_vec), "v": _xau(v_vec)}
+                if u_to is not None:
+                    marker["u_to"] = u_to
+                seg["perpendicular_witness"] = {
+                    "certificate": "exact-gram-line-plane-orthogonality/1",
+                    "relation": "line_perpendicular_plane",
+                    "status": "ENGINE_VERIFIED",
+                    "rule": "projection_perpendicular_witness",
+                    "from": from_id,
+                    "foot_id": foot_id,
+                    "foot": _xau(foot_pt),
+                    "on": target_id,
+                    "plane_vertex_ids": target_deps or pts_on[:3],
+                    "line_direction": _xau(v_vec),
+                    "plane_directions": [_xau(u_vec), _xau(w_vec)],
+                    "supporting_calls": [],
+                    "supporting_step_index": None,
+                    "conclusion_step_index": None,
+                    "can_present_as_proven": True,
+                    "marker": marker,
+                }
+                break
+            target_line = _duong(target_val)
+            if target_line is not None:
+                if (
+                    not (foot_pt - target_line.point).cross(target_line.direction).is_zero()
+                    or (from_pt - target_line.point).cross(target_line.direction).is_zero()
+                    or foot_pt != K.project_point_onto_line(from_pt, target_line)
+                ):
+                    continue
+                pts_on = [
+                    pid
+                    for pid, pv in mem.items()
+                    if pid not in (from_id, foot_id)
+                    and isinstance(pv, Vec3)
+                    and ky_hieu_toan(pid) is not None
+                    and pv != foot_pt
+                    and (pv - target_line.point).cross(target_line.direction).is_zero()
+                ]
+                gan_nhat = sorted(pts_on, key=lambda pid: (_m.norm_sq(mem[pid] - foot_pt), pid))
+                u_to, u_diem = _chon_canh_trong(gan_nhat, foot_id, han, [])
+                u_vec = (mem[u_diem] - foot_pt) if u_diem is not None else target_line.direction
+                if _m.dot(u_vec, u_vec) <= 0 or _m.dot(v_vec, u_vec) != 0 or _m.dot(v_vec, target_line.direction) != 0:
+                    continue
+                marker = {"u": _xau(u_vec), "v": _xau(v_vec)}
+                if u_to is not None:
+                    marker["u_to"] = u_to
+                seg["perpendicular_witness"] = {
+                    "certificate": "exact-gram-line-line-orthogonality/1",
+                    "relation": "line_perpendicular_line",
+                    "status": "ENGINE_VERIFIED",
+                    "rule": "projection_perpendicular_witness",
+                    "from": from_id,
+                    "foot_id": foot_id,
+                    "foot": _xau(foot_pt),
+                    "on": target_id,
+                    "supporting_calls": [],
+                    "supporting_step_index": None,
+                    "conclusion_step_index": None,
+                    "can_present_as_proven": True,
+                    "marker": marker,
+                }
+                break
 
 
 def _bam_doan_da_dung(kq: dict[str, Any], loai: dict[str, str], mem: dict[str, Any],

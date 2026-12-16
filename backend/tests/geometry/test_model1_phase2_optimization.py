@@ -185,14 +185,14 @@ def test_phase2_simulated_freeze_dry_run_in_tmp_path(
         json.dumps(dry_exp, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    assert dry_snap["cache_version"] == "175"
+    assert dry_snap["cache_version"] == "176"
     assert dry_exp["status"] == "DEVELOPMENT_PENDING_COORDINATED_FREEZE"
     assert HISTORICAL_C166_PATH.read_bytes() == before_bytes
 
 
 def test_phase2_4tier_cube_entailment_and_hallucination_non_waiver() -> None:
     """Cube implicit equal-edge entailment earns 1.0 entailed F1, while fabricated facts are never waived."""
-    ip3_41_path = Path(__file__).resolve().parents[3] / "docs/evaluation/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json"
+    ip3_41_path = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json"
     gold_41 = json.loads(ip3_41_path.read_text(encoding="utf-8"))["cases"]
     cube = next(c for c in gold_41 if c["case_id"] == "IP3E09")
     src = cube["original_input"]

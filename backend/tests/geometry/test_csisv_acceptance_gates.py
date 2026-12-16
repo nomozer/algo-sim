@@ -18,7 +18,7 @@ def _repo_root() -> Path:
 
 
 def _run_dir() -> Path:
-    return _repo_root() / "docs/evaluation/geometry/runs/construction-strategy-intelligence-scientific-validation"
+    return _repo_root() / "tests/fixtures/geometry/runs/construction-strategy-intelligence-scientific-validation"
 
 
 def test_gate_a_public_contracts_and_handoff_invariants() -> None:
@@ -26,7 +26,7 @@ def test_gate_a_public_contracts_and_handoff_invariants() -> None:
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     lock_doc = json.loads((_repo_root() / "backend/cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock_doc["cache_version"]) == "175"
+    assert str(lock_doc["cache_version"]) == "176"
     rel98_path = _repo_root() / "backend" / P.UNIFIED_REL98_MODEL2_POLICY_PATH
     assert rel98_path.is_file()
 

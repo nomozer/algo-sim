@@ -522,3 +522,56 @@ def test_docs_hygiene_ceiling_fault_injections():
     assert over_bytes["exceeds_byte_ceiling"] is True
     assert over_bytes["exceeds_file_ceiling"] is False
 
+
+def test_runtime_docs_decoupling_passes_and_rejects_injected_load():
+    """Code/test runtime không được đọc fixture từ `docs/evaluation/geometry/runs/` hay probe ngoài allowlist."""
+    clean = A.audit_runtime_docs_decoupling(REPO)
+    assert clean["valid"] is True, clean
+
+    injected = REPO / "backend" / "tests" / "geometry" / "_temp_fi_docs_decoupling_load.py"
+    try:
+        injected.write_text(
+            'from pathlib import Path\nFIXTURE = Path("docs/evaluation/geometry/runs/fake_run/fixture.json")\n',
+            encoding="utf-8",
+        )
+        bad = A.audit_runtime_docs_decoupling(REPO)
+        assert bad["valid"] is False
+        assert any(v["file"].endswith("_temp_fi_docs_decoupling_load.py") for v in bad["violations"])
+    finally:
+        if injected.exists():
+            injected.unlink()
+
+    # C176 takeover: a top-level backend helper imported by tests, building the path from components (the reader the
+    # first decoupling pass missed: geometry_regression_fixtures.py).
+    helper = REPO / "backend" / "_temp_fi_docs_decoupling_helper.py"
+    try:
+        helper.write_text(
+            'from pathlib import Path\nCERT = (Path(__file__).parent.parent / "docs" / "evaluation" / "geometry" / "runs"\n'
+            '        / "fake_run" / "CERTIFICATION.json")\n',
+            encoding="utf-8",
+        )
+        bad = A.audit_runtime_docs_decoupling(REPO)
+        assert any(v["file"].endswith("_temp_fi_docs_decoupling_helper.py") for v in bad["violations"]), bad
+    finally:
+        if helper.exists():
+            helper.unlink()
+
+def test_living_doc_path_refs_resolve_and_reject_injected_dangling(tmp_path: Path):
+    """C176 takeover: backtick path refs to migrated roots in living docs must resolve (link audit only saw `[..](..)`)."""
+    clean = A.audit_living_doc_path_refs(REPO)
+    assert clean["valid"] is True, clean["dangling"]
+    assert clean["refs_checked"] > 0
+
+    doc = tmp_path / "living.md"
+    doc.write_text(
+        "moved away: `docs/evaluation/geometry/runs/oblique-prism/labels.json`\n"
+        "pinned history ok: `14da0d699:docs/evaluation/geometry/runs/repo-cleanup/inventory.json`\n"
+        "pinned history bad: `14da0d699:docs/evaluation/geometry/runs/does-not-exist.json`\n",
+        encoding="utf-8",
+    )
+    bad = A.audit_living_doc_path_refs(REPO, [doc])
+    refs = sorted(d["ref"] for d in bad["dangling"])
+    assert refs == [
+        "14da0d699:docs/evaluation/geometry/runs/does-not-exist.json",
+        "docs/evaluation/geometry/runs/oblique-prism/labels.json",
+    ]

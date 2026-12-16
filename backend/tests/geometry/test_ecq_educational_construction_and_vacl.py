@@ -14,8 +14,8 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
-SRFRA_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
-ECQ_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "educational-construction-quality-continual-learning-qualification" / "tools"
+SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
+ECQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "educational-construction-quality-continual-learning-qualification" / "tools"
 for _p in (str(BACKEND_DIR), str(SRFRA_TOOLS), str(ECQ_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -242,7 +242,7 @@ def test_ecq_balanced_replay_parity_and_production_defaults_preserved():
 
     assert DEFAULT_VACL_MODE == "off"
     assert resolve_vacl_mode(None) == "off"
-    assert app_main.CACHE_VERSION == "175"
+    assert app_main.CACHE_VERSION == "176"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"

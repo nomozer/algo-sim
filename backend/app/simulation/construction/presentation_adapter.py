@@ -2550,6 +2550,94 @@ def compile_proof_graph_to_scene3d(
                         o["perpendicular_witness"] = cert
                     except certificates.CertificateError:
                         pass
+        elif o.get("type") == "segment3" and o.get("producer") in ("op.project_point_to_line",) and len(o.get("endpoint_ids") or ()) == 2:
+            pa_id, pb_id = o["endpoint_ids"]
+            src_node = node_map.get((o.get("source") or {}).get("proof_node_id") or "")
+            ln_id = (src_node.geometry_context.get("inputs") or {}).get("line") if src_node else None
+            if not ln_id:
+                ln_id = next(
+                    (
+                        str(d)
+                        for d in (o.get("depends") or ())
+                        if str(d) in proof_graph.objects and isinstance(proof_graph.objects[str(d)].exact_value, E.Line3)
+                    ),
+                    None,
+                )
+            if ln_id and ln_id in proof_graph.objects and isinstance(proof_graph.objects[ln_id].exact_value, E.Line3) and pa_id in points_rat_map and pb_id in points_rat_map:
+                ln_val = proof_graph.objects[ln_id].exact_value
+                pa_v = E.Vec3(*points_rat_map[pa_id])
+                pb_v = E.Vec3(*points_rat_map[pb_id])
+                pb_on = (pb_v - ln_val.point).cross(ln_val.direction).is_zero()
+                pa_on = (pa_v - ln_val.point).cross(ln_val.direction).is_zero()
+                if pb_on != pa_on:
+                    foot_id = pb_id if pb_on else pa_id
+                    from_id = pa_id if foot_id == pb_id else pb_id
+                    try:
+                        g_mat = certificates.validate_gram_metric_spd(frame.chart_metric)
+                        foot_pt = points_rat_map[foot_id]
+                        from_pt = points_rat_map[from_id]
+                        v_vec = certificates.vec_sub(from_pt, foot_pt)
+                        ln_dir = [ln_val.direction.x, ln_val.direction.y, ln_val.direction.z]
+                        if any(c != 0 for c in v_vec) and certificates.gram_dot(g_mat, v_vec, ln_dir) == 0:
+                            avail_pts = _causally_available_point_ids(src_node.node_id if src_node else None)
+                            on_ln_pts = [
+                                pid
+                                for pid, pval in sorted(points_rat_map.items())
+                                if pid in avail_pts
+                                and pid not in (from_id, foot_id)
+                                and pval != foot_pt
+                                and (E.Vec3(*pval) - ln_val.point).cross(ln_val.direction).is_zero()
+                            ]
+                            if not on_ln_pts:
+                                on_ln_pts = [
+                                    pid
+                                    for pid, pval in sorted(points_rat_map.items())
+                                    if pid not in (from_id, foot_id)
+                                    and pval != foot_pt
+                                    and (E.Vec3(*pval) - ln_val.point).cross(ln_val.direction).is_zero()
+                                ]
+                            ln_dep_pts = {str(d) for d in (obj_map.get(ln_id, {}).get("depends") or ())}
+                            if on_ln_pts:
+                                u_to = min(
+                                    on_ln_pts,
+                                    key=lambda pid: (
+                                        0 if pid in ln_dep_pts else 1,
+                                        certificates.gram_dot(
+                                            g_mat,
+                                            certificates.vec_sub(points_rat_map[pid], foot_pt),
+                                            certificates.vec_sub(points_rat_map[pid], foot_pt),
+                                        ),
+                                        pid,
+                                    ),
+                                )
+                                u_vec = certificates.vec_sub(points_rat_map[u_to], foot_pt)
+                            else:
+                                u_to = None
+                                u_vec = ln_dir
+                            if any(c != 0 for c in u_vec) and certificates.gram_dot(g_mat, u_vec, v_vec) == 0:
+                                marker_d: dict[str, Any] = {
+                                    "u": [str(c) for c in u_vec],
+                                    "v": [str(c) for c in v_vec],
+                                }
+                                if u_to is not None:
+                                    marker_d["u_to"] = u_to
+                                o["perpendicular_witness"] = {
+                                    "certificate": "exact-gram-line-line-orthogonality/1",
+                                    "relation": "line_perpendicular_line",
+                                    "status": "PROVEN",
+                                    "rule": "dynamic_planner_orthogonal_projection",
+                                    "from": from_id,
+                                    "foot_id": foot_id,
+                                    "foot": [str(c) for c in foot_pt],
+                                    "on": ln_id,
+                                    "supporting_calls": [],
+                                    "supporting_step_index": None,
+                                    "conclusion_step_index": None,
+                                    "can_present_as_proven": True,
+                                    "marker": marker_d,
+                                }
+                    except certificates.CertificateError:
+                        pass
 
     events: list[dict[str, Any]] = []
     formation_steps: list[dict[str, Any]] = []
@@ -5029,6 +5117,24 @@ def compile_proof_graph_to_scene3d(
                 if "plane" in str(k_op) and isinstance(v_op, str):
                     derived_goal_requested_planes.add(v_op)
 
+    finite_seg_proof_nodes: set[str] = {
+        str((so.get("source") or {}).get("proof_node_id") or "")
+        for so in scene_objs
+        if so.get("type") == "segment3"
+        and so.get("producer") in ("op.project_point_to_line", "op.project_point_to_plane")
+        and (so.get("source") or {}).get("proof_node_id")
+    }
+    construction_step_indices: set[int] = {
+        int(st.get("step_index") or 0)
+        for st in formation_steps
+        if st.get("presentation_role") != "OBSERVATION"
+    }
+    focused_or_highlighted_ids: set[str] = {
+        str(fid)
+        for st in formation_steps
+        for fid in (*(st.get("focus_ids") or ()), *(st.get("highlighted_ids") or ()))
+    }
+
     for o in scene_objs:
         oid = str(o.get("id") or "")
         if not oid:
@@ -5061,10 +5167,36 @@ def compile_proof_graph_to_scene3d(
         if isinstance(pw_meta_o, dict) and "min_step" not in pw_meta_o and first_step >= 0:
             pw_meta_o["min_step"] = int(first_step)
 
+        is_redundant_edge_carrier = (
+            o.get("type") == "line3"
+            and oid not in focused_or_highlighted_ids
+            and "target" not in (o.get("display_group") or ())
+            and "skew" not in prod_op
+            and (oid in edge_line_ref_ids or "edge_line_ref" in (o.get("display_group") or ()))
+            and bool(_find_visible_edge_segment_for_line(oid, set(obj_map)))
+            and not is_direct_witness
+        )
+        is_redundant_proj_line = (
+            o.get("type") == "line3"
+            and oid not in focused_or_highlighted_ids
+            and "target" not in (o.get("display_group") or ())
+            and prod_name in ("op.project_point_to_line", "op.project_point_to_plane")
+            and str((o.get("source") or {}).get("proof_node_id") or "") in finite_seg_proof_nodes
+            and not is_direct_witness
+            and not any(
+                int(st.get("step_index") or 0) > first_step
+                and st.get("presentation_role") != "OBSERVATION"
+                and oid in (st.get("depends_on") or ())
+                for st in formation_steps
+            )
+        )
+
         if (
             never_shown
             or oid in superseded_dihedral_helpers
             or (oid in edge_line_ref_ids and not obj_active_steps.get(oid))
+            or is_redundant_edge_carrier
+            or is_redundant_proj_line
         ):
             v_role = "superseded_math_helper"
         elif prod_name == "sphere_foundation_great_circle":
@@ -5293,7 +5425,20 @@ def compile_proof_graph_to_scene3d(
                 max_helper_act = max(max_helper_act, own_goal_end)
             if (oid in edge_line_ref_ids or "edge_line_ref" in (o.get("display_group") or ())) and _find_visible_edge_segment_for_line(oid, set(obj_map)):
                 # Retire an infinite carrier line as soon as its explicit helper/consumer steps end.
-                max_helper_act = max(active_steps) if active_steps else obj_max_dep_consumer_step.get(oid, first_step)
+                helper_constr = [s for s in active_steps if s in construction_step_indices]
+                max_helper_act = max(helper_constr) if helper_constr else (max(active_steps) if active_steps else obj_max_dep_consumer_step.get(oid, first_step))
+            elif o.get("type") == "line3" and "target" not in (o.get("display_group") or ()):
+                helper_constr = [
+                    s for s in (*active_steps, obj_max_dep_consumer_step.get(oid, first_step))
+                    if s in construction_step_indices
+                ]
+                has_active_dep_point = any(
+                    so_c.get("type") == "point3"
+                    and oid in (so_c.get("depends") or ())
+                    for so_c in scene_objs
+                )
+                if helper_constr and max(helper_constr) < last_step_idx and not has_active_dep_point:
+                    max_helper_act = max(helper_constr)
             if max_helper_act < last_step_idx:
                 hide_after = max_helper_act
                 lifecycle_reason = "retired_after_helper_consumed"

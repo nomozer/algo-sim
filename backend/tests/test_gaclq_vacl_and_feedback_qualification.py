@@ -24,7 +24,7 @@ os.environ.setdefault("ALGOSIM_DISABLE_DOTENV", "1")
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-SRFRA_TOOLS = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
+SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
 for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "tests"), str(SRFRA_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -726,7 +726,7 @@ def test_gaclq_s12_s13_precondition_gate_five_states_and_frozen_invariants(
     # Frozen production & research baseline invariants preserved
     assert DEFAULT_VACL_MODE == "off"
     assert resolve_vacl_mode(None) == "off"
-    assert app_main.CACHE_VERSION == "175"
+    assert app_main.CACHE_VERSION == "176"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"

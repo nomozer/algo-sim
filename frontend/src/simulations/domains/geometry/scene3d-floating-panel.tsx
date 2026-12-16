@@ -3,7 +3,7 @@
  *
  * regular-square-pyramid-w02 · B tạo nó cho «Các bước dựng» (thay cột W1). regular-square-pyramid-w04 (H-W2-3) đưa
  * mọi bảng thông tin lên cùng cơ chế: ô soi (Chi tiết đối tượng), Xem đề, Thành phần, Đại lượng, Các bước dựng —
- * kiểm kê ở `docs/evaluation/geometry/runs/regular-square-pyramid-w04/diagnostics/PANEL_INVENTORY.md`.
+ * kiểm kê ở `backend/scripts/eval_tools/runs/regular-square-pyramid-w04/diagnostics/PANEL_INVENTORY.md`.
  *
  *   desktop (> 48rem)  nổi TRÊN vùng mô phỏng, không chiếm chỗ trong bố cục: mở/đóng/chọn không đổi cỡ canvas, không
  *                      đổi camera, không đổi bước. Kéo bằng TIÊU ĐỀ (con trỏ không tới canvas nên không xoay hình),

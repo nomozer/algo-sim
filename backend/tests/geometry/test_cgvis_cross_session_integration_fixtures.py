@@ -23,7 +23,7 @@ from app.simulation.construction.verifier import verify_full_proof_and_scene  # 
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity  # noqa: E402
 from app.simulation.geometry_functions import typed_fact_next as TFN  # noqa: E402
 
-CGVIS_DIR = ROOT / "docs" / "evaluation" / "geometry" / "runs" / "cross-session-geometry-validation-integration-support"
+CGVIS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs" / "cross-session-geometry-validation-integration-support"
 FROZEN_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
 CPSEQ_ENGINE = "optimized-s2-cpseq-stage-b-progress"
 REL98_PROFILE = "unified_rel98_consolidated"
@@ -62,8 +62,8 @@ def _eval_http_audit(envelope: dict, target_answers: tuple[str, ...], given_text
 
 def test_cgvis_frozen_ss2_baseline_invariants() -> None:
     lock = json.loads((BACKEND / "cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock["cache_version"]) == "175"
-    assert M.CACHE_VERSION == "175"
+    assert str(lock["cache_version"]) == "176"
+    assert M.CACHE_VERSION == "176"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.SEARCH_ENGINES[CPSEQ_ENGINE]["stage_b_progress_window"] == 128
@@ -94,7 +94,7 @@ def test_cgvis_g1_rel98_effective_config_and_7_drift_detectors(monkeypatch: pyte
     # Live runtime_identity stability
     rt1 = RI.runtime_identity()
     rt2 = RI.runtime_identity()
-    assert rt1["cache_version"] == "175"
+    assert rt1["cache_version"] == "176"
     assert rt1["stable_capability_hash"] == rt2["stable_capability_hash"]
 
 
@@ -109,7 +109,7 @@ def test_cgvis_g2_student_http_10_leakage_surfaces_and_given_preservation() -> N
     assert g2["http_student_answer_disclosure_release_blocker"] == "OPEN"
 
     circ_s5 = json.loads(
-        (ROOT / "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/cycle5/fixtures/student_http_projection_fixtures.json").read_text(encoding="utf-8")
+        (ROOT / "tests/fixtures/geometry/runs/coordinated-integration-reliability-closure/cycle5/fixtures/student_http_projection_fixtures.json").read_text(encoding="utf-8")
     )
     sample_bundle = copy.deepcopy(circ_s5["positive_fixtures"][0]["student_bundle"])
     sample_given = circ_s5["positive_fixtures"][0]["problem_text"]
@@ -138,17 +138,17 @@ def test_cgvis_g3_cache_isolation_contracts(monkeypatch: pytest.MonkeyPatch) -> 
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
     pol_off = M._effective_route_d_cache_policy()
-    assert pol_off == "175:route-d"
+    assert pol_off == "176:route-d"
     assert INT.dynamic_cache_policy_suffix() == ""
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "shadow")
-    assert M._effective_route_d_cache_policy() == "175:route-d"
+    assert M._effective_route_d_cache_policy() == "176:route-d"
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
     monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
     monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", REL98_PROFILE)
     pol_rel98 = M._effective_route_d_cache_policy()
-    assert pol_rel98.startswith("175:route-d:dyn:") and pol_rel98 != pol_off
+    assert pol_rel98.startswith("176:route-d:dyn:") and pol_rel98 != pol_off
 
     monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized")
     assert M._effective_route_d_cache_policy() != pol_rel98

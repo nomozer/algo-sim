@@ -119,16 +119,24 @@ function buocKetLuan(scene: Scene3D): Map<string, number> {
 
 /** Phép dựng góc hiện ở bước `step`: đại lượng đã tới bước kết luận và mọi điểm có tên nó dùng đều đã có mặt. */
 export function angleConstructionsAt(scene: Scene3D, step: number, present: ReadonlySet<string>): AngleConstructionShown[] {
+  return angleConstructionQuantitiesAt(scene, step, present).flatMap((o) => {
+    const s = angleConstructionShape(o.id, o.angle_construction!);
+    return s ? [s] : [];
+  });
+}
+
+/** Cổng theo bước của `angleConstructionsAt` (chưa kiểm hình): dùng được ở toạ độ khung, ví dụ để đặt tên bước dựng. */
+export function angleConstructionQuantitiesAt(scene: Scene3D, step: number, present: ReadonlySet<string>): SceneObject[] {
   const k = clampStep(scene, step);
   const ketLuan = buocKetLuan(scene);
-  return scene.objects.flatMap((o: SceneObject) => {
+  return scene.objects.filter((o: SceneObject) => {
     const g = o.type === "quantity" ? o.angle_construction : undefined;
     const tai = ketLuan.get(o.id);
-    if (!g || tai === undefined || tai > k) return [];
+    if (!g || tai === undefined || tai > k) return false;
+    const hasDg = Array.isArray(o.display_group) && o.display_group.length > 0;
+    if (hasDg && !o.display_group!.includes("target") && !(o.producer ?? "").startsWith("goal.")) return false;
     const ids = [g.vertex_id, g.arms[0]?.to_id, g.arms[1]?.to_id].filter((x): x is string => Boolean(x));
-    if (!ids.every((x) => present.has(x))) return [];
-    const s = angleConstructionShape(o.id, g);
-    return s ? [s] : [];
+    return ids.every((x) => present.has(x));
   });
 }
 

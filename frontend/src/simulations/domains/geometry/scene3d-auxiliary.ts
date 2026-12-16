@@ -139,7 +139,7 @@ export function measurementOnlyLines(scene: Scene3D): Set<string> {
     if (o.type !== "line3" || o.origin !== "derived") continue;
     const vai = o.formation_roles ?? [];
     const nhom = o.display_group ?? [];
-    if (vai.length !== 1 || vai[0] !== VAI_PHU || nhom.includes("given") || nhom.includes("target")) continue;
+    if ((vai.length > 0 && (vai.length !== 1 || vai[0] !== VAI_PHU)) || nhom.includes("given") || nhom.includes("target")) continue;
     const deps = o.depends ?? [];
     if (deps.length !== 2 || !deps.every((id) => loai.get(id) === "point3")) continue;
     if (!finiteKeys.has(edgePairKey(deps[0], deps[1]))) continue;
@@ -469,8 +469,9 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         ra.delete(o.id);
         continue;
       }
-      if (tieuDiem.has(o.id) || activeIds.has(o.id)) {
-        if (contractActive === true) {
+      const isMeasOnlyHelper = phu.get(o.id)?.loai === "do";
+      if (tieuDiem.has(o.id) || (activeIds.has(o.id) && !(isMeasOnlyHelper && !shown))) {
+        if (contractActive === true && !(isMeasOnlyHelper && !shown && !tieuDiem.has(o.id))) {
           ra.delete(o.id);
         }
         continue;
@@ -499,12 +500,13 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         && !objGoals.some((g) => fStepGoals.includes(g))
         && !lcReappear.includes(k),
       );
-      if (isHiddenSolidFace || isLifecycleHidden || isCrossGoalRetired) {
+      if (isHiddenSolidFace || isLifecycleHidden || isCrossGoalRetired || (isMeasOnlyHelper && !shown && !tieuDiem.has(o.id))) {
         ra.add(o.id);
       } else if (
         contractActive === true
         && Array.isArray(lc?.active_windows)
         && lc.active_windows.length > 0
+        && !(isMeasOnlyHelper && !shown && !tieuDiem.has(o.id))
         // Legacy formation snapshots keep unnamed construction points after their last use.
         && !(o.type === "point3" && !o.notation && ra.has(o.id))
       ) {
