@@ -930,6 +930,8 @@ class TestIntegratedCandidateLineageAndIsolation:
             | {"backend/app/simulation/step_edit_router.py"}
             # C174 commit 4d51a0320 wired project_scene3d_for_student into step_edit_route hooks
             | {"backend/app/ai/step_edit_route.py"}
+            # C175 commit 44a86d232 unified human-readable geometric entity display labels in source_entities
+            | {"backend/app/simulation/semantic_program/source_entities.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
 
