@@ -1,11 +1,11 @@
 # Research Reproducibility Guide
 
-> Exact verification procedures to reproduce **Candidate 168** (`research-candidate-168`), **Candidate 169**, **Candidate 170**, **Candidate 171**, **Candidate 172**, **Candidate 173**, **Candidate 174**, and **Candidate 175** without mutating frozen artifacts or research datasets.
+> Exact verification procedures to reproduce **Candidate 168** (`research-candidate-168`), **Candidate 169**, **Candidate 170**, **Candidate 171**, **Candidate 172**, **Candidate 173**, **Candidate 174**, **Candidate 175**, and **Candidate 176** without mutating frozen artifacts or research datasets.
 
 ## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
 
 <!-- Sync-locked by backend/tests/test_current_state_identity.py -->
-- **Product `CACHE_VERSION`:** `"175"` (`backend/app/main.py`, `frontend/vite.config.ts`)
+- **Product `CACHE_VERSION`:** `"176"` (`backend/app/main.py`, `frontend/vite.config.ts`)
 - **Registry Counts:** `len(_CHU_KY) = 11`, `len(_KIEU_DUNG) = 9`, `len(_KIEU_DO) = 7` (`app.simulation.semantic_program.ir_static_check`)
 
 | Candidate | Role | Commit / Tag | `CACHE_VERSION` | `measured_system` Hash | `cache_identity.lock.json` Hash |
@@ -18,8 +18,9 @@
 | **173** | Construction & Presentation Consolidation (`CACHE_VERSION = 173`) | Freeze `4418a28d057c5007160eb214f40c860efc33ea58` (Product `660bd94582628c5d5538009df2664caa397c0ebe`, Fixtures `617fd251282070d36b07fab331018fd248577c28`) | `"173"` (`188` files) | `62f92cace494b8b055c9dda3add72098c78c93279d8eee3fd4b4cdf6797cdfcd` | `74f117eed23d85975d88e6359719c9076e90381a9667055525335715fb452792` |
 | **174** | Construction Quality & Release Closure (`CACHE_VERSION = 174`) | Freeze `8922d89a1760362813620fa3a73efe73adae5119` (Product `d3a067465e5d68f6b462c29dc15cd0b6c417f58d`) | `"174"` (`188` files) | `1cee5669728dbdec5517ac5e850ee3d024fd6751d66fd098e15218261c5df714` | `587680d17ea9827f4189d8a556a250df5e43c92488e242126500001e3375a2aa` |
 | **175** | Construction Integrity & Release Closure (`CACHE_VERSION = 175`) | Freeze `6381ef782ae9d63e7f1f267488b7ab33a356973d` (Fixtures `ce7a6521f6b7b3018b8a01247c1d4208f0ba88d8`, Product `a6672a35c9ecc7d16e3bc0ee60c77a7cabc0d3f4`) | `"175"` (`188` files) | `87c0fca8712d8c4e697365dd57d078c75e551adb80013f3b42c5fefb3bc6f5d6` | `9d2c1143a47779d3f1edd904f414a76a04d1a3dd76d57dbf9c5e0ced5c5cedce` |
+| **176** | Live Construction Integrity & Documentation Decoupling (`CACHE_VERSION = 176`) | Freeze `8f7ef244129b9c83058fcda4a3785de4061cd796` (Product `2b7790b58be93c2d4284941d3113163be1368931`, docs decoupling `482e64a06`) | `"176"` (`188` files) | `f77d2c6b082af7b05b764815a7f664383632949c4923a210443d3189ecc0dcd5` | `54dd0d413bb4829b5fd92cd004dd03c7f0970e67ddb6414372746937611632b0` |
 
-The frozen Candidate 175 cache lock is `9d2c1143a47779d3f1edd904f414a76a04d1a3dd76d57dbf9c5e0ced5c5cedce` (`backend/cache_identity.lock.json` LF SHA-256 `fe0bb5683212c1f10525ac508c275019ad0b2b1529cd7d7ede79fb490fffcb9f`; `tree_hash = 87c0fca8712d8c4e697365dd57d078c75e551adb80013f3b42c5fefb3bc6f5d6`). Runtime evidence, Gate A–D logs, and step-by-step visual PNG QA live under `<storage_root>/evidence/construction-integrity-closure-c175/`.
+The frozen Candidate 176 cache lock is `54dd0d413bb4829b5fd92cd004dd03c7f0970e67ddb6414372746937611632b0` (`backend/cache_identity.lock.json` LF SHA-256 `509c844865c65fdd8a377b5f91df47a7860b2a26ea2307d2272876a9f283a4b7`; `tree_hash = f77d2c6b082af7b05b764815a7f664383632949c4923a210443d3189ecc0dcd5`). Runtime evidence, gate logs, live every-step QA and contact sheets live under `<storage_root>/evidence/live-construction-integrity-c176/`; Candidate 175 evidence stays under `<storage_root>/evidence/construction-integrity-closure-c175/`.
 
 Archived manifests live under [`semantic-benchmark/archive/`](semantic-benchmark/archive/).
 

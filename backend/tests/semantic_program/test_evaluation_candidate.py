@@ -932,6 +932,8 @@ class TestIntegratedCandidateLineageAndIsolation:
             | {"backend/app/ai/step_edit_route.py"}
             # C175 commit 44a86d232 unified human-readable geometric entity display labels in source_entities
             | {"backend/app/simulation/semantic_program/source_entities.py"}
+            # C176 commit 2b7790b58: witness marker arms rest on earlier constructions; dihedral ray stops at the nearest named point
+            | {"backend/app/simulation/semantic_program/quantity_annotations.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
 
