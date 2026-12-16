@@ -35,7 +35,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 BASELINE_TMP_DIR = Path(r"D:\tmp\axo-session2-step-quality-audit")
 CORPUS_42_PATH = BASELINE_TMP_DIR / "corpus" / "additional_42_cases.json"
-WAVE2_EVAL_PATH = WORKTREE / "docs" / "evaluation" / "geometry" / "runs" / "geometry-construction-soundness-maturation" / "tools" / "evaluate_soundness_maturation.py"
+WAVE2_EVAL_PATH = WORKTREE / "backend" / "scripts" / "eval_tools" / "runs" / "geometry-construction-soundness-maturation" / "tools" / "evaluate_soundness_maturation.py"
 
 spec_w2 = importlib.util.spec_from_file_location("wave2_eval_m5", str(WAVE2_EVAL_PATH))
 assert spec_w2 and spec_w2.loader
