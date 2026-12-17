@@ -3485,7 +3485,10 @@ def compile_proof_graph_to_scene3d(
             for s_idx in range(len(formation_steps) - 1, -1, -1):
                 cand_st = formation_steps[s_idx]
                 cand_act = str(events[s_idx].get("action") or "") if s_idx < len(events) else ""
-                if cand_st.get("pedagogical_category") == "given" or cand_act == "INIT":
+                if cand_act == "INIT":
+                    continue
+                completes_given = cand_st.get("pedagogical_category") == "given"
+                if completes_given and cand_st.get("presentation_role") != "CONSTRUCTION":
                     continue
                 cand_roles = cand_st.get("formation_roles") or ()
                 is_elig = (
@@ -3503,6 +3506,14 @@ def compile_proof_graph_to_scene3d(
                     if str(d) in obj_map and str(d) not in edge_line_ref_ids and str(d) not in deferred_face_plane_ids
                 }
                 if not read_deps_req.issubset(cand_vis):
+                    continue
+                if completes_given:
+                    # A step completing the given solid carries the readout only when no constructed step shows all it
+                    # reads (a volume reads the whole solid, finished after the height was built).
+                    rk = (3, 0, -s_idx)
+                    if best_tgt_rank is None or rk < best_tgt_rank:
+                        best_tgt_rank = rk
+                        best_tgt_idx = s_idx
                     continue
                 if gk_chk == "construct_section" and "CLOSE_SECTION" in cand_roles:
                     rk = (0, 0, -s_idx)

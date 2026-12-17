@@ -2059,3 +2059,20 @@ def test_plane_is_never_named_after_three_collinear_points(prompt: str) -> None:
                 if not any(cross):
                     bad.append((o["id"], o["label"], a + b + c))
         assert bad == [], f"plan {i}: {bad}"
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Cho hình lăng trụ ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a. Hình chiếu vuông góc của A' lên mặt phẳng (ABC) là trung điểm H của BC, A'H = a√3. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+        "Cho lăng trụ MNP.M'N'P' có đáy MNP là tam giác đều cạnh 6a. Hình chiếu vuông góc của M' lên mặt phẳng (MNP) là trọng tâm G của tam giác MNP và M'G = 2a. Tính thể tích khối lăng trụ MNP.M'N'P'.",
+    ],
+)
+def test_oblique_prism_volume_is_served_by_the_dynamic_construction(prompt: str) -> None:
+    # The volume reads the whole solid, so only the step completing the given solid shows everything it depends on:
+    # the readout folds there, instead of a quantity-only final step that blocks the plan (static fallback).
+    from app.simulation.construction.integration import _hook_work
+
+    parsed = parse_geometry_problem_locally(prompt)
+    assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None
+    out = _hook_work(raw_facts_payload=parsed.payload, problem_text=prompt, case_id="OBLIQUE_PRISM_VOLUME", max_plans=3)
+    assert out["status"] == "VERIFIED", out.get("reason_code")

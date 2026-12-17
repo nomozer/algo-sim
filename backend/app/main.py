@@ -1372,7 +1372,10 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       witnesses, reused segments/feet across goals, step text naming only drawn points; rows `176:route-d*` MISS.
 # 178 — 2026-12-18 (system-integrity-consolidation, Candidate 177 re-freeze): a plane is never named after three
 #       collinear points (`learner_display_names`, e.g. mediator plane "(ACO)" → "(ACM)"); rows `177:route-d*` MISS.
-CACHE_VERSION = "178"
+# 179 — 2026-12-18 (system-integrity-consolidation, Candidate 177 re-freeze): a goal readout folds onto the step
+#       completing the given solid when no constructed step shows all it reads (oblique prism volume no longer falls
+#       back to the static presentation); rows `178:route-d*` MISS.
+CACHE_VERSION = "179"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.
