@@ -3884,6 +3884,48 @@ export function mienCanhTuDo(
   return coNet ? undefined : m.planeDirections;
 }
 
+/** Dấu đường ⊥ mặt phẳng trùng QUAN HỆ với một dấu đã có: cùng chân, cùng đường (`rayV` ∥ một cạnh của dấu kia) và cạnh
+ *  còn lại của dấu kia nằm trong cùng mặt phẳng (`planeDirections`). Cạnh trong mặt phẳng là tuỳ ý nên hai dấu ấy là MỘT
+ *  quan hệ dù `u` khác nhau (vd đoạn MO và trục Δ cùng ⊥ đáy tại O) — một ký hiệu cho mỗi (chân, quan hệ). */
+export function trungDauDuongMatPhang(
+  m: { foot: Vec3; rayV: Vec3; planeDirections?: [Vec3, Vec3] },
+  existing: readonly { foot: Vec3; u: Vec3; v: Vec3 }[],
+): boolean {
+  if (!m.planeDirections) return false;
+  const [e1, e2] = m.planeDirections;
+  const n: Vec3 = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+  const ln = Math.hypot(...n);
+  const lv = Math.hypot(...m.rayV);
+  if (!(ln > 1e-12) || !(lv > 1e-12)) return false;
+  const cungPhuong = (a: Vec3) => {
+    const la = Math.hypot(...a);
+    return la > 1e-12 && Math.abs(a[0] * m.rayV[0] + a[1] * m.rayV[1] + a[2] * m.rayV[2]) / (la * lv) > 0.995;
+  };
+  const trongMp = (a: Vec3) => {
+    const la = Math.hypot(...a);
+    return la > 1e-12 && Math.abs(a[0] * n[0] + a[1] * n[1] + a[2] * n[2]) / (la * ln) < 1e-6;
+  };
+  return existing.some((ex) => Math.hypot(ex.foot[0] - m.foot[0], ex.foot[1] - m.foot[1], ex.foot[2] - m.foot[2]) <= 1e-3
+    && ((cungPhuong(ex.v) && trongMp(ex.u)) || (cungPhuong(ex.u) && trongMp(ex.v))));
+}
+
+/** Dấu chứng nhận được vẽ ở bước này — MỘT thẩm quyền cho lượt dựng và lượt vá tại chỗ: bỏ dấu mà chính đoạn mang
+ *  nhân chứng đã quyết định (`daCoChu`), dấu trùng/đồng phẳng với dấu đã có và dấu đường ⊥ mặt phẳng trùng quan hệ;
+ *  dấu được nhận tích luỹ theo thứ tự nên hai dấu chứng nhận cũng khử trùng lẫn nhau. */
+export function chonDauChungNhan<M extends { id: string; foot: Vec3; rayU: Vec3; rayV: Vec3; planeDirections?: [Vec3, Vec3] }>(
+  markers: readonly M[],
+  daCo: readonly { foot: Vec3; u: Vec3; v: Vec3 }[],
+  daCoChu: ReadonlySet<string>,
+): M[] {
+  const nhan = [...daCo];
+  return markers.filter((m) => {
+    if (daCoChu.has(m.id) || isCoplanarOrRedundantRightAngleMarker(m.foot, m.rayU, m.rayV, nhan)
+      || trungDauDuongMatPhang(m, nhan)) return false;
+    nhan.push({ foot: m.foot, u: m.rayU, v: m.rayV });
+    return true;
+  });
+}
+
 /** Độ mở dưới ngưỡng này ⇒ xoay cạnh tự do của dấu đường ⊥ mặt phẳng (|cos| giữa pháp tuyến ô vuông và tia nhìn). */
 const CANH_TU_DO_MO = 0.5;
 const _tdM3 = new THREE.Matrix3();
@@ -12038,7 +12080,8 @@ export function Scene3DWorkspace({
           if (m.footId) addObjAndDepsToOverlay(m.footId);
           const certSrcId = m.id.split(":")[1];
           if (certSrcId) addObjAndDepsToOverlay(certSrcId);
-          if (certDaCoChu.has(m.id) || isDuplicatePerpMarker(m.foot, m.rayU, m.rayV)) continue;
+        }
+        for (const m of chonDauChungNhan(certRightMarkers, renderedPerpMarkers, certDaCoChu)) {
           renderedPerpMarkers.push({ foot: m.foot, u: m.rayU, v: m.rayV });
           const certLine = dauGocVuong(m.foot, m.rayU, m.rayV, sCert, maxWorldCert, m.color);
           const mienCert = mienCanhTuDo(m, doanBuocCert);
@@ -12383,8 +12426,8 @@ export function Scene3DWorkspace({
         }
         const certDaCoChu = dauChungNhanDaCoChu(builtObjMapRef.current.values());
         const doanBuocCert = doanDaVe(seDung);
-        const desiredMarkers = resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc }).filter(
-          (m) => !certDaCoChu.has(m.id) && !isCoplanarOrRedundantRightAngleMarker(m.foot, m.rayU, m.rayV, existingInlinePerps),
+        const desiredMarkers = chonDauChungNhan(
+          resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc }), existingInlinePerps, certDaCoChu,
         );
         const byName = new Map(existingCerts.map((c) => [c.name, c]));
         if (desiredMarkers.length === existingCerts.length && desiredMarkers.every((m) => byName.has(`perp_marker:cert:${m.id}`))) {

@@ -8,12 +8,14 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
-import { geometrySampleById } from "../../../data/geometry-samples";
+import { GEOMETRY_SAMPLES, geometrySampleById } from "../../../data/geometry-samples";
 import { type WitnessShown, annotationAnchor, projectionWitnessesAt, witnessesShown } from "./scene3d-annotations";
+import lineperpPlaneAxisFixture from "./__fixtures__/line-perpendicular-plane-axis.fixture.json";
 import lineperpPlaneFixture from "./__fixtures__/line-perpendicular-plane-witness.fixture.json";
 import { type Scene3D, type Vec3, objectsAt, toVec3 } from "./scene3d-model";
 import {
-  buildObject3D, datCoGocVuong, dauChungNhanDaCoChu, dauGocVuong, doanDaVe, doanNhuongCanh, mienCanhTuDo, vatNhanChung,
+  buildObject3D, chonDauChungNhan, datCoGocVuong, dauChungNhanDaCoChu, dauGocVuong, doanDaVe, doanNhuongCanh, mienCanhTuDo,
+  trungDauDuongMatPhang, vatNhanChung,
 } from "./scene3d-view";
 import { resolveCertifiedRightAngleMarkers } from "./scene3d-semantic-policy";
 import { nhanChungVuongGocHopLe } from "./scene3d-witness-gate";
@@ -420,8 +422,11 @@ describe("đường ⊥ mặt phẳng (SO ⊥ (ABC), cạnh trong mặt phẳng 
     expect(kCoAO).toBeGreaterThan(0);
     const cert = certSO(kCoAO);
     expect(cert.map((m) => m.id)).toEqual(["perp:seg_S_O:1"]);
-    const daCoChu = dauChungNhanDaCoChu([dungDoan(kCoAO)]);
-    expect(cert.filter((m) => !daCoChu.has(m.id))).toEqual([]);
+    const doan = dungDoan(kCoAO);
+    const inline: { foot: Vec3; u: Vec3; v: Vec3 }[] = [];
+    doan.traverse((n) => { const g = n.userData?.gocVuongDonVi; if (g) inline.push({ foot: g.foot, u: g.u, v: g.v }); });
+    expect(inline).toHaveLength(1);
+    expect(chonDauChungNhan(cert, inline, dauChungNhanDaCoChu([doan]))).toEqual([]);
   });
 
   it("trước khi có nét qua O trong mặt phẳng: dấu chứng nhận mang cạnh TỰ DO; có nét dọc cạnh ⇒ cạnh cố định", () => {
@@ -464,5 +469,54 @@ describe("đường ⊥ mặt phẳng (SO ⊥ (ABC), cạnh trong mặt phẳng 
     const daChon = [...d.u];
     datCoGocVuong([nhom], cam, 720);
     expect(d.u).toEqual(daChon);
+  });
+});
+
+
+describe("cổng bền: một ký hiệu cho mỗi (chân, quan hệ đường ⊥ mặt phẳng) ở MỌI bước", () => {
+  type DauCo = { foot: Vec3; u: Vec3; v: Vec3 };
+  /** Đúng đường của view: dấu nội tuyến của mọi đoạn mang nhân chứng, rồi `chonDauChungNhan` cho lớp chứng nhận. */
+  const dauTaiBuoc = (scene: Scene3D, k: number) => {
+    const vis = objectsAt(scene, k);
+    const built = vis.filter((o) => o.type === "segment3" && (o.perpendicular_witness ?? o.annotation?.witness))
+      .flatMap((o) => buildObject3D(o, false, 0.18, [], undefined, undefined, undefined, false, "primary", true, true, false,
+        scene, undefined, undefined, undefined, vis, k) ?? []);
+    const inline: DauCo[] = [];
+    for (const b of built) b.traverse((n) => { const g = n.userData?.gocVuongDonVi; if (g) inline.push({ foot: g.foot, u: g.u, v: g.v }); });
+    const kept = chonDauChungNhan(resolveCertifiedRightAngleMarkers(scene, vis, { stepIndex: k }), inline, dauChungNhanDaCoChu(built));
+    return { inline, kept };
+  };
+  const trungTaiBuoc = (scene: Scene3D, k: number) => {
+    const { inline, kept } = dauTaiBuoc(scene, k);
+    return kept.filter((m, i) => trungDauDuongMatPhang(m, [...inline,
+      ...kept.filter((_, j) => j !== i).map((x) => ({ foot: x.foot, u: x.rayU, v: x.rayV }))])).map((m) => `${k}:${m.id}`);
+  };
+  const canh: [string, Scene3D][] = [
+    ["SO ⊥ đáy (đoạn)", structuredClone(lineperpPlaneFixture.scene3d) as unknown as Scene3D],
+    ["MO và trục Δ ⊥ đáy", structuredClone(lineperpPlaneAxisFixture.scene3d) as unknown as Scene3D],
+    ...GEOMETRY_SAMPLES.flatMap((m): [string, Scene3D][] => {
+      const sc = (m.envelope as unknown as { scene3d?: Scene3D }).scene3d;
+      return sc?.events ? [[m.id, structuredClone(sc)]] : [];
+    }),
+  ];
+
+  it.each(canh)("%s", (_ten, scene) => {
+    expect(scene.events.flatMap((_, k) => trungTaiBuoc(scene, k))).toEqual([]);
+  });
+
+  it("trục Δ và đoạn MO cùng ⊥ đáy tại O: từ bước dựng Δ trở đi, O mang đúng MỘT dấu cho quan hệ ấy", () => {
+    const scene = structuredClone(lineperpPlaneAxisFixture.scene3d) as unknown as Scene3D;
+    const kTruc = scene.events.findIndex((_, k) => objectsAt(scene, k).some((o) => o.type === "line3" && o.perpendicular_witness));
+    expect(kTruc).toBeGreaterThan(0);
+    for (let k = kTruc; k < scene.events.length; k++) {
+      const cert = resolveCertifiedRightAngleMarkers(scene, objectsAt(scene, k), { stepIndex: k })
+        .filter((m) => m.planeDirections && cungPhuong(m.rayV, [0, 0, 1]) > 0.995);
+      expect(cert.length, `bước ${k}: Δ và MO đều được chứng nhận`).toBeGreaterThanOrEqual(2);
+      const chanO = cert[0].foot;
+      const { inline, kept } = dauTaiBuoc(scene, k);
+      const daVe = [...inline, ...kept.map((m) => ({ foot: m.foot, u: m.rayU, v: m.rayV }))]
+        .filter((d) => dai(tru(d.foot, chanO)) < 1e-9 && cungPhuong(d.v, [0, 0, 1]) > 0.995);
+      expect(daVe, `bước ${k}`).toHaveLength(1);
+    }
   });
 });
