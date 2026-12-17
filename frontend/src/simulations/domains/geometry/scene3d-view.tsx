@@ -140,6 +140,7 @@ import {
   computeStepHighlightTargets,
   isAuxiliaryExplanatoryPolygon,
   isCertifiedPerpendicularLinearObject,
+  isPerpendicularWitnessRoleGated,
   isCoordinatePlaneInterceptPolygon,
   isCoplanarOrRedundantRightAngleMarker,
   isIntersectionLineOrSegment,
@@ -2132,10 +2133,11 @@ export function buildObject3D(
     const a = doan ? new THREE.Vector3(...doan[0]) : p.clone().addScaledVector(d, -LINE_DISPLAY_HALF_LENGTH);
     const b = doan ? new THREE.Vector3(...doan[1]) : p.clone().addScaledVector(d, LINE_DISPLAY_HALF_LENGTH);
     const laGiaoTuyen = isIntersectionLineOrSegment(o, sceneContext ?? undefined);
-    const laDuongVuongGoc = Boolean(sceneContext && isCertifiedPerpendicularLinearObject(sceneContext, o));
-    const laDuongChinh = sceneContext
+    const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
+    const laDuongVuongGoc = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
+    const laDuongChinh = !vaiNhanChungChuaToi && (sceneContext
       ? isStudiedSpatialLineOrSegment(sceneContext, o)
-      : isPrimarySpatialLine(o);
+      : isPrimarySpatialLine(o));
     const mauDuong = laGiaoTuyen
       ? netMien(MAU.sectionOutline)
       : laDuongVuongGoc
@@ -2246,8 +2248,10 @@ export function buildObject3D(
     const b = new THREE.Vector3(...toVec3(ptB));
     const g = new THREE.BufferGeometry().setFromPoints([a, b]);
     const laGiaoTuyen = isIntersectionLineOrSegment(o, sceneContext ?? undefined);
-    const laVuongGocChungNhan = Boolean(sceneContext && isCertifiedPerpendicularLinearObject(sceneContext, o));
-    const laDoanXet = Boolean(sceneContext && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o));
+    // Given edge reused as a witness: structural stroke until the step that establishes it (same gate as the policy).
+    const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
+    const laVuongGocChungNhan = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
+    const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o));
     const laCanhBienKhoi = !laGiaoTuyen
       && !laVuongGocChungNhan
       && !laDoanXet
@@ -2278,7 +2282,8 @@ export function buildObject3D(
         );
     duong.userData.voHan = false;
     if (o.display_role !== "hit_proxy") {
-      const isWitnessSeg = !laGiaoTuyen && !laCanhBienKhoi && (laVuongGocChungNhan || Boolean(o.perpendicular_witness || o.annotation?.witness));
+      const isWitnessSeg = !laGiaoTuyen && !laCanhBienKhoi && !vaiNhanChungChuaToi
+        && (laVuongGocChungNhan || Boolean(o.perpendicular_witness || o.annotation?.witness));
       const isAuxSeg = !laGiaoTuyen
         && !isWitnessSeg
         && !laDoanXet

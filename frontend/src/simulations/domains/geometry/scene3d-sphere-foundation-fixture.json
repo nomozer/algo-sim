@@ -1,0 +1,1901 @@
+{
+ "bridge_version": "construction-scene3d-bridge/4",
+ "objects": [
+  {
+   "id": "I",
+   "label": "Điểm I",
+   "notation": "I",
+   "reference": "I",
+   "role": "Điểm I",
+   "display_label": "Điểm I",
+   "type": "point3",
+   "origin": "given",
+   "producer": null,
+   "depends": [],
+   "dependency_edges": [],
+   "display_group": [
+    "given"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "GIVEN_OBJECT",
+    "proof_node_id": null,
+    "producing_operation_id": null
+   },
+   "computational_depends": [],
+   "visible_prerequisites": [],
+   "render": "point_marker",
+   "xyz": [
+    "0",
+    "0",
+    "0"
+   ],
+   "occludes_edges": false,
+   "visual_role": "goal_witness",
+   "visibility_lifecycle": {
+    "first_step": 0,
+    "hide_after_step": null,
+    "active_steps": [
+     0,
+     1,
+     2,
+     4
+    ],
+    "active_windows": [
+     [
+      0,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "persistent_active"
+   },
+   "point_provenance": {
+    "point_id": "I",
+    "label": "I",
+    "category": "axis_or_height_vertex",
+    "is_free_representative": false,
+    "source_relation": "sphere_center",
+    "construction_action": "CONSTRUCTION",
+    "supporting_objects": [],
+    "dependency_ids": [],
+    "first_valid_step_index": 0,
+    "witness": "",
+    "pedagogical_role": "Điểm I",
+    "visibility_role": "primary_center"
+   }
+  },
+  {
+   "id": "sph_main",
+   "label": "(S)",
+   "notation": "(S)",
+   "reference": "sph_main",
+   "role": "(S)",
+   "display_label": "(S)",
+   "type": "curved_solid",
+   "origin": "given",
+   "producer": null,
+   "depends": [
+    "I"
+   ],
+   "dependency_edges": [],
+   "display_group": [
+    "given"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "GIVEN_OBJECT",
+    "proof_node_id": "n_given_sph_main",
+    "producing_operation_id": null
+   },
+   "computational_depends": [],
+   "visible_prerequisites": [],
+   "render": "curved_solid",
+   "curved_kind": "ball",
+   "curved_part": "ball",
+   "sphere_kind": "given",
+   "anchor": [
+    "0",
+    "0",
+    "0"
+   ],
+   "apex_or_top": null,
+   "rim_point": [
+    "5",
+    "0",
+    "0"
+   ],
+   "radius_sq": "25",
+   "height_sq": "0",
+   "occludes_edges": false,
+   "formation_requirements": [
+    "CLOSE_SOLID"
+   ],
+   "visual_role": "primary_solid",
+   "visibility_lifecycle": {
+    "first_step": 2,
+    "hide_after_step": null,
+    "active_steps": [
+     2,
+     4
+    ],
+    "active_windows": [
+     [
+      2,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "primary_solid",
+    "lifecycle_reason": "persistent_active"
+   }
+  },
+  {
+   "id": "pl_Q",
+   "label": "(Q)",
+   "notation": "(Q)",
+   "reference": "pl_Q",
+   "role": "(Q)",
+   "display_label": "(Q)",
+   "type": "plane3",
+   "origin": "given",
+   "producer": null,
+   "depends": [],
+   "dependency_edges": [],
+   "display_group": [
+    "given"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "GIVEN_OBJECT",
+    "proof_node_id": "n_given_pl_Q",
+    "producing_operation_id": null
+   },
+   "computational_depends": [],
+   "visible_prerequisites": [],
+   "render": "surface",
+   "point": [
+    "0",
+    "0",
+    "3"
+   ],
+   "normal": [
+    "0",
+    "0",
+    "1"
+   ],
+   "occludes_edges": false,
+   "coincides_with_solid_face": false,
+   "visual_role": "cutting_plane",
+   "visibility_lifecycle": {
+    "first_step": 3,
+    "hide_after_step": 3,
+    "active_steps": [
+     3,
+     4
+    ],
+    "active_windows": [
+     [
+      3,
+      3
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "cutting_plane",
+    "lifecycle_reason": "retired_after_section_formed"
+   }
+  },
+  {
+   "id": "H_sph",
+   "label": "H",
+   "notation": "H",
+   "reference": "H_sph",
+   "role": "Hạ hình chiếu từ tâm mặt cầu xuống (Q) và dựng đường tròn giao tuyến",
+   "display_label": "H",
+   "type": "point3",
+   "origin": "derived",
+   "producer": "op.sphere_plane_intersection",
+   "depends": [
+    "sph_main",
+    "pl_Q"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "sph_main",
+     "relation": "construction"
+    },
+    {
+     "source_id": "pl_Q",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "DERIVED_OBJECT",
+    "proof_node_id": "n_step_1_0_sphere_plane_intersection",
+    "producing_operation_id": "op.sphere_plane_intersection"
+   },
+   "computational_depends": [
+    "sph_main",
+    "pl_Q"
+   ],
+   "visible_prerequisites": [
+    "sph_main",
+    "pl_Q"
+   ],
+   "render": "point_marker",
+   "xyz": [
+    "0",
+    "0",
+    "3"
+   ],
+   "occludes_edges": false,
+   "visual_role": "goal_witness",
+   "visibility_lifecycle": {
+    "first_step": 4,
+    "hide_after_step": null,
+    "active_steps": [
+     4
+    ],
+    "active_windows": [
+     [
+      4,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "direct_goal_witness",
+    "lifecycle_reason": "persistent_active"
+   },
+   "point_provenance": {
+    "point_id": "H_sph",
+    "label": "H",
+    "category": "determined_by_construction_operator",
+    "is_free_representative": false,
+    "source_relation": "op.sphere_plane_intersection",
+    "construction_action": "CONSTRUCTION",
+    "supporting_objects": [
+     "sph_main",
+     "pl_Q"
+    ],
+    "dependency_ids": [
+     "sph_main",
+     "pl_Q"
+    ],
+    "first_valid_step_index": 4,
+    "witness": "kernel.project_point_onto_plane + measure.distance_sq_point_plane",
+    "pedagogical_role": "Hạ hình chiếu từ tâm mặt cầu xuống (Q) và dựng đường tròn giao tuyến",
+    "visibility_role": "derived_construction_point"
+   }
+  },
+  {
+   "id": "circ_sec",
+   "label": "Đường tròn giao tuyến (C)",
+   "notation": "(C)",
+   "reference": "circ_sec",
+   "role": "Hạ hình chiếu từ tâm mặt cầu xuống (Q) và dựng đường tròn giao tuyến",
+   "display_label": "(C)",
+   "type": "circle3",
+   "origin": "derived",
+   "producer": "op.sphere_plane_intersection",
+   "depends": [
+    "sph_main",
+    "pl_Q"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "sph_main",
+     "relation": "construction"
+    },
+    {
+     "source_id": "pl_Q",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "DERIVED_OBJECT",
+    "proof_node_id": "n_step_1_0_sphere_plane_intersection",
+    "producing_operation_id": "op.sphere_plane_intersection"
+   },
+   "computational_depends": [
+    "sph_main",
+    "pl_Q"
+   ],
+   "visible_prerequisites": [
+    "sph_main",
+    "pl_Q"
+   ],
+   "render": "circle",
+   "center": [
+    "0",
+    "0",
+    "3"
+   ],
+   "normal": [
+    "0",
+    "0",
+    "1"
+   ],
+   "radius_sq": "16",
+   "shape_class": "SPHERE_PLANE_CIRCLE",
+   "occludes_edges": false,
+   "visual_role": "section",
+   "visibility_lifecycle": {
+    "first_step": 4,
+    "hide_after_step": null,
+    "active_steps": [
+     4
+    ],
+    "active_windows": [
+     [
+      4,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "section_witness",
+    "lifecycle_reason": "persistent_active"
+   }
+  },
+  {
+   "id": "kq_goal",
+   "label": "Kết quả",
+   "notation": "Kết quả",
+   "reference": "kq_goal",
+   "role": "Hoàn thiện đối tượng và xác nhận mục tiêu đại lượng hình học cần khảo sát.",
+   "display_label": "Kết quả",
+   "type": "quantity",
+   "origin": "derived",
+   "producer": "goal.sphere_plane_section_radius",
+   "depends": [
+    "sph_main",
+    "pl_Q",
+    "H_sph",
+    "circ_sec"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "sph_main",
+     "relation": "construction"
+    },
+    {
+     "source_id": "pl_Q",
+     "relation": "construction"
+    },
+    {
+     "source_id": "H_sph",
+     "relation": "construction"
+    },
+    {
+     "source_id": "circ_sec",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "DERIVED_OBJECT",
+    "proof_node_id": "n_goal_1",
+    "producing_operation_id": "goal.sphere_plane_section_radius"
+   },
+   "computational_depends": [
+    "sph_main",
+    "pl_Q",
+    "H_sph",
+    "circ_sec"
+   ],
+   "visible_prerequisites": [
+    "sph_main",
+    "pl_Q",
+    "H_sph",
+    "circ_sec"
+   ],
+   "render": "readout",
+   "occludes_edges": false,
+   "annotation": {
+    "role": "result",
+    "goal_kind": "sphere_plane_section_radius",
+    "kind": "section",
+    "subject_ids": [
+     "H_sph",
+     "circ_sec",
+     "sph_main"
+    ]
+   },
+   "visual_role": "goal_witness",
+   "visibility_lifecycle": {
+    "first_step": 4,
+    "hide_after_step": null,
+    "active_steps": [
+     4
+    ],
+    "active_windows": [
+     [
+      4,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "persistent_active"
+   }
+  },
+  {
+   "id": "sph_main__ref_pt",
+   "label": "X",
+   "notation": "X",
+   "reference": "sph_main__ref_pt",
+   "role": "Điểm X xác định bán kính mặt cầu",
+   "display_label": "X",
+   "type": "point3",
+   "render": "point_marker",
+   "origin": "derived",
+   "authoritative": false,
+   "producer": "sphere_foundation_ref",
+   "depends": [
+    "I"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "I",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction",
+    "sphere_foundation_ref"
+   ],
+   "formation_roles": [
+    "CONSTRUCT_BASE"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "PRESENTATION_SPHERE_FOUNDATION",
+    "proof_node_id": null,
+    "producing_operation_id": "sphere_foundation_ref"
+   },
+   "xyz": [
+    "5",
+    "0",
+    "0"
+   ],
+   "occludes_edges": false,
+   "visual_role": "construction_helper",
+   "visibility_lifecycle": {
+    "first_step": 0,
+    "hide_after_step": null,
+    "active_steps": [
+     0,
+     1
+    ],
+    "active_windows": [
+     [
+      0,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "persistent_active"
+   },
+   "point_provenance": {
+    "point_id": "sph_main__ref_pt",
+    "label": "X",
+    "category": "free_representative_on_sphere",
+    "is_free_representative": true,
+    "source_relation": "illustrative_representative_point",
+    "construction_action": "CONSTRUCTION",
+    "supporting_objects": [
+     "I"
+    ],
+    "dependency_ids": [
+     "I"
+    ],
+    "first_valid_step_index": 0,
+    "witness": "depends:I",
+    "pedagogical_role": "Điểm X xác định bán kính mặt cầu",
+    "visibility_role": "representative_witness_point"
+   }
+  },
+  {
+   "id": "sph_main__radius",
+   "label": "Bán kính IX",
+   "notation": "IX",
+   "reference": "sph_main__radius",
+   "role": "Bán kính mặt cầu theo giả thiết",
+   "display_label": "IX",
+   "type": "segment3",
+   "render": "segment",
+   "origin": "derived",
+   "authoritative": false,
+   "producer": "sphere_foundation_ref",
+   "depends": [
+    "I",
+    "sph_main__ref_pt"
+   ],
+   "endpoint_ids": [
+    "I",
+    "sph_main__ref_pt"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "I",
+     "relation": "construction"
+    },
+    {
+     "source_id": "sph_main__ref_pt",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction",
+    "sphere_foundation_ref"
+   ],
+   "formation_roles": [
+    "CONSTRUCT_BASE"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "PRESENTATION_SPHERE_FOUNDATION",
+    "proof_node_id": null,
+    "producing_operation_id": "sphere_foundation_ref"
+   },
+   "point_a": [
+    "0",
+    "0",
+    "0"
+   ],
+   "point_b": [
+    "5",
+    "0",
+    "0"
+   ],
+   "endpoints": [
+    [
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "5",
+     "0",
+     "0"
+    ]
+   ],
+   "occludes_edges": false,
+   "visual_role": "construction_helper",
+   "visibility_lifecycle": {
+    "first_step": 0,
+    "hide_after_step": 2,
+    "active_steps": [
+     0,
+     1,
+     2
+    ],
+    "active_windows": [
+     [
+      0,
+      2
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "retired_after_helper_consumed"
+   }
+  },
+  {
+   "id": "sph_main__great_circle",
+   "label": "Đường tròn lớn tâm I",
+   "notation": "",
+   "reference": "sph_main__great_circle",
+   "role": "Đường tròn lớn tâm I chứa bán kính IX",
+   "display_label": "Đường tròn lớn tâm I",
+   "type": "circle3",
+   "render": "circle",
+   "origin": "derived",
+   "authoritative": false,
+   "producer": "sphere_foundation_great_circle",
+   "sphere_owner_id": "sph_main",
+   "depends": [
+    "I",
+    "sph_main__ref_pt",
+    "sph_main__radius"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "I",
+     "relation": "construction"
+    },
+    {
+     "source_id": "sph_main__ref_pt",
+     "relation": "construction"
+    },
+    {
+     "source_id": "sph_main__radius",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction",
+    "sphere_foundation_great_circle"
+   ],
+   "formation_roles": [
+    "CONSTRUCT_AUXILIARY_GEOMETRY"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "PRESENTATION_SPHERE_FOUNDATION",
+    "proof_node_id": null,
+    "producing_operation_id": "sphere_foundation_great_circle"
+   },
+   "center": [
+    "0",
+    "0",
+    "0"
+   ],
+   "normal": [
+    "0",
+    "0",
+    "1"
+   ],
+   "radius_sq": "25",
+   "fill_visible": false,
+   "occludes_edges": false,
+   "visual_role": "construction_helper",
+   "visibility_lifecycle": {
+    "first_step": 1,
+    "hide_after_step": 1,
+    "active_steps": [
+     1
+    ],
+    "active_windows": [
+     [
+      1,
+      1
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "retired_after_sphere_formed"
+   }
+  },
+  {
+   "id": "seg_sph_dist_H_sph",
+   "label": "IH",
+   "notation": "IH",
+   "reference": "seg_sph_dist_H_sph",
+   "role": "Đoạn vuông góc IH từ tâm I xuống mặt phẳng cắt",
+   "display_label": "IH",
+   "type": "segment3",
+   "render": "segment",
+   "origin": "derived",
+   "authoritative": true,
+   "producer": "op.sphere_plane_intersection",
+   "depends": [
+    "I",
+    "H_sph"
+   ],
+   "endpoint_ids": [
+    "I",
+    "H_sph"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "I",
+     "relation": "construction"
+    },
+    {
+     "source_id": "H_sph",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction",
+    "sphere_plane_aux"
+   ],
+   "formation_roles": [
+    "CONSTRUCT_AUXILIARY_GEOMETRY"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "DERIVED_OBJECT",
+    "proof_node_id": "n_step_1_0_sphere_plane_intersection",
+    "producing_operation_id": "op.sphere_plane_intersection"
+   },
+   "computational_depends": [
+    "I",
+    "H_sph"
+   ],
+   "visible_prerequisites": [
+    "I",
+    "H_sph"
+   ],
+   "point_a": [
+    "0",
+    "0",
+    "0"
+   ],
+   "point_b": [
+    "0",
+    "0",
+    "3"
+   ],
+   "endpoints": [
+    [
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "3"
+    ]
+   ],
+   "occludes_edges": false,
+   "visual_role": "goal_witness",
+   "visibility_lifecycle": {
+    "first_step": 4,
+    "hide_after_step": null,
+    "active_steps": [
+     4
+    ],
+    "active_windows": [
+     [
+      4,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "persistent_active"
+   }
+  },
+  {
+   "id": "sph_rim_M",
+   "label": "M",
+   "notation": "M",
+   "reference": "sph_rim_M",
+   "role": "Điểm M thuộc đường tròn giao tuyến",
+   "display_label": "M",
+   "type": "point3",
+   "render": "point_marker",
+   "origin": "derived",
+   "authoritative": false,
+   "producer": "sphere_plane_radius_witness",
+   "depends": [
+    "circ_sec"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "circ_sec",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction",
+    "sphere_plane_aux"
+   ],
+   "formation_roles": [
+    "CONSTRUCT_AUXILIARY_GEOMETRY"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "PRESENTATION_RADIUS_WITNESS",
+    "proof_node_id": "n_step_1_0_sphere_plane_intersection",
+    "producing_operation_id": "sphere_plane_radius_witness"
+   },
+   "xyz": [
+    "0",
+    "4",
+    "3"
+   ],
+   "occludes_edges": false,
+   "visual_role": "construction_helper",
+   "visibility_lifecycle": {
+    "first_step": 4,
+    "hide_after_step": null,
+    "active_steps": [
+     4
+    ],
+    "active_windows": [
+     [
+      4,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "persistent_active"
+   },
+   "point_provenance": {
+    "point_id": "sph_rim_M",
+    "label": "M",
+    "category": "free_representative_on_circle",
+    "is_free_representative": true,
+    "source_relation": "illustrative_representative_point",
+    "construction_action": "CONSTRUCTION",
+    "supporting_objects": [
+     "circ_sec"
+    ],
+    "dependency_ids": [
+     "circ_sec"
+    ],
+    "first_valid_step_index": 4,
+    "witness": "kernel.project_point_onto_plane + measure.distance_sq_point_plane",
+    "pedagogical_role": "Điểm M thuộc đường tròn giao tuyến",
+    "visibility_role": "representative_witness_point"
+   }
+  },
+  {
+   "id": "seg_rad_sec_sph_rim_M",
+   "label": "HM",
+   "notation": "HM",
+   "reference": "seg_rad_sec_sph_rim_M",
+   "role": "Bán kính thiết diện HM",
+   "display_label": "HM",
+   "type": "segment3",
+   "render": "segment",
+   "origin": "derived",
+   "authoritative": false,
+   "producer": "sphere_plane_radius_witness",
+   "depends": [
+    "H_sph",
+    "sph_rim_M"
+   ],
+   "endpoint_ids": [
+    "H_sph",
+    "sph_rim_M"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "H_sph",
+     "relation": "construction"
+    },
+    {
+     "source_id": "sph_rim_M",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction",
+    "sphere_plane_aux"
+   ],
+   "formation_roles": [
+    "CONSTRUCT_AUXILIARY_GEOMETRY"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "PRESENTATION_RADIUS_WITNESS",
+    "proof_node_id": "n_step_1_0_sphere_plane_intersection",
+    "producing_operation_id": "sphere_plane_radius_witness"
+   },
+   "computational_depends": [
+    "H_sph",
+    "sph_rim_M"
+   ],
+   "visible_prerequisites": [
+    "H_sph",
+    "sph_rim_M"
+   ],
+   "point_a": [
+    "0",
+    "0",
+    "3"
+   ],
+   "point_b": [
+    "0",
+    "4",
+    "3"
+   ],
+   "endpoints": [
+    [
+     "0",
+     "0",
+     "3"
+    ],
+    [
+     "0",
+     "4",
+     "3"
+    ]
+   ],
+   "occludes_edges": false,
+   "visual_role": "construction_helper",
+   "visibility_lifecycle": {
+    "first_step": 4,
+    "hide_after_step": null,
+    "active_steps": [
+     4
+    ],
+    "active_windows": [
+     [
+      4,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "persistent_active"
+   }
+  },
+  {
+   "id": "seg_rad_sph_sph_rim_M",
+   "label": "IM",
+   "notation": "IM",
+   "reference": "seg_rad_sph_sph_rim_M",
+   "role": "IM",
+   "display_label": "IM",
+   "type": "segment3",
+   "render": "segment",
+   "origin": "derived",
+   "authoritative": false,
+   "producer": "sphere_plane_radius_witness",
+   "depends": [
+    "I",
+    "sph_rim_M"
+   ],
+   "endpoint_ids": [
+    "I",
+    "sph_rim_M"
+   ],
+   "dependency_edges": [
+    {
+     "source_id": "I",
+     "relation": "construction"
+    },
+    {
+     "source_id": "sph_rim_M",
+     "relation": "construction"
+    }
+   ],
+   "display_group": [
+    "construction",
+    "sphere_plane_aux"
+   ],
+   "formation_roles": [
+    "CONSTRUCT_AUXILIARY_GEOMETRY"
+   ],
+   "visual_transform": {
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1
+   },
+   "source": {
+    "provenance": "PRESENTATION_RADIUS_WITNESS",
+    "proof_node_id": "n_step_1_0_sphere_plane_intersection",
+    "producing_operation_id": "sphere_plane_radius_witness"
+   },
+   "computational_depends": [
+    "I",
+    "sph_rim_M"
+   ],
+   "visible_prerequisites": [
+    "I",
+    "sph_rim_M"
+   ],
+   "point_a": [
+    "0",
+    "0",
+    "0"
+   ],
+   "point_b": [
+    "0",
+    "4",
+    "3"
+   ],
+   "endpoints": [
+    [
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "4",
+     "3"
+    ]
+   ],
+   "occludes_edges": false,
+   "visual_role": "construction_helper",
+   "visibility_lifecycle": {
+    "first_step": 4,
+    "hide_after_step": null,
+    "active_steps": [
+     4
+    ],
+    "active_windows": [
+     [
+      4,
+      4
+     ]
+    ],
+    "reappear_steps": [],
+    "goal_group_ids": [
+     "q1"
+    ],
+    "pedagogical_role": "scaffolding_helper",
+    "lifecycle_reason": "persistent_active"
+   }
+  }
+ ],
+ "events": [
+  {
+   "step_index": 0,
+   "action": "INIT",
+   "object": "I",
+   "objects": [
+    "I",
+    "sph_main__ref_pt",
+    "sph_main__radius"
+   ],
+   "depends": [],
+   "explanation": "Xác định tâm I và dựng bán kính IX, bán kính R = 5a của mặt cầu (S).",
+   "semantic_kind": "GEOMETRY_CONSTRUCTION",
+   "formation_roles": [
+    "CONSTRUCT_BASE"
+   ],
+   "pedagogical_subtitle": "Đặt tâm I, chọn điểm X cách I một khoảng R để xác định đoạn bán kính IX.",
+   "learner_text": "Xác định tâm I và dựng bán kính IX, bán kính R = 5a của mặt cầu (S)."
+  },
+  {
+   "step_index": 1,
+   "action": "CREATE",
+   "object": "sph_main__great_circle",
+   "objects": [
+    "sph_main__great_circle"
+   ],
+   "depends": [
+    "I",
+    "sph_main__radius",
+    "sph_main__ref_pt"
+   ],
+   "explanation": "Dựng đường tròn lớn tâm I trong mặt phẳng chứa bán kính IX.",
+   "semantic_kind": "GEOMETRY_CONSTRUCTION",
+   "formation_roles": [
+    "CONSTRUCT_AUXILIARY_GEOMETRY"
+   ],
+   "pedagogical_subtitle": "Mặt phẳng chứa bán kính IX và tâm I cắt mặt cầu theo đường tròn lớn có bán kính bằng R.",
+   "justification_text": "Vì mặt phẳng chứa đoạn bán kính IX đi qua tâm I nên giao tuyến với mặt cầu (S) là một đường tròn lớn có đúng tâm I và bán kính R. Khi vẽ hình trên giấy theo phép chiếu song song, đường tròn lớn này được phác bằng một hình elip gồm nửa nét liền (cung nhìn thấy) và nửa nét khuất (cung bị che).",
+   "learner_text": "Dựng đường tròn lớn tâm I trong mặt phẳng chứa bán kính IX."
+  },
+  {
+   "step_index": 2,
+   "action": "CREATE",
+   "object": "sph_main",
+   "objects": [
+    "sph_main"
+   ],
+   "depends": [
+    "I"
+   ],
+   "explanation": "Hoàn thiện mặt cầu (S) tâm I, bán kính R = 5a.",
+   "semantic_kind": "GEOMETRY_CONSTRUCTION",
+   "formation_roles": [
+    "CLOSE_SOLID"
+   ],
+   "pedagogical_subtitle": "Quay đường tròn lớn quanh một đường kính nằm trong mặt phẳng của đường tròn (chứa IX) để tạo mặt cầu (S).",
+   "justification_text": "Quay nửa hoặc cả đường tròn lớn tâm I quanh một đường kính nằm TRONG mặt phẳng của đường tròn (đường thẳng chứa IX, không quay quanh đường vuông góc với mặt phẳng đường tròn) quét nên toàn bộ mặt cầu (S). Cần phân biệt mặt cầu (tập hợp mọi điểm cách đều tâm đúng bằng R, tức lớp vỏ ngoài) với khối cầu (tập hợp các điểm có khoảng cách tới tâm không vượt quá R, bao gồm cả phần không gian bên trong). Trên giấy, học sinh vẽ đường bao tròn tâm xác định, vẽ một elip đại diện đường tròn lớn với nét liền–nét khuất rồi biểu diễn bán kính; hình elip phối cảnh và phép quay trong không gian chỉ là cách mô tả hình học không gian, không đồng nhất với nét vẽ thực ngoài mặt phẳng giấy.",
+   "learner_text": "Hoàn thiện mặt cầu (S) tâm I, bán kính R = 5a."
+  },
+  {
+   "step_index": 3,
+   "action": "CREATE",
+   "object": "pl_Q",
+   "objects": [
+    "pl_Q"
+   ],
+   "depends": [],
+   "explanation": "Dựng mặt phẳng cắt (Q).",
+   "semantic_kind": "GEOMETRY_CONSTRUCTION",
+   "formation_roles": [
+    "CONSTRUCT_CUTTING_OBJECT"
+   ],
+   "pedagogical_subtitle": "Mặt phẳng (Q) chứa các yếu tố cắt theo giả thiết để xác định giao tuyến.",
+   "learner_text": "Dựng mặt phẳng cắt (Q)."
+  },
+  {
+   "step_index": 4,
+   "action": "CREATE",
+   "object": "H_sph",
+   "objects": [
+    "H_sph",
+    "seg_sph_dist_H_sph",
+    "circ_sec",
+    "sph_rim_M",
+    "seg_rad_sec_sph_rim_M",
+    "seg_rad_sph_sph_rim_M",
+    "kq_goal"
+   ],
+   "depends": [
+    "H_sph",
+    "I",
+    "circ_sec",
+    "pl_Q",
+    "sph_main",
+    "sph_rim_M"
+   ],
+   "explanation": "Hạ IH ⊥ (Q) tại H, lấy M trên giao tuyến, vẽ đường tròn giao tuyến (C).",
+   "semantic_kind": "GEOMETRY_CONSTRUCTION",
+   "pedagogical_subtitle": "H là tâm đường tròn giao tuyến (C); nối tam giác vuông IHM.",
+   "justification_text": "Mọi mặt phẳng cắt mặt cầu theo đường tròn có tâm là hình chiếu vuông góc H của tâm I lên (Q); IH ⊥ HM tạo tam giác vuông IHM với R = IM, d = IH, r = HM.",
+   "learner_text": "Hạ IH ⊥ (Q) tại H, lấy M trên giao tuyến, vẽ đường tròn giao tuyến (C)."
+  }
+ ],
+ "formation": {
+  "steps": [
+   {
+    "step_index": 0,
+    "step_id": "step_0",
+    "coordinate_frame_id": "canonical_chart_v1",
+    "visible_ids": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius"
+    ],
+    "readout_ids": [],
+    "focus_ids": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius"
+    ],
+    "depends_on": [],
+    "visible_prerequisites": [],
+    "preconditions": [
+     "frame:canonical_chart_v1",
+     "premises_verified"
+    ],
+    "created_ids": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius"
+    ],
+    "reused_ids": [],
+    "highlighted_ids": [],
+    "retired_ids": [],
+    "verification_refs": [
+     "source_gate:verified"
+    ],
+    "semantic_kind": "GEOMETRY_CONSTRUCTION",
+    "presentation_role": "CONSTRUCTION",
+    "pedagogical_category": "given",
+    "formation_roles": [
+     "CONSTRUCT_BASE"
+    ],
+    "pedagogical_subtitle": "Đặt tâm I, chọn điểm X cách I một khoảng R để xác định đoạn bán kính IX.",
+    "learner_text": "Xác định tâm I và dựng bán kính IX, bán kính R = 5a của mặt cầu (S).",
+    "active_goal_groups": [
+     "q1"
+    ],
+    "step_summary": {
+     "what": "Xác định tâm I và dựng bán kính IX, bán kính R = 5a của mặt cầu (S).",
+     "inputs": [
+      "I",
+      "X",
+      "IX"
+     ],
+     "validity": "Đặt tâm I, chọn điểm X cách I một khoảng R để xác định đoạn bán kính IX.",
+     "result": "Đã xác định: I, X, IX.",
+     "next_use": [
+      "Bước 2: Dựng đường tròn lớn tâm I trong mặt phẳng chứa bán kính IX.",
+      "Bước 3: Hoàn thiện mặt cầu (S) tâm I, bán kính R = 5a.",
+      "Bước 5: Hạ IH ⊥ (Q) tại H, lấy M trên giao tuyến, vẽ đường tròn giao tuyến (C)."
+     ]
+    },
+    "introduced_point_provenance": [
+     {
+      "point_id": "I",
+      "label": "I",
+      "category": "axis_or_height_vertex",
+      "is_free_representative": false,
+      "source_relation": "sphere_center",
+      "construction_action": "CONSTRUCTION",
+      "supporting_objects": [],
+      "dependency_ids": [],
+      "first_valid_step_index": 0,
+      "witness": "",
+      "pedagogical_role": "Điểm I",
+      "visibility_role": "primary_center"
+     },
+     {
+      "point_id": "sph_main__ref_pt",
+      "label": "X",
+      "category": "free_representative_on_sphere",
+      "is_free_representative": true,
+      "source_relation": "illustrative_representative_point",
+      "construction_action": "CONSTRUCTION",
+      "supporting_objects": [
+       "I"
+      ],
+      "dependency_ids": [
+       "I"
+      ],
+      "first_valid_step_index": 0,
+      "witness": "depends:I",
+      "pedagogical_role": "Điểm X xác định bán kính mặt cầu",
+      "visibility_role": "representative_witness_point"
+     }
+    ]
+   },
+   {
+    "step_index": 1,
+    "step_id": "step_1",
+    "coordinate_frame_id": "canonical_chart_v1",
+    "visible_ids": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius",
+     "sph_main__great_circle"
+    ],
+    "readout_ids": [],
+    "focus_ids": [
+     "sph_main__great_circle",
+     "I",
+     "sph_main__radius"
+    ],
+    "depends_on": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius"
+    ],
+    "visible_prerequisites": [],
+    "preconditions": [
+     "constructed:I",
+     "constructed:sph_main__ref_pt",
+     "constructed:sph_main__radius"
+    ],
+    "created_ids": [
+     "sph_main__great_circle"
+    ],
+    "reused_ids": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius"
+    ],
+    "highlighted_ids": [
+     "I",
+     "sph_main__radius"
+    ],
+    "retired_ids": [],
+    "verification_refs": [
+     "frame:canonical_chart_v1"
+    ],
+    "semantic_kind": "GEOMETRY_CONSTRUCTION",
+    "presentation_role": "CONSTRUCTION",
+    "pedagogical_category": "given",
+    "formation_roles": [
+     "CONSTRUCT_AUXILIARY_GEOMETRY"
+    ],
+    "pedagogical_subtitle": "Mặt phẳng chứa bán kính IX và tâm I cắt mặt cầu theo đường tròn lớn có bán kính bằng R.",
+    "justification_text": "Vì mặt phẳng chứa đoạn bán kính IX đi qua tâm I nên giao tuyến với mặt cầu (S) là một đường tròn lớn có đúng tâm I và bán kính R. Khi vẽ hình trên giấy theo phép chiếu song song, đường tròn lớn này được phác bằng một hình elip gồm nửa nét liền (cung nhìn thấy) và nửa nét khuất (cung bị che).",
+    "learner_text": "Dựng đường tròn lớn tâm I trong mặt phẳng chứa bán kính IX.",
+    "active_goal_groups": [
+     "q1"
+    ],
+    "step_summary": {
+     "what": "Dựng đường tròn lớn tâm I trong mặt phẳng chứa bán kính IX.",
+     "inputs": [
+      "I",
+      "X",
+      "IX"
+     ],
+     "validity": "Mặt phẳng chứa bán kính IX và tâm I cắt mặt cầu theo đường tròn lớn có bán kính bằng R.",
+     "result": "Đã xác định: Đường tròn lớn tâm I.",
+     "next_use": [
+      "Giữ trong mô hình 3D để quan sát và đối chiếu trực quan."
+     ]
+    }
+   },
+   {
+    "step_index": 2,
+    "step_id": "step_2",
+    "coordinate_frame_id": "canonical_chart_v1",
+    "visible_ids": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius",
+     "sph_main__great_circle",
+     "sph_main"
+    ],
+    "readout_ids": [],
+    "focus_ids": [
+     "sph_main",
+     "I",
+     "sph_main__radius"
+    ],
+    "depends_on": [
+     "I"
+    ],
+    "visible_prerequisites": [],
+    "preconditions": [
+     "constructed:I"
+    ],
+    "created_ids": [
+     "sph_main"
+    ],
+    "reused_ids": [
+     "I"
+    ],
+    "highlighted_ids": [
+     "I",
+     "sph_main__radius"
+    ],
+    "retired_ids": [
+     "sph_main__great_circle"
+    ],
+    "verification_refs": [
+     "frame:canonical_chart_v1"
+    ],
+    "semantic_kind": "GEOMETRY_CONSTRUCTION",
+    "presentation_role": "CONSTRUCTION",
+    "pedagogical_category": "given",
+    "formation_roles": [
+     "CLOSE_SOLID"
+    ],
+    "pedagogical_subtitle": "Quay đường tròn lớn quanh một đường kính nằm trong mặt phẳng của đường tròn (chứa IX) để tạo mặt cầu (S).",
+    "justification_text": "Quay nửa hoặc cả đường tròn lớn tâm I quanh một đường kính nằm TRONG mặt phẳng của đường tròn (đường thẳng chứa IX, không quay quanh đường vuông góc với mặt phẳng đường tròn) quét nên toàn bộ mặt cầu (S). Cần phân biệt mặt cầu (tập hợp mọi điểm cách đều tâm đúng bằng R, tức lớp vỏ ngoài) với khối cầu (tập hợp các điểm có khoảng cách tới tâm không vượt quá R, bao gồm cả phần không gian bên trong). Trên giấy, học sinh vẽ đường bao tròn tâm xác định, vẽ một elip đại diện đường tròn lớn với nét liền–nét khuất rồi biểu diễn bán kính; hình elip phối cảnh và phép quay trong không gian chỉ là cách mô tả hình học không gian, không đồng nhất với nét vẽ thực ngoài mặt phẳng giấy.",
+    "learner_text": "Hoàn thiện mặt cầu (S) tâm I, bán kính R = 5a.",
+    "active_goal_groups": [
+     "q1"
+    ],
+    "step_summary": {
+     "what": "Hoàn thiện mặt cầu (S) tâm I, bán kính R = 5a.",
+     "inputs": [
+      "I"
+     ],
+     "validity": "Quay đường tròn lớn quanh một đường kính nằm trong mặt phẳng của đường tròn (chứa IX) để tạo mặt cầu (S).",
+     "result": "Đã xác định: (S).",
+     "next_use": [
+      "Bước 5: Hạ IH ⊥ (Q) tại H, lấy M trên giao tuyến, vẽ đường tròn giao tuyến (C)."
+     ]
+    }
+   },
+   {
+    "step_index": 3,
+    "step_id": "step_3",
+    "coordinate_frame_id": "canonical_chart_v1",
+    "visible_ids": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius",
+     "sph_main__great_circle",
+     "sph_main",
+     "pl_Q"
+    ],
+    "readout_ids": [],
+    "focus_ids": [
+     "pl_Q"
+    ],
+    "depends_on": [],
+    "visible_prerequisites": [],
+    "preconditions": [
+     "state_inherited:step_2"
+    ],
+    "created_ids": [
+     "pl_Q"
+    ],
+    "reused_ids": [],
+    "highlighted_ids": [],
+    "retired_ids": [
+     "sph_main__radius"
+    ],
+    "verification_refs": [
+     "frame:canonical_chart_v1"
+    ],
+    "semantic_kind": "GEOMETRY_CONSTRUCTION",
+    "presentation_role": "CONSTRUCTION",
+    "pedagogical_category": "given",
+    "formation_roles": [
+     "CONSTRUCT_CUTTING_OBJECT"
+    ],
+    "pedagogical_subtitle": "Mặt phẳng (Q) chứa các yếu tố cắt theo giả thiết để xác định giao tuyến.",
+    "learner_text": "Dựng mặt phẳng cắt (Q).",
+    "active_goal_groups": [
+     "q1"
+    ],
+    "step_summary": {
+     "what": "Dựng mặt phẳng cắt (Q).",
+     "inputs": [],
+     "validity": "Mặt phẳng (Q) chứa các yếu tố cắt theo giả thiết để xác định giao tuyến.",
+     "result": "Đã xác định: (Q).",
+     "next_use": [
+      "Bước 5: Hạ IH ⊥ (Q) tại H, lấy M trên giao tuyến, vẽ đường tròn giao tuyến (C)."
+     ]
+    }
+   },
+   {
+    "step_index": 4,
+    "step_id": "step_4",
+    "coordinate_frame_id": "canonical_chart_v1",
+    "visible_ids": [
+     "I",
+     "sph_main__ref_pt",
+     "sph_main__radius",
+     "sph_main__great_circle",
+     "sph_main",
+     "pl_Q",
+     "H_sph",
+     "seg_sph_dist_H_sph",
+     "circ_sec",
+     "sph_rim_M",
+     "seg_rad_sec_sph_rim_M",
+     "seg_rad_sph_sph_rim_M"
+    ],
+    "readout_ids": [
+     "kq_goal"
+    ],
+    "focus_ids": [
+     "H_sph",
+     "seg_sph_dist_H_sph",
+     "circ_sec",
+     "sph_rim_M",
+     "seg_rad_sec_sph_rim_M",
+     "seg_rad_sph_sph_rim_M"
+    ],
+    "depends_on": [
+     "sph_main",
+     "pl_Q",
+     "I"
+    ],
+    "visible_prerequisites": [
+     "sph_main",
+     "pl_Q",
+     "I",
+     "H_sph",
+     "sph_rim_M",
+     "circ_sec"
+    ],
+    "preconditions": [
+     "constructed:sph_main",
+     "constructed:pl_Q",
+     "constructed:I"
+    ],
+    "created_ids": [
+     "H_sph",
+     "seg_sph_dist_H_sph",
+     "circ_sec",
+     "sph_rim_M",
+     "seg_rad_sec_sph_rim_M",
+     "seg_rad_sph_sph_rim_M",
+     "kq_goal"
+    ],
+    "reused_ids": [
+     "sph_main",
+     "pl_Q",
+     "I"
+    ],
+    "highlighted_ids": [],
+    "retired_ids": [
+     "pl_Q"
+    ],
+    "verification_refs": [
+     "frame:canonical_chart_v1"
+    ],
+    "semantic_kind": "GEOMETRY_CONSTRUCTION",
+    "presentation_role": "CONSTRUCTION",
+    "pedagogical_category": "constructed",
+    "pedagogical_subtitle": "H là tâm đường tròn giao tuyến (C); nối tam giác vuông IHM.",
+    "justification_text": "Mọi mặt phẳng cắt mặt cầu theo đường tròn có tâm là hình chiếu vuông góc H của tâm I lên (Q); IH ⊥ HM tạo tam giác vuông IHM với R = IM, d = IH, r = HM.",
+    "learner_text": "Hạ IH ⊥ (Q) tại H, lấy M trên giao tuyến, vẽ đường tròn giao tuyến (C).",
+    "active_goal_groups": [
+     "q1"
+    ],
+    "step_summary": {
+     "what": "Hạ IH ⊥ (Q) tại H, lấy M trên giao tuyến, vẽ đường tròn giao tuyến (C).",
+     "inputs": [
+      "(S)",
+      "(Q)",
+      "I"
+     ],
+     "validity": "H là tâm đường tròn giao tuyến (C); nối tam giác vuông IHM.",
+     "result": "Hạ IH ⊥ (Q) tại H, lấy M trên giao tuyến, vẽ đường tròn giao tuyến (C).",
+     "next_use": [
+      "Là kết quả cần tìm ở bước kết luận của bài toán."
+     ]
+    },
+    "introduced_point_provenance": [
+     {
+      "point_id": "H_sph",
+      "label": "H",
+      "category": "determined_by_construction_operator",
+      "is_free_representative": false,
+      "source_relation": "op.sphere_plane_intersection",
+      "construction_action": "CONSTRUCTION",
+      "supporting_objects": [
+       "sph_main",
+       "pl_Q"
+      ],
+      "dependency_ids": [
+       "sph_main",
+       "pl_Q"
+      ],
+      "first_valid_step_index": 4,
+      "witness": "kernel.project_point_onto_plane + measure.distance_sq_point_plane",
+      "pedagogical_role": "Hạ hình chiếu từ tâm mặt cầu xuống (Q) và dựng đường tròn giao tuyến",
+      "visibility_role": "derived_construction_point"
+     },
+     {
+      "point_id": "sph_rim_M",
+      "label": "M",
+      "category": "free_representative_on_circle",
+      "is_free_representative": true,
+      "source_relation": "illustrative_representative_point",
+      "construction_action": "CONSTRUCTION",
+      "supporting_objects": [
+       "circ_sec"
+      ],
+      "dependency_ids": [
+       "circ_sec"
+      ],
+      "first_valid_step_index": 4,
+      "witness": "kernel.project_point_onto_plane + measure.distance_sq_point_plane",
+      "pedagogical_role": "Điểm M thuộc đường tròn giao tuyến",
+      "visibility_role": "representative_witness_point"
+     }
+    ]
+   }
+  ]
+ },
+ "free_objects": [],
+ "unused_auxiliary_ids": [],
+ "semantic_presentation_contract": {
+  "schema_version": "semantic-presentation-contract/1",
+  "lifecycle_schema": "active-windows/2",
+  "authoritative_pedagogy": true,
+  "retired_plane_label_policy": "hide_with_plane",
+  "focus_policy": "step_contract_only",
+  "object_roles": {
+   "I": {
+    "type": "point3",
+    "origin": "given",
+    "visual_role": "goal_witness"
+   },
+   "sph_main": {
+    "type": "curved_solid",
+    "origin": "given",
+    "visual_role": "primary_solid"
+   },
+   "pl_Q": {
+    "type": "plane3",
+    "origin": "given",
+    "visual_role": "cutting_plane"
+   },
+   "H_sph": {
+    "type": "point3",
+    "origin": "derived",
+    "visual_role": "goal_witness"
+   },
+   "circ_sec": {
+    "type": "circle3",
+    "origin": "derived",
+    "visual_role": "section"
+   },
+   "sph_main__ref_pt": {
+    "type": "point3",
+    "origin": "derived",
+    "visual_role": "construction_helper"
+   },
+   "sph_main__radius": {
+    "type": "segment3",
+    "origin": "derived",
+    "visual_role": "construction_helper"
+   },
+   "sph_main__great_circle": {
+    "type": "circle3",
+    "origin": "derived",
+    "visual_role": "construction_helper"
+   },
+   "seg_sph_dist_H_sph": {
+    "type": "segment3",
+    "origin": "derived",
+    "visual_role": "goal_witness"
+   },
+   "sph_rim_M": {
+    "type": "point3",
+    "origin": "derived",
+    "visual_role": "construction_helper"
+   },
+   "seg_rad_sec_sph_rim_M": {
+    "type": "segment3",
+    "origin": "derived",
+    "visual_role": "construction_helper"
+   },
+   "seg_rad_sph_sph_rim_M": {
+    "type": "segment3",
+    "origin": "derived",
+    "visual_role": "construction_helper"
+   }
+  }
+ },
+ "diagnostics": {
+  "source_proof_graph_id": "pg_analyze_plan_1",
+  "source_presentation_graph_id": "pres_pg_analyze_plan_1",
+  "dynamic_planner_used": true,
+  "suppressed_redundant_auxiliary_ids": [],
+  "omitted_unnecessary_points": [],
+  "unit_diagnostics": {
+   "frame_length_unit": "a",
+   "inferred_source_unit": "a",
+   "effective_display_unit": "a",
+   "source_unit_mismatch": false
+  },
+  "dependency_layers": {
+   "mathematical_proof_graph": {
+    "node_count": 4,
+    "construction_or_relation_nodes": 1,
+    "verification_nodes": 0,
+    "object_count": 5
+   },
+   "construction_dependency_graph": {
+    "auxiliary_object_count": 0,
+    "auxiliary_classification_counts": {}
+   },
+   "presentation_dependency_graph": {
+    "step_count": 3,
+    "suppressed_redundant_auxiliary_count": 0,
+    "materialized_step_object_count": 3
+   },
+   "render_dependency_graph": {
+    "render_object_count": 13,
+    "render_auxiliary_count": 0,
+    "suppressed_redundant_auxiliary_count": 0,
+    "render_event_count": 5,
+    "formation_step_count": 5,
+    "render_dependency_edge_count": 22
+   }
+  },
+  "method_label": "Suy luận trực tiếp từ giả thiết",
+  "alternative_method_classification": "primary_verified_method",
+  "student_presentation_validation": {
+   "valid": true,
+   "blocking_valid": true,
+   "check_count": 19,
+   "checks": {
+    "unit_fidelity": true,
+    "no_orphan_unexplained_points": true,
+    "point_provenance_and_visibility": true,
+    "step_monotonicity_and_continuity": true,
+    "no_banned_phrases_or_raw_ids": true,
+    "non_empty_visual_delta_per_step": true,
+    "sample_grade_three_level_copy": true,
+    "no_redundant_trailing_measure_step": true,
+    "exact_plane_face_classification": true,
+    "student_zero_answer_leak": true,
+    "witness_geometric_soundness": true,
+    "no_paraphrase_or_duplicate_subtitle": true,
+    "selective_valuable_justification": true,
+    "step_copy_semantic_alignment": true,
+    "multi_goal_readout_completeness": true,
+    "auxiliary_lifecycle_completeness": true,
+    "cross_goal_auxiliary_isolation": true,
+    "dihedral_grounded_perp_witness": true,
+    "sample_and_generated_contract_consistency": true
+   },
+   "semantic_check_count": 7,
+   "semantic_checks": {
+    "semantic_contract_present_and_aligned": true,
+    "object_role_semantic_consistency": true,
+    "source_symbol_fidelity": true,
+    "angle_semantics_and_witness_completeness": true,
+    "no_semantic_filler_on_steps": true,
+    "lifecycle_and_retired_label_hygiene": true,
+    "focused_step_highlight_hygiene": true
+   },
+   "semantic_details": {
+    "semantic_contract_present_and_aligned": {
+     "passed": true,
+     "detail": ""
+    },
+    "object_role_semantic_consistency": {
+     "passed": true,
+     "detail": ""
+    },
+    "source_symbol_fidelity": {
+     "passed": true,
+     "detail": ""
+    },
+    "angle_semantics_and_witness_completeness": {
+     "passed": true,
+     "detail": ""
+    },
+    "no_semantic_filler_on_steps": {
+     "passed": true,
+     "detail": ""
+    },
+    "lifecycle_and_retired_label_hygiene": {
+     "passed": true,
+     "detail": ""
+    },
+    "focused_step_highlight_hygiene": {
+     "passed": true,
+     "detail": ""
+    }
+   },
+   "spiq_layer_check_count": 12,
+   "spiq_layer_checks": {
+    "L1_no_premature_object_appearance": true,
+    "L1_angle_witness_geometry_valid": true,
+    "L1_plane_section_binding_sound": true,
+    "L2_cutting_plane_retired_on_closed_interior_section": true,
+    "L2_circumsphere_scaffolding_retired": true,
+    "L2_goal_witness_active_during_goal": true,
+    "L2_cross_goal_auxiliary_isolated": true,
+    "L2_reused_object_reactivated": true,
+    "L3_target_angle_witness_complete": true,
+    "L4_copy_advisory_checked": true,
+    "L5_no_orphan_label_or_marker_on_hidden": true,
+    "L5_lifecycle_fields_consistent": true
+   },
+   "spiq_advisories": [],
+   "issue_count": 0,
+   "issues": [],
+   "advisory_count": 0,
+   "minor_advisories": [],
+   "severity_counts": {
+    "CRITICAL": 0,
+    "MAJOR": 0,
+    "MINOR": 0
+   },
+   "four_tier_severity_counts": {
+    "CRITICAL": 0,
+    "MAJOR": 0,
+    "MINOR": 0,
+    "ADVISORY": 0
+   },
+   "max_severity": "NONE",
+   "overhead_ms": 2.331
+  },
+  "validator_overhead_ms": 2.355
+ },
+ "chart_metric": [
+  [
+   "1",
+   "0",
+   "0"
+  ],
+  [
+   "0",
+   "1",
+   "0"
+  ],
+  [
+   "0",
+   "0",
+   "1"
+  ]
+ ],
+ "length_unit": "a"
+}

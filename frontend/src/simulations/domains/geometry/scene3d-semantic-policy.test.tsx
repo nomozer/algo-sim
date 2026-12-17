@@ -6,6 +6,7 @@ import * as THREE from "three";
 import samplesData from "../../../data/geometry-samples.json";
 import advancedSamplesData from "../../../data/advanced-geometry-samples.json";
 import circumFixture from "./scene3d-circumsphere-fixture.json";
+import sphereFoundationFixture from "./scene3d-sphere-foundation-fixture.json";
 import inCircumFixtures from "./scene3d-inscribed-circumscribed-fixtures.json";
 import supplementalArchetypes from "./scene3d-regression-archetypes-fixtures.json";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -1731,6 +1732,19 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
     expect(resolveLineDisplaySpan(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "edge_ref_SB")!).mode).toBe("clamped_segment");
     expect(classifySceneObjectSemantics(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "seg_A_B")!, 0).role).toBe("BOUNDARY_AND_INTERSECTION");
     expect(classifySceneObjectSemantics(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "seg_A_B")!, 3).role).toBe("CERTIFIED_RELATION_MARKER");
+    // The renderer's stroke reads the same gate: a reused base edge is not painted as the witness before `min_step`.
+    const segAB = { ...auxSkewScene.objects.find((o) => o.id === "seg_A_B")!, render: "segment" as const };
+    const strokeAt = (step: number) => {
+      let color: number | undefined;
+      buildObject3D(
+        segAB, false, undefined, [], undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined,
+        auxSkewScene, undefined, undefined, undefined, undefined, step,
+      )!.traverse((n) => { color ??= n.userData.nonCanonicalSegment?.color; });
+      return color;
+    };
+    expect(strokeAt(0)).toBe(classifySceneObjectSemantics(auxSkewScene, segAB, 0).strokeColor);
+    expect(strokeAt(0)).not.toBe(PHONG_CACH_SCENE3D.colors.line);
+    expect(strokeAt(3)).toBe(PHONG_CACH_SCENE3D.colors.line);
   });
 
   it("emits dashed diagonal host segments for midpoints of uncovered vertex pairs in both 3D contract references and auxiliary helpers", () => {
@@ -1777,5 +1791,19 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
     const names = refGroup!.children.map((ch) => ch.name);
     expect(names).toContain("midpoint_host:O");
     expect(names).not.toContain("midpoint_host:M");
+  });
+
+  it("đường tròn lớn của bước dựng nền mặt cầu không bị coi là thiết diện: bán kính tham chiếu còn hiện", () => {
+    // Cảnh thật đã phục vụ (C176 live, mặt cầu cắt bởi mặt phẳng): bước "Dựng đường tròn lớn … chứa bán kính IX".
+    const plan = buildPedagogicalConstructionPlan(withSubEntities(structuredClone(sphereFoundationFixture) as unknown as Scene3D));
+    const gcStep = plan.steps.find((s) => s.targetIds.includes("sph_main__great_circle"))!;
+    const roles = resolveStepVisualRoles(plan.scene, gcStep.anchor, { auxiliaryShown: false, selectedId: null });
+    expect(roles.get("sph_main__great_circle")?.visible).toBe(true);
+    expect(roles.get("sph_main__radius")?.visible).toBe(true);
+    expect(roles.get("sph_main__ref_pt")?.visible).toBe(true);
+    // Thiết diện thật (C) vẫn khép điểm tham chiếu như trước.
+    const secStep = plan.steps.find((s) => s.targetIds.includes("circ_sec"))!;
+    const rolesSec = resolveStepVisualRoles(plan.scene, secStep.anchor, { auxiliaryShown: false, selectedId: null });
+    expect(rolesSec.get("sph_main__ref_pt")?.visible).toBe(false);
   });
 });

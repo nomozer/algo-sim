@@ -1886,8 +1886,7 @@ export function classifySceneObjectSemantics(
     };
   }
 
-  const pwMinStep = o.perpendicular_witness?.min_step;
-  const pwGatedInactive = typeof pwMinStep === "number" && _step < pwMinStep && o.origin === "given";
+  const pwGatedInactive = isPerpendicularWitnessRoleGated(o, _step);
 
   if (!pwGatedInactive && isCertifiedPerpendicularLinearObject(scene, o)) {
     return {
@@ -3430,6 +3429,8 @@ export function resolveStepVisualRoles(
       if (
         x.type === "circle3"
         && x.surface_role !== "BASE_REGION"
+        // Đường tròn lớn của bước dựng nền là chính mặt cầu đang thành hình, không phải thiết diện.
+        && !groups.includes("sphere_foundation_great_circle")
         && ((x.depends ?? []).includes(ball.id) || ballsInScene.length === 1)
       ) {
         secantBallIdsAtStep.add(ball.id);
@@ -11146,6 +11147,14 @@ function exactDirectionOfLinear(
  * - đoạn vuông góc hạ tới chân hình chiếu `H` hoặc có đại lượng kiểm chứng `cos² = 0` với `subject_ids` khớp 2 đầu mút.
  * Fail-closed: trả về `false` nếu nguồn `UNVERIFIED` hoặc tích vô hướng khác `0`.
  */
+/** A given object reused as a perpendicular witness keeps its structural style until `perpendicular_witness.min_step`,
+ * the step that establishes the relation — one gate for the policy and the renderer's stroke colour (the ⊥ mark reads
+ * the same `min_step`). `step` undefined = no step context. */
+export function isPerpendicularWitnessRoleGated(o: SceneObject, step: number | undefined): boolean {
+  const minStep = o.perpendicular_witness?.min_step;
+  return typeof minStep === "number" && step !== undefined && step < minStep && o.origin === "given";
+}
+
 export function isCertifiedPerpendicularLinearObject(
   scene: Pick<Scene3D, "objects" | "chart_metric">,
   o: SceneObject,

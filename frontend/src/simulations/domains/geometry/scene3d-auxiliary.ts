@@ -152,6 +152,22 @@ export function measurementOnlyLines(scene: Scene3D): Set<string> {
   return ra;
 }
 
+/**
+ * `measurementOnlyLines` tại bước `step`: đường chỉ thừa khi đoạn hữu hạn / cạnh khối trên cùng hai điểm ĐÃ có ở bước
+ * đó ("đã nối sẵn"). Trước đó — ví dụ chính bước «Dựng đường thẳng XY′», tia hữu hạn XY′ tới sau — đường là vật dựng
+ * của bước và phải hiện. Mọi lớp hiển thị (3D `auxiliaryHiddenAt`, 2D) dùng chung hàm này.
+ */
+export function measurementOnlyLinesAt(scene: Scene3D, step: number): Set<string> {
+  const all = measurementOnlyLines(scene);
+  if (all.size === 0) return all;
+  const keys = collectFiniteSegmentKeys({ ...scene, objects: objectsAt(scene, step) });
+  const byId = new Map(scene.objects.map((o) => [o.id, o]));
+  return new Set([...all].filter((id) => {
+    const [a, b] = byId.get(id)?.depends ?? [];
+    return Boolean(a && b) && keys.has(edgePairKey(a, b));
+  }));
+}
+
 export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
   const co = _cache.get(scene);
   if (co) return co;
@@ -420,9 +436,13 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
       }
     }
   }
+  // Đường chỉ-để-đo chưa thừa ở bước k (đoạn/cạnh trùng nó chưa có) vẫn là vật dựng của bước — không ẩn.
+  const measLines = measurementOnlyLines(scene);
+  const measLinesHere = measurementOnlyLinesAt(scene, k);
+  const chuaThua = (id: string) => measLines.has(id) && !measLinesHere.has(id);
   const ra = new Set<string>();
   for (const [id, h] of phu) {
-    if (!tieuDiem.has(id) && k > h.xongTai) ra.add(id);
+    if (!tieuDiem.has(id) && k > h.xongTai && !chuaThua(id)) ra.add(id);
   }
   const isDynScene = Boolean(
     scene.diagnostics
@@ -469,7 +489,7 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         ra.delete(o.id);
         continue;
       }
-      const isMeasOnlyHelper = phu.get(o.id)?.loai === "do";
+      const isMeasOnlyHelper = phu.get(o.id)?.loai === "do" && !chuaThua(o.id);
       if (tieuDiem.has(o.id) || (activeIds.has(o.id) && !(isMeasOnlyHelper && !shown))) {
         if (contractActive === true && !(isMeasOnlyHelper && !shown && !tieuDiem.has(o.id))) {
           ra.delete(o.id);

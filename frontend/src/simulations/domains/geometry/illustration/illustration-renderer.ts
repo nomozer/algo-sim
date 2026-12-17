@@ -2,7 +2,7 @@ import {
   auxiliaryHiddenAt,
   auxiliaryObjects,
   implicitMidpointHostSegmentsAt,
-  measurementOnlyLines,
+  measurementOnlyLinesAt,
   ungroundedFreePointIdsAt,
 } from "../scene3d-auxiliary";
 import {
@@ -903,7 +903,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
   });
   const hiddenAux = auxiliaryHiddenAt(scene, step, false, null);
   const measPlanes = measurementOnlyPlanes(scene);
-  const measLines = measurementOnlyLines(scene);
+  const measLines = measurementOnlyLinesAt(scene, step);
   const auxMap = auxiliaryObjects(scene);
   const byId = new Map(scene.objects.map((o) => [o.id, o]));
   const quat = buildDisplayUpQuat(rawVisible);
