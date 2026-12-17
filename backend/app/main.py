@@ -1370,7 +1370,9 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 # 177 — 2026-12-17 (system-integrity-consolidation, Candidate 177): exact great circle in any chart, given data kept
 #       in the base title, step explanations only for steps that need reasoning, explicit line-plane construction
 #       witnesses, reused segments/feet across goals, step text naming only drawn points; rows `176:route-d*` MISS.
-CACHE_VERSION = "177"
+# 178 — 2026-12-18 (system-integrity-consolidation, Candidate 177 re-freeze): a plane is never named after three
+#       collinear points (`learner_display_names`, e.g. mediator plane "(ACO)" → "(ACM)"); rows `177:route-d*` MISS.
+CACHE_VERSION = "178"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

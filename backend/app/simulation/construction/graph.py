@@ -557,8 +557,10 @@ def learner_display_names(
       already-born points lie on them.
     """
     from fractions import Fraction
+    from itertools import combinations
 
     from app.simulation.geometry import exact as E
+    from app.simulation.geometry.predicates import collinear
 
     objs = proof_graph.objects
     node_map = proof_graph.node_map()
@@ -752,12 +754,19 @@ def learner_display_names(
                     if trial not in taken_planes and trial not in used_derived_labels:
                         cand_label = trial
             if cand_label is None:
-                pool_pts = given_on if len(given_on) >= 3 else on_pl
-                if len(pool_pts) >= 3:
-                    some = ordered(oid, pool_pts, 4 if len(pool_pts) == 4 else 3)
+                # A plane is named by points that determine it: A, C and the midpoint O of AC name no plane.
+                for pool_pts in ([given_on, on_pl] if len(given_on) >= 3 else [on_pl]):
+                    order = ordered(oid, pool_pts, len(pool_pts))
+                    triples = list(combinations(order, 3))
+                    some = next((list(t) for t in triples if not collinear(*(pts[p] for p in t))), [])
+                    if len(order) == 4 and not any(collinear(*(pts[p] for p in t)) for t in triples):
+                        some = order
+                    if not some:
+                        continue
                     trial = f"({''.join(disp(p) for p in some)})"
                     if trial not in taken_planes and trial not in used_derived_labels:
                         cand_label = trial
+                    break
             if cand_label is None and oid in ("pl_sec", "pl_target") and explicit_ctx_planes:
                 for trial_ctx in explicit_ctx_planes:
                     if trial_ctx not in taken_planes and trial_ctx not in used_derived_labels:

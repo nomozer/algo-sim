@@ -2,6 +2,7 @@
 """Session 2 Quality Closure regression tests (Phases B & C; expanded across D/E/F)."""
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import re
@@ -2029,3 +2030,32 @@ def test_step_text_names_only_points_already_drawn(prompt: str) -> None:
     if "lục giác" in prompt:
         texts = " ".join(str(st.get("learner_text") or "") for st in sc["formation"]["steps"])
         assert "giao điểm hai đường chéo AD và BE" in texts
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Cho hình chóp tứ giác đều S.ABCD có tất cả các cạnh đều bằng a. Tính bán kính mặt cầu ngoại tiếp hình chóp.",
+        "Cho hình chóp tứ giác đều R.EFGH có tất cả các cạnh bằng 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp R.EFGH.",
+    ],
+)
+def test_plane_is_never_named_after_three_collinear_points(prompt: str) -> None:
+    # A, C and the midpoint O of AC lie on one line: "(ACO)" names no plane, whatever plane they sit on.
+    br, res = _solve(prompt, "COLLINEAR_PLANE_NAME", max_plans=3)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    for i, plan in enumerate(res.plans):
+        sc = compile_proof_graph_to_scene3d(br.frame, plan.proof_graph, plan.presentation_graph)
+        xyz = {str(o.get("notation")): [Fraction(x) for x in o["xyz"]] for o in sc["objects"] if o.get("type") == "point3" and o.get("xyz")}
+        bad = []
+        for o in sc["objects"]:
+            if o.get("type") != "plane3":
+                continue
+            names = re.findall(r"[A-Z][′']?", str(o.get("label") or "").strip("()"))
+            if len(names) < 3 or any(n not in xyz for n in names):
+                continue
+            for a, b, c in itertools.combinations(names, 3):
+                u = [xyz[b][k] - xyz[a][k] for k in range(3)]
+                v = [xyz[c][k] - xyz[a][k] for k in range(3)]
+                cross = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+                if not any(cross):
+                    bad.append((o["id"], o["label"], a + b + c))
+        assert bad == [], f"plan {i}: {bad}"
