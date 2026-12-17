@@ -11386,6 +11386,9 @@ export interface CertifiedRightAngleMarkerSpec {
   rayV: Vec3;
   color: number;
   sourceObjectId: string;
+  /** Line ⊥ plane witness: two directions spanning the plane. `rayU` is then one admissible arm among many —
+   *  the renderer may turn it inside this plane when it is not resting on a drawn segment (`datCoGocVuong`). */
+  planeDirections?: [Vec3, Vec3];
 }
 
 export interface VerifiedAngleArcSpec {
@@ -11471,6 +11474,7 @@ export function resolveCertifiedRightAngleMarkers(
     uEx: FracVec3,
     vEx: FracVec3,
     sourceObjectId: string,
+    planeDirections?: [Vec3, Vec3],
   ) => {
     if (vIsZero(uEx) || vIsZero(vEx)) return;
     if (!fIsZero(metricDot(uEx, vEx, exactScene.chart_metric))) return;
@@ -11504,6 +11508,7 @@ export function resolveCertifiedRightAngleMarkers(
       rayV: vUnit,
       color: PHONG_CACH_SCENE3D.colors.line,
       sourceObjectId,
+      ...(planeDirections ? { planeDirections } : {}),
     });
   };
 
@@ -11526,6 +11531,9 @@ export function resolveCertifiedRightAngleMarkers(
         parseFracVec3(wEx.marker.u),
         parseFracVec3(wEx.marker.v),
         vo.id,
+        wDisp.plane_directions?.length === 2
+          ? [toVec3(wDisp.plane_directions[0]), toVec3(wDisp.plane_directions[1])]
+          : undefined,
       );
     }
     if (

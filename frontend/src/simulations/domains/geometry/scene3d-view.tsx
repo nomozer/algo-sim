@@ -3816,6 +3816,9 @@ interface GocVuongDonVi {
   nhomQuanHe?: string;
   /** Id thực thể hai đầu mút của đoạn mang chứng chỉ (`from`, `foot_id`) — để đọc độ thấy của cạnh khối trùng nó. */
   dauMut?: [string, string];
+  /** Đường ⊥ mặt phẳng, cạnh `u` chưa nằm trên nét nào đã vẽ: hai phương sinh mặt phẳng — `u` được xoay trong đó
+   *  theo góc nhìn (`xoayCanhTuDo`). Vắng ⇒ `u` cố định (cạnh dấu đặt trên một đoạn thật). */
+  mienU?: [Vec3, Vec3];
   companionRay?: THREE.Object3D;
   companionRayMeta?: {
     foot: Vec3;
@@ -3830,7 +3833,7 @@ interface GocVuongDonVi {
  *  `foot + s0·(u+v)`, `foot + s0·v` ở toạ độ cảnh. `u`, `v` là hai phương ĐƠN VỊ backend đã chứng nhận vuông góc —
  *  không suy luận gì ở đây. `s0` là cỡ dựng; `datCoGocVuong` co/giãn quanh chân theo pixel, không vượt `maxWorld`
  *  (một phần đoạn liên quan) để dấu không lấn ra ngoài cạnh của nó. */
-function dauGocVuong(
+export function dauGocVuong(
   foot: Vec3, u: Vec3, v: Vec3, s0: number, maxWorld: number, color: number, cornerOwner?: THREE.Object3D, _closeBaseU = false,
 ): THREE.Line {
   const p = (a: number, b: number) =>
@@ -3844,6 +3847,97 @@ function dauGocVuong(
   line.userData = { foot, corner: [goc.x, goc.y, goc.z] as Vec3 };
   line.userData.gocVuongDonVi = { foot, u, v, s0, maxWorld: Math.max(s0, maxWorld), cornerOwner: cornerOwner ?? line } satisfies GocVuongDonVi;
   return line;
+}
+
+/** Id dấu chứng nhận (`perp:<id>:1|2`) mà CHÍNH vật mang nhân chứng đã quyết định cách vẽ (`perp_marker:<id>`,
+ *  `perp_marker_2:<id>` trong `buildObject3D`): lớp chứng nhận không vẽ lại — một ký hiệu cho mỗi (chân, quan hệ), kể cả
+ *  khi đoạn đặt cạnh dấu trên một nét đã vẽ khác `marker.u`. */
+export function dauChungNhanDaCoChu(builtNodes: Iterable<THREE.Object3D>): Set<string> {
+  const ids = new Set<string>();
+  for (const root of builtNodes) {
+    root.traverse((node) => {
+      const m = /^perp_marker(_2)?:(.+)$/.exec(node.name);
+      if (m && !m[2].startsWith("cert:")) ids.add(`perp:${m[2]}:${m[1] ? 2 : 1}`);
+    });
+  }
+  return ids;
+}
+
+/** Hai phương sinh mặt phẳng của dấu đường ⊥ mặt phẳng khi cạnh `rayU` KHÔNG nằm trên đoạn đã vẽ nào qua chân —
+ *  cạnh ấy khi đó chỉ là một phương hợp lệ trong mặt phẳng, renderer được chọn phương dễ đọc theo góc nhìn. */
+export function mienCanhTuDo(
+  m: { foot: Vec3; rayU: Vec3; planeDirections?: [Vec3, Vec3] },
+  doan: readonly [Vec3, Vec3][],
+): [Vec3, Vec3] | undefined {
+  if (!m.planeDirections) return undefined;
+  const [ux, uy, uz] = m.rayU;
+  const lu = Math.hypot(ux, uy, uz);
+  const coNet = doan.some(([a, b]) => {
+    const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+    const l = Math.hypot(abx, aby, abz);
+    if (!(l > 1e-9) || !(lu > 1e-9)) return false;
+    if (Math.hypot(aby * uz - abz * uy, abz * ux - abx * uz, abx * uy - aby * ux) > 1e-6 * l * lu) return false;
+    const t = ((m.foot[0] - a[0]) * abx + (m.foot[1] - a[1]) * aby + (m.foot[2] - a[2]) * abz) / (l * l);
+    const r = Math.hypot(m.foot[0] - a[0] - t * abx, m.foot[1] - a[1] - t * aby, m.foot[2] - a[2] - t * abz);
+    return t >= -1e-9 && t <= 1 + 1e-9 && r <= 1e-6 * Math.max(1, l);
+  });
+  return coNet ? undefined : m.planeDirections;
+}
+
+/** Độ mở dưới ngưỡng này ⇒ xoay cạnh tự do của dấu đường ⊥ mặt phẳng (|cos| giữa pháp tuyến ô vuông và tia nhìn). */
+const CANH_TU_DO_MO = 0.5;
+const _tdM3 = new THREE.Matrix3();
+const _tdCam = new THREE.Vector3();
+const _tdI = new THREE.Matrix4();
+const _tdP = new THREE.Vector3();
+
+/** Dấu đường ⊥ mặt phẳng có cạnh tự do (`mienU`) nhìn gần cạnh-trên (độ mở < `CANH_TU_DO_MO`): xoay cạnh trong mặt
+ *  phẳng về phương mở nhất `v × tia nhìn` (giữ chiều gần `u` cũ). Chỉ là trình bày theo phép chiếu camera — cạnh mới vẫn
+ *  là tổ hợp của hai phương backend phát, quan hệ chính xác không đổi, không gọi máy chủ; ghi đè tại chỗ hai đỉnh của dấu
+ *  (không cấp phát buffer). Trả `true` nếu đã xoay. */
+export function xoayCanhTuDo(node: THREE.Object3D, d: GocVuongDonVi, camWorld: THREE.Vector3): boolean {
+  if (!d.mienU) return false;
+  const m = node.parent?.matrixWorld ?? _tdI;
+  _tdM3.setFromMatrix4(m);
+  const the = (x: Vec3): Vec3 => _tdP.set(...x).applyMatrix3(_tdM3).toArray() as Vec3;
+  const f = _tdP.set(...d.foot).applyMatrix4(m);
+  const r: Vec3 = [f.x - camWorld.x, f.y - camWorld.y, f.z - camWorld.z];
+  const vW = the(d.v);
+  const vh3 = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const ch3 = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const mo = (uW: Vec3) => {
+    const den = Math.hypot(...uW) * Math.hypot(...vW) * Math.hypot(...r);
+    return den > 1e-12 ? Math.abs(vh3(ch3(uW, vW), r)) / den : 0;
+  };
+  const moCu = mo(the(d.u));
+  if (moCu >= CANH_TU_DO_MO) return false;
+  const tot = ch3(vW, r);
+  const e1W = the(d.mienU[0]), e2W = the(d.mienU[1]);
+  const g11 = vh3(e1W, e1W), g12 = vh3(e1W, e2W), g22 = vh3(e2W, e2W);
+  const det = g11 * g22 - g12 * g12;
+  if (!(Math.abs(det) > 1e-12 * Math.max(1, g11 * g22))) return false;
+  const h1 = vh3(e1W, tot), h2 = vh3(e2W, tot);
+  const a = (h1 * g22 - h2 * g12) / det, b = (g11 * h2 - g12 * h1) / det;
+  const [e1, e2] = d.mienU;
+  let u: Vec3 = [a * e1[0] + b * e2[0], a * e1[1] + b * e2[1], a * e1[2] + b * e2[2]];
+  const lu = Math.hypot(...u);
+  if (!(lu > 1e-12)) return false;
+  const sg = vh3(u, d.u) < 0 ? -1 / lu : 1 / lu;
+  u = [u[0] * sg, u[1] * sg, u[2] * sg];
+  if (mo(the(u)) < moCu * 1.25) return false;
+  d.u = u;
+  const pos = (node as THREE.Line).geometry?.getAttribute("position") as THREE.BufferAttribute | undefined;
+  if (pos && pos.count >= 3) {
+    const [ft, v, s0] = [d.foot, d.v, d.s0];
+    pos.setXYZ(0, ft[0] + s0 * u[0], ft[1] + s0 * u[1], ft[2] + s0 * u[2]);
+    pos.setXYZ(1, ft[0] + s0 * (u[0] + v[0]), ft[1] + s0 * (u[1] + v[1]), ft[2] + s0 * (u[2] + v[2]));
+    pos.needsUpdate = true;
+    (node as THREE.Line).geometry.computeBoundingSphere();
+  }
+  const s = node.scale.x * d.s0;
+  d.cornerOwner.userData.corner = [d.foot[0] + (u[0] + d.v[0]) * s, d.foot[1] + (u[1] + d.v[1]) * s,
+    d.foot[2] + (u[2] + d.v[2]) * s];
+  return true;
 }
 
 /** Khoá trùng của một dấu ở toạ độ THẾ GIỚI (sau phép tách/cô lập của cha): chân + cặp phương không phân biệt dấu. */
@@ -4005,6 +4099,7 @@ export function datCoGocVuong(
     const { node, d } = c;
     let isEdgeOnDegenerate = false;
     if (thang.get(c.khoa) === c && !anTheoNhom.has(c)) {
+      xoayCanhTuDo(node, d, _tdCam.set(camX, camY, camZ));
       const mParent = node.parent?.matrixWorld ?? DONG_NHAT_MT;
       const fWorld = chan.set(...d.foot).applyMatrix4(mParent);
       const rx = fWorld.x - camX, ry = fWorld.y - camY, rz = fWorld.z - camZ;
@@ -11937,13 +12032,17 @@ export function Scene3DWorkspace({
         const isDuplicatePerpMarker = (foot: Vec3, uRaw: Vec3, vRaw: Vec3): boolean =>
           isCoplanarOrRedundantRightAngleMarker(foot, uRaw, vRaw, renderedPerpMarkers);
         const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc });
+        const certDaCoChu = dauChungNhanDaCoChu(builtObjMapRef.current.values());
+        const doanBuocCert = doanDaVe(seDung);
         for (const m of certRightMarkers) {
           if (m.footId) addObjAndDepsToOverlay(m.footId);
           const certSrcId = m.id.split(":")[1];
           if (certSrcId) addObjAndDepsToOverlay(certSrcId);
-          if (isDuplicatePerpMarker(m.foot, m.rayU, m.rayV)) continue;
+          if (certDaCoChu.has(m.id) || isDuplicatePerpMarker(m.foot, m.rayU, m.rayV)) continue;
           renderedPerpMarkers.push({ foot: m.foot, u: m.rayU, v: m.rayV });
           const certLine = dauGocVuong(m.foot, m.rayU, m.rayV, sCert, maxWorldCert, m.color);
+          const mienCert = mienCanhTuDo(m, doanBuocCert);
+          if (mienCert) (certLine.userData.gocVuongDonVi as GocVuongDonVi).mienU = mienCert;
           const certMat = certLine.material as THREE.LineBasicMaterial;
           certMat.depthTest = false;
           certMat.opacity = 0.92;
@@ -12282,8 +12381,10 @@ export function Scene3DWorkspace({
             }
           });
         }
+        const certDaCoChu = dauChungNhanDaCoChu(builtObjMapRef.current.values());
+        const doanBuocCert = doanDaVe(seDung);
         const desiredMarkers = resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc }).filter(
-          (m) => !isCoplanarOrRedundantRightAngleMarker(m.foot, m.rayU, m.rayV, existingInlinePerps),
+          (m) => !certDaCoChu.has(m.id) && !isCoplanarOrRedundantRightAngleMarker(m.foot, m.rayU, m.rayV, existingInlinePerps),
         );
         const byName = new Map(existingCerts.map((c) => [c.name, c]));
         if (desiredMarkers.length === existingCerts.length && desiredMarkers.every((m) => byName.has(`perp_marker:cert:${m.id}`))) {
@@ -12316,6 +12417,7 @@ export function Scene3DWorkspace({
               s0: sCert,
               maxWorld: Math.max(sCert, maxWorldCert),
               cornerOwner: certLine,
+              mienU: mienCanhTuDo(m, doanBuocCert),
             } satisfies GocVuongDonVi;
             certLine.position.set(0, 0, 0);
             if (m.footId) {

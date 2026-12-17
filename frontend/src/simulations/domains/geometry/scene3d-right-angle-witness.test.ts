@@ -10,8 +10,11 @@ import { describe, expect, it } from "vitest";
 
 import { geometrySampleById } from "../../../data/geometry-samples";
 import { type WitnessShown, annotationAnchor, projectionWitnessesAt, witnessesShown } from "./scene3d-annotations";
-import { type Scene3D, type Vec3, toVec3 } from "./scene3d-model";
-import { datCoGocVuong, doanDaVe, doanNhuongCanh, vatNhanChung } from "./scene3d-view";
+import lineperpPlaneFixture from "./__fixtures__/line-perpendicular-plane-witness.fixture.json";
+import { type Scene3D, type Vec3, objectsAt, toVec3 } from "./scene3d-model";
+import {
+  buildObject3D, datCoGocVuong, dauChungNhanDaCoChu, dauGocVuong, doanDaVe, doanNhuongCanh, mienCanhTuDo, vatNhanChung,
+} from "./scene3d-view";
 import { resolveCertifiedRightAngleMarkers } from "./scene3d-semantic-policy";
 import { nhanChungVuongGocHopLe } from "./scene3d-witness-gate";
 
@@ -400,5 +403,66 @@ describe("dedup góc vuông đồng phẳng vs vuông góc, min_step, và doanNh
 
     expect(doanNhuongCanh(objs, () => "same").has("edge_given_A_B")).toBe(true);
     expect(doanNhuongCanh(objs, (id) => id).has("edge_given_A_B")).toBe(false);
+  });
+});
+
+
+describe("đường ⊥ mặt phẳng (SO ⊥ (ABC), cạnh trong mặt phẳng chỉ là phương): một ký hiệu, không thành vạch kéo dài SO", () => {
+  const scene = structuredClone(lineperpPlaneFixture.scene3d) as unknown as Scene3D;
+  const doanSO = (k: number) => objectsAt(scene, k).find((o) => o.id === "seg_S_O")!;
+  const certSO = (k: number) =>
+    resolveCertifiedRightAngleMarkers(scene, objectsAt(scene, k), { stepIndex: k }).filter((m) => m.sourceObjectId === "seg_S_O");
+  const dungDoan = (k: number) => buildObject3D(doanSO(k), false, 0.18, [], undefined, undefined, undefined, false, "primary",
+    true, true, false, scene, undefined, undefined, undefined, objectsAt(scene, k), k)!;
+  const kCoAO = scene.events.findIndex((_, k) => objectsAt(scene, k).some((o) => o.id === "seg_A_O"));
+
+  it("khi đoạn đã tự vẽ dấu (cạnh dọc OA), lớp chứng nhận không vẽ dấu thứ hai cho cùng nhân chứng", () => {
+    expect(kCoAO).toBeGreaterThan(0);
+    const cert = certSO(kCoAO);
+    expect(cert.map((m) => m.id)).toEqual(["perp:seg_S_O:1"]);
+    const daCoChu = dauChungNhanDaCoChu([dungDoan(kCoAO)]);
+    expect(cert.filter((m) => !daCoChu.has(m.id))).toEqual([]);
+  });
+
+  it("trước khi có nét qua O trong mặt phẳng: dấu chứng nhận mang cạnh TỰ DO; có nét dọc cạnh ⇒ cạnh cố định", () => {
+    const k = kCoAO - 1;
+    expect(dauChungNhanDaCoChu([dungDoan(k)]).has("perp:seg_S_O:1")).toBe(false);
+    const [m] = certSO(k);
+    expect(m.planeDirections).toBeDefined();
+    expect(mienCanhTuDo(m, doanDaVe(objectsAt(scene, k)))).toEqual(m.planeDirections);
+    const quaChanDocU: [Vec3, Vec3] = [
+      [m.foot[0] - m.rayU[0], m.foot[1] - m.rayU[1], m.foot[2] - m.rayU[2]],
+      [m.foot[0] + m.rayU[0], m.foot[1] + m.rayU[1], m.foot[2] + m.rayU[2]],
+    ];
+    expect(mienCanhTuDo(m, [quaChanDocU])).toBeUndefined();
+  });
+
+  it("nhìn gần cạnh-trên: cạnh tự do xoay trong mặt phẳng cho ô vuông mở; chân, cạnh v và quan hệ ⊥ giữ nguyên", () => {
+    const [m] = certSO(kCoAO - 1);
+    const dau = dauGocVuong(m.foot, m.rayU, m.rayV, 0.2, 0.3, 0x0f766e);
+    const d = dau.userData.gocVuongDonVi as { u: Vec3; v: Vec3; mienU?: [Vec3, Vec3] };
+    d.mienU = mienCanhTuDo(m, doanDaVe(objectsAt(scene, kCoAO - 1)));
+    const nhom = new THREE.Group();
+    nhom.add(dau);
+    const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 200);
+    // Tia nhìn gần nằm trong mặt phẳng (rayU, rayV): ô vuông gốc bẹp thành một vạch dọc SO.
+    cam.position.set(m.foot[0] + 6 * m.rayU[0], m.foot[1] + 6 * m.rayU[1] + 0.25, m.foot[2] + 1.5);
+    cam.lookAt(...m.foot);
+    cam.updateMatrixWorld(true);
+    const moCua = (u: Vec3) => {
+      const r = new THREE.Vector3(...m.foot).sub(cam.position).normalize();
+      const n = new THREE.Vector3(...u).cross(new THREE.Vector3(...m.rayV)).normalize();
+      return Math.abs(r.dot(n));
+    };
+    expect(moCua(m.rayU)).toBeLessThan(0.1);
+    datCoGocVuong([nhom], cam, 720);
+    expect(dau.visible).toBe(true);
+    expect(moCua(d.u)).toBeGreaterThan(0.5);
+    expect(d.v).toEqual(m.rayV);
+    expect(Math.abs(vh(d.u, m.rayV))).toBeLessThan(1e-9);
+    chanNgamDinh(dinhDau(nhom)).forEach((x, i) => expect(x).toBeCloseTo(m.foot[i], SO));
+    const daChon = [...d.u];
+    datCoGocVuong([nhom], cam, 720);
+    expect(d.u).toEqual(daChon);
   });
 });
