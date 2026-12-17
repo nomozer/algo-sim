@@ -160,11 +160,13 @@ const MOC = `
   var D = { tuThe: [], draws: 0, buffers: 0, programs: 0, xoaBuffers: 0, xoaPrograms: 0, canvasTao: 0, ctxs: 0, moc: '', raf: 0 };
   window.__QUAY__ = D;
   D.api = 0;   /* v5: không reset theo cửa sổ — đọc hiệu trước/sau toàn bộ chương trình kéo */
+  D.apiUrl = [];
   var laApi = function (u) { return String(u && u.url ? u.url : u).indexOf('/api/') >= 0; };
+  var ghiApi = function (u) { D.api += 1; D.apiUrl.push(String(u && u.url ? u.url : u)); };
   var fGoc = window.fetch;
-  if (fGoc) window.fetch = function (u) { if (laApi(u)) D.api += 1; return fGoc.apply(this, arguments); };
+  if (fGoc) window.fetch = function (u) { if (laApi(u)) ghiApi(u); return fGoc.apply(this, arguments); };
   var xGoc = XMLHttpRequest.prototype.open;
-  XMLHttpRequest.prototype.open = function (m, u) { if (laApi(u)) D.api += 1; return xGoc.apply(this, arguments); };
+  XMLHttpRequest.prototype.open = function (m, u) { if (laApi(u)) ghiApi(u); return xGoc.apply(this, arguments); };
   D.reset = function (nhan) { D.moc = nhan; D.tuThe.length = 0; D.draws = 0;
     D.buffers = 0; D.programs = 0; D.xoaBuffers = 0; D.xoaPrograms = 0; D.canvasTao = 0; };
 
@@ -570,6 +572,10 @@ export async function motCa(sess, fx) {
      y như bộ đo tự bịa — xem chú thích ở `yenTong`. */
   await sleep(2000);
   const apiTruoc = Number(await sess.eval("window.__QUAY__.api"));
+  if (TIEM === "goi-api") {   // cửa sổ chứng v5: một lời gọi máy chủ mỗi lần nhấn lên canvas phải bị bắt
+    await sess.eval("(function(){document.querySelector('.geo3d-canvas canvas').addEventListener('pointerdown',"
+      + "function(){fetch('/api/__tiem_xoay__').catch(function(){});});return 1})()");
+  }
   await dat("yen");
   await sleep(900);
   const yen = await doc();
@@ -616,6 +622,7 @@ export async function motCa(sess, fx) {
   await keo(0, 420, 55);
   const lap = await doc();
   const goiApi = Number(await sess.eval("window.__QUAY__.api")) - apiTruoc;
+  const goiApiUrl = goiApi > 0 ? JSON.parse(await sess.eval(`JSON.stringify(window.__QUAY__.apiUrl.slice(${apiTruoc}))`)) : [];
   const luot1 = [vong, nhieuVong, doc2];
   const capPhatThô = {
     luot1: { tao: luot1.reduce((s, x) => s + x.buffers + x.programs, 0),
@@ -664,6 +671,7 @@ export async function motCa(sess, fx) {
     ctxs: vong.ctxs,
     draws: vong.draws,
     goiApi,
+    goiApiUrl,
   };
 }
 
@@ -717,19 +725,35 @@ export function kiemDistMoi() {
 export async function chay() {
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: GOC }).toString().trim();
   if (!CO["bo-qua-build"] && !DIST_NGOAI) {
-    execFileSync("npm", ["run", "build"], { cwd: FE, stdio: "pipe", shell: true, timeout: 600000 });
+    // Bản dựng production chỉ phơi `window.__ALGO_SIM_STORE__` (đường nạp cảnh của cổng) khi bật móc đo (từ 2026-12-09).
+    execFileSync("npm", ["run", "build"], { cwd: FE, stdio: "pipe", shell: true, timeout: 600000,
+      env: { ...process.env, VITE_ENABLE_TEST_HOOKS: "1" } });
   }
   if (!DIST_NGOAI) kiemDistMoi();
   const { sv, cong } = await phucVu(DIST, TIEM === "thieu-chunk");
   const kq = { gate_version: GATE_VERSION, keo: KEO, commit, chay_luc: new Date().toISOString(), tiem: TIEM,
     nguong: NGUONG, ca: [] };
   try {
-    const sess = new BrowserSession({ viewport: 1440, height: 900, webgl: true,
+    // Rộng 1920: cú kéo đăng ký (1,25 × chiều cao canvas) phải nằm trọn canvas cạnh cột trái và bảng bước.
+    const sess = new BrowserSession({ viewport: 1920, height: 900, webgl: true,
       url: `http://127.0.0.1:${cong}`, napModuleDev: false });
     await sess.open();
     await sess._send("Page.addScriptToEvaluateOnNewDocument", { source: MOC });
     await sess._send("Page.reload", {});
     await sleep(2500);
+    if (await sess.eval("typeof window.__ALGO_SIM_STORE__") !== "function") {
+      throw new Error("DIST_KHONG_CO_MOC_DO — bản dựng không phơi `__ALGO_SIM_STORE__`: dựng lại với VITE_ENABLE_TEST_HOOKS=1.");
+    }
+    // Lời gọi KHỞI ĐỘNG của vỏ (vd `/api/auth/me` của cổng đăng nhập, và lượt đồng bộ phiên khi cửa sổ nhận focus — cú
+    // nhấn chuột đầu tiên của ca đầu sẽ gây ra nó) không phải do xoay: trao focus cho trang, chờ mạng lặng 3 s (tối đa
+    // 20 s) trước ca đầu, ghi lại chúng; mọi lời gọi `/api/` SAU mốc ấy trong chương trình kéo vẫn bị đếm như cũ.
+    await sess._send("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await sess.eval("(function(){window.dispatchEvent(new Event('focus'));return 1})()");
+    for (let t0 = Date.now(), n = -1, tLang = Date.now(); Date.now() - t0 < 20_000; await sleep(250)) {
+      const m = Number(await sess.eval("window.__QUAY__.api"));
+      if (m !== n) { n = m; tLang = Date.now(); } else if (Date.now() - tLang >= 3000) break;
+    }
+    kq.api_khoi_dong = JSON.parse(await sess.eval("JSON.stringify(window.__QUAY__.apiUrl)"));
     const thu = join(GOC, "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering", "fixtures");
     for (const tag of TAGS) {
       const { readdirSync } = await import("node:fs");
