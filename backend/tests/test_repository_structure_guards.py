@@ -58,9 +58,6 @@ def test_shadow_detector_sees_a_duplicate():
     ]
 
 
-_GENERIC_RUN_NAMES = {"geometry", "evaluation", "docs", "runs", ""}
-
-
 def _script_run_names() -> dict[str, list[str]]:
     names = {}
     for rel in _tracked("backend/scripts"):
@@ -79,7 +76,8 @@ def _script_run_names() -> dict[str, list[str]]:
 def test_script_outputs_go_to_their_own_run_dir():
     names = _script_run_names()
     assert names, "no resolve_script_out_dir call found: the scan is broken"
-    bad = {rel: ns for rel, ns in names.items() if any(n in _GENERIC_RUN_NAMES or "/" in n for n in ns)}
+    # A run name is a functional multi-word name of its own; a bare directory level ("geometry") collapses runs together.
+    bad = {rel: ns for rel, ns in names.items() if any("/" in n or not re.search(r"[-_]", n) for n in ns)}
     assert bad == {}
 
 
