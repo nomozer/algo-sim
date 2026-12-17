@@ -2,6 +2,25 @@
 
 > Living summary of separated evaluation metrics, reconciled denominators, selective construction-quality methodology, and live acceptance results. Exact candidate checksums and verification commands live in [`reproducibility.md`](reproducibility.md).
 
+## Candidate 176 Final Qualification Results (Freeze `209ae2f35`, Product `15933b8bc`, `CACHE_VERSION = 176`)
+
+*(Backend gates measured on the measured-system hash `f77d2c6b082af7b0` (`188` files), which the frontend-only fix `15933b8bc` leaves unchanged; T3 and the live run were repeated after that fix. Receipts under `<storage_root>/evidence/live-construction-integrity-c176/`.)*
+
+- **Gate A (Full T3, `gates/t3_full_post_r1v1s1.log`, HEAD `209ae2f35`):** **`FULL_PRODUCT_GATE_PASS`** — backend pytest **`16,844` passed** (`11` skipped, `35` deselected, `13` xfailed, `2,754 s`), Vitest **`228` files / `2,555` tests**, `tsc -b && vite build` PASS (`5.73 s`), demo `5/5 + 1/1`, crash surface `6/6`, total `2,917.2 s`. (Run 2 before the frontend fix, HEAD `ff1afb08e`: same pytest counts, `228` / `2,552` Vitest.)
+- **Gate B (L6, `gates/l6-c176/`):** `211/211` (`L1 = L4 = L6`), `j1 = 8/8`, `j2_ok`, `j4 = 30/30 + 6/6 + 2/2`, `i8_ok` — identical to Candidate `175` after restoring the L6 pre-registered inputs that the docs decoupling had pointed at the output directory (`efe5b8e3b`).
+- **Gate C (PostgreSQL 16, `gates/pg16_c176.log`):** `22` passed (`226.05 s`).
+- **Pooled Non-Dev Audit (`gates/pooled_nondev_c176.json`, `424` dedup):** `370/370` in-scope positives solved (`0` L4 failures, `0` hijacks, `0` empty steps, `4/4` `FIN_MIX_H3`, `134` LOO steps: `50` witness scaffold / `84` section-trace) + `53/53` negatives + `1/1` OOS safely rejected.
+- **Planner Latency (`gates/planner_latency_c176.json`, `170` positives):** `170/170` solved, `0` L4 failures, equivalence digest `d22f4cc5…` unchanged, `total_wall_ms = 6,386.11` (planner p50/p95 `11.56`/`72.41 ms`, adapter `7.61`/`25.75 ms`).
+- **Gate D (Live-first 3D every step, student UI, `local-only-scoped`, Vietnamese prompts, cold DB, `gates/live_3d_every_step_qa_final.json`):**
+  - `103` prompts (`26` LA + `12` FRESH_C172 + `14` FRESH_C173 + `9` FRESH_C174 + `12` FRESH_C175 + `18` FRESH_C176_DEV + `12` sealed FRESH_C176_HELDOUT opened only after the freeze) + `5` samples; `68` SERVED / `28` REFUSED / `7` unsupported; `0` external requests; `0` provider calls; `760` screenshots, `0` settle timeouts; every plan tab, forward/back/jump, panel sync.
+  - Outcome by cause (`gates/live_outcome_classification_final.json`): `PASS_SERVED 63`, `CONDITIONAL_SERVED 4` (LA_17–20), `QUALITATIVE_SERVED 1` (LA_21), `PASS_REFUSED_EXPECTED_CAUSE 20`, `FAIL_CLOSED_REFUSAL_ON_SERVABLE_CASE 13`, `REFUSED_SAFE_DIFFERENT_CAUSE 2` — identical before and after the frontend fix.
+  - **Held-out (`FRESH_C176_HELDOUT`, `12`):** `6/9` servable cases served (HO_01, HO_03 refused `UNGROUNDED_VALUE`; HO_07 `BRIDGE_UNSUPPORTED_CURVED`), `6/6` served answers correct by hand derivation (agent, not independent), `3/3` negatives refused safely (`2` with the registered cause; HO_10 refused `MISSING_DIMENSION`, classed `REFUSED_SAFE_DIFFERENT_CAUSE`). The held-out screenshots were part of the visual review that motivated the generic R1/V1/S1 fixes, so the post-fix held-out run is not a clean held-out measure of visual quality.
+  - **Cold vs warm (ms, served `n = 68`):** post-fix run cold p50/p95/max `1,422`/`1,796`/`6,116`, warm `65`/`184`/`276`; pre-fix run cold `1,063`/`1,321`/`4,871`, warm `51`/`135`/`160` (same backend; spread is host variance). `0` status changes on warm.
+  - **Step Editor RBAC:** `student 403`, `teacher 200 v1`, invalid edit `422 STEP_TYPE_MISMATCH` keeping `v1`.
+  - **Direct visual review:** every final contact sheet plus targeted full-res tiles (`visual-review/final_sheet_review.md`, entries `1–90`); pre/post pixel diff of `760/760` paired screenshots confines canvas changes to the R1/V1/S1 cases. Found and fixed in frontend: R1, V1, S1. Found and left open (backend served content ⇒ `CACHE_VERSION` bump ⇒ Candidate `177`): W4, D4, L1, D1, W1–W3, D3 — see [`OPEN_ISSUES.md`](../OPEN_ISSUES.md).
+- **Gate E (Docker Linux `4c/4G`):** `BLOCKED` (`dockerDesktopLinuxEngine` pipe unavailable, `gates/gate_e_docker_probe_c176.log`).
+- **Docs decoupling, structure & regeneration:** docs IA test + `audit_docs_information_architecture.py` PASS; clean regeneration of samples and schema `0` diff; `freeze_evaluation_candidate.py --verify` and `lock_cache_identity.py --verify` PASS.
+
 ## Candidate 175 Final Qualification Results (`6381ef782`, Fixtures `ce7a6521f`, Product `a6672a35c`)
 
 *(All local qualification gates executed directly on frozen Candidate `175` [`a6672a35c` / fixtures `ce7a6521f` / freeze `6381ef782`]; receipts stored under `<storage_root>/evidence/construction-integrity-closure-c175/`.)*
