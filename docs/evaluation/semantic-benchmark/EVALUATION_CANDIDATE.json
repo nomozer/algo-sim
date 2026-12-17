@@ -1,9 +1,9 @@
 {
   "khai": "Danh tính của hệ tại thời điểm ĐÓNG BĂNG để đánh giá. Không sửa file này vì kết quả SEALED — SEALED chỉ được phép làm thay đổi KẾT LUẬN.",
-  "dong_bang_luc": "2026-12-16T17:39:18+00:00",
-  "commit": "2b7790b58be93c2d4284941d3113163be1368931",
-  "commit_ngan": "2b7790b58",
-  "product_commit_sha": "2b7790b58be93c2d4284941d3113163be1368931",
+  "dong_bang_luc": "2026-12-17T10:57:43+00:00",
+  "commit": "9bac1aa1f7e0b106bef503955fed5bcd8f0f2993",
+  "commit_ngan": "9bac1aa1f",
+  "product_commit_sha": "15933b8bc6c0a083305c678f1c8aefc8bbebfe2a",
   "product_commit_rule": "product-paths-excluding-test-only/1",
   "cay_lam_viec_sach": true,
   "cache_version": "176",
