@@ -139,17 +139,17 @@ def test_cgvis_g3_cache_isolation_contracts(monkeypatch: pytest.MonkeyPatch) -> 
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
     pol_off = M._effective_route_d_cache_policy()
-    assert pol_off == "176:route-d"
+    assert pol_off == f"{M.CACHE_VERSION}:route-d"
     assert INT.dynamic_cache_policy_suffix() == ""
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "shadow")
-    assert M._effective_route_d_cache_policy() == "176:route-d"
+    assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d"
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
     monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
     monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", REL98_PROFILE)
     pol_rel98 = M._effective_route_d_cache_policy()
-    assert pol_rel98.startswith("176:route-d:dyn:") and pol_rel98 != pol_off
+    assert pol_rel98.startswith(f"{M.CACHE_VERSION}:route-d:dyn:") and pol_rel98 != pol_off
 
     monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized")
     assert M._effective_route_d_cache_policy() != pol_rel98

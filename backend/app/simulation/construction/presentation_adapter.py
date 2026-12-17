@@ -3488,7 +3488,9 @@ def compile_proof_graph_to_scene3d(
                 if cand_act == "INIT":
                     continue
                 completes_given = cand_st.get("pedagogical_category") == "given"
-                if completes_given and cand_st.get("presentation_role") != "CONSTRUCTION":
+                # A goal read off the given solid alone keeps its own observation step; only a goal resting on a
+                # construction (non-empty `supp_dist`) must fold, and may fold onto the step completing the given solid.
+                if completes_given and (cand_st.get("presentation_role") != "CONSTRUCTION" or not supp_dist):
                     continue
                 cand_roles = cand_st.get("formation_roles") or ()
                 is_elig = (

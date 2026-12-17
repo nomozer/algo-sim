@@ -1375,7 +1375,9 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 # 179 — 2026-12-18 (system-integrity-consolidation, Candidate 177 re-freeze): a goal readout folds onto the step
 #       completing the given solid when no constructed step shows all it reads (oblique prism volume no longer falls
 #       back to the static presentation); rows `178:route-d*` MISS.
-CACHE_VERSION = "179"
+# 180 — 2026-12-18 (system-integrity-consolidation, Candidate 177 re-freeze): that fold applies only to a goal resting
+#       on a construction; a goal read off the given solid alone keeps its own observation step; rows `179:route-d*` MISS.
+CACHE_VERSION = "180"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.
