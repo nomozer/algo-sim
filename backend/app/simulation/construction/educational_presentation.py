@@ -189,7 +189,8 @@ def _is_segment_length_explicitly_given(
         for va in _prime_aliases(v_norm):
             cands.append(f"{ua}{va}")
             cands.append(f"{va}{ua}")
-    val_tok = r"(?:(?!(?:[A-Z][0-9]*'*){1,2}(?![a-z0-9'√]))(?:[0-9√]|căn\b|(?<![A-Za-zÀ-ỹ])a(?![A-Za-zÀ-ỹ])))"
+    # The point-label guard is case-sensitive: under IGNORECASE `[A-Z]` would also reject the bare length `a`.
+    val_tok = r"(?:(?-i:(?!(?:[A-Z][0-9]*'*){1,2}(?![a-z0-9'√])))(?:[0-9√]|căn\b|(?<![A-Za-zÀ-ỹ])a(?![A-Za-zÀ-ỹ])))"
     for cand in dict.fromkeys(cands):
         if re.search(
             rf"(?<![A-Za-z0-9']){re.escape(cand)}(?:\s*=\s*(?:[A-Z][0-9]*'*){{1,2}})*\s*(?:=|bằng|có\s+độ\s+dài(?:\s+bằng)?)\s*{val_tok}",
@@ -220,37 +221,59 @@ def _is_segment_length_explicitly_given(
     return False
 
 
-def compute_sphere_great_circle_normal(rad_vec: E.Vec3, chart: M.Metric | None) -> E.Vec3 | None:
-    """Compute a minimal exact rational normal vector strictly orthogonal to `rad_vec` under `chart`.
+def compute_sphere_great_circle_normal(rad_vec: E.Vec3) -> E.Vec3 | None:
+    """Plane COVECTOR of a great circle containing the radius `rad_vec` (frame coordinates).
 
-    By Gram-metric bilinearity, if `cov_i = <rad_vec, e_i>_G` and `cand = cov x ref_axis`,
-    then `<rad_vec, cand>_G = sum_i cand_i * cov_i = cand . cov == 0` identically in Q^3.
-    Prefer a horizontal/clean reference plane (`(0, 1, 0)` first) containing `rad_vec`.
+    `circle3.normal` follows the plane contract (`metric.plane_covector`; the renderer maps it by T⁻ᵀ): the circle's
+    plane is `{x : n·(x − c) = 0}` with the plain dot product, which no chart changes. So `n = rad_vec × axis` contains
+    the radius under every chart (a G-orthogonal vector only coincides when G = I). Prefers the plane through `rad_vec`
+    and the frame's y axis.
     """
     if rad_vec.is_zero():
-        return None
-    if chart is None:
-        cov = rad_vec
-    else:
-        cov = E.Vec3(
-            _metric_dot(rad_vec, E.Vec3(Fraction(1), Fraction(0), Fraction(0)), chart),
-            _metric_dot(rad_vec, E.Vec3(Fraction(0), Fraction(1), Fraction(0)), chart),
-            _metric_dot(rad_vec, E.Vec3(Fraction(0), Fraction(0), Fraction(1)), chart),
-        )
-    if cov.is_zero():
         return None
     for ref_axis in (
         E.Vec3(Fraction(0), Fraction(1), Fraction(0)),
         E.Vec3(Fraction(0), Fraction(0), Fraction(1)),
         E.Vec3(Fraction(1), Fraction(0), Fraction(0)),
     ):
-        cand = cov.cross(ref_axis)
+        cand = rad_vec.cross(ref_axis)
         if not cand.is_zero():
             # Reduce denominators/scale cleanly while preserving orientation
             nz = [abs(c) for c in (cand.x, cand.y, cand.z) if c != 0]
             scale = nz[0]
             return E.Vec3(cand.x / scale, cand.y / scale, cand.z / scale)
     return None
+
+
+def circle3_membership_issues(objs: list[dict[str, Any]], chart: M.Metric | None) -> list[dict[str, str]]:
+    """Exact check that every `circle3` passes through the points it is built from.
+
+    Each point3 in a circle's `depends`, other than its centre, must lie on the circle's plane
+    (`normal` is a plane covector: `n·(p − c) = 0`) at Gram distance² `radius_sq` from the centre.
+    """
+    pts = {
+        str(o.get("id")): E.Vec3(*(Fraction(str(x)) for x in o["xyz"]))
+        for o in objs
+        if o.get("type") == "point3" and isinstance(o.get("xyz"), (list, tuple)) and len(o["xyz"]) == 3
+    }
+    out: list[dict[str, str]] = []
+    for o in objs:
+        if o.get("type") != "circle3" or not all(o.get(k) is not None for k in ("center", "normal", "radius_sq")):
+            continue
+        c = E.Vec3(*(Fraction(str(x)) for x in o["center"]))
+        n = E.Vec3(*(Fraction(str(x)) for x in o["normal"]))
+        r_sq = Fraction(str(o["radius_sq"]))
+        for pid in o.get("depends") or ():
+            p = pts.get(str(pid))
+            if p is None or p == c:
+                continue
+            d = p - c
+            on_plane = n.x * d.x + n.y * d.y + n.z * d.z == 0
+            on_sphere = (d.x * d.x + d.y * d.y + d.z * d.z if chart is None else _metric_norm_sq(d, chart)) == r_sq
+            if not (on_plane and on_sphere):
+                out.append({"circle_id": str(o.get("id")), "point_id": str(pid),
+                            "reason": "off_plane" if not on_plane else "off_radius"})
+    return out
 
 
 def _classify_polygon_face_vi(verts: list[E.Vec3], chart: M.Metric) -> str:
@@ -287,7 +310,17 @@ def _classify_polygon_face_vi(verts: list[E.Vec3], chart: M.Metric) -> str:
         if opp_par and e[1] + e[3] == E.Vec3(Fraction(0), Fraction(0), Fraction(0)):
             return "hình bình hành"
         return "tứ giác"
+    e = [verts[(i + 1) % n] - verts[i] for i in range(n)]
+    if (
+        len({_metric_norm_sq(v, chart) for v in e}) == 1
+        and len({_metric_dot(e[i], e[(i + 1) % n], chart) for i in range(n)}) == 1
+        and n in _REGULAR_POLYGON_NOUN_VI
+    ):
+        return f"{_REGULAR_POLYGON_NOUN_VI[n]} đều"
     return f"đa giác {n} cạnh"
+
+
+_REGULAR_POLYGON_NOUN_VI = {5: "ngũ giác", 6: "lục giác", 8: "bát giác"}
 
 
 def _ancestors_touch_any(
@@ -635,26 +668,38 @@ def _edge_symbol_in_problem_text(problem_text: str, a_sym: str, b_sym: str) -> s
     return None
 
 
-def _pick_source_edge_from_group(
+#: "cạnh 2a", "cạnh đáy bằng 6a", "mọi cạnh đều bằng a√2", "các cạnh đáy đều là 2a" — the polygon's common side is
+#: stated. "cạnh bên …" is a lateral edge and never states the base side.
+_STATED_COMMON_SIDE_RE = re.compile(
+    r"(?<![A-Za-zÀ-ỹ])cạnh(?!\s+bên)(?:\s+đáy)?(?:\s+đều)?\s*(?:bằng|là|dài|=)?\s*(?:\d|a(?![A-Za-zÀ-ỹ])|√)",
+    re.IGNORECASE | re.UNICODE,
+)
+
+
+def _given_base_edge_parts(
     problem_text: str,
-    pairs: list[tuple[int, int]],
     vids: list[str],
     pts: list[E.Vec3],
     chart: M.Metric,
     unit: str | None,
     names: dict[str, str],
-) -> tuple[str, str]:
-    """Pick `(edge_sym, exact_len)` matching `problem_text` when stated, else deterministic first pair."""
-    for i, j in pairs:
-        si = _norm_disp(vids[i], names)
-        sj = _norm_disp(vids[j], names)
-        matched = _edge_symbol_in_problem_text(problem_text, si, sj)
-        if matched is not None:
-            return matched, _edge_len_str(pts[i], pts[j], chart, unit)
-    i0, j0 = pairs[0]
-    s0 = _norm_disp(vids[i0], names)
-    s1 = _norm_disp(vids[j0], names)
-    return f"{s0}{s1}", _edge_len_str(pts[i0], pts[j0], chart, unit)
+) -> list[str]:
+    """`'AB = 3a'` for every base edge or diagonal whose length the source states, in source order.
+
+    The value is the verified frame length (the engine already checked it against the source); an edge the source does
+    not state is never listed, so an internal scale or a derived length is not presented as given data.
+    """
+    found: list[tuple[int, str]] = []
+    n = len(vids)
+    for i in range(n):
+        for j in range(i + 1, n):
+            si, sj = _norm_disp(vids[i], names), _norm_disp(vids[j], names)
+            if not _is_segment_length_explicitly_given(problem_text, si, sj):
+                continue
+            sym = _edge_symbol_in_problem_text(problem_text, si, sj) or f"{si}{sj}"
+            m = re.search(rf"(?<![A-Za-z0-9'′]){re.escape(sym)}(?![A-Za-z0-9'′])", problem_text)
+            found.append((m.start() if m else len(problem_text), f"{sym} = {_edge_len_str(pts[i], pts[j], chart, unit)}"))
+    return [part for _, part in sorted(found)]
 
 
 def _extract_verified_source_base_angle(
@@ -735,32 +780,31 @@ def _format_base_given_phrase(
             f"Dựng {shape_vi} {base_sym}{ang_suffix}.",
             f"Đa giác {base_sym} xác định mặt phẳng đáy ban đầu cùng các đỉnh và cạnh cơ bản.",
         )
+    # Only lengths the source states are presented as given (an internal scale or a derived edge never is).
+    given_parts = _given_base_edge_parts(problem_text, base_vids, base_pts, chart, unit, names)
+    is_regular = shape_vi in ("hình vuông", "hình thoi", "tam giác đều") or shape_vi.endswith("giác đều")
+    side_clause = ""
+    if is_regular and (given_parts or _STATED_COMMON_SIDE_RE.search(problem_text)):
+        side_clause = f" cạnh {_edge_len_str(base_pts[0], base_pts[1], chart, unit)}"
+        given_parts = []
+
+    def _with(parts: list[str], sep: str = " với ") -> str:
+        return f"{sep}{', '.join(parts)}" if parts else ""
+
     if n == 4:
-        e_sym_a, e_len_a = _pick_source_edge_from_group(
-            problem_text, [(0, 1), (2, 3)], base_vids, base_pts, chart, unit, names
-        )
-        e_sym_b, e_len_b = _pick_source_edge_from_group(
-            problem_text, [(1, 2), (3, 0)], base_vids, base_pts, chart, unit, names
-        )
-        # Preserve problem-text ordering between side A and side B if both appear in prompt
-        if problem_text:
-            pos_a = problem_text.find(e_sym_a)
-            pos_b = problem_text.find(e_sym_b)
-            if pos_a >= 0 and pos_b >= 0 and pos_b < pos_a:
-                e_sym_a, e_len_a, e_sym_b, e_len_b = e_sym_b, e_len_b, e_sym_a, e_len_a
         if shape_vi == "hình vuông":
             return (
-                f"Dựng hình vuông {base_sym} cạnh {e_len_a}.",
+                f"Dựng hình vuông {base_sym}{side_clause}.",
                 "Đáy có bốn cạnh bằng nhau, hai đường chéo vuông góc nhau và bốn góc trong đều là góc vuông.",
             )
         if shape_vi == "hình thoi":
             return (
-                f"Dựng hình thoi {base_sym} cạnh {e_len_a}{ang_suffix}.",
+                f"Dựng hình thoi {base_sym}{side_clause}{ang_suffix}.",
                 "Tứ giác có bốn cạnh bằng nhau, hai đường chéo cắt nhau tại trung điểm và vuông góc với nhau.",
             )
         if shape_vi == "hình chữ nhật":
             return (
-                f"Dựng hình chữ nhật {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}.",
+                f"Dựng hình chữ nhật {base_sym}{_with(given_parts)}.",
                 "Tứ giác có bốn góc vuông và các cặp cạnh đối song song bằng nhau.",
             )
         if "bình hành" in shape_vi:
@@ -770,15 +814,13 @@ def _format_base_given_phrase(
         else:
             sub_4 = f"Bốn đỉnh đồng phẳng tạo thành đa giác đáy {base_sym}."
         return (
-            f"Dựng {shape_vi} {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}{ang_suffix}.",
+            f"Dựng {shape_vi} {base_sym}{_with(given_parts)}{ang_suffix}.",
             sub_4,
         )
     if n == 3:
-        sides_sq = [_metric_norm_sq(base_pts[(i + 1) % 3] - base_pts[i], chart) for i in range(3)]
         if shape_vi == "tam giác đều":
-            s0 = format_exact_length_sq(sides_sq[0], unit)
             return (
-                f"Dựng tam giác đều {base_sym} cạnh {s0}.",
+                f"Dựng tam giác đều {base_sym}{side_clause}.",
                 "Ba cạnh của tam giác đáy bằng nhau và ba góc trong bằng nhau.",
             )
         if shape_vi in ("tam giác vuông", "tam giác vuông cân"):
@@ -789,51 +831,31 @@ def _format_base_given_phrase(
                     vk = _norm_disp(base_vids[k], names)
                     v1 = _norm_disp(base_vids[(k + 1) % 3], names)
                     v2 = _norm_disp(base_vids[(k - 1) % 3], names)
-                    l1 = _edge_len_str(base_pts[k], base_pts[(k + 1) % 3], chart, unit)
-                    l2 = _edge_len_str(base_pts[k], base_pts[(k - 1) % 3], chart, unit)
                     s1 = _edge_symbol_in_problem_text(problem_text, vk, v1) or f"{vk}{v1}"
                     s2 = _edge_symbol_in_problem_text(problem_text, vk, v2) or f"{vk}{v2}"
-                    if problem_text:
-                        pos1 = problem_text.find(s1)
-                        pos2 = problem_text.find(s2)
-                        if pos1 >= 0 and pos2 >= 0 and pos2 < pos1:
-                            s1, l1, s2, l2 = s2, l2, s1, l1
+                    if 0 <= problem_text.find(s2) < problem_text.find(s1):
+                        s1, s2 = s2, s1
                     sub_rt = (
                         f"Hai cạnh {s1} và {s2} bằng nhau và vuông góc với nhau tại {vk}."
                         if shape_vi == "tam giác vuông cân"
                         else f"Hai cạnh góc vuông {s1} và {s2} vuông góc với nhau tại {vk}."
                     )
                     return (
-                        f"Dựng tam giác {base_sym} vuông tại {vk}, {s1} = {l1} và {s2} = {l2}.",
+                        f"Dựng tam giác {base_sym} vuông tại {vk}{_with([' và '.join(given_parts)] if given_parts else [], ', ')}.",
                         sub_rt,
                     )
-        # Filter redundant side lengths when source explicitly states two equal edges + interior angle (e.g. `EU = UV = 4dm, ∠EUV = 120°`)
-        l_parts = [
-            f"{_norm_disp(base_vids[i], names)}{_norm_disp(base_vids[(i + 1) % 3], names)} = {format_exact_length_sq(sides_sq[i], unit)}"
-            for i in range(3)
-        ]
-        if angle_clause and shape_vi == "tam giác cân":
-            short_parts = [
-                f"{_norm_disp(base_vids[i], names)}{_norm_disp(base_vids[(i + 1) % 3], names)} = {format_exact_length_sq(sides_sq[i], unit)}"
-                for i in range(3)
-                if sides_sq[i] == min(sides_sq)
-            ]
-            if len(short_parts) == 2:
-                return (
-                    f"Dựng tam giác cân {base_sym} ({', '.join(short_parts)}{ang_suffix}).",
-                    "Hai cạnh bên của tam giác cân bằng nhau và hai góc ở đáy bằng nhau.",
-                )
         sub_tri = (
             "Hai cạnh bên bằng nhau và hai góc kề đáy đối xứng bằng nhau."
             if shape_vi == "tam giác cân"
             else "Ba đỉnh không thẳng hàng nối với nhau tạo thành tam giác nằm trên mặt phẳng đáy."
         )
+        data = ", ".join([*given_parts, *([angle_clause] if angle_clause else [])])
         return (
-            f"Dựng {shape_vi} {base_sym} ({', '.join(l_parts)}{ang_suffix}).",
+            f"Dựng {shape_vi} {base_sym}{f' ({data})' if data else ''}.",
             sub_tri,
         )
     return (
-        f"Dựng đáy {base_sym} là {shape_vi}.",
+        f"Dựng {shape_vi} {base_sym}{side_clause}.",
         "",
     )
 
@@ -942,22 +964,30 @@ def _describe_interior_base_foot(
     base_vids: list[str],
     coords_map: dict[str, E.Vec3],
     names: dict[str, str],
-) -> tuple[str | None, str | None]:
-    """Build exact diagonal-intersection or centroid description for a base center/foot point."""
+) -> tuple[str | None, str | None, list[tuple[str, str]]]:
+    """Exact diagonal-intersection or centroid description for a base centre/foot point.
+
+    Returns `(text, subtitle, diagonals)`: `diagonals` lists the vertex pairs the text names, which the caller must draw
+    in the same step (a step never names an object the learner cannot see).
+    """
     if foot_id not in coords_map:
-        return None, None
+        return None, None, []
     p_vec = coords_map[foot_id]
     p_sym = _norm_disp(foot_id, names)
     base_vecs = [coords_map.get(v) for v in base_vids]
-    if len(base_vids) == 4 and all(v is not None for v in base_vecs):
-        v0, v1, v2, v3 = base_vecs  # type: ignore[misc]
+    n = len(base_vids)
+    if n >= 4 and n % 2 == 0 and all(v is not None for v in base_vecs):
+        # Centrally symmetric base (parallelogram, regular hexagon, …): the centre halves every main diagonal.
         two_p = p_vec + p_vec
-        if two_p == (v0 + v2) and two_p == (v1 + v3):  # type: ignore[operator]
+        h = n // 2
+        if all(two_p == (base_vecs[i] + base_vecs[i + h]) for i in range(h)):  # type: ignore[operator]
             b_syms = [_norm_disp(v, names) for v in base_vids]
             b_name = "".join(b_syms)
+            d1, d2 = f"{b_syms[0]}{b_syms[h]}", f"{b_syms[1]}{b_syms[1 + h]}"
             return (
-                f"Xác định tâm {p_sym} của đáy {b_name} (giao điểm hai đường chéo {b_syms[0]}{b_syms[2]} và {b_syms[1]}{b_syms[3]}).",
-                f"Hai đường chéo {b_syms[0]}{b_syms[2]} và {b_syms[1]}{b_syms[3]} cắt nhau tại trung điểm mỗi đường, tạo nên tâm đối xứng của hình {b_name}.",
+                f"Xác định tâm {p_sym} của đáy {b_name} (giao điểm hai đường chéo {d1} và {d2}).",
+                f"Hai đường chéo {d1} và {d2} cắt nhau tại trung điểm mỗi đường, tạo nên tâm đối xứng của hình {b_name}.",
+                [(base_vids[0], base_vids[h]), (base_vids[1], base_vids[1 + h])],
             )
     elif len(base_vids) == 3 and all(v is not None for v in base_vecs):
         v0, v1, v2 = base_vecs  # type: ignore[misc]
@@ -966,8 +996,63 @@ def _describe_interior_base_foot(
             return (
                 f"Xác định tâm {p_sym} của tam giác đáy {b_name}.",
                 f"{p_sym} là tâm đường tròn ngoại tiếp (trọng tâm) của tam giác đáy {b_name}.",
+                [],
             )
-    return None, None
+    return None, None, []
+
+
+def plane_spanning_triple(ids: list[str], coords: dict[str, Any]) -> list[str]:
+    """First three of `ids` that span a plane (not collinear); `ids[:3]` when none do (the certificate then refuses).
+
+    Collinearity is affine, so the frame's Gram metric does not matter. `coords` maps id → Vec3 or exact triple.
+    """
+    def vec(pid: str) -> E.Vec3:
+        v = coords[pid]
+        return v if isinstance(v, E.Vec3) else E.Vec3(*(Fraction(str(x)) for x in v))
+
+    usable = [pid for pid in ids if pid in coords]
+    for i in range(len(usable)):
+        for j in range(i + 1, len(usable)):
+            for k in range(j + 1, len(usable)):
+                a, b, c = vec(usable[i]), vec(usable[j]), vec(usable[k])
+                if not (b - a).cross(c - a).is_zero():
+                    return [usable[i], usable[j], usable[k]]
+    return list(ids[:3])
+
+
+def _ensure_segments(
+    pairs: list[tuple[str, str]],
+    coords_map: dict[str, E.Vec3],
+    names: dict[str, str],
+    scene_objs: list[dict[str, Any]],
+    obj_map: dict[str, dict[str, Any]],
+    included_ids: set[str],
+) -> list[str]:
+    """Segment ids for `pairs`: an existing segment with the same endpoints is reused, otherwise a construction
+    segment is added (e.g. the base diagonals a step reasons with)."""
+    out: list[str] = []
+    for a, b in pairs:
+        pair = frozenset((a, b))
+        sid = next(
+            (str(o["id"]) for o in scene_objs
+             if o.get("type") == "segment3" and frozenset(str(x) for x in (o.get("endpoint_ids") or ())) == pair),
+            None,
+        )
+        if sid is None:
+            seg = _make_given_edge_obj(a, b, coords_map[a], coords_map[b], role_desc="Đường chéo", names=names,
+                                       formation_roles=["CONSTRUCT_AUXILIARY"])
+            sid = f"diag_{a}_{b}"
+            seg.update(
+                id=sid, reference=sid, origin="derived", producer="presentation.base_diagonal",
+                display_group=["construction"],
+                source={"provenance": "DERIVED_OBJECT", "proof_node_id": None,
+                        "producing_operation_id": "presentation.base_diagonal"},
+            )
+            scene_objs.append(seg)
+            included_ids.add(sid)
+            obj_map[sid] = seg
+        out.append(sid)
+    return out
 
 
 def append_missing_source_planes_and_collect_init_steps(
@@ -1326,15 +1411,16 @@ def append_missing_source_planes_and_collect_init_steps(
                     foot_id, base_poly_id, base_vids, {apex_id}
                 )
                 if ok_foot:
-                    foot_txt, foot_sub = _describe_interior_base_foot(foot_id, base_vids, points_coords, names)
+                    foot_txt, foot_sub, foot_diags = _describe_interior_base_foot(foot_id, base_vids, points_coords, names)
+                    foot_diag_ids = _ensure_segments(foot_diags, points_coords, names, scene_objs, obj_map, included_ids)
                     foot_vrefs = [f"proof_node:{nid_f}" for nid_f in (*foot_prereq_nids, int_foot_nid) if nid_f]
                     _add_step(
-                        ids=[*foot_prereq_ids, foot_id],
+                        ids=[*foot_prereq_ids, *foot_diag_ids, foot_id],
                         focus=[foot_id, base_poly_id],
                         action="CREATE",
                         roles=["CONSTRUCT_BASE"],
-                        text=foot_txt or f"Xác định hình chiếu {foot_sym} của đỉnh {apex_sym} trên đáy ({base_sym}).",
-                        subtitle=foot_sub or f"{foot_sym} là chân đường cao hạ từ đỉnh {apex_sym} xuống mặt đáy ({base_sym}).",
+                        text=foot_txt or f"Xác định chân đường cao {foot_sym} của hình chóp trên đáy ({base_sym}).",
+                        subtitle=foot_sub or f"{foot_sym} là chân đường cao của hình chóp trên mặt đáy ({base_sym}).",
                         pedagogical_category=("derived" if (int_foot_nid or foot_prereq_nids) else "given"),
                         verification_refs=foot_vrefs or None,
                     )
@@ -1610,7 +1696,8 @@ def append_missing_source_planes_and_collect_init_steps(
                         foot_id_ob, bot_poly_id, bot_vids, top_forbidden_ob
                     )
                     if ok_foot_ob:
-                        f_txt_ob, f_sub_ob = _describe_interior_base_foot(foot_id_ob, bot_vids, points_coords, names)
+                        f_txt_ob, f_sub_ob, f_diags_ob = _describe_interior_base_foot(foot_id_ob, bot_vids, points_coords, names)
+                        f_diag_ids_ob = _ensure_segments(f_diags_ob, points_coords, names, scene_objs, obj_map, included_ids)
                         if not f_txt_ob and obj_map[foot_id_ob].get("origin") == "derived":
                             f_deps_ob = [str(d) for d in (obj_map[foot_id_ob].get("depends") or ()) if d in points_coords]
                             if len(f_deps_ob) == 2:
@@ -1621,12 +1708,12 @@ def append_missing_source_planes_and_collect_init_steps(
                                     f_sub_ob = f"{foot_sym_ob} là trung điểm của đoạn {sa_ob}{sb_ob}, đóng vai trò chân đường cao lăng trụ xiên."
                         foot_vrefs_ob = [f"proof_node:{nid_f}" for nid_f in (*foot_prereq_nids_ob, foot_nid_ob) if nid_f]
                         _add_step(
-                            ids=[*foot_prereq_ids_ob, foot_id_ob],
+                            ids=[*foot_prereq_ids_ob, *f_diag_ids_ob, foot_id_ob],
                             focus=[foot_id_ob, bot_poly_id],
                             action="CREATE",
                             roles=["CONSTRUCT_BASE"],
-                            text=f_txt_ob or f"Xác định hình chiếu {foot_sym_ob} của đỉnh {top_sym_ob} trên đáy ({bot_sym}).",
-                            subtitle=f_sub_ob or f"{foot_sym_ob} là chân đường cao hạ từ {top_sym_ob} xuống mặt đáy ({bot_sym}).",
+                            text=f_txt_ob or f"Xác định chân đường cao {foot_sym_ob} của lăng trụ trên đáy ({bot_sym}).",
+                            subtitle=f_sub_ob or f"{foot_sym_ob} là chân đường cao của lăng trụ trên mặt đáy ({bot_sym}).",
                             pedagogical_category=("derived" if (foot_nid_ob or foot_prereq_nids_ob) else "given"),
                             verification_refs=foot_vrefs_ob or None,
                         )
@@ -1819,11 +1906,7 @@ def append_missing_source_planes_and_collect_init_steps(
                     if topo["is_right"]
                     else "Mỗi cạnh bên nối một đỉnh đáy dưới với đỉnh tương ứng ở đáy trên, các mặt bên đều là hình bình hành."
                 ),
-                explanation=(
-                    "Theo tính chất lăng trụ đứng, các cạnh bên song song, bằng nhau và ⊥ mặt phẳng đáy."
-                    if topo["is_right"]
-                    else "Theo tính chất hình lăng trụ, các cạnh bên đôi một song song và có độ dài bằng nhau."
-                ),
+                # No explanation: the lateral edges restate the definition of the given solid.
             )
 
             top_seg_ids = _ensure_ring(top_idx, "Cạnh đáy trên", ["CONSTRUCT_TRANSLATED_FACE"])
@@ -1897,8 +1980,11 @@ def append_missing_source_planes_and_collect_init_steps(
         )
         h_str = format_exact_length_sq(h_sq, eff_unit) if h_sq > 0 else ""
 
+        # `circle3.normal` is a plane covector: the base plane ⊥ axis has covector G·axis, not the axis itself.
         axis_normal = (
-            vec3_to_rational_list(top_vec - anchor_vec)
+            vec3_to_rational_list(
+                top_vec - anchor_vec if frame.chart_metric is None else frame.chart_metric.covector(top_vec - anchor_vec)
+            )
             if (anchor_vec is not None and top_vec is not None)
             else ["0", "0", "1"]
         )
@@ -2529,7 +2615,7 @@ def append_missing_source_planes_and_collect_init_steps(
         gc_id: str | None = None
         if sph_wit is not None and sph_wit.radius_sq > 0 and rim_vec is not None:
             rad_vec = rim_vec - sph_wit.center
-            gc_norm = compute_sphere_great_circle_normal(rad_vec, frame.chart_metric)
+            gc_norm = compute_sphere_great_circle_normal(rad_vec)
             if gc_norm is not None:
                 gc_id = "sph_main__great_circle"
                 if gc_id not in included_ids:
@@ -2694,7 +2780,8 @@ def append_missing_source_planes_and_collect_init_steps(
                 p_sym = _norm_disp(pid_0, names)
                 two_p = p_vec + p_vec
                 base_vids = list(base_poly_obj.get("vertex_ids") or ()) if base_poly_obj else []
-                provenance_text, provenance_sub = _describe_interior_base_foot(pid_0, base_vids, solid_pts_coords, names)
+                provenance_text, provenance_sub, prov_diags = _describe_interior_base_foot(pid_0, base_vids, solid_pts_coords, names)
+                other_left = [*_ensure_segments(prov_diags, solid_pts_coords, names, scene_objs, obj_map, included_ids), *other_left]
                 if provenance_text is None:
                     for so_e in scene_objs:
                         if so_e.get("type") != "segment3":
@@ -2887,7 +2974,12 @@ def describe_curved_or_solid_goal_observation(
             if ck == "cylinder":
                 return f"Xác định hai đáy tâm {ctr}, {top} và chiều cao {ctr}{top} của hình trụ{pl_note}."
         if goal_kind == "curved_solid_lateral_area":
-            return f"Xác định bán kính đáy và đường sinh trên {kind_vi} tâm {ctr}, {top}."
+            # Name only drawn objects (axis, base circle): no radius or generatrix segment exists in the scene.
+            if ck == "cylinder":
+                return f"Xét mặt xung quanh của hình trụ: mọi đường sinh song song và bằng trục {ctr}{top}, bán kính đáy là bán kính đường tròn tâm {ctr}."
+            if ck == "cone":
+                return f"Xét mặt xung quanh của hình nón: mỗi đường sinh nối đỉnh {top} với một điểm của đường tròn đáy tâm {ctr}."
+            return f"Xét mặt xung quanh của {kind_vi} tâm {ctr}, {top}."
         if goal_kind == "curved_solid_surface_area":
             return f"Xác định mặt xung quanh và các mặt đáy của {kind_vi} tâm {ctr}, {top}."
         if goal_kind in ("curved_section_radius", "curved_section_area", "construct_curved_section"):
@@ -3232,9 +3324,15 @@ def detect_perp_face_altitude_witness(
                     and _metric_dot(f_vec - pt_vec, d_si, m) == 0
                 ):
                     continue
+                # A point already at the foot (e.g. a given midpoint) is reused, never duplicated under a new name.
+                reuse_id = next((pid for pid, pv in sorted(frame.points.items()) if pv == i_vec), None) or next(
+                    (oid for oid, ob in sorted(proof_graph.objects.items())
+                     if ob.object_kind == "point3" and isinstance(ob.exact_value, E.Vec3) and ob.exact_value == i_vec),
+                    None,
+                )
                 used_syms = set(names.values()) | set(frame.points.keys()) | set(proof_graph.objects.keys())
                 cand_syms = [ch for ch in "MNIJKPQR" if ch not in used_syms]
-                i_sym = cand_syms[0] if cand_syms else "M₁"
+                i_sym = _norm_disp(reuse_id, names) if reuse_id else (cand_syms[0] if cand_syms else "M₁")
                 p_s = _norm_disp(point_id, names)
                 s_s = _norm_disp(s_id, names)
                 b_s = _norm_disp(b_id, names)
@@ -3244,7 +3342,7 @@ def detect_perp_face_altitude_witness(
                 is_mid = i_vec + i_vec == b_vec + c_vec
                 aux_lbl = f"({s_s}{p_s}{i_sym})"
                 mid_clause = " là trung điểm" if is_mid else ""
-                foot_aux_id = f"aux_base_foot_{i_sym}"
+                foot_aux_id = reuse_id or f"aux_base_foot_{i_sym}"
                 aux_plane_spec_b: dict[str, Any] | None = None
                 try:
                     aux_pl_b = E.Plane3.through(s_vec, pt_vec, i_vec)
@@ -3308,7 +3406,9 @@ def detect_perp_face_altitude_witness(
                 except E.GeometryError:
                     is_base_face = False
                 step1_title = (
-                    f"Lấy {i_sym} là trung điểm của {b_s}{c_s}, nối {p_s}{i_sym} và {s_s}{i_sym}."
+                    f"Nối {p_s}{i_sym} và {s_s}{i_sym} ({i_sym} là trung điểm của {b_s}{c_s})."
+                    if is_mid and reuse_id
+                    else f"Lấy {i_sym} là trung điểm của {b_s}{c_s}, nối {p_s}{i_sym} và {s_s}{i_sym}."
                     if is_mid
                     else (
                         f"Trong đáy, kẻ {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym}, nối {s_s}{i_sym}."
@@ -3547,6 +3647,7 @@ def detect_right_triangle_hypotenuse_midpoint(
                 "tri_sym": "".join(_norm_disp(x, names) for x in tri_ids),
                 "right_vertex": vk,
                 "hypotenuse_sym": f"{v1}{v2}",
+                "hypotenuse_ids": (tri_ids[(k - 1) % 3], tri_ids[(k + 1) % 3]),
             }
     return None
 
@@ -5563,9 +5664,16 @@ def validate_student_presentation_output(
         if isinstance(dw, dict) and not (dw.get("edge_dot_zero") is True and dw.get("half_plane_pos") is True):
             witness_ok = False
             break
+    circle_miss = circle3_membership_issues(objs, frame.chart_metric)
+    witness_ok = witness_ok and not circle_miss
     checks["witness_geometric_soundness"] = witness_ok
     if not witness_ok:
-        _fail("UNVERIFIED_WITNESS_GEOMETRY", "witness_geometric_soundness", "Emitted structural witness failed exact rational verification flags.")
+        _fail(
+            "UNVERIFIED_WITNESS_GEOMETRY",
+            "witness_geometric_soundness",
+            f"Circles missing their defining points: {circle_miss}" if circle_miss
+            else "Emitted structural witness failed exact rational verification flags.",
+        )
 
     # 12. no_paraphrase_or_duplicate_subtitle
     sub_clean_ok = bool(steps)

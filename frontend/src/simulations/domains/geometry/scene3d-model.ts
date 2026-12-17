@@ -3005,7 +3005,7 @@ export function phanTichToanHocCuaCanh(
     });
   }
   for (const hd of certifiedHybridGivenDimensions(scene)) {
-    const capKey = khoaCapGiven(hd.subjectIds[0], hd.subjectIds[1]);
+    const capKey = hd.kind === "angle" ? hd.id : khoaCapGiven(hd.subjectIds[0], hd.subjectIds[1]);
     if (daGomCanhGiven.has(capKey) || daGomGiven.has(hd.id)) continue;
     daGomCanhGiven.add(capKey);
     daGomGiven.add(hd.id);
@@ -3014,7 +3014,7 @@ export function phanTichToanHocCuaCanh(
       category: "GIVEN_DIMENSION",
       label: hd.label,
       notation: hd.notation,
-      valueDisplay: `${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, "length")}`,
+      valueDisplay: `${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, hd.kind ?? "length")}`,
       formula: null,
       basisLabels: [],
       entityId: null,
@@ -3770,7 +3770,29 @@ export function certifiedHybridGivenDimensions(
         label: `Độ dài ${notation}`,
         valueDisplay: valRaw.trim(),
       });
-    } else if (fn === "regular_polygon") {
+    } else if (fn === "vertex_angle") {
+      const rays = Array.isArray(args?.rays) ? args.rays : null;
+      const valRaw = typeof args?.value === "string" ? args.value.trim() : "";
+      // ponytail: chỉ đơn vị độ (đề phổ thông); radian thêm khi lược đồ thực sự phát ra.
+      if (!rays || rays.length !== 2 || !valRaw || (args?.unit ?? "deg") !== "deg") continue;
+      const ptV = timDiem(args?.vertex);
+      const ptA = timDiem(rays[0]);
+      const ptB = timDiem(rays[1]);
+      if (!ptV || !ptA || !ptB || new Set([ptV.id, ptA.id, ptB.id]).size !== 3) continue;
+      const key = `angle:${ptV.id}:${[ptA.id, ptB.id].sort().join(",")}`;
+      if (seenSeg.has(key)) continue;
+      seenSeg.add(key);
+      const notation = `∠${kyHieuDiemNgan(ptA)}${kyHieuDiemNgan(ptV)}${kyHieuDiemNgan(ptB)}`;
+      out.push({
+        id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:angle:${ptA.id}-${ptV.id}-${ptB.id}`,
+        subjectIds: [ptA.id, ptV.id, ptB.id],
+        kind: "angle",
+        anchor: "pair",
+        notation,
+        label: `Góc ${notation.slice(1)}`,
+        valueDisplay: `${valRaw}°`,
+      });
+    } else if (fn === "regular_polygon" || fn === "rhombus") {
       const vertsRaw = Array.isArray(args?.vertices)
         ? args.vertices
         : Array.isArray(sp.polygon)
@@ -3789,7 +3811,7 @@ export function certifiedHybridGivenDimensions(
         id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:${pt0.id}-${pt1.id}`,
         subjectIds: [pt0.id, pt1.id],
         notation,
-        label: `Cạnh đáy ${notation}`,
+        label: fn === "rhombus" ? `Cạnh ${notation}` : `Cạnh đáy ${notation}`,
         valueDisplay: sideRaw.trim(),
       });
     } else if (fn === "height") {
@@ -4539,6 +4561,10 @@ function analyzeSceneMetricRigidity(
       }
     }
     for (const hd of hybridGivenDims) {
+      if (hd.kind === "angle") {
+        if (hd.subjectIds.every((id) => vertSet.has(id))) extraInPlaneConstraints += 1;
+        continue;
+      }
       const [u, v] = hd.subjectIds;
       if (vertSet.has(u) && vertSet.has(v) && u !== v) {
         givenBaseEdges.set(pairKey(u, v), [u, v]);

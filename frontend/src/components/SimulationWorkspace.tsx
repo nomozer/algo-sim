@@ -2734,15 +2734,19 @@ export function AxoWorkspaceV62({
             id="safe-zone-rect"
             aria-hidden="true"
           />
-          {cauCauHinhMinhHoa(hybrid) && (
-            <p className="stage-illustrative-note" id="stage-illustrative-note" role="note" data-scene-unique="false">
-              {cauCauHinhMinhHoa(hybrid)}
-            </p>
-          )}
-          {cauMucTieuSoChuaTraLoi(hybrid) && (
-            <p className="stage-illustrative-note" id="stage-numeric-goal-note" role="note" data-numeric-goal="not-answered">
-              {cauMucTieuSoChuaTraLoi(hybrid)}
-            </p>
+          {(cauCauHinhMinhHoa(hybrid) || cauMucTieuSoChuaTraLoi(hybrid)) && (
+            <div className="stage-notes">
+              {cauCauHinhMinhHoa(hybrid) && (
+                <p className="stage-illustrative-note" id="stage-illustrative-note" role="note" data-scene-unique="false">
+                  {cauCauHinhMinhHoa(hybrid)}
+                </p>
+              )}
+              {cauMucTieuSoChuaTraLoi(hybrid) && (
+                <p className="stage-illustrative-note" id="stage-numeric-goal-note" role="note" data-numeric-goal="not-answered">
+                  {cauMucTieuSoChuaTraLoi(hybrid)}
+                </p>
+              )}
+            </div>
           )}
 
           {/* ── REAL SCENE3D RENDERER (Three.js / WebGL) ──────────────────── */}

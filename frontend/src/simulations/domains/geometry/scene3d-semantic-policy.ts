@@ -20,6 +20,7 @@ import * as THREE from "three";
 import {
   cauTrucGocNhin,
   certifiedCuttingPlaneDistanceGivens,
+  certifiedHybridGivenDimensions,
   clampStep,
   COS2_DO_DAC_BIET,
   classifyQuantityProvenance,
@@ -33,7 +34,6 @@ import {
   duongKinhCanh,
   exactSceneOriginOf,
   geometryActionLabelAt,
-  geometryJustificationsAt,
   geometryNarrationAt,
   geometryStepOf,
   geometryTimeline,
@@ -1681,7 +1681,8 @@ export function isAuxiliaryExplanatoryPolygon(
 export function classifySceneObjectSemantics(
   scene: Pick<Scene3D, "objects"> & Partial<Pick<Scene3D, "events" | "formation" | "free_objects">>,
   o: SceneObject,
-  _step: number = 0,
+  /** Omitted ⇒ the final scene (every step-gated role active). */
+  _step: number = Number.POSITIVE_INFINITY,
   selectedId: string | null = null,
   hoveredObjectId: string | null = null,
 ): ObjectSemanticClassification {
@@ -1900,7 +1901,8 @@ export function classifySceneObjectSemantics(
     };
   }
 
-  if (!pwGatedInactive && isStudiedSpatialLineOrSegment(scene, o)) {
+  const stepObjects = scene.formation || scene.events ? objectsAt(scene as Scene3D, _step) : undefined;
+  if (!pwGatedInactive && isStudiedSpatialLineOrSegment(scene, o, stepObjects)) {
     return {
       role: "BOUNDARY_AND_INTERSECTION",
       epistemicStatus: isSelected || isHovered
@@ -6125,6 +6127,8 @@ export function buildContractReferenceGroup(
   const spanTol = Math.max(1e-4 * dk, 1e-5);
   const faceTol = Math.max(2e-3 * dk, 1e-4);
   const hasChartMetric = Boolean((scene as Partial<Scene3D>).chart_metric);
+  // World-mapped coordinates (`veKhongGian`, non-orthonormal frame) are rounded: exact incidence only on chart coordinates.
+  const coordsExact = !isSceneWorldTransformed(scene as Scene3D);
   const visById = new Map(visibleObjects.map((o) => [o.id, o]));
   const allById = new Map(scene.objects.map((o) => [o.id, o]));
 
@@ -6135,7 +6139,7 @@ export function buildContractReferenceGroup(
       .map((id) => visById.get(id) ?? allById.get(id))
       .filter((o): o is SceneObject => Boolean(o && o.type === "point3" && o.xyz))
       .map((o) => o.xyz!);
-    if (defCoords.length >= 3 && isRationalVec3(ptExact)) {
+    if (coordsExact && defCoords.length >= 3 && isRationalVec3(ptExact)) {
       const f0 = isRationalVec3(defCoords[0]) ? parseFracVec3(defCoords[0]) : null;
       if (f0) {
         for (let i = 1; i < defCoords.length - 1; i += 1) {
@@ -6149,7 +6153,7 @@ export function buildContractReferenceGroup(
         }
       }
     }
-    if (!hasChartMetric && isRationalVec3(ptExact) && isRationalVec3(planeObj.point) && isRationalVec3(planeObj.normal)) {
+    if (coordsExact && !hasChartMetric && isRationalVec3(ptExact) && isRationalVec3(planeObj.point) && isRationalVec3(planeObj.normal)) {
       const diff = vSub(parseFracVec3(ptExact), parseFracVec3(planeObj.point));
       return fIsZero(plainDotFrac(parseFracVec3(planeObj.normal), diff));
     }
@@ -6220,7 +6224,7 @@ export function buildContractReferenceGroup(
       const c1 = sObj.vertices[face[triIdx[1]]];
       const c2 = sObj.vertices[face[triIdx[2]]];
       const exactTri: [ExactVec3, ExactVec3, ExactVec3] | null =
-        isRationalVec3(c0) && isRationalVec3(c1) && isRationalVec3(c2) ? [c0, c1, c2] : null;
+        coordsExact && isRationalVec3(c0) && isRationalVec3(c1) && isRationalVec3(c2) ? [c0, c1, c2] : null;
       solidFaces.push({
         solidId: sObj.id,
         exactTri,
@@ -6506,6 +6510,8 @@ export function buildContractReferenceGroup(
     ).length;
     const isIntersectLike =
       (pObj.formation_roles ?? []).some((r) => /INTERSECT|SECTION/iu.test(r))
+      // A cutting plane meeting a solid edge (`section.edge_intersection`): depends on solid + plane, no line object.
+      || /intersection/iu.test(pObj.producer ?? "")
       || (depPlanes.length > 0 && depLinearCount > 0)
       || (depLinearCount >= 2 && depPointCount === 0);
     if (!isIntersectLike || cuttingPlanes.length === 0) continue;
@@ -11282,6 +11288,8 @@ export function isCertifiedPerpendicularLinearObject(
 export function isStudiedSpatialLineOrSegment(
   scene: Pick<Scene3D, "objects" | "chart_metric">,
   o: SceneObject,
+  /** Objects drawn at the current step. When given, a line studied only through ANOTHER object (a matching target line, a witness carrier) waits until that object is on screen; goal quantities count from the start. */
+  visibleAtStep?: readonly SceneObject[],
 ): boolean {
   if (o.type !== "line3" && o.type !== "segment3") return false;
   if (hasUncertifiedObjectSource(o)) return false;
@@ -11289,12 +11297,14 @@ export function isStudiedSpatialLineOrSegment(
   if (isCertifiedPerpendicularLinearObject(scene, o)) return false;
   if (isPrimarySpatialLine(o, scene)) return true;
 
+  const shown = visibleAtStep ? new Set(visibleAtStep.map((x) => x.id)) : null;
+  const evidenceShown = (x: SceneObject) => !shown || x.id === o.id || shown.has(x.id);
   const byId = new Map(scene.objects.map((x) => [x.id, x]));
   const pair = endpointPairOfLinear(o, byId);
   const matchingLineIds = new Set<string>([o.id]);
   if (pair) {
     for (const cand of scene.objects) {
-      if (cand.type !== "line3") continue;
+      if (cand.type !== "line3" || !evidenceShown(cand)) continue;
       const cPair = endpointPairOfLinear(cand, byId);
       if (cPair && sameUnorderedPair(pair, cPair)) {
         matchingLineIds.add(cand.id);
@@ -11304,6 +11314,8 @@ export function isStudiedSpatialLineOrSegment(
 
   // 1) Hai đường chéo nhau có nhân chứng đoạn vuông góc chung hoặc đại lượng khoảng cách giữa hai đường
   for (const cand of scene.objects) {
+    // Goal quantities are stated by the problem from the start; a witness carrier must itself be drawn.
+    if (cand.type !== "quantity" && !evidenceShown(cand)) continue;
     const w = cand.perpendicular_witness ?? cand.annotation?.witness;
     if (w?.relation === "common_perpendicular") {
       const skewIds = [w.on, w.second?.on, w.from].filter((id): id is string => Boolean(id));
@@ -12395,9 +12407,15 @@ function buildPedagogicalNarrationForRange(
       const fallbackBaseDesc = lowerLeadingVietnameseNoun(primaryObj.label || "mặt đáy");
       const fallbackHasBasePrefix = /^(?:mặt\s+đáy|đáy|thiết\s+diện|mặt\s+cắt)\b/iu.test(fallbackBaseDesc);
       if (prov.certifiedShape) {
-        const title = cyc
+        // Dữ kiện đề cho đã chứng thực nằm trọn trên đáy (cạnh, góc) đi kèm tên hình: không bỏ mất dữ kiện thật.
+        const baseVertIds = new Set(primaryObj.vertex_ids ?? primaryObj.depends ?? []);
+        const baseGivens = certifiedHybridGivenDimensions(scene)
+          .filter((hd) => hd.anchor !== "solid" && hd.subjectIds.length >= 2 && hd.subjectIds.every((id) => baseVertIds.has(id)))
+          .map((hd) => `${hd.notation} = ${hd.valueDisplay}`);
+        const title = (cyc
           ? `Dựng đáy ${cyc} là ${prov.certifiedShape}`
-          : `Dựng ${fallbackHasBasePrefix ? fallbackBaseDesc : `đáy ${fallbackBaseDesc}`} là ${prov.certifiedShape}`;
+          : `Dựng ${fallbackHasBasePrefix ? fallbackBaseDesc : `đáy ${fallbackBaseDesc}`} là ${prov.certifiedShape}`)
+          + (baseGivens.length > 0 ? ` với ${baseGivens.join(", ")}` : "");
         return {
           title,
           subtitle: cyc
@@ -24151,17 +24169,12 @@ export function buildPedagogicalStepNarration(
   const canonicalSubtitle = canonicalizeSceneFaceTokensInText(scene, safeSub);
 
   const rawJustSet = new Set<string>();
+  // Only this step's own events: the coarser timeline group can merge a neighbouring step (another goal's reasoning).
   for (const ev of scene.events) {
     if (ev.step_index < step.startAnchor || ev.step_index > step.anchor) continue;
     const jt = ev.justification_text?.trim() ?? "";
     if (jt.length > 0 && learnerTextIsSafe(scene, jt)) {
       rawJustSet.add(jt);
-    }
-  }
-  for (const gj of geometryJustificationsAt(scene, step.anchor)) {
-    const trimmed = gj.trim();
-    if (trimmed.length > 0 && learnerTextIsSafe(scene, trimmed)) {
-      rawJustSet.add(trimmed);
     }
   }
 
@@ -25068,6 +25081,9 @@ export function verifyVisualContinuity(scene: Scene3D): VisualContinuityReport {
         const sem = classifySceneObjectSemantics(scene, obj, k);
         const prevSemRole = seenBaseRoleByObj.get(id);
         if (prevSemRole === undefined) {
+          seenBaseRoleByObj.set(id, sem.role);
+        } else if (prevSemRole !== sem.role && sem.role === classifySceneObjectSemantics(scene, obj).role) {
+          // A step-gated role (studied line, perpendicular witness) activates once, toward the final role.
           seenBaseRoleByObj.set(id, sem.role);
         } else if (prevSemRole !== sem.role) {
           violations.push({

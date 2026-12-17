@@ -229,6 +229,17 @@ describe("AXO Master §13: Repeatable Hybrid Backend <-> Frontend Scene3D Contra
         "Dựng các cạnh bên SB, SC",
         "Hoàn thiện hình chóp S.ABC",
       ]);
+      // A certified base length is given data: the base step keeps it instead of naming the shape alone.
+      const withEdge = structuredClone(adapted.envelope.scene3d as Scene3D);
+      const view = hybridViewCua(adapted.envelope)!;
+      attachHybridViewToScene(withEdge, {
+        ...view,
+        source_provenance: [
+          ...(view.source_provenance ?? []),
+          { id: "l1", fn: "segment_length", args: { segment: ["A", "B"], value: "3" }, quotes: ["AB = 3"] },
+        ],
+      });
+      expect(buildPedagogicalConstructionPlan(withSubEntities(withEdge)).steps[0].title).toBe("Dựng đáy ABC là tam giác vuông với AB = 3");
 
       // Conversely, if source_provenance is absent AND an underdetermined vertex/base is marked ILLUSTRATIVE_CHOICE / ILLUSTRATIVE_CONFIGURATION / MODEL_ASSUMPTION / is_given: false, even WITH chart_metric, base shape is NOT claimed
       for (const uncertSrc of [
@@ -726,5 +737,29 @@ describe("AXO Master §13: Repeatable Hybrid Backend <-> Frontend Scene3D Contra
       const allChipLabels = buildStepEntityGroups(quadPlan.scene, st.anchor, { steps: quadPlan.steps }).all.map((c) => c.shortLabel);
       expect(allChipLabels).not.toContain("MNQ");
     }
+  });
+
+  it("lists every certified base given (rhombus side, vertex angle) alongside segment lengths in the given-data summary", () => {
+    const pt = (id: string, xyz: string[]) =>
+      ({ id, type: "point3", label: id, notation: id, origin: "free", render: "point_marker", depends: [], xyz }) as unknown as SceneObject;
+    const seg = (a: string, b: string) =>
+      ({ id: `seg_${a}${b}`, type: "segment3", label: `${a}${b}`, render: "line", depends: [a, b], endpoint_ids: [a, b] }) as unknown as SceneObject;
+    const scene = {
+      objects: [
+        pt("U", ["0", "0", "0"]), pt("V", ["1", "0", "0"]), pt("W", ["1", "1", "0"]), pt("T", ["0", "1", "0"]), pt("K", ["0", "0", "1"]),
+        seg("U", "V"), seg("V", "W"), seg("W", "T"), seg("T", "U"), seg("K", "U"),
+      ],
+      events: [{ step_index: 0, action: "CREATE", object: "U", depends: [] }],
+      free_objects: ["U", "V", "W", "T", "K"],
+    } as unknown as Scene3D;
+    attachHybridViewToScene(scene, {
+      source_provenance: [
+        { id: "p1", fn: "rhombus", args: { vertices: ["U", "V", "W", "T"], side: "2a" }, quotes: ["đáy UVWT là hình thoi cạnh 2a"] },
+        { id: "p3", fn: "vertex_angle", args: { vertex: "V", rays: ["U", "W"], value: "60", unit: "deg" }, quotes: ["góc UVW bằng 60°"] },
+        { id: "p4", fn: "segment_length", args: { segment: ["K", "U"], value: "3a" }, quotes: ["KU = 3a"] },
+      ],
+    } as never);
+    const texts = givenQuantitiesSummary(scene, 0).map((g) => g.text);
+    expect(texts).toEqual(expect.arrayContaining(["UV = 2a", "∠UVW = 60°", "KU = 3a"]));
   });
 });

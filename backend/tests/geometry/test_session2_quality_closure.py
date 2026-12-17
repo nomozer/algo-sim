@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -520,24 +521,91 @@ def test_reused_projection_foot_never_renders_doubled_segment_prefix() -> None:
 # ---------------------------------------------------------------------------
 # Phase G (FICQQ §7-§9): Sphere Great-Circle Foundation & Volume/Surface Distinction
 # ---------------------------------------------------------------------------
-def test_sphere_great_circle_normal_exact_gram_orthogonality() -> None:
+def _world_chart(g: tuple[tuple[Fraction, ...], ...]) -> tuple[list[list[float]], list[list[float]]]:
+    """Independent float realisation of a chart, as the renderer does it: T (TᵀT = G) for points, T⁻ᵀ for covectors."""
+    import math
+
+    G = [[float(x) for x in row] for row in g]
+    l00 = math.sqrt(G[0][0])
+    l10, l20 = G[1][0] / l00, G[2][0] / l00
+    l11 = math.sqrt(G[1][1] - l10 * l10)
+    l21 = (G[2][1] - l20 * l10) / l11
+    l22 = math.sqrt(G[2][2] - l20 * l20 - l21 * l21)
+    t = [[l00, l10, l20], [0.0, l11, l21], [0.0, 0.0, l22]]
+    # T⁻¹ of an upper-triangular T by back substitution, then transpose.
+    inv = [[0.0] * 3 for _ in range(3)]
+    for col in range(3):
+        for i in (2, 1, 0):
+            rhs = (1.0 if i == col else 0.0) - sum(t[i][k] * inv[k][col] for k in range(i + 1, 3))
+            inv[i][col] = rhs / t[i][i]
+    return t, [[inv[j][i] for j in range(3)] for i in range(3)]
+
+
+def _apply(m: list[list[float]], v: E.Vec3) -> list[float]:
+    vv = (float(v.x), float(v.y), float(v.z))
+    return [sum(m[i][k] * vv[k] for k in range(3)) for i in range(3)]
+
+
+_OBLIQUE_METRIC = (
+    (Fraction(2), Fraction(1, 2), Fraction(0)),
+    (Fraction(1, 2), Fraction(3), Fraction(1, 3)),
+    (Fraction(0), Fraction(1, 3), Fraction(5)),
+)
+
+
+def test_sphere_great_circle_plane_contains_its_radius_in_world_space() -> None:
+    """`circle3.normal` is a plane covector (renderer maps it by T⁻ᵀ): the great circle drawn for a radius must contain the
+    radius endpoint once realised in world space, under any chart (regression: a G-orthogonal VECTOR missed it)."""
     from app.simulation.construction.educational_presentation import compute_sphere_great_circle_normal
 
-    oblique_metric = M.Metric((
-        (Fraction(2), Fraction(1, 2), Fraction(0)),
-        (Fraction(1, 2), Fraction(3), Fraction(1, 3)),
-        (Fraction(0), Fraction(1, 3), Fraction(5)),
-    ))
-    for chart in (_EYE, oblique_metric):
-        with M.using(chart):
-            for rv in (
-                E.Vec3(Fraction(3), Fraction(0), Fraction(0)),
-                E.Vec3(Fraction(0), Fraction(4), Fraction(0)),
-                E.Vec3(Fraction(1), Fraction(-2), Fraction(3)),
-            ):
-                n = compute_sphere_great_circle_normal(rv, chart)
-                assert n is not None and not n.is_zero()
-                assert M.dot(rv, n) == 0
+    for g in (tuple(tuple(Fraction(int(i == j)) for j in range(3)) for i in range(3)), _OBLIQUE_METRIC):
+        t, t_inv_t = _world_chart(g)
+        for rv in (
+            E.Vec3(Fraction(3), Fraction(0), Fraction(0)),
+            E.Vec3(Fraction(0), Fraction(4), Fraction(0)),
+            E.Vec3(Fraction(0), Fraction(0), Fraction(5)),
+            E.Vec3(Fraction(1), Fraction(-2), Fraction(3)),
+            E.Vec3(Fraction(-7, 2), Fraction(1, 3), Fraction(0)),
+        ):
+            n = compute_sphere_great_circle_normal(rv)
+            assert n is not None and not n.is_zero()
+            import math
+
+            r_w, n_w = _apply(t, rv), _apply(t_inv_t, n)
+            cos = abs(sum(a * b for a, b in zip(r_w, n_w))) / (
+                math.sqrt(sum(a * a for a in r_w)) * math.sqrt(sum(b * b for b in n_w))
+            )
+            assert cos < 1e-12, (g, rv, n, cos)
+
+
+def test_circle_membership_check_flags_a_circle_missing_its_defining_point() -> None:
+    """Fault injection for the shared validator helper: a defining point off the circle's plane or radius is reported."""
+    from app.simulation.construction.educational_presentation import circle3_membership_issues
+
+    chart = M.Metric(_OBLIQUE_METRIC)
+    pts = {"I": ["0", "0", "0"], "U": ["1", "-2", "3"]}
+    r = E.Vec3(Fraction(1), Fraction(-2), Fraction(3))
+    y_axis = E.Vec3(Fraction(0), Fraction(1), Fraction(0))
+    with M.using(chart):
+        rs = M.dot(r, r)
+    good_n = r.cross(y_axis)
+    bad_n = chart.covector(r).cross(y_axis)  # pre-fix formula: a G-orthogonal VECTOR emitted where a covector is expected
+
+    def scene(n: E.Vec3) -> list[dict]:
+        return [
+            {"id": "I", "type": "point3", "xyz": pts["I"]},
+            {"id": "U", "type": "point3", "xyz": pts["U"]},
+            {"id": "gc", "type": "circle3", "center": pts["I"], "radius_sq": str(rs),
+             "normal": [str(n.x), str(n.y), str(n.z)], "depends": ["I", "U"]},
+        ]
+
+    assert circle3_membership_issues(scene(good_n), chart) == []
+    bad = circle3_membership_issues(scene(bad_n), chart)
+    assert [b["circle_id"] for b in bad] == ["gc"] and bad[0]["point_id"] == "U"
+    # A point at the wrong distance is reported too, even when it lies on the plane.
+    wrong_r = scene(good_n)
+    wrong_r[2]["radius_sq"] = str(rs * 4)
+    assert [b["point_id"] for b in circle3_membership_issues(wrong_r, chart)] == ["U"]
 
 
 def test_derived_spheres_emit_and_retire_great_circle_step_with_pedagogy() -> None:
@@ -1132,6 +1200,8 @@ def test_sphere_plane_intersection_ignores_future_coincident_center() -> None:
     seg_oh = sc_objs["seg_sph_dist_H_sec"]
     assert seg_oh["endpoint_ids"] == ["O_early", "H_sec"]
     assert "O_late" not in seg_oh["depends"]
+    # The centre-to-plane segment carries its exact ⊥ witness (the cutting plane has no named vertices to span it).
+    assert (seg_oh.get("perpendicular_witness") or {}).get("rule") == "sphere_center_plane_projection", seg_oh.get("perpendicular_witness")
 
 
 def test_collect_uncreated_deps_topo_orders_multihop_witness_dependencies() -> None:
@@ -1669,3 +1739,293 @@ def test_c175_phase_b_skew_common_perp_clean_learner_names() -> None:
 
 
 
+
+
+def _v(*xs: object) -> E.Vec3:
+    return E.Vec3(*(Fraction(str(x)) for x in xs))
+
+
+_HEX_CHART = M.Metric((
+    (Fraction(1), Fraction(-1, 2), Fraction(0)),
+    (Fraction(-1, 2), Fraction(1), Fraction(0)),
+    (Fraction(0), Fraction(0), Fraction(1)),
+))
+
+
+@pytest.mark.parametrize(
+    ("prompt", "vids", "pts", "unit", "expected"),
+    [
+        # The source states no length: the internal frame scale is never presented as a given side.
+        ("Cho hình chóp S.ABCD có đáy ABCD là hình vuông và cạnh bên SA vuông góc với (ABCD). Tính khoảng cách từ điểm A đến mặt phẳng (SCD).",
+         "ABCD", [_v(0, 0, 0), _v(5, 0, 0), _v(5, 5, 0), _v(0, 5, 0)], "1", "Dựng hình vuông ABCD."),
+        # MQ is the given diagonal of MNQP; the derived side NQ is not given data.
+        ("Cho hình chóp K.MNQP có đáy MNQP là hình chữ nhật với MN = 3a, MQ = 4a, cạnh bên KM vuông góc với mặt phẳng (MNQP) và KM = 6a.",
+         "MNQP", [_v(0, 0, 0), _v(3, 0, 0), _v(3, 1, 0), _v(0, 1, 0)], "a", None),
+        ("Cho hình chóp K.UVWT có đáy UVWT là hình thoi cạnh 2a, góc UVW bằng 60°, cạnh bên KU vuông góc với đáy và KU = 3a.",
+         "UVWT", None, "a", "Dựng hình thoi UVWT cạnh 2a, ∠UVW = 60°."),
+        ("Cho hình chóp T.ABC có đáy ABC là tam giác vuông cân tại B, AB = 2a, cạnh bên TA vuông góc với đáy và TA = 2a√2.",
+         "ABC", [_v(0, 0, 0), _v(2, 0, 0), _v(2, 2, 0)], "a", "Dựng tam giác ABC vuông tại B, AB = 2a."),
+        ("Cho hình chóp S.ABC có đáy ABC là tam giác vuông cân tại B với BA = BC = a, SA vuông góc với (ABC) và SA = a√3.",
+         "ABC", [_v(0, 0, 0), _v(1, 0, 0), _v(1, 1, 0)], "a", "Dựng tam giác ABC vuông tại B, BA = a và BC = a."),
+        ("Cho hình chóp tứ giác đều Q.EFGH có cạnh đáy bằng 6a và chiều cao QO = 3a√3.",
+         "EFGH", [_v(0, 0, 0), _v(6, 0, 0), _v(6, 6, 0), _v(0, 6, 0)], "a", "Dựng hình vuông EFGH cạnh 6a."),
+        # "cạnh bên" is a lateral edge: it never states the side of the base.
+        ("Cho hình chóp tứ giác đều S.ABCD có cạnh bên bằng 2a và góc giữa cạnh bên và đáy bằng 60°.",
+         "ABCD", [_v(0, 0, 0), _v(1, 0, 0), _v(1, 1, 0), _v(0, 1, 0)], "a", "Dựng hình vuông ABCD."),
+    ],
+)
+def test_base_step_states_only_source_given_dimensions(prompt, vids, pts, unit, expected) -> None:
+    from app.simulation.construction.educational_presentation import _classify_polygon_face_vi, _format_base_given_phrase
+
+    chart = _EYE
+    if vids == "MNQP":  # |e2|² = 7 so that NQ = a√7 and the diagonal MQ = 4a stay rational in the frame
+        chart = M.Metric(((Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(7), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1))))
+    if pts is None:  # rhombus of side 2 in a frame with e1·e2 = −1/2: ∠TUV = 120°, ∠UVW = 60°
+        chart = _HEX_CHART
+        pts = [_v(0, 0, 0), _v(2, 0, 0), _v(2, 2, 0), _v(0, 2, 0)]
+    shape = _classify_polygon_face_vi(pts, chart)
+    title, _ = _format_base_given_phrase(shape, list(vids), pts, chart, unit, {}, problem_text=prompt)
+    if expected is None:
+        assert shape == "hình chữ nhật"
+        assert title == "Dựng hình chữ nhật MNQP với MN = 3a, MQ = 4a.", title
+    else:
+        assert title == expected, title
+
+
+def test_regular_polygon_base_is_named_from_exact_metric() -> None:
+    from app.simulation.construction.educational_presentation import _classify_polygon_face_vi
+
+    # Regular hexagon in the hexagonal frame (Gram e1·e2 = −1/2): vertices are integer combinations of e1, e2.
+    hexagon = [_v(1, 0, 0), _v(1, 1, 0), _v(0, 1, 0), _v(-1, 0, 0), _v(-1, -1, 0), _v(0, -1, 0)]
+    assert _classify_polygon_face_vi(hexagon, _HEX_CHART) == "lục giác đều"
+    assert _classify_polygon_face_vi(hexagon, _EYE) == "đa giác 6 cạnh"
+
+
+def test_given_solid_height_persists_across_later_goals() -> None:
+    prompt = (
+        "Cho hình chóp tứ giác đều T.KLMN có cạnh đáy bằng 6a và chiều cao bằng 4a. "
+        "Tính thể tích khối chóp T.KLMN và bán kính mặt cầu nội tiếp hình chóp T.KLMN."
+    )
+    br, res = _solve(prompt, "GIVEN_HEIGHT_MULTI_GOAL", max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+    heights = [o for o in sc["objects"] if "CONSTRUCT_HEIGHT" in (o.get("formation_roles") or ()) and o.get("type") == "segment3"]
+    assert heights, [o["id"] for o in sc["objects"]]
+    for h in heights:
+        assert (h.get("visibility_lifecycle") or {}).get("hide_after_step") is None, h.get("visibility_lifecycle")
+
+
+_NAMED_DIAGONAL_RE = re.compile(r"(?:đường chéo|cạnh huyền)\s+([A-Z][0-9]*['′]*)([A-Z][0-9]*['′]*)")
+
+
+def _named_segments_unseen(sc: dict) -> list[tuple[int, str]]:
+    """(step, 'XY') for every 'đường chéo XY' / 'cạnh huyền XY' a step text names while no XY segment is visible yet."""
+    names = {str(o["id"]): str(o.get("notation") or o.get("label") or o["id"]) for o in sc["objects"] if o.get("type") == "point3"}
+    first_seen: dict[frozenset, int] = {}
+    for o in sc["objects"]:
+        eps = o.get("endpoint_ids") or ()
+        lc = o.get("visibility_lifecycle") or {}
+        if o.get("type") == "segment3" and len(eps) == 2 and lc.get("first_step") is not None and lc["first_step"] >= 0:
+            key = frozenset(names.get(str(e), str(e)) for e in eps)
+            first_seen[key] = min(first_seen.get(key, 10**6), int(lc["first_step"]))
+    out = []
+    for ev in sc.get("events") or ():
+        sidx = int(ev.get("step_index") or 0)
+        for k in ("learner_text", "pedagogical_subtitle", "justification_text"):
+            for m in _NAMED_DIAGONAL_RE.finditer(str(ev.get(k) or "")):
+                if first_seen.get(frozenset((m.group(1), m.group(2))), 10**6) > sidx:
+                    out.append((sidx, m.group(1) + m.group(2)))
+    return out
+
+
+@pytest.mark.parametrize("prompt", [
+    "Cho hình chóp tứ giác đều T.KLMN có cạnh đáy bằng 6a và chiều cao bằng 4a. Tính thể tích khối chóp T.KLMN.",
+    "Cho hình chóp P.EFGH có đáy EFGH là hình chữ nhật với EF = 3a, EH = 4a. Cạnh bên PE vuông góc với mặt phẳng đáy (EFGH) và PE = 5a. Tính bán kính mặt cầu ngoại tiếp hình chóp P.EFGH.",
+])
+def test_step_never_names_an_undrawn_diagonal(prompt: str) -> None:
+    br, res = _solve(prompt, "NAMED_DIAGONAL", max_plans=1)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+    assert any(_NAMED_DIAGONAL_RE.search(t) for t in _all_step_texts(sc)), "fixture must exercise a named diagonal"
+    assert _named_segments_unseen(sc) == []
+
+
+_PERP_PRODUCERS = ("op.project_point_to_plane", "op.project_point_to_line", "perp_face_altitude_witness")
+
+
+@pytest.mark.parametrize("prompt", [
+    "Xét hình chóp D.MNP có đáy MNP là tam giác vuông tại N, MN = 6a, NP = 8a, cạnh bên DM vuông góc với mặt phẳng đáy (MNP) và DM = 6a. Tính khoảng cách từ điểm M đến mặt phẳng (DNP).",
+    "Cho hình chóp K.MNQP có đáy MNQP là hình chữ nhật với MN = 3a, MQ = 4a, cạnh bên KM vuông góc với mặt phẳng (MNQP) và KM = 6a. Tính khoảng cách từ điểm M đến mặt phẳng (KQP).",
+    "Cho hình chóp M.NPQ có đáy NPQ là tam giác đều cạnh 4a, cạnh bên MN vuông góc với (NPQ) và MN = 2a√3. Gọi I là trung điểm của PQ. Tính góc giữa đường thẳng MI và mặt phẳng (NPQ) và khoảng cách từ N đến mặt phẳng (MPQ).",
+])
+def test_every_perpendicular_foot_segment_carries_an_exact_witness(prompt: str) -> None:
+    br, res = _solve(prompt, "PERP_WITNESS", max_plans=3)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    missing = []
+    for i, plan in enumerate(res.plans):
+        sc = compile_proof_graph_to_scene3d(br.frame, plan.proof_graph, plan.presentation_graph)
+        missing += [(i, o["id"]) for o in sc["objects"]
+                    if o.get("type") == "segment3" and o.get("producer") in _PERP_PRODUCERS and not o.get("perpendicular_witness")]
+    assert missing == []
+
+
+def test_plane_spanning_triple_skips_collinear_prefix() -> None:
+    from app.simulation.construction.educational_presentation import plane_spanning_triple
+
+    pts = {"A": _v(0, 0, 0), "B": _v(1, 0, 0), "C": _v(2, 0, 0), "D": _v(0, 1, 0)}
+    assert plane_spanning_triple(["A", "B", "C", "D"], pts) == ["A", "B", "D"]
+    assert plane_spanning_triple(["A", "B", "C"], pts) == ["A", "B", "C"]  # none span: caller's certificate refuses
+
+
+@pytest.mark.parametrize("prompt", [
+    "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, cạnh bên SA vuông góc với (ABC) và SA = a√3. Gọi M là trung điểm của BC. Tính góc giữa đường thẳng SM và mặt phẳng (ABC) và khoảng cách từ A đến mặt phẳng (SBC).",
+    "Cho hình chóp M.NPQ có đáy NPQ là tam giác đều cạnh 4a, cạnh bên MN vuông góc với (NPQ) và MN = 2a√3. Gọi I là trung điểm của PQ. Tính góc giữa đường thẳng MI và mặt phẳng (NPQ) và khoảng cách từ N đến mặt phẳng (MPQ).",
+])
+def test_existing_points_and_segments_are_reused_not_rebuilt(prompt: str) -> None:
+    from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle
+
+    br, res = _solve(prompt, "REUSE_NOT_REBUILD", max_plans=3)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    # A reused object stays valid for every goal that uses it (the /api/analyze bundle gate).
+    mv = compile_multiplan_scene3d_bundle(br.frame, res.plans, deduplicate_isomorphic=True)["multiplan_validation"]
+    assert mv["valid"], mv["issues"]
+    for i, plan in enumerate(res.plans):
+        sc = compile_proof_graph_to_scene3d(br.frame, plan.proof_graph, plan.presentation_graph)
+        by_xyz: dict[tuple, list[str]] = {}
+        for o in sc["objects"]:
+            if o.get("type") == "point3" and o.get("xyz"):
+                by_xyz.setdefault(tuple(str(c) for c in o["xyz"]), []).append(o["id"])
+        assert [ids for ids in by_xyz.values() if len(ids) > 1] == [], f"plan {i}: coincident points"
+        by_pair: dict[frozenset, list[str]] = {}
+        for o in sc["objects"]:
+            if o.get("type") == "segment3" and len(o.get("endpoint_ids") or ()) == 2:
+                by_pair.setdefault(frozenset(o["endpoint_ids"]), []).append(o["id"])
+        assert [ids for ids in by_pair.values() if len(ids) > 1] == [], f"plan {i}: duplicated segments"
+
+        # A drawn line never re-draws a segment drawn before it, and no step "joins" two points a drawn line already joins.
+        xyz = {o["id"]: [Fraction(str(c)) for c in o["xyz"]] for o in sc["objects"] if o.get("type") == "point3" and o.get("xyz")}
+        drawn = [o for o in sc["objects"] if o.get("visual_role") != "superseded_math_helper"
+                 and (o.get("visibility_lifecycle") or {}).get("first_step", -1) >= 0]
+        first = {o["id"]: o["visibility_lifecycle"]["first_step"] for o in drawn}
+
+        def on_line(ln: dict, pid: str) -> bool:
+            p0, d = [Fraction(str(c)) for c in ln["point"]], [Fraction(str(c)) for c in ln["direction"]]
+            v = [a - b for a, b in zip(xyz[pid], p0)]
+            return v[1] * d[2] - v[2] * d[1] == 0 and v[2] * d[0] - v[0] * d[2] == 0 and v[0] * d[1] - v[1] * d[0] == 0
+
+        lines = [o for o in drawn if o.get("type") == "line3" and o.get("point") and o.get("direction")]
+        segs = [o for o in drawn if o.get("type") == "segment3" and len(o.get("endpoint_ids") or ()) == 2
+                and all(e in xyz for e in o["endpoint_ids"])]
+        # (edge-carrier lines are clamped to their edge by the renderer; see scene3d-marker-integrity B.2)
+        redraws = [(ln["id"], s["id"]) for ln in lines for s in segs
+                   if ln.get("producer") in _PERP_PRODUCERS
+                   and first[ln["id"]] > first[s["id"]] and all(on_line(ln, e) for e in s["endpoint_ids"])]
+        assert redraws == [], f"plan {i}: line re-draws an earlier segment {redraws}"
+        names = {o["id"]: str(o.get("notation") or o["id"]) for o in sc["objects"] if o.get("type") == "point3"}
+        for ev in sc["events"]:
+            k = int(ev.get("step_index") or 0)
+            for m in re.finditer(r"Nối (?:đoạn thẳng )?([A-Z]['′]?)([A-Z]['′]?)\b", str(ev.get("learner_text") or "")):
+                pts = [pid for pid, nm in names.items() if nm in (m.group(1), m.group(2))]
+                assert not any(first[ln["id"]] < k and len(pts) == 2 and all(on_line(ln, p) for p in pts) for ln in lines), \
+                    f"plan {i} step {k}: joins {m.group(0)} already on a drawn line"
+
+
+
+@pytest.mark.parametrize("kind", ["cylinder", "cone"])
+def test_curved_lateral_step_names_only_drawn_objects(kind: str) -> None:
+    from types import SimpleNamespace
+
+    from app.simulation.construction.educational_presentation import describe_curved_or_solid_goal_observation
+    from app.simulation.construction.objects import CurvedSolidWitness
+
+    o, s = E.Vec3(0, 0, 0), E.Vec3(0, 0, 7)
+    wit = CurvedSolidWitness(kind=kind, anchor=o, apex_or_top=s, radius_sq=Fraction(9))
+    pg = SimpleNamespace(objects={
+        "csolid_main": SimpleNamespace(object_kind="curved_solid3", exact_value=wit),
+        "O": SimpleNamespace(object_kind="point3", exact_value=o),
+        "S_ax": SimpleNamespace(object_kind="point3", exact_value=s),
+    })
+    frame = SimpleNamespace(planes={}, points={})
+    text = describe_curved_or_solid_goal_observation("curved_solid_lateral_area", pg, frame, {"O": "O", "S_ax": "S"})
+    assert text and "mặt xung quanh" in text
+    # No radius or generatrix segment is drawn: the step may describe them, never "determine" them as scene objects.
+    assert not text.startswith("Xác định"), text
+    assert ("trục OS" in text) if kind == "cylinder" else ("đỉnh S" in text and "tâm O" in text), text
+
+
+@pytest.mark.parametrize("prompt", [
+    "Cho hình chóp P.EFGH có đáy EFGH là hình chữ nhật với EF = 3a, EH = 4a. Cạnh bên PE vuông góc với mặt phẳng đáy (EFGH) và PE = 5a. Tính bán kính mặt cầu ngoại tiếp hình chóp P.EFGH.",
+])
+def test_axis_and_mediator_plane_show_their_right_angle_at_the_foot(prompt: str) -> None:
+    br, res = _solve(prompt, "AXIS_MEDIATOR_WITNESS", max_plans=3)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    g = br.frame.chart_metric
+    seen = 0
+    for i, plan in enumerate(res.plans):
+        sc = compile_proof_graph_to_scene3d(br.frame, plan.proof_graph, plan.presentation_graph)
+        for o in sc["objects"]:
+            if o.get("producer") not in ("op.line_perp_plane_through_point", "op.plane_through_point_perp_line"):
+                continue
+            seen += 1
+            w = o.get("perpendicular_witness") or {}
+            node = plan.proof_graph.node_map()[o["source"]["proof_node_id"]]
+            assert w.get("foot_id") == node.geometry_context["inputs"]["point"], (i, o["id"], w)
+            u = [Fraction(x) for x in w["marker"]["u"]]
+            v = [Fraction(x) for x in w["marker"]["v"]]
+            dot = sum(a * b for a, b in zip(u, v)) if g is None else sum(u[r] * g.g[r][c] * v[c] for r in range(3) for c in range(3))
+            assert dot == 0 and any(u) and any(v), (i, o["id"], w)
+    assert seen >= 2 * len(res.plans)
+
+
+_INCIDENCE_AXIOM_RE = re.compile(
+    r"qua hai điểm phân biệt luôn|qua ba điểm không thẳng hàng có duy nhất|cắt nhau tại duy nhất một giao điểm"
+    r"|giao nhau tại một điểm chung duy nhất|đúng tỉ số của giả thiết|Theo tính chất (?:lăng trụ đứng|hình lăng trụ), các cạnh bên"
+)
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Cho hình lăng trụ đứng EFG.E'F'G' có đáy EFG là tam giác đều cạnh 4a, cạnh bên EE' = 6a. Tính khoảng cách giữa hai đường thẳng chéo nhau EE' và FG'.",
+        "Cho hình lập phương EFGH.E′F′G′H′ cạnh a. Gọi U, V, W lần lượt là trung điểm của EF, FG và GG′. Dựng thiết diện của hình lập phương với mặt phẳng (UVW).",
+        "Cho hình chóp T.KLMN có đáy KLMN là hình chữ nhật với KL = 9a, LM = 12a, cạnh bên TK vuông góc với đáy và TK = 8a. Tính bán kính mặt cầu ngoại tiếp hình chóp T.KLMN.",
+        "Cho hình nón đỉnh S, tâm đáy O, bán kính đáy R = 6, chiều cao SO = 8. Mặt phẳng (P) song song với mặt phẳng đáy và cách đỉnh S một khoảng bằng 4 cắt hình nón theo đường tròn thiết diện. Tính bán kính đường tròn thiết diện.",
+    ],
+)
+def test_step_justifications_are_reasoning_not_incidence_axioms(prompt: str) -> None:
+    # A justification opens the learner's «Xem giải thích»: an incidence axiom or a restated definition explains nothing.
+    br, res = _solve(prompt, "NO_AXIOM_JUSTIFICATION", max_plans=3)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    for i, plan in enumerate(res.plans):
+        sc = compile_proof_graph_to_scene3d(br.frame, plan.proof_graph, plan.presentation_graph)
+        bad = [(int(st.get("step_index") or 0), st.get("justification_text"))
+               for st in (*sc["formation"]["steps"], *sc["events"])
+               if _INCIDENCE_AXIOM_RE.search(str(st.get("justification_text") or ""))]
+        assert bad == [], f"plan {i}: {bad}"
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Cho hình chóp lục giác đều R.ABCDEF có cạnh đáy bằng 2a và cạnh bên bằng 4a. Tính thể tích khối chóp R.ABCDEF.",
+        "Cho hình chóp P.EFGH có đáy EFGH là hình chữ nhật với EF = 3a, EH = 4a. Cạnh bên PE vuông góc với mặt phẳng đáy (EFGH) và PE = 5a. Tính bán kính mặt cầu ngoại tiếp hình chóp P.EFGH.",
+    ],
+)
+def test_step_text_names_only_points_already_drawn(prompt: str) -> None:
+    # A step never names an object the learner cannot see yet (e.g. "hình chiếu O của đỉnh R" before R is raised).
+    br, res = _solve(prompt, "NAMED_BEFORE_DRAWN", max_plans=3)
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    for i, plan in enumerate(res.plans):
+        sc = compile_proof_graph_to_scene3d(br.frame, plan.proof_graph, plan.presentation_graph)
+        first = {str(o.get("notation") or o["id"]): (o.get("visibility_lifecycle") or {}).get("first_step")
+                 for o in sc["objects"] if o.get("type") == "point3"}
+        late = []
+        for st in sc["formation"]["steps"]:
+            k = int(st.get("step_index") or 0)
+            for lab in set(re.findall(r"(?<![A-Za-zÀ-ỹ])([A-Z][′']?)(?![a-zà-ỹA-Z′'])", str(st.get("learner_text") or ""))):
+                if first.get(lab) is not None and first[lab] > k:
+                    late.append((k, lab, first[lab]))
+        assert late == [], f"plan {i}: {late}"
+    if "lục giác" in prompt:
+        texts = " ".join(str(st.get("learner_text") or "") for st in sc["formation"]["steps"])
+        assert "giao điểm hai đường chéo AD và BE" in texts

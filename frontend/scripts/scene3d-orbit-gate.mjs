@@ -87,8 +87,9 @@ export const NGUONG = {
  * nằm trong hồ sơ ở `protocol.md`). v1 kéo cố định 700 px và đọc sau 250 ms: OrbitControls quay `2π·dx/clientHeight`,
  * nên canvas cao lên (545→683 px) làm cú kéo hụt dưới 360°, còn đuôi damping bị cắt. Từ v2: kéo theo chiều cao, đọc
  * sau khi lắng. v3: trục nhất quán tính theo trọng số góc, tiêu chí lắng theo độ/khung. `NGUONG` giữ nguyên.
+ * v5: xoay camera không được gọi máy chủ (`/api/` — planner, mô hình): đếm fetch/XHR suốt chương trình kéo.
  */
-export const GATE_VERSION = "scene3d-orbit-gate/4";
+export const GATE_VERSION = "scene3d-orbit-gate/5";
 export const KEO = {
   /** Kéo ngang = hệ số × chiều cao canvas ⇒ danh định 1,25 × 360° = 450°, biên cố định trên 360°. */
   NGANG_THEO_CAO: 1.25,
@@ -118,6 +119,8 @@ export const TRANG_THAI = {
   KHONG_ON_DINH: "KHONG_ON_DINH",
   /** v2: cú kéo ngang theo chiều cao không nằm trọn trong canvas — không cắt bớt trong im lặng. */
   KHUNG_HEP: "KHUNG_HEP",
+  /** v5: xoay camera đã gọi máy chủ — dấu ký hiệu thích nghi góc nhìn phải tính tại chỗ, không lập kế hoạch lại. */
+  GOI_MAY_CHU_KHI_XOAY: "GOI_MAY_CHU_KHI_XOAY",
 };
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
@@ -156,6 +159,12 @@ const MOC = `
 (function () {
   var D = { tuThe: [], draws: 0, buffers: 0, programs: 0, xoaBuffers: 0, xoaPrograms: 0, canvasTao: 0, ctxs: 0, moc: '', raf: 0 };
   window.__QUAY__ = D;
+  D.api = 0;   /* v5: không reset theo cửa sổ — đọc hiệu trước/sau toàn bộ chương trình kéo */
+  var laApi = function (u) { return String(u && u.url ? u.url : u).indexOf('/api/') >= 0; };
+  var fGoc = window.fetch;
+  if (fGoc) window.fetch = function (u) { if (laApi(u)) D.api += 1; return fGoc.apply(this, arguments); };
+  var xGoc = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (m, u) { if (laApi(u)) D.api += 1; return xGoc.apply(this, arguments); };
   D.reset = function (nhan) { D.moc = nhan; D.tuThe.length = 0; D.draws = 0;
     D.buffers = 0; D.programs = 0; D.xoaBuffers = 0; D.xoaPrograms = 0; D.canvasTao = 0; };
 
@@ -560,6 +569,7 @@ export async function motCa(sess, fx) {
      đuôi chuyển động của chính loạt bấm "Bước sau" và đọc ra 1,6–2,0°, trông
      y như bộ đo tự bịa — xem chú thích ở `yenTong`. */
   await sleep(2000);
+  const apiTruoc = Number(await sess.eval("window.__QUAY__.api"));
   await dat("yen");
   await sleep(900);
   const yen = await doc();
@@ -605,6 +615,7 @@ export async function motCa(sess, fx) {
   await keo(0, 420, 55);
   await keo(0, 420, 55);
   const lap = await doc();
+  const goiApi = Number(await sess.eval("window.__QUAY__.api")) - apiTruoc;
   const luot1 = [vong, nhieuVong, doc2];
   const capPhatThô = {
     luot1: { tao: luot1.reduce((s, x) => s + x.buffers + x.programs, 0),
@@ -652,11 +663,13 @@ export async function motCa(sess, fx) {
     capPhatThô,
     ctxs: vong.ctxs,
     draws: vong.draws,
+    goiApi,
   };
 }
 
 export function phanLoai(r) {
   if (!r.docDuocCamera) return TRANG_THAI.KHONG_DOC_DUOC_CAMERA;
+  if (r.goiApi > 0) return TRANG_THAI.GOI_MAY_CHU_KHI_XOAY;
   if (r.khungHep) return TRANG_THAI.KHUNG_HEP;
   if (r.khongOnDinh) return TRANG_THAI.KHONG_ON_DINH;
   if (r.draws === 0) return TRANG_THAI.CANH_RONG;
@@ -728,7 +741,7 @@ export async function chay() {
       console.log(`  ${tag}: ${r.trangThai}  vòng=${r.vongNgangDo.toFixed(0)}°  `
         + `trục=${r.trucTen}${JSON.stringify(r.trucQuayVec)} ‖${r.chuanTruc.toFixed(3)}‖  `
         + `cos∈[${r.cucMin.toFixed(2)},${r.cucMax.toFixed(2)}]  `
-        + `snap=${r.snap}  cấp phát=${r.capPhat}  yên=${r.yenTong.toFixed(1)}°`);
+        + `snap=${r.snap}  cấp phát=${r.capPhat}  yên=${r.yenTong.toFixed(1)}°  api=${r.goiApi ?? 0}`);
     }
     await sess.close();
   } finally { sv.close(); }

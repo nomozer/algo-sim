@@ -185,7 +185,7 @@ def test_phase2_simulated_freeze_dry_run_in_tmp_path(
         json.dumps(dry_exp, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    assert dry_snap["cache_version"] == "176"
+    assert dry_snap["cache_version"] == __import__("app.main", fromlist=["CACHE_VERSION"]).CACHE_VERSION
     assert dry_exp["status"] == "DEVELOPMENT_PENDING_COORDINATED_FREEZE"
     assert HISTORICAL_C166_PATH.read_bytes() == before_bytes
 

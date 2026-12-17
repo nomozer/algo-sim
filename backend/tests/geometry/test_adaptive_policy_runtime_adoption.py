@@ -16,7 +16,7 @@ Covers all 15 §16 requirements deterministically with ALLOW_LIVE_AI=0:
  12. Artifact identity & fail-closed validation (SHA-256 mismatch, corrupted weights, schema mismatch)
  13. Product-path payload parity & Option D compile_single_verified_plan_payload parity
  14. Complete bundle timing boundaries & milestone monotonicity
- 15. Per-search cache isolation & CACHE_VERSION=="176" lock preservation
+ 15. Per-search cache isolation & CACHE_VERSION ≥ 176 lock preservation
 """
 from __future__ import annotations
 
@@ -44,6 +44,7 @@ import build_fresh_closed_loop_eval_splits as BF  # noqa: E402
 import collect_and_train_closed_loop_policy as CT  # noqa: E402
 import run_adaptive_cycle0_repro_and_option_b as C0  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
+from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 V5_PATH = C0.V5_PATH
 MS_V1_PATH = C0.MS_V1_PATH
@@ -393,7 +394,7 @@ def test_14_complete_bundle_timing_boundaries_and_milestones() -> None:
 def test_15_per_search_cache_isolation_and_cache_version_intact() -> None:
     from app.main import CACHE_VERSION  # noqa: E402
 
-    assert str(CACHE_VERSION) == "176"
+    assert_cache_policy_at_least("176")
     pol = P.load_policy_artifact(MS_V1_PATH, expected_sha256=C0.MS_V1_SHA)
     planner = DynamicConstructionPlanner(mode="v2")
     fr_ortho, gs_ortho = _make_reg_sq_pyr("T15_ORTHO")

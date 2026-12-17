@@ -2136,7 +2136,7 @@ export function buildObject3D(
     const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
     const laDuongVuongGoc = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
     const laDuongChinh = !vaiNhanChungChuaToi && (sceneContext
-      ? isStudiedSpatialLineOrSegment(sceneContext, o)
+      ? isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects)
       : isPrimarySpatialLine(o));
     const mauDuong = laGiaoTuyen
       ? netMien(MAU.sectionOutline)
@@ -2145,7 +2145,7 @@ export function buildObject3D(
         : laDuongChinh
           ? net(MAU.studiedLine)
           : sceneContext
-            ? net(classifySceneObjectSemantics(sceneContext, o).strokeColor)
+            ? net(classifySceneObjectSemantics(sceneContext, o, currentStep ?? Infinity).strokeColor)
             : net(MAU.line);
     const coNetDut = beDayNet(diemNen, 1) / SECTION_STROKE_RATIO * NET_DUT_TI_LE;
     let coreA = a;
@@ -2251,7 +2251,7 @@ export function buildObject3D(
     // Given edge reused as a witness: structural stroke until the step that establishes it (same gate as the policy).
     const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
     const laVuongGocChungNhan = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
-    const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o));
+    const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects));
     const laCanhBienKhoi = !laGiaoTuyen
       && !laVuongGocChungNhan
       && !laDoanXet
@@ -2265,7 +2265,7 @@ export function buildObject3D(
           : laDoanXet
             ? net(MAU.studiedLine)
             : sceneContext
-              ? net(classifySceneObjectSemantics(sceneContext, o).strokeColor)
+              ? net(classifySceneObjectSemantics(sceneContext, o, currentStep ?? Infinity).strokeColor)
               : net(MAU.line);
     const coNetDut = (beDayNet(diemNen, 1) / SECTION_STROKE_RATIO) * NET_DUT_TI_LE;
     // Nhường nét cho cạnh chuẩn của khối (`doanNhuongCanh`): chỉ còn vùng bấm.
@@ -6016,7 +6016,7 @@ function applySelectionStylingInPlace(params: {
     if (!src || (src.type !== "segment3" && src.type !== "line3")) return false;
     return (
       isCertifiedPerpendicularLinearObject(scene, src)
-      || isStudiedSpatialLineOrSegment(scene, src)
+      || isStudiedSpatialLineOrSegment(scene, src, hienTai)
       || isIntersectionLineOrSegment(src, scene)
       || isPrimarySpatialLine(src, scene)
     );
@@ -11098,7 +11098,7 @@ export function Scene3DWorkspace({
       if (!src || (src.type !== "segment3" && src.type !== "line3")) return false;
       return (
         isCertifiedPerpendicularLinearObject(scene, src)
-        || isStudiedSpatialLineOrSegment(scene, src)
+        || isStudiedSpatialLineOrSegment(scene, src, hienTai)
         || isIntersectionLineOrSegment(src, scene)
         || isPrimarySpatialLine(src, scene)
       );
@@ -11108,7 +11108,7 @@ export function Scene3DWorkspace({
       if (isCertifiedPerpendicularLinearObject(scene, o)) {
         return 3;
       }
-      if (isStudiedSpatialLineOrSegment(scene, o) || isPrimarySpatialLine(o, scene)) return 2;
+      if (isStudiedSpatialLineOrSegment(scene, o, hienTai) || isPrimarySpatialLine(o, scene)) return 2;
       return 1;
     };
     const { ca: defaultEdgeColors, khuc: defaultKhuc } = toSangCanhChuan(

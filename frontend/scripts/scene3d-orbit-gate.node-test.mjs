@@ -38,8 +38,8 @@ function quayRoiDuoi() {
   return tuThe;
 }
 
-test("identity is v4 (frame counter = display frames, gate heartbeat; thresholds unchanged)", () => {
-  assert.equal(GATE_VERSION, "scene3d-orbit-gate/4");
+test("identity is v5 (v4 + no server call while orbiting; thresholds unchanged)", () => {
+  assert.equal(GATE_VERSION, "scene3d-orbit-gate/5");
 });
 
 test("thresholds are exactly v1's", () => {
@@ -105,4 +105,6 @@ test("v1 classifications are unchanged", () => {
   assert.equal(phanLoai({ ...dat(), huong: { tren: true, duoi: false } }), TRANG_THAI.THIEU_HUONG_NHIN);
   assert.equal(phanLoai({ ...dat(), snap: 1 }), TRANG_THAI.CO_SNAP);
   assert.equal(phanLoai({ ...dat(), capPhat: 1 }), TRANG_THAI.TU_KHOP_KHUNG);
+  assert.equal(phanLoai({ ...dat(), goiApi: 1 }), TRANG_THAI.GOI_MAY_CHU_KHI_XOAY);   // orbit never re-plans
+  assert.equal(phanLoai({ ...dat(), goiApi: 0 }), TRANG_THAI.DAT);
 });

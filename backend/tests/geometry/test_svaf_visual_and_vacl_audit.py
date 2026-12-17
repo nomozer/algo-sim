@@ -119,7 +119,7 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     )
     assert str(hist_lock["cache_version"]) == "166"
     assert res["rel98_sha256"] == "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
-    assert res["cache_version"] == "176"
+    assert res["cache_version"] == __import__("app.main", fromlist=["CACHE_VERSION"]).CACHE_VERSION
     assert res["holdout_leaks"] == 0
 
 

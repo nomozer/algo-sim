@@ -12,7 +12,7 @@
 
 ## 2. Active Evaluation Candidate & Cache Identity
 - **Frozen active candidate (`EVALUATION_CANDIDATE.json`):** **`176`** (`188` measured files, `tree_hash = f77d2c6b082af7b05b764815a7f664383632949c4923a210443d3189ecc0dcd5`, `SEALED = DA_NIEM_PHONG`).
-- **Locked cache version:** `"176"` (`semantic_environment_hash = 54dd0d413bb4829b5fd92cd004dd03c7f0970e67ddb6414372746937611632b0`, LF SHA-256 `509c844865c65fdd8a377b5f91df47a7860b2a26ea2307d2272876a9f283a4b7`; `175:route-d*` rows MISS). The frontend-only fix `15933b8bc` did not change served backend content, so no bump. [`reproducibility.md`](evaluation/reproducibility.md) records the verification commands and historical identities.
+- **Locked cache version:** `"177"` (`semantic_environment_hash = 1b8c6ec58129bf5c39d69ca3fe7a78b21b86011fb26ac5de9fe557c4ab7afcb9`, LF SHA-256 `dce7c64bae07d700403827f0b1627d1034a30404ec793ec73361c5a9d13914ed`; `176:route-d*` rows MISS, `tests/test_cache_step_explanation_invalidation.py`). The served Scene3D changed (step explanations, construction witnesses, goal groups, base title, step text), so the presentation surface moved. [`reproducibility.md`](evaluation/reproducibility.md) records the verification commands and historical identities.
 - **Preserved References:** Tag `research-candidate-168` (`0d12515989a7863344449bf13f0c8af72acb1098`), Candidates `169`–`175`, preview fixture bundles `fixtures-hybrid-preview-v168` / `v175`, Windows ACL-locked `fixtures-hybrid-preview-v174` (archived at `<storage_root>/archive/docs-restructure-c175/`). Runtime fixtures now live under `tests/fixtures/geometry/`; script outputs go to `<storage_root>/evidence/script-runs/`.
 
 ## 3. Runtime & Model Configuration

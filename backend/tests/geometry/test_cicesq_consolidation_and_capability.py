@@ -29,6 +29,7 @@ from app.simulation.construction.state import InitialGeometryFrame, PendingConst
 from app.simulation.construction.verifier import verify_full_proof_and_scene
 from app.simulation.geometry import exact as E, metric as M, section as SEC
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification"
@@ -291,7 +292,7 @@ def test_nine_model2_fallback_fault_scenarios_and_opt_in_profile(monkeypatch: py
     # Defaults untouched + opt-in profile distinct cache namespace
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
-    assert str(CACHE_VERSION) == "176"
+    assert_cache_policy_at_least("176")
     monkeypatch.delenv("AXO_MODEL2_POLICY_PROFILE", raising=False)
     monkeypatch.delenv("AXO_MODEL2_POLICY_PATH", raising=False)
     monkeypatch.delenv("AXO_MODEL2_POLICY_SHA256", raising=False)

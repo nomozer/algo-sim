@@ -1654,6 +1654,12 @@ def _friendly_learner_text(
             "",
         )
         if foot_pt:
+            if foot_pt not in out_objs and "segment" in ((node.geometry_context or {}).get("reused_outputs") or {}):
+                # Foot and segment already drawn: the step adds only the perpendicularity, so it states it.
+                return _normalize_vi_math_prose(
+                    f"Ta có {sym(p)}{sym(foot_pt)} ⊥ {fn(tgt)} tại {sym(foot_pt)}, nên {sym(foot_pt)} là hình chiếu vuông góc của {sym(p)} "
+                    f"{'lên' if op_id == 'op.project_point_to_plane' else 'trên'} {fn(tgt)}."
+                )
             if foot_pt not in out_objs:
                 return _normalize_vi_math_prose(
                     f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)} tại hình chiếu {sym(foot_pt)} đã xác định, thu được đoạn vuông góc {sym(p)}{sym(foot_pt)}."
@@ -1906,7 +1912,9 @@ def classify_auxiliary_objects(proof_graph: ConstructionProofGraph) -> dict[str,
         op = str(src.producing_operation_id or "") if src else ""
         out_objs = list(src.output_objects) if src else []
         sib_used = any(s != oid and s in used_inputs for s in out_objs)
-        sib_seg = [s for s in out_objs if s != oid and s in proof_graph.objects and proof_graph.objects[s].object_kind == "segment3"]
+        # A reused foot segment is still this node's segment: the co-emitted carrier line only re-draws it.
+        reused = list(((src.geometry_context or {}).get("reused_outputs") or {}).values()) if src else []
+        sib_seg = [s for s in (*out_objs, *reused) if s != oid and s in proof_graph.objects and proof_graph.objects[s].object_kind == "segment3"]
         ref_consumers = [
             nd.node_id
             for nd in proof_graph.nodes
@@ -2084,6 +2092,21 @@ def project_to_presentation_graph(
         filtered_out = tuple(oid for oid in raw_out_objs if oid not in suppressed_ids)
         # Safety invariant: only keep suppression if at least one non-suppressed object remains (or node produces none)
         out_objs = filtered_out if (filtered_out or not raw_out_objs) else raw_out_objs
+        if node.producing_operation_id in ("op.project_point_to_line", "op.project_point_to_plane") and not any(
+            o in proof_graph.objects and proof_graph.objects[o].object_kind == "segment3" for o in out_objs
+        ):
+            reused_seg = next(
+                (s for s in ((node.geometry_context or {}).get("reused_outputs") or {}).values()
+                 if s in proof_graph.objects and proof_graph.objects[s].object_kind == "segment3"),
+                None,
+            )
+            if reused_seg:
+                # The foot segment was drawn earlier; its carrier line runs through it and past both ends: present the
+                # segment only. (A segment created by this node keeps the line, which the adapter retires in-step.)
+                out_objs = tuple(dict.fromkeys(
+                    reused_seg if proof_graph.objects.get(o) and proof_graph.objects[o].object_kind == "line3" else o
+                    for o in out_objs
+                ))
         any_aux = any(
             (oid in proof_graph.objects and proof_graph.objects[oid].origin == "AUXILIARY_CONSTRUCTION")
             for oid in out_objs

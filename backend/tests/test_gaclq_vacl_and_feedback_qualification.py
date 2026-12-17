@@ -66,6 +66,7 @@ from app.simulation.construction.vacl.schema import (  # noqa: E402
 )
 from app.simulation.construction.vacl.trainer import train_continual_rel98_candidate  # noqa: E402
 from app.simulation.geometry_functions import feedback_dataset as FD, step_editor as SE  # noqa: E402
+from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 REL98_PATH = BACKEND_DIR / P.UNIFIED_REL98_MODEL2_POLICY_PATH
 FROZEN_REL98_FILE_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
@@ -726,7 +727,7 @@ def test_gaclq_s12_s13_precondition_gate_five_states_and_frozen_invariants(
     # Frozen production & research baseline invariants preserved
     assert DEFAULT_VACL_MODE == "off"
     assert resolve_vacl_mode(None) == "off"
-    assert app_main.CACHE_VERSION == "176"
+    assert_cache_policy_at_least("176")
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"

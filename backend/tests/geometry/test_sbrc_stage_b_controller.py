@@ -28,6 +28,7 @@ from app.simulation.construction.presentation_adapter import (
 )
 from app.simulation.construction.state import PendingConstruction, build_initial_frame
 from app.simulation.construction.verifier import verify_full_proof_and_scene
+from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 P75_JSON = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
@@ -74,7 +75,7 @@ def _run(cid: str, engine: str, guide=None, **kw):
 def test_product_defaults_and_frozen_engine_unchanged() -> None:
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
-    assert str(CACHE_VERSION) == "176"
+    assert_cache_policy_at_least("176")
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     assert SearchBudget().stage_b_max_expansions is None and SearchBudget().stage_b_progress_window is None
     assert "stage_b_progress_window" not in P.SEARCH_ENGINES[FROZEN] and "stage_b_max_expansions" not in P.SEARCH_ENGINES[FROZEN]

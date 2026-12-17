@@ -40,6 +40,7 @@ from app.simulation.geometry import exact as E  # noqa: E402
 from app.simulation.geometry import measure as MS  # noqa: E402
 from app.simulation.geometry import metric as M  # noqa: E402
 from app.simulation.geometry import radical as R  # noqa: E402
+from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 
 def _make_base_rect_pyramid_frame(case_id: str, extra_pending: tuple[PendingConstruction, ...] = ()):
@@ -219,7 +220,7 @@ def test_agci_targets_closed_and_contract_defaults_preserved() -> None:
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
-    assert str(CACHE_VERSION) == "176"
+    assert_cache_policy_at_least("176")
 
     root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
     agci_splits_path = (Path(root) / "axo-session2-advanced-construction" / "splits" / "agci_splits.json") if root else None

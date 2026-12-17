@@ -13467,13 +13467,22 @@ body:has(.app-root.la-tap-trung) {
 }
 
 /* Hình không duy nhất (đáp số bất biến đã kiểm): nhãn minh họa luôn hiện trên sân khấu, không che canvas. */
-.stage-illustrative-note {
+/* Stage notices stack in one column: each is in flow, so two never paint over each other. */
+.stage-notes {
   position: absolute;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
   max-width: min(560px, calc(100% - 32px));
+  pointer-events: none;
+}
+
+.stage-illustrative-note {
   margin: 0;
   padding: 8px 12px;
   font-size: 12.6px;

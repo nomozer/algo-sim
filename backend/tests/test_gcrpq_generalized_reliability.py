@@ -60,6 +60,7 @@ from app.simulation.geometry_functions.feedback_dataset import (  # noqa: E402
     export_step_feedback_dataset,
     record_step_feedback_attempt,
 )
+from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 FROZEN_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
 FROZEN_REL98_WEIGHTS_SHA256 = "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca"
@@ -460,7 +461,7 @@ def test_gcrpq_h5_frozen_research_and_config_preservation() -> None:
     rel98_bytes = rel98_path.read_bytes()
     assert hashlib.sha256(rel98_bytes).hexdigest() == FROZEN_REL98_SHA256
     assert str(json.loads(rel98_bytes.decode("utf-8")).get("weights_sha256")) == FROZEN_REL98_WEIGHTS_SHA256
-    assert str(app_main.CACHE_VERSION) == "176"
+    assert_cache_policy_at_least("176")
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert DEFAULT_VACL_MODE == "off"

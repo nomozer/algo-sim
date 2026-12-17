@@ -55,6 +55,8 @@ import {
   formatCycleNotation,
   isCertifiedGivenSceneObject,
   isCertifiedPerpendicularLinearObject,
+  buildPedagogicalStepNarration,
+  isStudiedSpatialLineOrSegment,
   modulateSemanticColor,
   pedagogicalStepList,
   planeSolidEdgeIntersections,
@@ -1805,5 +1807,110 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
     const secStep = plan.steps.find((s) => s.targetIds.includes("circ_sec"))!;
     const rolesSec = resolveStepVisualRoles(plan.scene, secStep.anchor, { auxiliaryShown: false, selectedId: null });
     expect(rolesSec.get("sph_main__ref_pt")?.visible).toBe(false);
+  });
+});
+
+describe("studied-line colour follows the step that gives the line its role", () => {
+  const ev = (step_index: number, object: string) =>
+    ({ step_index, action: "create", object, depends: [], explanation: "" }) as unknown as Scene3D["events"][number];
+  const scene: Scene3D = {
+    free_objects: [],
+    objects: [
+      { id: "S", type: "point3", value: ["0", "0", "2"] },
+      { id: "C", type: "point3", value: ["1", "1", "0"] },
+      { id: "A", type: "point3", value: ["0", "0", "0"] },
+      { id: "B", type: "point3", value: ["1", "0", "0"] },
+      { id: "edge_S_C", type: "segment3", endpoint_ids: ["S", "C"], depends: ["S", "C"], formation_roles: ["CONSTRUCT_LATERAL_BOUNDARY"] },
+      { id: "plane_base", type: "plane3", depends: ["A", "B", "C"], point: ["0", "0", "0"], normal: ["0", "0", "1"] },
+      { id: "target_line", type: "line3", depends: ["S", "C"], display_group: ["target"], point: ["0", "0", "2"], direction: ["1", "1", "-2"] },
+      { id: "angle_q", type: "quantity", value: "60", depends: ["target_line", "plane_base"], annotation: { kind: "angle" } },
+    ] as SceneObject[],
+    events: [ev(0, "S"), ev(0, "C"), ev(0, "A"), ev(0, "B"), ev(1, "edge_S_C"), ev(1, "plane_base"), ev(2, "target_line"), ev(3, "angle_q")],
+  };
+  const edge = scene.objects.find((o) => o.id === "edge_S_C")!;
+
+  it("keeps a lateral edge structural until its target line and angle are on screen", () => {
+    expect(isStudiedSpatialLineOrSegment(scene, edge, objectsAt(scene, 1))).toBe(false);
+    expect(isStudiedSpatialLineOrSegment(scene, edge, objectsAt(scene, 3))).toBe(true);
+    expect(classifySceneObjectSemantics(scene, edge, 1).strokeColor)
+      .not.toBe(classifySceneObjectSemantics(scene, edge, 3).strokeColor);
+  });
+
+  it("colours a line built for the goal from its own creation step (the goal is stated by the problem)", () => {
+    const line = scene.objects.find((o) => o.id === "target_line")!;
+    const ownLine = { ...line, display_group: ["construction"] };
+    const s2 = { ...scene, objects: scene.objects.map((o) => (o.id === line.id ? ownLine : o)) };
+    expect(isStudiedSpatialLineOrSegment(s2, ownLine, objectsAt(s2, 2))).toBe(true);
+  });
+});
+
+describe("explanation evidence stays inside its own step", () => {
+  // A construction step followed by a result step of another goal: the coarser timeline merges the two events.
+  const P = (id: string, xyz: string[]) => ({ id, type: "point3", producer: "given", depends: [], xyz, origin: "free" }) as unknown as SceneObject;
+  const fsteps = [
+    { step_index: 0, semantic_kind: "GEOMETRY_CONSTRUCTION", created_ids: ["A", "B", "C", "S"], learner_text: "Dựng tứ diện S.ABC có SA ⊥ (ABC).", pedagogical_category: "given" },
+    { step_index: 1, semantic_kind: "GEOMETRY_CONSTRUCTION", created_ids: ["H", "seg_A_H"], learner_text: "Trong (SAB), kẻ AH ⊥ SB tại H.", justification_text: "Vì BC ⊥ AB và BC ⊥ SA nên BC ⊥ (SAB), suy ra BC ⊥ AH.", pedagogical_category: "constructed" },
+    { step_index: 2, semantic_kind: "FINAL_RESULT", created_ids: ["q"], learner_text: "Khối tứ diện có thể tích được xác định.", justification_text: "Vì mặt cầu ngoại tiếp có tâm cách đều bốn đỉnh nên bán kính bằng khoảng cách từ tâm tới S.", pedagogical_category: "derived" },
+  ].map((st, i, all) => ({ step_id: `pstep_${i}`, visible_ids: all.slice(0, i + 1).flatMap((x) => x.created_ids), focus_ids: st.created_ids, highlighted_ids: [], readout_ids: [], depends_on: [], active_goal_groups: ["q"], ...st }));
+  const merged = {
+    free_objects: ["A", "B", "C", "S"],
+    objects: [P("A", ["0", "0", "0"]), P("B", ["2", "0", "0"]), P("C", ["2", "2", "0"]), P("S", ["0", "0", "2"]),
+      { id: "H", type: "point3", producer: "op.project_point_to_line", depends: ["A", "S", "B"], xyz: ["1", "0", "1"], origin: "derived" },
+      { id: "seg_A_H", type: "segment3", producer: "op.project_point_to_line", depends: ["A", "H"], endpoint_ids: ["A", "H"], origin: "derived" },
+      { id: "q", type: "quantity", producer: "measure", depends: ["seg_A_H"], value: "√2", origin: "derived" }] as SceneObject[],
+    formation: { steps: fsteps },
+    events: fsteps.map((st) => ({ step_index: st.step_index, action: st.step_index ? "CREATE" : "INIT", object: st.created_ids[0], objects: st.created_ids, depends: [], explanation: st.learner_text, learner_text: st.learner_text, justification_text: st.justification_text })),
+    diagnostics: { dynamic_planner_used: true },
+  } as unknown as Scene3D;
+
+  it("never quotes a justification that only a neighbouring step carries", () => {
+    expect(geometryTimeline(merged).map((g) => [g.start, g.end])).toEqual([[0, 0], [1, 2]]);
+    const all = [{ id: "merged-timeline-group", envelope: { scene3d: merged } } as unknown as SampleItem,
+      ...(advancedSamplesData as unknown as { samples: SampleItem[] }).samples, ...SAMPLES];
+    let checked = 0;
+    for (const sample of all) {
+      const scene = sample.envelope?.scene3d;
+      if (!scene?.events?.length) continue;
+      const own = (lo: number, hi: number) =>
+        new Set(scene.events.filter((e) => e.step_index >= lo && e.step_index <= hi).map((e) => e.justification_text?.trim()).filter(Boolean));
+      for (const st of pedagogicalStepList(scene)) {
+        const mine = own(st.startAnchor, st.anchor);
+        const others = [...own(-Infinity, st.startAnchor - 1), ...own(st.anchor + 1, Infinity)].filter((t) => !mine.has(t));
+        const ev = buildPedagogicalStepNarration(scene, st).detailedEvidence;
+        checked += ev.length;
+        expect(ev.filter((x) => others.includes(x.trim())), `${sample.id} step ${st.index + 1}`).toEqual([]);
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});
+
+describe("an intersection point found off the drawn cutting-plane triangle is tied to it by a coplanar guide", () => {
+  // Regular-pyramid frame (Gram [[16,-8,0],[-8,16,0],[0,0,16]]): world coordinates are rounded, so incidence must not
+  // be tested exactly on them; H = TO ∩ (MI1J1) comes from `section.edge_intersection` (no line object in depends).
+  const P = (id: string, xyz: string[], extra: Partial<SceneObject> = {}) =>
+    ({ id, type: "point3", label: id, notation: id, render: "point_marker", origin: "given", producer: null, depends: [], xyz, ...extra }) as unknown as SceneObject;
+  const objects = [
+    P("M", ["0", "0", "0"]), P("N", ["1", "0", "0"]), P("O", ["1", "1", "0"]), P("P", ["0", "1", "0"]), P("T", ["0", "0", "1"]),
+    { id: "solid_main", type: "solid", label: "Hình chóp", render: "mesh", origin: "given", producer: null, depends: ["T", "M", "N", "O", "P"],
+      vertex_ids: ["T", "M", "N", "O", "P"], vertices: [["0", "0", "1"], ["0", "0", "0"], ["1", "0", "0"], ["1", "1", "0"], ["0", "1", "0"]],
+      faces: [[1, 2, 3, 4], [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1]] } as unknown as SceneObject,
+    P("I1", ["1/2", "0", "1/2"], { origin: "derived", producer: "op.midpoint_segment", depends: ["T", "N"] } as Partial<SceneObject>),
+    P("J1", ["0", "1/2", "1/2"], { origin: "derived", producer: "op.midpoint_segment", depends: ["T", "P"] } as Partial<SceneObject>),
+    { id: "mp_target", type: "plane3", label: "(MI1J1)", render: "surface", origin: "derived", producer: "op.plane_through_three_points",
+      depends: ["M", "I1", "J1"], point: ["0", "0", "0"], normal: ["-1/4", "-1/4", "1/4"], surface_role: "CUTTING_PLANE" } as unknown as SceneObject,
+    P("H", ["1/3", "1/3", "2/3"], { origin: "derived", producer: "section.edge_intersection", depends: ["solid_main", "mp_target"] } as Partial<SceneObject>),
+  ];
+  const at = (id: string) => (id === "H" ? 2 : id === "mp_target" ? 1 : 0);
+  const raw = {
+    free_objects: [], objects, chart_metric: [["16", "-8", "0"], ["-8", "16", "0"], ["0", "0", "16"]],
+    events: objects.map((o) => ({ step_index: at(o.id), action: at(o.id) ? "CREATE" : "INIT", object: o.id, objects: [o.id], depends: [], explanation: "" })),
+  } as unknown as Scene3D;
+
+  it("draws guides from H to the plane points on its faces (I1 on TNO, J1 on TOP)", () => {
+    const scene = veKhongGian(raw);
+    const names = (buildContractReferenceGroup(scene, objectsAt(scene, 2), 2)?.children ?? []).map((c) => c.name);
+    expect(names).toContain("coplanar_guide:H:I1");
+    expect(names).toContain("coplanar_guide:H:J1");
   });
 });

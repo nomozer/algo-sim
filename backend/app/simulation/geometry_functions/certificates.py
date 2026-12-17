@@ -160,7 +160,9 @@ def certify_line_plane_perpendicularity(
         raise CertificateError("DEGENERATE_LINE_DIRECTION", f"from_id and foot_id coincide ({from_id!r})")
 
     plane_pts = [points_by_id[vid] for vid in plane_vertex_ids if vid in points_by_id]
-    if len(plane_pts) < 3 or len(set(plane_vertex_ids)) < 3:
+    # Explicit `direction_vectors` span the plane through the foot (the caller proves the foot lies on it), so no
+    # named plane vertices are needed then; otherwise three distinct vertices define the plane.
+    if direction_vectors is None and (len(plane_pts) < 3 or len(set(plane_vertex_ids)) < 3):
         raise CertificateError("DEGENERATE_PLANE_DIRECTIONS", f"plane {plane_id!r} needs at least 3 distinct vertices")
 
     foot_pt = points_by_id[foot_id]
@@ -197,7 +199,7 @@ def certify_line_plane_perpendicularity(
             f"plane directions in {plane_id!r} are collinear or degenerate (det_G={gram_det_plane})",
         )
 
-    if not _point_in_plane_span(foot_pt, plane_pts[0], u1, u2):
+    if not _point_in_plane_span(foot_pt, plane_pts[0] if plane_pts else foot_pt, u1, u2):
         raise CertificateError("MISMATCHED_OPERANDS", f"foot {foot_id!r} does not lie in plane {plane_id!r}")
 
     dot1 = gram_dot(g_mat, v_seg, u1)

@@ -22,6 +22,7 @@ from app.simulation.construction import bridge as B, integration as INT, planner
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity  # noqa: E402
 from app.simulation.geometry_functions import typed_fact_next as TFN  # noqa: E402
+from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 CGVIS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs" / "cross-session-geometry-validation-integration-support"
 FROZEN_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
@@ -62,8 +63,8 @@ def _eval_http_audit(envelope: dict, target_answers: tuple[str, ...], given_text
 
 def test_cgvis_frozen_ss2_baseline_invariants() -> None:
     lock = json.loads((BACKEND / "cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock["cache_version"]) == "176"
-    assert M.CACHE_VERSION == "176"
+    assert str(lock["cache_version"]) == M.CACHE_VERSION
+    assert_cache_policy_at_least("176")
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.SEARCH_ENGINES[CPSEQ_ENGINE]["stage_b_progress_window"] == 128
@@ -94,7 +95,7 @@ def test_cgvis_g1_rel98_effective_config_and_7_drift_detectors(monkeypatch: pyte
     # Live runtime_identity stability
     rt1 = RI.runtime_identity()
     rt2 = RI.runtime_identity()
-    assert rt1["cache_version"] == "176"
+    assert rt1["cache_version"] == M.CACHE_VERSION
     assert rt1["stable_capability_hash"] == rt2["stable_capability_hash"]
 
 
