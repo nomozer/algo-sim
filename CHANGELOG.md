@@ -2,6 +2,13 @@
 
 Notable milestones of **AlgoSim** leading to live acceptance readiness and v1.0 release preparation. For current benchmark summaries and candidate verification procedures, see [`docs/evaluation/results.md`](docs/evaluation/results.md) and [`docs/evaluation/reproducibility.md`](docs/evaluation/reproducibility.md).
 
+## Candidate `177` — System Integrity & Repository Consolidation (`2026-12-18`, `CACHE_VERSION = 180`, Freeze `db8a9d873`)
+
+- **Math and served content:** the C176 open defects are fixed at their source — W4 (great-circle covector under a non-identity metric, now a fatal runtime invariant), D4, L1, D1, W1–W3, D3 — plus incidence-axiom steps without explanation buttons, `⊥` for the circumsphere axis and mediator plane, no plane named after three collinear points, and the oblique prism volume served by the dynamic construction instead of the static fallback (CACHE `177`–`180`).
+- **Scene3D:** studied-line colour only from the step its role appears; one stage notice that the camera fit avoids; coplanar guides for section points and projection feet off the drawn region; one `⊥` per (foot, relation) through a single selector shared by build and per-frame patch; a free in-plane arm that turns with the view, computed without any server call.
+- **Consolidation and guards:** functional test names; script inputs read from frozen fixtures, never from output directories; shadowed tests removed; repository-structure guards; CACHE pins compare with `CACHE_VERSION`; the orbit gate (dead since 2026-12-09 because production builds hide the store hook) is revived and fails loudly; stale oracle pins re-pinned.
+- **Qualification:** T3 PASS, L6 `211/211`, PG16 `22`, pooled `370/370` + `54/54`, latency `170/170` (slower: `7,901 ms`), orbit gate PASS, live every-step 3D on `129` Vietnamese prompts (`88` served, `0` external requests, regression identical to C176, held-out `8/9` servable served, `8/8` correct), RBAC `403/200/422`. Gate E Docker blocked; three new false refusals and the legacy sample builder are documented as open.
+
 ## Candidate `176` — Live Construction Integrity & Documentation Decoupling (`2026-12-17`, `CACHE_VERSION = 176`, Freeze `209ae2f35`)
 
 - **Construction sequence integrity:** perpendicular-witness marker arms rest only on segments built at or before their step (`quantity_annotations._gan_chung_chi_vuong_goc_hinh_chieu`, the Owner's "dashed line from A outside the figure at the HC step" root cause); dihedral rays stop at the nearest named point; the step that first draws an angle construction names it; step highlights never target a never-drawn `superseded_math_helper` (`2b7790b58`).

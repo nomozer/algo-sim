@@ -2,6 +2,27 @@
 
 > Living summary of separated evaluation metrics, reconciled denominators, selective construction-quality methodology, and live acceptance results. Exact candidate checksums and verification commands live in [`reproducibility.md`](reproducibility.md).
 
+## Candidate 177 Final Qualification Results (Freeze `db8a9d873`, Product `ab71b942d`, `CACHE_VERSION = 180`)
+
+*(Backend gates measured on the measured-system hash `f35e00d7ffb23e71` (`188` files); the later frontend-only commits `77635a80f`, `22952bfff`, `ab71b942d` leave it unchanged, and the browser checks were repeated after them. Receipts under `<storage_root>/evidence/system-integrity-consolidation-c177/` (`CHECKPOINT.md`, `gates/`).)*
+
+- **Gate A (Full T3, `gates/t3_full_gate_7f448a01d.log`, HEAD `7f448a01d`, before the frontend-only `⊥` and orbit-gate commits):** **`FULL_PRODUCT_GATE_PASS`** — pytest `16,886` passed (`11` skipped, `35` deselected, `13` xfailed, `2,642 s`), Vitest `228` files / `2,562`, build `5.31 s`, demo `5/5 + 1/1`, crash surface `6/6`, total `2,803.1 s`.
+- **Gate B (L6, `gates/l6-c177/`):** `211/211` (`L1 = L4 = L6`), `j1 = 8/8`, `j2_ok`, `j4 = 30/30 + 6/6 + 2/2`, `i8_ok` (`67.43 s`) — unchanged from Candidate `176`.
+- **Gate C (PostgreSQL 16, `gates/pg16_c177.log`):** `22` passed (`231.65 s`).
+- **Pooled Non-Dev Audit (`gates/pooled_nondev_c177.json`):** `370/370` in-scope positives (`190` multi-plan: `137`×3, `53`×2), `0` L4 failures, `0` hijacks, `0` empty steps, `4/4` `FIN_MIX_H3`, `134` LOO steps (`50` witness / `84` section-trace); negatives `53/53`, OOS `1/1`.
+- **Planner Latency (`gates/planner_latency_c177.json`, `170` positives):** `170/170` solved, `0` L4 failures; `total_wall_ms = 7,900.91` (C176 `6,386.11`), planner p50/p95 `13.93`/`85.84 ms` (C176 `11.56`/`72.41`), adapter `9.80`/`37.27 ms` (C176 `7.61`/`25.75`) — a measured latency regression from the added certificates and steps, not an answer change. The equivalence digest moved `d22f4cc5…` → `f4ffdf7c…` as expected: it hashes scene object ids and step created/retired ids, which C177 changes.
+- **Gate D (Live-first 3D every step, student UI on `:3000`, `local-only-scoped`, fresh DB, `gates/live_3d_every_step_qa_final.json`):**
+  - `129` Vietnamese prompts (the `103` C176 prompts + `16` FRESH_C177_DEV + `10` FRESH_C177_HELDOUT, agent-authored, written before any C177 live run; no H-1 VMMU) + `5` samples (`0` flagged); `88` SERVED / `33` REFUSED / `8` unsupported; `0` external requests; `0` provider calls; `1,018` screenshots, `0` settle timeouts; every plan tab, forward/back/jump.
+  - Outcome by cause (`gates/live_outcomes_final.json`): `PASS_SERVED 83`, `CONDITIONAL 4`, `QUALITATIVE 1`, `PASS_REFUSED_EXPECTED 23`, `FAIL_CLOSED_ON_SERVABLE 16`, `REFUSED_SAFE_DIFFERENT_CAUSE 2`. The `103`-prompt regression is outcome-identical to C176 (`63/4/1/20/13/2`). False refusals new in C177: `DEV_03` (goal order in the curved grammar), `DEV_08` and `HO_07` (plane given by its distance from the sphere centre) — [`OPEN_ISSUES.md`](../OPEN_ISSUES.md).
+  - **Held-out (`FRESH_C177_HELDOUT`, `10`):** `8/9` servable served, `8/8` answers recomputed offline = manifest (agent-authored set, not independent); the negative refused (`INCONSISTENT_FACTS`).
+  - Extraction: parser `99`, V3-normalized `4`, SLM grounded `4`, SLM grounding rejected `9`, fail-closed `5`, none `8`; Model 2 `trained_policy` `87`; dynamic construction `87/88` served (`FRESH_C173_03` static, "số đo"). Planes named after three collinear points `0/187`.
+  - **Cold vs warm (ms):** served (`n = 88`) cold p50/p95/max `1,408`/`2,114`/`5,369`, warm `68`/`159`/`224`; not served (`n = 41`) cold `1,412`/`4,953`/`5,050`, warm `42`/`100`/`144`; `0` status changes on warm.
+  - **Step Editor RBAC:** `student 403`, `teacher 200`, invalid edit `422 STEP_TYPE_MISMATCH`.
+  - **Direct visual review and rechecks:** contact sheets (`195` / `977` tiles) reviewed for the cases listed in the checkpoint; they exposed the `HO_09` stub past O and same-relation double `⊥` marks (`HO_01`, `DEV_14`, cube). After the frontend fixes, live rechecks (`gates/live_3d_every_step_qa_recheck.json`) on `HO_09`, `HO_01`, `C174_CUBE_SECTION`, `FRESH_C173_12` + `6` samples served clean with one `⊥` per relation on every step; census over the `88` served traces (`936` frames): same-relation duplicate frames `180 → 0`, certified marks drawn `510 → 330`.
+- **Orbit gate v5 (`gates/orbit-gate-v5/`):** p1/p6/p7 pass (`382°`, axis Z, snap `0`, alloc `0`, `/api/` calls during rotation `0`); witness `--tiem goi-api` ⇒ every case `GOI_MAY_CHU_KHI_XOAY`. Node harness `156/156`.
+- **Gate E (Docker Linux `4c/4G`):** `BLOCKED` (daemon not running, `gates/gate_e_docker_probe_c177.log`).
+- **Docs, structure & regeneration:** docs IA test + audit PASS; regeneration of schema ×2, geometry samples and advanced samples `0` diff; `freeze_evaluation_candidate.py --verify`, `--verify-historical` and `lock_cache_identity.py --verify` PASS; publication safety PASS.
+
 ## Candidate 176 Final Qualification Results (Freeze `209ae2f35`, Product `15933b8bc`, `CACHE_VERSION = 176`)
 
 *(Backend gates measured on the measured-system hash `f77d2c6b082af7b0` (`188` files), which the frontend-only fix `15933b8bc` leaves unchanged; T3 and the live run were repeated after that fix. Receipts under `<storage_root>/evidence/live-construction-integrity-c176/`.)*

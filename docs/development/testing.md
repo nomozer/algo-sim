@@ -28,6 +28,7 @@
 3. **Preserve frozen research boundaries:** Keep `research-candidate-168` (`--verify-historical`), `test_inv_20`, and independent `H-1` separation intact.
 4. **Promote reusable harnesses & decouple runtime fixtures from `docs/`:** Store committed test fixture bundles under `tests/fixtures/geometry/` (`preview/`, `runs/`, `probes/`), keep reusable CLI runners under `backend/scripts/` and `frontend/scripts/` with shared Python evaluation helpers in `backend/scripts/eval_tools/`, and write script outputs out of Git to `<storage_root>/evidence/script-runs/` via `eval_tools.output_paths.resolve_script_out_dir()`. Only outputs move: a script's pre-registered inputs (split manifests, locks, gates, holdout sets) and any tool it imports stay committed under `tests/fixtures/geometry/` / `backend/scripts/eval_tools/` — never read them from the output dir (C176 L6 regression, fixed in `efe5b8e3b`).
 5. **Browser capture discipline:** Check pixel invariants in memory (`canvasFrame`) rather than saving thousands of intermediate PNGs into Git. Keep screenshots outside Git under `<storage_root>/evidence/` for Owner review, and isolate headless Chromium temp profiles with cleanup/ownership tracking (`frontend/scripts/capture-policy.mjs`, `browser-runner.mjs`).
+6. **Browser gates outside T3 must fail loudly:** production builds expose `window.__ALGO_SIM_STORE__` only when built with `VITE_ENABLE_TEST_HOOKS=1`; a store-driven script must build with it and stop on a missing hook instead of reporting a per-case failure (`scene3d-orbit-gate.mjs` was silently dead from 2026-12-09 to C177: `DIST_KHONG_CO_MOC_DO` now). Its harness test is `frontend/scripts/*.node-test.mjs` (`node --test "scripts/*.node-test.mjs"`, check `ℹ tests` > 0); `--tiem <fault>` gives each gate a witness window. The orbit gate counts `/api/` calls during the drag program (rotation never asks the server) and records start-up calls separately.
 
 ---
 
@@ -47,6 +48,7 @@ backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py 
 backend/.venv/Scripts/python.exe backend/scripts/lock_cache_identity.py --verify
 backend/.venv/Scripts/python.exe -m pytest -q backend/tests/test_finalization_hygiene.py backend/tests/test_cache_identity.py backend/tests/test_current_state_identity.py backend/tests/geometry/test_docs_information_architecture.py
 cd frontend && npm test && npx tsc --noEmit && npm run build
+cd frontend && node scripts/scene3d-orbit-gate.mjs --ra <storage_root>/evidence/<run>/orbit-gate   # touches domains/geometry/**
 
 # --- Full Release Qualification (`T3` & Reconciled Audits) ---
 node frontend/scripts/full-gate.mjs
