@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  cauCauHinhMinhHoa,
   cauMucTieuSoChuaTraLoi,
   docPhanHoiHybrid,
   hybridViewCua,
@@ -65,5 +66,25 @@ describe("numeric source goal not answered (cos / tan of an angle)", () => {
     view.source_goal_completion.numeric_source_goal = "ANSWERED";
     view.source_goal_completion.goals[0].numeric_source_goal = "ANSWERED";
     expect(kiemHybridView(view, raw.envelope.scene3d)).not.toBeNull();
+  });
+});
+
+describe("an illustrative scene whose asked quantity has no unique number", () => {
+  it("shows one notice that names the quantity and says the drawn sizes are not source data", () => {
+    const raw = base();
+    raw.route_d.scene_configuration = { unique: false, kind: "SIMULATION_FIRST_ILLUSTRATIVE", realization_mode: "illustrative_construction_only",
+      numeric_answer_determined: false, free_parameter: "illustrative_parameters", free_for: ["AB"], source_length_supplied: false,
+      scale_origin: "INTERNAL_CONSTRUCTION_CONVENTION", invariance_certificate: null };
+    raw.route_d.source_goal_completion = { schema_version: "source-goal-completion/1", source_goal_fully_satisfied: false,
+      numeric_answer_shown: false, goals: [{ goal_id: "q1", source_request: "ask_distance_point_plane", function: "ask_distance_point_plane",
+        simulation_objective: "GEOMETRIC_TARGET_CONSTRUCTED_AND_VERIFIED", state: "GOAL_VISUALIZATION_READY", numeric_source_goal: "NOT_ANSWERED" }] };
+    const r = docPhanHoiHybrid(raw);
+    if (!r.ok) throw new Error(r.reason);
+    const view = hybridViewCua(r.envelope)!;
+    expect(cauCauHinhMinhHoa(view)).toBeNull();
+    const note = cauMucTieuSoChuaTraLoi(view)!;
+    expect(note).toMatch(/khoảng cách/);
+    expect(note).toMatch(/không phải dữ kiện/);
+    expect(note).not.toMatch(/\d/);
   });
 });

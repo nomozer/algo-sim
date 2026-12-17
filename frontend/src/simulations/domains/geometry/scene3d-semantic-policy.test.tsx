@@ -1914,3 +1914,34 @@ describe("an intersection point found off the drawn cutting-plane triangle is ti
     expect(names).toContain("coplanar_guide:H:J1");
   });
 });
+
+describe("a projection foot that falls outside the face of its plane is tied to that plane by a coplanar guide", () => {
+  // Parallelogram base with an obtuse angle at B: the foot of A on (SBC) lies off triangle SBC (as for a rhombus with
+  // ∠BAD = 60°). The foot of D on the same plane lies on the face and needs no guide.
+  const P = (id: string, xyz: string[], extra: Partial<SceneObject> = {}) =>
+    ({ id, type: "point3", label: id, notation: id, render: "point_marker", origin: "given", producer: null, depends: [], xyz, ...extra }) as unknown as SceneObject;
+  const foot = (id: string, from: string, xyz: string[]) =>
+    P(id, xyz, { origin: "derived", producer: "op.project_point_to_plane", depends: [from, "mat_SBC"] } as Partial<SceneObject>);
+  const objects = [
+    P("A", ["0", "0", "0"]), P("B", ["1", "0", "0"]), P("C", ["2", "1", "0"]), P("D", ["1", "1", "0"]), P("S", ["0", "0", "1"]),
+    { id: "solid_main", type: "solid", label: "Hình chóp", render: "mesh", origin: "given", producer: null, depends: ["S", "A", "B", "C", "D"],
+      vertex_ids: ["S", "A", "B", "C", "D"], vertices: [["0", "0", "1"], ["0", "0", "0"], ["1", "0", "0"], ["2", "1", "0"], ["1", "1", "0"]],
+      faces: [[1, 2, 3, 4], [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1]] } as unknown as SceneObject,
+    { id: "mat_SBC", type: "plane3", label: "(SBC)", render: "surface", origin: "given", producer: null, depends: [],
+      point: ["0", "0", "1"], normal: ["1", "-1", "1"] } as unknown as SceneObject,
+    foot("H", "A", ["1/3", "-1/3", "1/3"]),
+    foot("K", "D", ["4/3", "2/3", "1/3"]),
+  ];
+  const at = (id: string) => (id === "H" || id === "K" ? 2 : id === "mat_SBC" ? 1 : 0);
+  const raw = {
+    free_objects: [], objects,
+    events: objects.map((o) => ({ step_index: at(o.id), action: at(o.id) ? "CREATE" : "INIT", object: o.id, objects: [o.id], depends: [], explanation: "" })),
+  } as unknown as Scene3D;
+
+  it("guides H (off the face) to a point of (SBC) and leaves K (on the face) alone", () => {
+    const scene = veKhongGian(raw);
+    const names = (buildContractReferenceGroup(scene, objectsAt(scene, 2), 2)?.children ?? []).map((c) => c.name);
+    expect(names.some((n) => n.startsWith("coplanar_guide:H:"))).toBe(true);
+    expect(names.some((n) => n.startsWith("coplanar_guide:K:"))).toBe(false);
+  });
+});

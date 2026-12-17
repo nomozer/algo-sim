@@ -13466,7 +13466,7 @@ body:has(.app-root.la-tap-trung) {
   line-height: 1.5;
 }
 
-/* Hình không duy nhất (đáp số bất biến đã kiểm): nhãn minh họa luôn hiện trên sân khấu, không che canvas. */
+/* Hình không duy nhất (đáp số bất biến đã kiểm): nhãn minh họa luôn hiện trên sân khấu; khung hình 3D coi nó là vật cản phía trên nên hình không nằm dưới nó. */
 /* Stage notices stack in one column: each is in flow, so two never paint over each other. */
 .stage-notes {
   position: absolute;

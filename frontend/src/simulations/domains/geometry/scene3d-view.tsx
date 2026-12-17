@@ -9973,6 +9973,9 @@ export function Scene3DWorkspace({
       if (coPanelPhai) tiLeDoc = Math.min(tiLeDoc, 0.58);
       const paEl = typeof document !== "undefined" ? document.getElementById("playback-pa-box") : null;
       const tbEl = typeof document !== "undefined" ? document.getElementById("floating-toolbar-3d") : null;
+      // Stage notices sit over the top of the canvas: the figure is framed below them, never under them.
+      const notesEl = typeof document !== "undefined" ? document.getElementById("stage-notes") : null;
+      const coGhiChu = Boolean(notesEl && notesEl.getBoundingClientRect().height > 0);
       const coCapsuleDay = Boolean(
         (paEl && paEl.getBoundingClientRect().height > 0) || (tbEl && tbEl.getBoundingClientRect().height > 0),
       );
@@ -9980,12 +9983,12 @@ export function Scene3DWorkspace({
         tiLeDoc = Math.min(tiLeDoc, 0.59);
       }
       let dichTamDoc = coCapsuleDay ? (cRect.height > 0 && cRect.height < 680 ? 0.045 : 0.03) : 0.015;
-      if (coCapsuleDay && cRect.width > 0 && cRect.height > 0) {
+      if ((coCapsuleDay || coGhiChu) && cRect.width > 0 && cRect.height > 0) {
         const centerLeft = cRect.left + cRect.width * (laKhungHep ? 0.16 : 0.30);
         const centerRight = cRect.right - cRect.width * (laKhungHep ? 0.16 : 0.30);
         let topObstacleBottom = cRect.top;
         let capsuleCenterTop = cRect.bottom;
-        for (const el of [paEl, tbEl]) {
+        for (const el of [paEl, tbEl, notesEl]) {
           if (!el) continue;
           const r = el.getBoundingClientRect();
           if (r.width <= 0 || r.height <= 0) continue;

@@ -2735,7 +2735,7 @@ export function AxoWorkspaceV62({
             aria-hidden="true"
           />
           {(cauCauHinhMinhHoa(hybrid) || cauMucTieuSoChuaTraLoi(hybrid)) && (
-            <div className="stage-notes">
+            <div className="stage-notes" id="stage-notes">
               {cauCauHinhMinhHoa(hybrid) && (
                 <p className="stage-illustrative-note" id="stage-illustrative-note" role="note" data-scene-unique="false">
                   {cauCauHinhMinhHoa(hybrid)}

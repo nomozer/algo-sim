@@ -171,7 +171,14 @@ export function cauMucTieuSoChuaTraLoi(view: HybridPreviewView | null | undefine
   }
   const askLabels = [...new Set(c.goals.map((g) => ASK_GOAL_LABEL[g.function]).filter(Boolean))];
   const tenDaiLuong = askLabels.length > 0 ? askLabels.join(", ") : "đại lượng được hỏi";
-  return `Đề chưa ấn định kích thước số cụ thể nên không có đáp số số duy nhất cho ${tenDaiLuong}; hình dưới đây dựng và kiểm chứng đầy đủ đối tượng mục tiêu để em quan sát.`;
+  return `Đề chưa ấn định kích thước số cụ thể nên không có đáp số số duy nhất cho ${tenDaiLuong}; hình dưới đây là một cấu hình minh họa hợp lệ `
+    + "(kích thước vẽ không phải dữ kiện của đề), dựng và kiểm chứng đầy đủ đối tượng mục tiêu để em quan sát.";
+}
+
+/** Đại lượng đề hỏi (không phải giá trị lượng giác) chưa có số duy nhất: câu mục tiêu số đã nói kích thước vẽ chỉ minh họa. */
+function coMucTieuSoKhongLuongGiac(view: HybridPreviewView | null | undefined): boolean {
+  const c = view?.source_goal_completion;
+  return Boolean(c && c.source_goal_fully_satisfied === false && c.goals.length && !c.goals.some((g) => HAM_LUONG_GIAC[g.function]));
 }
 
 /** `route_d.scene_configuration` — hình không duy nhất; minh họa được chứng nhận hoặc minh họa dựng hình Simulation-First. */
@@ -208,6 +215,8 @@ export function cauCauHinhMinhHoa(view: HybridPreviewView | null | undefined): s
   const c = view?.scene_configuration;
   if (!c || c.unique !== false) return null;
   if (c.kind === "SIMULATION_FIRST_ILLUSTRATIVE") {
+    // The numeric-goal note already says this and names the quantity: one notice, not two saying the same.
+    if (coMucTieuSoKhongLuongGiac(view)) return null;
     return "Đề bài chưa ấn định đầy đủ kích thước số hoặc chỉ yêu cầu dựng hình nên hình dưới đây là một cấu hình dựng minh họa hợp lệ thỏa mọi giả thiết; kích thước vẽ không phải dữ kiện cố định của đề và hệ không suy đoán đáp số số.";
   }
   if (c.kind === "TARGET_INVARIANT_ILLUSTRATIVE") {

@@ -6514,7 +6514,9 @@ export function buildContractReferenceGroup(
       || /intersection/iu.test(pObj.producer ?? "")
       || (depPlanes.length > 0 && depLinearCount > 0)
       || (depLinearCount >= 2 && depPointCount === 0);
-    if (!isIntersectLike || cuttingPlanes.length === 0) continue;
+    // A foot projected onto a plane lies on it too; it needs the guide only when it falls off every drawn face.
+    const isFootOnPlane = depPlanes.length > 0 && /project_point_to_plane/u.test(pObj.producer ?? "");
+    if ((!isIntersectLike && !isFootOnPlane) || cuttingPlanes.length === 0) continue;
 
     // Ưu tiên mặt phẳng cắt nằm trực tiếp trong depends của giao điểm, sau đó đến mặt cắt phù hợp.
     const candidatePlanes = [
@@ -6557,6 +6559,7 @@ export function buildContractReferenceGroup(
       // Tier 1: chọn tối đa 1 neo gần nhất (ưu tiên điểm dựng mặt phẳng) cho mỗi mặt khối chung, giới hạn 2 hướng.
       let tier1Added = 0;
       const pFaces = solidFaces.filter((f) => isPointOnSolidFace(pObj.xyz, pVec, f));
+      if (!isIntersectLike && pFaces.length > 0) break;
       if (pFaces.length > 0 && coplanarAnchors.length > 0) {
         const perFacePicks: { obj: SceneObject; vec: Vec3; isDef: boolean; dist: number; dir: Vec3 }[] = [];
         for (const f of pFaces) {
@@ -6605,12 +6608,16 @@ export function buildContractReferenceGroup(
 
       // Tier 2: fallback cho cảnh độc lập / Oxyz (không có mặt khối nối) khi giao điểm nằm ngoài mảnh mặt phẳng.
       if (tier1Added === 0 && coplanarIncidentCount === 0) {
-        const patchPoly = computeBoundedStudiedPlanePolygon(
-          { events: [], free_objects: [], ...scene } as Scene3D,
-          planeObj,
-          visibleObjects,
-        );
-        let insideDisplayedPatch = false;
+        // A plane lying on a solid face is shown as that face, not as a patch: the face is its displayed region.
+        const faceOfPlane = solidFaces.find((f) => f.verts.every((v) => isPointOnPlaneExactOrFloat(null, v, planeObj)));
+        const patchPoly = faceOfPlane
+          ? []
+          : computeBoundedStudiedPlanePolygon(
+              { events: [], free_objects: [], ...scene } as Scene3D,
+              planeObj,
+              visibleObjects,
+            );
+        let insideDisplayedPatch = faceOfPlane ? pFaces.includes(faceOfPlane) : false;
         if (patchPoly.length >= 3) {
           const pN = safeVec3Of(planeObj.normal);
           if (pN) {
@@ -6633,7 +6640,11 @@ export function buildContractReferenceGroup(
         if (!insideDisplayedPatch) {
           let targetAnchor: { id: string; vec: Vec3 } | null = null;
           if (coplanarAnchors.length > 0 && (solidFaces.length === 0 || pFaces.length === 0)) {
-            const sorted = [...coplanarAnchors].sort((a, b) => Number(b.isDef) - Number(a.isDef) || a.dist - b.dist);
+            const onFace = (v: Vec3) => Boolean(faceOfPlane?.verts.some((fv) => vecDist(fv, v) <= spanTol));
+            const sorted = [...coplanarAnchors].sort(
+              (a, b) =>
+                Number(b.isDef || onFace(b.vec)) - Number(a.isDef || onFace(a.vec)) || a.dist - b.dist,
+            );
             targetAnchor = { id: sorted[0].obj.id, vec: sorted[0].vec };
           } else if (patchPoly.length >= 2) {
             let bestPt: Vec3 | null = null;
