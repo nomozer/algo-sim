@@ -23,7 +23,7 @@
 
 ## 2. Test Reusability & Capture Hygiene Rules
 
-1. **Reuse existing domain suites:** Add new regression cases to the owning domain suite (e.g., `backend/tests/geometry/test_session2_quality_closure.py`, `backend/tests/geometry/test_presentation_adapter*.py`, `frontend/src/simulations/domains/geometry/scene3d.test.tsx`, `illustration/illustration-mode.test.tsx`). Do not create temporary task/session-named test files.
+1. **Reuse existing domain suites:** Add new regression cases to the owning domain suite (e.g., `backend/tests/geometry/test_construction_presentation_quality.py`, `backend/tests/geometry/test_presentation_adapter*.py`, `frontend/src/simulations/domains/geometry/scene3d.test.tsx`, `illustration/illustration-mode.test.tsx`). Do not create temporary task/session-named test files.
 2. **No weakened assertions or silent skips:** Never relax numeric tolerances, drop failing checks, or inflate skipped counts to force green CI.
 3. **Preserve frozen research boundaries:** Keep `research-candidate-168` (`--verify-historical`), `test_inv_20`, and independent `H-1` separation intact.
 4. **Promote reusable harnesses & decouple runtime fixtures from `docs/`:** Store committed test fixture bundles under `tests/fixtures/geometry/` (`preview/`, `runs/`, `probes/`), keep reusable CLI runners under `backend/scripts/` and `frontend/scripts/` with shared Python evaluation helpers in `backend/scripts/eval_tools/`, and write script outputs out of Git to `<storage_root>/evidence/script-runs/` via `eval_tools.output_paths.resolve_script_out_dir()`. Only outputs move: a script's pre-registered inputs (split manifests, locks, gates, holdout sets) and any tool it imports stay committed under `tests/fixtures/geometry/` / `backend/scripts/eval_tools/` — never read them from the output dir (C176 L6 regression, fixed in `efe5b8e3b`).
@@ -37,7 +37,7 @@
 # --- Fast Targeted Loop (Do NOT run Full T3 on every small edit) ---
 cd frontend && node scripts/impact.mjs --files src/styles/global.css
 cd frontend && npx vitest run src/simulations/domains/geometry/scene3d.test.tsx
-cd backend && .venv\Scripts\python.exe -m pytest -q tests/geometry/test_session2_quality_closure.py
+cd backend && .venv\Scripts\python.exe -m pytest -q tests/geometry/test_construction_presentation_quality.py
 
 # --- Guard & Governance Checks (Before Commit) ---
 backend/.venv/Scripts/python.exe backend/scripts/check_publication_safety.py --staged

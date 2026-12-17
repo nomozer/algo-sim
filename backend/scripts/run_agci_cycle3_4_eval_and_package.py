@@ -489,7 +489,7 @@ def main() -> int:
         "test_slice*.py",
         "test_session2_*.py",
         "test_advanced_geometry_slices.py",
-        "test_cycle1_closures_and_provenance.py",
+        "test_projection_provenance_and_multigoal_closures.py",
         "test_source_provenance_adversarial.py",
         "test_verified_construction_graph_and_planner.py",
         "test_verified_corrective_learning_lifecycle.py",

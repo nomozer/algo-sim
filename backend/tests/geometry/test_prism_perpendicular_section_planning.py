@@ -206,7 +206,7 @@ def test_pyramid_perpendicular_section_regression():
 
 
 def test_existing_dependency_authority_still_rejects_cycles_and_dangling_references():
-    from tests.geometry.test_hybrid_wave1_dependency_planner import (
+    from tests.geometry.test_dependency_aware_planner_ordering import (
         test_dependency_cycle_rejected_fail_closed, test_missing_dependency_rejected_fail_closed)
     test_dependency_cycle_rejected_fail_closed()
     test_missing_dependency_rejected_fail_closed()

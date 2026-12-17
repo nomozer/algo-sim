@@ -109,6 +109,37 @@
   `quiz-dominance-w12.mjs`, `measure-tool-first-w5.mjs`, `transport-w7.test.tsx`) — **đã xử lý ở `repo-cleanup`**: gỡ (miền đã
   bỏ) hoặc đổi tên (`transport-policy.test.tsx`); danh sách gỡ: `14da0d699:docs/evaluation/geometry/runs/repo-cleanup/inventory.json`.
 
+### Đã đổi (C177 `system-integrity-consolidation`, 2026-12-18)
+
+Khoá bởi `backend/tests/test_repository_structure_guards.py::test_active_files_are_named_by_function_not_campaign`: tên mới có mã
+chiến dịch (candidate/session/phase/wave/cycle) đỏ. Giữ tên: script nghiên cứu mà biên nhận niêm phong của chiến dịch trích dẫn, và
+`test_cache_candidate_16x_invalidation.py` (tên là `CACHE_VERSION` mà nó giới thiệu, trích từ lịch sử phiên bản trong `main.py`) —
+danh sách giữ tên nằm trong test và chỉ được thu hẹp.
+
+| cũ | mới | chức năng |
+|---|---|---|
+| `backend/tests/geometry/test_hybrid_wave1_dependency_planner.py` | `test_dependency_aware_planner_ordering.py` | thứ tự dựng theo phụ thuộc |
+| `backend/tests/geometry/test_hybrid_wave1_exact_certificates.py` | `test_exact_geometry_certificates.py` | chứng chỉ hình học chính xác |
+| `backend/tests/geometry/test_model1_phase1_optimization.py` | `test_model1_grammar_and_runtime_profile.py` | văn phạm Model 1, hồ sơ runtime |
+| `backend/tests/geometry/test_model1_phase2_optimization.py` | `test_model1_cache_isolation_and_corrective_fields.py` | cô lập cache, trường sửa sai |
+| `backend/tests/geometry/test_model1_phase3_optimization.py` | `test_model1_context_overflow_and_curved_lowering.py` | tràn ngữ cảnh, hạ mặt cong |
+| `backend/tests/geometry/test_model1_phase4_optimization.py` | `test_model1_runtime_budget_and_bounded_recovery.py` | ngân sách runtime, phục hồi có biên |
+| `backend/tests/geometry/test_model1_session1_recovery.py` | `test_model1_nlu_recovery_and_grounding.py` | phục hồi NLU, grounding |
+| `backend/tests/geometry/test_phase_d_model1_residual_closure.py` | `test_model1_residual_paraphrase_closure.py` | diễn đạt lại các họ lỗi còn sót |
+| `backend/tests/geometry/test_phase_f_adoption_harness.py` | `test_model2_adoption_text_harness.py` | harness văn bản chấp nhận Model 2 |
+| `backend/tests/geometry/test_cycle1_closures_and_provenance.py` | `test_projection_provenance_and_multigoal_closures.py` | nguồn gốc hình chiếu, đa mục tiêu |
+| `backend/tests/geometry/test_session2_final_reconciliation.py` | `test_dynamic_construction_reconciliation.py` | đối soát dựng động |
+| `backend/tests/geometry/test_session2_learnable_policy_and_closure.py` | `test_dynamic_construction_policy_and_fault_guards.py` | chính sách dựng, chốt lỗi |
+| `backend/tests/geometry/test_session2_model2_compatibility.py` | `test_model2_policy_compatibility.py` | tương thích artifact Model 2 |
+| `backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py` | `test_dynamic_planner_robustness_and_adaptive_policy.py` | planner bền, chính sách thích ứng |
+| `backend/tests/geometry/test_session2_quality_closure.py` | `test_construction_presentation_quality.py` | chất lượng trình bày bước dựng |
+| `backend/tests/geometry/test_session2_soundness_and_maturation.py` | `test_dynamic_construction_soundness.py` | tính đúng của dựng động |
+| `backend/tests/geometry/test_wave3a_volume_reasoning.py` | `test_composite_volume_reasoning.py` | tỉ số thể tích ghép |
+| `frontend/src/…/scene3d-session2-dynamic-expansion.test.tsx` | `scene3d-dynamic-expansion.test.tsx` | mở rộng dựng động trên Scene3D |
+| `frontend/src/…/scene3d-session2-presentation-authority.test.tsx` | `scene3d-presentation-authority.test.tsx` | thẩm quyền trình bày |
+| `frontend/src/…/simulation-learning-ux-session2.test.tsx` | `simulation-learning-ux-dynamic-construction.test.tsx` | UX học với dựng động |
+| `frontend/src/…/simulation-visual-consistency-session1.test.tsx` | `simulation-visual-consistency.test.tsx` | nhất quán thị giác |
+
 ## Run (luật trước 2026-10-07, giữ cho run đã đặt tên theo nó)
 
 Mọi evaluation run mới dùng định danh ngắn, ổn định, **không có ngày**. Từ 2026-10-05 wave được đánh số **trong

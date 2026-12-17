@@ -3,7 +3,7 @@
 
 The served Scene3D changed: incidence-axiom steps no longer carry a justification, line-plane constructions carry
 explicit witnesses, reused segments and feet keep their goal groups, the base title keeps the given data, and step
-text names only drawn points (`tests/geometry/test_session2_quality_closure.py` holds the content checks). A row
+text names only drawn points (`tests/geometry/test_construction_presentation_quality.py` holds the content checks). A row
 written under the previous policy would replay the old payload, so it must not be served.
 """
 from __future__ import annotations
