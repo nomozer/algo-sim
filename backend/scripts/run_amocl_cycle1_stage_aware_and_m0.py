@@ -6,7 +6,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 from datetime import datetime, timezone
 import json
@@ -41,7 +41,7 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
 RUN_DIR = resolve_script_out_dir(f"adaptive-multi-objective-construction-learning", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-MANIFESTS_DIR = RUN_DIR / "manifests"
+MANIFESTS_DIR = resolve_script_input(f"adaptive-multi-objective-construction-learning", "manifests", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 AGCI_SPLITS_PATH = Path(r"D:\tmp\axo-session2-advanced-construction\splits\agci_splits.json")
 DCP_FRESH_PATH = Path(r"D:\tmp\axo-session2-deep-compositional\splits\dcp_fresh_eval.json")
 

@@ -58,7 +58,7 @@ from experimental.construction_planner.scene3d_bridge import compile_proof_graph
 from slm_math_evaluator_v2 import same_value_v2  # noqa: E402
 
 RUN_ID = "axo-construction-verified-graph-dynamic-planner-feasibility"
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir(RUN_ID, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 
 
 # ---------------------------------------------------------------------------

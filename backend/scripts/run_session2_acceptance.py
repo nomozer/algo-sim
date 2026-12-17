@@ -43,7 +43,7 @@ from app.simulation.construction.model2_advisor import Needle3Model2Advisor, res
 from app.simulation.construction.operators import verify_operator_contract_compliance  # noqa: E402
 from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle  # noqa: E402
 
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir("dynamic-construction-planner-model2", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 
 
 def main() -> int:

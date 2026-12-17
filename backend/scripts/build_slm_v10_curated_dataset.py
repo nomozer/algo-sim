@@ -26,7 +26,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 import collections
 import dataclasses
@@ -76,7 +76,7 @@ import verified_corrective_lifecycle as VCL  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"model1-generalization-corrective-runtime-optimization", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 REPORT_PATH = RUN_DIR / "MODEL1_DATASET_AND_LEARNING_REPORT.json"
-FRESH_HOLDOUT_LOCK_PATH = RUN_DIR / "inputs/model1_fresh_generalization_holdout.lock.json"
+FRESH_HOLDOUT_LOCK_PATH = resolve_script_input(f"model1-generalization-corrective-runtime-optimization", "inputs/model1_fresh_generalization_holdout.lock.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 
 _CACHE_DIR = LSR.resolve_local_slm_cache_dir()
 AXO_SLM_HOME = _CACHE_DIR if (_CACHE_DIR / "training").exists() or _CACHE_DIR.name == "axo-slm" else _CACHE_DIR.parent

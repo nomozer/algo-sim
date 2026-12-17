@@ -60,7 +60,7 @@ from app.simulation.construction.operators import GoalSpec  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 from app.simulation.construction.state import build_initial_frame  # noqa: E402
 
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir("dynamic-construction-planner-model2", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 _SLM_CACHE = resolve_local_slm_cache_dir()
 LLAMA_SERVER = _SLM_CACHE / "runtime" / "llama.cpp-b12470-win-cpu-x64" / "llama-server.exe"
 GGUF_CANDIDATES = [

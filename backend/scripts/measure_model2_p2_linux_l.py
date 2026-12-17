@@ -37,7 +37,7 @@ from typing import Any
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir("production-runtime-default-cutover", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 LFC_NETGUARD_DIR = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "semantic-grounding-adaptive-construction" / "tools" / "netguard"
 IP3_MANIFEST_DEFAULT = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "semantic-grounding-adaptive-construction" / "inputs" / "ip3_manifest.json"
 

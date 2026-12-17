@@ -5,7 +5,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 import argparse
 from fractions import Fraction
@@ -20,8 +20,8 @@ import run_model1_phase4_comparative_eval as phase4
 from run_model1_phase2_comparative_eval import PROSP75_PATH
 
 RUN_DIR = resolve_script_out_dir(f"model1-capability-sync", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-HOLDOUT_PATH = RUN_DIR / "inputs/internal-holdout.json"
-HOLDOUT_LOCK_PATH = RUN_DIR / "inputs/internal-holdout.lock.json"
+HOLDOUT_PATH = resolve_script_input(f"model1-capability-sync", "inputs/internal-holdout.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
+HOLDOUT_LOCK_PATH = resolve_script_input(f"model1-capability-sync", "inputs/internal-holdout.lock.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 
 
 def _vector(values):

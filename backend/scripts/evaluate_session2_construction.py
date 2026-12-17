@@ -54,7 +54,7 @@ from app.simulation.construction.presentation_adapter import (  # noqa: E402
 from app.simulation.construction.state import PendingConstruction, build_initial_frame  # noqa: E402
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir("dynamic-construction-planner-model2", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 PROSP_DIR = RUN_DIR / "prospective-construction-bench"
 
 

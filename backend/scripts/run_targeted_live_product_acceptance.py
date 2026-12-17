@@ -18,7 +18,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 import argparse
 from contextlib import contextmanager
@@ -39,9 +39,9 @@ from typing import Any, Iterator
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-MANIFEST_PATH = RUN_DIR / "TARGETED_LIVE_ACCEPTANCE_MANIFEST.json"
-AMENDMENT_PATH = RUN_DIR / "TARGETED_LIVE_ACCEPTANCE_AMENDMENT.md"
+RUN_DIR = resolve_script_out_dir("production-runtime-default-cutover", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+MANIFEST_PATH = resolve_script_input("production-runtime-default-cutover", "TARGETED_LIVE_ACCEPTANCE_MANIFEST.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
+AMENDMENT_PATH = resolve_script_input("production-runtime-default-cutover", "TARGETED_LIVE_ACCEPTANCE_AMENDMENT.md", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))

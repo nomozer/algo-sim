@@ -46,7 +46,7 @@ from app.simulation.geometry_functions import (  # noqa: E402
 from app.simulation.semantic_program import formation, interpreter, scene3d, validator  # noqa: E402
 
 RUN_ID = "axo-construction-verified-graph-dynamic-planner-feasibility"
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir(RUN_ID, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 
 
 def _git_output(*args: str) -> str:

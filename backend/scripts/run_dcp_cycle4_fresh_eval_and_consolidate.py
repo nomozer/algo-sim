@@ -6,7 +6,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 import argparse
 from datetime import datetime, timezone
@@ -44,7 +44,7 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
 RUN_DIR = resolve_script_out_dir(f"deep-compositional-planning-geometry-failure-closure", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-MANIFESTS_DIR = RUN_DIR / "manifests"
+MANIFESTS_DIR = resolve_script_input(f"deep-compositional-planning-geometry-failure-closure", "manifests", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 TMP_ROOT = Path(r"D:\tmp\axo-session2-deep-compositional")
 FRESH_SPLITS_PATH = TMP_ROOT / "splits/dcp_fresh_eval.json"
 
@@ -345,7 +345,7 @@ def main() -> int:
         "test_slice*.py",
         "test_session2_*.py",
         "test_advanced_geometry_slices.py",
-        "test_cycle1_closures_and_provenance.py",
+        "test_projection_provenance_and_multigoal_closures.py",
         "test_source_provenance_adversarial.py",
         "test_verified_construction_graph_and_planner.py",
         "test_verified_corrective_learning_lifecycle.py",

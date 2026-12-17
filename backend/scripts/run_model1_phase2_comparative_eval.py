@@ -19,7 +19,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 import argparse
 import collections
@@ -67,8 +67,8 @@ import verified_corrective_lifecycle as VCL  # noqa: E402
 RUN_DIR = resolve_script_out_dir(f"model1-generalization-corrective-runtime-optimization", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 RESULTS_PATH = RUN_DIR / "MODEL1_PHASE2_EXPERIMENT_RESULTS.json"
 COMPARISON_PATH = RUN_DIR / "MODEL1_PHASE2_COMPARISON.json"
-FRESH_HOLDOUT_PATH = RUN_DIR / "inputs/model1_fresh_generalization_holdout.json"
-FRESH_LOCK_PATH = RUN_DIR / "inputs/model1_fresh_generalization_holdout.lock.json"
+FRESH_HOLDOUT_PATH = resolve_script_input(f"model1-generalization-corrective-runtime-optimization", "inputs/model1_fresh_generalization_holdout.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
+FRESH_LOCK_PATH = resolve_script_input(f"model1-generalization-corrective-runtime-optimization", "inputs/model1_fresh_generalization_holdout.lock.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 EXPECTED_FRESH_SHA256 = "5a5f8c0a18570d1640db25214fcabcc2e6ec785ce486aca05e7f059ac2a832f5"
 
 D144_PATH = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"

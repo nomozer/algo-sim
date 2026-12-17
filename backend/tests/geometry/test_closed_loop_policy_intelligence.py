@@ -130,8 +130,6 @@ def test_01_search_priority_calibration_modes() -> None:
     assert ei.value.code == "INVALID_PRIORITY_MODE"
 
 
-def test_02_candidate_set_size_effects_single_vs_branching() -> None:
-    pol = P.load_policy_artifact(MS_V1_PATH)
 def _make_multiplan_rect_pyr(cid: str = "T_MP_PYR") -> tuple[Any, tuple[GoalSpec, ...]]:
     sp = BF._make_rect_pyr(cid, "test", 4, 5, 6, 0, 0, "skew", "Hard")
     it = CT._hydrate_spec(sp)

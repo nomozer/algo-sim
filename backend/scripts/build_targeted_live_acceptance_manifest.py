@@ -36,7 +36,7 @@ os.environ["HYBRID_ROUTE_MODE"] = "local-first"
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir("production-runtime-default-cutover", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 IP3_PATH = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "semantic-grounding-adaptive-construction" / "inputs" / "ip3_manifest.json"
 V7_PATH = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "deterministic-geometry-language-closure-slm-finetuning" / "SLM_V7_HOLDOUT_MANIFEST.json"
 

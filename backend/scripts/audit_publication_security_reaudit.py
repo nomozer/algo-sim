@@ -29,7 +29,7 @@ from typing import Any
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
 MAIN_REPO_ROOT = Path(r"D:\Documents\projects\algo-sim")
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir("production-runtime-default-cutover", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 EXCEPTIONS_PATH = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "publication-safety-remediation" / "publication_exceptions.json"
 BLOB_SHA1 = "32ee88c2b545aeaba570c755d04ff690fa432d96"
 BLOB_PATH = "docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/run_linux_arm.sh"

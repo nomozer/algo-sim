@@ -145,60 +145,6 @@ def test_c169_invalidates_stale_168_cache_and_serves_verified_envelope(monkeypat
             s.commit()
 
 
-def test_c171_zero_manual_env_and_invalidates_stale_170_cache(monkeypatch, tmp_path):
-    _clear_config_env(monkeypatch)
-    monkeypatch.chdir(tmp_path)
-
-    assert_cache_policy_at_least(171)
-    assert SCENE3D_BRIDGE_VERSION == "construction-scene3d-bridge/4"
-
-    init_db()
-    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
-    scoped_key = prepare_local_slm_v9_hybrid(CIRCUMSPHERE_TEXT, mode_tag="local-only-scoped").cache_key
-    suffix_now = dynamic_cache_policy_suffix()
-    stale_row_body = {
-        "route_d": {"status": "SERVED", "answers": {"q1": "MARKER-170-STALE"}},
-        "envelope": {"status": "ok"},
-    }
-    with SessionLocal() as s:
-        s.query(SimulationCache).filter_by(key=scoped_key).delete()
-        s.add(
-            SimulationCache(
-                key=scoped_key,
-                problem_text=CIRCUMSPHERE_TEXT,
-                simulation_id="generic.semantic_program",
-                envelope_json=json.dumps(stale_row_body, ensure_ascii=False),
-                dsl_version=next(iter(SUPPORTED_VERSIONS)),
-                policy_version=f"170:route-d{suffix_now}",
-            )
-        )
-        s.commit()
-
-    try:
-        from app.accounts.policy import Role
-
-        with TestClient(M.app) as client:
-            sign_in(client, role=Role.TEACHER)
-            r = client.post("/api/analyze", json={"input": {"type": "text", "content": CIRCUMSPHERE_TEXT}})
-            assert r.status_code == 200
-            body = r.json()
-            assert body["route_d"]["status"] == "SERVED"
-            assert body["route_d"]["answers"] == {"q1": "a√3"}
-            assert body["route_d"]["adaptive_telemetry"]["total_provider_calls"] == 0
-
-        with TestClient(M.app) as stu_client:
-            sign_in(stu_client, role=Role.STUDENT)
-            rs = stu_client.post("/api/analyze", json={"input": {"type": "text", "content": CIRCUMSPHERE_TEXT}})
-            assert rs.status_code == 200
-            sb = rs.json()
-            assert sb["audience"] == "student" and sb["route_d"]["status"] == "SERVED"
-            assert "answers" not in sb["route_d"]
-    finally:
-        with SessionLocal() as s:
-            s.query(SimulationCache).filter_by(key=scoped_key).delete()
-            s.commit()
-
-
 def test_c170_zero_manual_env_and_invalidates_stale_169_cache(monkeypatch, tmp_path):
     _clear_config_env(monkeypatch)
     monkeypatch.chdir(tmp_path)

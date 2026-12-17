@@ -25,7 +25,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 import argparse
 from datetime import datetime, timezone
@@ -87,7 +87,7 @@ import run_model2_multistep_eval as EV  # noqa: E402
 import run_model2_qualification_cycle0_1 as C01  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"model2-integration-runtime-qualification", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-MANIFESTS_DIR = RUN_DIR / "manifests"
+MANIFESTS_DIR = resolve_script_input(f"model2-integration-runtime-qualification", "manifests", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 RECEIPTS_DIR = RUN_DIR / "receipts"
 TMP_QUAL_DIR = Path(r"D:\tmp\axo-session2-runtime-qualification")
 RAW_OUT_PATH = TMP_QUAL_DIR / "matched_runtime_qual_raw.json"

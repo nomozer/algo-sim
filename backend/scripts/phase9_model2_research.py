@@ -49,7 +49,7 @@ from app.simulation.construction.bridge import bridge_verified_facts_to_construc
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 
 OUT_ROOT = PIPE.DEFAULT_OUT
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir("semantic-grounding-adaptive-construction", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 LFC_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-acceptance"
 
 

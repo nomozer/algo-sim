@@ -9,7 +9,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 import importlib.util
 import json
@@ -28,7 +28,7 @@ os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
-RUN_DIR = resolve_script_out_dir(f"geometry", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
+RUN_DIR = resolve_script_out_dir("semantic-grounding-adaptive-construction", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 PRIOR_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-acceptance"
 
 NETGUARD_DIR = PRIOR_DIR / "tools" / "netguard"
@@ -52,7 +52,7 @@ from app.ai import local_slm_runtime as lsr  # noqa: E402
 from app.main import _ngoai_pham_vi  # noqa: E402
 
 ORACLE_PATH = REPO_ROOT / "docs/evaluation/geometry/harness/live-acceptance/scene_oracle.py"
-MANIFEST_PATH = RUN_DIR / "inputs" / "ip3_manifest.json"
+MANIFEST_PATH = resolve_script_input("semantic-grounding-adaptive-construction", "inputs/ip3_manifest.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 
 
 def _load_oracle():

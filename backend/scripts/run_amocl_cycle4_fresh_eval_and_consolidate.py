@@ -6,7 +6,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 from datetime import datetime, timezone
 import hashlib
@@ -50,7 +50,7 @@ from app.simulation.construction.presentation_adapter import (  # noqa: E402
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
 RUN_DIR = resolve_script_out_dir(f"adaptive-multi-objective-construction-learning", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-MANIFESTS_DIR = RUN_DIR / "manifests"
+MANIFESTS_DIR = resolve_script_input(f"adaptive-multi-objective-construction-learning", "manifests", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 TMP_AMOCL = Path(r"D:\tmp\axo-session2-amocl")
 FRESH_SPLITS_PATH = TMP_AMOCL / "splits/amocl_fresh_eval.json"
 RAW_EVAL_OUT = TMP_AMOCL / "eval/amocl_fresh_per_case_raw.json"
@@ -451,7 +451,7 @@ def main() -> int:
     s2_patterns = (
         "test_*construction*.py", "test_model2_*.py", "test_closed_loop_*.py", "test_adaptive_*.py",
         "test_slice*.py", "test_session2_*.py", "test_advanced_geometry_slices.py",
-        "test_cycle1_closures_and_provenance.py", "test_source_provenance_adversarial.py",
+        "test_projection_provenance_and_multigoal_closures.py", "test_source_provenance_adversarial.py",
         "test_verified_construction_graph_and_planner.py", "test_verified_corrective_learning_lifecycle.py",
         "test_needle3_model2_advisor.py", "test_planner_*.py", "test_goal_d*.py",
         "test_compositional_planner_expansion.py", "test_dynamic_construction_runtime.py",

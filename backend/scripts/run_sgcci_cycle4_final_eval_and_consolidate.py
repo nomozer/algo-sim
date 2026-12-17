@@ -6,7 +6,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import resolve_script_input, resolve_script_out_dir  # noqa: E402
 
 import argparse
 import collections
@@ -66,7 +66,7 @@ assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong workt
 SGCCI_BASE_COMMIT = "4cfda1aad0024a55fccd887db88caf3fda908569"
 RUN_ID = "structural-generalization-confidence-aware-construction-intelligence"
 RUN_DIR = resolve_script_out_dir(f"{RUN_ID}", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-MANIFESTS_DIR = RUN_DIR / "manifests"
+MANIFESTS_DIR = resolve_script_input(f"{RUN_ID}", "manifests", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 TMP_SGCCI = Path(r"D:\tmp\axo-session2-sgcci")
 HOLDOUT_PATH = TMP_SGCCI / "splits/sgcci_final_structural_holdout.json"
 RAW_EVAL_OUT = TMP_SGCCI / "eval/sgcci_final_holdout_per_case_raw.json"
@@ -818,7 +818,7 @@ def main() -> int:
     s2_patterns = (
         "test_*construction*.py", "test_model2_*.py", "test_closed_loop_*.py", "test_adaptive_*.py",
         "test_slice*.py", "test_session2_*.py", "test_advanced_geometry_slices.py",
-        "test_cycle1_closures_and_provenance.py", "test_source_provenance_adversarial.py",
+        "test_projection_provenance_and_multigoal_closures.py", "test_source_provenance_adversarial.py",
         "test_verified_construction_graph_and_planner.py", "test_verified_corrective_learning_lifecycle.py",
         "test_needle3_model2_advisor.py", "test_planner_*.py", "test_goal_d*.py",
         "test_compositional_planner_expansion.py", "test_dynamic_construction_runtime.py",

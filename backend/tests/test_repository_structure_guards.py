@@ -1,0 +1,183 @@
+# -*- coding: utf-8 -*-
+"""Structural regressions the repository has actually had, each locked once.
+
+- A test module defining the same test twice runs only the last copy (two such pairs were found in C177).
+- Script output dirs collapsed to the generic `geometry` bucket when the docs decoupling split
+  `"docs"/"evaluation"/"geometry"/"runs"/<run>` on the wrong component.
+- Code removed at the Hybrid cutover must not come back through an import.
+- New active files are named by function, not by the campaign that wrote them (`docs/evaluation/RUN_NAMING.md`).
+"""
+from __future__ import annotations
+
+import ast
+import collections
+import re
+import subprocess
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+BACKEND = REPO / "backend"
+# Frozen per-run tools: they are evidence of the run that used them and keep their names and code.
+FROZEN_RUN_TOOLS = "backend/scripts/eval_tools/runs/"
+
+
+def _tracked(*prefixes: str) -> list[str]:
+    out = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z", *prefixes], capture_output=True, check=True).stdout
+    return [p for p in out.decode("utf-8").split("\0") if p and not p.startswith(FROZEN_RUN_TOOLS)]
+
+
+def _shadowed(tree: ast.Module) -> list[str]:
+    found = []
+
+    def scan(body, where):
+        names = collections.Counter(
+            n.name for n in body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        )
+        found.extend(f"{where}.{k}" for k, v in names.items() if v > 1)
+        for n in body:
+            if isinstance(n, ast.ClassDef):
+                scan(n.body, n.name)
+
+    scan(tree.body, "<module>")
+    return found
+
+
+def test_no_test_definition_is_shadowed_by_a_later_one():
+    bad = {}
+    for rel in _tracked("backend/tests"):
+        if rel.endswith(".py") and Path(rel).name.startswith("test_"):
+            hits = _shadowed(ast.parse((REPO / rel).read_text(encoding="utf-8")))
+            if hits:
+                bad[rel] = hits
+    assert bad == {}
+
+
+def test_shadow_detector_sees_a_duplicate():
+    assert _shadowed(ast.parse("def test_a(): pass\ndef test_a(): assert 0\nclass K:\n    def t(self): pass\n    def t(self): pass\n")) == [
+        "<module>.test_a", "K.t"
+    ]
+
+
+_GENERIC_RUN_NAMES = {"geometry", "evaluation", "docs", "runs", ""}
+
+
+def _script_run_names() -> dict[str, list[str]]:
+    names = {}
+    for rel in _tracked("backend/scripts"):
+        if not rel.endswith(".py"):
+            continue
+        for node in ast.walk(ast.parse((REPO / rel).read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", None) in ("resolve_script_out_dir", "resolve_script_input"):
+                arg = node.args[0] if node.args else None
+                if isinstance(arg, ast.Constant):
+                    names.setdefault(rel, []).append(arg.value)
+                elif isinstance(arg, ast.JoinedStr) and all(isinstance(v, ast.Constant) for v in arg.values):
+                    names.setdefault(rel, []).append("".join(v.value for v in arg.values))
+    return names
+
+
+def test_script_outputs_go_to_their_own_run_dir():
+    names = _script_run_names()
+    assert names, "no resolve_script_out_dir call found: the scan is broken"
+    bad = {rel: ns for rel, ns in names.items() if any(n in _GENERIC_RUN_NAMES or "/" in n for n in ns)}
+    assert bad == {}
+
+
+_REMOVED_MODULES = (
+    "app.catalog",
+    "app.families",
+    "app.validation",
+    "app.evaluation",
+    "app.simulation.dsl",
+    "app.simulation.geometry_compiler",
+    "app.ai.pipeline",
+    "app.ai.adapter3_simulation",
+)
+
+
+def _imported_modules(tree: ast.Module) -> set[str]:
+    mods = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            mods.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            mods.add(node.module)
+            mods.update(f"{node.module}.{a.name}" for a in node.names)
+    return mods
+
+
+def _imports_removed(mods: set[str]) -> list[str]:
+    return sorted(m for m in mods if any(m == r or m.startswith(r + ".") for r in _REMOVED_MODULES))
+
+
+def test_removed_modules_are_not_imported_again():
+    bad = {}
+    for rel in _tracked("backend/app", "backend/tests", "backend/scripts"):
+        if rel.endswith(".py"):
+            hits = _imports_removed(_imported_modules(ast.parse((REPO / rel).read_text(encoding="utf-8"))))
+            if hits:
+                bad[rel] = hits
+    assert bad == {}
+    assert not any((BACKEND / m.replace(".", "/")).with_suffix(".py").exists() for m in _REMOVED_MODULES)
+
+
+def test_removed_import_detector_sees_both_import_forms():
+    assert _imports_removed(_imported_modules(ast.parse("from app.ai import pipeline\nimport app.catalog\n"))) == [
+        "app.ai.pipeline", "app.catalog"
+    ]
+
+
+# A campaign code in an active file name: candidate/session/phase/wave/cycle numbers, `w07`, `c176`.
+_CAMPAIGN_CODE = re.compile(r"(candidate_?1\d{2}|session\d|phase[\d_]|wave\d|cycle\d|[_-]w\d{2}[_.-]|_c1\d{2}[_.])")
+# Grandfathered: research apparatus whose name is cited by sealed receipts of its campaign, and the cache invalidation
+# tests named after the CACHE_VERSION they introduced (cited from the version history in `backend/app/main.py`).
+# Shrink only: a file that is renamed or deleted must leave this list.
+_GRANDFATHERED = frozenset(
+    {f"backend/tests/test_cache_candidate_{v}_invalidation.py" for v in range(162, 170)}
+    | {
+        f"backend/scripts/{n}.py"
+        for n in (
+            "audit_phase_m_publication_safety", "audit_session2_planner_and_registry", "build_model1_phase3_holdout",
+            "build_model1_phase4_holdout", "evaluate_model1_phase2_runtime", "evaluate_model1_phase3_runtime",
+            "evaluate_model1_phase4_runtime", "evaluate_phase_f_model2_adoption",
+            "evaluate_phase_g_goal_sensitivity_and_scene3d", "evaluate_phase_i_runtime_and_concurrency",
+            "evaluate_phase_k_artifact_readiness", "evaluate_session2_construction",
+            "generate_phase_l_scientific_traces", "phase9_model2_research", "phase_c_ip3_exposed_diagnostic",
+            "probe_model1_phase3_capability_matrix", "probe_model1_phase4_capability_matrix",
+            "run_adaptive_cycle0_repro_and_option_b", "run_adaptive_cycle1_guidance_and_selection",
+            "run_adaptive_cycle2_domain_and_learning", "run_adaptive_cycle2_runtime_and_geometry",
+            "run_agci_cycle0_audit_and_corpus", "run_agci_cycle1_symbolic_and_quality",
+            "run_agci_cycle2_representation_and_learning", "run_agci_cycle3_4_eval_and_package",
+            "run_amocl_cycle0_reconciliation_and_diagnosis", "run_amocl_cycle1_stage_aware_and_m0",
+            "run_amocl_cycle2_multiobjective_learning", "run_amocl_cycle3_quality_reuse_and_runtime",
+            "run_amocl_cycle4_fresh_eval_and_consolidate", "run_dcp_cycle0_methodology_and_diagnosis",
+            "run_dcp_cycle1_geometry_and_deep_m0", "run_dcp_cycle2_multigoal_and_learning",
+            "run_dcp_cycle3_quality_and_runtime", "run_dcp_cycle4_fresh_eval_and_consolidate",
+            "run_gce_cycle0_intake_and_audit", "run_gce_cycle1_capability_closure",
+            "run_gce_cycle2_combined_and_transfer", "run_gce_cycle3_search_quality_and_runtime",
+            "run_gce_cycle4_final_eval_and_consolidate", "run_model1_phase2_comparative_eval",
+            "run_model1_phase3_comparative_eval", "run_model1_phase4_comparative_eval",
+            "run_model1_phase4_corrective_lifecycle", "run_model2_qualification_cycle0_1",
+            "run_phase_d_model1_ablation", "run_session2_acceptance", "run_sgcci_cycle0_reconciliation_and_setup",
+            "run_sgcci_cycle1_representation_and_confidence", "run_sgcci_cycle2_structural_and_diversity_learning",
+            "run_sgcci_cycle3_m0_reuse_and_runtime", "run_sgcci_cycle4_final_eval_and_consolidate",
+            "run_sgcci_phase_b_rel98_confirmatory", "verify_phase_n_integrated_acceptance",
+        )
+    }
+    | {"frontend/scripts/verify-phase10-integrated-e2e.mjs", "frontend/scripts/verify-session2-dynamic-construction-e2e.mjs"}
+)
+
+
+def test_active_files_are_named_by_function_not_campaign():
+    tracked = _tracked("backend/tests", "backend/scripts", "frontend/src", "frontend/scripts")
+    coded = {rel for rel in tracked if _CAMPAIGN_CODE.search(Path(rel).name)}
+    assert coded - _GRANDFATHERED == set(), "name new files by what they do (docs/evaluation/RUN_NAMING.md)"
+    assert _GRANDFATHERED - set(tracked) == set(), "a grandfathered file was renamed or deleted: drop it from the list"
+
+
+def test_campaign_code_pattern_matches_the_shapes_it_names():
+    for name in ("test_cache_candidate_177_invalidation.py", "test_session3_x.py", "run_phase7a.py", "x_w07_y.py",
+                 "scene3d-session2-a.test.tsx", "test_c177_fix.py", "run_cycle5.py"):
+        assert _CAMPAIGN_CODE.search(name), name
+    for name in ("test_cache_step_explanation_invalidation.py", "scene3d-view.tsx", "test_model1_grammar_and_runtime_profile.py"):
+        assert not _CAMPAIGN_CODE.search(name), name
