@@ -934,6 +934,8 @@ class TestIntegratedCandidateLineageAndIsolation:
             | {"backend/app/simulation/semantic_program/source_entities.py"}
             # C176 commit 2b7790b58: witness marker arms rest on earlier constructions; dihedral ray stops at the nearest named point
             | {"backend/app/simulation/semantic_program/quantity_annotations.py"}
+            # C177 commit fe70aebe4: great circle and plane-direction witnesses in any chart (W2 direction vectors)
+            | {"backend/app/simulation/geometry_functions/certificates.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
 
