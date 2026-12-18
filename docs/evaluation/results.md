@@ -6,7 +6,7 @@
 
 *(Backend gates measured on the measured-system hash `f35e00d7ffb23e71` (`188` files); the later frontend-only commits `77635a80f`, `22952bfff`, `ab71b942d` leave it unchanged, and the browser checks were repeated after them. Receipts under `<storage_root>/evidence/system-integrity-consolidation-c177/` (`CHECKPOINT.md`, `gates/`).)*
 
-- **Gate A (Full T3, `gates/t3_full_gate_7f448a01d.log`, HEAD `7f448a01d`, before the frontend-only `⊥` and orbit-gate commits):** **`FULL_PRODUCT_GATE_PASS`** — pytest `16,886` passed (`11` skipped, `35` deselected, `13` xfailed, `2,642 s`), Vitest `228` files / `2,562`, build `5.31 s`, demo `5/5 + 1/1`, crash surface `6/6`, total `2,803.1 s`.
+- **Gate A (Full T3, `gates/t3_full_gate_5f68601eb.log`, HEAD `5f68601eb` = freeze `db8a9d873` + living docs):** **`FULL_PRODUCT_GATE_PASS`** — pytest `16,886` passed (`11` skipped, `35` deselected, `13` xfailed, `2,929 s`), Vitest `228` files / `2,590`, build `6.13 s`, demo `5/5 + 1/1`, crash surface `6/6`, total `3,125.3 s`. (Earlier pass on `7f448a01d`, before the frontend-only `⊥` and orbit-gate commits: same pytest counts, Vitest `2,562`.)
 - **Gate B (L6, `gates/l6-c177/`):** `211/211` (`L1 = L4 = L6`), `j1 = 8/8`, `j2_ok`, `j4 = 30/30 + 6/6 + 2/2`, `i8_ok` (`67.43 s`) — unchanged from Candidate `176`.
 - **Gate C (PostgreSQL 16, `gates/pg16_c177.log`):** `22` passed (`231.65 s`).
 - **Pooled Non-Dev Audit (`gates/pooled_nondev_c177.json`):** `370/370` in-scope positives (`190` multi-plan: `137`×3, `53`×2), `0` L4 failures, `0` hijacks, `0` empty steps, `4/4` `FIN_MIX_H3`, `134` LOO steps (`50` witness / `84` section-trace); negatives `53/53`, OOS `1/1`.
