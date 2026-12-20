@@ -5,7 +5,7 @@
 // scene renders, and a page whose cookies are always dropped gets one refusal per send (no loop). 0 model calls.
 // Usage: node scripts/session-required-browser-check.mjs --dist <dir> --out <fresh dir> [--headed]
 import { chromium } from 'playwright';
-import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
+import { assertDistHasTestHooks } from '../test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';

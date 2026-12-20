@@ -229,8 +229,8 @@ def test_retired_obsolete_paths_do_not_reappear():
     assert reappeared == [], f"Retired obsolete paths reappeared: {reappeared}"
 
 
-# A campaign code in an active file name: candidate/session/phase/wave/cycle numbers, `w07`, `c176`.
-_CAMPAIGN_CODE = re.compile(r"(candidate_?1\d{2}|session\d|phase[\d_]|wave\d|cycle\d|[_-]w\d{2}[_.-]|_c1\d{2}[_.])")
+# A campaign code in an active file name: candidate/session/phase/wave/cycle/version numbers, `w07`, `c176`, `v943`, `phase-b-`.
+_CAMPAIGN_CODE = re.compile(r"(candidate_?1\d{2}|session\d|phase[\d_]|phase-[a-z]-|wave\d|cycle\d|[_-]w\d{2}[_.-]|_c1\d{2}[_.]|^v9\d+[-_]|-v1\d-)")
 # Grandfathered: research apparatus whose name is cited by sealed receipts of its campaign, and the cache invalidation
 # tests named after the CACHE_VERSION they introduced (cited from the version history in `backend/app/main.py`).
 # Shrink only: a file that is renamed or deleted must leave this list.

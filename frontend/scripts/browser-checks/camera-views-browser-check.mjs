@@ -8,7 +8,7 @@
 // rendered, reset returns to the default pose, one WebGL canvas, no duplicate visual owners, no page error.
 // Usage: node scripts/camera-views-browser-check.mjs --dist <dir> --fixtures <dir> --out <fresh dir>
 import { chromium } from 'playwright';
-import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
+import { assertDistHasTestHooks } from '../test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';

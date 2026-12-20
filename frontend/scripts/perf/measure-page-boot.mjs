@@ -24,7 +24,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const FE = fileURLToPath(new URL("..", import.meta.url));
+const FE = fileURLToPath(new URL("../..", import.meta.url));
 const GOC = resolve(FE, "..");
 const OUT = join(GOC, "tests", "fixtures", "geometry", "probes", "final-system-release");
 mkdirSync(OUT, { recursive: true });

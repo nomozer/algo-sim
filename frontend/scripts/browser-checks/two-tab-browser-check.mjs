@@ -6,7 +6,7 @@
 // stored envelopes equal the served ones (no mutation), and a tab never shows a record that storage no longer holds.
 // Usage: node scripts/two-tab-browser-check.mjs --dist <dir> --out <fresh dir> [--headed] [--race-rounds N]
 import { chromium } from 'playwright';
-import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
+import { assertDistHasTestHooks } from '../test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';

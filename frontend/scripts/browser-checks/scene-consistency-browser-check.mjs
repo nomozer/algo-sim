@@ -4,7 +4,7 @@
 // Back/Forward; plus responsive widths and REAL Chrome page zoom 110% (browser zoom preference, no DPR emulation).
 // Usage: node scripts/scene-consistency-browser-check.mjs --dist <dir> --out <fresh dir> [--headed]
 import { chromium } from 'playwright';
-import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
+import { assertDistHasTestHooks } from '../test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';
