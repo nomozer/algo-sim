@@ -11,7 +11,6 @@
  * Không có lời gọi mạng nào ở đây: frontend KHÔNG gọi `/api/preview/hybrid` (operator-only); biên này chỉ dùng cho
  * fixture/harness offline và cho tuyến `/api/analyze` khi máy chủ bật chế độ Hybrid đã khai báo.
  */
-import { BRAND_NAME } from "../../../branding";
 import type { ClarificationPrompt } from "../../../core/types";
 import type { Scene3D, SceneObject } from "./scene3d-model";
 
@@ -128,24 +127,7 @@ export interface HybridSourceGoalCompletion {
     numeric_source_goal: "NOT_ANSWERED"; value_defined?: boolean | null; source_request?: string }[];
 }
 
-const HAM_LUONG_GIAC: Record<string, string> = { cos: "côsin", sin: "sin", tan: "tang", cot: "côtang" };
-const ASK_GOAL_LABEL: Record<string, string> = {
-  ask_length: "độ dài",
-  ask_distance_point_plane: "khoảng cách",
-  ask_distance_point_line: "khoảng cách",
-  ask_distance_line_plane: "khoảng cách",
-  ask_distance_planes: "khoảng cách",
-  ask_distance_lines: "khoảng cách",
-  ask_angle_line_plane: "góc",
-  ask_angle_lines: "góc",
-  ask_angle_plane_plane: "góc",
-  ask_area: "diện tích",
-  ask_section_area: "diện tích thiết diện",
-  ask_volume: "thể tích",
-  ask_radius: "bán kính",
-  ask_surface_area: "diện tích bề mặt",
-  ask_curved_volume: "thể tích",
-};
+const HAM_LUONG_GIAC = new Set(["cos", "sin", "tan", "cot"]);
 
 /** `null` = hợp lệ (hoặc vắng). Bản ghi tự xưng đã trả lời / đã hiện số, hay sai dạng ⇒ từ chối view. */
 function kiemSourceGoalCompletion(raw: unknown): string | null {
@@ -153,32 +135,10 @@ function kiemSourceGoalCompletion(raw: unknown): string | null {
   if (!laDoiTuong(raw) || raw.schema_version !== "source-goal-completion/1" || raw.source_goal_fully_satisfied !== false
     || raw.numeric_answer_shown !== false || !Array.isArray(raw.goals) || raw.goals.length === 0
     || raw.goals.some((g) => !laDoiTuong(g) || typeof g.goal_id !== "string" || typeof g.function !== "string"
-      || (!(g.function in HAM_LUONG_GIAC) && !g.function.startsWith("ask_"))
+      || (!HAM_LUONG_GIAC.has(g.function) && !g.function.startsWith("ask_"))
       || g.state !== "GOAL_VISUALIZATION_READY" || g.numeric_source_goal !== "NOT_ANSWERED"))
     return "source_goal_completion sai dạng";
   return null;
-}
-
-/** Câu cho học sinh khi đề hỏi đại lượng chưa cố định số đo hoặc giá trị lượng giác: dựng và kiểm chứng đối tượng, không bịa giá trị số. `null` khi không có. */
-export function cauMucTieuSoChuaTraLoi(view: HybridPreviewView | null | undefined): string | null {
-  const c = view?.source_goal_completion;
-  if (!c || c.source_goal_fully_satisfied !== false || !c.goals.length) return null;
-  const trigNames = [...new Set(c.goals.map((g) => HAM_LUONG_GIAC[g.function]).filter(Boolean))];
-  if (trigNames.length > 0) {
-    const ten = trigNames.join(", ");
-    return `Đề hỏi giá trị ${ten} của góc. Hình dưới đây dựng và kiểm chứng đúng góc đó để em quan sát; `
-      + `${BRAND_NAME} không tính hộ giá trị ${ten}.`;
-  }
-  const askLabels = [...new Set(c.goals.map((g) => ASK_GOAL_LABEL[g.function]).filter(Boolean))];
-  const tenDaiLuong = askLabels.length > 0 ? askLabels.join(", ") : "đại lượng được hỏi";
-  return `Đề chưa ấn định kích thước số cụ thể nên không có đáp số số duy nhất cho ${tenDaiLuong}; hình dưới đây là một cấu hình minh họa hợp lệ `
-    + "(kích thước vẽ không phải dữ kiện của đề), dựng và kiểm chứng đầy đủ đối tượng mục tiêu để em quan sát.";
-}
-
-/** Đại lượng đề hỏi (không phải giá trị lượng giác) chưa có số duy nhất: câu mục tiêu số đã nói kích thước vẽ chỉ minh họa. */
-function coMucTieuSoKhongLuongGiac(view: HybridPreviewView | null | undefined): boolean {
-  const c = view?.source_goal_completion;
-  return Boolean(c && c.source_goal_fully_satisfied === false && c.goals.length && !c.goals.some((g) => HAM_LUONG_GIAC[g.function]));
 }
 
 /** `route_d.scene_configuration` — hình không duy nhất; minh họa được chứng nhận hoặc minh họa dựng hình Simulation-First. */
@@ -208,27 +168,6 @@ function kiemSceneConfiguration(raw: unknown): string | null {
     || typeof raw.free_parameter !== "string" || !Array.isArray(raw.free_for)
     || raw.free_for.some((x) => typeof x !== "string")) return "scene_configuration sai dạng";
   return null;
-}
-
-/** Câu cho học sinh khi hình chỉ là minh họa (đáp số không phụ thuộc phần đề bỏ ngỏ), hoặc `null` khi hình duy nhất. */
-export function cauCauHinhMinhHoa(view: HybridPreviewView | null | undefined): string | null {
-  const c = view?.scene_configuration;
-  if (!c || c.unique !== false) return null;
-  if (c.kind === "SIMULATION_FIRST_ILLUSTRATIVE") {
-    // The numeric-goal note already says this and names the quantity: one notice, not two saying the same.
-    if (coMucTieuSoKhongLuongGiac(view)) return null;
-    return "Đề bài chưa ấn định đầy đủ kích thước số hoặc chỉ yêu cầu dựng hình nên hình dưới đây là một cấu hình dựng minh họa hợp lệ thỏa mọi giả thiết; kích thước vẽ không phải dữ kiện cố định của đề và hệ không suy đoán đáp số số.";
-  }
-  if (c.kind === "TARGET_INVARIANT_ILLUSTRATIVE") {
-    return "Đề không xác định duy nhất hình này nên hình dưới đây chỉ là một hình minh họa: góc đề hỏi đã được chứng "
-      + "minh là như nhau trên mọi hình thỏa đề, nhưng hình dạng và độ dài vẽ trên hình không phải dữ kiện của đề.";
-  }
-  if (c.kind === "SIMILARITY_SCALE_ILLUSTRATIVE") {
-    return "Đề không cho độ dài nào nên kích thước của hình dưới đây chỉ là một tỉ lệ minh họa: góc và tỉ số đề hỏi đã "
-      + "được kiểm là không phụ thuộc tỉ lệ, nhưng độ dài vẽ trên hình không phải dữ kiện của đề.";
-  }
-  return "Đề không cho chiều cao nên hình dưới đây chỉ là một hình minh họa: đáp số đã được kiểm là không phụ thuộc "
-    + "chiều cao, nhưng độ cao vẽ trên hình không phải dữ kiện của đề.";
 }
 
 export interface HybridSectionView {

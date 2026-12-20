@@ -10231,9 +10231,6 @@ export function Scene3DWorkspace({
       if (coPanelPhai) tiLeDoc = Math.min(tiLeDoc, 0.58);
       const paEl = typeof document !== "undefined" ? document.getElementById("playback-pa-box") : null;
       const tbEl = typeof document !== "undefined" ? document.getElementById("floating-toolbar-3d") : null;
-      // Stage notices sit over the top of the canvas: the figure is framed below them, never under them.
-      const notesEl = typeof document !== "undefined" ? document.getElementById("stage-notes") : null;
-      const coGhiChu = Boolean(notesEl && notesEl.getBoundingClientRect().height > 0);
       const coCapsuleDay = Boolean(
         (paEl && paEl.getBoundingClientRect().height > 0) || (tbEl && tbEl.getBoundingClientRect().height > 0),
       );
@@ -10241,31 +10238,25 @@ export function Scene3DWorkspace({
         tiLeDoc = Math.min(tiLeDoc, 0.59);
       }
       let dichTamDoc = coCapsuleDay ? (cRect.height > 0 && cRect.height < 680 ? 0.045 : 0.03) : 0.015;
-      if ((coCapsuleDay || coGhiChu) && cRect.width > 0 && cRect.height > 0) {
+      if (coCapsuleDay && cRect.width > 0 && cRect.height > 0) {
         const centerLeft = cRect.left + cRect.width * (laKhungHep ? 0.16 : 0.30);
         const centerRight = cRect.right - cRect.width * (laKhungHep ? 0.16 : 0.30);
-        let topObstacleBottom = cRect.top;
         let capsuleCenterTop = cRect.bottom;
-        for (const el of [paEl, tbEl, notesEl]) {
+        for (const el of [paEl, tbEl]) {
           if (!el) continue;
           const r = el.getBoundingClientRect();
           if (r.width <= 0 || r.height <= 0) continue;
           if (r.right > centerLeft && r.left < centerRight) {
             if (r.top > cRect.top + cRect.height * 0.42 && r.top < cRect.bottom) {
               capsuleCenterTop = Math.min(capsuleCenterTop, r.top);
-            } else if (r.bottom < cRect.top + cRect.height * 0.42 && r.bottom > cRect.top) {
-              topObstacleBottom = Math.max(topObstacleBottom, r.bottom);
             }
           }
         }
-        if (capsuleCenterTop < cRect.bottom - 8 || topObstacleBottom > cRect.top + 8) {
-          const safeTop = Math.max(
-            cRect.top + (laKhungHep ? 14 : 28),
-            topObstacleBottom > cRect.top + 8 ? topObstacleBottom + (laKhungHep ? 12 : 18) : cRect.top,
-          );
+        if (capsuleCenterTop < cRect.bottom - 8) {
+          const safeTop = cRect.top + (laKhungHep ? 14 : 28);
           const safeBottom = Math.max(
             safeTop + (laKhungHep ? 96 : 100),
-            capsuleCenterTop < cRect.bottom - 8 ? capsuleCenterTop - (laKhungHep ? 14 : 22) : cRect.bottom - (laKhungHep ? 14 : 24),
+            capsuleCenterTop - (laKhungHep ? 14 : 22),
           );
           const availRatio = (safeBottom - safeTop) / cRect.height;
           tiLeDoc = Math.min(tiLeDoc, Math.max(0.36, availRatio * (laKhungHep ? 0.78 : 0.76)));

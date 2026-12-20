@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { registerAllSimulations } from "../simulations";
 import { useAppStore } from "../state/store";
-import { docPhanHoiHybrid, hybridViewCua, kiemHybridView, cauCauHinhMinhHoa } from "../simulations/domains/geometry/hybrid-preview-adapter";
+import { docPhanHoiHybrid, hybridViewCua, kiemHybridView } from "../simulations/domains/geometry/hybrid-preview-adapter";
 import { phanTichToanHocCuaCanh } from "../simulations/domains/geometry/scene3d-model";
 
 const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
@@ -215,7 +215,7 @@ describe("Adapter /4 offline consumer", () => {
     const view = hybridViewCua(result.envelope)!;
     expect(view.answers).toEqual([]);
     expect(view.scene_configuration?.kind).toBe("SIMULATION_FIRST_ILLUSTRATIVE");
-    expect(cauCauHinhMinhHoa(view)).toContain("minh họa hợp lệ");
+    expect(view.scene_configuration?.unique).toBe(false);
     expect(kiemHybridView(view, raw.envelope.scene3d)).toBeNull();
   });
 
