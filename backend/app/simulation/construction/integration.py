@@ -236,8 +236,9 @@ def _scrub_illustrative_plan_payloads(plans: list[dict[str, Any]]) -> None:
         for ev in sc.get("events") or ():
             if isinstance(ev, dict) and (ev.get("object") in stripped_qids or ev.get("semantic_kind") == "FINAL_RESULT"):
                 ev["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
-                ev["learner_text"] = note_txt
-                ev["explanation"] = note_txt
+                if ev.get("object") in stripped_qids:
+                    ev["learner_text"] = note_txt
+                    ev["explanation"] = note_txt
         for fst in (sc.get("formation") or {}).get("steps") or ():
             if not isinstance(fst, dict):
                 continue
@@ -246,7 +247,8 @@ def _scrub_illustrative_plan_payloads(plans: list[dict[str, Any]]) -> None:
             created = set(fst.get("created_ids") or ())
             if (created & stripped_qids) or fst.get("semantic_kind") == "FINAL_RESULT":
                 fst["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
-                fst["learner_text"] = note_txt
+                if not (created - stripped_qids):
+                    fst["learner_text"] = note_txt
                 if isinstance(fst.get("step_summary"), dict):
                     fst["step_summary"].pop("result", None)
 
@@ -505,7 +507,7 @@ def run_with_dynamic_construction_mode(
             dyn_l0_l4 = full_rep.passed
             if dyn_l0_l4:
                 dyn_ans = bp.answer
-                dyn_bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+                dyn_bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans, deduplicate_isomorphic=True)
             else:
                 dyn_status = "VERIFICATION_FAILED"
                 dyn_code = full_rep.failure_code

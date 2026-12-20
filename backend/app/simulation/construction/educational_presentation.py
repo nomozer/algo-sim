@@ -1544,11 +1544,7 @@ def append_missing_source_planes_and_collect_init_steps(
                     action="CREATE",
                     roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
                     text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}){h_len_clause}.",
-                    subtitle=(
-                        ""
-                        if show_h_len
-                        else f"{apex_sym}{foot_sym} vuông góc mặt đáy ({base_sym}) tại {foot_sym}."
-                    ),
+                    subtitle="",
                     explanation=f"Vì {apex_sym}{foot_sym} ⊥ ({base_sym}) tại hình chiếu {foot_sym} nên {apex_sym}{foot_sym} vuông góc với mọi đường thẳng nằm trong ({base_sym}).",
                 )
                 rem_base_indices = [k for k in base_idx if k != perp_bi]
@@ -1573,7 +1569,7 @@ def append_missing_source_planes_and_collect_init_steps(
                         action="CREATE",
                         roles=["CONSTRUCT_BASE"],
                         text=foot_txt or f"Xác định chân đường cao {foot_sym} của hình chóp trên đáy ({base_sym}).",
-                        subtitle=foot_sub or f"{foot_sym} là chân đường cao của hình chóp trên mặt đáy ({base_sym}).",
+                        subtitle=foot_sub or "",
                         pedagogical_category=("derived" if (int_foot_nid or foot_prereq_nids) else "given"),
                         verification_refs=foot_vrefs or None,
                     )
@@ -1915,7 +1911,7 @@ def append_missing_source_planes_and_collect_init_steps(
                             action="CREATE",
                             roles=["CONSTRUCT_BASE"],
                             text=f_txt_ob or f"Xác định chân đường cao {foot_sym_ob} của lăng trụ trên đáy ({bot_sym}).",
-                            subtitle=f_sub_ob or f"{foot_sym_ob} là chân đường cao của lăng trụ trên mặt đáy ({bot_sym}).",
+                            subtitle=f_sub_ob or "",
                             pedagogical_category=("derived" if (foot_nid_ob or foot_prereq_nids_ob) else "given"),
                             verification_refs=foot_vrefs_ob or None,
                         )
@@ -2013,8 +2009,8 @@ def append_missing_source_planes_and_collect_init_steps(
                         action="CREATE",
                         roles=["CONSTRUCT_HEIGHT"],
                         text=f"Từ {foot_sym_ob} dựng {top_sym_ob}{foot_sym_ob} ⊥ ({bot_sym}){ob_len_clause}.",
-                        subtitle=f"{top_sym_ob}{foot_sym_ob} là đường cao hạ từ đỉnh {top_sym_ob} xuống mặt đáy ({bot_sym}), xác định cao độ hình lăng trụ xiên.",
-                        explanation=f"Vì {foot_sym_ob} là hình chiếu vuông góc của {top_sym_ob} lên ({bot_sym}) nên {top_sym_ob}{foot_sym_ob} ⊥ ({bot_sym}) là đường cao của hình lăng trụ.",
+                        subtitle="",
+                        explanation=f"Đường cao {top_sym_ob}{foot_sym_ob} ⊥ ({bot_sym}) tại {foot_sym_ob} xác định cao độ giữa hai mặt đáy song song của lăng trụ xiên.",
                         pedagogical_category=alt_ped_cat_ob,
                         verification_refs=alt_verif_ob,
                     )
@@ -2354,8 +2350,8 @@ def append_missing_source_planes_and_collect_init_steps(
                 if c_kind == "cylinder"
                 else f"Dựng đường tròn đáy tâm {ctr_sym}{r_note}."
             ),
-            subtitle=f"Quỹ tích các điểm nằm trong mặt phẳng đáy cách tâm {ctr_sym} một khoảng không đổi bằng bán kính.",
-            explanation=f"Mọi điểm nằm trên vành tròn đáy đều có khoảng cách tới tâm {ctr_sym} bằng đúng bán kính đáy.",
+            subtitle="",
+            explanation="",
         )
 
         # Axis & Top/Apex step
@@ -2410,14 +2406,8 @@ def append_missing_source_planes_and_collect_init_steps(
                 if c_kind == "cylinder"
                 else f"Dựng đường cao {top_sym}{ctr_sym} ⊥ đáy{h_note}."
             ),
-            subtitle=(
-                f"Trục {ctr_sym}{top_sym} vuông góc hai đáy song song nối tâm {ctr_sym} và {top_sym}."
-                if c_kind == "cylinder"
-                else f"Đoạn thẳng nối đỉnh {top_sym} và tâm đáy {ctr_sym} là trục đối xứng của hình nón."
-            ),
-            explanation=(
-                f"Vì {top_sym if c_kind == 'cone' else ctr_sym}{ctr_sym if c_kind == 'cone' else top_sym} ⊥ mặt đáy tại tâm {ctr_sym} nên mọi mặt phẳng chứa trục đều vuông góc với mặt đáy."
-            ),
+            subtitle="",
+            explanation="",
         )
 
         # Build the complete curved solid shell BEFORE introducing representative surface points or cutting planes
@@ -2432,11 +2422,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 if c_kind == "cylinder"
                 else f"Hoàn thiện hình nón đỉnh {top_sym}, tâm đáy {ctr_sym}."
             ),
-            subtitle=(
-                "Các đường sinh mặt xung quanh luôn song song trục và có độ dài bằng chiều cao hình trụ."
-                if c_kind == "cylinder"
-                else f"Các đường sinh nối đỉnh {top_sym} với đường tròn đáy có độ dài bằng nhau tạo thành mặt xung quanh."
-            ),
+            subtitle="",
         )
 
         # Partition non-axis given points strictly by provenance:
@@ -2970,9 +2956,7 @@ def append_missing_source_planes_and_collect_init_steps(
 
         rad_name = f"{c_syms}{ref_pt_sym}" if (c_ref_id and ref_pt_sym) else "R"
         foundation_ids = [x for x in (*sph_centers, *sph_ref_ids, *sph_extra) if x in obj_map]
-        if is_volume_goal:
-            sph_sub = f"Mặt cầu {sph_s} là tập hợp mọi điểm cách {c_syms} bằng bán kính; khối cầu gồm cả phần không gian bên trong."
-        elif reused_existing_point and ref_pt_sym:
+        if reused_existing_point and ref_pt_sym:
             sph_sub = f"Điểm {ref_pt_sym} thuộc {sph_s} xác định đoạn bán kính {rad_name}."
         else:
             sph_sub = None
@@ -2992,7 +2976,7 @@ def append_missing_source_planes_and_collect_init_steps(
         pl_sym = _norm_disp(pl_id, names)
         has_cone = "csolid_main" in obj_map and obj_map["csolid_main"].get("curved_kind") == "cone"
         # A plane cutting a sphere is given by its distance to the centre: say that, not a generic phrase.
-        pl_cut_sub = f"Mặt phẳng {pl_sym} theo giả thiết."
+        pl_cut_sub: str | None = None
         pl_val_cut = frame.planes.get(pl_id)
         sph_cut = next(
             (o.exact_value for o in proof_graph.objects.values() if isinstance(o.exact_value, SphereWitness)), None
@@ -3081,7 +3065,7 @@ def append_missing_source_planes_and_collect_init_steps(
                             sa_e = _norm_disp(str(eps_e[0]), names)
                             sb_e = _norm_disp(str(eps_e[1]), names)
                             provenance_text = f"Xác định trung điểm {p_sym} của cạnh {sa_e}{sb_e}."
-                            provenance_sub = f"{p_sym} là trung điểm của đoạn {sa_e}{sb_e} theo giả thiết."
+                            provenance_sub = None
                             break
 
             _add_step(
@@ -3098,11 +3082,7 @@ def append_missing_source_planes_and_collect_init_steps(
                         else "Xác định các đoạn thẳng bổ sung theo giả thiết."
                     )
                 ),
-                subtitle=(
-                    provenance_sub
-                    if provenance_sub
-                    else "Bổ sung các yếu tố hình học liên quan trực tiếp đến giả thiết bài toán."
-                ),
+                subtitle=provenance_sub or "",
             )
         csolid_val = next(
             (
@@ -3146,11 +3126,7 @@ def append_missing_source_planes_and_collect_init_steps(
                         else f"Dựng mặt phẳng cắt {pl_sym}."
                     )
                 ),
-                subtitle=(
-                    f"Mặt phẳng đáy {pl_sym} vuông góc với trục và chứa đường tròn đáy của khối tròn xoay."
-                    if is_curved_cap
-                    else f"Sử dụng mặt phẳng {pl_sym} để xét quan hệ vuông góc, song song hoặc giao tuyến."
-                ),
+                subtitle="",
             )
 
     if init_steps and init_steps[0]["action"] != "INIT":
@@ -5572,6 +5548,33 @@ def _content_tokens_vi(text: str) -> set[str]:
     return out
 
 
+def _canonicalize_relation_signals(text: str) -> set[str]:
+    out: set[str] = set()
+    for raw in _RELATION_SIGNALS_RE.findall(text or ""):
+        low = " ".join(raw.lower().split())
+        if low in ("⊥", "vuông góc"):
+            out.add("⊥")
+        elif low in ("∥", "song song"):
+            out.add("∥")
+        elif low in ("=", "bằng"):
+            out.add("=")
+        elif low in ("∈", "thuộc"):
+            out.add("∈")
+        elif low in ("⊂",):
+            out.add("⊂")
+        else:
+            out.add(low)
+    return out
+
+
+def _canonicalize_paraphrase_text(text: str) -> str:
+    s = " ".join((text or "").split())
+    s = re.sub(r"\bvuông\s+góc\b", " ⊥ ", s, flags=re.IGNORECASE | re.UNICODE)
+    s = re.sub(r"\bsong\s+song\b", " ∥ ", s, flags=re.IGNORECASE | re.UNICODE)
+    s = re.sub(r"\bthuộc\b", " ∈ ", s, flags=re.IGNORECASE | re.UNICODE)
+    return s
+
+
 def are_texts_paraphrase_or_duplicate(a: str | None, b: str | None) -> bool:
     """Return True if `b` merely restates or paraphrases `a` without adding geometric relations."""
     sa = " ".join((a or "").split()).strip().rstrip(".")
@@ -5585,11 +5588,12 @@ def are_texts_paraphrase_or_duplicate(a: str | None, b: str | None) -> bool:
             return True
     elif len(sa) >= 16 and sa.lower() in sb.lower():
         extra_tail = sb[len(sa) :] if sb.lower().startswith(sa.lower()) else sb
-        extra_toks = _content_tokens_vi(extra_tail) - _content_tokens_vi(sa)
-        if not _RELATION_SIGNALS_RE.search(extra_tail) and len(extra_toks) < 4 and ";" not in extra_tail:
+        extra_toks = _content_tokens_vi(_canonicalize_paraphrase_text(extra_tail)) - _content_tokens_vi(_canonicalize_paraphrase_text(sa))
+        new_tail_rels = _canonicalize_relation_signals(extra_tail) - _canonicalize_relation_signals(sa)
+        if not new_tail_rels and len(extra_toks) < 4 and ";" not in extra_tail:
             return True
-    ta = _content_tokens_vi(sa)
-    tb = _content_tokens_vi(sb)
+    ta = _content_tokens_vi(_canonicalize_paraphrase_text(sa))
+    tb = _content_tokens_vi(_canonicalize_paraphrase_text(sb))
     if not tb:
         return True
     if tb <= ta:
@@ -5598,7 +5602,7 @@ def are_texts_paraphrase_or_duplicate(a: str | None, b: str | None) -> bool:
     union = len(ta | tb)
     jacc = inter / union if union else 0.0
     contain_b = inter / len(tb)
-    new_rels = set(_RELATION_SIGNALS_RE.findall(sb)) - set(_RELATION_SIGNALS_RE.findall(sa))
+    new_rels = _canonicalize_relation_signals(sb) - _canonicalize_relation_signals(sa)
     if (jacc >= 0.70 or contain_b >= 0.85) and not new_rels:
         return True
     return False
@@ -7337,11 +7341,19 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
     if not objs or not steps:
         return scene3d
     spc = scene3d.get("semantic_presentation_contract")
-    if isinstance(spc, dict) and spc.get("schema_version") and all(
-        o.get("type") == "quantity"
-        or (isinstance(o.get("visibility_lifecycle"), dict) and "active_windows" in o["visibility_lifecycle"])
-        for o in objs
-        if isinstance(o, dict)
+    already_normalized_all = (
+        isinstance(spc, dict)
+        and bool(spc.get("schema_version"))
+        and all(
+            o.get("type") == "quantity"
+            or (isinstance(o.get("visibility_lifecycle"), dict) and "active_windows" in o["visibility_lifecycle"])
+            for o in objs
+            if isinstance(o, dict)
+        )
+    )
+    if already_normalized_all and (
+        spc.get("adapter_mode") != "official_sample_normalized"
+        or spc.get("helper_lifecycle_unified") is True
     ):
         return scene3d
 
@@ -7431,15 +7443,20 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
     finite_edge_pairs: set[frozenset[str]] = set()
     non_qty_consumers_by_id: dict[str, set[str]] = {}
     base_poly_plane_keys: set[tuple[Any, ...]] = set()
+    solid_edge_pairs: set[frozenset[str]] = set()
+    solid_vertex_ids: set[str] = set()
     if solid_obj and isinstance(solid_obj.get("vertex_ids"), list) and isinstance(solid_obj.get("faces"), list):
         s_vids = [str(v) for v in solid_obj["vertex_ids"]]
+        solid_vertex_ids.update(s_vids)
         for f in solid_obj["faces"]:
             if not isinstance(f, list) or len(f) < 3:
                 continue
             for idx in range(len(f)):
                 ia, ib = f[idx], f[(idx + 1) % len(f)]
                 if isinstance(ia, int) and isinstance(ib, int) and 0 <= ia < len(s_vids) and 0 <= ib < len(s_vids) and ia != ib:
-                    finite_edge_pairs.add(frozenset((s_vids[ia], s_vids[ib])))
+                    pair_se = frozenset((s_vids[ia], s_vids[ib]))
+                    finite_edge_pairs.add(pair_se)
+                    solid_edge_pairs.add(pair_se)
     for co in objs:
         if not isinstance(co, dict) or not co.get("id"):
             continue
@@ -7475,6 +7492,67 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
         if ctype != "quantity" and not co.get("parent"):
             for dep in co.get("depends") or ():
                 non_qty_consumers_by_id.setdefault(str(dep), set()).add(str(co["id"]))
+    # Identify derived-sphere construction scaffolding purely from dependency closure (no hardcoded names/IDs):
+    # non-given, non-solid helpers created before the derived sphere whose non-quantity consumers all lead solely to
+    # the derived sphere / its center, plus auxiliary non-solid diagonal segments sharing endpoints with a scaffolding midpoint.
+    derived_sphere_ids: set[str] = set()
+    circumsphere_center_ids: set[str] = set()
+    circumsphere_scaffolding_ids: set[str] = set()
+    if sph_built_step is not None:
+        for oid_s, o_s in obj_by_id.items():
+            if (
+                (o_s.get("type") == "sphere3" or (o_s.get("type") == "curved_solid" and o_s.get("curved_kind") == "ball"))
+                and first_step_by_id.get(oid_s, 0) > 0
+            ):
+                derived_sphere_ids.add(oid_s)
+                anchor_s = o_s.get("anchor") or o_s.get("center")
+                for dep_s in o_s.get("depends") or ():
+                    dep_o = obj_by_id.get(str(dep_s))
+                    if dep_o and dep_o.get("type") == "point3":
+                        if not anchor_s or dep_o.get("xyz") == anchor_s:
+                            circumsphere_center_ids.add(str(dep_s))
+        sink_ids = derived_sphere_ids | circumsphere_center_ids
+        changed_scaf = True
+        while changed_scaf:
+            changed_scaf = False
+            for oid_c, o_c in obj_by_id.items():
+                if (
+                    oid_c in circumsphere_scaffolding_ids
+                    or oid_c in sink_ids
+                    or oid_c in solid_vertex_ids
+                    or o_c.get("type") in ("quantity", "solid", "curved_solid", "sphere3", "polygon3", "section")
+                    or o_c.get("origin") in ("given", "free")
+                    or "target" in (o_c.get("display_group") or ())
+                    or first_step_by_id.get(oid_c, 0) >= sph_built_step
+                ):
+                    continue
+                cons_c = non_qty_consumers_by_id.get(oid_c, set())
+                if cons_c and cons_c <= (sink_ids | circumsphere_scaffolding_ids):
+                    circumsphere_scaffolding_ids.add(oid_c)
+                    changed_scaf = True
+        scaf_mid_pairs: set[frozenset[str]] = set()
+        for oid_m in circumsphere_scaffolding_ids:
+            o_m = obj_by_id.get(oid_m)
+            if o_m and o_m.get("type") == "point3":
+                pt_deps_m = [str(d) for d in (o_m.get("depends") or ()) if obj_by_id.get(str(d), {}).get("type") == "point3"]
+                if len(pt_deps_m) == 2 and pt_deps_m[0] != pt_deps_m[1]:
+                    scaf_mid_pairs.add(frozenset((pt_deps_m[0], pt_deps_m[1])))
+        if scaf_mid_pairs:
+            for oid_d, o_d in obj_by_id.items():
+                if (
+                    o_d.get("type") == "segment3"
+                    and o_d.get("origin") not in ("given", "free")
+                    and "target" not in (o_d.get("display_group") or ())
+                    and first_step_by_id.get(oid_d, 0) < sph_built_step
+                ):
+                    eps_d = [str(x) for x in (o_d.get("endpoint_ids") or o_d.get("depends") or ())]
+                    if len(eps_d) == 2 and eps_d[0] != eps_d[1]:
+                        pair_d = frozenset((eps_d[0], eps_d[1]))
+                        if pair_d in scaf_mid_pairs and pair_d not in solid_edge_pairs:
+                            cons_d = non_qty_consumers_by_id.get(oid_d, set())
+                            if not cons_d or cons_d <= (sink_ids | circumsphere_scaffolding_ids):
+                                circumsphere_scaffolding_ids.add(oid_d)
+
     retired_by_step: dict[int, list[str]] = {}
     object_roles: dict[str, dict[str, Any]] = {}
     for o in objs:
@@ -7564,7 +7642,8 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                 is_redundant_base_face = canonical_plane_key(pl_chk) in base_poly_plane_keys
             except Exception:
                 is_redundant_base_face = False
-        if not v_role:
+        is_scaf_helper = oid in circumsphere_scaffolding_ids
+        if not v_role or (is_scaf_helper and v_role == "goal_witness"):
             if o.get("type") in ("solid", "curved_solid") or (o.get("type") == "sphere3" and first_step == 0):
                 v_role = "primary_solid"
             elif o.get("type") == "section" or o.get("surface_role") == "SECTION_REGION" or (o.get("type") == "circle3" and o.get("surface_role") != "BASE_REGION"):
@@ -7576,7 +7655,8 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
             elif coincides_with_finite_edge and not non_qty_cons and not is_target_obj:
                 v_role = "superseded_math_helper"
             elif (
-                (coincides_with_finite_edge and bool(non_qty_cons) and not is_target_obj)
+                is_scaf_helper
+                or (coincides_with_finite_edge and bool(non_qty_cons) and not is_target_obj)
                 or is_aux_plane
                 or o.get("authoritative") is False
                 or "auxiliary" in (o.get("display_group") or ())
@@ -7588,7 +7668,15 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
 
         hide_after = vlc_old.get("hide_after_step")
         reason = vlc_old.get("lifecycle_reason") or "persistent_active"
-        if not vlc_old:
+        need_recompute_lifecycle = (not vlc_old) or (
+            hide_after is None
+            and reason == "persistent_active"
+            and (
+                is_scaf_helper
+                or (v_role == "construction_helper" and coincides_with_finite_edge and bool(non_qty_cons) and not is_target_obj)
+            )
+        )
+        if need_recompute_lifecycle:
             has_polygon_section = any(
                 (other.get("type") == "section" or other.get("surface_role") == "SECTION_REGION")
                 and other.get("type") not in ("circle3", "ellipse3")
@@ -7607,14 +7695,28 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
             ):
                 hide_after = section_step
                 reason = "retired_after_section_formed"
-            elif v_role == "construction_helper" and sph_built_step is not None and is_aux_plane and first_step < sph_built_step:
+            elif (
+                v_role == "construction_helper"
+                and sph_built_step is not None
+                and (is_aux_plane or is_scaf_helper)
+                and first_step < sph_built_step
+            ):
                 hide_after = sph_built_step - 1
                 reason = "retired_after_circumsphere_built"
+            elif (
+                v_role == "construction_helper"
+                and coincides_with_finite_edge
+                and bool(non_qty_cons)
+                and not is_target_obj
+                and first_step <= max_non_qty_cons_step < last_step_idx
+            ):
+                hide_after = max_non_qty_cons_step
+                reason = "retired_after_helper_consumed"
             elif v_role == "solid_face_plane" and act_steps and act_steps[-1] < last_step_idx and act_steps[-1] >= first_step:
                 hide_after = act_steps[-1]
                 reason = "retired_after_solid_face_reference"
 
-        active_windows = list(vlc_old.get("active_windows") or ())
+        active_windows = [] if need_recompute_lifecycle else list(vlc_old.get("active_windows") or ())
         reappear = list(vlc_old.get("reappear_steps") or ())
         if not active_windows:
             if v_role == "superseded_math_helper" or (isinstance(hide_after, int) and hide_after < 0):
@@ -7669,11 +7771,15 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
             "schema_version": "semantic-presentation-contract/1",
             "lifecycle_schema": "active-windows/2",
             "adapter_mode": "official_sample_normalized",
+            "helper_lifecycle_unified": True,
             "authoritative_pedagogy": True,
             "retired_plane_label_policy": "hide_with_plane",
             "focus_policy": "step_contract_only",
             "object_roles": object_roles,
         }
+    elif spc.get("adapter_mode") == "official_sample_normalized":
+        spc["helper_lifecycle_unified"] = True
+        spc["object_roles"] = object_roles
     return scene3d
 
 

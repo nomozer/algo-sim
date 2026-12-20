@@ -3265,9 +3265,7 @@ def _derive_step_pedagogical_metadata(
             and not any(o.object_kind == "curved_solid3" for o in proof_graph.objects.values())
         )
         if is_pure_sphere_goal and gk in ("curved_solid_volume", "curved_solid_surface_area", "curved_solid_lateral_area"):
-            if gk == "curved_solid_volume":
-                return "Thể tích khối cầu được xác định từ tâm và bán kính của mặt cầu.", None
-            return "Diện tích mặt cầu được xác định hoàn toàn bởi bán kính mặt cầu.", None
+            return None, None
         sub_by_goal = {
             "distance_point_plane": "Dùng đoạn vuông góc vừa dựng để xác định khoảng cách từ điểm tới mặt phẳng.",
             "distance_point_line": "Dùng đoạn vuông góc hạ tới đường thẳng để xác định khoảng cách.",
@@ -3342,14 +3340,37 @@ def _derive_step_pedagogical_metadata(
             "Tại một điểm thuộc giao tuyến của hai mặt phẳng, hai tia nằm trong mỗi mặt và cùng vuông góc với giao tuyến tạo thành góc phẳng nhị diện đo góc giữa hai mặt.",
         )
     if op_id == "op.line_perp_plane_through_point":
+        ax_out = _sym(out_ids[0]) if out_ids else "Δ"
+        pt_ax = _sym(str(in_ctx.get("point") or (in_ids[0] if in_ids else "")))
+        pl_ax = _sym(str(in_ctx.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")))
+        if ax_out and pt_ax and pl_ax:
+            return (
+                f"Mọi điểm thuộc trục {ax_out} qua tâm {pt_ax} và vuông góc với {pl_ax} đều cách đều các đỉnh đáy.",
+                f"Vì {pt_ax} là tâm đường tròn ngoại tiếp đáy và {ax_out} ⊥ {pl_ax} tại {pt_ax} nên mọi điểm trên {ax_out} đều cách đều các đỉnh của đáy {pl_ax}.",
+            )
         return (
             "Mọi điểm trên trục đường tròn ngoại tiếp đều cách đều các đỉnh đáy.",
             "Trục đường tròn ngoại tiếp đi qua tâm đường tròn ngoại tiếp đáy và vuông góc mặt đáy nên mọi điểm trên trục đều có khoảng cách bằng nhau tới các đỉnh đáy.",
         )
     if op_id == "op.plane_through_point_perp_line":
+        pl_out = _sym(out_ids[0]) if out_ids else "(α)"
+        pt_mid = _sym(str(in_ctx.get("point") or (in_ids[0] if in_ids else "")))
+        ln_oid = str(in_ctx.get("line") or (in_ids[1] if len(in_ids) > 1 else ""))
+        ln_sym = _sym(ln_oid)
+        edge_pts = []
+        if proof_graph is not None and ln_oid in proof_graph.objects:
+            ln_nd = proof_graph.node_map().get(proof_graph.objects[ln_oid].supporting_node_id or "")
+            if ln_nd is not None:
+                edge_pts = [_sym(x) for x in (ln_nd.input_object_ids or ()) if x in proof_graph.objects and proof_graph.objects[x].object_kind == "point3"][:2]
+        if len(edge_pts) == 2 and pl_out and pt_mid:
+            ea_s, eb_s = edge_pts[0], edge_pts[1]
+            return (
+                f"Mọi điểm thuộc {pl_out} đều cách đều hai đỉnh {ea_s} và {eb_s}.",
+                f"Vì {pl_out} đi qua trung điểm {pt_mid} và vuông góc với {ea_s}{eb_s} nên mọi điểm I ∈ {pl_out} đều thỏa I{ea_s} = I{eb_s}.",
+            )
         return (
-            "Mọi điểm thuộc mặt phẳng trung trực đều cách đều hai đầu mút đoạn thẳng.",
-            "Mặt phẳng đi qua trung điểm và vuông góc đoạn thẳng là mặt phẳng trung trực của đoạn đó, nên mọi điểm nằm trên nó đều cách đều hai đầu mút.",
+            f"Mọi điểm thuộc mặt phẳng trung trực {pl_out} đều cách đều hai đầu mút đoạn {ln_sym or 'thẳng'}.",
+            f"Vì {pl_out} đi qua trung điểm {pt_mid or 'của đoạn'} và vuông góc với đoạn {ln_sym or 'thẳng'} nên mọi điểm trên {pl_out} đều cách đều hai đầu mút.",
         )
     if op_id == "op.circumscribed_sphere_polyhedron":
         eq_terms = str(ev.get("equidistance_terms") or "").strip()
@@ -3484,15 +3505,12 @@ def _derive_step_pedagogical_metadata(
                     if dn_in.get("point") == m_oid:
                         if m_s and a_s and b_s:
                             return (
-                                f"Lấy trung điểm {m_s} của {ab_s} làm điểm đi qua mặt phẳng trung trực của {ab_s}.",
+                                f"Dùng {m_s} để dựng mặt phẳng trung trực của {ab_s}, bảo đảm mọi điểm trên đó cách đều {a_s} và {b_s}.",
                                 None,
                             )
         return (None, None)
     if op_id == "op.divide_segment_ratio":
-        return (
-            "Điểm chia theo tỉ số xác định giúp áp dụng định lý Thales và tính tỉ lệ đoạn thẳng.",
-            None,  # restating the given ratio is not a reason
-        )
+        return (None, None)
     if op_id == "op.line_through_points":
         return (
             None,  # incidence axiom: the title already says everything
@@ -3517,17 +3535,11 @@ def _derive_step_pedagogical_metadata(
             if c_s and ax_s and pl_s:
                 return (
                     f"{c_s} thuộc trục {ax_s} nên cách đều các đỉnh đáy; {c_s} thuộc {pl_s} nên cách đều hai đầu mút cạnh bên.",
-                    None,
+                    f"Vì {c_s} ∈ {ax_s} nên {c_s} cách đều mọi đỉnh đáy, đồng thời {c_s} ∈ {pl_s} nên cách đều hai đầu mút cạnh bên, suy ra {c_s} là tâm mặt cầu ngoại tiếp.",
                 )
-        return (
-            "Đường thẳng cắt mặt phẳng tại một điểm duy nhất.",
-            None,  # incidence axiom
-        )
+        return (None, None)
     if op_id == "op.intersect_coplanar_lines":
-        return (
-            "Hai đường cùng nằm trong một mặt phẳng và không song song cắt nhau tại điểm chung duy nhất.",
-            None,  # incidence axiom
-        )
+        return (None, None)
     if op_id == "op.intersect_planes":
         return (
             "Đường thẳng giao tuyến chứa mọi điểm chung của hai mặt phẳng phân biệt cắt nhau.",
@@ -3765,13 +3777,17 @@ def _compute_base_right_angles_and_equal_marks(
 
     raw_midpoints.sort(key=lambda item: (item[3], item[0]))
     equal_segment_marks: list[dict[str, Any]] = []
+    half_len_sq_to_tick: dict[Fraction, int] = {}
     for mid_id, a_id, b_id, sidx in raw_midpoints:
         va, vm, vb = _vec(a_id), _vec(mid_id), _vec(b_id)
         if va is None or vm is None or vb is None or va == vb:
             continue
         if not (vm + vm == va + vb):
             continue
-        tick_count = (len(equal_segment_marks) % 3) + 1
+        half_len_sq = _metric_norm_sq(vm - va, frame.chart_metric)
+        if half_len_sq not in half_len_sq_to_tick:
+            half_len_sq_to_tick[half_len_sq] = (len(half_len_sq_to_tick) % 3) + 1
+        tick_count = half_len_sq_to_tick[half_len_sq]
         equal_segment_marks.append({
             "midpoint_id": mid_id,
             "endpoint_a_id": a_id,
@@ -3867,6 +3883,8 @@ def compile_proof_graph_to_scene3d(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,
     presentation_graph: PresentationStepGraph,
+    *,
+    shared_point_labels_by_coord: dict[tuple[str, ...], str] | None = None,
 ) -> dict[str, Any]:
     """Compile verified proof & presentation graphs into Scene3D format and run L4 enrichment."""
     from fractions import Fraction
@@ -4029,6 +4047,7 @@ def compile_proof_graph_to_scene3d(
         proof_graph,
         reserved_points=tuple(frame.points),
         problem_text=str(getattr(frame, "problem_text", "") or ""),
+        shared_point_labels_by_coord=shared_point_labels_by_coord,
     )
     constituents = derive_section_constituents(proof_graph, base_names)
     for sec_info in constituents["by_section"].values():
@@ -4442,6 +4461,109 @@ def compile_proof_graph_to_scene3d(
         }
         _seg_cp_obj["perpendicular_witness"] = _cp_pw
         deferred_perp_min_step_targets.append((_cp_pw, f"proof_node:{_nd_cp.node_id}"))
+
+    # Certify Exact-Kernel step-gated `perpendicular_witness` when `op.project_point_to_plane` or
+    # `op.project_point_to_line` reuses an existing solid/given segment (e.g. cuboid edge `EH` in Plan 2).
+    for _nd_pr in proof_graph.nodes:
+        if _nd_pr.producing_operation_id not in ("op.project_point_to_plane", "op.project_point_to_line"):
+            continue
+        _ctx_pr = (_nd_pr.geometry_context or {}).get("inputs") or {}
+        _canon_pr = (_nd_pr.geometry_context or {}).get("canonical_outputs") or {}
+        _from_pr = str(_ctx_pr.get("point") or (_nd_pr.input_object_ids[0] if _nd_pr.input_object_ids else ""))
+        _foot_pr = ""
+        _foot_ck = _canon_pr.get("foot")
+        if _foot_ck:
+            for _oid_f in (*_nd_pr.output_objects, *sorted(proof_graph.objects.keys())):
+                _po_f = proof_graph.objects.get(_oid_f)
+                if _po_f and _po_f.object_kind == "point3" and _po_f.canonical_geom_key == _foot_ck:
+                    _foot_pr = _oid_f
+                    break
+        if not (_from_pr and _foot_pr and _from_pr != _foot_pr and _from_pr in points_rat_map and _foot_pr in points_rat_map):
+            continue
+        _seg_pr_obj = _seg_by_ep_pair_cp.get(frozenset((_from_pr, _foot_pr)))
+        if _seg_pr_obj is None or isinstance(_seg_pr_obj.get("perpendicular_witness"), dict):
+            continue
+        if _nd_pr.producing_operation_id == "op.project_point_to_plane":
+            _pl_pr_id = str(_ctx_pr.get("plane") or (_nd_pr.input_object_ids[1] if len(_nd_pr.input_object_ids) > 1 else ""))
+            _pl_pg = proof_graph.objects.get(_pl_pr_id)
+            if _pl_pg and isinstance(_pl_pg.exact_value, E.Plane3):
+                _pl_val_pr = _pl_pg.exact_value
+                _avail_pr = _causally_available_point_ids(_nd_pr.node_id)
+                _in_pl_pr = [
+                    pid for pid, pval in sorted(points_rat_map.items())
+                    if pid in _avail_pr and _pl_val_pr.signed_eval(E.Vec3(*pval)) == 0
+                ]
+                if len(_in_pl_pr) < 3:
+                    _in_pl_pr = [
+                        pid for pid, pval in sorted(points_rat_map.items())
+                        if _pl_val_pr.signed_eval(E.Vec3(*pval)) == 0
+                    ]
+                if len(_in_pl_pr) >= 3:
+                    try:
+                        _cert_pr = certificates.certify_line_plane_perpendicularity(
+                            from_id=_from_pr,
+                            foot_id=_foot_pr,
+                            plane_id=_pl_pr_id,
+                            plane_vertex_ids=plane_spanning_triple(_in_pl_pr, points_rat_map),
+                            points_by_id=points_rat_map,
+                            chart_metric=frame.chart_metric,
+                            provenance_status="PROVEN",
+                            rule="dynamic_planner_orthogonal_projection",
+                        )
+                        _seg_pr_obj["perpendicular_witness"] = _cert_pr
+                        deferred_perp_min_step_targets.append((_cert_pr, f"proof_node:{_nd_pr.node_id}"))
+                        _dg_pr = list(_seg_pr_obj.get("display_group") or [])
+                        if "perp_witness" not in _dg_pr:
+                            _dg_pr.append("perp_witness")
+                            _seg_pr_obj["display_group"] = _dg_pr
+                    except certificates.CertificateError:
+                        pass
+        else:
+            _ln_pr_id = str(_ctx_pr.get("line") or (_nd_pr.input_object_ids[1] if len(_nd_pr.input_object_ids) > 1 else ""))
+            _ln_pg = proof_graph.objects.get(_ln_pr_id)
+            if _ln_pg and isinstance(_ln_pg.exact_value, E.Line3):
+                _ln_val_pr = _ln_pg.exact_value
+                try:
+                    _g_pr = certificates.validate_gram_metric_spd(frame.chart_metric)
+                    _foot_pt_pr = points_rat_map[_foot_pr]
+                    _from_pt_pr = points_rat_map[_from_pr]
+                    _v_pr = certificates.vec_sub(_from_pt_pr, _foot_pt_pr)
+                    _ldir_pr = [_ln_val_pr.direction.x, _ln_val_pr.direction.y, _ln_val_pr.direction.z]
+                    if any(c != 0 for c in _v_pr) and certificates.gram_dot(_g_pr, _v_pr, _ldir_pr) == 0:
+                        _on_ln_pr = [
+                            pid for pid, pval in sorted(points_rat_map.items())
+                            if pid not in (_from_pr, _foot_pr) and pval != _foot_pt_pr
+                            and (E.Vec3(*pval) - _ln_val_pr.point).cross(_ln_val_pr.direction).is_zero()
+                        ]
+                        _u_to_pr = _on_ln_pr[0] if _on_ln_pr else None
+                        _u_pr = certificates.vec_sub(points_rat_map[_u_to_pr], _foot_pt_pr) if _u_to_pr else _ldir_pr
+                        if any(c != 0 for c in _u_pr) and certificates.gram_dot(_g_pr, _u_pr, _v_pr) == 0:
+                            _md_pr: dict[str, Any] = {"u": [str(c) for c in _u_pr], "v": [str(c) for c in _v_pr]}
+                            if _u_to_pr:
+                                _md_pr["u_to"] = _u_to_pr
+                            _pw_l_pr = {
+                                "certificate": "exact-gram-line-line-orthogonality/1",
+                                "relation": "line_perpendicular_line",
+                                "status": "PROVEN",
+                                "rule": "dynamic_planner_orthogonal_projection",
+                                "from": _from_pr,
+                                "foot_id": _foot_pr,
+                                "foot": [str(c) for c in _foot_pt_pr],
+                                "on": _ln_pr_id,
+                                "supporting_calls": [],
+                                "supporting_step_index": None,
+                                "conclusion_step_index": None,
+                                "can_present_as_proven": True,
+                                "marker": _md_pr,
+                            }
+                            _seg_pr_obj["perpendicular_witness"] = _pw_l_pr
+                            deferred_perp_min_step_targets.append((_pw_l_pr, f"proof_node:{_nd_pr.node_id}"))
+                            _dg_pr = list(_seg_pr_obj.get("display_group") or [])
+                            if "perp_witness" not in _dg_pr:
+                                _dg_pr.append("perp_witness")
+                                _seg_pr_obj["display_group"] = _dg_pr
+                except certificates.CertificateError:
+                    pass
 
     pstep_idx = -1
 
@@ -7773,16 +7895,17 @@ def compile_proof_graph_to_scene3d(
             st.get("angle_witness_meta")
             and any(obj_map.get(str(c), {}).get("type") == "segment3" for c in (st.get("created_ids") or ()))
         )
-        if not has_fin_ang_seg:
-            for out_ref in (set(st.get("created_ids") or ()) | set(st.get("readout_ids") or ())):
-                so_out = obj_map.get(str(out_ref))
-                if not so_out:
+        for out_ref in (set(st.get("created_ids") or ()) | set(st.get("readout_ids") or ())):
+            so_out = obj_map.get(str(out_ref))
+            if not so_out:
+                continue
+            for td_ref in (so_out.get("depends") or ()):
+                td_str = str(td_ref)
+                if has_fin_ang_seg and (td_str in edge_line_ref_ids or td_str in solid_face_plane_ids):
                     continue
-                for td_ref in (so_out.get("depends") or ()):
-                    td_str = str(td_ref)
-                    if td_str in obj_first_step or td_str in obj_creation_step:
-                        obj_max_dep_consumer_step[td_str] = max(obj_max_dep_consumer_step.get(td_str, -1), sidx)
-                        obj_geom_steps.setdefault(td_str, set()).add(sidx)
+                if td_str in obj_first_step or td_str in obj_creation_step:
+                    obj_max_dep_consumer_step[td_str] = max(obj_max_dep_consumer_step.get(td_str, -1), sidx)
+                    obj_geom_steps.setdefault(td_str, set()).add(sidx)
 
     circumsphere_steps = [
         obj_creation_step.get(str(o.get("id")), obj_first_step.get(str(o.get("id")), 0))
@@ -8155,11 +8278,15 @@ def compile_proof_graph_to_scene3d(
                 elif not has_exterior_ext and sec_step < last_step_idx:
                     hide_after = sec_step
                     lifecycle_reason = "retired_after_section_formed"
-                elif has_exterior_ext and sec_step < last_step_idx and len(all_goal_ids) >= 2:
-                    max_owned_end = max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=last_step_idx)
+                elif has_exterior_ext and sec_step < last_step_idx:
+                    max_owned_end = (
+                        max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=last_step_idx)
+                        if len(all_goal_ids) >= 2
+                        else max(sec_step, max(active_steps) if active_steps else sec_step)
+                    )
                     if max_owned_end < last_step_idx:
                         hide_after = max(sec_step, max_owned_end)
-                        lifecycle_reason = "retired_after_goal_group"
+                        lifecycle_reason = "retired_after_goal_group" if len(all_goal_ids) >= 2 else "retired_after_section_formed"
         elif prod_name == "sphere_foundation_great_circle":
             owner_sph_id = str(o.get("sphere_owner_id") or "")
             owner_sph_step = (
@@ -8294,11 +8421,17 @@ def compile_proof_graph_to_scene3d(
                     si_p = int(st_p.get("step_index") or 0)
                     if si_p < first_step:
                         continue
-                    step_prose = " ".join(
-                        str(st_p.get(k_p) or "")
-                        for k_p in ("learner_text", "pedagogical_subtitle", "justification_text")
+                    is_passive_obs = (
+                        st_p.get("presentation_role") == "OBSERVATION"
+                        or st_p.get("semantic_kind") == "FINAL_RESULT"
                     )
-                    mentions_pl = any(cand in step_prose for cand in pl_cands)
+                    mentions_pl = False
+                    if not is_passive_obs:
+                        step_prose = " ".join(
+                            str(st_p.get(k_p) or "")
+                            for k_p in ("learner_text", "pedagogical_subtitle", "justification_text")
+                        )
+                        mentions_pl = any(cand in step_prose for cand in pl_cands)
                     targets_pl = any(
                         (
                             (obj_map.get(cid_p, {}).get("perpendicular_witness") or {}).get("on") == oid
@@ -8311,9 +8444,14 @@ def compile_proof_graph_to_scene3d(
             if prod_name == "perp_face_altitude_witness" and goal_groups:
                 own_goal_end = max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=max_helper_act)
                 max_helper_act = max(max_helper_act, own_goal_end)
+            scene_has_sphere = any(
+                so_s.get("type") == "sphere3" or (so_s.get("type") == "curved_solid" and so_s.get("curved_kind") == "ball")
+                for so_s in scene_objs
+            )
             is_standalone_tangent_plane = (
                 o.get("type") == "plane3"
                 and prod_op == "op.plane_through_point_perp_line"
+                and scene_has_sphere
                 and sph_built_step is None
                 and not oid.startswith("bis_")
             )
@@ -8436,12 +8574,18 @@ def compile_proof_graph_to_scene3d(
                     for st in formation_steps
                     if st.get("angle_witness_meta") and oid not in (st.get("focus_ids") or ())
                 )
+            # Immediate contiguous reuse at `span0_end + 1` extends the initial span continuously unless explicitly excluded
+            if v_role in ("goal_witness", "construction_helper", "solid_face_plane", "cutting_plane"):
+                geom_set_oid = obj_geom_steps.get(oid, set())
+                while (span0_end + 1) in geom_set_oid and (span0_end + 1) not in excluded_reactivation_steps and span0_end < last_step_idx:
+                    span0_end += 1
+                    hide_after = span0_end if span0_end < last_step_idx else None
             later_geom_uses = sorted(
                 s for s in obj_geom_steps.get(oid, set())
                 if s >= span0_end + 2 and s not in excluded_reactivation_steps
             )
             # Only reactivate on genuine downstream non-passive consumer steps after a >=1-step retired gap
-            if v_role in ("goal_witness", "construction_helper", "solid_face_plane") and later_geom_uses:
+            if v_role in ("goal_witness", "construction_helper", "solid_face_plane", "cutting_plane") and later_geom_uses:
                 tail_windows = _coalesce_step_windows(later_geom_uses)
                 active_windows = [[first_step, span0_end], *tail_windows]
                 reappear_steps = [k for w in active_windows[1:] for k in range(w[0], w[1] + 1)]
@@ -9273,9 +9417,15 @@ def _infer_plan_method_label(
     *,
     reserved_points: tuple[str, ...] = (),
     problem_text: str = "",
+    shared_point_labels_by_coord: dict[tuple[str, ...], str] | None = None,
 ) -> str:
     """Derive a concise, mathematically grounded Vietnamese method label distinguishing alternative plans."""
-    names = learner_display_names(proof_graph, reserved_points=reserved_points, problem_text=problem_text)
+    names = learner_display_names(
+        proof_graph,
+        reserved_points=reserved_points,
+        problem_text=problem_text,
+        shared_point_labels_by_coord=shared_point_labels_by_coord,
+    )
     sym = lambda oid: names.get(oid, oid)  # noqa: E731
     ops: list[str] = []
     op_nodes: dict[str, list[Any]] = {}
@@ -9628,6 +9778,7 @@ def compile_multiplan_scene3d_bundle(
     dedup_dropped = 0
     if deduplicate_isomorphic and len(selected_indices) > 1:
         seen_witness_keys: set[tuple[Any, ...]] = set()
+        kept_plans_dedup: list[Any] = []
         deduped_indices: list[int] = []
         for idx in selected_indices:
             p, sc, *_ = raw_entries[idx]
@@ -9635,9 +9786,78 @@ def compile_multiplan_scene3d_bundle(
             if wkey in seen_witness_keys:
                 dedup_dropped += 1
                 continue
+            is_sym_dup = any(
+                classify_method_equivalence(prev_p, p)[0]
+                in ("IDENTICAL_CORE_METHOD", "TRIVIAL_REORDERING", "EQUIVALENT_AUXILIARY_PERMUTATION")
+                for prev_p in kept_plans_dedup
+            )
+            if is_sym_dup:
+                dedup_dropped += 1
+                continue
             seen_witness_keys.add(wkey)
+            kept_plans_dedup.append(p)
             deduped_indices.append(idx)
         selected_indices = deduped_indices
+
+    # Cross-plan auxiliary point symbol consistency: equal 3D derived points reuse one letter across plans,
+    # while distinct derived points in alternative plans never collide on the same display letter.
+    if len(selected_indices) >= 2:
+        shared_coord_labels: dict[tuple[str, ...], str] = {}
+        rebound_seen_labels: set[str] = set()
+        for out_pos_c, orig_idx_c in enumerate(selected_indices):
+            p_c, sc_c, val_rep_c, val_ms_c, mlabel_c, alt_cls_c, aux_cnt_c, auth_steps_c = raw_entries[orig_idx_c]
+            has_label_conflict = False
+            if out_pos_c > 0 and shared_coord_labels:
+                for so_c in sc_c.get("objects") or ():
+                    if so_c.get("type") != "point3" or so_c.get("origin") == "given":
+                        continue
+                    xyz_c = so_c.get("xyz")
+                    if not isinstance(xyz_c, list) or len(xyz_c) != 3:
+                        continue
+                    ck_c = tuple(str(x) for x in xyz_c)
+                    lbl_c = str(so_c.get("notation") or so_c.get("display_label") or "").strip()
+                    if not lbl_c:
+                        continue
+                    if ck_c in shared_coord_labels and shared_coord_labels[ck_c] != lbl_c:
+                        has_label_conflict = True
+                        break
+                    if any(k_prev != ck_c and v_prev == lbl_c for k_prev, v_prev in shared_coord_labels.items()):
+                        has_label_conflict = True
+                        break
+            if has_label_conflict:
+                sc_c = compile_proof_graph_to_scene3d(
+                    frame,
+                    p_c.proof_graph,
+                    p_c.presentation_graph,
+                    shared_point_labels_by_coord=shared_coord_labels,
+                )
+                val_rep_c = validate_student_presentation_output(sc_c, frame, p_c.proof_graph, strict=False)
+                mlabel_c = _infer_plan_method_label(
+                    p_c.proof_graph,
+                    p_c.rank,
+                    rebound_seen_labels,
+                    reserved_points=tuple(frame.points),
+                    problem_text=str(getattr(frame, "problem_text", "") or ""),
+                    shared_point_labels_by_coord=shared_coord_labels,
+                )
+                diag_c = sc_c.setdefault("diagnostics", {})
+                diag_c["method_label"] = mlabel_c
+                diag_c["alternative_method_classification"] = alt_cls_c
+                diag_c["student_presentation_validation"] = val_rep_c
+                diag_c["validator_overhead_ms"] = val_ms_c
+                auth_steps_c = len((sc_c.get("formation") or {}).get("steps") or p_c.presentation_graph.steps)
+                raw_entries[orig_idx_c] = (p_c, sc_c, val_rep_c, val_ms_c, mlabel_c, alt_cls_c, aux_cnt_c, auth_steps_c)
+            else:
+                rebound_seen_labels.add(mlabel_c)
+                for so_c in sc_c.get("objects") or ():
+                    if so_c.get("type") != "point3" or so_c.get("origin") == "given":
+                        continue
+                    xyz_c = so_c.get("xyz")
+                    if not isinstance(xyz_c, list) or len(xyz_c) != 3:
+                        continue
+                    lbl_c = str(so_c.get("notation") or so_c.get("display_label") or "").strip()
+                    if lbl_c:
+                        shared_coord_labels.setdefault(tuple(str(x) for x in xyz_c), lbl_c)
 
     reindexed = (invalid_filtered_count > 0) or (dedup_dropped > 0)
     kept_plans = tuple(raw_entries[i][0] for i in selected_indices)

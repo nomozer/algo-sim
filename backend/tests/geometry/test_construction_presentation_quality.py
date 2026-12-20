@@ -2925,13 +2925,13 @@ def test_source_notation_and_non_tautological_midpoint_explanations(monkeypatch:
         dc_steps = (dc_sc.get("formation") or {}).get("steps") or []
         assert expected_r_clause in str(dc_steps[0].get("learner_text") or ""), dc_steps[0]
 
-    # 2. S.ABC circumsphere across all 3 plans: role-grounded midpoint reasoning, zero tautologies
+    # 2. S.ABC circumsphere keeps only genuinely distinct plans (Plan 1 midpoint SC + Plan 2 bisector SA; symmetric Plan 3 SB deduplicated)
     pyr_res = prepare_local_slm_v9_hybrid(
         "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3a, BC = 4a, cạnh bên SA vuông góc với (ABC) và SA = 6a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
         mode_tag="local-only-scoped",
     ).run()
     pyr_alts = ((pyr_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
-    assert len(pyr_alts) >= 3
+    assert len(pyr_alts) == 2
     for pi, pl in enumerate(pyr_alts):
         steps = ((pl.get("scene3d") or {}).get("formation") or {}).get("steps") or []
         mid_steps = [st for st in steps if "trung điểm" in str(st.get("learner_text") or "").lower() and "ngoại tiếp tam giác" not in str(st.get("learner_text") or "").lower()]
@@ -3012,6 +3012,111 @@ def test_greek_sphere_labels_and_construction_verb_goals(monkeypatch: pytest.Mon
         bad_res = prepare_local_slm_v9_hybrid(bad_prompt, mode_tag="local-only-scoped").run()
         bad_body = bad_res.response if isinstance(bad_res.response, dict) else {}
         assert (bad_body.get("route_d") or {}).get("status") != "SERVED", (bad_prompt, bad_res.receipt)
+
+
+def test_multiplan_symmetric_dedup_cross_plan_labels_and_reused_edge_witnesses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify §2.3/§2.4/§2.5/§5 architectural fixes across renamed/varied problems:
+    - Symmetric edge-permutation plans collapse without losing distinct methods.
+    - Across distinct plans of one problem, equal derived coordinates reuse one letter and distinct coordinates never collide.
+    - Reused given edges in secondary projection plans receive step-gated Exact-Kernel perpendicular_witness.
+    - Equal-segment midpoint ticks group by exact segment length.
+    - Official sample normalizer unifies circumsphere scaffolding & edge-carrier line3 retirement, and drops textbook boilerplate.
+    """
+    import copy
+    import json
+    from pathlib import Path
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+    from app.simulation.construction.educational_presentation import (
+        are_texts_paraphrase_or_duplicate,
+        normalize_official_sample_semantic_contract,
+    )
+
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+
+    # 1. Symmetric circumsphere plans collapse cleanly (regular square pyramid & regular tetrahedron)
+    for sym_prompt in (
+        "Cho hình chóp tứ giác đều S.ABCD có tất cả các cạnh đều bằng a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD.",
+        "Xét tứ diện đều U.VWZ có mọi cạnh đều bằng 6a. Tính bán kính mặt cầu ngoại tiếp tứ diện U.VWZ.",
+    ):
+        sym_res = prepare_local_slm_v9_hybrid(sym_prompt, mode_tag="local-only-scoped").run()
+        sym_alts = ((sym_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+        assert len(sym_alts) == 1, (sym_prompt, [p.get("method_label") for p in sym_alts])
+
+    # 2. Distinct multi-plan circumsphere keeps 2 genuinely different methods with zero cross-plan label collisions
+    rect_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp K.EFGH có đáy EFGH là hình chữ nhật EF = 3a, EH = 4a, KE vuông góc với đáy (EFGH) và KE = 6a. Tính bán kính mặt cầu ngoại tiếp hình chóp K.EFGH.",
+        mode_tag="local-only-scoped",
+    ).run()
+    rect_alts = ((rect_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    assert len(rect_alts) == 2, [p.get("method_label") for p in rect_alts]
+    label_to_coord: dict[str, tuple[str, ...]] = {}
+    coord_to_label: dict[tuple[str, ...], str] = {}
+    for pl in rect_alts:
+        for obj in (pl.get("scene3d") or {}).get("objects") or ():
+            if obj.get("type") != "point3" or obj.get("origin") == "given":
+                continue
+            xyz = tuple(str(c) for c in (obj.get("xyz") or ()))
+            lbl = str(obj.get("notation") or obj.get("display_label") or "").strip()
+            if not (xyz and lbl):
+                continue
+            if lbl in label_to_coord:
+                assert label_to_coord[lbl] == xyz, (lbl, label_to_coord[lbl], xyz)
+            else:
+                label_to_coord[lbl] = xyz
+            if xyz in coord_to_label:
+                assert coord_to_label[xyz] == lbl, (xyz, coord_to_label[xyz], lbl)
+            else:
+                coord_to_label[xyz] = lbl
+
+    # 3. Reused given solid edge in Plan 2 (`op.project_point_to_plane`) gets step-gated perpendicular_witness
+    skew_res = prepare_local_slm_v9_hybrid(
+        "Cho hình hộp chữ nhật MNPQ.M'N'P'Q' có MN = 5a, MQ = 3a, MM' = 4a. Tính khoảng cách giữa hai đường thẳng MN và P'P.",
+        mode_tag="local-only-scoped",
+    ).run()
+    skew_alts = ((skew_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    assert len(skew_alts) == 2, [p.get("method_label") for p in skew_alts]
+    sc_p2 = skew_alts[1]["scene3d"]
+    reused_edge = next(
+        (
+            o for o in sc_p2.get("objects") or ()
+            if o.get("type") == "segment3"
+            and frozenset(o.get("endpoint_ids") or ()) == frozenset(("M", "Q"))
+        ),
+        None,
+    )
+    assert reused_edge is not None and isinstance(reused_edge.get("perpendicular_witness"), dict), reused_edge
+    assert reused_edge["perpendicular_witness"].get("status") == "PROVEN"
+    assert isinstance(reused_edge["perpendicular_witness"].get("min_step"), int)
+
+    # 4. Paraphrase canonicalization catches ⊥/vuông góc & curved solid base steps emit zero textbook-definition filler
+    assert are_texts_paraphrase_or_duplicate(
+        "Từ A dựng SA ⊥ (ABC).",
+        "SA vuông góc mặt đáy (ABC) tại A.",
+    )
+    cyl_res = prepare_local_slm_v9_hybrid(
+        "Cho hình trụ có bán kính đáy r = 3a và chiều cao h = 8a. Tính bán kính mặt cầu ngoại tiếp hình trụ đó.",
+        mode_tag="local-only-scoped",
+    ).run()
+    cyl_steps = (((cyl_res.response or {}).get("envelope") or {}).get("alternative_plans") or [{}])[0].get("scene3d", {}).get("formation", {}).get("steps") or []
+    for st in cyl_steps:
+        sub = str(st.get("pedagogical_subtitle") or "")
+        assert "quỹ tích các điểm" not in sub.lower(), sub
+        assert "các đường sinh mặt xung quanh luôn song song trục" not in sub.lower(), sub
+
+    # 5. Official sample normalizer unifies circumsphere scaffolding & edge-carrier line3 retirement
+    samples_path = Path(__file__).resolve().parents[3] / "frontend" / "src" / "data" / "advanced-geometry-samples.json"
+    samples = json.loads(samples_path.read_text(encoding="utf-8"))["samples"]
+    s11 = copy.deepcopy(next(s for s in samples if s["id"] == "chop-mat-cau-ngoai-tiep"))
+    sc11 = normalize_official_sample_semantic_contract(s11["envelope"]["scene3d"])
+    by_id11 = {o["id"]: o for o in sc11["objects"]}
+    for scaf_id in ("truc", "sa", "mp_tt_SA", "M", "O", "doan_AC"):
+        assert by_id11[scaf_id]["visual_role"] == "construction_helper", scaf_id
+        assert by_id11[scaf_id]["visibility_lifecycle"]["hide_after_step"] == 12, (scaf_id, by_id11[scaf_id]["visibility_lifecycle"])
+    assert by_id11["I"]["visibility_lifecycle"]["hide_after_step"] is None
+    assert by_id11["cau_ngoai_tiep"]["visibility_lifecycle"]["hide_after_step"] is None
+
 
 
 

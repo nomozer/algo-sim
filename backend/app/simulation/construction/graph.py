@@ -561,6 +561,7 @@ def learner_display_names(
     *,
     reserved_points: Iterable[str] = (),
     problem_text: str = "",
+    shared_point_labels_by_coord: dict[tuple[str, ...], str] | None = None,
 ) -> dict[str, str]:
     """Causal authority for learner-facing object symbols in topological `birth_rank` order.
 
@@ -623,24 +624,30 @@ def learner_display_names(
             if cand_ctx not in explicit_ctx_planes and cand_ctx not in taken_planes:
                 explicit_ctx_planes.append(cand_ctx)
 
-    def _alloc_non_textbook_point(pid: str, sup_op: str | None = None) -> str:
-        if sup_op == "op.triangle_centroid" and "G" not in taken_pts and "G" not in used_derived_labels:
+    def _alloc_non_textbook_point(
+        pid: str,
+        sup_op: str | None = None,
+        *,
+        blocked: set[str] | None = None,
+    ) -> str:
+        disallowed = taken_pts | used_derived_labels | (blocked or set())
+        if sup_op == "op.triangle_centroid" and "G" not in disallowed:
             return "G"
         m_prime = re.fullmatch(r"([A-Z])p", pid)
         if m_prime:
             cand = f"{m_prime.group(1)}'"
-            if cand not in taken_pts and cand not in used_derived_labels:
+            if cand not in disallowed:
                 return cand
         m_ax = re.fullmatch(r"([A-Z])_ax", pid)
         if m_ax:
             cand = m_ax.group(1)
-            if cand not in taken_pts and cand not in used_derived_labels:
+            if cand not in disallowed:
                 return cand
         lead = pid.split("_")[0]
-        if re.fullmatch(r"[A-Z]", lead) and lead not in taken_pts and lead not in used_derived_labels:
+        if re.fullmatch(r"[A-Z]", lead) and lead not in disallowed:
             return lead
         return next(
-            (c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in taken_pts and c not in used_derived_labels),
+            (c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in disallowed),
             "X₁",
         )
 
@@ -656,12 +663,26 @@ def learner_display_names(
             named[rp_s] = rp_name
 
     # First allocate point names strictly in topological creation order.
+    # When `shared_point_labels_by_coord` is supplied across alternative plans of the same problem,
+    # equal 3D coordinates reuse the same display letter and distinct coordinates never collide on the same letter.
     for oid in causal_order:
         if oid not in pts or _TEXTBOOK_POINT.match(oid):
             continue
         sup_node = node_map.get(objs[oid].supporting_node_id or "")
         sup_op = sup_node.producing_operation_id if sup_node else None
-        name = _alloc_non_textbook_point(oid, sup_op)
+        coord_key: tuple[str, ...] | None = None
+        if shared_point_labels_by_coord is not None:
+            pv_oid = pts[oid]
+            coord_key = (str(pv_oid.x), str(pv_oid.y), str(pv_oid.z))
+            preferred_shared = shared_point_labels_by_coord.get(coord_key)
+            if preferred_shared and preferred_shared not in taken_pts and preferred_shared not in used_derived_labels:
+                name = preferred_shared
+            else:
+                foreign_labels = {lbl for ck, lbl in shared_point_labels_by_coord.items() if ck != coord_key}
+                name = _alloc_non_textbook_point(oid, sup_op, blocked=foreign_labels)
+            shared_point_labels_by_coord.setdefault(coord_key, name)
+        else:
+            name = _alloc_non_textbook_point(oid, sup_op)
         taken_pts.add(name)
         used_derived_labels.add(name)
         named[oid] = name

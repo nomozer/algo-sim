@@ -179,9 +179,14 @@ def enrich_scene3d_symbols_and_givens(
 
     mid_records.sort(key=lambda item: (item[0], item[1]))
     equal_segment_marks: list[dict[str, Any]] = []
+    half_len_sq_to_tick: dict[Fraction, int] = {}
     for sidx, mid_id, a_id, b_id in mid_records:
         va, vm, vb = point_vecs[a_id], point_vecs[mid_id], point_vecs[b_id]
-        tick_count = (len(equal_segment_marks) % 3) + 1
+        half_diff = vm - va
+        half_len_sq = half_diff.dot(half_diff)
+        if half_len_sq not in half_len_sq_to_tick:
+            half_len_sq_to_tick[half_len_sq] = (len(half_len_sq_to_tick) % 3) + 1
+        tick_count = half_len_sq_to_tick[half_len_sq]
         equal_segment_marks.append({
             "midpoint_id": mid_id,
             "endpoint_a_id": a_id,

@@ -207,7 +207,7 @@ def run_policy_on_cohort(
 
         if solved and pr.best_plan is not None:
             l0_l4_total += 1
-            bundle = compile_multiplan_scene3d_bundle(fr, pr.plans)
+            bundle = compile_multiplan_scene3d_bundle(fr, pr.plans, deduplicate_isomorphic=True)
             rep = verify_full_proof_and_scene(
                 pr.best_plan.proof_graph,
                 fr.chart_metric,
