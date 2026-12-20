@@ -77,7 +77,7 @@ _CURVED_BAILOUT_P3_RE = re.compile(
 _STANDALONE_CURVED_DECL_RE = re.compile(
     r"^\s*(?:(?:Cho|Xét|Một)\s+)?"
     r"(?P<noun>(?:hình|khối)\s+nón(?:\s+tròn\s+xoay)?|(?:hình|khối)\s+trụ(?:\s+tròn\s+xoay)?|(?:mặt|hình|khối)\s+cầu)"
-    r"(?:\s+(?P<not>\([A-Z][0-9]*'*\)|[A-Z][0-9]*'?\.[A-Z][0-9]*'?))?(?![\w'.])",
+    r"(?:\s+(?P<not>(?-i:\([A-ZΑ-Ω][0-9]*'*\)|[A-Z][0-9]*'?\.[A-Z][0-9]*'?)))?(?![\w'.])",
     re.IGNORECASE,
 )
 
@@ -195,14 +195,14 @@ _SPHERE_CENTER_SECTION_RE = re.compile(
 
 _CONE_SPLIT_SUBSOLID_RE = re.compile(
     r"^\s*(?:(?:Một\s+)?[Mm]ặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+)?[Cc]hia\s+(?:hình|khối)\s+nón"
-    r"(?:\s+(?P<sn>[A-Z][0-9]*'?\.[A-Z][0-9]*'?|\([A-Z][0-9]*'?\)))?\s+"
+    r"(?:\s+(?P<sn>(?-i:[A-Z][0-9]*'?\.[A-Z][0-9]*'?|\([A-ZΑ-Ω][0-9]*'?\))))?\s+"
     r"thành\s+(?:hai\s+phần\s*:?\s*)?(?:một\s+)?khối\s+nón\s+nhỏ(?:\s+đỉnh\s+(?P<ap>[A-Z][0-9]*'*))?"
     r"\s+và\s+(?:một\s+)?(?:khối\s+nón\s+cụt|phần\s+còn\s+lại)\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
 _TANGENT_SPHERE_NAMED_RE = re.compile(
-    r"(?P<decl>Gọi\s+(?P<snot>\([A-Z][0-9]*'*\))\s+là\s+(?:mặt\s+cầu|khối\s+cầu)\s+tâm\s+(?P<center>[A-Z][0-9]*'*)\s+"
+    r"(?P<decl>Gọi\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'*\)))\s+là\s+(?:mặt\s+cầu|khối\s+cầu)\s+tâm\s+(?P<center>[A-Z][0-9]*'*)\s+"
     r"tiếp\s+xúc\s+với\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>[A-Z0-9']{3,6})\)\s+tại\s+(?:điểm\s+)?(?P<contact>[A-Z][0-9]*'*))\s*[.?!]\s+"
     r"(?P<goal>(?:(?:Các\s+em|Em|Bạn)\s+hãy\s+|Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+bán\s+kính\s+(?:của\s+)?(?:mặt\s+cầu|khối\s+cầu)\s+(?P=snot))\s*[.?!]?\s*$",
     re.IGNORECASE,
@@ -223,7 +223,7 @@ _HOSTED_SPHERE_INLINE_RE = re.compile(
 )
 
 _HOSTED_SPHERE_NAMED_RE = re.compile(
-    r"(?P<decl>Gọi\s+(?P<snot>\([A-Z][0-9]*'*\))\s+là\s+(?:mặt\s+cầu|khối\s+cầu)"
+    r"(?P<decl>Gọi\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'*\)))\s+là\s+(?:mặt\s+cầu|khối\s+cầu)"
     r"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<center>[A-Z][0-9]*'*))?\s+"
     r"(?P<rel>ngoại\s+tiếp|nội\s+tiếp)\s+[^.?!]*?(?P<host>[A-Z][A-Za-z0-9'.]+))\s*[.?!]\s+"
     r"(?P<goal>(?:(?:Các\s+em|Em|Bạn)\s+hãy\s+|Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+"
@@ -235,8 +235,8 @@ _HOSTED_SPHERE_NAMED_RE = re.compile(
 
 _AXIAL_SPH_DECL_RE = re.compile(
     r"^\s*(?:(?:Gọi|Cho|Biết(?:\s+rằng)?)\s+)?"
-    r"(?:(?P<snot>\([A-Z][0-9]*'*\))\s+là\s+)?(?:hình|khối|mặt)\s+cầu"
-    r"(?:\s+(?P<snot2>\([A-Z][0-9]*'*\)))?"
+    r"(?:(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'*\)))\s+là\s+)?(?:hình|khối|mặt)\s+cầu"
+    r"(?:\s+(?P<snot2>(?-i:\([A-ZΑ-Ω][0-9]*'*\))))?"
     r"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<center>[A-Z][0-9]*'*))?"
     r"\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của)"
     r"\s+(?:hình|khối)\s+(?P<hk>trụ|nón)(?:\s+tròn\s+xoay)?"
@@ -246,7 +246,7 @@ _AXIAL_SPH_DECL_RE = re.compile(
 
 _AXIAL_SPH_INLINE_PHRASE_RE = re.compile(
     r"(?P<phrase>(?P<qword>bán\s+kính|diện\s+tích(?:\s+xung\s+quanh|\s+toàn\s+phần)?|thể\s+tích)\s+"
-    r"(?:của\s+)?(?:hình|khối|mặt)\s+cầu(?:\s+(?P<snot>\([A-Z][0-9]*'*\)))?"
+    r"(?:của\s+)?(?:hình|khối|mặt)\s+cầu(?:\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'*\))))?"
     r"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<center>[A-Z][0-9]*'*))?\s+"
     r"(?P<rel>ngoại\s+tiếp|nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của)\s+"
     r"(?:hình|khối)\s+(?P<hk>trụ|nón)(?:\s+tròn\s+xoay)?"

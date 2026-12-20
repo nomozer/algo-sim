@@ -530,9 +530,9 @@ class AskAreaRatioArgs(_Args):
 
 #: A curved solid's notation as the source writes it: "O.O'" (two base centres), "S.O" (apex.centre) or "O" (sphere centre).
 #: The ONE grammar of a curved notation the planner can express (the bridge refuses any other as a capability gap).
-CURVED_NAME_PATTERN = r"^(?:\(\)|\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)$"
-_HOST_SOLID_BODY = r"(?:\(\)|(?:[A-Z][0-9]*'?)+\.(?:[A-Z][0-9]*'?)+|\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)"
-CIRCUMSCRIBED_NAME_PATTERN = rf"^(?:\(\)|\((?:out|in):{_HOST_SOLID_BODY}\)|\([A-Z][0-9]*'?\)|\((?:[A-Z][0-9]*'?)+\.(?:[A-Z][0-9]*'?)+\)|[A-Z][0-9]*'?)$"
+CURVED_NAME_PATTERN = r"^(?:\(\)|\([A-ZΑ-Ω][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)$"
+_HOST_SOLID_BODY = r"(?:\(\)|(?:[A-Z][0-9]*'?)+\.(?:[A-Z][0-9]*'?)+|\([A-ZΑ-Ω][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)"
+CIRCUMSCRIBED_NAME_PATTERN = rf"^(?:\(\)|\((?:out|in):{_HOST_SOLID_BODY}\)|\([A-ZΑ-Ω][0-9]*'?\)|\((?:[A-Z][0-9]*'?)+\.(?:[A-Z][0-9]*'?)+\)|[A-Z][0-9]*'?)$"
 CurvedName = Annotated[str, BeforeValidator(_nhan), Field(pattern=CURVED_NAME_PATTERN)]
 CircumscribedOrCurvedName = Annotated[
     str,
@@ -3665,6 +3665,15 @@ _DONG_TU_HOI = re.compile(
     r"(?<!\w)(?:hãy\s+cho\s+biết|cho\s+(?:em|mình|tôi|tớ|bạn)\s+biết|tính|tìm|xác\s+định)(?!\w)|(?<!câu )(?<!\w)hỏi(?!\w)",
     re.IGNORECASE,
 )
+#: Động từ dựng cho cụm mục tiêu hình học dựng được (khoảng cách, góc): "Dựng khoảng cách từ E đến (KGH)."
+_DONG_TU_HOI_DUNG = re.compile(
+    _DONG_TU_HOI.pattern + r"|(?<!\w)dựng(?!\w)",
+    re.IGNORECASE,
+)
+_CUM_DUNG_MUC_TIEU = re.compile(
+    r"(?:khoảng\s+cách|(?<![\w/])k/c(?![\w/])|(?:số\s+đo\s+(?:của\s+)?)?góc\b|(?-i:d)\s*\()",
+    re.IGNORECASE,
+)
 #: … hoặc "bao nhiêu / mấy / ?" đứng SAU nó.
 _HOI_SAU = re.compile(r"bao\s+nhiêu|(?<!\w)mấy(?!\w)|\?", re.IGNORECASE)
 _HOI_CUOI_DE = re.compile(
@@ -3765,7 +3774,8 @@ def _duoc_hoi(de: str, p: int, het: int) -> bool:
     # Given markers are read OUTSIDE the listed object phrases (`_bo_cum`, length-preserving): the "với" of
     # "đoạn nối M với S" is part of an object, not "với <dữ kiện>" (review N-1, run goal-directed-function-composition).
     moc_pos = _moc_du_kien_truoc(truoc)
-    dong_tu = list(_DONG_TU_HOI.finditer(truoc[moc_pos:]))
+    dong_tu_rx = _DONG_TU_HOI_DUNG if _CUM_DUNG_MUC_TIEU.match(de, p, het) else _DONG_TU_HOI
+    dong_tu = list(dong_tu_rx.finditer(truoc[moc_pos:]))
     # Động từ hỏi chỉ chi phối đối tượng khi giữa chúng không có từ chặn tân ngữ (second re-verification, N2).
     qua_dong_tu = bool(dong_tu) and not _CHAN_TAN_NGU.search(_bo_cum(truoc)[moc_pos + dong_tu[-1].end():])
     qua_hoi_sau = (
@@ -3836,7 +3846,8 @@ def _vung_hoi(de: str, a: int, b: int) -> tuple[int, int] | None:
     c0, c1 = _bien_cau(de, a)
     truoc = de[c0:a]
     moc_pos = _moc_du_kien_truoc(truoc)
-    dong_tu = list(_DONG_TU_HOI.finditer(truoc, moc_pos))
+    dong_tu_rx = _DONG_TU_HOI_DUNG if _CUM_DUNG_MUC_TIEU.match(de, a, b) else _DONG_TU_HOI
+    dong_tu = list(dong_tu_rx.finditer(truoc, moc_pos))
     tu = c0 + dong_tu[-1].start() if dong_tu else _bien_menh_de(de, a)[0]
     giua = truoc[dong_tu[-1].end():] if dong_tu else de[tu:a]
     sau = _SAU_HOP_LE.match(_bo_cum(de[b:c1]))
@@ -5778,7 +5789,7 @@ def _cum(mau: str):
 
 #: "… giao tuyến giữa mặt cầu và mặt phẳng (P)" / "… của (P) và (S)": the two cut objects named after the section phrase,
 #: either order. A written name must be THE section's plane / solid (`_giao_tuyen_cua_khop`); unnamed "mặt cầu" is the one solid.
-_GT_KHOI = r"(?:(?:hình|khối|mặt)\s+(?:cầu|trụ|nón)(?:\s+(?-i:\((?P<{0}s>[A-Z][0-9]*'?)\)))?|(?-i:\((?P<{0}t>[A-Z][0-9]*'?)\)))"
+_GT_KHOI = r"(?:(?:hình|khối|mặt)\s+(?:cầu|trụ|nón)(?:\s+(?-i:\((?P<{0}s>[A-ZΑ-Ω][0-9]*'?)\)))?|(?-i:\((?P<{0}t>[A-ZΑ-Ω][0-9]*'?)\)))"
 _GT_MAT = r"(?:(?:mặt\s+phẳng|mp)\s*)?(?-i:\((?P<{0}p>[A-Zα-ω][0-9]*'?)\))"
 _GIAO_TUYEN_CUA = (
     r"(?:\s+(?:giữa|của)\s+(?:" + _GT_KHOI.format("g1") + r"\s+(?:và|với)\s+" + _GT_MAT.format("g2")
@@ -5927,13 +5938,13 @@ _SPH_Q_COMPOUND_HEAD = (
 )
 _KHOI_CONG_CUM = (
     r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+(?P<kieu>trụ|nón|cầu)(?:\s+tròn\s+xoay)?"
-    r"(?:\s+(?-i:(?P<ten>\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
+    r"(?:\s+(?-i:(?P<ten>\([A-ZΑ-Ω][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
     rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
     rf"(?P<nt>\s+ngoại\s+tiếp(?:\s+của)?{_SPH_Q_COMPOUND_TAIL}{_host_cum('pk')}(?:\s+đã\s+cho)?)?"
 )
 _KHOI_CONG_NOI_TIEP_CUM = (
     r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+(?P<kieu>trụ|nón|cầu)(?:\s+tròn\s+xoay)?"
-    r"(?:\s+(?-i:(?P<ten>\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
+    r"(?:\s+(?-i:(?P<ten>\([A-ZΑ-Ω][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
     rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
     rf"(?P<it>\s+(?:nội\s+tiếp(?:\s+của)?|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_SPH_Q_COMPOUND_TAIL}{_host_cum('pk')}(?:\s+đã\s+cho)?)"
 )
@@ -5941,7 +5952,7 @@ _HOST_CUM_SUFFIX_RE = re.compile(rf"{_host_cum('h')}\s*$", re.IGNORECASE)
 _COMPOUND_SPH_SHARED_HOST_LEAD = re.compile(
     r"(?:bán\s+kính|diện\s+tích(?:\s+(?:xung\s+quanh|toàn\s+phần))?|thể\s+tích)"
     r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+cầu(?:\s+tròn\s+xoay)?"
-    r"(?:\s+(?-i:\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)(?![\w'])(?!\.[A-Z]))?"
+    r"(?:\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)(?![\w'])(?!\.[A-Z]))?"
     rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
     r"\s+(?:(?:nội\s+tiếp|ngoại\s+tiếp)(?:\s+của)?|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt)"
     r"(?=\s*(?:,\s*|\s+và\s+|\s+cùng\s+))",
@@ -9080,7 +9091,7 @@ _CAU_CONG = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
     ("radius_seg", rf"(?:có\s+)?bán\s+kính(?:\s+đáy)?\s+(?-i:(?P<p>{_L})(?P<q>{_L}))(?![\w'])\s*(?:bằng\s+|là\s+|=\s*){_SO_VB}"),
 ))
 _MO_CONG = re.compile(rf"\s*(?:(?:cho|xét)\s+)?(?:một\s+)?(?:hình|khối|mặt)\s+(?P<k>trụ|nón|cầu)(?:\s+tròn\s+xoay)?"
-                      rf"(?:\s+(?-i:(?P<n>\({_L}\)|{_L}(?:\.{_L})?)))?(?![\w'.])", re.IGNORECASE)
+                      rf"(?:\s+(?-i:(?P<n>\([A-ZΑ-Ω][0-9]*'?\)|{_L}(?:\.{_L})?)))?(?![\w'.])", re.IGNORECASE)
 _NOI_CONG = re.compile(r"\s*(?:,\s*)?(?:(?:và|có|với)\s+)?", re.IGNORECASE)
 
 
@@ -9101,7 +9112,7 @@ def _doc_cau_cong(s: str) -> list[tuple[str, re.Match]] | None:
         pos = nxt[1].end()
 
 
-_TEN_CAU_NT = r"(?-i:\([A-Z][0-9]*'?\))"
+_TEN_CAU_NT = r"(?-i:\([A-ZΑ-Ω][0-9]*'?\))"
 
 
 def _mau_cong_neo(pred_rx: str, *, q_pred_rx: str | None = None) -> tuple[re.Pattern, ...]:

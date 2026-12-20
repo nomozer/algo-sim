@@ -2972,6 +2972,49 @@ def test_source_notation_and_non_tautological_midpoint_explanations(monkeypatch:
         assert vl.get("hide_after_step") is not None and int(vl["hide_after_step"]) < len(ins_steps) - 1, (dg.get("id"), vl)
 
 
+def test_greek_sphere_labels_and_construction_verb_goals(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Greek uppercase sphere symbols like (Ω) and construction-simulator goal verbs ('Dựng khoảng cách...',
+    'Biểu diễn góc...') must parse, pass Source Gate, and build verified DC plans, while modified or
+    assigned-value negatives remain fail-closed."""
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+
+    # 1. Greek uppercase sphere symbol (Ω) cut by plane (β)
+    sph_res = prepare_local_slm_v9_hybrid(
+        "Cho mặt cầu (Ω) tâm J bán kính R = 13a và mặt phẳng (β) cách tâm J một khoảng bằng 5a cắt mặt cầu theo đường tròn giao tuyến. Tính bán kính đường tròn giao tuyến.",
+        mode_tag="local-only-scoped",
+    ).run()
+    sph_body = sph_res.response if isinstance(sph_res.response, dict) else {}
+    assert (sph_body.get("route_d") or {}).get("status") == "SERVED", sph_res.receipt
+    assert (sph_body.get("route_d") or {}).get("answers") == {"q1": "12a"}
+    sph_alts = (sph_body.get("envelope") or {}).get("alternative_plans") or []
+    assert sph_alts and validate_construction_continuity(sph_alts[0]["scene3d"]) == []
+
+    # 2. Construction-simulator verb 'Dựng' on distance and angle targets (numeric-free)
+    for prompt in (
+        "Cho hình chóp K.EFGH có đáy EFGH là hình vuông và KE vuông góc với mặt phẳng (EFGH). Dựng khoảng cách từ E đến mặt phẳng (KGH).",
+        "Cho hình chóp P.ABC có đáy ABC là tam giác vuông tại B, PB vuông góc với (ABC). Dựng góc giữa đường thẳng PC và mặt phẳng (ABC).",
+    ):
+        sim_res = prepare_local_slm_v9_hybrid(prompt, mode_tag="local-only-scoped").run()
+        sim_body = sim_res.response if isinstance(sim_res.response, dict) else {}
+        assert (sim_body.get("route_d") or {}).get("status") == "SERVED", (prompt, sim_res.receipt)
+        sim_alts = (sim_body.get("envelope") or {}).get("alternative_plans") or []
+        assert sim_alts and len((sim_alts[0]["scene3d"].get("formation") or {}).get("steps") or []) >= 3
+        assert validate_construction_continuity(sim_alts[0]["scene3d"]) == []
+
+    # 3. Fail-closed negative controls: modified quantity and assigned value stay refused
+    for bad_prompt in (
+        "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 2a và KE vuông góc với (EFGH), KE = 2a. Dựng bình phương khoảng cách từ E đến mặt phẳng (KGH).",
+        "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 2a và KE vuông góc với (EFGH), KE = 2a. Dựng khoảng cách từ E đến mặt phẳng (KGH) bằng 3.",
+    ):
+        bad_res = prepare_local_slm_v9_hybrid(bad_prompt, mode_tag="local-only-scoped").run()
+        bad_body = bad_res.response if isinstance(bad_res.response, dict) else {}
+        assert (bad_body.get("route_d") or {}).get("status") != "SERVED", (bad_prompt, bad_res.receipt)
+
+
+
 
 
 
