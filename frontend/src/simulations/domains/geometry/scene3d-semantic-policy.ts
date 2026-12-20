@@ -1891,6 +1891,36 @@ export function classifySceneObjectSemantics(
     };
   }
 
+  const isSphereRadiusSeg =
+    o.type === "segment3"
+    && (
+      groups.includes("sphere_radius")
+      || o.producer === "inscribed_sphere_radius_witness"
+      || o.producer === "circumscribed_sphere_radius_witness"
+    );
+  if (isSphereRadiusSeg) {
+    const isInscribedRadius =
+      o.semantic_role === "INSCRIBED_SPHERE"
+      || groups.includes("inscribed")
+      || o.producer === "inscribed_sphere_radius_witness"
+      || (o.depends ?? []).some((dId) => {
+        const dep = byIdForSem.get(dId);
+        return dep?.type === "curved_solid"
+          && dep.curved_kind === "ball"
+          && classifySphereSemanticRole(scene, dep) === "INSCRIBED_SPHERE";
+      });
+    const radColor = isInscribedRadius ? S.colors.inscribed : S.colors.circumscribedSphere;
+    return {
+      role: "BOUNDARY_AND_INTERSECTION",
+      epistemicStatus: isSelected || isHovered ? "explained_focus" : "constructed_result",
+      fillColor: radColor,
+      strokeColor: modulateSemanticColor(radColor, interactionState),
+      fillOpacity: 0.96,
+      prominenceTier: 2,
+      isAuxiliaryExplanatorySurface: false,
+    };
+  }
+
   const pwGatedInactive = isPerpendicularWitnessRoleGated(o, _step);
 
   if (!pwGatedInactive && isCertifiedPerpendicularLinearObject(scene, o)) {
@@ -1960,30 +1990,6 @@ export function classifySceneObjectSemantics(
   }
 
   if (o.type === "line3" || o.type === "segment3") {
-    const isSphereRadiusSeg =
-      o.type === "segment3"
-      && groups.includes("sphere_radius");
-    if (isSphereRadiusSeg) {
-      const isInscribedRadius =
-        o.semantic_role === "INSCRIBED_SPHERE"
-        || groups.includes("inscribed")
-        || (o.depends ?? []).some((dId) => {
-          const dep = byIdForSem.get(dId);
-          return dep?.type === "curved_solid"
-            && dep.curved_kind === "ball"
-            && classifySphereSemanticRole(scene, dep) === "INSCRIBED_SPHERE";
-        });
-      const radColor = isInscribedRadius ? S.colors.inscribed : S.colors.circumscribedSphere;
-      return {
-        role: "BOUNDARY_AND_INTERSECTION",
-        epistemicStatus: isSelected || isHovered ? "explained_focus" : "constructed_result",
-        fillColor: radColor,
-        strokeColor: modulateSemanticColor(radColor, interactionState),
-        fillOpacity: 0.96,
-        prominenceTier: 2,
-        isAuxiliaryExplanatorySurface: false,
-      };
-    }
     const isTarget = groups.includes("target");
     const isSecRayExt = groups.includes("section_ray_extension");
     const isEdgeExt = groups.includes("edge_extension");

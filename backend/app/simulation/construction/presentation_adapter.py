@@ -7720,6 +7720,7 @@ def compile_proof_graph_to_scene3d(
         "sphere_foundation_great_circle",
         "perp_face_altitude_witness",
         "cone_axial_section_witness",
+        "presentation.base_diagonal",
     }
     circumsphere_helper_ops = {
         "op.line_perp_plane_through_point",
@@ -7797,7 +7798,38 @@ def compile_proof_graph_to_scene3d(
         and (o.get("type") == "sphere3" or (o.get("type") == "curved_solid" and o.get("curved_kind") == "ball"))
         for d in (o.get("depends") or ())
         if obj_map.get(str(d), {}).get("type") == "point3"
+        and (not o.get("anchor") or obj_map.get(str(d), {}).get("xyz") == o.get("anchor"))
     }
+    bisector_only_midpoint_ids: set[str] = set()
+    if sph_built_step is not None:
+        for oid_m, o_m in obj_map.items():
+            if (
+                o_m.get("type") == "point3"
+                and o_m.get("origin") != "given"
+                and str((o_m.get("source") or {}).get("producing_operation_id") or "") == "op.midpoint_segment"
+                and oid_m not in circumsphere_center_ids
+                and oid_m not in all_direct_goal_witnesses
+            ):
+                consumers_m = [
+                    nd_c
+                    for nd_c in proof_graph.nodes
+                    if nd_c.node_type not in ("GIVEN", "VERIFICATION")
+                    and oid_m in (nd_c.input_object_ids or ())
+                ]
+                has_bis_consumer = any(
+                    nd_c.producing_operation_id == "op.plane_through_point_perp_line"
+                    for nd_c in consumers_m
+                )
+                only_bis_or_noncenter_sph = bool(consumers_m) and all(
+                    nd_c.producing_operation_id == "op.plane_through_point_perp_line"
+                    or (
+                        nd_c.producing_operation_id == "op.circumscribed_sphere_polyhedron"
+                        and ((nd_c.geometry_context or {}).get("inputs") or {}).get("center") != oid_m
+                    )
+                    for nd_c in consumers_m
+                )
+                if has_bis_consumer and only_bis_or_noncenter_sph:
+                    bisector_only_midpoint_ids.add(oid_m)
 
     section_obj_steps: list[tuple[str, int, dict[str, Any]]] = []
     for st in formation_steps:
@@ -7987,6 +8019,7 @@ def compile_proof_graph_to_scene3d(
             v_role = "cutting_plane"
         elif (
             prod_name in auxiliary_producers
+            or oid in bisector_only_midpoint_ids
             or oid in edge_line_ref_ids
             or "edge_line_ref" in (o.get("display_group") or ())
             or (o.get("type") in ("plane3", "line3") and prod_op in scaffolding_ops)
@@ -8148,6 +8181,7 @@ def compile_proof_graph_to_scene3d(
                 or "bisector" in prod_name
                 or "sphere" in prod_name
                 or oid.startswith(("bis_", "ax_circ", "seg_bis_", "seg_gen_", "cone_bis_mid_"))
+                or oid in bisector_only_midpoint_ids
                 or prod_op in ("op.triangle_circumcenter",)
             )
             and oid not in circumsphere_center_ids

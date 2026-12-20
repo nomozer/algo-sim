@@ -983,6 +983,7 @@ interface NonCanonicalSegmentMeta {
   highlighted: boolean;
   interactionState?: "neutral" | "hover" | "selected";
   yieldColinear: boolean;
+  isPriorityOverlay?: boolean;
   renderOrder: number;
   noRaycast?: boolean;
   forceDashed?: boolean;
@@ -1162,8 +1163,15 @@ function updateNonCanonicalVisibility(
   curvedVolumes: readonly CurvedSolidVolumeMeta[],
 ): void {
   const worldCam = camera.position.clone();
+  const isWorldVisible = (n: THREE.Object3D): boolean => {
+    for (let cur: THREE.Object3D | null = n; cur; cur = cur.parent) {
+      if (!cur.visible) return false;
+    }
+    return true;
+  };
   const prioritySegments: { id: string; a: THREE.Vector3; b: THREE.Vector3 }[] = [];
   const highPrioritySegments: { id: string; a: THREE.Vector3; b: THREE.Vector3 }[] = [];
+  const overlayPrioritySegments: { id: string; a: THREE.Vector3; b: THREE.Vector3 }[] = [];
   targetRoot.traverse((node) => {
     const seg = node.userData?.nonCanonicalSegment as NonCanonicalSegmentMeta | undefined;
     if (seg && (node as THREE.Group).isGroup) {
@@ -1175,6 +1183,7 @@ function updateNonCanonicalVisibility(
       };
       prioritySegments.push(entry);
       if (!seg.yieldColinear) highPrioritySegments.push(entry);
+      if (seg.isPriorityOverlay && isWorldVisible(node)) overlayPrioritySegments.push(entry);
       return;
     }
     const loop = node.userData?.nonCanonicalLoop as NonCanonicalLoopMeta | undefined;
@@ -1196,7 +1205,14 @@ function updateNonCanonicalVisibility(
     const seg = node.userData?.nonCanonicalSegment as NonCanonicalSegmentMeta | undefined;
     if (seg && (node as THREE.Group).isGroup) {
       if (node.userData.nonCanonicalSig === worldSignature) return;
-      if (occluders.length === 0 && curvedVolumes.length === 0) {
+      const effectivePrioritySegs =
+        seg.yieldColinear && !seg.isPriorityOverlay
+          ? [
+              ...(seg.forceDashed ? highPrioritySegments : []),
+              ...overlayPrioritySegments.filter((p) => p.id !== seg.objectId),
+            ]
+          : [];
+      if (occluders.length === 0 && curvedVolumes.length === 0 && effectivePrioritySegs.length === 0) {
         if (seg.forceDashed) {
           for (const child of node.children) {
             if (child.name.endsWith(":khuat")) {
@@ -1224,9 +1240,7 @@ function updateNonCanonicalVisibility(
         edge_id: seg.objectId,
         curved_occluders: curvedVolumes,
         yield_colinear_canonical_edges: seg.yieldColinear,
-        priority_segments: seg.yieldColinear && seg.forceDashed && highPrioritySegments.length > 0
-          ? highPrioritySegments
-          : undefined,
+        priority_segments: effectivePrioritySegs.length > 0 ? effectivePrioritySegs : undefined,
       });
       const spanSig = `${res.spans.map((s) => `${s.visibility}:${s.t0}:${s.t1}`).join("|")}|${res.colinear_canonical_edge_ids.join(",")}`;
       // Cạnh chuẩn mà đoạn này nhường nét (trùng cạnh khối): độ thấy của đoạn khi ấy nằm ở các khúc của cạnh chuẩn.
@@ -2266,21 +2280,28 @@ export function buildObject3D(
     const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
     const laVuongGocChungNhan = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
     const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects));
+    const isSphereRadiusSeg =
+      (o.display_group ?? []).includes("sphere_radius")
+      || o.producer === "inscribed_sphere_radius_witness"
+      || o.producer === "circumscribed_sphere_radius_witness";
     const laCanhBienKhoi = !laGiaoTuyen
+      && !isSphereRadiusSeg
       && !laVuongGocChungNhan
       && !laDoanXet
       && ((o.formation_roles ?? []).includes("CONSTRUCT_LATERAL_BOUNDARY") || Boolean(o.boundary_edge_ids?.length));
     const mauDoan = laGiaoTuyen
       ? netMien(MAU.sectionOutline)
-      : laCanhBienKhoi
-        ? net(MAU.canh)
-        : laVuongGocChungNhan
-          ? net(MAU.line)
-          : laDoanXet
-            ? net(MAU.studiedLine)
-            : sceneContext
-              ? net(classifySceneObjectSemantics(sceneContext, o, currentStep ?? Infinity).strokeColor)
-              : net(MAU.line);
+      : isSphereRadiusSeg && sceneContext
+        ? net(classifySceneObjectSemantics(sceneContext, o, currentStep ?? Infinity).strokeColor)
+        : laCanhBienKhoi
+          ? net(MAU.canh)
+          : laVuongGocChungNhan
+            ? net(MAU.line)
+            : laDoanXet
+              ? net(MAU.studiedLine)
+              : sceneContext
+                ? net(classifySceneObjectSemantics(sceneContext, o, currentStep ?? Infinity).strokeColor)
+                : net(MAU.line);
     const coNetDut = (beDayNet(diemNen, 1) / SECTION_STROKE_RATIO) * NET_DUT_TI_LE;
     // Nhường nét cho cạnh chuẩn của khối (`doanNhuongCanh`): chỉ còn vùng bấm.
     const duong: THREE.Object3D = o.display_role === "hit_proxy"
@@ -2304,6 +2325,7 @@ export function buildObject3D(
         || dGroups.includes("edge_extension")
         || dGroups.includes("auxiliary_diagonal");
       const isAuxSeg = !laGiaoTuyen
+        && !isSphereRadiusSeg
         && !isWitnessSeg
         && !laDoanXet
         && !dGroups.includes("target")
@@ -2315,7 +2337,7 @@ export function buildObject3D(
         );
       const segRole = laGiaoTuyen
         ? "intersection_line"
-        : isWitnessSeg
+        : isSphereRadiusSeg || isWitnessSeg
           ? "perpendicular_witness"
           : isAuxSeg
             ? "auxiliary_line"
@@ -2338,8 +2360,9 @@ export function buildObject3D(
         highlighted: Boolean(noiBat),
         interactionState: interactionMode,
         yieldColinear: !laGiaoTuyen,
-        forceDashed: isSectionAuxExtSeg || (o.authoritative === false && o.semantic_role === "AUXILIARY_CONSTRUCTION" && !isWitnessSeg && !laGiaoTuyen),
-        renderOrder: laGiaoTuyen ? THU_TU_VE_THIET_DIEN : THU_TU_DUONG,
+        isPriorityOverlay: isSphereRadiusSeg,
+        forceDashed: isSectionAuxExtSeg || (o.authoritative === false && o.semantic_role === "AUXILIARY_CONSTRUCTION" && !isWitnessSeg && !laGiaoTuyen && !isSphereRadiusSeg),
+        renderOrder: (laGiaoTuyen || isSphereRadiusSeg) ? THU_TU_VE_THIET_DIEN : THU_TU_DUONG,
       } satisfies NonCanonicalSegmentMeta;
     }
 

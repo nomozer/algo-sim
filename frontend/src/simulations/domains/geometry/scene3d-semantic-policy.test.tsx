@@ -2493,4 +2493,102 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     expect(`${step0.title} ${step0.subtitle ?? ""}`).not.toMatch(/cấu hình minh họa/iu);
     expect(step0.title.toLowerCase()).toContain("hình vuông");
   });
+
+  it("renders collinear inscribed sphere radius IO in semantic amber as a priority overlay over altitude KO", () => {
+    const sc: Scene3D = {
+      free_objects: ["O", "K", "I", "edge_given_K_O", "seg_circ_radius_sph_in"],
+      objects: [
+        { id: "O", type: "point3", render: "point_marker", label: "O", notation: "O", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "K", type: "point3", render: "point_marker", label: "K", notation: "K", origin: "given", producer: null, depends: [], xyz: ["0", "0", "12"] },
+        { id: "I", type: "point3", render: "point_marker", label: "I", notation: "I", origin: "derived", producer: "op.inscribed_sphere_polyhedron", depends: ["K", "O"], xyz: ["0", "0", "10/3"] },
+        {
+          id: "edge_given_K_O",
+          type: "segment3",
+          render: "segment",
+          label: "KO",
+          notation: "KO",
+          origin: "given",
+          producer: null,
+          depends: ["K", "O"],
+          endpoint_ids: ["K", "O"],
+          point_a: ["0", "0", "12"],
+          point_b: ["0", "0", "0"],
+          formation_roles: ["CONSTRUCT_HEIGHT"],
+          perpendicular_witness: {
+            from: "K",
+            foot_id: "O",
+            foot: ["0", "0", "0"],
+            on: "base_poly",
+            relation: "line_perp_plane",
+            marker: { u: ["1", "0", "0"], v: ["0", "0", "12"] },
+          },
+        },
+        {
+          id: "seg_circ_radius_sph_in",
+          type: "segment3",
+          render: "segment",
+          label: "Bán kính IO",
+          notation: "IO",
+          origin: "derived",
+          producer: "inscribed_sphere_radius_witness",
+          display_group: ["construction", "sphere_radius", "inscribed"],
+          formation_roles: ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+          depends: ["I", "O"],
+          endpoint_ids: ["I", "O"],
+          point_a: ["0", "0", "10/3"],
+          point_b: ["0", "0", "0"],
+          perpendicular_witness: {
+            from: "I",
+            foot_id: "O",
+            foot: ["0", "0", "0"],
+            on: "base_poly",
+            relation: "line_perp_plane",
+            marker: { u: ["1", "0", "0"], v: ["0", "0", "10/3"] },
+          },
+        },
+      ],
+      events: [
+        { step_index: 0, action: "CREATE", object: "edge_given_K_O", objects: ["O", "K", "edge_given_K_O"], depends: [], explanation: "" },
+        { step_index: 1, action: "CREATE", object: "seg_circ_radius_sph_in", objects: ["I", "seg_circ_radius_sph_in"], depends: ["edge_given_K_O"], explanation: "" },
+      ],
+    };
+    const pts = diemHuuHan(sc.objects);
+    const ioObj = sc.objects.find((o) => o.id === "seg_circ_radius_sph_in")!;
+    const koObj = sc.objects.find((o) => o.id === "edge_given_K_O")!;
+    const builtIO = buildObject3D(ioObj, false, undefined, pts, undefined, undefined, undefined, false, "primary", true, true, false, sc, sc.objects, 1);
+    const builtKO = buildObject3D(koObj, false, undefined, pts, undefined, undefined, undefined, false, "primary", true, true, false, sc, sc.objects, 1);
+    expect(builtIO).toBeTruthy();
+    expect(builtKO).toBeTruthy();
+    const findSegNode = (g: THREE.Object3D): THREE.Object3D | undefined => {
+      let found: THREE.Object3D | undefined;
+      g.traverse((n) => {
+        if (!found && n.userData?.nonCanonicalSegment) found = n;
+      });
+      return found;
+    };
+    const segIO = findSegNode(builtIO!);
+    const segKO = findSegNode(builtKO!);
+    expect(segIO).toBeTruthy();
+    expect(segKO).toBeTruthy();
+    expect(segIO!.userData.nonCanonicalSegment.isPriorityOverlay).toBe(true);
+    expect(segIO!.userData.nonCanonicalSegment.color).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+    expect(segIO!.userData.semanticLineRole).toBe("perpendicular_witness");
+    expect(segKO!.userData.nonCanonicalSegment.isPriorityOverlay).toBe(false);
+    expect(segKO!.userData.nonCanonicalSegment.color).not.toBe(segIO!.userData.nonCanonicalSegment.color);
+    // Verify collinear priority subtraction trims KO to [K -> I] with zero overlap on [I -> O]
+    const root = new THREE.Group();
+    root.add(builtKO!, builtIO!);
+    const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    cam.position.set(12, 12, 10);
+    cam.lookAt(0, 0, 4);
+    updateCanonicalEdgeVisibility(root, cam);
+    const koSpans = segKO!.children.filter((c) => c.userData?.nonCanonicalSpanLine && !c.name.endsWith(":proxy"));
+    expect(koSpans.length).toBeGreaterThanOrEqual(1);
+    const allKoZs = koSpans.flatMap((c) => {
+      const pos = (c as THREE.Line).geometry.getAttribute("position") as THREE.BufferAttribute;
+      return [pos.getZ(0), pos.getZ(1)];
+    });
+    expect(Math.min(...allKoZs)).toBeGreaterThanOrEqual(10 / 3 - 1e-3);
+    expect(Math.max(...allKoZs)).toBeCloseTo(12, 2);
+  });
 });

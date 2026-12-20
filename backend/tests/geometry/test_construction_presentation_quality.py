@@ -2943,9 +2943,33 @@ def test_source_notation_and_non_tautological_midpoint_explanations(monkeypatch:
             assert "tính chất trung điểm" not in just.lower(), (pi, just)
         if pi == 0:
             assert "tâm mặt cầu ngoại tiếp" in str(mid_steps[0].get("pedagogical_subtitle") or "").lower(), mid_steps[0]
+            sc_objs = {str(o.get("id")): o for o in (pl.get("scene3d") or {}).get("objects") or ()}
+            assert (sc_objs["M_S_C"].get("visibility_lifecycle") or {}).get("hide_after_step") is None
         else:
             assert "mặt phẳng trung trực" in str(mid_steps[0].get("pedagogical_subtitle") or "").lower(), mid_steps[0]
             assert "tâm mặt cầu ngoại tiếp" not in str(mid_steps[0].get("pedagogical_subtitle") or "").lower(), mid_steps[0]
+            sc_objs = {str(o.get("id")): o for o in (pl.get("scene3d") or {}).get("objects") or ()}
+            bis_mids = [o for o in sc_objs.values() if o.get("producer") == "op.midpoint_segment"]
+            assert bis_mids, pi
+            last_s = len(steps) - 1
+            for bm in bis_mids:
+                vl = bm.get("visibility_lifecycle") or {}
+                assert bm.get("visual_role") == "construction_helper", (pi, bm.get("id"), bm.get("visual_role"))
+                assert vl.get("hide_after_step") is not None and int(vl["hide_after_step"]) < last_s, (pi, bm.get("id"), vl)
+
+    # 3. Regular square pyramid base diagonals (EG, FH) retire cleanly after locating base center O
+    ins_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp tứ giác đều K.EFGH có cạnh đáy bằng 10a và chiều cao KO = 12a. Tính bán kính mặt cầu nội tiếp hình chóp K.EFGH.",
+        mode_tag="local-only-scoped",
+    ).run()
+    ins_sc = ((ins_res.response or {}).get("envelope") or {}).get("alternative_plans", [{}])[0]["scene3d"]
+    ins_steps = (ins_sc.get("formation") or {}).get("steps") or []
+    diags = [o for o in (ins_sc.get("objects") or ()) if o.get("producer") == "presentation.base_diagonal"]
+    assert len(diags) == 2, diags
+    for dg in diags:
+        vl = dg.get("visibility_lifecycle") or {}
+        assert dg.get("visual_role") == "construction_helper", dg
+        assert vl.get("hide_after_step") is not None and int(vl["hide_after_step"]) < len(ins_steps) - 1, (dg.get("id"), vl)
 
 
 
