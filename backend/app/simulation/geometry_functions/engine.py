@@ -6849,7 +6849,7 @@ def _dung_phan_cong(k: LoiGoi, kc: Any, secs: list[LoiGoi], subs: list[LoiGoi], 
             rim = ir_name(k.args.rim) if k.args.rim else point("A", (r, 0, 0), "axial_section: rim point on the axis plane")
             opp = point("B", (-r, 0, 0), "axial_section: diametrically opposite rim point")
             if apex:
-                tip = top or point("S", (0, 0, h), "axial_section: apex")
+                tip = top or point(k.args.top or "S", (0, 0, h), "axial_section: apex")
                 verts = [tip, rim, opp]
             else:
                 verts = [rim, opp, point("B'", (-r, 0, h), "axial_section: top rim"),
@@ -7071,7 +7071,8 @@ def _dung_cong(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen:
 
     kc = CV.KHOI_CONG[CV.LOAI_TU_NGUON[a.kind]]          # every per-kind fact comes from the kernel's ONE table
     # a top / apex only with an axis; an unnamed centre only when the source names NO point (the kernel's canonical pose)
-    if (a.top is not None and not kc.co_truc) or (a.center is None and (a.top or a.rim)):
+    apex_only_cone = a.center is None and a.top is not None and a.rim is None and kc.co_truc and kc.vai_dinh == "đỉnh"
+    if (a.top is not None and not kc.co_truc) or (a.center is None and (a.top or a.rim) and not apex_only_cone):
         raise TuChoi("MALFORMED_CURVED_SOLID", f"{k.id}: điểm {a.top or a.rim} không có vai trò trong "
                      f"{kc.danh_tu.lower()} đã khai", (k.id,))
     r2, h2, unit, steps = _kich_thuoc_cong(k, segs, kc)
@@ -7092,7 +7093,7 @@ def _dung_cong(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen:
         return name
     o = decl(ir_name(a.center), "point3", [0, 0, 0]) if a.center else None
     top = rim = rad = hgt = None
-    if a.top and isinstance(h, Fraction):
+    if a.top and not apex_only_cone and isinstance(h, Fraction):
         top, pts[a.top] = decl(ir_name(a.top), "point3", [0, 0, str(h)]), (Fraction(0), Fraction(0), h)
     if a.rim and isinstance(r, Fraction):
         rim, pts[a.rim] = decl(ir_name(a.rim), "point3", [str(r), 0, 0]), (r, Fraction(0), Fraction(0))
@@ -7105,7 +7106,7 @@ def _dung_cong(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen:
     stmts.append({"kind": "construct_curved_solid", "target_var": solid,
                   "curved_kind": kc.kind, "anchor": o,
                   "apex_or_top": top, "rim_point": rim, "radius": rad, "height": hgt,
-                  "label": ten + ("" if a.solid == "()" else f" {a.solid}") + ("" if kc.co_truc or not a.center else f" tâm {a.center}")})
+                  "label": ten + ("" if a.solid == "()" else f" {a.solid}") + (f" đỉnh {a.top}" if apex_only_cone else ("" if kc.co_truc or not a.center else f" tâm {a.center}"))})
     trace.append({"step": "construct_solid", "object": a.solid, "rule": kc.kind, "calls": [k.id], "source_named": a.solid != "()"})
     hoi, tra, chinh_xac, muc_tieu, cert = {}, {}, {}, {solid}, {}
     for c in asks:
@@ -7300,7 +7301,8 @@ def _dung_cong_ghep(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen
     host_kc = CV.KHOI_CONG[CV.LOAI_TU_NGUON[ha.kind]]
     if not host_kc.co_truc:
         raise TuChoi("SOURCE_OBJECT_MISMATCH", f"{host.id}: khối gốc của hình ghép tròn xoay phải có trục", (host.id,))
-    if ha.center is None and (ha.top or ha.rim):
+    apex_only_host = ha.center is None and ha.top is not None and ha.rim is None and host_kc.co_truc and host_kc.vai_dinh == "đỉnh"
+    if ha.center is None and (ha.top or ha.rim) and not apex_only_host:
         raise TuChoi("MALFORMED_CURVED_SOLID", f"{host.id}: thiếu tâm đáy cho điểm trục/vành đã khai", (host.id,))
     segs = [c for c in calls if c.fn == "segment_length"]
     asks = [c for c in calls if c.fn in _HOI_CONG]
@@ -7340,7 +7342,7 @@ def _dung_cong_ghep(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen
 
     o_var = decl(ir_name(ha.center), "point3", [0, 0, 0]) if ha.center else None
     top_var = rim_var = rad_var = hgt_var = None
-    if ha.top and isinstance(h_rad, Fraction):
+    if ha.top and not apex_only_host and isinstance(h_rad, Fraction):
         top_var, pts[ha.top] = decl(ir_name(ha.top), "point3", [0, 0, str(h_rad)]), (Z, Z, h_rad)
     if ha.rim and isinstance(r_rad, Fraction):
         rim_var, pts[ha.rim] = decl(ir_name(ha.rim), "point3", [str(r_rad), 0, 0]), (r_rad, Z, Z)
@@ -7358,7 +7360,7 @@ def _dung_cong_ghep(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen
         "rim_point": rim_var,
         "radius": rad_var,
         "height": hgt_var,
-        "label": f"{host_kc.danh_tu} {ha.solid}",
+        "label": host_kc.danh_tu + ("" if ha.solid == "()" else f" {ha.solid}") + (f" đỉnh {ha.top}" if apex_only_host else ""),
     })
     trace.append({"step": "construct_solid", "object": ha.solid, "rule": host_kc.kind, "calls": [host.id]})
 
@@ -7449,8 +7451,9 @@ def _dung_cong_ghep(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen
         rad_sp = decl("R_cau_" + ir_name(sc.id), "float", display(sqrt_rational(r2_sp)))
         sp_var = decl("khoi_cong_" + ir_name(sc.id), "curved_solid")
         rel_vi = "ngoại tiếp" if rel_mode == "circumscribes" else "nội tiếp"
+        host_ten = host_kc.danh_tu.lower() if ha.solid == "()" else ha.solid
         if sa.solid == "()" or sa.solid.startswith(("(out:", "(in:")) or "." in sa.solid:
-            nhan_sp = f"{sp_kc.ten_mat_cong.capitalize()} {rel_vi} {ha.solid}"
+            nhan_sp = f"{sp_kc.ten_mat_cong.capitalize()} {rel_vi} {host_ten}"
         else:
             nhan_sp = f"{sp_kc.ten_mat_cong.capitalize()} {sa.solid}" + (
                 f" tâm {sa.center}" if sa.center and sa.solid != sa.center else ""

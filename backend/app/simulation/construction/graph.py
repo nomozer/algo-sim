@@ -496,7 +496,7 @@ _FREE_POINT_LETTERS = "HKIMNEFGOJLPQRTUVXYZW"
 _GIVEN_PLANE_SYM_RE = re.compile(r"\(([A-Za-z0-9'′αβγδΔ]+)\)")
 _SINGLE_PLANE_SYM_RE = re.compile(r"\(([PQRSαβγδΔ][0-9'′]*)\)")
 _CONTEXT_PLANE_SYM_RE = re.compile(r"(?:mặt\s+phẳng|mp|cắt[^.]{0,30}bởi)\s*\(([A-Za-zαβγδΔ][0-9'′]*)\)", re.IGNORECASE | re.UNICODE)
-_GIVEN_PLANE_ID_RE = re.compile(r"^pl_([PQRSαβγδΔ][0-9'′]*|alpha|beta|gamma|delta|Alpha|Beta|Gamma|Delta)$")
+_GIVEN_PLANE_ID_RE = re.compile(r"^pl_([A-Zα-ωΔ][0-9'′]*|alpha|beta|gamma|delta|Alpha|Beta|Gamma|Delta)$")
 _GREEK_PLANE_ID_MAP = {
     "alpha": "α",
     "beta": "β",
@@ -700,7 +700,7 @@ def learner_display_names(
         val = o.exact_value
         if oid in named:
             continue
-        if o.object_kind in ("circle3", "curved_solid3", "solid", "sphere3"):
+        if o.object_kind in ("circle3", "curved_solid3", "solid", "sphere3") or _GIVEN_PLANE_ID_RE.fullmatch(oid):
             pass
         elif not MACHINE_ID_RE.search(oid):
             continue
@@ -740,6 +740,9 @@ def learner_display_names(
             )
 
         elif isinstance(val, E.Plane3):
+            if oid in ("pl_base", "pl_top", "mp_day"):
+                named[oid] = "mặt phẳng đáy trên" if oid == "pl_top" else "mặt phẳng đáy"
+                continue
             on_pl = [p for p in prior_pts if val.signed_eval(pts[p]) == 0]
             given_on = [p for p in on_pl if objs[p].origin == "GIVEN_OBJECT"]
             cand_label: str | None = None

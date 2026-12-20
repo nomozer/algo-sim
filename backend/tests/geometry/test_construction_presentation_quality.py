@@ -2685,4 +2685,89 @@ def test_unified_givens_right_isosceles_textbook_distance_and_solid_face_carrier
         assert carrier_id in (next_step.get("reused_ids") or ())
 
 
+def test_composite_curved_and_parser_generalization_invariants() -> None:
+    """Verifies general composite curved-solid, Greek plane naming, and triple-midpoint parsing:
+    1. Unnamed curved host solids (`solid='()'`) compose with circumspheres/inspheres (`(out:())`/`(in:())`)
+       without leaking `()` into object labels.
+    2. Apex-only cones (`hình nón đỉnh P`) without named base center solve circumsphere, insphere,
+       parallel-to-base, and axial-section problems while preserving the prompt's apex symbol and
+       cleanly naming Greek cutting planes `(α)` without `pl_base` theft or raw `pl_α` prose leak.
+    3. Cylinder parallel-to-axis and cone axial-section phrasing `'theo thiết diện là hình chữ nhật / tam giác'`
+       passes Source Gate cleanly.
+    4. Triple midpoints without `'của'` (`'lần lượt là trung điểm các cạnh PQ, QR và RR''`) parse deterministically.
+    5. Negative controls (zero edge, plane distance > sphere radius) fail closed.
+    """
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    valid_cases = [
+        (
+            "cone_circum_apex_only",
+            "Cho hình nón đỉnh K có chiều cao h = 8a và bán kính đáy r = 4a. Tính bán kính mặt cầu ngoại tiếp hình nón đó.",
+        ),
+        (
+            "cone_insphere_apex_only",
+            "Cho hình nón đỉnh K có bán kính đáy r = 3a và chiều cao h = 4a. Tính bán kính mặt cầu nội tiếp hình nón đó.",
+        ),
+        (
+            "cone_parallel_cut_greek_plane",
+            "Cho hình nón đỉnh P có bán kính đáy R = 6a và chiều cao h = 8a. Mặt phẳng (α) song song với đáy và cách đỉnh P một khoảng bằng 4a cắt hình nón theo đường tròn thiết diện. Tính diện tích thiết diện.",
+        ),
+        (
+            "cone_axial_cut_unnamed_plane",
+            "Cho hình nón đỉnh T có bán kính đáy bằng 5a và chiều cao bằng 12a. Mặt phẳng qua trục cắt hình nón theo thiết diện là tam giác. Tính diện tích thiết diện đó.",
+        ),
+        (
+            "cyl_circum_unnamed",
+            "Cho hình trụ có bán kính đáy r = 3a và chiều cao h = 8a. Tính bán kính mặt cầu ngoại tiếp hình trụ đó.",
+        ),
+        (
+            "cyl_insphere_unnamed",
+            "Cho hình trụ có bán kính đáy r = 4a và chiều cao h = 8a. Tính bán kính mặt cầu nội tiếp hình trụ đó.",
+        ),
+        (
+            "cyl_parallel_axis_rect_phrase",
+            "Cho hình trụ có bán kính đáy R = 5a và chiều cao h = 7a. Mặt phẳng (α) song song với trục và cách trục một khoảng bằng 3a cắt hình trụ theo thiết diện là hình chữ nhật. Tính diện tích thiết diện đó.",
+        ),
+        (
+            "cube_triple_midpoint_no_cua",
+            "Cho hình lập phương PQRS.P'Q'R'S' cạnh 6a. Gọi I, J, K lần lượt là trung điểm các cạnh PQ, QR và RR'. Dựng thiết diện của hình lập phương cắt bởi mặt phẳng (IJK).",
+        ),
+    ]
+    for cid, prompt in valid_cases:
+        res = prepare_local_slm_v9_hybrid(prompt, mode_tag="local-only-scoped").run()
+        body = res.response if isinstance(res.response, dict) else {}
+        rd = body.get("route_d") if isinstance(body.get("route_d"), dict) else {}
+        assert (rd.get("status") or body.get("status")) == "SERVED", (cid, rd.get("code"), res.receipt)
+        env = body.get("envelope") or body
+        alts = env.get("alternative_plans") or []
+        sc = alts[0]["scene3d"] if alts else env["scene3d"]
+        assert validate_construction_continuity(sc) == [], cid
+        for obj in sc.get("objects") or ():
+            lbl = str(obj.get("label") or "")
+            assert "()" not in lbl, (cid, obj.get("id"), lbl)
+            assert not lbl.startswith("pl_"), (cid, obj.get("id"), lbl)
+        if cid == "cone_parallel_cut_greek_plane":
+            planes = {o["id"]: o.get("label") for o in sc.get("objects") or () if o.get("type") == "plane3"}
+            assert planes.get("pl_base") == "mặt phẳng đáy", planes
+            assert planes.get("pl_α") == "(α)", planes
+            step_texts = " ".join(str(st.get("learner_text") or "") for st in (sc.get("formation") or {}).get("steps") or ())
+            assert "pl_α" not in step_texts and "(α)" in step_texts, step_texts
+        if cid == "cone_axial_cut_unnamed_plane":
+            pt_ids = {str(o.get("id")) for o in sc.get("objects") or () if o.get("type") == "point3"}
+            assert "T" in pt_ids, pt_ids
+
+    # Negative fail-closed controls
+    for neg_id, neg_prompt, expected_code in (
+        ("zero_edge", "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 0. Tính thể tích khối lập phương.", "NON_POSITIVE_LENGTH"),
+        ("sphere_d_gt_r", "Cho mặt cầu (S) tâm I bán kính R = 5a và mặt phẳng (P) cách tâm I một khoảng bằng 8a cắt mặt cầu theo đường tròn giao tuyến. Tính bán kính đường tròn giao tuyến.", "CURVED_PLANE_DOES_NOT_CUT"),
+    ):
+        neg_res = prepare_local_slm_v9_hybrid(neg_prompt, mode_tag="local-only-scoped").run()
+        neg_body = neg_res.response if isinstance(neg_res.response, dict) else {}
+        neg_rd = neg_body.get("route_d") if isinstance(neg_body.get("route_d"), dict) else {}
+        assert (neg_rd.get("status") or neg_body.get("status")) != "SERVED", neg_id
+        assert (neg_rd.get("code") or neg_res.receipt.get("code")) == expected_code, (neg_id, neg_rd, neg_res.receipt)
+
+
+
 

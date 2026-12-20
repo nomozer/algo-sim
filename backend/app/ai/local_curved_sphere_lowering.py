@@ -147,20 +147,20 @@ _STANDALONE_GOAL_RE = re.compile(
 )
 
 _AXIAL_SECTION_RE = re.compile(
-    r"^\s*Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+(?:đi\s+)?qua\s+trục(?:\s+của\s+(?:hình|khối)\s+(?:nón|trụ))?\s+cắt\s+(?:hình|khối)\s+(?:trụ|nón)(?:\s+theo\s+(?:một\s+)?(?:hình\s+chữ\s+nhật|hình\s+vuông|tam\s+giác[^.?!]*))?\s*[.?!]?\s*$",
+    r"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+(?:đi\s+)?qua\s+trục(?:\s+của\s+(?:hình|khối)\s+(?:nón|trụ))?\s+cắt\s+(?:hình|khối)\s+(?:trụ|nón)(?:\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện\s+là\s+(?:một\s+)?)?(?:hình\s+chữ\s+nhật|hình\s+vuông|tam\s+giác[^.?!]*)|thiết\s+diện))?\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
 _CONE_RATIO_SECTION_RE = re.compile(
-    r"^\s*Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+(?:đi\s+)?qua\s+trung\s+điểm(?:\s+của)?\s+đường\s+cao\s+[A-Z0-9']+\s+và\s+song\s+song\s+với\s+đáy\s+cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+một\s+đường\s+tròn\s*[.?!]?\s*$",
+    r"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+(?:đi\s+)?qua\s+trung\s+điểm(?:\s+của)?\s+đường\s+cao\s+[A-Z0-9']+\s+và\s+song\s+song\s+với\s+đáy\s+cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+(?:một\s+)?(?:thiết\s+diện\s+là\s+(?:một\s+)?)?đường\s+tròn\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
 _CURVED_PAR_DIST_SECTION_RE = re.compile(
-    rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+"
+    rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+"
     rf"song\s+song\s+với\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy\s+và\s+"
     rf"cách\s+(?P<ref>đáy|đỉnh(?:\s+(?P<ap>[A-Z][0-9]*'*))?)(?:\s+một\s+khoảng)?(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})\s+"
-    rf"cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+(?:một\s+)?(?:đường\s+tròn(?:\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?)\s*[.?!]?\s*$",
+    rf"cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện\s+là\s+(?:một\s+)?)?đường\s+tròn(?:\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?)\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
@@ -170,7 +170,7 @@ _CYL_PAR_AXIS_SECTION_RE = re.compile(
     rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+"
     rf"song\s+song\s+với\s+(?:trục{_CYL_AXIS_LABEL.format(x='x', y='y')}|(?-i:(?P<x3>[A-Z][0-9]*'*)(?P<y3>[A-Z][0-9]*'*)))(?![\w'])\s*(?:,\s*)?(?:và\s+)?"
     rf"cách\s+trục{_CYL_AXIS_LABEL.format(x='x2', y='y2')}(?![\w'])\s+(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?(?P<dist>{_DIM_TOKEN_RE})\s+"
-    rf"cắt\s+(?:hình|khối)\s+trụ\s+theo\s+(?:một\s+)?(?:thiết\s+diện|hình\s+chữ\s+nhật)\s*[.?!]?\s*$",
+    rf"cắt\s+(?:hình|khối)\s+trụ\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện\s+là\s+(?:một\s+)?)?hình\s+chữ\s+nhật|thiết\s+diện)\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
@@ -691,29 +691,29 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
             derived_sections.append(sec_pa)
             sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": sq})
         elif m_ax:
-            derived_sections.append(
-                {
-                    "section_id": "td",
-                    "plane_name": m_ax.group("pname").strip(),
-                    "target_solid_id": "s1",
-                    "plane_kind": "axial_section",
-                    "section_shape": "polygon",
-                    "quote": sq,
-                }
-            )
+            sec_ax: dict[str, Any] = {
+                "section_id": "td",
+                "target_solid_id": "s1",
+                "plane_kind": "axial_section",
+                "section_shape": "polygon",
+                "quote": sq,
+            }
+            if m_ax.group("pname"):
+                sec_ax["plane_name"] = m_ax.group("pname").strip()
+            derived_sections.append(sec_ax)
             sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": sq})
         elif m_cr:
-            derived_sections.append(
-                {
-                    "section_id": "td",
-                    "plane_name": m_cr.group("pname").strip(),
-                    "target_solid_id": "s1",
-                    "plane_kind": "parallel_to_base_at_ratio",
-                    "ratio_from_apex": "1/2",
-                    "section_shape": "circle",
-                    "quote": sq,
-                }
-            )
+            sec_cr: dict[str, Any] = {
+                "section_id": "td",
+                "target_solid_id": "s1",
+                "plane_kind": "parallel_to_base_at_ratio",
+                "ratio_from_apex": "1/2",
+                "section_shape": "circle",
+                "quote": sq,
+            }
+            if m_cr.group("pname"):
+                sec_cr["plane_name"] = m_cr.group("pname").strip()
+            derived_sections.append(sec_cr)
             sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": sq})
         elif m_cd:
             d_val = _compact_dim(m_cd.group("dist"))
@@ -725,29 +725,26 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                 ap_sec = (m_cd.groupdict().get("ap") or "").strip()
                 if ap_sec and apex_or_top and ap_sec != apex_or_top:
                     return None
-                derived_sections.append(
-                    {
-                        "section_id": "td",
-                        "plane_name": m_cd.group("pname").strip(),
-                        "target_solid_id": "s1",
-                        "plane_kind": "parallel_to_base_at_apex_distance",
-                        "distance_from_apex": d_val,
-                        "section_shape": "circle",
-                        "quote": sq,
-                    }
-                )
+                sec_cd: dict[str, Any] = {
+                    "section_id": "td",
+                    "target_solid_id": "s1",
+                    "plane_kind": "parallel_to_base_at_apex_distance",
+                    "distance_from_apex": d_val,
+                    "section_shape": "circle",
+                    "quote": sq,
+                }
             else:
-                derived_sections.append(
-                    {
-                        "section_id": "td",
-                        "plane_name": m_cd.group("pname").strip(),
-                        "target_solid_id": "s1",
-                        "plane_kind": "parallel_to_base_at_distance",
-                        "distance_from_base": d_val,
-                        "section_shape": "circle",
-                        "quote": sq,
-                    }
-                )
+                sec_cd = {
+                    "section_id": "td",
+                    "target_solid_id": "s1",
+                    "plane_kind": "parallel_to_base_at_distance",
+                    "distance_from_base": d_val,
+                    "section_shape": "circle",
+                    "quote": sq,
+                }
+            if m_cd.group("pname"):
+                sec_cd["plane_name"] = m_cd.group("pname").strip()
+            derived_sections.append(sec_cd)
             sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": sq})
         elif m_sd:
             cpt_sec = m_sd.group("cpt").strip()
