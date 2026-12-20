@@ -1960,6 +1960,33 @@ export function classifySceneObjectSemantics(
   }
 
   if (o.type === "line3" || o.type === "segment3") {
+    const isSphereRadiusSeg =
+      o.type === "segment3"
+      && (
+        groups.includes("sphere_radius")
+        || o.producer === "circumscribed_sphere_radius_witness"
+        || o.producer === "inscribed_sphere_radius_witness"
+      );
+    if (isSphereRadiusSeg) {
+      const isInscribedRadius =
+        o.producer === "inscribed_sphere_radius_witness"
+        || (o.depends ?? []).some((dId) => {
+          const dep = byIdForSem.get(dId);
+          return dep?.type === "curved_solid"
+            && dep.curved_kind === "ball"
+            && classifySphereSemanticRole(scene, dep) === "INSCRIBED_SPHERE";
+        });
+      const radColor = isInscribedRadius ? S.colors.inscribed : S.colors.circumscribedSphere;
+      return {
+        role: "BOUNDARY_AND_INTERSECTION",
+        epistemicStatus: isSelected || isHovered ? "explained_focus" : "constructed_result",
+        fillColor: radColor,
+        strokeColor: modulateSemanticColor(radColor, interactionState),
+        fillOpacity: 0.96,
+        prominenceTier: 2,
+        isAuxiliaryExplanatorySurface: false,
+      };
+    }
     const isTarget = groups.includes("target");
     const isSecRayExt = groups.includes("section_ray_extension");
     const isEdgeExt = groups.includes("edge_extension");
@@ -2666,7 +2693,7 @@ export function resolveSceneLocalViewRay(scene: Pick<Scene3D, "objects"> | undef
   const q = len
     ? new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...len), new THREE.Vector3(0, 0, 1))
     : new THREE.Quaternion();
-  const ct = cauTrucSuPham(scene.objects, q);
+  const ct = cauTrucSuPham(scene.objects, q, scene);
   const worldRay: Vec3 = ct.canh.length > 0
     ? chonHuongNhin(ct.diem, ct.canh, ct.mat, ct.tuyChon)
     : [8, 3, 6];
@@ -4160,6 +4187,28 @@ export function resolveStepVisualRoles(
           return Boolean(epObj?.type === "point3" && laDiemPhuDungMatPhang(scene, epObj, byId));
         });
       if ((o.type === "segment3" || o.type === "line3") && !hasHiddenPlaneHelperEndpoint) {
+        const dGroups = o.display_group ?? [];
+        const isActiveSectionExtNow =
+          hl.newIds.has(o.id)
+          && (
+            dGroups.includes("section_ray_extension")
+            || dGroups.includes("edge_extension")
+            || dGroups.includes("auxiliary_diagonal")
+          );
+        if (isActiveSectionExtNow) {
+          result.set(
+            o.id,
+            enrichEntry(o, {
+              objectId: o.id,
+              role: "SUPPORT",
+              presentationTier: "ACTIVE_EVIDENCE",
+              visible: true,
+              opacityScale: 0.88,
+              reason: "active_section_extension_construction",
+            }),
+          );
+          continue;
+        }
         const keepAsFoundationEvidence =
           k <= auxMeta.xongTai || !hasPostFoundationTargetAtStep || hl.depIds.has(o.id);
         if (keepAsFoundationEvidence) {
@@ -5607,6 +5656,7 @@ function rotateVec(v: Vec3, q?: THREE.Quaternion): Diem3 {
 export function cauTrucSuPham(
   objects: SceneObject[],
   qHienThi?: THREE.Quaternion,
+  sceneContext?: Pick<Scene3D, "objects"> & Partial<Pick<Scene3D, "formation">>,
 ): { diem: Diem3[]; canh: [number, number][]; mat: number[][]; tuyChon: TuyChonHuongNhin } {
   const ct = cauTrucGocNhin(objects);
   const diem = qHienThi ? ct.diem.map((p) => rotateVec(p, qHienThi)) : ct.diem;
@@ -5857,6 +5907,23 @@ export function cauTrucSuPham(
           if (n) matTrongTam.push(n);
         }
       }
+    }
+  }
+
+  for (const fst of sceneContext?.formation?.steps ?? []) {
+    const awm = fst.angle_witness_meta as
+      | { vertex_id?: string; apex_id?: string; tip1_id?: string; tip2_id?: string }
+      | undefined;
+    if (!awm) continue;
+    const vid = awm.vertex_id ?? awm.apex_id;
+    if (!vid || !awm.tip1_id || !awm.tip2_id) continue;
+    const vPt = pointById.get(vid);
+    const t1Pt = pointById.get(awm.tip1_id);
+    const t2Pt = pointById.get(awm.tip2_id);
+    if (!vPt || !t1Pt || !t2Pt) continue;
+    const nAng = normalFromPoints([vPt, t1Pt, t2Pt]);
+    if (nAng && Math.abs(nAng[2]) < 0.96) {
+      matTrongTam.push(nAng);
     }
   }
 

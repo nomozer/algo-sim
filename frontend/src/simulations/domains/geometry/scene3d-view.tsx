@@ -3853,8 +3853,16 @@ function isDefaultSemanticEdgeObject(
 ): boolean {
   const src = vatTheoId.get(id);
   if (!src || (src.type !== "segment3" && src.type !== "line3")) return false;
+  const isSphereRadiusWitness =
+    src.type === "segment3"
+    && (
+      (src.display_group ?? []).includes("sphere_radius")
+      || src.producer === "circumscribed_sphere_radius_witness"
+      || src.producer === "inscribed_sphere_radius_witness"
+    );
   return (
     isCertifiedPerpendicularLinearObject(scene, src)
+    || isSphereRadiusWitness
     || isStudiedSpatialLineOrSegment(scene, src, hienTai)
     || isIntersectionLineOrSegment(src, scene)
     || isPrimarySpatialLine(src, scene)
@@ -9352,7 +9360,7 @@ export function Scene3DWorkspace({
                 if (!guide) {
                   const gGeo = new THREE.BufferGeometry().setFromPoints([origV, tipV]);
                   const gMat = new THREE.LineBasicMaterial({
-                    color: 0xd97706,
+                    color: spec.ringColor,
                     transparent: true,
                     opacity: 0.98,
                     depthTest: false,
@@ -10403,7 +10411,7 @@ export function Scene3DWorkspace({
       userAdjustedCamera = false;
       const { dsNguon, infoTam, diem } = tinhTamVaDiemCanh();
       if (diem.length === 0) return;
-      const ct = cauTrucSuPham(dsNguon, qRef.current);
+      const ct = cauTrucSuPham(dsNguon, qRef.current, sceneRef.current);
       const huong = ct.canh.length > 0
         ? chonHuongNhin(ct.diem, ct.canh, ct.mat, ct.tuyChon)
         : ([8, 5, 6] as [number, number, number]);
@@ -11372,7 +11380,12 @@ export function Scene3DWorkspace({
     const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, id);
     const hangUuTienCanhNguNghia = (o: SceneObject): number => {
       if (isIntersectionLineOrSegment(o, scene)) return 4;
-      if (isCertifiedPerpendicularLinearObject(scene, o)) {
+      if (
+        isCertifiedPerpendicularLinearObject(scene, o)
+        || (o.display_group ?? []).includes("sphere_radius")
+        || o.producer === "circumscribed_sphere_radius_witness"
+        || o.producer === "inscribed_sphere_radius_witness"
+      ) {
         return 3;
       }
       if (isStudiedSpatialLineOrSegment(scene, o, hienTai) || isPrimarySpatialLine(o, scene)) return 2;

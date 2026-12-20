@@ -3164,6 +3164,14 @@ def _compute_base_right_angles_and_equal_marks(
         for o in scene_objs
         if o.get("type") == "segment3" and o.get("origin") == "given"
     }
+    angle_vertex_ids = {
+        str((st.get("angle_witness_meta") or {}).get(k_a) or "")
+        for st in formation_steps
+        if isinstance(st.get("angle_witness_meta"), dict)
+        for k_a in ("vertex_id", "apex_id")
+        if (st.get("angle_witness_meta") or {}).get(k_a)
+    }
+    avoid_base_corners = alt_foot_ids | angle_vertex_ids
     base_right_angles: list[dict[str, Any]] = []
     base_given_angles: list[dict[str, Any]] = []
     problem_text = str(getattr(frame, "problem_text", "") or "")
@@ -3226,8 +3234,11 @@ def _compute_base_right_angles_and_equal_marks(
                 })
         selected_cands = cands
         if n == 4 and len(cands) == 4:
+            free_corners = [i for i, c in enumerate(cands) if c["vertex_id"] not in avoid_base_corners]
             non_alt = [i for i, c in enumerate(cands) if c["vertex_id"] not in alt_foot_ids]
-            if len(non_alt) >= 2:
+            if len(free_corners) >= 2:
+                selected_cands = [cands[free_corners[0]], cands[free_corners[1]]]
+            elif len(non_alt) >= 2:
                 selected_cands = [cands[non_alt[0]], cands[non_alt[1]]]
             else:
                 pref = non_alt[0] if non_alt else 0

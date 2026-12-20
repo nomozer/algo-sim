@@ -2416,6 +2416,16 @@ def test_unified_construction_grounding_and_generalization_invariants() -> None:
         assert ax_circ_eq.get("visual_role") == "superseded_math_helper"
         assert (ax_circ_eq.get("visibility_lifecycle") or {}).get("hide_after_step") == -1
 
+    # 4c. Regular square pyramid lateral-edge angle: base_right_angles must avoid the angle vertex (no ⊥ vs ∠ arc collision)
+    ang_pyr_text = "Cho hình chóp tứ giác đều T.KLMN có cạnh đáy bằng 4 và cạnh bên bằng 6. Tính góc giữa cạnh bên TK và mặt phẳng đáy (KLMN)."
+    ang_pyr_resp = analyze_text_with_dynamic_construction(problem_text=ang_pyr_text, case_id="GEN_REG_PYR_ANG_K", max_plans=1)
+    assert ang_pyr_resp["status"] == "SERVED"
+    ang_pyr_sc = ang_pyr_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert validate_construction_continuity(ang_pyr_sc) == []
+    ang_bra_verts = {b["vertex_id"] for b in (ang_pyr_sc.get("base_right_angles") or ())}
+    assert len(ang_bra_verts) == 2
+    assert "K" not in ang_bra_verts, f"Base right-angle mark collided with angle vertex K: {ang_pyr_sc.get('base_right_angles')}"
+
     # 5. Renamed cuboid dihedral -> three-perpendiculars rationale & free-corner base right angles avoiding altitude foot
     dih_text = "Cho hình hộp chữ nhật MNPQ.M'N'P'Q' có MN = 3a, MQ = 4a, MM' = 6a. Tính góc giữa hai mặt phẳng (M'NQ) và (MNPQ)."
     dih_resp = analyze_text_with_dynamic_construction(problem_text=dih_text, case_id="GEN_CUBOID_DIH_MNPQ", max_plans=1)

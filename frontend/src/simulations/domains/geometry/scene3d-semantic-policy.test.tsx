@@ -38,6 +38,7 @@ import {
   datCoDauDinh,
   datKhungNhin,
   dungTrucOxyzSuPham,
+  toSangCanhChuan,
   updateCanonicalEdgeVisibility,
   vatDungGoc,
 } from "./scene3d-view";
@@ -2253,5 +2254,151 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     const tanFinalStep = sphereTan.events[sphereTan.events.length - 1]!.step_index;
     const tanFinalVis = resolvePlaneSectionVisibility(sphereTan, mpTan, tanFinalStep, false, null);
     expect(tanFinalVis.visible).toBe(true);
+  });
+
+  it("paints collinear circumscribed sphere radius end-to-end on its canonical solid edge, boosts active section extension readability, and opens angle-witness triangle camera framing", () => {
+    // 1. Collinear circumscribed sphere radius MS on edge SC -> exact [0, 0.5] sub-span colored in circumscribedSphere Teal
+    const radScene: Scene3D = {
+      free_objects: ["A", "B", "C", "S"],
+      objects: [
+        { id: "A", type: "point3", render: "point_marker", label: "A", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "B", type: "point3", render: "point_marker", label: "B", origin: "given", producer: null, depends: [], xyz: ["3", "0", "0"] },
+        { id: "C", type: "point3", render: "point_marker", label: "C", origin: "given", producer: null, depends: [], xyz: ["3", "4", "0"] },
+        { id: "S", type: "point3", render: "point_marker", label: "S", origin: "given", producer: null, depends: [], xyz: ["0", "0", "5"] },
+        { id: "M", type: "point3", render: "point_marker", label: "M", origin: "derived", producer: "op.midpoint_segment", depends: ["S", "C"], xyz: ["3/2", "2", "5/2"] },
+        {
+          id: "solid_main",
+          type: "solid",
+          render: "mesh",
+          label: "S.ABC",
+          origin: "given",
+          producer: null,
+          depends: ["A", "B", "C", "S"],
+          vertex_ids: ["A", "B", "C", "S"],
+          vertices: [["0", "0", "0"], ["3", "0", "0"], ["3", "4", "0"], ["0", "0", "5"]],
+          faces: [[0, 1, 2], [0, 1, 3], [1, 2, 3], [2, 0, 3]],
+        },
+        {
+          id: "seg_circ_radius_sph_out",
+          type: "segment3",
+          render: "segment",
+          label: "MS",
+          origin: "derived",
+          producer: "circumscribed_sphere_radius_witness",
+          depends: ["M", "S"],
+          endpoint_ids: ["M", "S"],
+          endpoints: [["3/2", "2", "5/2"], ["0", "0", "5"]],
+          display_group: ["construction", "sphere_radius"],
+        },
+        {
+          id: "seg_ins_radius",
+          type: "segment3",
+          render: "segment",
+          label: "IH",
+          origin: "derived",
+          producer: "inscribed_sphere_radius_witness",
+          depends: ["A", "M"],
+          endpoint_ids: ["A", "M"],
+          endpoints: [["0", "0", "0"], ["3/2", "2", "5/2"]],
+          display_group: ["construction", "sphere_radius"],
+        },
+      ],
+      events: [
+        { step_index: 0, action: "CREATE", object: "solid_main", objects: ["A", "B", "C", "S", "solid_main"], depends: [], explanation: "Dựng S.ABC." },
+        { step_index: 1, action: "CREATE", object: "seg_circ_radius_sph_out", objects: ["M", "seg_circ_radius_sph_out", "seg_ins_radius"], depends: ["S", "C"], explanation: "Dựng bán kính MS." },
+      ],
+    };
+    const circSem = classifySceneObjectSemantics(radScene, radScene.objects.find((o) => o.id === "seg_circ_radius_sph_out")!, 1);
+    expect(circSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    const insSem = classifySceneObjectSemantics(radScene, radScene.objects.find((o) => o.id === "seg_ins_radius")!, 1);
+    expect(insSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+
+    const { khuc } = toSangCanhChuan(
+      radScene.objects,
+      (id) => id === "seg_circ_radius_sph_out",
+      () => circSem.strokeColor,
+    );
+    const scEntry = [...khuc.entries()].find(([edgeId]) => edgeId.includes("solid_main::edge:"));
+    expect(scEntry).toBeDefined();
+    expect(Math.abs((scEntry![1].t1 - scEntry![1].t0) - 0.5)).toBeLessThan(1e-3);
+    expect(scEntry![1].mau).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+
+    // 2. Active step-created section_ray_extension and edge_extension stay crisp (>= 0.85 opacityScale) during their construction step
+    const extScene: Scene3D = {
+      free_objects: ["V", "G", "W"],
+      objects: [
+        { id: "V", type: "point3", render: "point_marker", label: "V", origin: "given", producer: null, depends: [], xyz: ["1", "1/2", "0"] },
+        { id: "G", type: "point3", render: "point_marker", label: "G", origin: "given", producer: null, depends: [], xyz: ["1", "1", "0"] },
+        { id: "W", type: "point3", render: "point_marker", label: "W", origin: "given", producer: null, depends: [], xyz: ["1", "1", "1/2"] },
+        { id: "K", type: "point3", render: "point_marker", label: "K", origin: "derived", producer: "section.edge_intersection", depends: ["V", "W"], xyz: ["1/2", "1", "1"] },
+        { id: "P", type: "point3", render: "point_marker", label: "P", origin: "derived", authoritative: false, producer: "section_aux_construction", depends: ["V", "G"], xyz: ["3/2", "1", "0"], display_group: ["construction", "auxiliary"], formation_roles: ["CONSTRUCT_AUXILIARY_GEOMETRY"] },
+        { id: "seg_vp", type: "segment3", render: "segment", label: "VP", origin: "derived", authoritative: false, semantic_role: "AUXILIARY_CONSTRUCTION", producer: "section_aux_construction", depends: ["V", "P"], endpoint_ids: ["V", "P"], endpoints: [["1", "1/2", "0"], ["3/2", "1", "0"]], display_group: ["construction", "auxiliary", "section_ray_extension"], formation_roles: ["CONSTRUCT_AUXILIARY_GEOMETRY"] },
+        { id: "seg_gp", type: "segment3", render: "segment", label: "GP", origin: "derived", authoritative: false, semantic_role: "AUXILIARY_CONSTRUCTION", producer: "section_aux_construction", depends: ["G", "P"], endpoint_ids: ["G", "P"], endpoints: [["1", "1", "0"], ["3/2", "1", "0"]], display_group: ["construction", "auxiliary", "edge_extension"], formation_roles: ["CONSTRUCT_AUXILIARY_GEOMETRY"] },
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "V", objects: ["V", "G", "W"], depends: [], explanation: "Khởi tạo." },
+        { step_index: 1, action: "CREATE", object: "K", objects: ["P", "K", "seg_vp", "seg_gp"], depends: ["V", "G", "W"], explanation: "Kéo dài cắt tại P, nối WP cắt tại K." },
+      ],
+      formation: {
+        steps: [
+          { step_index: 0, visible_ids: ["V", "G", "W"], focus_ids: ["V", "G", "W"], created_ids: ["V", "G", "W"], readout_ids: [], learner_text: "Khởi tạo." },
+          { step_index: 1, visible_ids: ["V", "G", "W", "P", "K", "seg_vp", "seg_gp"], focus_ids: ["P", "K", "seg_vp", "seg_gp"], created_ids: ["P", "K", "seg_vp", "seg_gp"], readout_ids: [], learner_text: "Kéo dài cắt tại P, nối WP cắt tại K." },
+        ],
+      },
+    };
+    const extRoles = resolveStepVisualRoles(extScene, 1, { auxiliaryShown: false, selectedId: null });
+    expect(extRoles.get("seg_vp")?.opacityScale).toBeGreaterThanOrEqual(0.85);
+    expect(extRoles.get("seg_gp")?.opacityScale).toBeGreaterThanOrEqual(0.85);
+
+    // 3. Regular square pyramid line-plane angle (∠TKO): cauTrucSuPham adds (TKO) normal so chonHuongNhin opens ∠TKO >= 0.55
+    const pyrAngScene: Scene3D = {
+      free_objects: ["K", "L", "M", "N", "O", "T"],
+      objects: [
+        { id: "K", type: "point3", render: "point_marker", label: "K", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "L", type: "point3", render: "point_marker", label: "L", origin: "given", producer: null, depends: [], xyz: ["4", "0", "0"] },
+        { id: "M", type: "point3", render: "point_marker", label: "M", origin: "given", producer: null, depends: [], xyz: ["4", "4", "0"] },
+        { id: "N", type: "point3", render: "point_marker", label: "N", origin: "given", producer: null, depends: [], xyz: ["0", "4", "0"] },
+        { id: "O", type: "point3", render: "point_marker", label: "O", origin: "derived", producer: null, depends: ["K", "M"], xyz: ["2", "2", "0"] },
+        { id: "T", type: "point3", render: "point_marker", label: "T", origin: "given", producer: null, depends: [], xyz: ["2", "2", "26/5"] },
+        {
+          id: "solid_main",
+          type: "solid",
+          render: "mesh",
+          label: "T.KLMN",
+          origin: "given",
+          producer: null,
+          depends: ["K", "L", "M", "N", "T"],
+          vertex_ids: ["K", "L", "M", "N", "T"],
+          vertices: [["0", "0", "0"], ["4", "0", "0"], ["4", "4", "0"], ["0", "4", "0"], ["2", "2", "26/5"]],
+          faces: [[0, 1, 2, 3], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]],
+        },
+      ],
+      events: [
+        { step_index: 0, action: "CREATE", object: "solid_main", objects: ["K", "L", "M", "N", "O", "T", "solid_main"], depends: [], explanation: "Dựng T.KLMN." },
+      ],
+      formation: {
+        steps: [
+          {
+            step_index: 0,
+            visible_ids: ["K", "L", "M", "N", "O", "T", "solid_main"],
+            focus_ids: ["K", "T", "O"],
+            created_ids: ["K", "L", "M", "N", "O", "T", "solid_main"],
+            readout_ids: [],
+            learner_text: "Xác định góc ∠TKO.",
+            angle_witness_meta: {
+              goal_kind: "angle_line_plane",
+              vertex_id: "K",
+              tip1_id: "T",
+              tip2_id: "O",
+            } as unknown as Record<string, unknown>,
+          },
+        ],
+      },
+    };
+    const ctAng = cauTrucSuPham(pyrAngScene.objects, undefined, pyrAngScene);
+    const dirAng = chonHuongNhin(ctAng.diem, ctAng.canh, ctAng.mat, ctAng.tuyChon);
+    const nTKO: [number, number, number] = [-Math.SQRT1_2, Math.SQRT1_2, 0];
+    const openTKO = Math.abs(nTKO[0] * dirAng[0] + nTKO[1] * dirAng[1] + nTKO[2] * dirAng[2]);
+    expect(openTKO).toBeGreaterThanOrEqual(0.55);
   });
 });
