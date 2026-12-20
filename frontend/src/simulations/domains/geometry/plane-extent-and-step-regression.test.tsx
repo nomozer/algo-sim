@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { GEOMETRY_SAMPLES } from "../../../data/geometry-samples";
+import frozenCircumsphere from "./__fixtures__/circumsphere-three-bisector-planes.fixture.json";
 import { veKhongGian } from "./scene3d-chart";
 import { chonHuongNhin, khungNhinSuPham } from "./scene3d-camera";
 import {
@@ -58,10 +59,12 @@ function dotVec(a: Vec3, b: Vec3): number {
 }
 
 describe("AXO Pha A — Geometry Plane Extent, Bisector Framing & Step Consistency Regression", () => {
-  it("Problem 2 (chop-mat-cau-ngoai-tiep, Step 11/17): keeps bisector planes (α),(β),(γ) proportional, coplanar, orthogonal, on base z>=0, and never bloated by downstream sphere", () => {
-    const raw = extractSampleScene("chop-mat-cau-ngoai-tiep");
+  it("Problem 2 (three-mediator-plane circumsphere, Step 10/16): keeps bisector planes (α),(β),(γ) proportional, coplanar, orthogonal, on base z>=0, and never bloated by downstream sphere", () => {
+    // C178: the library sample now uses one mediator plane; the three-plane construction is still produced by live
+    // problems, so it is checked on the frozen pre-C178 copy. 16 steps: midpoint O now includes its diagonal AC.
+    const raw = structuredClone(frozenCircumsphere.sample.envelope.scene3d) as unknown as Scene3D;
     const plan = buildPedagogicalConstructionPlan(withSubEntities(raw));
-    expect(plan.steps).toHaveLength(17);
+    expect(plan.steps).toHaveLength(16);
 
     const scene = veKhongGian(plan.scene);
     const pyramid = scene.objects.find((o) => o.id === "chop" && o.type === "solid")!;
@@ -78,7 +81,7 @@ describe("AXO Pha A — Geometry Plane Extent, Bisector Framing & Step Consisten
     const MAD = pt("M_AD");
     const I = pt("I");
 
-    const step11 = plan.steps[10]!;
+    const step11 = plan.steps[9]!;
     expect(step11.title).toContain("(α) và (β)");
     const vis11 = objectsAt(scene, step11.anchor);
 
@@ -192,7 +195,7 @@ describe("AXO Pha A — Geometry Plane Extent, Bisector Framing & Step Consisten
 
       if (stepNum < 12) {
         expect(planeVis.visible).toBe(true);
-        expect(patch).toHaveLength(3);
+        expect(patch).toHaveLength(4);
       } else {
         expect(planeVis.visible).toBe(false);
         expect(planeVis.lifecycleStage).toBe("retired_scaffold");

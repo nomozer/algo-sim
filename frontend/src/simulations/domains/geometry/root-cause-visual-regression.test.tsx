@@ -23,9 +23,13 @@ import { evaluateStudentPresentationPolicy } from "./scene3d-student-presentatio
 import {
   buildPedagogicalConstructionPlan,
   buildStepEntityGroups,
+  classifySceneObjectSemantics,
+  classifySphereSemanticRole,
   inspectAxialCurvedOrthogonality,
+  resolvePlaneSectionVisibility,
   resolveSemanticObjectContract,
   resolveSolidFaceDuplicateCarrierPolygons,
+  resolveVisibleEqualSegmentMarks,
   shouldShowSphereReferenceEquator,
   verifySceneMathematicalConsistency,
 } from "./scene3d-semantic-policy";
@@ -34,6 +38,19 @@ import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 const SAMPLES_RAW = JSON.parse(
   readFileSync(join(__dirname, "..", "..", "..", "data", "geometry-samples.json"), "utf8"),
 ) as { samples: { id: string; problemText: string; envelope: { title: string; scene3d: Scene3D } }[] };
+const ADVANCED_SAMPLES_RAW = JSON.parse(
+  readFileSync(join(__dirname, "..", "..", "..", "data", "advanced-geometry-samples.json"), "utf8"),
+) as { samples: { id: string; problemText: string; envelope: { title: string; scene3d: Scene3D } }[] };
+
+function loadAdvancedSample(id: string) {
+  const found = ADVANCED_SAMPLES_RAW.samples.find((s) => s.id === id);
+  if (!found) throw new Error(`Missing advanced sample ${id}`);
+  return {
+    title: found.envelope.title,
+    problemText: found.problemText,
+    scene: JSON.parse(JSON.stringify(found.envelope.scene3d)) as Scene3D,
+  };
+}
 
 function loadSample(id: string) {
   const found = SAMPLES_RAW.samples.find((s) => s.id === id);
@@ -720,6 +737,116 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
           }
         }
       }
+    });
+  });
+
+  describe("7. Pedagogical Quality Finalization — 5-State Planes, Contextual Colors, 3D Spheres, Grounded Symbols & Live/Library Parity", () => {
+    it("keeps supporting/tangent planes clearly visible without squaring opacity, distinguishes contextual extension colors, suppresses orphaned right angles, and deduplicates collinear equal ticks", () => {
+      // 1. Tangent plane to sphere stays visible and clearly legible (`opacityScale >= 0.72`) at final step
+      const { scene: tanRaw } = loadAdvancedSample("mat-phang-tiep-xuc-mat-cau");
+      const tanPlan = buildPedagogicalConstructionPlan(withSubEntities(tanRaw));
+      const tanPlane = tanPlan.scene.objects.find((o) => o.type === "plane3")!;
+      const tanFinal = tanPlan.steps[tanPlan.steps.length - 1]!.anchor;
+      const tanVis = resolvePlaneSectionVisibility(tanPlan.scene, tanPlane, tanFinal, false, null);
+      expect(tanVis.visible).toBe(true);
+      expect(tanVis.opacityScale).toBeGreaterThanOrEqual(0.72);
+
+      // 2. Contextual section extension colors & forceDashed + auxiliary stroke cap <= 2.7px
+      const extScene: Scene3D = {
+        free_objects: ["A", "B", "P"],
+        chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
+        objects: [
+          { id: "A", type: "point3", label: "A", notation: "A", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "0"] },
+          { id: "B", type: "point3", label: "B", notation: "B", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["2", "0", "0"] },
+          { id: "P", type: "point3", label: "P", notation: "P", origin: "derived", producer: null, render: "point_marker", depends: ["A", "B"], xyz: ["4", "0", "0"] },
+          { id: "ray_ext", type: "segment3", label: "BP", notation: "BP", origin: "derived", producer: null, render: "segment", authoritative: false, semantic_role: "AUXILIARY_CONSTRUCTION", display_group: ["construction", "section_ray_extension"], depends: ["B", "P"], endpoint_ids: ["B", "P"], endpoints: [["2", "0", "0"], ["4", "0", "0"]] },
+          { id: "edge_ext", type: "segment3", label: "AP", notation: "AP", origin: "derived", producer: null, render: "segment", authoritative: false, semantic_role: "AUXILIARY_CONSTRUCTION", display_group: ["construction", "edge_extension"], depends: ["A", "P"], endpoint_ids: ["A", "P"], endpoints: [["0", "0", "0"], ["4", "0", "0"]] },
+          { id: "diag_aux", type: "segment3", label: "AB", notation: "AB", origin: "derived", producer: null, render: "segment", authoritative: false, semantic_role: "AUXILIARY_CONSTRUCTION", display_group: ["construction", "auxiliary_diagonal"], depends: ["A", "B"], endpoint_ids: ["A", "B"], endpoints: [["0", "0", "0"], ["2", "0", "0"]] },
+        ] as unknown as SceneObject[],
+        events: [{ step_index: 0, action: "INIT", object: null, depends: [], explanation: "" }],
+      };
+      const raySem = classifySceneObjectSemantics(extScene, extScene.objects.find((o) => o.id === "ray_ext")!);
+      const edgeSem = classifySceneObjectSemantics(extScene, extScene.objects.find((o) => o.id === "edge_ext")!);
+      const diagSem = classifySceneObjectSemantics(extScene, extScene.objects.find((o) => o.id === "diag_aux")!);
+      expect(raySem.strokeColor).toBe(0xc85a32);
+      expect(edgeSem.strokeColor).toBe(0x64748b);
+      expect(diagSem.strokeColor).toBe(0x0f766e);
+
+      const builtRay = buildObject3D(
+        extScene.objects.find((o) => o.id === "ray_ext")!,
+        "dich", 0.1, [], new THREE.Vector3(8, -7, 6),
+        undefined, undefined, false, "primary", true, true, false, extScene,
+      )!;
+      expect(builtRay.userData.nonCanonicalSegment?.forceDashed).toBe(true);
+      expect(builtRay.userData.semanticLineRole).toBe("auxiliary_line");
+      const fatGroup = new THREE.Group();
+      dongBoNetDayManHinh([builtRay], fatGroup, 1280, 720, true);
+      const visibleFat = fatGroup.children.filter((c) => c.visible) as unknown as { material: { linewidth: number } }[];
+      expect(visibleFat.length).toBeGreaterThan(0);
+      expect(Math.max(...visibleFat.map((c) => c.material.linewidth))).toBeLessThanOrEqual(2.75);
+
+      // 3. Sphere classification honors explicit sphere_kind ('inscribed' / 'circumscribed')
+      const kindScene: Scene3D = {
+        free_objects: ["I"],
+        objects: [
+          { id: "I", type: "point3", label: "I", notation: "I", origin: "derived", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "1"] },
+          { id: "b_in", type: "curved_solid", curved_kind: "ball", sphere_kind: "inscribed", label: "Mặt cầu nội tiếp", notation: "(S)", origin: "derived", producer: null, render: "curved_solid", depends: ["I"], base_center: ["0", "0", "1"], radius: "1" },
+          { id: "b_out", type: "curved_solid", curved_kind: "ball", sphere_kind: "circumscribed", label: "Mặt cầu ngoại tiếp", notation: "(S')", origin: "derived", producer: null, render: "curved_solid", depends: ["I"], base_center: ["0", "0", "1"], radius: "3" },
+        ] as unknown as SceneObject[],
+        events: [],
+      };
+      expect(classifySphereSemanticRole(kindScene, kindScene.objects[1]!)).toBe("INSCRIBED_SPHERE");
+      expect(classifySphereSemanticRole(kindScene, kindScene.objects[2]!)).toBe("CIRCUMSCRIBED_SPHERE");
+
+      // 4. Inline right-angle marker never floats when its supporting auxiliary plane is hidden/retired
+      const orphanPerpScene: Scene3D = {
+        free_objects: ["S", "H", "X"],
+        chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
+        objects: [
+          { id: "S", type: "point3", label: "S", notation: "S", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "3"] },
+          { id: "H", type: "point3", label: "H", notation: "H", origin: "derived", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "0"] },
+          { id: "X", type: "point3", label: "X", notation: "X", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["2", "0", "0"] },
+          { id: "seg_HX", type: "segment3", label: "HX", notation: "HX", origin: "given", producer: null, render: "segment", depends: ["H", "X"], endpoint_ids: ["H", "X"], endpoints: [["0", "0", "0"], ["2", "0", "0"]] },
+          { id: "pl_aux", type: "plane3", label: "(α)", notation: "(α)", origin: "derived", producer: null, render: "plane", depends: [], point: ["0", "0", "0"], normal: ["0", "0", "1"] },
+          { id: "seg_SH", type: "segment3", label: "SH", notation: "SH", origin: "derived", producer: null, render: "segment", depends: ["S", "H", "pl_aux"], endpoint_ids: ["S", "H"], endpoints: [["0", "0", "3"], ["0", "0", "0"]], perpendicular_witness: { from: "S", foot: ["0", "0", "0"], foot_id: "H", on: "pl_aux", relation: "point_plane", status: "DERIVED_VERIFIED", marker: { u: ["1", "0", "0"], v: ["0", "0", "3"], u_to: "X" } } },
+        ] as unknown as SceneObject[],
+        events: [],
+      };
+      const visWithoutPlane = orphanPerpScene.objects.filter((o) => o.id !== "pl_aux");
+      const builtOrphan = buildObject3D(
+        orphanPerpScene.objects.find((o) => o.id === "seg_SH")!,
+        false, 0.1, [], new THREE.Vector3(8, -7, 6),
+        undefined, undefined, false, "primary", true, true, false, orphanPerpScene,
+        undefined, undefined, undefined, visWithoutPlane,
+      )!;
+      expect(builtOrphan.getObjectByName("perp_marker:seg_SH")).toBeUndefined();
+      const builtGrounded = buildObject3D(
+        orphanPerpScene.objects.find((o) => o.id === "seg_SH")!,
+        false, 0.1, [], new THREE.Vector3(8, -7, 6),
+        undefined, undefined, false, "primary", true, true, false, orphanPerpScene,
+        undefined, undefined, undefined, orphanPerpScene.objects,
+      )!;
+      expect(builtGrounded.getObjectByName("perp_marker:seg_SH")).toBeDefined();
+
+      // 5. Collinear nested equal-segment ticks are deduplicated instead of stacked
+      const tickScene: Scene3D = {
+        free_objects: ["A", "N", "M", "B"],
+        objects: [
+          { id: "A", type: "point3", label: "A", notation: "A", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "0"] },
+          { id: "N", type: "point3", label: "N", notation: "N", origin: "derived", producer: null, render: "point_marker", depends: [], xyz: ["1", "0", "0"] },
+          { id: "M", type: "point3", label: "M", notation: "M", origin: "derived", producer: null, render: "point_marker", depends: [], xyz: ["2", "0", "0"] },
+          { id: "B", type: "point3", label: "B", notation: "B", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["4", "0", "0"] },
+          { id: "seg_AB", type: "segment3", label: "AB", notation: "AB", origin: "given", producer: null, render: "segment", depends: ["A", "B"], endpoint_ids: ["A", "B"], endpoints: [["0", "0", "0"], ["4", "0", "0"]] },
+        ] as unknown as SceneObject[],
+        events: [],
+        equal_segment_marks: [
+          { midpoint_id: "M", endpoint_a_id: "A", endpoint_b_id: "B", point_a: ["0", "0", "0"], midpoint: ["2", "0", "0"], point_b: ["4", "0", "0"], tick_count: 1, step_index: 0 },
+          { midpoint_id: "N", endpoint_a_id: "A", endpoint_b_id: "M", point_a: ["0", "0", "0"], midpoint: ["1", "0", "0"], point_b: ["2", "0", "0"], tick_count: 2, step_index: 1 },
+        ],
+      };
+      const marks = resolveVisibleEqualSegmentMarks(tickScene, tickScene.objects, 1);
+      expect(marks).toHaveLength(1);
+      expect(marks[0]!.midpoint_id).toBe("N");
     });
   });
 });

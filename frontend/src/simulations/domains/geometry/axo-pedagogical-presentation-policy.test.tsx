@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { renderToString } from "react-dom/server";
 import { renderReadyHtml } from "../../../test-source";
+import multiplanFixturesJson from "./__fixtures__/multiplan-scene3d-fixtures.json";
 import {
   classifySceneEntityProvenance,
   objectsAt,
@@ -928,5 +929,29 @@ describe("AXO Pedagogical Simulation Presentation Policy & Cross-Family Verifica
         }),
       ).toBe("Đoạn khoảng cách d");
     });
+  });
+});
+
+describe("provenance on construction-plan scenes (live results)", () => {
+  // A plan scene marks the problem's own objects `origin: "given"` + `source.provenance: "GIVEN_OBJECT"` and leaves
+  // `free_objects` empty; those objects are «Đề cho», operation outputs never are.
+  const planScenes = Object.values(multiplanFixturesJson as unknown as Record<string, { plans: { scene3d: Scene3D }[] }>)
+    .flatMap((f) => f.plans.map((p) => p.scene3d));
+
+  it("classifies GIVEN_OBJECT points as GIVEN and derived objects never as GIVEN", () => {
+    let given = 0;
+    for (const scene of planScenes) {
+      expect(scene.free_objects ?? []).toEqual([]);
+      for (const o of scene.objects) {
+        const prov = classifySceneEntityProvenance(scene, o);
+        if (o.type === "point3" && o.origin === "given"
+            && (o.source as { provenance?: string } | undefined)?.provenance === "GIVEN_OBJECT") {
+          given += 1;
+          expect(prov, o.id).toBe("GIVEN");
+        }
+        if (o.origin === "derived") expect(prov, o.id).not.toBe("GIVEN");
+      }
+    }
+    expect(given).toBeGreaterThanOrEqual(12);
   });
 });

@@ -504,7 +504,7 @@ describe("AXO System-Wide Semantic Construction Hardening & Metamorphic Reliabil
   });
 
   describe("4. Sphere–Plane Regimes, Strict Step DAG Ordering (Explicit, Synthesized & Permuted) & Stroke Hierarchy", () => {
-    it("strictly orders sphere & plane BEFORE tangent foot H BEFORE perpendicular radius IH (even under reversed raw events and synthesized Case 1C)", () => {
+    it("strictly orders sphere & plane BEFORE tangent foot H, and draws the perpendicular radius IH in the SAME projection step (even under reversed raw events and synthesized Case 1C)", () => {
       // (A) Explicit tangent sphere-plane WITH reversed/invalid raw event order (`mp_p`, `H_tiep`, `doan_IH` BEFORE `ball_i`!)
       const permutedExplicitTangent: Scene3D = {
         free_objects: ["I", "q_r", "q_d"],
@@ -539,7 +539,8 @@ describe("AXO System-Wide Semantic Construction Hardening & Metamorphic Reliabil
       expect(iBall).toBeGreaterThanOrEqual(0);
       expect(iPlane).toBeGreaterThanOrEqual(0);
       expect(iFoot).toBeGreaterThan(Math.max(iBall, iPlane));
-      expect(iSeg).toBeGreaterThan(iFoot);
+      // C178: hạ hình chiếu là một thao tác — chân H và đoạn vuông góc IH xuất hiện cùng một bước.
+      expect(iSeg).toBe(iFoot);
 
       // (B) Synthesized Case 1C tangent sphere-plane (only ball and tangent plane declared in input)
       const synthesizedTangent: Scene3D = {
@@ -567,7 +568,7 @@ describe("AXO System-Wide Semantic Construction Hardening & Metamorphic Reliabil
       const sFoot = firstVisibleAt(planSynth, synthFoot.id);
       const sSeg = firstVisibleAt(planSynth, synthSeg.id);
       expect(sFoot).toBeGreaterThan(Math.max(sBall, sPlane));
-      expect(sSeg).toBeGreaterThan(sFoot);
+      expect(sSeg).toBe(sFoot);
     });
 
     it("enforces strict stroke width hierarchy: RESULT_SECTION circle > BASE_REGION circle > REFERENCE_EQUATOR", () => {

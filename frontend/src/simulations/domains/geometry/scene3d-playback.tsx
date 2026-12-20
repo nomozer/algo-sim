@@ -198,6 +198,10 @@ export function Scene3DPlayer({
   const giamChuyenDong = prefersReducedMotion();
 
   useEffect(() => {
+    setDangPhat(false);
+  }, [scene]);
+
+  useEffect(() => {
     if (!dangPhat) return undefined;
     dongHo.current = setInterval(() => {
       const s = moiNhat.current.step;

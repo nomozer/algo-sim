@@ -16,6 +16,7 @@ import {
   clampStep,
   geometryStepOf,
   geometryTimeline,
+  isGivenOrigin,
   isObjectActiveAtStepByContract,
   measurementOnlyPlanes,
   objectsAt,
@@ -62,7 +63,7 @@ export function ungroundedFreePointIdsAt(scene: Scene3D, step: number): Set<stri
 
   const out = new Set<string>();
   for (const o of present) {
-    if (o.type === "point3" && o.origin === "free" && referencedAnywhere.has(o.id) && !groundedNow.has(o.id)) {
+    if (o.type === "point3" && isGivenOrigin(o) && referencedAnywhere.has(o.id) && !groundedNow.has(o.id)) {
       out.add(o.id);
     }
   }
@@ -410,7 +411,20 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
 
 /** Hình phụ ẩn ở bước `step` (khung của renderer). `shown` = công tắc «Hình phụ». */
 export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, selectedId: string | null): Set<string> {
-  if (shown) return new Set();
+  if (shown) {
+    // Even when «Hình phụ» is toggled ON, superseded internal math helpers (e.g. infinite dihedral/angle carriers
+    // replaced by finite rays) stay hidden unless directly selected.
+    const alwaysHidden = new Set<string>();
+    for (const o of scene.objects) {
+      if (
+        o.id !== selectedId
+        && (o.visual_role === "superseded_math_helper" || o.visibility_lifecycle?.hide_after_step === -1)
+      ) {
+        alwaysHidden.add(o.id);
+      }
+    }
+    return alwaysHidden;
+  }
   const k = clampStep(scene, step);
   const phu = auxiliaryObjects(scene);
   const tieuDiem = selectedId ? new Set([selectedId, ...dependencyClosure(scene, selectedId)]) : new Set<string>();
@@ -479,7 +493,7 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
       const lcReappear = lc?.reappear_steps ?? [];
       const lcHideAfter = lc?.hide_after_step;
       const isSupersededHelper = o.visual_role === "superseded_math_helper" || lcHideAfter === -1;
-      if (isSupersededHelper || contractActive === false) {
+      if (isSupersededHelper) {
         if (!tieuDiem.has(o.id)) {
           ra.add(o.id);
         }
@@ -489,9 +503,15 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         ra.delete(o.id);
         continue;
       }
+      if (contractActive === false) {
+        if (!tieuDiem.has(o.id)) {
+          ra.add(o.id);
+        }
+        continue;
+      }
       const isMeasOnlyHelper = phu.get(o.id)?.loai === "do" && !chuaThua(o.id);
       if (tieuDiem.has(o.id) || (activeIds.has(o.id) && !(isMeasOnlyHelper && !shown))) {
-        if (contractActive === true && !(isMeasOnlyHelper && !shown && !tieuDiem.has(o.id))) {
+        if (!(isMeasOnlyHelper && !shown && !tieuDiem.has(o.id))) {
           ra.delete(o.id);
         }
         continue;
@@ -499,24 +519,36 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
       const isHiddenSolidFace = Boolean(
         o.type === "plane3"
         && o.coincides_with_solid_face === true
-        && o.surface_role !== "CUTTING_PLANE"
-        && o.surface_role !== "SECTION_REGION"
-        && o.surface_role !== "AUXILIARY_PLANE"
-        && !(o.display_group ?? []).includes("target")
-        && !(o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT"),
+        && o.surface_role !== "AUXILIARY_PLANE",
       );
       const isLifecycleHidden =
         typeof lcHideAfter === "number" && lcHideAfter >= 0 && k > lcHideAfter && !lcReappear.includes(k);
       const objGoals = lc?.goal_group_ids ?? [];
+      const isSolidStructuralRole = (o.formation_roles ?? []).some((r) =>
+        r === "CONSTRUCT_BASE"
+        || r === "CONSTRUCT_HEIGHT"
+        || r === "CONSTRUCT_LATERAL_BOUNDARY"
+        || r === "CONSTRUCT_TRANSLATED_FACE",
+      );
+      const isSectionMember =
+        (o.display_group ?? []).includes("section_trace")
+        || o.semantic_role === "RESULT_SECTION"
+        || o.surface_role === "SECTION_REGION";
       const isCrossGoalRetired = Boolean(
         fStepGoals.length > 0
         && objGoals.length > 0
         && (o.origin as string) !== "given"
         && o.origin !== "free"
+        && !isSolidStructuralRole
+        && !isSectionMember
         && (o.visual_role === "construction_helper"
           || o.visual_role === "cutting_plane"
           || o.visual_role === "solid_face_plane"
-          || (o.visual_role === "goal_witness" && (o.type === "line3" || o.type === "plane3")))
+          || (o.visual_role === "goal_witness" && (
+            o.type === "line3"
+            || o.type === "plane3"
+            || ((o.type === "segment3" || o.type === "point3") && o.origin === "derived" && o.authoritative === false)
+          )))
         && !objGoals.some((g) => fStepGoals.includes(g))
         && !lcReappear.includes(k),
       );

@@ -23,6 +23,7 @@ import {
   compactPlaneAnchorPoints,
   resolveLineDisplaySpan,
 } from "./scene3d-semantic-policy";
+import frozenCircumsphere from "./__fixtures__/circumsphere-three-bisector-planes.fixture.json";
 import { laDiemPhuDungMatPhang } from "./scene3d-subentities";
 import { datKhungNhin, tinhTamXoayOnDinh, tinhViTriNhanDiem } from "./scene3d-view";
 
@@ -213,7 +214,10 @@ describe("Root-cause Scene3D camera framing & visual readability", () => {
   });
 
   it("prevents infinite line3 axes and auxiliary plane3 patches from inflating camera distance or skewering sphere poles", () => {
-    const circum = ADVANCED_SAMPLES.find((s) => s.id === "chop-mat-cau-ngoai-tiep")!.envelope.scene3d;
+    // C178: the library sample no longer draws the infinite axis Δ = (α) ∩ (β); live problems still do, so the
+    // framing rule is checked on the frozen pre-C178 three-mediator-plane copy.
+    const circum = structuredClone(frozenCircumsphere.sample.envelope.scene3d) as unknown as Scene3D;
+    expect(circum.objects.some((o) => o.id === "truc_day" && o.type === "line3")).toBe(true);
     const withoutLinesAndPlanes: Scene3D = {
       ...circum,
       objects: circum.objects.filter((o) => o.type !== "line3" && o.type !== "plane3"),

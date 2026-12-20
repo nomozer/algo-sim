@@ -138,7 +138,7 @@ describe("Construction Step Goals, Narration & Coplanar Guide Visibility", () =>
     expect(JSON.stringify(raw.events?.map((e) => e.explanation ?? null) ?? [])).toBe(originalLearnerText);
   });
 
-  it("fades prior coplanar intersection guides when stepping from E to F and retires guides after closed section MENPF", () => {
+  it("emits zero premature face-coplanar guides on solid edges E/F and fades genuine exterior coplanar guides across steps", () => {
     const raw = sampleRawScene(extractCatalogSample("chop-thiet-dien-ba-diem"));
     const { disp } = prepareScene(raw);
     const steps = pedagogicalStepList(disp);
@@ -153,6 +153,7 @@ describe("Construction Step Goals, Narration & Coplanar Guide Visibility", () =>
     expect(pointE).toBeDefined();
     expect(pointF).toBeDefined();
 
+    // Solid-edge intersections E, F never receive premature synthetic coplanar_guide edges along solid faces
     const opAtE = collectCoplanarGuideOpacities(
       buildContractReferenceGroup(disp, objectsAt(disp, stepE.anchor), stepE.anchor),
     );
@@ -162,17 +163,41 @@ describe("Construction Step Goals, Narration & Coplanar Guide Visibility", () =>
     const opAtFinal = collectCoplanarGuideOpacities(
       buildContractReferenceGroup(disp, objectsAt(disp, stepFinal.anchor), stepFinal.anchor),
     );
-
-    const eActiveOps = opAtE.get(pointE.id) ?? [];
-    const ePriorOps = opAtF.get(pointE.id) ?? [];
-    const fActiveOps = opAtF.get(pointF.id) ?? [];
-    expect(eActiveOps.length).toBeGreaterThan(0);
-    expect(ePriorOps.length).toBeGreaterThan(0);
-    expect(fActiveOps.length).toBeGreaterThan(0);
-    expect(Math.max(...eActiveOps)).toBeGreaterThan(Math.max(...ePriorOps));
-    expect(Math.max(...fActiveOps)).toBeGreaterThan(Math.max(...ePriorOps));
-
+    expect(opAtE.get(pointE.id) ?? []).toHaveLength(0);
+    expect(opAtF.get(pointE.id) ?? []).toHaveLength(0);
+    expect(opAtF.get(pointF.id) ?? []).toHaveLength(0);
     expect(opAtFinal.get(pointE.id) ?? []).toHaveLength(0);
     expect(opAtFinal.get(pointF.id) ?? []).toHaveLength(0);
+
+    // Genuine exterior intersections (outside plane patch in Oxyz) still emit coplanar guides and fade prior steps cleanly
+    const synthExt = {
+      free_objects: ["A", "B", "C", "mp_P", "d1", "d2"],
+      events: [
+        { step_index: 0, action: "INIT", object: null, depends: [], explanation: "Hệ Oxyz" },
+        { step_index: 1, action: "CREATE", object: "mp_P", depends: ["A", "B", "C"], explanation: "Mặt phẳng (P)" },
+        { step_index: 2, action: "CREATE", object: "I1", depends: ["d1", "mp_P"], explanation: "Giao điểm I1" },
+        { step_index: 3, action: "CREATE", object: "I2", depends: ["d2", "mp_P"], explanation: "Giao điểm I2" },
+      ],
+      objects: [
+        { id: "A", type: "point3", render: "point_marker", origin: "free", producer: null, depends: [], xyz: ["2", "0", "0"], label: "A" },
+        { id: "B", type: "point3", render: "point_marker", origin: "free", producer: null, depends: [], xyz: ["0", "2", "0"], label: "B" },
+        { id: "C", type: "point3", render: "point_marker", origin: "free", producer: null, depends: [], xyz: ["0", "0", "2"], label: "C" },
+        { id: "mp_P", type: "plane3", render: "surface", origin: "free", producer: "construct_plane", depends: ["A", "B", "C"], point: ["2", "0", "0"], normal: ["1", "1", "1"], surface_role: "CUTTING_PLANE", label: "(P)" },
+        { id: "d1", type: "line3", render: "line", origin: "free", producer: "construct_line", depends: [], point: ["3", "1", "0"], direction: ["0", "0", "1"], label: "d1" },
+        { id: "d2", type: "line3", render: "line", origin: "free", producer: "construct_line", depends: [], point: ["1", "3", "0"], direction: ["0", "0", "1"], label: "d2" },
+        { id: "I1", type: "point3", render: "point_marker", origin: "derived", producer: "construct_point.intersect_line_plane", depends: ["d1", "mp_P"], xyz: ["3", "1", "-2"], label: "I1" },
+        { id: "I2", type: "point3", render: "point_marker", origin: "derived", producer: "construct_point.intersect_line_plane", depends: ["d2", "mp_P"], xyz: ["1", "3", "-2"], label: "I2" },
+      ],
+    } as unknown as Scene3D;
+    const opExtAt2 = collectCoplanarGuideOpacities(buildContractReferenceGroup(synthExt, objectsAt(synthExt, 2), 2));
+    const opExtAt3 = collectCoplanarGuideOpacities(buildContractReferenceGroup(synthExt, objectsAt(synthExt, 3), 3));
+    const i1Active = opExtAt2.get("I1") ?? [];
+    const i1Prior = opExtAt3.get("I1") ?? [];
+    const i2Active = opExtAt3.get("I2") ?? [];
+    expect(i1Active.length).toBeGreaterThan(0);
+    expect(i1Prior.length).toBeGreaterThan(0);
+    expect(i2Active.length).toBeGreaterThan(0);
+    expect(Math.max(...i1Active)).toBeGreaterThan(Math.max(...i1Prior));
+    expect(Math.max(...i2Active)).toBeGreaterThan(Math.max(...i1Prior));
   });
 });

@@ -567,6 +567,13 @@ describe("chấm đỉnh và đường phụ", () => {
     expect(PHONG_CACH_SCENE3D.dash.relative).toBeLessThanOrEqual(0.028);
     expect(PHONG_CACH_SCENE3D.dash.gapRatio).toBeGreaterThanOrEqual(0.65);
     expect(PHONG_CACH_SCENE3D.dash.gapRatio).toBeLessThanOrEqual(0.80);
+    expect(PHONG_CACH_SCENE3D.dash.gapRatio).toBeCloseTo(0.12 / 0.16, 6);
+    // Hidden stroke = 84–88 % of its solid stroke (`createDashedCylinderSegment(…, r * 0.84 | 0.88, …)`).
+    const w = PHONG_CACH_SCENE3D.fatPx;
+    for (const [an, hien] of [[w.hiddenEdge, w.edge], [w.hiddenSection, w.section], [w.hiddenPerpendicular, w.perpendicular], [w.hiddenAuxiliary, w.auxiliary]]) {
+      expect(an / hien).toBeGreaterThanOrEqual(0.84);
+      expect(an / hien).toBeLessThanOrEqual(0.88);
+    }
 
     // 2. duongHaiLuot hidden pass uses gapRatio instead of 1:1 gap=dash
     const builtLine = buildObject3D(DUONG, false, undefined, [[0, 0, 0], [4, 4, 0]])!;

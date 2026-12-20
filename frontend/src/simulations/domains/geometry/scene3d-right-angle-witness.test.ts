@@ -519,4 +519,28 @@ describe("cổng bền: một ký hiệu cho mỗi (chân, quan hệ đường �
       expect(daVe, `bước ${k}`).toHaveLength(1);
     }
   });
+
+  it("hai dấu không đồng phẳng cùng chân trên cạnh chung hướng +u tự đảo cánh bướm -u; nhiều dấu thẳng đứng cùng góc giữ đúng 1 dấu", () => {
+    // 1. Butterfly -u flip: AM ⊥ BD và A'M ⊥ BD cùng chân M = (1, 1, 0), cùng u = (1, 0, 0), v khác phương
+    const m1 = dauGocVuong([1, 1, 0], [1, 0, 0], [0, 1, 0], 0.2, 0.3, 0x0f766e);
+    const m2 = dauGocVuong([1, 1, 0], [1, 0, 0], [0, 0.6, 0.8], 0.2, 0.3, 0x0f766e);
+    const rootB = new THREE.Group();
+    rootB.add(m1, m2);
+    const cam = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 200);
+    cam.position.set(6, -6, 5);
+    cam.lookAt(1, 1, 0);
+    cam.updateMatrixWorld(true);
+    expect(datCoGocVuong([rootB], cam, 720)).toBe(2);
+    const d1 = m1.userData.gocVuongDonVi as { u: Vec3 };
+    const d2 = m2.userData.gocVuongDonVi as { u: Vec3 };
+    // Hai vector u phải ngược chiều nhau (tích vô hướng ≈ -1) để không đè cạnh nhau tại chân M
+    expect(d1.u[0] * d2.u[0] + d1.u[1] * d2.u[1] + d1.u[2] * d2.u[2]).toBeLessThan(-0.98);
+
+    // 2. Hai dấu thẳng đứng cùng góc A = (0, 0, 0) (SA ⊥ AB và SA ⊥ AD) chỉ giữ đúng 1 dấu đại diện
+    const v1 = dauGocVuong([0, 0, 0], [1, 0, 0], [0, 0, 1], 0.2, 0.3, 0x0f766e);
+    const v2 = dauGocVuong([0, 0, 0], [0, 1, 0], [0, 0, 1], 0.2, 0.3, 0x0f766e);
+    const rootV = new THREE.Group();
+    rootV.add(v1, v2);
+    expect(datCoGocVuong([rootV], cam, 720)).toBe(1);
+  });
 });

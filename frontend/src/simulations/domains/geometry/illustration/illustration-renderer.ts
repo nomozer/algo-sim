@@ -458,8 +458,12 @@ function isPlaneRetiredOrSolidDuplicate(
   if (lc?.lifecycle_reason === "retired_after_solid_face_reference") {
     return true;
   }
-  if (isObjectActiveAtStepByContract(scene, pl, step) === false) {
+  const contractActive = isObjectActiveAtStepByContract(scene, pl, step);
+  if (contractActive === false) {
     return true;
+  }
+  if (contractActive === true) {
+    return false;
   }
   const reappear = new Set((lc?.reappear_steps ?? []).map((x) => Number(x)));
   const ha = lc?.hide_after_step;
@@ -491,41 +495,46 @@ function buildBoundedCuttingSheetPoly(
     const pts = pl.polygon.map((v) => safeVec3(v, quat)).filter((x): x is Vec3 => Boolean(x));
     if (pts.length >= 3) return pts;
   }
-  const depPts: Vec3[] = [];
-  const seenKeys = new Set<string>();
-  const visSet = new Set(visibleObjects.map((x) => x.id));
-  for (const depId of pl.depends ?? []) {
-    if (!visSet.has(depId)) continue;
-    const depObj = byId.get(depId);
-    if (!depObj || depObj.type !== "point3" || !depObj.xyz) continue;
-    const p3 = safeVec3(depObj.xyz, quat);
-    if (!p3) continue;
-    const key = p3.map((c) => c.toFixed(4)).join("|");
-    if (!seenKeys.has(key)) {
-      seenKeys.add(key);
-      depPts.push(p3);
+  const isCuttingSheet =
+    pl.surface_role === "CUTTING_PLANE"
+    || (pl.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT");
+  if (!isCuttingSheet) {
+    const depPts: Vec3[] = [];
+    const seenKeys = new Set<string>();
+    const visSet = new Set(visibleObjects.map((x) => x.id));
+    for (const depId of pl.depends ?? []) {
+      if (!visSet.has(depId)) continue;
+      const depObj = byId.get(depId);
+      if (!depObj || depObj.type !== "point3" || !depObj.xyz) continue;
+      const p3 = safeVec3(depObj.xyz, quat);
+      if (!p3) continue;
+      const key = p3.map((c) => c.toFixed(4)).join("|");
+      if (!seenKeys.has(key)) {
+        seenKeys.add(key);
+        depPts.push(p3);
+      }
     }
-  }
-  if (depPts.length >= 3) {
-    const p0 = depPts[0]!;
-    const p1 = depPts[1]!;
-    const rawN = pl.normal ? safeVec3(pl.normal, quat) : cross3(sub3(p1, p0), sub3(depPts[2]!, p0));
-    const nLen = rawN ? len3(rawN) : 0;
-    if (rawN && nLen > 1e-6) {
-      const n = norm3(rawN);
-      const areaCheck = depPts.slice(2).some((pk) => len3(cross3(sub3(p1, p0), sub3(pk, p0))) > 1e-5);
-      if (areaCheck) {
-        const [uAxis, vAxis] = orthonormalTangentBasis(n);
-        const cx = depPts.reduce((s, p) => s + p[0], 0) / depPts.length;
-        const cy = depPts.reduce((s, p) => s + p[1], 0) / depPts.length;
-        const cz = depPts.reduce((s, p) => s + p[2], 0) / depPts.length;
-        const center: Vec3 = [cx, cy, cz];
-        const sorted = [...depPts].sort((a, b) => {
-          const da = sub3(a, center);
-          const db = sub3(b, center);
-          return Math.atan2(dot3(da, vAxis), dot3(da, uAxis)) - Math.atan2(dot3(db, vAxis), dot3(db, uAxis));
-        });
-        return sorted;
+    if (depPts.length >= 3) {
+      const p0 = depPts[0]!;
+      const p1 = depPts[1]!;
+      const rawN = pl.normal ? safeVec3(pl.normal, quat) : cross3(sub3(p1, p0), sub3(depPts[2]!, p0));
+      const nLen = rawN ? len3(rawN) : 0;
+      if (rawN && nLen > 1e-6) {
+        const n = norm3(rawN);
+        const areaCheck = depPts.slice(2).some((pk) => len3(cross3(sub3(p1, p0), sub3(pk, p0))) > 1e-5);
+        if (areaCheck) {
+          const [uAxis, vAxis] = orthonormalTangentBasis(n);
+          const cx = depPts.reduce((s, p) => s + p[0], 0) / depPts.length;
+          const cy = depPts.reduce((s, p) => s + p[1], 0) / depPts.length;
+          const cz = depPts.reduce((s, p) => s + p[2], 0) / depPts.length;
+          const center: Vec3 = [cx, cy, cz];
+          const sorted = [...depPts].sort((a, b) => {
+            const da = sub3(a, center);
+            const db = sub3(b, center);
+            return Math.atan2(dot3(da, vAxis), dot3(da, uAxis)) - Math.atan2(dot3(db, vAxis), dot3(db, uAxis));
+          });
+          return sorted;
+        }
       }
     }
   }
@@ -2070,7 +2079,12 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     totalSemanticLines += 1;
     if (isSecondaryAux) auxTier4Lines += 1;
 
-    const color = isDistTarget
+    const isSectionTrace =
+      (o.display_group ?? []).includes("section_trace")
+      || o.semantic_role === "RESULT_SECTION"
+      || (o.formation_roles ?? []).includes("CONSTRUCT_INTERSECTION");
+
+    const color = isSectionTrace || isDistTarget
       ? ILLUSTRATION_PALETTE.sectionStroke
       : isSkewTarget
         ? ILLUSTRATION_PALETTE.targetStroke
@@ -2083,9 +2097,9 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
             : isSecondaryAux
               ? ILLUSTRATION_PALETTE.auxiliaryStroke
               : ILLUSTRATION_PALETTE.edgeSolid;
-    const visW = isDistTarget ? 2.1 : isExplicitTarget ? 1.95 : isPerp ? 1.35 : isSecondaryAux ? 0.95 : 1.45;
-    const hidW = isDistTarget ? 1.75 : isExplicitTarget ? 1.55 : isPerp ? 1.15 : isSecondaryAux ? 0.9 : 1.2;
-    const strokeOpacity = isDistTarget || isExplicitTarget ? 0.95 : isPerp ? 0.80 : isSecondaryAux ? 0.62 : undefined;
+    const visW = isSectionTrace || isDistTarget ? 2.1 : isExplicitTarget ? 1.95 : isPerp ? 1.35 : isSecondaryAux ? 0.95 : 1.45;
+    const hidW = isSectionTrace || isDistTarget ? 1.75 : isExplicitTarget ? 1.55 : isPerp ? 1.15 : isSecondaryAux ? 0.9 : 1.2;
+    const strokeOpacity = isSectionTrace || isDistTarget || isExplicitTarget ? 0.95 : isPerp ? 0.80 : isSecondaryAux ? 0.62 : undefined;
 
     pushClassifiedSpan(
       pa,
@@ -2211,9 +2225,21 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       at3: rotateByQuat(toVec3(bra.at), quat),
       u: rotateByQuat(toVec3(bra.u), quat),
       v: rotateByQuat(toVec3(bra.v), quat),
-      color: ILLUSTRATION_PALETTE.edgeSolid,
+      color: ILLUSTRATION_PALETTE.altitudeStroke,
     });
   }
+  // Stated base angles (`góc BAD bằng 60°`): a Cobalt arc (`matphang.html` addAngleArc3D), never a target fill.
+  const givenBaseAngles = (scene.base_given_angles ?? [])
+    .filter((ga) => ga.step_index <= step && presentIds.has(ga.vertex_id))
+    .map((ga) => {
+      const at = toVec3(ga.at);
+      return {
+        v3: rotateByQuat(at, quat),
+        a0: rotateByQuat(add3(at, toVec3(ga.u)), quat),
+        a1: rotateByQuat(add3(at, toVec3(ga.v)), quat),
+        degrees: ga.degrees,
+      };
+    });
 
   const rotatedAngles = angles.map((ang) => {
     const v3 = rotateByQuat(ang.vertex, quat);
@@ -2778,6 +2804,35 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       }
     }
 
+    const givenAngleLabelCandidates: LabelCandidateInput[] = [];
+    for (let gaIdx = 0; gaIdx < givenBaseAngles.length; gaIdx += 1) {
+      const { v3, a0, a1, degrees } = givenBaseAngles[gaIdx]!;
+      const arcR = Math.min(len3(sub3(a0, v3)), len3(sub3(a1, v3))) * 0.2;
+      const sArc = arcR > 1e-4 ? angleArcPoints({ vertex: v3, arms: [a0, a1] }, arcR, 18).map(toPx) : [];
+      if (sArc.length >= 2) {
+        layerWitnesses.push({ kind: "path", d: pathFromPts(sArc, false), stroke: ILLUSTRATION_PALETTE.targetStroke, strokeWidth: 1.2 });
+        if (typeof degrees === "number" && Number.isFinite(degrees)) {
+          const sV = toPx(v3);
+          const sMid = sArc[Math.floor(sArc.length / 2)]!;
+          const dx = sMid[0] - sV[0];
+          const dy = sMid[1] - sV[1];
+          const dLen = Math.hypot(dx, dy);
+          const off = dLen > 1e-3 ? 11 / dLen : 0;
+          givenAngleLabelCandidates.push({
+            id: `base_given_angle:${gaIdx}:${degrees}`,
+            category: "math_symbol",
+            text: `${degrees}°`,
+            x: sMid[0] + dx * off,
+            y: sMid[1] + dy * off,
+            priority: 2.35,
+            fill: ILLUSTRATION_PALETTE.targetStroke,
+            fontWeight: 700,
+            isAccent: true,
+          });
+        }
+      }
+    }
+
     // Oxyz coordinate axes
     const axisLabelCandidates: LabelCandidateInput[] = [];
     for (const ax of axisSegments3) {
@@ -2831,7 +2886,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     // 8. Vertex dots + Grounded Merged Point Label Candidates
     const layerDots: SvgVertexDotItem[] = [];
     const dotCenters2d: Array<[number, number, number]> = [];
-    const labelCandidates: LabelCandidateInput[] = [...axisLabelCandidates];
+    const labelCandidates: LabelCandidateInput[] = [...axisLabelCandidates, ...givenAngleLabelCandidates];
     const seenCoordDot = new Set<string>();
     const seenMergedLabel = new Set<string>();
 

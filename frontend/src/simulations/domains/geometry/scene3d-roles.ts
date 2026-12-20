@@ -146,6 +146,9 @@ export interface PhongCachScene3D {
  * addInscribedSphere, addCircumscribedSphere, addRightAngleMarker). Every region is unlit (MeshBasicMaterial, as in the
  * reference); shells draw a back pass at `shellBackRatio` × opacity then a front pass. Depth/occlusion passes and the
  * edge-visibility classifier are AlgoSim's own, not the reference's face-normal heuristic. */
+/** Dashed/solid stroke width ratio: `matphang.html` draws hidden strokes at `r * 0.84` (shell) to `r * 0.88` (fixed). */
+export const HIDDEN_STROKE_RATIO = 0.86;
+
 export const PHONG_CACH_SCENE3D = {
   colors: {
     free: MAU_VAI_TRO.diem_de_cho,
@@ -211,13 +214,14 @@ export const PHONG_CACH_SCENE3D = {
   width: { edge: 1.75, selected: 2.8, border: 2.4, plane: 1.15, perpendicular: 1.4, pick: 6 },
   // Reference cylinder radii 0.028 / 0.028·0.84 / 0.035 / 0.021 / 0.017 ⇒ ratios 1 : 0.84 : 1.25 : 0.75 : 0.61.
   // Edge 3.6 px @720 ⇒ ≈0.008 × figure height, the stroke/figure ratio measured on the reference screenshots.
+  // A hidden (dashed) stroke is HIDDEN_STROKE_RATIO of its solid stroke, as the reference's `r * 0.84 | 0.88`.
   fatPx: {
     edge: 3.6,
-    hiddenEdge: 2.55,
+    hiddenEdge: Number((3.6 * HIDDEN_STROKE_RATIO).toFixed(2)),
     hoverEdge: 4.1,
     selectedEdge: 4.6,
     section: 4.5,
-    hiddenSection: 3.15,
+    hiddenSection: Number((4.5 * HIDDEN_STROKE_RATIO).toFixed(2)),
     hoverSection: 5.0,
     selectedSection: 5.5,
     plane: 2.7,
@@ -234,8 +238,8 @@ export const PHONG_CACH_SCENE3D = {
   // Owner 2026-10-26: 8–12 px was too small to read (≈ 5–8 px once foreshortened); 12–18 px, still screen-sized.
   // Claude resume: at 390 px a 12 px mark at a named vertex was mostly under the vertex dot ⇒ 16–22 px.
   rightAngle: { perCanvasHeight: 0.026, minPx: 16, maxPx: 22, maxLegRatio: 0.3 },
-  // Calibrated to matphang.html: dashLen=0.16, gapLen=0.12 on ~6.5-unit pyramid diameter ⇒ relative≈0.024, gapRatio=0.72.
-  dash: { relative: 0.024, fallback: 0.12, gapRatio: 0.72, witnessGapRatio: 0.65 },
+  // Calibrated to matphang.html: dashLen=0.16, gapLen=0.12 on ~6.5-unit pyramid diameter ⇒ relative≈0.024, gap/dash=0.75.
+  dash: { relative: 0.024, fallback: 0.12, gapRatio: 0.12 / 0.16, witnessGapRatio: 0.65 },
   light: { ambient: 1.45, directional: 0.28, roughness: 0.90, metalness: 0 },
 } satisfies PhongCachScene3D;
 

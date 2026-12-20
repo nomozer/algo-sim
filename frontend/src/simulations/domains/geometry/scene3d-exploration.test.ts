@@ -24,6 +24,7 @@ import {
 } from "./scene3d-exploration";
 import { withSubEntities } from "./scene3d-subentities";
 import coreSamplesRaw from "../../../data/geometry-samples.json";
+import frozenCircumsphere from "./__fixtures__/circumsphere-three-bisector-planes.fixture.json";
 
 interface SampleItem {
   id: string;
@@ -68,7 +69,7 @@ describe("generic DAG exploration engine across canonical samples", () => {
       "oxyz-giao-diem-duong-mat": { A: "slide_along_axis", B: "slide_along_axis", C: "slide_along_axis", O: "selection_only" },
       "mat-phang-tiep-xuc-mat-cau": { B: "drag_on_plane", C: "drag_on_plane", I: "translate_sphere_center", A: "scale_curved_radius", cau: "selection_only" },
       "hinh-non-cat-song-song-day": { I: "slide_on_segment", mp_P: "translate_plane_normal", O: "selection_only", S: "slide_curved_height", A: "scale_curved_radius", non: "selection_only" },
-      "chop-mat-cau-ngoai-tiep": { S: "slide_along_altitude", B: "scale_solid_dimension", O: "selection_only", M: "selection_only", M_AB: "selection_only", M_AD: "selection_only", A: "selection_only" },
+      "chop-mat-cau-ngoai-tiep": { S: "slide_along_altitude", B: "scale_solid_dimension", O: "selection_only", M: "selection_only", I: "selection_only", A: "selection_only" },
     };
 
     for (const s of SAMPLES) {
@@ -291,6 +292,31 @@ describe("generic DAG exploration engine across canonical samples", () => {
           expect(Math.hypot(iNext[0] - aNext[0], iNext[1] - aNext[1], iNext[2] - aNext[2])).toBeLessThan(1e-2);
         },
       },
+      {
+        // Resizing the base moves O: the axis Δ is recomputed through the new O, ⊥ (ABCD), and I = Δ ∩ (α) stays
+        // equidistant from every vertex.
+        sampleId: "chop-mat-cau-ngoai-tiep",
+        editId: "B",
+        computeNext: (base) => {
+          const cap = analyzeSceneExplorationCapabilities(base).get("B")!;
+          if (cap.mode !== "scale_solid_dimension") throw new Error("expected scale_solid_dimension");
+          return cap.initialValue * 1.5;
+        },
+        verify: (base, next) => {
+          const get = (id: string) => next.objects.find((o) => o.id === id)!;
+          const axis = get("truc");
+          const o = toVec3(get("O").xyz!);
+          expect(axis.point && toVec3(axis.point)).toEqual(o);
+          const dir = toVec3(axis.direction!);
+          const n = toVec3(get("day").normal!);
+          const cross = [dir[1] * n[2] - dir[2] * n[1], dir[2] * n[0] - dir[0] * n[2], dir[0] * n[1] - dir[1] * n[0]];
+          expect(Math.hypot(...cross)).toBeLessThan(1e-9);
+          const i = toVec3(get("I").xyz!);
+          const d = (id: string) => { const p = toVec3(get(id).xyz!); return Math.hypot(p[0] - i[0], p[1] - i[1], p[2] - i[2]); };
+          for (const v of ["A", "B", "C", "D"]) expect(d(v)).toBeCloseTo(d("S"), 9);
+          expect(toVec3(get("B").xyz!)).not.toEqual(toVec3(base.objects.find((x) => x.id === "B")!.xyz!));
+        },
+      },
     ];
 
     for (const item of testEdits) {
@@ -403,10 +429,16 @@ describe("generic DAG exploration engine across canonical samples", () => {
       expect(evaluateExplorationScene(sc, { O: 0.25 }).ok).toBe(false);
     }
 
-    // Resizing S / B on chop-mat-cau-ngoai-tiep updates bisector midpoints M/M_AB/M_AD, O, circumcenter I without contradiction
+    // Resizing S / B on chop-mat-cau-ngoai-tiep updates bisector midpoint M, O, circumcenter I without contradiction.
+    // C178: the library sample keeps one mediator plane (of SA); the three-plane midpoints M_AB/M_AD are still locked
+    // on the frozen pre-C178 copy, which live problems can still produce.
+    const frozenCaps = analyzeSceneExplorationCapabilities(structuredClone(frozenCircumsphere.sample.envelope.scene3d) as unknown as Scene3D);
+    for (const bid of ["M", "M_AB", "M_AD"]) {
+      expect(frozenCaps.get(bid)?.mode, `frozen -> ${bid}`).toBe("selection_only");
+    }
     const circSc = bySampleId("chop-mat-cau-ngoai-tiep");
     const circCaps = analyzeSceneExplorationCapabilities(circSc);
-    for (const bid of ["M", "M_AB", "M_AD"]) {
+    for (const bid of ["M", "I"]) {
       expect(circCaps.get(bid)?.mode).toBe("selection_only");
     }
     const circMoved = evaluateExplorationScene(circSc, { S: 6.5 });
@@ -419,6 +451,9 @@ describe("generic DAG exploration engine across canonical samples", () => {
     const mNew = toVec3(circObjs.get("M")!.xyz!);
     expect(Math.hypot(oNew[0] - (aNew[0] + cNew[0]) / 2, oNew[1] - (aNew[1] + cNew[1]) / 2, oNew[2] - (aNew[2] + cNew[2]) / 2)).toBeLessThan(1e-5);
     expect(Math.hypot(mNew[0] - (sNew[0] + aNew[0]) / 2, mNew[1] - (sNew[1] + aNew[1]) / 2, mNew[2] - (sNew[2] + aNew[2]) / 2)).toBeLessThan(1e-5);
+    // I = SC ∩ (α) stays the midpoint of SC (circumcentre) after resizing.
+    const iNew = toVec3(circObjs.get("I")!.xyz!);
+    expect(Math.hypot(iNew[0] - (sNew[0] + cNew[0]) / 2, iNew[1] - (sNew[1] + cNew[1]) / 2, iNew[2] - (sNew[2] + cNew[2]) / 2)).toBeLessThan(1e-5);
     expect(verifySceneMathematicalConsistency(circMoved.scene!).valid).toBe(true);
 
     // 2. Non-"O" renamed diagonal center + perpendicular bisector must receive identical semantic locks (no name hardcoding)

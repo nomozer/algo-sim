@@ -120,9 +120,9 @@ describe("AXO V9.4.13 — Geometry Rendering Integrity & Consistency", () => {
       expect(planeMid).toBeDefined();
 
       const decMid = resolveAdaptivePlaneVisualization(scene, planeMid, visMid);
-      expect(decMid.mode).toBe("MINIMAL_GEOMETRY");
+      expect(decMid.mode).toBe("COMPACT_PLANE_PATCH");
       const boundedMid = computeBoundedStudiedPlanePolygon(scene, planeMid, visMid);
-      expect(boundedMid.length).toBe(3);
+      expect(boundedMid.length).toBe(4);
 
       const visDecMid = resolvePlaneSectionVisibility(scene, planeMid, tc.intermediateStep, false);
       expect(visDecMid.visible).toBe(true);

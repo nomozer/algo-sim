@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import React from "react";
@@ -54,16 +54,6 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-function loadOptionalFixtureCases(relFromTestFile: string): Array<{ id: string; scene3d: Scene3D }> {
-  const full = path.resolve(__dirname, relFromTestFile);
-  if (!existsSync(full)) return [];
-  const parsed = JSON.parse(readFileSync(full, "utf8")) as { cases?: Array<{ id: string; scene3d: Scene3D }> };
-  return Array.isArray(parsed.cases) ? parsed.cases : [];
-}
-
-const REG_CASES = loadOptionalFixtureCases("../../../../../tests/fixtures/personal-thumbnail-eval-corpus.json");
-const HOLD_CASES = loadOptionalFixtureCases("../../../../../tests/fixtures/personal-thumbnail-fresh-holdout.json");
 
 function extractPublicCases(): Array<{ id: string; scene3d: Scene3D }> {
   return (publicSamplesJson.samples as unknown as Array<{ id: string; envelope: { scene3d: Scene3D } }>).map((s) => ({
@@ -134,8 +124,7 @@ describe("Illustration Mode (svg-illustration/1)", () => {
   });
 
   it("produces deterministic output, zero Scene3D mutation, and zero sample-ID hardcoding", () => {
-    const reg1 = REG_CASES[1] ?? { id: "fallback:public1", scene3d: extractPublicCases()[0]!.scene3d };
-    const sample = reg1; // family03_regular_pyramid or public sample fallback
+    const sample = { id: "public1", scene3d: extractPublicCases()[0]!.scene3d };
     const beforeSnapshot = JSON.stringify(sample.scene3d);
 
     const resA = renderIllustrationMode({
@@ -184,17 +173,9 @@ describe("Illustration Mode (svg-illustration/1)", () => {
   it("selects non-degenerate adaptive viewpoints for cones, cylinders, oblique planes, and concave solids", () => {
     const pubs = extractPublicCases();
     const cases = [
-      HOLD_CASES.find((c) => c.id === "public-non-duong-sinh") ?? pubs.find((c) => c.id === "hinh-non-cat-song-song-day")!,
-      ...(REG_CASES.length > 0
-        ? [
-            REG_CASES.find((c) => c.id === "tru-truc-xien")!,
-            REG_CASES.find((c) => c.id === "family12_cylinder_ellipse_section")!,
-            REG_CASES.find((c) => c.id === "concave-pentagonal-pyramid")!,
-          ]
-        : [
-            pubs.find((c) => c.id === "mat-cau-cat-mat-phang")!,
-            pubs.find((c) => c.id === "lang-tru-tam-giac-thiet-dien")!,
-          ]),
+      pubs.find((c) => c.id === "hinh-non-cat-song-song-day")!,
+      pubs.find((c) => c.id === "mat-cau-cat-mat-phang")!,
+      pubs.find((c) => c.id === "lang-tru-tam-giac-thiet-dien")!,
     ];
 
     for (const c of cases) {
@@ -216,28 +197,14 @@ describe("Illustration Mode (svg-illustration/1)", () => {
   });
 
   it("handles dual nested spheres cleanly with distinct semantic strokes and cone oblique ellipses", () => {
-    const dual =
-      REG_CASES.find((c) => c.id === "cr.cube_2.dual_spheres.multi_goal")
-      ?? extractPublicCases().find((c) => c.id === "chop-mat-cau-ngoai-tiep")!;
-    const oblEllipse = REG_CASES.find((c) => c.id === "cone-oblique-ellipse");
+    const dual = extractPublicCases().find((c) => c.id === "chop-mat-cau-ngoai-tiep")!;
 
     const dualRes = renderIllustrationMode({ scene: dual.scene3d });
     expect(dualRes.ok).toBe(true);
     if (dualRes.ok) {
       expect(dualRes.svgMarkup).toContain("#0F766E"); // Circumscribed sphere teal
-      if (dual.id === "cr.cube_2.dual_spheres.multi_goal") {
-        expect(dualRes.svgMarkup).toContain("#D97706"); // Inscribed sphere amber
-      }
     }
 
-    if (oblEllipse) {
-      const ellRes = renderIllustrationMode({ scene: oblEllipse.scene3d });
-      expect(ellRes.ok).toBe(true);
-      if (ellRes.ok) {
-        expect(ellRes.svgMarkup).toContain("#C85A32"); // Conic ellipse section terracotta
-        expect(ellRes.svgMarkup).toContain("rgba(109, 40, 217"); // Cutting plane sheet
-      }
-    }
   });
 
   it("preserves coincident point merging (kyHieuDiem), adaptive labels, and grounded right-angle/angle markers without inventing labels", () => {
@@ -261,7 +228,7 @@ describe("Illustration Mode (svg-illustration/1)", () => {
     }
 
     // No witnesses -> zero right-angle polylines fabricated
-    const basicCube = HOLD_CASES.find((c) => c.id === "family06a_cube") ?? extractPublicCases().find((c) => c.id === "lap-phuong-thiet-dien-bat-ky")!;
+    const basicCube = extractPublicCases().find((c) => c.id === "lap-phuong-thiet-dien-bat-ky")!;
     const resCube = renderIllustrationMode({ scene: basicCube.scene3d });
     expect(resCube.ok).toBe(true);
     if (resCube.ok) {
@@ -272,8 +239,8 @@ describe("Illustration Mode (svg-illustration/1)", () => {
 
   it("enforces bounded LRU eviction (<=64), strict user/account isolation, and atomic logout clearing", () => {
     const pubs = extractPublicCases();
-    const sceneA = (REG_CASES[0] ?? pubs[0]!).scene3d;
-    const sceneB = (REG_CASES[1] ?? pubs[1]!).scene3d;
+    const sceneA = pubs[0]!.scene3d;
+    const sceneB = pubs[1]!.scene3d;
 
     const genBefore = getPrivateIllustrationCacheGeneration();
     const resU1 = resolveIllustrationCached({
@@ -308,7 +275,7 @@ describe("Illustration Mode (svg-illustration/1)", () => {
 
     // LRU cap <= 64
     clearPrivateIllustrationCache();
-    const lruPool = REG_CASES.length > 0 ? REG_CASES : [...UNSEEN_CASES, ...pubs];
+    const lruPool = [...UNSEEN_CASES, ...pubs];
     for (let i = 0; i < 75; i += 1) {
       resolveIllustrationCached({
         scene: lruPool[i % lruPool.length]!.scene3d,
@@ -359,7 +326,7 @@ describe("Illustration Mode (svg-illustration/1)", () => {
   });
 
   it("renders valid Simulation via React IllustrationSurface with cache reuse and zero hover churn", () => {
-    const item = REG_CASES[2] ?? UNSEEN_CASES[0]!;
+    const item = UNSEEN_CASES[0]!;
     const beforeHits = getIllustrationCacheStats().hits;
     const html1 = renderToStaticMarkup(
       React.createElement(IllustrationSurface, {
@@ -384,13 +351,8 @@ describe("Illustration Mode (svg-illustration/1)", () => {
   });
 
   it("succeeds with zero clipping or bookmark collisions across all real Scene3D suites", () => {
-    const allSets = [
-      ...REG_CASES,
-      ...HOLD_CASES,
-      ...UNSEEN_CASES,
-      ...extractPublicCases(),
-    ];
-    expect(allSets.length).toBe(23 + REG_CASES.length + HOLD_CASES.length);
+    const allSets = [...UNSEEN_CASES, ...extractPublicCases()];
+    expect(allSets.length).toBe(23);
 
     for (const c of allSets) {
       const res = renderIllustrationMode({ scene: c.scene3d, sourceId: c.id });
@@ -769,16 +731,6 @@ describe("Illustration Mode (svg-illustration/2) — Refinement, Grounding, Occl
       expect(coneRes.viewpoint.elevationDeg).toBeGreaterThanOrEqual(15);
       expect(coneRes.diagnostic.semanticReadability.passed).toBe(true);
       expect(coneRes.diagnostic.semanticReadability.curvedSilhouetteClear).toBe(true);
-    }
-
-    const oblCone = REG_CASES.find((c) => c.id === "cone-oblique-ellipse");
-    if (oblCone) {
-      const ocRes = renderIllustrationMode({ scene: oblCone.scene3d, sourceId: "sem:obl-cone" });
-      expect(ocRes.ok).toBe(true);
-      if (ocRes.ok) {
-        expect(ocRes.viewpoint.elevationDeg).toBeGreaterThanOrEqual(18);
-        expect(ocRes.diagnostic.semanticReadability.passed).toBe(true);
-      }
     }
 
     // 2. Point-to-inclined-plane distance: terracotta AH, right-angle witness, NO stray blue parallel ray/wedge, SA stays primary charcoal

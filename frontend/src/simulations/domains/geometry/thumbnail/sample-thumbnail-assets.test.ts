@@ -33,7 +33,7 @@ const ORIGINAL_SVG_SHA256: Record<string, string> = {
   "dihedral-angle-between-planes.svg":
     "a7563e29242ef98e809f52af5a686e4e6d00ba65b8067c11a1af7a32c3263f50",
   "sphere-secant-plane-intersection.svg":
-    "af9aedf855d8de730e1cf08e299e5aa34149b3273d479d50fb26ac587fca9c81",
+    "8cd650371f91062bd64a3c692a7015ecfb665812e6a495a4dbb4203256cc9499",
   "cone-parallel-base-section.svg":
     "02dc281f12ac28d91a56744db82b1bf69e4bd9a20c1bc1540b5f0b8b6f9ba4a0",
 };

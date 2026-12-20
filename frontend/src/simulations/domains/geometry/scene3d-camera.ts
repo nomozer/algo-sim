@@ -132,6 +132,8 @@ export interface ChatLuongGocNhin {
   doSau: number;
   /** min |n·d| trên các mặt — mặt nào bị ép thành một đường thẳng. */
   matNghiengMin: number;
+  /** Tỉ lệ độ dài chiếu / độ dài 3D nhỏ nhất trên các cạnh khối — tránh nhìn dọc cạnh làm 3 điểm thẳng hàng ép dẹt. */
+  tiLeCoCanhMin?: number;
 }
 
 const tru = (a: Diem3, b: Diem3): Diem3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -233,12 +235,22 @@ export function danhGiaGocNhin(
     const n = chuan(cheo(tru(diem[f[1]], diem[f[0]]), tru(diem[f[2]], diem[f[0]])));
     matNghiengMin = Math.min(matNghiengMin, Math.abs(tich(n, d)));
   }
+  let tiLeCoCanhMin = Infinity;
+  for (const [a, b] of canh) {
+    const v3 = tru(diem[b], diem[a]);
+    const len3 = Math.hypot(v3[0], v3[1], v3[2]);
+    if (!(len3 > 1e-6 * R)) continue;
+    const dotD = tich(v3, d);
+    const projLen = Math.sqrt(Math.max(0, len3 * len3 - dotD * dotD));
+    tiLeCoCanhMin = Math.min(tiLeCoCanhMin, projLen / len3);
+  }
   return {
     dienTichBao: dienTichBaoLoi(uv),
     khoangDinhMin: Number.isFinite(khoangDinhMin) ? khoangDinhMin : 0,
     khoangDinhCanhMin: Number.isFinite(khoangDinhCanhMin) ? khoangDinhCanhMin : 1,
     doSau: sau.length ? Math.max(...sau) - Math.min(...sau) : 0,
     matNghiengMin: Number.isFinite(matNghiengMin) ? matNghiengMin : 1,
+    tiLeCoCanhMin: Number.isFinite(tiLeCoCanhMin) ? tiLeCoCanhMin : 1,
   };
 }
 
@@ -333,9 +345,14 @@ function doMoMatTrongTam(
     if (!(len > 1e-9)) continue;
     const n: Diem3 = [rawN[0] / len, rawN[1] / len, rawN[2] / len];
     const mo = Math.abs(tich(n, d));
-    const kich = coKhoiCong && Math.abs(n[2]) < 0.35
-      ? (mo <= 0.87 ? mo / 0.87 : Math.max(0.74, 1 - 0.95 * ((mo - 0.87) / 0.13)))
-      : Math.min(mo, 0.94) / 0.94;
+    const laMatDayNgang = Math.abs(n[2]) >= 0.85;
+    // Đáy ngang hình chóp: mở rõ từ ≥20° (minDay >= 0.34), đạt đỉnh tự nhiên quanh ~25° (sin ≈ 0.42)
+    // thay vì tăng đơn điệu tới 70° vốn ép camera lên góc nhìn chúc đỉnh 40°.
+    const kich = laMatDayNgang
+      ? (mo <= 0.44 ? mo / 0.44 : Math.max(0.58, 1 - 0.80 * ((mo - 0.44) / 0.56)))
+      : coKhoiCong && Math.abs(n[2]) < 0.35
+        ? (mo <= 0.87 ? mo / 0.87 : Math.max(0.74, 1 - 0.95 * ((mo - 0.87) / 0.13)))
+        : Math.min(mo, 0.94) / 0.94;
     tong += kich;
     dem += 1;
     if (Math.abs(n[2]) < 0.90) {
@@ -392,8 +409,15 @@ function diemTachDayTru(
     const banTrucNho = Math.max(0, r) * Math.abs(tich(u, d));
     const moDay0 = tich(u, chuan(tru(camEst, c0)));
     const moDay1 = tich(u, chuan(tru(camEst, c1)));
-    if (r > 1e-6 && (moTruc < 0.25 || moTruc > 0.56 || hChieu < 1.75 * banTrucNho || Math.min(moDay0, moDay1) < 0.22)) hopLe = false;
-    tong += (r > 1e-6 ? Math.min(1, hChieu / (1.35 * r)) : Math.min(1, hChieu / h)) * Math.max(0, Math.min(1, Math.min(moDay0, moDay1) / 0.35));
+    const laTruDung = u[2] > 0.95;
+    const minMoDay = Math.min(moDay0, moDay1);
+    const maxMoTruc = laTruDung ? 0.46 : 0.56;
+    const nguongMoDay = laTruDung ? 0.16 : 0.22;
+    if (r > 1e-6 && (moTruc < 0.25 || moTruc > maxMoTruc || hChieu < 1.75 * banTrucNho || minMoDay < nguongMoDay)) hopLe = false;
+    const diemMo = laTruDung
+      ? Math.max(0.35, 1 - Math.abs(moTruc - 0.36) / 0.20)
+      : Math.max(0, Math.min(1, minMoDay / 0.35));
+    tong += (r > 1e-6 ? Math.min(1, hChieu / (1.35 * r)) : Math.min(1, hChieu / h)) * diemMo;
   }
   return { hopLe, thuong: tong / capDayTru.length };
 }
@@ -517,6 +541,9 @@ export function chonHuongNhin(
         ? (datCoBan ? 2 : datKhongDetNap ? 1 : 0)
         : (datKhongDetNap ? 1 : 0);
     const lucKeo = mo.coMatDung || matTiepDienCau.length > 0 ? 0.55 : LUC_KEO_SGK;
+    const phatCoCanh = typeof q.tiLeCoCanhMin === "number" && q.tiLeCoCanhMin < 0.30
+      ? 1.35 * ((0.30 - q.tiLeCoCanhMin) / 0.30)
+      : 0;
     const diemSo = q.dienTichBao / (tran.dienTichBao || 1)
       + 2.2 * Math.min(q.khoangDinhCanhMin, 0.22)
       + Math.min(q.khoangDinhMin, 0.38)
@@ -524,6 +551,7 @@ export function chonHuongNhin(
       + (matTrongTam.length > 0 ? 2.6 * mo.tb : 0)
       + (capDayTru.length > 0 ? 0.45 * truInfo.thuong : 0)
       + (matTiepDienCau.length > 0 ? 2.4 * tiepDienInfo.thuong : 0)
+      - phatCoCanh
       - lucKeo * (1 - tich(huong, quen));
     if (!tot || hang > tot.hang || (hang === tot.hang && diemSo > tot.diem)) {
       tot = { huong, diem: diemSo, hang };

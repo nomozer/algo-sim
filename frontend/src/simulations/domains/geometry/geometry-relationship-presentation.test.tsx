@@ -489,7 +489,8 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
     const { disp: oxyzDisp } = prepareCatalogScene(oxyzSample);
     const oxyzLast = pedagogicalStepList(oxyzDisp).slice(-1)[0]!.anchor;
     const oxyzMRel = resolveVerifiedObjectRelations(oxyzDisp, "M", oxyzLast);
-    expect(oxyzMRel.relations.some((r) => r.kind === "intersection_point" && r.statement.includes("M = DE ∩ (P)"))).toBe(true);
+    // The problem names the line `d` ("Giao điểm M của đường thẳng d và (P)"): the relation keeps that name.
+    expect(oxyzMRel.relations.some((r) => r.kind === "intersection_point" && r.statement.includes("M = d ∩ (P)"))).toBe(true);
 
     const secSphereSample = PUBLIC_GEOMETRY_SAMPLES.find((s) => s.id === "mat-cau-cat-mat-phang")!;
     const { disp: secDisp } = prepareCatalogScene(secSphereSample);

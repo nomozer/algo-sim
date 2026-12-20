@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 import * as THREE from "three";
 import {
   chonHuongNhin, danhGiaGocNhin, datNguong, doLuoiGocNhin, hopBaoCuaDiem, huongLenHienThi, khungGocVuong,
-  khungNhinSuPham, khungNhinVua, type KhungNhin, tiLeHinhChieu,
+  khungNhinSuPham, khungNhinVua, type Diem3, type KhungNhin, tiLeHinhChieu,
 } from "./scene3d-camera";
-import { cauTrucGocNhin, type Scene3D } from "./scene3d-model";
+import { cauTrucGocNhin, type Scene3D, type SceneObject } from "./scene3d-model";
 import { cauTrucSuPham } from "./scene3d-semantic-policy";
 
 /**
@@ -281,6 +281,60 @@ describe("tỉ lệ hình chiếu cao/rộng (mobile-canvas-fit, D5)", () => {
     expect(rProj([3, 0, 4])).toBeGreaterThanOrEqual(0.82 * R);
     expect(rProj([3, 4, 4])).toBeGreaterThanOrEqual(0.98 * R);
     expect(rProj([-1, 0, 7])).toBeGreaterThanOrEqual(0.98 * R);
+  });
+
+  it("chóp đáy ngang chọn góc ngẩng tự nhiên (không chúc đỉnh 40°), tứ diện nội tiếp không ép dẹt cạnh đáy, trụ đứng không quá dốc", () => {
+    // 1. Hình chóp tứ giác đều S.ABCD: mặt đáy ngang không ép góc ngẩng lên trần lưới 40°
+    const pyrPts: Diem3[] = [[0, 0, 0], [4, 0, 0], [4, 4, 0], [0, 4, 0], [2, 2, 5]];
+    const pyrEdges: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3]];
+    const pyrFaces = [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]];
+    const dPyr = chonHuongNhin(pyrPts, pyrEdges, pyrFaces, { matTrongTam: [[0, 0, 1]] });
+    const elevPyr = (Math.asin(dPyr[2]) * 180) / Math.PI;
+    expect(elevPyr).toBeGreaterThanOrEqual(20);
+    expect(elevPyr).toBeLessThanOrEqual(32);
+
+    // 2. Tứ diện đều có nhân chứng nội tiếp phụ (inscribed_sphere_basis) không bị kéo nhìn dọc cạnh đáy AB
+    const tetObjs: SceneObject[] = [
+      { id: "A", type: "point3", label: "A", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+      { id: "B", type: "point3", label: "B", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["2", "0", "0"] },
+      { id: "C", type: "point3", label: "C", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["1", "2", "0"] },
+      { id: "S", type: "point3", label: "S", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["1", "2/3", "2"] },
+      { id: "M", type: "point3", label: "M", render: "point_marker", origin: "derived", producer: null, depends: ["A", "B"], xyz: ["1", "0", "0"] },
+      { id: "I", type: "point3", label: "I", render: "point_marker", origin: "derived", producer: null, depends: [], xyz: ["1", "2/3", "1/2"] },
+      {
+        id: "solid_main", type: "solid", label: "S.ABC", render: "mesh", origin: "given", producer: null, depends: ["A", "B", "C", "S"],
+        vertices: [["0", "0", "0"], ["2", "0", "0"], ["1", "2", "0"], ["1", "2/3", "2"]],
+        vertex_ids: ["A", "B", "C", "S"],
+        faces: [[0, 1, 2], [3, 0, 1], [3, 1, 2], [3, 2, 0]],
+      },
+      {
+        id: "seg_ins_ih", type: "segment3", label: "IH", render: "segment", origin: "derived", authoritative: false,
+        display_group: ["construction", "sphere_radius"], producer: null, depends: ["I", "M"],
+        endpoints: [["1", "2/3", "1/2"], ["1", "1/5", "3/5"]],
+        perpendicular_witness: {
+          relation: "line_perp_line", from: "I", foot_id: "H", foot: ["1", "1/5", "3/5"], on: "M",
+          marker: { at: ["1", "1/5", "3/5"], u: ["0", "0", "1"], v: ["0", "1", "0"] },
+        } as any,
+      },
+    ];
+    const ctTet = cauTrucSuPham(tetObjs);
+    const dTet = chonHuongNhin(ctTet.diem, ctTet.canh, ctTet.mat, ctTet.tuyChon);
+    const qTet = danhGiaGocNhin(ctTet.diem, ctTet.canh, ctTet.mat, dTet);
+    expect(qTet.tiLeCoCanhMin ?? 1).toBeGreaterThanOrEqual(0.28);
+
+    // 3. Hình trụ đứng chọn góc ngẩng tự nhiên ≤ 28° (moTruc ≤ 0.46) để trục và thiết diện dọc không bị bẹt
+    const cylObjs: SceneObject[] = [
+      { id: "O", type: "point3", label: "O", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+      { id: "Op", type: "point3", label: "O'", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "8"] },
+      {
+        id: "csolid_main", type: "curved_solid", curved_kind: "cylinder", label: "Hình trụ", render: "mesh",
+        origin: "given", producer: null, depends: ["O", "Op"], anchor: ["0", "0", "0"], apex_or_top: ["0", "0", "8"], radius_sq: "25", height_sq: "64",
+      },
+    ];
+    const ctCyl = cauTrucSuPham(cylObjs);
+    const dCyl = chonHuongNhin(ctCyl.diem, ctCyl.canh, ctCyl.mat, ctCyl.tuyChon);
+    expect(dCyl[2]).toBeGreaterThanOrEqual(0.25);
+    expect(dCyl[2]).toBeLessThanOrEqual(0.46);
   });
 });
 

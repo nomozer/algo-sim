@@ -959,6 +959,10 @@ export function dongBoNetDayManHinh(
       line.userData?.semanticLineRole === "auxiliary_line"
       || line.parent?.userData?.semanticLineRole === "auxiliary_line",
     );
+    const isSphereReference = Boolean(
+      line.userData?.semanticLineRole === "sphere_reference"
+      || line.parent?.userData?.semanticLineRole === "sphere_reference",
+    );
     const isSolidEdgeRole = Boolean(
       line.userData?.semanticLineRole === "solid_edge"
       || line.parent?.userData?.semanticLineRole === "solid_edge",
@@ -1017,11 +1021,13 @@ export function dongBoNetDayManHinh(
                 : isDashed
                   ? w.hiddenPerpendicular
                   : w.perpendicular)
-              : isAuxiliaryLine
+              : isSphereReference
+                ? 1.8
+                : isAuxiliaryLine
                   ? (interactionState === "selected"
-                    ? w.selectedEdge
+                    ? Math.min(w.selectedEdge, 2.7)
                     : interactionState === "hover"
-                      ? w.hoverEdge
+                      ? Math.min(w.hoverEdge, 2.4)
                       : isDashed
                         ? w.hiddenAuxiliary
                         : w.auxiliary)

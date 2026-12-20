@@ -90,7 +90,7 @@ function chartCacheSig(scene: Scene3D): string {
       return `${o.id}@${coord}`;
     })
     .join(";");
-  return `${m}|${scene.objects.length}|${scene.events.length}|${scene.base_right_angles?.length ?? 0}|${scene.equal_segment_marks?.length ?? 0}|${objSig}`;
+  return `${m}|${scene.objects.length}|${scene.events.length}|${scene.base_right_angles?.length ?? 0}|${scene.base_given_angles?.length ?? 0}|${scene.equal_segment_marks?.length ?? 0}|${objSig}`;
 }
 
 /** Cảnh với toạ độ THẾ GIỚI — chính `scene` khi không có metric khung (không sao chép, không đổi một byte). */
@@ -159,6 +159,9 @@ export function veKhongGian(scene: Scene3D): Scene3D {
             v: d(bra.v),
           })),
         }
+      : {}),
+    ...(scene.base_given_angles
+      ? { base_given_angles: scene.base_given_angles.map((g) => ({ ...g, at: d(g.at), u: d(g.u), v: d(g.v) })) }
       : {}),
     ...(scene.equal_segment_marks
       ? {

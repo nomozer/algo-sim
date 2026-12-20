@@ -119,6 +119,22 @@ function covectorFromTangent(d: FracVec3, chartMetric?: Exact[][]): FracVec3 {
   return [out[0]!, out[1]!, out[2]!];
 }
 
+/** Tangent direction perpendicular (in the chart metric G) to a plane with covector normal n: d ∝ G⁻¹·n, taken as
+ *  adj(G)·n so it stays rational (det G > 0 only rescales). Mirrors backend `metric.normal_vector`. */
+function tangentFromCovector(n: FracVec3, chartMetric?: Exact[][]): FracVec3 {
+  if (!chartMetric || chartMetric.length !== 3) return n;
+  const g = (i: number, j: number): Frac => tryParseStrictFrac(chartMetric[i]?.[j] ?? "0") ?? [0n, 1n];
+  const cof = (i: number, j: number): Frac => {
+    const r = [0, 1, 2].filter((x) => x !== i);
+    const c = [0, 1, 2].filter((x) => x !== j);
+    const m = fSub(fMul(g(r[0]!, c[0]!), g(r[1]!, c[1]!)), fMul(g(r[0]!, c[1]!), g(r[1]!, c[0]!)));
+    return (i + j) % 2 === 0 ? m : fMul([-1n, 1n], m);
+  };
+  // adj(G)[i][j] = cof(j, i); G symmetric ⇒ cof(j, i) = cof(i, j).
+  const row = (i: number): Frac => fAdd(fAdd(fMul(cof(0, i), n[0]), fMul(cof(1, i), n[1])), fMul(cof(2, i), n[2]));
+  return [row(0), row(1), row(2)];
+}
+
 function findRationalPlaneBasis(nVec: FracVec3): [FracVec3, FracVec3] | null {
   if (vIsZero(nVec)) return null;
   const axes: FracVec3[] = [
@@ -3520,6 +3536,19 @@ export function evaluateExplorationScene(
     }
 
     if (orig.type === "line3") {
+      if (hasOpToken(orig, "line_perpendicular_to_plane")) {
+        const ptId = (orig.depends ?? []).find((d) => evalById.get(d)?.type === "point3");
+        const plObj = (orig.depends ?? []).map((d) => evalById.get(d)).find((o) => o?.type === "plane3");
+        const ptEx = safeFracVec3(ptId ? evalById.get(ptId)?.xyz : undefined);
+        const nEx = safeFracVec3(plObj?.normal);
+        if (!ptEx || !nEx || vIsZero(nEx)) return { ok: false, reason: `degenerate_perp_line_${id}` };
+        let dirEx = tangentFromCovector(nEx, baseRawScene.chart_metric);
+        const oldDir = safeVec3(orig.direction);
+        if (oldDir && vDot(fracVecToFloat(dirEx), oldDir) < 0) dirEx = vScaleFrac([-1n, 1n], dirEx);
+        evalById.set(id, { ...orig, point: fracVecToExact(ptEx), direction: fracVecToExact(dirEx) });
+        dirtyIds.add(id);
+        continue;
+      }
       if (hasOpToken(orig, "intersect_plane_plane")) {
         const planes = (orig.depends ?? [])
           .map((d) => evalById.get(d))

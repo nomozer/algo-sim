@@ -150,10 +150,10 @@ describe("AXO V9.4.14 — Geometry Visualization Simplification & Pedagogical Co
       const midPlane = midVis.find((o) => o.id === tc.planeId)!;
       expect(midPlane).toBeDefined();
 
-      // Intermediate step shows minimal 3-vertex defining triangle
+      // Intermediate step shows compact 4-vertex cutting-plane collar (no defining-triangle interior diagonals or premature section edges)
       const midDec = resolveAdaptivePlaneVisualization(scene, midPlane, midVis);
-      expect(midDec.mode).toBe("MINIMAL_GEOMETRY");
-      expect(midDec.patchVertices).toHaveLength(3);
+      expect(midDec.mode).toBe("COMPACT_PLANE_PATCH");
+      expect(midDec.patchVertices).toHaveLength(4);
       expect(resolvePlaneSectionVisibility(scene, midPlane, 10, false).visible).toBe(true);
 
       // Completed step retires redundant purple plane while terracotta section shows exact edges/vertices

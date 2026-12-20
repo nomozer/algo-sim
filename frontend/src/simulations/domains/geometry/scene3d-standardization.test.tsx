@@ -7,6 +7,7 @@ import { diemHuuHan, objectsAt, type Scene3D } from "./scene3d-model";
 import { PHONG_CACH_SCENE3D } from "./scene3d-roles";
 import { diemVuaKhung, dungTrucOxyzSuPham, tinhTamXoayOnDinh } from "./scene3d-view";
 import { veKhongGian } from "./scene3d-chart";
+import frozenCircumsphere from "./__fixtures__/circumsphere-three-bisector-planes.fixture.json";
 import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import {
   buildPedagogicalConstructionPlan,
@@ -532,9 +533,10 @@ describe("Scene3D Standardization — Semantic Colors, Oxyz, Symbols, Steps & 7 
     expect(sphereStepIdx).toBeLessThan(planePStepIdx);
     expect(planePStepIdx).toBeLessThan(footHStepIdx);
 
-    // C-2: chop-mat-cau-ngoai-tiep giới thiệu giao tuyến của (α),(β) và mặt phẳng trung trực (γ) trước giao điểm tâm I
+    // C-2: dựng ba mặt phẳng trung trực thì giao tuyến của (α),(β) và mặt phẳng (γ) có trước giao điểm tâm I.
+    // C178: bài mẫu thư viện chỉ còn một mặt phẳng trung trực của SA — kiểm cơ chế trên bản đóng băng trước C178.
     const circumPlan = buildPedagogicalConstructionPlan(
-      veKhongGian(sampleById("chop-mat-cau-ngoai-tiep").envelope.scene3d),
+      veKhongGian(structuredClone(frozenCircumsphere.sample.envelope.scene3d) as unknown as Scene3D),
     );
     const axisIdx = circumPlan.steps.findIndex((s) => s.targetIds.includes("truc_day"));
     const gammaIdx = circumPlan.steps.findIndex((s) => s.targetIds.includes("mp_tt_SA"));
@@ -543,13 +545,21 @@ describe("Scene3D Standardization — Semantic Colors, Oxyz, Symbols, Steps & 7 
     expect(gammaIdx).toBeGreaterThan(-1);
     expect(axisIdx).toBeLessThan(centerIIdx);
     expect(gammaIdx).toBeLessThan(centerIIdx);
+    // Bài mẫu hiện hành: mặt phẳng (α) của SA có trước tâm I = SC ∩ (α).
+    const libCircumPlan = buildPedagogicalConstructionPlan(
+      veKhongGian(sampleById("chop-mat-cau-ngoai-tiep").envelope.scene3d),
+    );
+    const libAlphaIdx = libCircumPlan.steps.findIndex((s) => s.targetIds.includes("mp_tt_SA"));
+    expect(libAlphaIdx).toBeGreaterThan(-1);
+    expect(libAlphaIdx).toBeLessThan(libCircumPlan.steps.findIndex((s) => s.targetIds.includes("I")));
 
     // C-3: khoang-cach-hai-duong-cheo-nhau mô tả đúng 'Hạ hình chiếu vuông góc P của Q lên SC' (không ghi nhầm 'của BD lên SC')
     const skewPlan = buildPedagogicalConstructionPlan(
       veKhongGian(sampleById("khoang-cach-hai-duong-cheo-nhau").envelope.scene3d),
     );
     const footPStep = skewPlan.steps.find((s) => s.targetIds.includes("P"));
-    expect(footPStep?.title).toBe("Hạ hình chiếu vuông góc P của Q lên SC");
+    // C178: hạ hình chiếu gồm luôn đoạn vuông góc QP — tiêu đề gọi tên thao tác từ Q xuống SC.
+    expect(footPStep?.title).toBe("Hạ QP ⊥ SC");
     expect(footPStep?.title).not.toContain("của BD lên SC");
 
     // C-4: Mọi bước 'Được suy ra' có định lý/chứng minh thực chất (đoạn vuông góc chung, giao tuyến đường tròn, mặt cầu ngoại tiếp) đều có detailedEvidence cho nút 'Xem giải thích'

@@ -14,6 +14,7 @@ import {
   anchorOfGeometryStep,
   geometryStepCount,
   geometryTimeline,
+  isObjectActiveAtStepByContract,
   moRongDaGiacMatPhang,
   daGiacMatPhang,
   objectsAt,
@@ -55,6 +56,7 @@ import {
   formatCycleNotation,
   isCertifiedGivenSceneObject,
   isCertifiedPerpendicularLinearObject,
+  isPrimarySpatialLine,
   buildPedagogicalStepNarration,
   isStudiedSpatialLineOrSegment,
   modulateSemanticColor,
@@ -62,6 +64,7 @@ import {
   planeSolidEdgeIntersections,
   resolveAdaptivePlaneVisualization,
   resolveCertifiedRightAngleMarkers,
+  resolveEffectiveHiddenAux,
   resolveLineDisplaySpan,
   resolvePlaneSectionVisibility,
   resolveSphereReferenceGreatCirclePolicy,
@@ -1844,6 +1847,25 @@ describe("studied-line colour follows the step that gives the line its role", ()
   });
 });
 
+describe("an angle between two planes studies no carrier edge (LA_06: AB in [S, BC, A])", () => {
+  const P = (id: string, xyz: string[]) => ({ id, type: "point3", origin: "given", depends: [], xyz }) as unknown as SceneObject;
+  const ab = { id: "edge_A_B", type: "segment3", origin: "given", depends: ["A", "B"], endpoint_ids: ["A", "B"], display_group: ["given", "edge"] } as unknown as SceneObject;
+  const sceneFor = (goalKind: string) => ({
+    objects: [P("A", ["0", "0", "0"]), P("B", ["2", "0", "0"]), P("C", ["2", "2", "0"]), P("S", ["1", "1", "2"]), ab,
+      { id: "q", type: "quantity", origin: "derived", value: "60", depends: ["edge_A_B", "S", "B", "C", "A"], annotation: { kind: "angle", role: "result", goal_kind: goalKind } }],
+    events: [],
+  }) as unknown as Scene3D;
+
+  it("leaves the carrier edge in edge ink for a plane–plane angle", () => {
+    expect(isStudiedSpatialLineOrSegment(sceneFor("angle_plane_plane"), ab)).toBe(false);
+    expect(isStudiedSpatialLineOrSegment(sceneFor("dihedral_angle"), ab)).toBe(false);
+  });
+
+  it("still studies a line an angle between lines or a line and a plane is measured on", () => {
+    expect(isStudiedSpatialLineOrSegment(sceneFor("angle_line_plane"), ab)).toBe(true);
+  });
+});
+
 describe("explanation evidence stays inside its own step", () => {
   // A construction step followed by a result step of another goal: the coarser timeline merges the two events.
   const P = (id: string, xyz: string[]) => ({ id, type: "point3", producer: "given", depends: [], xyz, origin: "free" }) as unknown as SceneObject;
@@ -1907,11 +1929,11 @@ describe("an intersection point found off the drawn cutting-plane triangle is ti
     events: objects.map((o) => ({ step_index: at(o.id), action: at(o.id) ? "CREATE" : "INIT", object: o.id, objects: [o.id], depends: [], explanation: "" })),
   } as unknown as Scene3D;
 
-  it("draws guides from H to the plane points on its faces (I1 on TNO, J1 on TOP)", () => {
+  it("does not synthesize premature face-coplanar coplanar_guide edges (H-I1 / H-J1 come from explicit backend section.face_trace steps)", () => {
     const scene = veKhongGian(raw);
     const names = (buildContractReferenceGroup(scene, objectsAt(scene, 2), 2)?.children ?? []).map((c) => c.name);
-    expect(names).toContain("coplanar_guide:H:I1");
-    expect(names).toContain("coplanar_guide:H:J1");
+    expect(names).not.toContain("coplanar_guide:H:I1");
+    expect(names).not.toContain("coplanar_guide:H:J1");
   });
 });
 
@@ -1943,5 +1965,133 @@ describe("a projection foot that falls outside the face of its plane is tied to 
     const names = (buildContractReferenceGroup(scene, objectsAt(scene, 2), 2)?.children ?? []).map((c) => c.name);
     expect(names.some((n) => n.startsWith("coplanar_guide:H:"))).toBe(true);
     expect(names.some((n) => n.startsWith("coplanar_guide:K:"))).toBe(false);
+  });
+});
+
+describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref coloring, and unified auxiliary lifecycle", () => {
+  it("certifies perpendicular segments and right-angle markers after Cholesky world transform on a 60° rhombus chart", () => {
+    // Rhombus ABCD with ∠BAD = 60° (Gram [[4,2,0],[2,4,0],[0,0,4]]), SA ⊥ (ABCD), M = proj(A, BC) = (1, -1/2, 0).
+    // Vector AM = (1, -1/2, 0), BC = (0, 1, 0): Gram dot = 4*0 + 2*(1*1 + 0) + 4*(-1/2*1) = 0 (orthogonal in exact chart!).
+    const P = (id: string, xyz: string[], extra: Partial<SceneObject> = {}) =>
+      ({ id, type: "point3", label: id, notation: id, render: "point_marker", origin: "given", producer: null, depends: [], xyz, ...extra }) as unknown as SceneObject;
+    const raw = {
+      free_objects: [],
+      chart_metric: [["4", "2", "0"], ["2", "4", "0"], ["0", "0", "4"]],
+      objects: [
+        P("A", ["0", "0", "0"]), P("B", ["1", "0", "0"]), P("C", ["1", "1", "0"]), P("D", ["0", "1", "0"]), P("S", ["0", "0", "1"]),
+        P("M", ["1", "-1/2", "0"], { origin: "derived", depends: ["A", "ln_B_C"] }),
+        {
+          id: "solid_main", type: "solid", label: "S.ABCD", render: "mesh", origin: "given", producer: null,
+          depends: ["S", "A", "B", "C", "D"], vertex_ids: ["S", "A", "B", "C", "D"],
+          vertices: [["0", "0", "1"], ["0", "0", "0"], ["1", "0", "0"], ["1", "1", "0"], ["0", "1", "0"]],
+          faces: [[1, 2, 3, 4], [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1]],
+        } as unknown as SceneObject,
+        {
+          id: "ln_B_C", type: "line3", label: "BC", notation: "BC", render: "line", origin: "given", producer: null,
+          depends: ["B", "C"], point: ["1", "0", "0"], direction: ["0", "1", "0"],
+          display_group: ["given", "edge_line_ref"], visual_role: "construction_helper",
+        } as unknown as SceneObject,
+        {
+          id: "seg_A_M", type: "segment3", label: "AM", notation: "AM", render: "line", origin: "derived", producer: null,
+          depends: ["A", "M"], endpoint_ids: ["A", "M"], endpoints: [["0", "0", "0"], ["1", "-1/2", "0"]],
+          display_group: ["construction"],
+          perpendicular_witness: {
+            status: "PROVEN",
+            from: "A",
+            foot: ["1", "-1/2", "0"],
+            foot_id: "M",
+            on: "ln_B_C",
+            marker: { u: ["0", "1", "0"], v: ["-1", "1/2", "0"] },
+          },
+        } as unknown as SceneObject,
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "solid_main", objects: ["A", "B", "C", "D", "S", "solid_main", "ln_B_C"], depends: [], explanation: "Dựng hình" },
+        { step_index: 1, action: "CREATE", object: "seg_A_M", objects: ["M", "seg_A_M"], depends: ["A", "ln_B_C"], explanation: "Hạ AM ⊥ BC" },
+      ],
+    } as unknown as Scene3D;
+
+    const worldScene = veKhongGian(raw);
+    const segAM = worldScene.objects.find((o) => o.id === "seg_A_M")!;
+    const lnBC = worldScene.objects.find((o) => o.id === "ln_B_C")!;
+
+    expect(isCertifiedPerpendicularLinearObject(worldScene, segAM)).toBe(true);
+    expect(classifySceneObjectSemantics(worldScene, segAM).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.line);
+    const markers = resolveCertifiedRightAngleMarkers(worldScene, worldScene.objects);
+    expect(markers.some((m) => m.footId === "M")).toBe(true);
+
+    // Carrier edge_line_ref is never promoted to primary Cobalt spatial line unless it is a goal target
+    expect(isPrimarySpatialLine(lnBC, worldScene)).toBe(false);
+    expect(classifySceneObjectSemantics(worldScene, lnBC).strokeColor).not.toBe(0x2563eb);
+  });
+
+  it("enforces reappear_steps precedence and keeps superseded_math_helper & SOLID_FACE_DUPLICATE_PLANE hidden under auxiliaryShown", () => {
+    const P = (id: string, xyz: string[]) =>
+      ({ id, type: "point3", label: id, notation: id, render: "point_marker", origin: "given", producer: null, depends: [], xyz }) as unknown as SceneObject;
+    const scene = veKhongGian({
+      free_objects: [],
+      objects: [
+        P("A", ["0", "0", "0"]), P("B", ["2", "0", "0"]), P("C", ["2", "2", "0"]), P("D", ["0", "2", "0"]), P("S", ["0", "0", "2"]),
+        {
+          id: "solid_main", type: "solid", label: "S.ABCD", render: "mesh", origin: "given", producer: null,
+          depends: ["S", "A", "B", "C", "D"], vertex_ids: ["S", "A", "B", "C", "D"],
+          vertices: [["0", "0", "2"], ["0", "0", "0"], ["2", "0", "0"], ["2", "2", "0"], ["0", "2", "0"]],
+          faces: [[1, 2, 3, 4], [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1]],
+        } as unknown as SceneObject,
+        {
+          id: "day_ABCD", type: "plane3", label: "(ABCD)", notation: "(ABCD)", render: "surface", origin: "given", producer: null,
+          depends: ["A", "B", "C"], point: ["0", "0", "0"], normal: ["0", "0", "1"],
+          coincides_with_solid_face: true, visual_role: "solid_face_plane",
+        } as unknown as SceneObject,
+        {
+          id: "ln_sup", type: "line3", label: "d", notation: "d", render: "line", origin: "derived", producer: null,
+          depends: ["S", "A"], point: ["0", "0", "0"], direction: ["0", "0", "1"],
+          visual_role: "superseded_math_helper",
+        } as unknown as SceneObject,
+        {
+          id: "aux_reappear", type: "segment3", label: "AC", notation: "AC", render: "line", origin: "derived", producer: null,
+          depends: ["A", "C"], endpoint_ids: ["A", "C"], endpoints: [["0", "0", "0"], ["2", "2", "0"]],
+          visual_role: "construction_helper",
+          visibility_lifecycle: { first_step: 1, hide_after_step: 1, active_windows: [[1, 1]], reappear_steps: [3], goal_group_ids: ["q1"] },
+        } as unknown as SceneObject,
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "solid_main", objects: ["A", "B", "C", "D", "S", "solid_main", "day_ABCD"], depends: [], explanation: "Dựng hình" },
+        { step_index: 1, action: "CREATE", object: "aux_reappear", objects: ["aux_reappear", "ln_sup"], depends: ["A", "C"], explanation: "Dựng AC" },
+        { step_index: 2, action: "CREATE", object: null, objects: [], depends: [], explanation: "Bước trung gian" },
+        { step_index: 3, action: "CREATE", object: null, objects: [], depends: ["aux_reappear"], explanation: "Tái sử dụng AC" },
+      ],
+      formation: {
+        steps: [
+          { step_index: 0, step_id: "s0", created_ids: ["A", "B", "C", "D", "S", "solid_main", "day_ABCD"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "day_ABCD"] },
+          { step_index: 1, step_id: "s1", created_ids: ["aux_reappear", "ln_sup"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "day_ABCD", "aux_reappear", "ln_sup"] },
+          { step_index: 2, step_id: "s2", created_ids: [], retired_ids: ["aux_reappear"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "day_ABCD", "ln_sup"] },
+          { step_index: 3, step_id: "s3", created_ids: [], reappear_ids: ["aux_reappear"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "day_ABCD", "ln_sup", "aux_reappear"] },
+        ],
+      },
+    } as unknown as Scene3D);
+
+    const auxObj = scene.objects.find((o) => o.id === "aux_reappear")!;
+    expect(isObjectActiveAtStepByContract(scene, auxObj, 1)).toBe(true);
+    expect(isObjectActiveAtStepByContract(scene, auxObj, 2)).toBe(false);
+    expect(isObjectActiveAtStepByContract(scene, auxObj, 3)).toBe(true);
+
+    // superseded_math_helper stays hidden even when auxiliaryShown = true (unless directly selected)
+    expect(auxiliaryHiddenAt(scene, 1, true, null).has("ln_sup")).toBe(true);
+    expect(resolveStepVisualRoles(scene, 1, { auxiliaryShown: true, selectedId: null }).get("ln_sup")?.visible).toBe(false);
+    expect(resolveStepVisualRoles(scene, 1, { auxiliaryShown: true, selectedId: "ln_sup" }).get("ln_sup")?.visible).toBe(true);
+
+    // SOLID_FACE_DUPLICATE_PLANE stays hidden even when auxiliaryShown = true (only direct selection reveals it)
+    const dayObj = scene.objects.find((o) => o.id === "day_ABCD")!;
+    expect(resolvePlaneSectionVisibility(scene, dayObj, 1, true, null).visible).toBe(false);
+    expect(resolvePlaneSectionVisibility(scene, dayObj, 1, false, "day_ABCD").visible).toBe(true);
+
+    // Shared resolveEffectiveHiddenAux respects contract retirement cleanly
+    const hiddenAt2 = auxiliaryHiddenAt(scene, 2, false, null);
+    const rolesAt2 = resolveStepVisualRoles(scene, 2, { auxiliaryShown: false, selectedId: null });
+    expect(resolveEffectiveHiddenAux(scene, 2, hiddenAt2, rolesAt2).has("aux_reappear")).toBe(true);
+    const hiddenAt3 = auxiliaryHiddenAt(scene, 3, false, null);
+    const rolesAt3 = resolveStepVisualRoles(scene, 3, { auxiliaryShown: false, selectedId: null });
+    expect(resolveEffectiveHiddenAux(scene, 3, hiddenAt3, rolesAt3).has("aux_reappear")).toBe(false);
   });
 });

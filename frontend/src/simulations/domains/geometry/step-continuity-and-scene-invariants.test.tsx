@@ -310,10 +310,6 @@ describe("AXO V9.4.15 — System-Wide Step Integrity, Coplanar Guides & Mathemat
     const raw = extractCatalogScene("chop-thiet-dien-ba-diem");
     const scene = veKhongGian(raw);
     const pt = (id: string) => toVec3(scene.objects.find((o) => o.id === id)!.xyz!);
-    const M = pt("M");
-    const N = pt("N");
-    const P = pt("P");
-    const E = pt("E");
     const F = pt("F");
     const S = pt("S");
     const D = pt("D");
@@ -331,21 +327,21 @@ describe("AXO V9.4.15 — System-Wide Step Integrity, Coplanar Guides & Mathemat
       / Math.hypot(nVec[0], nVec[1], nVec[2]);
     expect(distF).toBeLessThan(1e-7);
 
-    // EV[13] (intersect E): E connected along faces SAB (M-E) & SBC (N-E), while △MNP stays minimal
+    // EV[13] (intersect E): cutting plane uses compact 4-vertex collar with zero premature face-coplanar guides
     expect(resolveStepGoalKind(scene, 13)).toBe("Intersect");
     const vis13 = objectsAt(scene, 13);
-    expect(resolveAdaptivePlaneVisualization(scene, mpMnp, vis13).mode).toBe("MINIMAL_GEOMETRY");
+    const dec13 = resolveAdaptivePlaneVisualization(scene, mpMnp, vis13);
+    expect(dec13.mode).toBe("COMPACT_PLANE_PATCH");
+    expect(dec13.patchVertices).toHaveLength(4);
     const guides13 = extractGuidePairs(buildContractReferenceGroup(scene, vis13, 13), "coplanar_guide:");
-    expect(guides13.some((g) => matchesSegmentEndpoints(g, M, E))).toBe(true);
-    expect(guides13.some((g) => matchesSegmentEndpoints(g, N, E))).toBe(true);
+    expect(guides13).toHaveLength(0);
 
-    // EV[14] (intersect F): F ALSO connected along faces SAD (M-F) & SCD (P-F), zero oversized triangle
+    // EV[14] (intersect F): cutting plane keeps compact 4-vertex collar with zero premature face-coplanar guides
     expect(resolveStepGoalKind(scene, 14)).toBe("Intersect");
     const vis14 = objectsAt(scene, 14);
-    expect(resolveAdaptivePlaneVisualization(scene, mpMnp, vis14).patchVertices).toHaveLength(3);
+    expect(resolveAdaptivePlaneVisualization(scene, mpMnp, vis14).patchVertices).toHaveLength(4);
     const guides14 = extractGuidePairs(buildContractReferenceGroup(scene, vis14, 14), "coplanar_guide:");
-    expect(guides14.some((g) => matchesSegmentEndpoints(g, M, F))).toBe(true);
-    expect(guides14.some((g) => matchesSegmentEndpoints(g, P, F))).toBe(true);
+    expect(guides14).toHaveLength(0);
 
     // EV[20] (thiet_dien closed): all temporary coplanar guides retire cleanly
     expect(resolveStepGoalKind(scene, 20)).toBe("Complete");
@@ -415,7 +411,7 @@ describe("AXO V9.4.15 — System-Wide Step Integrity, Coplanar Guides & Mathemat
     expect(resolveStepGoalKind(synthExt, 3)).toBe("Intersect");
   });
 
-  it("Cases 3 & 4 (Cube & Triangular Prism Sections): intermediate coplanar guides appear cleanly and retire on section close", () => {
+  it("Cases 3 & 4 (Cube & Triangular Prism Sections): zero premature face-coplanar guides during intermediate steps and clean section close", () => {
     const cases = [
       { id: "lap-phuong-thiet-dien-bat-ky", interStep: 14, closedStep: 21 },
       { id: "lang-tru-tam-giac-thiet-dien", interStep: 12, closedStep: 18 },
@@ -425,12 +421,12 @@ describe("AXO V9.4.15 — System-Wide Step Integrity, Coplanar Guides & Mathemat
       expect(resolveStepGoalKind(scene, tc.interStep)).toBe("Intersect");
       const visInter = objectsAt(scene, tc.interStep);
       const guidesInter = extractGuidePairs(buildContractReferenceGroup(scene, visInter, tc.interStep), "coplanar_guide:");
-      expect(guidesInter.length, `${tc.id} should emit coplanar guides at intersection step`).toBeGreaterThanOrEqual(2);
+      expect(guidesInter, `${tc.id} must not synthesize premature face-coplanar guides before explicit trace steps`).toHaveLength(0);
 
       expect(resolveStepGoalKind(scene, tc.closedStep)).toBe("Complete");
       const visClosed = objectsAt(scene, tc.closedStep);
       const guidesClosed = extractGuidePairs(buildContractReferenceGroup(scene, visClosed, tc.closedStep), "coplanar_guide:");
-      expect(guidesClosed, `${tc.id} should retire temporary coplanar guides once section closes`).toHaveLength(0);
+      expect(guidesClosed, `${tc.id} should have zero temporary coplanar guides once section closes`).toHaveLength(0);
     }
   });
 

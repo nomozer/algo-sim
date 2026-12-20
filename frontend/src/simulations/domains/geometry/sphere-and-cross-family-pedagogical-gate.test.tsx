@@ -363,7 +363,9 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
       expect(cutPlan.steps.length).toBe(5);
       expect(cutPlan.steps[0].title).toMatch(/mặt cầu/iu);
       expect(cutPlan.steps[1].title).toMatch(/mặt phẳng cắt/iu);
-      expect(cutPlan.steps[2].title).toMatch(/hình chiếu vuông góc H.*IH/iu);
+      // C178: hạ hình chiếu là một thao tác — tiêu đề ngắn gọi tên IH; lý do (H là hình chiếu của I) nằm ở dòng dưới.
+      expect(cutPlan.steps[2].title).toBe("Hạ IH ⊥ (P)");
+      expect(cutPlan.steps[2].subtitle).toMatch(/H là hình chiếu vuông góc của I lên \(P\)/u);
       expect(cutPlan.steps[3].title).toMatch(/điểm M.*tam giác vuông IHM/iu);
       expect(cutPlan.steps[4].title).toMatch(/đường tròn thiết diện giao của/iu);
       expect(cutPlan.steps[4].subtitle).toMatch(/hình\s+chiếu\s+vuông\s+góc/iu);
@@ -427,16 +429,22 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
         ),
       ).toBe(true);
 
-      // Tangent (d = R) & Disjoint (d > R) foot-only Step 3 never mentions unborn segment IH before Step 4 draws IH (§6)
+      // Tangent (d = R) & Disjoint (d > R): no step mentions segment IH before IH is drawn (§6).
+      // C178: hạ hình chiếu là MỘT thao tác — chân H và IH cùng bước, tiêu đề gọi tên IH.
       const tanPlan = buildPedagogicalConstructionPlan(withSubEntities(SPHERE_TANGENT_SCENE));
-      const tanFootStep = tanPlan.steps.find((st) => /^Hạ hình chiếu vuông góc/u.test(st.title))!;
-      expect(tanFootStep).toBeDefined();
-      expect(`${tanFootStep.title} ${tanFootStep.subtitle}`).not.toMatch(/\bIH\b/u);
-
+      for (const plan of [tanPlan, buildPedagogicalConstructionPlan(withSubEntities(SPHERE_DISJOINT_SCENE))]) {
+        expect(plan.steps.some((st) => /^Hạ IH ⊥ /u.test(st.title))).toBe(true);
+        for (const st of plan.steps) {
+          if (!/\bIH\b/u.test(`${st.title} ${st.subtitle}`)) continue;
+          expect(objectsAt(plan.scene, st.anchor).some((o) => o.type === "segment3" && o.notation === "IH"), st.title).toBe(true);
+        }
+      }
       const disPlan = buildPedagogicalConstructionPlan(withSubEntities(SPHERE_DISJOINT_SCENE));
-      const disFootStep = disPlan.steps.find((st) => /^Hạ hình chiếu vuông góc/u.test(st.title))!;
+      const disFootStep = disPlan.steps.find((st) => objectsAt(disPlan.scene, st.anchor).some((o) => o.id === "H_dis"))!;
       expect(disFootStep).toBeDefined();
-      expect(`${disFootStep.title} ${disFootStep.subtitle}`).not.toMatch(/\bIH\b/u);
+      expect(disFootStep.title).toMatch(/^Hạ /u);
+      expect(objectsAt(disPlan.scene, disFootStep.anchor).some((o) => o.id === "IH_dis")).toBe(true);
+      expect(disFootStep.title).toBe("Hạ IH ⊥ (P)");
 
       // Non-spoiler contract holds across all learner titles/subtitles
       const policy = evaluateStudentPresentationPolicy(cutPlan.scene, cutPlan.goalCompletion);
@@ -813,15 +821,24 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
       expect(tanBallIdx).toBe(0);
       expect(buildPedagogicalStepNarration(tanAdvPlan.scene, tanAdvPlan.steps[tanBallIdx]).detailedEvidence).toEqual([]);
 
-      // 3. chop-mat-cau-ngoai-tiep: radius segments doan_IS and doan_IA emitted BEFORE sphere cau_ngoai_tiep
+      // 3. chop-mat-cau-ngoai-tiep: the axis Δ through the base centre O ⊥ (ABCD) comes FIRST, then the mediator
+      // plane (α) of SA, then I = Δ ∩ (α), then the sphere — never I first with OI renamed the axis afterwards, and no
+      // redundant radius segments (IS, IA, MI) or extra mediator planes.
       const circumPlan = buildPedagogicalConstructionPlan(loadSampleScene("chop-mat-cau-ngoai-tiep"));
-      const idxIs = circumPlan.steps.findIndex((s) => s.targetIds.includes("doan_IS"));
-      const idxIa = circumPlan.steps.findIndex((s) => s.targetIds.includes("doan_IA"));
+      const idxAxis = circumPlan.steps.findIndex((s) => s.targetIds.includes("truc"));
+      const idxAlpha = circumPlan.steps.findIndex((s) => s.targetIds.includes("mp_tt_SA"));
+      const idxCentre = circumPlan.steps.findIndex((s) => s.targetIds.includes("I"));
       const idxCircumBall = circumPlan.steps.findIndex((s) => s.targetIds.includes("cau_ngoai_tiep"));
-      expect(idxIs).toBeGreaterThanOrEqual(0);
-      expect(idxIa).toBeGreaterThanOrEqual(0);
-      expect(idxIs).toBeLessThan(idxCircumBall);
-      expect(idxIa).toBeLessThan(idxCircumBall);
+      expect(idxAxis).toBeGreaterThanOrEqual(0);
+      expect(idxAxis).toBeLessThan(idxAlpha);
+      expect(idxAlpha).toBeLessThan(idxCentre);
+      expect(idxCentre).toBeLessThan(idxCircumBall);
+      expect(idxCircumBall).toBe(circumPlan.steps.length - 1);
+      const centre = circumPlan.scene.objects.find((o) => o.id === "I");
+      expect([...(centre?.depends ?? [])].sort()).toEqual(["mp_tt_SA", "truc"]);
+      for (const redundant of ["doan_IS", "doan_IA", "doan_MI", "doan_OI", "sc", "truc_day", "mp_tt_AB", "mp_tt_AD"]) {
+        expect(circumPlan.scene.objects.some((o) => o.id === redundant), redundant).toBe(false);
+      }
       const circumNarr = buildPedagogicalStepNarration(circumPlan.scene, circumPlan.steps[idxCircumBall]);
       expect(circumNarr.detailedEvidence.length).toBeGreaterThanOrEqual(2);
       expect(circumNarr.detailedEvidence.join(" ")).toMatch(/nằm\s+trong\s+mặt\s+phẳng\s+của\s+(?:nó|đường\s+tròn)/iu);

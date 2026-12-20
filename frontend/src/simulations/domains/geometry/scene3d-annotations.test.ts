@@ -6,7 +6,10 @@
  * từ tên biến (`AB_length`) và không tự tính giá trị.
  */
 import { describe, expect, it } from "vitest";
-import type { Scene3D } from "./scene3d-model";
+import {
+  attachHybridViewToScene, certifiedCuttingPlaneDistanceGivens, formatValueWithSymbolicUnit,
+  ghiChuGiaTriDung, phanTichToanHocCuaCanh, resolveSceneLengthUnit, type Scene3D,
+} from "./scene3d-model";
 import { MAU_VAI_TRO } from "./scene3d-roles";
 import { mauNhanChung } from "./scene3d-view";
 import {
@@ -611,5 +614,111 @@ describe("nhân chứng hình chiếu (review I1)", () => {
       events: [],
     } as unknown as Scene3D;
     expect(projectionWitnessesAt(canh, new Set(["A", "B", "C", "S", "day_ABC", "canh_ben_S_A"]))).toEqual([]);
+  });
+
+  it("hiển thị đầy đủ R, h, d trên cùng một hình trụ/mặt cầu mà không bị đụng khoá dedupKey neo solid", () => {
+    const cylScene: Scene3D = {
+      free_objects: [],
+      objects: [
+        {
+          id: "cyl_main", label: "Hình trụ", notation: "Hình trụ", type: "curved_solid", curved_kind: "cylinder",
+          render: "curved_solid", origin: "given", producer: null, depends: [],
+          anchor: ["0", "0", "0"], apex_or_top: ["0", "0", "8"], radius_sq: "25",
+        },
+        {
+          id: "pl_P", label: "(P)", notation: "(P)", type: "plane3", render: "surface",
+          origin: "given", producer: null, depends: [], point: ["3", "0", "0"], normal: ["1", "0", "0"],
+        },
+      ],
+      events: [{ step_index: 0, action: "INIT", object: "cyl_main", objects: ["cyl_main", "pl_P"], depends: [], explanation: "Dựng hình trụ." }],
+    } as unknown as Scene3D;
+    attachHybridViewToScene(cylScene, {
+      source_provenance: [
+        { id: "f1", fn: "curved_solid", verified: true, args: { kind: "cylinder", radius: "5a", height: "8a" }, quotes: ["bán kính đáy R = 5a, chiều cao h = 8a"] },
+        { id: "f2", fn: "curved_section", verified: true, args: { plane: "P", distance: "3a" }, quotes: ["cách trục một khoảng bằng 3a"] },
+      ],
+    });
+
+    const analysis = phanTichToanHocCuaCanh(cylScene);
+    const texts = analysis.givenDimensions.map((x) => `${x.notation} = ${x.valueDisplay}`);
+    expect(texts).toContain("R = 5a");
+    expect(texts).toContain("h = 8a");
+    expect(texts.some((t) => t.includes("3a"))).toBe(true);
+
+    // Solid-anchor annotations for R, h, d must not collide under dedupKey when given quantities exist
+    const cylWithQuantities: Scene3D = {
+      ...cylScene,
+      free_objects: ["cyl_main", "pl_P", "q_R", "q_h", "q_d"],
+      objects: [
+        ...cylScene.objects,
+        {
+          id: "q_R", label: "Bán kính đáy", notation: "R", type: "quantity", render: "readout",
+          origin: "free", producer: null, depends: ["cyl_main"], value: "5a",
+          annotation: { kind: "length", category: "measurement", role: "given", subject_ids: ["cyl_main"], anchor: "solid" },
+        },
+        {
+          id: "q_h", label: "Chiều cao", notation: "h", type: "quantity", render: "readout",
+          origin: "free", producer: null, depends: ["cyl_main"], value: "8a",
+          annotation: { kind: "length", category: "measurement", role: "given", subject_ids: ["cyl_main"], anchor: "solid" },
+        },
+        {
+          id: "q_d", label: "Khoảng cách tới trục", notation: "d(OO', (P))", type: "quantity", render: "readout",
+          origin: "free", producer: null, depends: ["cyl_main", "pl_P"], value: "3a",
+          annotation: { kind: "distance", category: "measurement", role: "given", subject_ids: ["cyl_main"], anchor: "solid" },
+        },
+      ],
+      events: [{ step_index: 0, action: "INIT", object: null, depends: [], explanation: "Dựng hình trụ." }],
+    } as unknown as Scene3D;
+    const anns = annotationsAt(cylWithQuantities, 0, { showAll: true }, null);
+    expect(anns.map((a) => a.text)).toEqual(expect.arrayContaining(["R = 5a", "h = 8a", "d(OO', (P)) = 3a"]));
+  });
+
+  it("chuẩn hoá length_unit dạng chuỗi DC ('a'), giữ ký hiệu đại số trên mặt cầu và ưu tiên '2a' hơn số chuẩn hoá", () => {
+    const dcSphere = {
+      length_unit: "a",
+      free_objects: ["K", "sph_main", "pl_Q", "csec_1"],
+      objects: [
+        P("K", ["0", "0", "0"]),
+        P("H", ["0", "0", "6"]),
+        {
+          id: "sph_main", label: "Mặt cầu (S)", notation: "(S)", type: "curved_solid", curved_kind: "ball",
+          render: "mesh", origin: "given", producer: null, depends: ["K"], anchor: ["0", "0", "0"], radius_sq: "100",
+        },
+        {
+          id: "pl_Q", label: "Mặt phẳng (Q)", notation: "(Q)", type: "plane3", render: "surface",
+          origin: "given", producer: null, depends: [], point: ["0", "0", "6"], normal: ["0", "0", "1"],
+        },
+        {
+          id: "csec_1", label: "Đường tròn (C)", notation: "(C)", type: "circle3", render: "curve",
+          origin: "derived", producer: null, depends: ["sph_main", "pl_Q"], center: ["0", "0", "6"], normal: ["0", "0", "1"], radius_sq: "64",
+        },
+      ],
+      events: [{ step_index: 0, action: "INIT", object: "sph_main", objects: ["K", "H", "sph_main", "pl_Q", "csec_1"], depends: [], explanation: "Dựng mặt cầu." }],
+    } as unknown as Scene3D;
+    attachHybridViewToScene(dcSphere, {
+      source_provenance: [
+        { id: "f1", fn: "curved_solid", verified: true, args: { kind: "ball", radius: "10a" }, quotes: ["bán kính 10a"] },
+        { id: "f2", fn: "vertex_angle", verified: true, args: { a: "K", vertex: "H", b: "K", value: "60°" }, quotes: ["60°"] },
+      ],
+    });
+
+    expect(resolveSceneLengthUnit(dcSphere)?.symbol).toBe("a");
+    expect(formatValueWithSymbolicUnit("3/2", "a")).toBe("3a/2");
+    expect(formatValueWithSymbolicUnit("√3/2", "a")).toBe("a√3/2");
+    expect(ghiChuGiaTriDung(dcSphere, "6", "distance")).toContain("a = 1");
+    expect(ghiChuGiaTriDung(dcSphere, "6a", "distance")).toBe("");
+
+    const dists = certifiedCuttingPlaneDistanceGivens(dcSphere);
+    expect(dists).toHaveLength(1);
+    expect(dists[0].notation).toBe("d(K, (Q))");
+    expect(dists[0].valueDisplay).toBe("6a");
+
+    const analysis = phanTichToanHocCuaCanh(dcSphere);
+    expect(analysis.lengthUnit).toBe("a");
+    const radItem = analysis.givenDimensions.find((x) => x.notation === "R");
+    expect(radItem?.label).toBe("Bán kính mặt cầu");
+    expect(radItem?.valueDisplay).toBe("10a");
+    expect(analysis.givenDimensions.filter((x) => x.notation === "d(K, (Q))")).toHaveLength(1);
+    expect(analysis.givenDimensions.find((x) => x.notation === "d(K, (Q))")?.valueDisplay).toBe("6a");
   });
 });

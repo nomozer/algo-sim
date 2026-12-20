@@ -31,11 +31,12 @@ describe("tangent plane (d = R) narration", () => {
     for (const t of texts) expect(t).not.toMatch(/đường tròn giao tuyến/u);
   });
 
-  it("foot step, then radius step that names H as the point of tangency without re-deriving it", () => {
-    // Bước chân vuông góc riêng rồi mới tới bán kính KH (khoá §6 ở axo-sphere-and-cross-family-pedagogical-gate).
+  it("drops the radius KH ⊥ (α) in ONE step that names H as the point of tangency without re-deriving it", () => {
+    // C178: hạ hình chiếu là một thao tác — chân H và bán kính KH cùng một bước, tiêu đề ngắn, lý do ở dòng dưới.
     const footSteps = texts.filter(t => /\bH\b/u.test(t));
-    expect(footSteps).toHaveLength(2);
-    expect(footSteps[1]).toMatch(/tiếp điểm/u);
-    expect(footSteps[1]).not.toMatch(/hình chiếu vuông góc H/u);
+    expect(footSteps).toHaveLength(1);
+    expect(footSteps[0]).toMatch(/^Hạ KH ⊥ \(α\) \|/u);
+    expect(footSteps[0]).toMatch(/tiếp điểm/u);
+    expect(footSteps[0]).not.toMatch(/hình chiếu vuông góc H/u);
   });
 });

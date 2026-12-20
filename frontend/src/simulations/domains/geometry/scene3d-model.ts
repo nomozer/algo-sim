@@ -832,7 +832,7 @@ export interface AltitudeConstruction {
 /** W17 §15.4 — gắn kết đại lượng ↔ chủ thể hình học (backend sở hữu nghĩa). */
 export interface QuantityAnnotation {
   /** `angle` (2026-10-26): CHỈ góc đo được bằng 90°, neo bằng nhân chứng góc vuông backend (`_goc_vuong`). */
-  kind: "length" | "area" | "volume" | "distance" | "angle" | "section" | "radius";
+  kind: "length" | "area" | "volume" | "distance" | "angle" | "section" | "radius" | "ratio";
   /** `result` = đích của đề (hoặc thứ một đích trỏ tới); còn lại `measurement`. */
   category?: "measurement" | "result";
   goal_kind?: string;
@@ -904,6 +904,8 @@ export function isObjectActiveAtStepByContract(
   if (obj.visual_role === "superseded_math_helper" || lc.hide_after_step === -1 || lc.first_step < 0) {
     return false;
   }
+  const reappear = new Set<number>((lc.reappear_steps ?? []).map((x) => Number(x)));
+  if (reappear.has(stepIndex)) return true;
   if (Array.isArray(lc.active_windows)) {
     if (lc.active_windows.length === 0) return false;
     if (
@@ -928,8 +930,6 @@ export function isObjectActiveAtStepByContract(
     }
     return false;
   }
-  const reappear = new Set<number>((lc.reappear_steps ?? []).map((x) => Number(x)));
-  if (reappear.has(stepIndex)) return true;
   if (typeof lc.first_step === "number" && stepIndex < lc.first_step) return false;
   if (typeof lc.hide_after_step === "number" && lc.hide_after_step >= 0 && stepIndex > lc.hide_after_step) {
     return false;
@@ -1106,11 +1106,21 @@ function _sampleHasExteriorPointOnSolid(objects: readonly SceneObject[], solidOb
  * `semantic_presentation_contract` deterministically from existing `formation.steps`, `events`, and geometry
  * WITHOUT mutating `visible_ids`, WITHOUT writing JSON on disk, and WITHOUT fabricating `point_provenance`.
  */
+export function isGivenOrigin(o: Pick<SceneObject, "origin"> | null | undefined): boolean {
+  if (!o) return false;
+  return o.origin === "free" || (o.origin as string) === "given";
+}
+
 export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene: T): T {
   if (!scene || typeof scene !== "object" || !Array.isArray(scene.objects)) return scene;
   const rawSteps = scene.formation?.steps;
   if (!Array.isArray(rawSteps) || rawSteps.length === 0) return scene;
-  let mutatedObjs = false;
+  const alreadyNormalized =
+    Boolean(scene.semantic_presentation_contract?.schema_version)
+    && scene.objects.every((o) => o.type === "quantity" || (Boolean(o.visibility_lifecycle) && Array.isArray(o.visibility_lifecycle?.active_windows)));
+  if (alreadyNormalized) {
+    return scene;
+  }
   const clonedObjects = scene.objects.map((orig) => {
     if (
       orig.type === "plane3"
@@ -1118,7 +1128,6 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       && orig.coincides_with_solid_face !== true
       && _sampleCoincidesWithSolidFace(orig, scene.objects)
     ) {
-      mutatedObjs = true;
       return {
         ...orig,
         coincides_with_solid_face: true,
@@ -1131,12 +1140,6 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
     }
     return { ...orig };
   });
-  const alreadyNormalized =
-    Boolean(scene.semantic_presentation_contract?.schema_version)
-    && clonedObjects.every((o) => o.type === "quantity" || (Boolean(o.visibility_lifecycle) && Array.isArray(o.visibility_lifecycle?.active_windows)));
-  if (alreadyNormalized) {
-    return mutatedObjs ? ({ ...scene, objects: clonedObjects } as T) : scene;
-  }
 
   const fSteps = rawSteps.map((st) => ({
     ...st,
@@ -1362,6 +1365,11 @@ export interface BaseRightAngleMark {
   step_index: number;
 }
 
+/** A non-right interior angle the problem states for the base (`góc BAD = 60°`), Gram-verified by the backend. */
+export interface BaseGivenAngleMark extends BaseRightAngleMark {
+  degrees: number;
+}
+
 export interface EqualSegmentMark {
   midpoint_id: string;
   endpoint_a_id: string;
@@ -1381,6 +1389,7 @@ export interface Scene3D {
   unused_auxiliary_ids?: string[];
   semantic_presentation_contract?: SemanticPresentationContract;
   base_right_angles?: BaseRightAngleMark[];
+  base_given_angles?: BaseGivenAngleMark[];
   equal_segment_marks?: EqualSegmentMark[];
   /** W17: chẩn đoán cho người phát triển (`ANNOTATION_UNBOUND …`) hoặc metadata dynamic planner. */
   diagnostics?: string[] | Scene3DDiagnostics;
@@ -1486,14 +1495,50 @@ export function highlightedAt(scene: Scene3D, step: number): string[] {
  * MỘT chỗ sinh lời chú thích cho mọi nơi hiện giá trị (nhãn số đo, ô soi, lời kể bước đo). Cảnh không có
  * `length_unit` (mọi cảnh LLM_ONLY) ⇒ chuỗi rỗng, hành vi cũ giữ nguyên.
  */
+export function resolveSceneLengthUnit(
+  scene: Pick<Scene3D, "length_unit"> | { length_unit?: SceneLengthUnit | string | null } | null | undefined,
+): SceneLengthUnit | null {
+  const raw = scene?.length_unit as SceneLengthUnit | string | null | undefined;
+  if (!raw) return null;
+  if (typeof raw === "string") {
+    const sym = raw.trim();
+    if (!sym || sym === "1" || /^(?:cm|mm|m|dm|km)$/iu.test(sym)) return null;
+    return { symbol: sym, display_scale: "", is_given: false };
+  }
+  return raw;
+}
+
+export function formatValueWithSymbolicUnit(rawValStr: string, symUnit: string | null): string {
+  const v = rawValStr.trim();
+  if (!symUnit || !v || v.includes(symUnit)) return v;
+  if (v === "1") return symUnit;
+  if (/^\d+$/.test(v)) return `${v}${symUnit}`;
+  if (v.startsWith("√")) return `${symUnit}${v}`;
+  const slashIdx = v.indexOf("/");
+  if (slashIdx > 0) {
+    const num = v.slice(0, slashIdx);
+    const den = v.slice(slashIdx + 1);
+    if (/^\d+$/.test(den)) {
+      if (num === "1") return `${symUnit}/${den}`;
+      if (/^\d+$/.test(num)) return `${num}${symUnit}/${den}`;
+      if (num.startsWith("√")) return `${symUnit}${num}/${den}`;
+      const mRad = /^(\d+)(√\d+)$/.exec(num);
+      if (mRad) return `${mRad[1]}${symUnit}${mRad[2]}/${den}`;
+    }
+  }
+  const mIntRad = /^(\d+)(√\d+)$/.exec(v);
+  if (mIntRad) return `${mIntRad[1]}${symUnit}${mIntRad[2]}`;
+  return `${v}·${symUnit}`;
+}
+
 export function ghiChuGiaTriDung(
   scene: Pick<Scene3D, "length_unit">,
   valueText?: string | null,
   kind?: QuantityAnnotation["kind"],
 ): string {
-  const lu = scene.length_unit;
+  const lu = resolveSceneLengthUnit(scene);
   if (!lu || lu.is_given !== false) return "";
-  if (kind === "angle") return "";
+  if (kind === "angle" || kind === "ratio") return "";
   if (typeof valueText === "string") {
     const trimmed = valueText.trim();
     if (/°|\brad\b/iu.test(trimmed)) return "";
@@ -3005,7 +3050,35 @@ export function phanTichToanHocCuaCanh(
     });
   }
   for (const hd of certifiedHybridGivenDimensions(scene)) {
-    const capKey = hd.kind === "angle" ? hd.id : khoaCapGiven(hd.subjectIds[0], hd.subjectIds[1]);
+    const capKey = (
+      hd.kind === "angle"
+      || hd.kind === "distance"
+      || hd.kind === "area"
+      || hd.kind === "volume"
+      || hd.kind === "ratio"
+      || hd.anchor === "solid"
+      || hd.subjectIds.length < 2
+    )
+      ? hd.id
+      : khoaCapGiven(hd.subjectIds[0], hd.subjectIds[1]);
+    const hdValDisp = `${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, hd.kind ?? "length")}`;
+    const hdNormNot = hd.notation.trim().toLowerCase();
+    const existingIdx = givenDimensions.findIndex(
+      (g) => (g.notation ?? "").trim().toLowerCase() === hdNormNot,
+    );
+    if (existingIdx >= 0) {
+      const existingG = givenDimensions[existingIdx];
+      // Ưu tiên biểu thức mang ký hiệu đại số (vd "2a") thay cho số chuẩn hóa ("2 (trên hình dựng...)").
+      if ((existingG.valueDisplay ?? "").includes("trên hình dựng") && !hdValDisp.includes("trên hình dựng")) {
+        givenDimensions[existingIdx] = {
+          ...existingG,
+          valueDisplay: hdValDisp,
+        };
+      }
+      daGomCanhGiven.add(capKey);
+      daGomGiven.add(hd.id);
+      continue;
+    }
     if (daGomCanhGiven.has(capKey) || daGomGiven.has(hd.id)) continue;
     daGomCanhGiven.add(capKey);
     daGomGiven.add(hd.id);
@@ -3014,7 +3087,7 @@ export function phanTichToanHocCuaCanh(
       category: "GIVEN_DIMENSION",
       label: hd.label,
       notation: hd.notation,
-      valueDisplay: `${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, hd.kind ?? "length")}`,
+      valueDisplay: hdValDisp,
       formula: null,
       basisLabels: [],
       entityId: null,
@@ -3282,13 +3355,20 @@ export function phanTichToanHocCuaCanh(
 
   for (const cd of certifiedCuttingPlaneDistanceGivens(scene)) {
     if (daGomGiven.has(cd.id)) continue;
+    const cdValDisp = `${cd.valueDisplay}${ghiChuGiaTriDung(scene, cd.valueDisplay, "distance")}`;
+    const alreadyHasSamePlaneDist = givenDimensions.some(
+      (g) =>
+        (g.notation ?? "").trim().toLowerCase() === cd.notation.trim().toLowerCase()
+        || ((g.valueDisplay ?? "").trim() === cdValDisp.trim() && (g.notation ?? "").includes(cd.planeId)),
+    );
+    if (alreadyHasSamePlaneDist) continue;
     daGomGiven.add(cd.id);
     givenDimensions.push({
       id: cd.id,
       category: "GIVEN_DIMENSION",
       label: cd.label,
       notation: cd.notation,
-      valueDisplay: `${cd.valueDisplay}${ghiChuGiaTriDung(scene, cd.valueDisplay, "distance")}`,
+      valueDisplay: cdValDisp,
       formula: null,
       basisLabels: [],
       entityId: null,
@@ -3319,7 +3399,7 @@ export function phanTichToanHocCuaCanh(
     item.basisLabels = item.basisLabels.map((s) => learnerTextIsSafe(scene, s) ? s : "đối tượng hình học");
   }
   return {
-    lengthUnit: routeD?.length_unit ?? scene.length_unit?.symbol ?? null,
+    lengthUnit: routeD?.length_unit ?? resolveSceneLengthUnit(scene)?.symbol ?? null,
     givenDimensions,
     givenRelations,
     derivedMeasurements,
@@ -3632,6 +3712,7 @@ export function classifyQuantityProvenance(
     || Boolean(src?.instruction);
   const sourceClaimsExplicitGiven =
     src?.provenance === "GIVEN"
+    || src?.provenance === "GIVEN_OBJECT"
     || src?.is_given === true
     || Boolean(src?.fact_id);
   const claimsExplicitGiven =
@@ -3664,7 +3745,7 @@ export function classifyQuantityProvenance(
     sourceClaimsExplicitGiven
     || (!hasExplicitSourceKeys && inFreeObjects);
   if (
-    o.origin === "free"
+    isGivenOrigin(o)
     && !hasDerivedMarkers
     && explicitRole !== "intermediate"
     && explicitRole !== "result"
@@ -3702,7 +3783,7 @@ export function classifyQuantityProvenance(
 export interface CertifiedHybridGivenDimension {
   id: string;
   subjectIds: string[];
-  kind?: "length" | "angle";
+  kind?: "length" | "angle" | "distance" | "area" | "volume" | "ratio";
   anchor?: "segment" | "solid" | "pair";
   notation: string;
   label: string;
@@ -3790,7 +3871,7 @@ export function certifiedHybridGivenDimensions(
         anchor: "pair",
         notation,
         label: `Góc ${notation.slice(1)}`,
-        valueDisplay: `${valRaw}°`,
+        valueDisplay: valRaw.endsWith("°") ? valRaw : `${valRaw}°`,
       });
     } else if (fn === "regular_polygon" || fn === "rhombus") {
       const vertsRaw = Array.isArray(args?.vertices)
@@ -3890,13 +3971,17 @@ export function certifiedHybridGivenDimensions(
             subjectIds: [radSubj],
             anchor: "solid",
             notation: "R",
-            label: "Bán kính đáy",
+            label: solidObj?.curved_kind === "ball" ? "Bán kính mặt cầu" : "Bán kính đáy",
             valueDisplay: rVal,
           });
         }
       }
       if (hVal) {
-        if (topPt && centerPt && topPt.id !== centerPt.id) {
+        const promptNamedAxis = Boolean(
+          (typeof args?.top === "string" && args.top.trim())
+          || (typeof args?.center === "string" && args.center.trim()),
+        );
+        if (promptNamedAxis && topPt && centerPt && topPt.id !== centerPt.id) {
           const key = khoaCapDiem(topPt.id, centerPt.id);
           if (!seenSeg.has(key)) {
             seenSeg.add(key);
@@ -3921,6 +4006,181 @@ export function certifiedHybridGivenDimensions(
             notation: "h",
             label: "Chiều cao",
             valueDisplay: hVal,
+          });
+        }
+      }
+    } else if (fn === "curved_section") {
+      const solidObj = scene.objects.find((o) => o.type === "curved_solid");
+      const rawPl = typeof args?.plane === "string" ? args.plane.trim() : "";
+      const plSym = rawPl ? (rawPl.startsWith("(") && rawPl.endsWith(")") ? rawPl : `(${rawPl})`) : "";
+      const plObj = rawPl
+        ? scene.objects.find(
+            (o) =>
+              o.type === "plane3"
+              && (o.id === `pl_${rawPl}` || o.notation?.trim() === plSym || o.notation?.trim() === rawPl),
+          )
+        : null;
+      const distRaw = typeof args?.distance === "string" ? args.distance.trim() : "";
+      const ratioRaw = typeof args?.ratio === "string" ? args.ratio.trim() : "";
+      if (distRaw) {
+        const centerPt = solidObj?.anchor
+          ? scene.objects.find((p) => {
+              if (p.type !== "point3" || !p.xyz) return false;
+              const a = _exactVecNums(solidObj.anchor);
+              const b = _exactVecNums(p.xyz);
+              return Boolean(a && b && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= 1e-7);
+            })
+          : null;
+        const secKind = typeof args?.kind === "string" ? args.kind : "";
+        let notation = plSym ? `d(trục, ${plSym})` : "d";
+        let subjIds: string[] = solidObj ? [solidObj.id] : [];
+        let anchor: "solid" | "pair" = "solid";
+        if (solidObj?.curved_kind === "ball" && centerPt && plSym) {
+          notation = `d(${kyHieuDiemNgan(centerPt)}, ${plSym})`;
+          if (plObj) {
+            subjIds = [centerPt.id, plObj.id];
+            anchor = "pair";
+          }
+        } else if (secKind === "parallel_to_base_at_apex_distance" && plSym) {
+          notation = `d(đỉnh, ${plSym})`;
+        } else if (secKind === "parallel_to_base_at_distance" && plSym) {
+          notation = `d(đáy, ${plSym})`;
+        }
+        const key = `curved_sec_dist:${plObj?.id ?? plSym}:${distRaw}`;
+        if (!seenSeg.has(key) && subjIds.length > 0) {
+          seenSeg.add(key);
+          out.push({
+            id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:curved_sec_dist:${plObj?.id ?? "pl"}`,
+            subjectIds: subjIds,
+            kind: "distance",
+            anchor,
+            notation,
+            label: plSym ? `Khoảng cách đến ${plSym}` : "Khoảng cách mặt cắt",
+            valueDisplay: distRaw,
+          });
+        }
+      }
+      if (ratioRaw && solidObj) {
+        const key = `curved_sec_ratio:${plObj?.id ?? plSym}:${ratioRaw}`;
+        if (!seenSeg.has(key)) {
+          seenSeg.add(key);
+          out.push({
+            id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:curved_sec_ratio:${plObj?.id ?? "pl"}`,
+            subjectIds: [solidObj.id],
+            kind: "ratio",
+            anchor: "solid",
+            notation: plSym ? `k(${plSym})` : "k",
+            label: "Tỉ số mặt cắt",
+            valueDisplay: ratioRaw,
+          });
+        }
+      }
+    } else if (
+      fn === "line_plane_angle"
+      || fn === "dihedral_angle"
+      || fn === "plane_plane_angle"
+      || fn === "line_line_angle"
+    ) {
+      const valRaw = typeof args?.value === "string" ? args.value.trim() : "";
+      if (valRaw && (args?.unit ?? "deg") === "deg") {
+        const fmtPts = (arr: unknown, wrapPlane: boolean): string => {
+          if (!Array.isArray(arr) || arr.length === 0) return "";
+          const syms = arr.map((x) => {
+            const p = timDiem(x);
+            return p ? kyHieuDiemNgan(p) : (typeof x === "string" ? x.trim() : "");
+          }).filter(Boolean);
+          if (syms.length === 0) return "";
+          const joined = syms.join("");
+          return wrapPlane ? `(${joined})` : joined;
+        };
+        let lhs = "";
+        let rhs = "";
+        const subjPts: string[] = [];
+        const addPts = (arr: unknown) => {
+          if (!Array.isArray(arr)) return;
+          for (const x of arr) {
+            const p = timDiem(x);
+            if (p && !subjPts.includes(p.id)) subjPts.push(p.id);
+          }
+        };
+        if (fn === "line_plane_angle") {
+          lhs = fmtPts(args?.line, false);
+          rhs = fmtPts(args?.plane, true);
+          addPts(args?.line);
+          addPts(args?.plane);
+        } else if (fn === "line_line_angle") {
+          lhs = fmtPts(args?.line1 ?? args?.line_a, false);
+          rhs = fmtPts(args?.line2 ?? args?.line_b, false);
+          addPts(args?.line1 ?? args?.line_a);
+          addPts(args?.line2 ?? args?.line_b);
+        } else {
+          lhs = fmtPts(args?.plane1 ?? args?.face1 ?? args?.plane_a, true);
+          rhs = fmtPts(args?.plane2 ?? args?.face2 ?? args?.plane_b, true);
+          addPts(args?.plane1 ?? args?.face1 ?? args?.plane_a);
+          addPts(args?.plane2 ?? args?.face2 ?? args?.plane_b);
+        }
+        const notation = lhs && rhs ? `∠(${lhs}, ${rhs})` : "";
+        const solidFallback = scene.objects.find((o) => o.type === "solid" || o.type === "curved_solid");
+        const finalSubjs = subjPts.length > 0 ? subjPts : (solidFallback ? [solidFallback.id] : []);
+        const key = `spatial_angle:${fn}:${notation}`;
+        if (notation && finalSubjs.length > 0 && !seenSeg.has(key)) {
+          seenSeg.add(key);
+          out.push({
+            id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:${fn}`,
+            subjectIds: finalSubjs,
+            kind: "angle",
+            anchor: "pair",
+            notation,
+            label: `Góc ${notation.slice(1)}`,
+            valueDisplay: valRaw.endsWith("°") ? valRaw : `${valRaw}°`,
+          });
+        }
+      }
+    } else if (fn === "polygon_area" || fn === "solid_volume") {
+      const valRaw = typeof args?.value === "string" ? args.value.trim() : "";
+      const solidObj = scene.objects.find((o) => o.type === "solid" || o.type === "curved_solid");
+      if (valRaw && solidObj) {
+        const isArea = fn === "polygon_area";
+        const verts = Array.isArray(args?.vertices)
+          ? args.vertices.map((x: unknown) => { const p = timDiem(x); return p ? kyHieuDiemNgan(p) : String(x ?? ""); }).join("")
+          : "";
+        const notation = isArea ? (verts ? `S(${verts})` : "S") : "V";
+        const key = `${fn}:${notation}:${valRaw}`;
+        if (!seenSeg.has(key)) {
+          seenSeg.add(key);
+          out.push({
+            id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:${fn}`,
+            subjectIds: [solidObj.id],
+            kind: isArea ? "area" : "volume",
+            anchor: "solid",
+            notation,
+            label: isArea ? `Diện tích ${verts || "đa giác"}` : "Thể tích",
+            valueDisplay: valRaw,
+          });
+        }
+      }
+    } else if (fn === "segment_ratio" || fn === "divide_segment") {
+      const ratioRaw = typeof args?.ratio === "string" ? args.ratio.trim() : "";
+      const ptM = timDiem(args?.point ?? args?.target);
+      const segArr = Array.isArray(args?.segment) ? args.segment : (args?.a && args?.b ? [args.a, args.b] : null);
+      const ptA = segArr && segArr.length === 2 ? timDiem(segArr[0]) : null;
+      const ptB = segArr && segArr.length === 2 ? timDiem(segArr[1]) : null;
+      if (ratioRaw && ptM && ptA && ptB) {
+        const mS = kyHieuDiemNgan(ptM);
+        const aS = kyHieuDiemNgan(ptA);
+        const bS = kyHieuDiemNgan(ptB);
+        const notation = `${aS}${mS}/${aS}${bS}`;
+        const key = `seg_ratio:${ptA.id}:${ptM.id}:${ptB.id}`;
+        if (!seenSeg.has(key)) {
+          seenSeg.add(key);
+          out.push({
+            id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:ratio:${ptM.id}`,
+            subjectIds: [ptA.id, ptB.id],
+            kind: "ratio",
+            anchor: "pair",
+            notation,
+            label: `Tỉ số ${notation}`,
+            valueDisplay: ratioRaw,
           });
         }
       }
@@ -4095,11 +4355,22 @@ export function certifiedCuttingPlaneDistanceGivens(
     if (circ.type !== "circle3" || !circ.center || circ.center.length !== 3) continue;
     const deps = circ.depends ?? [];
     const ball = deps.map((id) => exactById.get(id)).find((o) => o?.type === "curved_solid" && o.curved_kind === "ball");
-    const plane = deps.map((id) => exactById.get(id)).find((o) => o?.type === "plane3" && o.origin === "derived" && (o.depends ?? []).length === 0);
+    const plane = deps.map((id) => exactById.get(id)).find(
+      (o) => o?.type === "plane3" && (o.origin === "derived" || o.origin === "given") && (o.depends ?? []).length === 0,
+    );
     if (!ball || !plane) continue;
-    const centerPt = (ball.depends ?? []).map((id) => exactById.get(id)).find((o) => o?.type === "point3" && Boolean(o.xyz));
+    const centerPt = (ball.depends ?? []).map((id) => exactById.get(id)).find((o) => o?.type === "point3" && Boolean(o.xyz))
+      ?? (ball.anchor
+        ? exact.objects.find((p) => {
+            if (p.type !== "point3" || !p.xyz) return false;
+            const a = _exactVecNums(ball.anchor);
+            const b = _exactVecNums(p.xyz);
+            return Boolean(a && b && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= 1e-7);
+          })
+        : undefined);
     const hasGivenRad =
-      (ball.depends ?? []).some((id) => {
+      (ball.origin === "given" && ball.radius_sq != null)
+      || (ball.depends ?? []).some((id) => {
         const q = exactById.get(id);
         return Boolean(q && q.type === "quantity" && classifyQuantityProvenance(q, exact) === "GIVEN");
       })
@@ -4121,8 +4392,13 @@ export function certifiedCuttingPlaneDistanceGivens(
 
     const dSq = exactGramDistanceSquared(exact, circ.center as [unknown, unknown, unknown], centerPt.xyz as [unknown, unknown, unknown]);
     if (!dSq || dSq.num <= 0n) continue;
-    const valStr = formatExactSqrtBigFrac(dSq);
-    if (!valStr) continue;
+    const rawValStr = formatExactSqrtBigFrac(dSq);
+    if (!rawValStr) continue;
+    const lu = resolveSceneLengthUnit(scene as Partial<Scene3D>) ?? resolveSceneLengthUnit(exact as Partial<Scene3D>);
+    const symUnit = lu && lu.is_given === false && typeof lu.symbol === "string" && lu.symbol.trim()
+      ? lu.symbol.trim()
+      : null;
+    const valStr = formatValueWithSymbolicUnit(rawValStr, symUnit);
 
     const cSym = centerPt.notation?.trim() || centerPt.id;
     const rawPlaneSym = (plane.notation?.trim() || plane.label?.replace(/^Mặt\s+phẳng\s+/iu, "").trim() || plane.id);
@@ -4997,6 +5273,11 @@ export function classifySceneEntityProvenance(
   }
   if (o.origin === "free") {
     return (scene.free_objects ?? []).includes(o.id) ? "GIVEN" : "UNDERDETERMINED";
+  }
+  // Construction-plan scenes mark the problem's own objects `origin: "given"`, `source.provenance: "GIVEN_OBJECT"`
+  // (and leave `free_objects` empty) — the same rule `isCertifiedGivenSceneObject` applies.
+  if (o.origin === "given" && src?.provenance === "GIVEN_OBJECT") {
+    return "GIVEN";
   }
   if (o.origin === "derived") {
     if (

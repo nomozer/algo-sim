@@ -822,11 +822,18 @@ function canonicalAnnotationSubjectKey(a: Pick<AnnotationEntry, "kind" | "anchor
   return `${a.kind}|${a.anchor}|${[...a.subject_ids].sort().join("\u0000")}`;
 }
 
-function canvasSpatialAnnotationKey(a: Pick<AnnotationEntry, "kind" | "anchor" | "subject_ids" | "witness">): string {
+function canvasSpatialAnnotationKey(
+  a: Pick<AnnotationEntry, "kind" | "anchor" | "subject_ids" | "witness"> & { text?: string },
+): string {
   if (a.anchor === "segment" && a.subject_ids.length === 2) {
     return `segment|${capDiem(a.subject_ids[0], a.subject_ids[1])}`;
   }
-  return canonicalAnnotationSubjectKey(a);
+  const base = canonicalAnnotationSubjectKey(a);
+  if (a.anchor === "solid" && a.text) {
+    const sym = a.text.split("=")[0]?.trim().toLowerCase();
+    if (sym) return `${base}|${sym}`;
+  }
+  return base;
 }
 
 function activeCompletedPolyhedralSectionEdgeKeys(
@@ -903,7 +910,8 @@ function activeCompletedPolyhedralSectionEdgeKeys(
 function rankAnnotationDuplicate(entry: AnnotationEntry): number {
   const roleRank = entry.role === "given" ? 300 : entry.role === "intermediate" ? 200 : 100;
   const kindBonus = entry.kind === "distance" ? 4 : 0;
-  return (entry.related ? 1000 : 0) + roleRank + entry.priority + kindBonus;
+  const symbolicBonus = entry.text.includes("trên hình dựng") ? 0 : 20;
+  return (entry.related ? 1000 : 0) + roleRank + symbolicBonus + entry.priority + kindBonus;
 }
 
 /**
@@ -1127,13 +1135,16 @@ export function givenQuantitiesSummary(scene: Scene3D, step: number): GivenQuant
     const effUnit = effAnn?.unit ?? o.annotation?.unit;
     const effKind = effAnn?.kind ?? o.annotation?.kind ?? (curvedFallback ? "length" : undefined);
     const text = `${effSym} = ${valStr}${effUnit ? ` ${effUnit}` : ""}${ghiChuGiaTriDung(scene, valStr, effKind)}`;
-    const dedupKey = effAnn
+    const baseAnnKey = effAnn
       ? canonicalAnnotationSubjectKey({
           kind: effAnn.kind,
           anchor: effAnn.anchor,
           subject_ids: effAnn.subject_ids,
           witness: effAnn.witness,
         })
+      : "";
+    const dedupKey = effAnn
+      ? (effAnn.anchor === "solid" ? `${baseAnnKey}|${(effSym || o.id).trim().toLowerCase()}` : baseAnnKey)
       : curvedFallback
         ? `curved_given|${curvedFallback.ownerSolidId}|${curvedFallback.fallbackNotation}`
         : `scalar|${o.id}|${text}`;
@@ -1170,21 +1181,28 @@ export function givenQuantitiesSummary(scene: Scene3D, step: number): GivenQuant
   for (const hd of certifiedHybridGivenDimensions(scene)) {
     const hdAnchor = hd.anchor ?? (hd.subjectIds.length === 2 ? "segment" : "solid");
     const hdKind = hd.kind ?? "length";
-    const dedupKey = canonicalAnnotationSubjectKey({
+    const baseHdKey = canonicalAnnotationSubjectKey({
       kind: hdKind,
       anchor: hdAnchor,
       subject_ids: hd.subjectIds,
     });
-    if (outByKey.has(dedupKey)) continue;
+    // Solid-anchored givens (R, h, l, d, k, V, S) share the same solid subject_id -> qualify key by notation so R and h never collide.
+    const dedupKey = (hdAnchor === "solid" || hdKind === "ratio" || hdKind === "distance")
+      ? `${baseHdKey}|${hd.notation.trim().toLowerCase()}`
+      : baseHdKey;
+    const text = `${hd.notation} = ${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, hdKind)}`;
+    const existingHd = outByKey.get(dedupKey);
+    if (existingHd && !(existingHd.text.includes("trên hình dựng") && !text.includes("trên hình dựng"))) continue;
     const hdReady = hdAnchor === "solid"
       ? hd.subjectIds.every((id) => coMat.has(id))
-      : (
-          hd.subjectIds.length >= 2
-          && coMat.has(hd.subjectIds[0])
-          && coMat.has(hd.subjectIds[1])
-          && doan.has(capDiem(hd.subjectIds[0], hd.subjectIds[1]))
-        );
-    const text = `${hd.notation} = ${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, hdKind)}`;
+      : hdAnchor === "pair"
+        ? hd.subjectIds.every((id) => coMat.has(id))
+        : (
+            hd.subjectIds.length >= 2
+            && coMat.has(hd.subjectIds[0])
+            && coMat.has(hd.subjectIds[1])
+            && doan.has(capDiem(hd.subjectIds[0], hd.subjectIds[1]))
+          );
     outByKey.set(dedupKey, {
       id: hd.id,
       text,
@@ -1201,7 +1219,13 @@ export function givenQuantitiesSummary(scene: Scene3D, step: number): GivenQuant
       anchor: cd.segmentSubjectIds ? "segment" : "pair",
       subject_ids: subj,
     });
-    if (outByKey.has(dedupKey)) continue;
+    // Avoid duplicating a sphere/curved cutting-plane distance already emitted by certifiedHybridGivenDimensions (Source 2).
+    const alreadyHasSamePlaneDist = [...outByKey.values()].some(
+      (e) =>
+        (e.subject_ids.includes(cd.planeId) || e.text.startsWith(`${cd.notation} =`))
+        && e.text.includes(`= ${cd.valueDisplay}`),
+    );
+    if (outByKey.has(dedupKey) || alreadyHasSamePlaneDist) continue;
     const cdReady = cd.segmentSubjectIds
       ? (
           coMat.has(cd.segmentSubjectIds[0])
@@ -1592,7 +1616,7 @@ export function resolveVisibleEqualSegmentMarks(
       return dirMatch && proj(p) && proj(q);
     });
   };
-  return marks.filter((esm) => {
+  const baseFiltered = marks.filter((esm) => {
     if (esm.step_index > stepIndex) return false;
     if (!visIds.has(esm.midpoint_id)) return false;
     const midObj = byId.get(esm.midpoint_id);
@@ -1601,5 +1625,30 @@ export function resolveVisibleEqualSegmentMarks(
     const pM = toVec3(esm.midpoint);
     const pB = toVec3(esm.point_b);
     return hasSeg(pA, pB) || (hasSeg(pA, pM) && hasSeg(pM, pB));
+  });
+  if (baseFiltered.length <= 1) return baseFiltered;
+  // Deduplicate nested collinear midpoint marks on the same line (keep the finer active sub-interval mark
+  // so ticks do not stack mechanically on collinear sub-parts of the same segment).
+  const ptOnSeg = (pt: Vec3, a: Vec3, b: Vec3): boolean => {
+    const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+    const abLenSq = abx * abx + aby * aby + abz * abz;
+    if (!(abLenSq > 1e-12)) return false;
+    const t = ((pt[0] - a[0]) * abx + (pt[1] - a[1]) * aby + (pt[2] - a[2]) * abz) / abLenSq;
+    if (t < -1e-3 || t > 1 + 1e-3) return false;
+    const rx = pt[0] - (a[0] + t * abx), ry = pt[1] - (a[1] + t * aby), rz = pt[2] - (a[2] + t * abz);
+    return Math.hypot(rx, ry, rz) <= Math.max(1e-3 * Math.sqrt(abLenSq), 1e-4);
+  };
+  return baseFiltered.filter((esm, idx) => {
+    const pA = toVec3(esm.point_a);
+    const pB = toVec3(esm.point_b);
+    const lenSelf = Math.hypot(pB[0] - pA[0], pB[1] - pA[1], pB[2] - pA[2]);
+    return !baseFiltered.some((other, j) => {
+      if (j === idx) return false;
+      const oA = toVec3(other.point_a);
+      const oB = toVec3(other.point_b);
+      const lenOther = Math.hypot(oB[0] - oA[0], oB[1] - oA[1], oB[2] - oA[2]);
+      if (lenOther >= lenSelf - 1e-4) return false;
+      return ptOnSeg(oA, pA, pB) && ptOnSeg(oB, pA, pB) && other.step_index >= esm.step_index;
+    });
   });
 }

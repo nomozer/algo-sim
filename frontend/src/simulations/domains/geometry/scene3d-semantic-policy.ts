@@ -41,6 +41,7 @@ import {
   hienBieuThucDaiLuong,
   hybridViewOfScene,
   isDynamicPlannerScene,
+  isGivenOrigin,
   isObjectActiveAtStepByContract,
   isSceneWorldTransformed,
   isVectorLeakString,
@@ -412,6 +413,9 @@ export function classifySphereSemanticRole(
   if (o.semantic_role === "INSCRIBED_SPHERE") return "INSCRIBED_SPHERE";
   if (o.semantic_role === "CIRCUMSCRIBED_SPHERE") return "CIRCUMSCRIBED_SPHERE";
   if (o.semantic_role === "STANDALONE_SPHERE") return "STANDALONE_SPHERE";
+  const sphereKind = (o as { sphere_kind?: string }).sphere_kind;
+  if (sphereKind === "inscribed") return "INSCRIBED_SPHERE";
+  if (sphereKind === "circumscribed") return "CIRCUMSCRIBED_SPHERE";
   if (o.type !== "curved_solid" || o.curved_kind !== "ball" || !o.anchor) {
     return "STANDALONE_SPHERE";
   }
@@ -1957,11 +1961,20 @@ export function classifySceneObjectSemantics(
 
   if (o.type === "line3" || o.type === "segment3") {
     const isTarget = groups.includes("target");
+    const isSecRayExt = groups.includes("section_ray_extension");
+    const isEdgeExt = groups.includes("edge_extension");
+    const isAuxDiag = groups.includes("auxiliary_diagonal");
     const linearColor = isTarget
       ? S.colors.studiedLine
-      : o.type === "segment3"
-        ? S.colors.hiddenEdge
-        : S.colors.line;
+      : isSecRayExt
+        ? S.colors.sectionOutline
+        : isEdgeExt
+          ? S.colors.hiddenEdge
+          : isAuxDiag || (o.semantic_role === "AUXILIARY_CONSTRUCTION" && o.type === "segment3")
+            ? S.colors.line
+            : o.type === "segment3"
+              ? S.colors.hiddenEdge
+              : S.colors.line;
     return {
       role: isTarget ? "BOUNDARY_AND_INTERSECTION" : "AUXILIARY_CONSTRUCTION",
       epistemicStatus: isSelected || isHovered
@@ -2002,6 +2015,7 @@ export function isIntersectionLineOrSegment(
   const srcInst = String((o.source as Record<string, unknown> | undefined)?.instruction ?? "");
   if (
     o.semantic_role === "RESULT_SECTION"
+    || (o.display_group ?? []).includes("section_trace")
     || roles.includes("PRODUCE_SECTION_RESULT")
     || roles.includes("CONSTRUCT_INTERSECTION")
     || roles.includes("DERIVE_INTERSECTION")
@@ -2025,10 +2039,13 @@ export function isIntersectionLineOrSegment(
 export function isPrimarySpatialLine(o: SceneObject, scene?: Pick<Scene3D, "objects">): boolean {
   if (o.type !== "line3" || isIntersectionLineOrSegment(o, scene)) return false;
   const roles = o.formation_roles ?? [];
+  const groups = o.display_group ?? [];
   if (o.perpendicular_witness || o.annotation?.witness || roles.includes("CONSTRUCT_HEIGHT")) {
     return false;
   }
-  const groups = o.display_group ?? [];
+  if (groups.includes("edge_line_ref") && !groups.includes("target")) {
+    return false;
+  }
   if (o.origin === "free" || groups.includes("given") || groups.includes("target")) {
     return true;
   }
@@ -2197,7 +2214,7 @@ export function classifyCurvedSegmentRole(
   return null;
 }
 
-function isDuplicateOfSolidFace(scene: Scene3D, planeObj: SceneObject): boolean {
+export function isDuplicateOfSolidFace(scene: Scene3D, planeObj: SceneObject): boolean {
   if (measurementOnlyPlanes(scene).has(planeObj.id)) return true;
   if (planeObj.surface_role === "AUXILIARY_PLANE") return false;
   if (planeObj.coincides_with_solid_face === true || planeObj.visual_role === "solid_face_plane") {
@@ -2339,7 +2356,27 @@ export function resolveSolidFaceDuplicateCarrierPolygons(
   const overlays: SolidFaceCarrierOverlay[] = [];
   for (const mp of scene.objects) {
     if (mp.type !== "plane3" || !presentIds.has(mp.id) || !isDuplicateOfSolidFace(scene, mp)) continue;
+    if (
+      isObjectActiveAtStepByContract(scene, mp, k) === false
+      && mp.visibility_lifecycle?.pedagogical_role !== "direct_goal_witness"
+      && selectedId !== mp.id
+    ) {
+      continue;
+    }
     const isSelected = selectedId === mp.id;
+    const curFStepFace = scene.formation?.steps?.[k];
+    const isStepFocusedFace = Boolean(
+      (curFStepFace?.created_ids ?? []).includes(mp.id)
+      || (curFStepFace?.focus_ids ?? []).includes(mp.id)
+      || (curFStepFace?.highlighted_ids ?? []).includes(mp.id)
+      || scene.objects.some(
+        (x) =>
+          presentIds.has(x.id)
+          && x.type === "segment3"
+          && x.origin === "derived"
+          && (x.perpendicular_witness?.on === mp.id || x.annotation?.witness?.on === mp.id),
+      ),
+    );
     const isInterCarrier = scene.objects.some(
       (x) => !isSubEntity(x.id) && isIntersectionLineOrSegment(x, scene) && (x.depends ?? []).includes(mp.id),
     );
@@ -2349,7 +2386,7 @@ export function resolveSolidFaceDuplicateCarrierPolygons(
         && (x.depends ?? []).includes(mp.id)
         && (x.depends ?? []).some((d) => d !== mp.id),
     );
-    if (!isSelected && !isInterCarrier && !isRelQtyCarrier) continue;
+    if (!isSelected && !isStepFocusedFace && !isInterCarrier && !isRelQtyCarrier) continue;
 
     // Nếu đã có sẵn `polygon3` tường minh trùng mặt này thì không vẽ chồng thêm lớp phủ
     const mpDeps = mp.depends ?? [];
@@ -2793,11 +2830,11 @@ export function resolvePlaneSectionVisibility(
   const effStart = startAnchor !== undefined ? Math.max(0, Math.min(k, Math.trunc(startAnchor))) : k;
 
   if (isDuplicateOfSolidFace(scene, planeObj)) {
-    const visDup = directlySelected || auxiliaryShown;
+    const visDup = directlySelected;
     return {
       visible: visDup,
       subRole: "SOLID_FACE_DUPLICATE_PLANE",
-      opacityScale: directlySelected ? 1 : 0.85,
+      opacityScale: directlySelected ? 1 : 0,
       lifecycleStage: directlySelected ? "primary_focus" : "retired_scaffold",
       showPlaneLabel: visDup,
     };
@@ -2968,7 +3005,7 @@ export function resolvePlaneSectionVisibility(
       return {
         visible: true,
         subRole: "SPATIAL_RELATION_PLANE",
-        opacityScale: 0.38,
+        opacityScale: 0.46,
         lifecycleStage: "attenuated_support",
         showPlaneLabel: true,
       };
@@ -2986,7 +3023,7 @@ export function resolvePlaneSectionVisibility(
 
     // Khi đa giác thiết diện của khối đa diện đã khép kín và tô miền hoàn chỉnh:
     // - Nếu bước hiện tại là bước hợp nhất vừa dựng các đoạn giao tuyến mặt (`EXTEND`) vừa khép miền (`STEP`),
-    //   giữ mặt phẳng cắt ở chế độ `SUPPORT` dịu (`0.28`) để học sinh nhìn rõ giao tuyến sinh ra từ đâu.
+    //   giữ mặt phẳng cắt ở chế độ `SUPPORT` dịu (`0.45`) để học sinh nhìn rõ giao tuyến sinh ra từ đâu.
     // - Ở các bước sau khi thiết diện đã dựng xong (hoặc sự kiện `STEP` đơn lẻ), mặt phẳng cắt tự ẩn mặc định
     //   (`visible: auxiliaryShown`) để thiết diện nổi bật sạch sẽ, vẫn bật lại được qua `Hình phụ`.
     const hasCompletedPolySection = presentCuts.some((c) => {
@@ -3024,20 +3061,20 @@ export function resolvePlaneSectionVisibility(
       });
     })();
 
-    if (hasCompletedPolySection && !isNewlyCreatedPlane) {
-      if (hasConsolidatedTraceInCurrentStep && !hasExtendedObliqueCut) {
+    if (hasCompletedPolySection) {
+      if (isNewlyCreatedPlane || (hasConsolidatedTraceInCurrentStep && !hasExtendedObliqueCut)) {
         return {
           visible: true,
           subRole: "CONSTRUCTION_TOOL_PLANE",
           opacityScale: auxiliaryShown ? 0.42 : 0.28,
           lifecycleStage: "consolidated_section_support",
-          showPlaneLabel: auxiliaryShown,
+          showPlaneLabel: auxiliaryShown || isNewlyCreatedPlane,
         };
       }
       return {
         visible: auxiliaryShown,
         subRole: "CONSTRUCTION_TOOL_PLANE",
-        opacityScale: auxiliaryShown ? 0.24 : 0,
+        opacityScale: auxiliaryShown ? 0.45 : 0,
         lifecycleStage: "retired_scaffold",
         showPlaneLabel: auxiliaryShown,
       };
@@ -3048,7 +3085,7 @@ export function resolvePlaneSectionVisibility(
       return {
         visible: true,
         subRole: "CONSTRUCTION_TOOL_PLANE",
-        opacityScale: hasCurvedCutOnly ? 0.42 : 0.35,
+        opacityScale: hasCurvedCutOnly ? 0.48 : 0.52,
         lifecycleStage: "attenuated_support",
         showPlaneLabel: true,
       };
@@ -3061,7 +3098,7 @@ export function resolvePlaneSectionVisibility(
       return {
         visible: true,
         subRole: "CONSTRUCTION_TOOL_PLANE",
-        opacityScale: 0.62,
+        opacityScale: 0.72,
         lifecycleStage: "active_carrier",
         showPlaneLabel: true,
       };
@@ -3082,17 +3119,66 @@ export function resolvePlaneSectionVisibility(
       && visStepIds.has(other.id)
       && !isDuplicateOfSolidFace(scene, other),
   );
+  const stepSnapHere = scene.formation?.steps?.[k];
+  const isStepFocusedPlane = Boolean(
+    (stepSnapHere?.focus_ids ?? []).includes(planeObj.id)
+    || (stepSnapHere?.highlighted_ids ?? []).includes(planeObj.id),
+  );
+  const angleMetaHere = stepSnapHere?.angle_witness_meta as
+    | { plane_id?: string; plane_ids?: string[] }
+    | undefined;
+  const isAngleWitnessPlaneHere = Boolean(
+    angleMetaHere
+    && (
+      angleMetaHere.plane_id === planeObj.id
+      || (Array.isArray(angleMetaHere.plane_ids) && angleMetaHere.plane_ids.includes(planeObj.id))
+      || (!angleMetaHere.plane_id && !(Array.isArray(angleMetaHere.plane_ids) && angleMetaHere.plane_ids.length > 0))
+    ),
+  );
+  const isActivePerpSupportPlane = visAtStep.some(
+    (x) =>
+      (x.type === "segment3" || x.type === "line3")
+      && x.origin === "derived"
+      && Boolean(x.perpendicular_witness || x.annotation?.witness)
+      && (
+        (x.depends ?? []).includes(planeObj.id)
+        || x.perpendicular_witness?.on === planeObj.id
+        || x.annotation?.witness?.on === planeObj.id
+      ),
+  );
+  // 5-state plane clarity:
+  // 1. Active step plane (created/focused/selected) -> 1.0 (0.82 if 2+ planes)
+  // 2. Prior supporting plane needed for current projection/proof (e.g. NH ⊥ (α), BH ⊥ (AB'C'), tangent (P)) -> 0.76 (0.62 if 2+ planes)
+  // 3. Proof / angle-origin support plane (e.g. (A'BD) at ∠A'MA) -> 0.64 (readable without obscuring angle arc)
+  // 4. Target / result plane (e.g. tangent plane to sphere) -> 0.78
+  const isTargetOrTangentPlane = Boolean(
+    planeObj.visual_role === "goal_witness"
+    || (planeObj.display_group ?? []).includes("target")
+    || scene.objects.some(
+      (x) => x.type === "curved_solid" && x.curved_kind === "ball" && visStepIds.has(x.id),
+    ),
+  );
   const studiedScale = directlySelected
     ? 1
-    : isNewlyCreatedPlane
-      ? (coexistingStudiedPlanes.length >= 2 ? 0.76 : 1)
-      : (coexistingStudiedPlanes.length >= 2 ? 0.58 : 0.68);
+    : isNewlyCreatedPlane || isStepFocusedPlane
+      ? (coexistingStudiedPlanes.length >= 2 ? 0.82 : 1)
+      : isTargetOrTangentPlane
+        ? (coexistingStudiedPlanes.length >= 2 ? 0.68 : 0.78)
+        : isActivePerpSupportPlane
+          ? (coexistingStudiedPlanes.length >= 2 ? 0.62 : 0.74)
+          : isAngleWitnessPlaneHere
+            ? 0.64
+            : (coexistingStudiedPlanes.length >= 2 ? 0.62 : 0.74);
 
   return {
     visible: true,
     subRole: "MANDATORY_STUDIED_PLANE",
     opacityScale: studiedScale,
-    lifecycleStage: directlySelected || isNewlyCreatedPlane ? "primary_focus" : "active_carrier",
+    lifecycleStage: directlySelected || isNewlyCreatedPlane || isStepFocusedPlane
+      ? "primary_focus"
+      : isAngleWitnessPlaneHere && !isActivePerpSupportPlane && !isTargetOrTangentPlane
+        ? "attenuated_support"
+        : "active_carrier",
     showPlaneLabel: true,
   };
 }
@@ -3760,16 +3846,31 @@ export function resolveStepVisualRoles(
     const lcReappear = lc?.reappear_steps ?? [];
     const isSupersededMathHelper =
       o.visual_role === "superseded_math_helper" || lc?.hide_after_step === -1;
-    if ((isSupersededMathHelper || contractActive === false) && o.type !== "plane3" && !selectedConnectedAuxIds.has(o.id) && !auxiliaryShown) {
+    if (isSupersededMathHelper && o.type !== "plane3" && selectedId !== o.id) {
       result.set(
         o.id,
         enrichEntry(o, {
           objectId: o.id,
-          role: isSupersededMathHelper ? "INACTIVE" : "SUPPORT",
+          role: "INACTIVE",
           presentationTier: "COMPLETED_AUXILIARY",
           visible: false,
           opacityScale: 0,
-          reason: isSupersededMathHelper ? "superseded_math_helper" : (lc?.lifecycle_reason ?? "retired_auxiliary"),
+          reason: "superseded_math_helper",
+          showObjectLabel: false,
+        }),
+      );
+      continue;
+    }
+    if (contractActive === false && o.type !== "plane3" && !selectedConnectedAuxIds.has(o.id) && !auxiliaryShown) {
+      result.set(
+        o.id,
+        enrichEntry(o, {
+          objectId: o.id,
+          role: "SUPPORT",
+          presentationTier: "COMPLETED_AUXILIARY",
+          visible: false,
+          opacityScale: 0,
+          reason: lc?.lifecycle_reason ?? "retired_auxiliary",
           showObjectLabel: false,
         }),
       );
@@ -5168,31 +5269,21 @@ export function resolveAdaptivePlaneVisualization(
         || (x.type === "polygon3" && vaiTroMien(x) === "section" && !isCoordinatePlaneInterceptPolygon(scene, x)))
       && (x.depends ?? []).includes(planeObj.id),
   );
-  const hasCutResult = cutSections.length > 0;
-  const nXY = Math.hypot(u[0], u[1]);
+  const hasCutResult = cutSections.length > 0 || planeObj.surface_role === "CUTTING_PLANE";
   const defTriInfo = extractExplicitDefiningTriangle(scene, planeObj, p0, u, epsPlane, false);
 
-  if (hasCutResult && nXY > 0.14 && defTriInfo) {
-    const hasExtendedSectionVertices = cutSections.some((sec) => {
-      if (sec.type !== "section" && sec.type !== "polygon3") return false;
-      const vIds = sec.vertex_ids ?? [];
-      if (vIds.some((vid) => !defTriInfo.idSet.has(vid))) return true;
-      const verts = (sec.polygon ?? sec.vertices ?? []).map(toVec3);
-      return verts.length >= 4 && verts.some((pv) =>
-        defTriInfo.tri.every((tv) => Math.hypot(pv[0] - tv[0], pv[1] - tv[1], pv[2] - tv[2]) > 1e-3),
-      );
-    });
-    if (hasExtendedSectionVertices) {
-      return {
-        mode: "MINIMAL_GEOMETRY",
-        reason: "oblique_polyhedron_cut_minimal_triangle",
-        suppressPlaneSurface: Boolean(opts?.completedPolySectionActive && !opts?.auxiliaryShown && !opts?.directlySelected),
-        patchVertices: [...defTriInfo.tri],
-      };
-    }
-  }
-
   const style = resolveStudiedPlaneVisualStyle(scene, planeObj, scene.objects);
+  // A cutting plane through three points MUST render as an illustrative padded plane collar patch (never as the
+  // defining triangle connecting its 3 vertices, which would prematurely reveal future section edges and interior
+  // diagonals before their construction steps).
+  if (hasCutResult) {
+    return {
+      mode: "COMPACT_PLANE_PATCH",
+      reason: "section_collar_patch",
+      suppressPlaneSurface: Boolean(opts?.completedPolySectionActive && !opts?.auxiliaryShown && !opts?.directlySelected),
+      patchVertices: computeCompactTrapezoidPlanePolygon(scene, planeObj, visibleObjects, true, style),
+    };
+  }
   if (
     !hasCutResult
     && defTriInfo
@@ -5355,10 +5446,14 @@ function computeCompactTrapezoidPlanePolygon(
     const tHeight = Math.max(tAllMax - tAllMin, dk * 0.24);
 
     const minPlaneZ = Math.min(...coplanarPts.map((p) => p[2]));
-    const restsOnBase = hasSolidInScene && Math.abs(minPlaneZ - zMin) <= epsPlane * 5;
+    const restsOnBase = !hasCutResult && hasSolidInScene && Math.abs(minPlaneZ - zMin) <= epsPlane * 5;
     const tAtZMin = (zMin - p0[2]) / eSlope[2];
     const botPad = restsOnBase ? 0 : Math.min(dk * 0.075, tHeight * 0.11) * multiScale;
-    const tBot = restsOnBase ? tAtZMin : hasSolidInScene ? Math.max(tAtZMin, tAllMin - botPad) : tAllMin - botPad;
+    const tBot = restsOnBase
+      ? tAtZMin
+      : (!hasCutResult && hasSolidInScene)
+        ? Math.max(tAtZMin, tAllMin - botPad)
+        : tAllMin - botPad;
 
     const zSpan = Math.max(zMax - zMin, 1e-3);
     const zTopPad = Math.min(dk * 0.082, Math.max(zSpan * 0.105, dk * 0.055)) * multiScale + rankDelta;
@@ -5676,7 +5771,10 @@ export function cauTrucSuPham(
         const aLen = Math.hypot(ax, ay, az);
         if (aLen > 1e-6) {
           const uCap: Diem3 = [ax / aLen, ay / aLen, az / aLen];
-          matCap.push([anchor, uCap], [top, uCap]);
+          // Trụ đứng đã kiểm soát độ mở nắp riêng trong `diemTachDayTru`; chỉ đưa trụ xiên vào `matCap`.
+          if (Math.abs(uCap[2]) <= 0.95) {
+            matCap.push([anchor, uCap], [top, uCap]);
+          }
         }
       }
       if (o.curved_kind !== "ball" && top) {
@@ -5688,7 +5786,10 @@ export function cauTrucSuPham(
         }
       }
     }
-    for (const w of [o.perpendicular_witness, o.annotation?.witness]) {
+    const skipPerpCameraPull =
+      o.authoritative === false
+      && ((o.display_group ?? []).includes("inscribed_sphere_basis") || (o.display_group ?? []).includes("sphere_radius"));
+    for (const w of skipPerpCameraPull ? [] : [o.perpendicular_witness, o.annotation?.witness]) {
       if (w?.foot && w.from) {
         const fromPt = pointById.get(w.from);
         const footPt = rotateVec(toVec3(w.foot), qHienThi);
@@ -6556,58 +6657,14 @@ export function buildContractReferenceGroup(
           dist: vecDist(safeVec3Of(aObj.xyz)!, pVec),
         }));
 
-      // Tier 1: chọn tối đa 1 neo gần nhất (ưu tiên điểm dựng mặt phẳng) cho mỗi mặt khối chung, giới hạn 2 hướng.
-      let tier1Added = 0;
+      // Never synthesize premature dashed section edges along solid faces for cutting-plane intersections:
+      // the cutting plane renders as a collar patch covering all intersection points, and real section traces
+      // appear only at their explicit construction steps. Only emit a coplanar guide for genuine exterior points
+      // lying outside the displayed plane patch/face (e.g. Oxyz exterior intersections or exterior projection feet).
       const pFaces = solidFaces.filter((f) => isPointOnSolidFace(pObj.xyz, pVec, f));
-      if (!isIntersectLike && pFaces.length > 0) break;
-      if (pFaces.length > 0 && coplanarAnchors.length > 0) {
-        const perFacePicks: { obj: SceneObject; vec: Vec3; isDef: boolean; dist: number; dir: Vec3 }[] = [];
-        for (const f of pFaces) {
-          const shared = coplanarAnchors
-            .filter((a) => isPointOnSolidFace(a.obj.xyz, a.vec, f))
-            .sort((a, b) => Number(b.isDef) - Number(a.isDef) || a.dist - b.dist);
-          if (shared.length === 0) continue;
-          const best = shared[0];
-          const dv: Vec3 = [best.vec[0] - pVec[0], best.vec[1] - pVec[1], best.vec[2] - pVec[2]];
-          const dLen = Math.hypot(dv[0], dv[1], dv[2]) || 1;
-          perFacePicks.push({
-            ...best,
-            dir: [dv[0] / dLen, dv[1] / dLen, dv[2] / dLen],
-          });
-        }
-        perFacePicks.sort((a, b) => Number(b.isDef) - Number(a.isDef) || a.dist - b.dist);
-        const emittedDirs: Vec3[] = [];
-        for (const pick of perFacePicks) {
-          if (tier1Added >= 2) break;
-          const sameRay = emittedDirs.some(
-            (u) => u[0] * pick.dir[0] + u[1] * pick.dir[1] + u[2] * pick.dir[2] > 0.995,
-          );
-          if (sameRay) continue;
-          if (isSpanCovered(pick.vec, pVec, spanTol)) {
-            emittedDirs.push(pick.dir);
-            continue;
-          }
-          refRoot.add(
-            buildReferenceSegmentNode(
-              `coplanar_guide:${pObj.id}:${pick.obj.id}`,
-              pObj.id,
-              "COPLANAR_INTERSECTION_GUIDE",
-              pick.vec,
-              pVec,
-              dashSize,
-              true,
-              S.colors.secondaryPlaneOutline,
-              guideOpacityForPoint(pObj.id, 0.72, 0.38),
-            ),
-          );
-          existingSpans.push([pick.vec, pVec]);
-          emittedDirs.push(pick.dir);
-          tier1Added += 1;
-        }
-      }
+      if (pFaces.length > 0) break;
 
-      // Tier 2: fallback cho cảnh độc lập / Oxyz (không có mặt khối nối) khi giao điểm nằm ngoài mảnh mặt phẳng.
-      if (tier1Added === 0 && coplanarIncidentCount === 0) {
+      if (coplanarIncidentCount === 0) {
         // A plane lying on a solid face is shown as that face, not as a patch: the face is its displayed region.
         const faceOfPlane = solidFaces.find((f) => f.verts.every((v) => isPointOnPlaneExactOrFloat(null, v, planeObj)));
         const patchPoly = faceOfPlane
@@ -7949,6 +8006,43 @@ export function shortSym(o: SceneObject | undefined, scene?: Pick<Scene3D, "obje
     }
   }
   return lbl;
+}
+
+function sameXyz(a: readonly unknown[] | null | undefined, b: readonly unknown[] | null | undefined): boolean {
+  if (!a || !b || a.length !== 3 || b.length !== 3) return false;
+  return a.every((v, i) => Math.abs(toNumber(v as never) - toNumber(b[i] as never)) < 1e-9);
+}
+
+/** Đoạn thẳng là bán kính của đường tròn thiết diện `circle`: một đầu tại tâm, đầu kia nằm trên đường tròn. */
+function isSectionCircleRadius(scene: Pick<Scene3D, "objects">, circle: SceneObject, seg: SceneObject): boolean {
+  if (circle.type !== "circle3" || !circle.center || !circle.radius_sq || seg.type !== "segment3") return false;
+  const ends = (seg.endpoint_ids ?? []).map((id) => scene.objects.find((o) => o.id === id));
+  if (ends.length !== 2 || ends.some((p) => p?.type !== "point3" || !p.xyz)) return false;
+  const c = circle.center.map((v) => toNumber(v as never));
+  const r2 = toNumber(circle.radius_sq as never);
+  const atCenter = ends.findIndex((p) => sameXyz(p!.xyz, circle.center));
+  if (atCenter < 0) return false;
+  const q = ends[1 - atCenter]!.xyz!.map((v) => toNumber(v as never));
+  const d2 = (q[0]! - c[0]!) ** 2 + (q[1]! - c[1]!) ** 2 + (q[2]! - c[2]!) ** 2;
+  return Math.abs(d2 - r2) <= 1e-7 * Math.max(1, r2);
+}
+
+/** Các cặp điểm có tên (U, V) mà `pt` là trung điểm của UV (so toạ độ hiển thị: phép affine giữ trung điểm). */
+function midpointParentPairs(scene: Pick<Scene3D, "objects">, pt: SceneObject): [string, string][] {
+  if (pt.type !== "point3" || !pt.xyz) return [];
+  const named = scene.objects.filter(
+    (o) => o.type === "point3" && o.id !== pt.id && Boolean(o.xyz) && !isSubEntity(o.id) && isCompactPointSym(shortSym(o)),
+  );
+  const p = pt.xyz.map((v) => toNumber(v as never));
+  const out: [string, string][] = [];
+  for (let i = 0; i < named.length; i += 1) {
+    for (let j = i + 1; j < named.length; j += 1) {
+      const u = named[i]!.xyz!.map((v) => toNumber(v as never));
+      const v = named[j]!.xyz!.map((x) => toNumber(x as never));
+      if (p.every((c, k) => Math.abs(c - (u[k]! + v[k]!) / 2) < 1e-9)) out.push([named[i]!.id, named[j]!.id]);
+    }
+  }
+  return out;
 }
 
 function findPolygonDiagonalIntersectionRelation(
@@ -9440,6 +9534,8 @@ export function findLinePlaneIntersectionMidpoint(
   ptObj: SceneObject,
 ): {
   lineSym: string;
+  /** The line's own name when the problem gives one (`d`, `Δ`), else `lineSym`: for titles, not segment wording. */
+  lineName: string;
   planeSym: string;
   segA?: string;
   segB?: string;
@@ -9504,8 +9600,12 @@ export function findLinePlaneIntersectionMidpoint(
     }
   }
   const planeNotation = pl.notation?.trim() || shortSym(pl);
+  const lineSym = segA && segB && segA.length <= 2 && segB.length <= 2 ? `${segA}${segB}` : shortSym(ln);
+  // A line the problem names itself (`d`, `Δ`) keeps that name in titles; segment wording still uses the endpoints.
+  const lineName = /^[a-zΔα-ω]/u.test(ln.notation?.trim() ?? "") ? ln.notation!.trim() : lineSym;
   return {
-    lineSym: segA && segB && segA.length <= 2 && segB.length <= 2 ? `${segA}${segB}` : shortSym(ln),
+    lineSym,
+    lineName,
     planeSym: planeNotation.startsWith("(") ? planeNotation : `(${planeNotation})`,
     segA,
     segB,
@@ -11169,7 +11269,7 @@ function exactDirectionOfLinear(
  * the same `min_step`). `step` undefined = no step context. */
 export function isPerpendicularWitnessRoleGated(o: SceneObject, step: number | undefined): boolean {
   const minStep = o.perpendicular_witness?.min_step;
-  return typeof minStep === "number" && step !== undefined && step < minStep && o.origin === "given";
+  return typeof minStep === "number" && step !== undefined && step < minStep && isGivenOrigin(o);
 }
 
 export function isCertifiedPerpendicularLinearObject(
@@ -11179,7 +11279,8 @@ export function isCertifiedPerpendicularLinearObject(
   if (o.type !== "line3" && o.type !== "segment3") return false;
   if (hasUncertifiedObjectSource(o)) return false;
   const exactScene = exactSceneOriginOf(scene);
-  if (!isWitnessProvenAndOrthogonal(exactScene, o)) return false;
+  const exactObj = exactScene.objects.find((x) => x.id === o.id) ?? o;
+  if (!isWitnessProvenAndOrthogonal(exactScene, exactObj)) return false;
 
   const roles = o.formation_roles ?? [];
   const isLatBoundary = (x: SceneObject): boolean =>
@@ -11220,7 +11321,8 @@ export function isCertifiedPerpendicularLinearObject(
   for (const [fromId, footId] of [pair, [pair[1], pair[0]] as [string, string]]) {
     const footPt = byId.get(footId);
     if (!footPt || footPt.origin !== "derived" || hasUncertifiedObjectSource(footPt)) continue;
-    if (footPt.perpendicular_witness?.from === fromId && isWitnessProvenAndOrthogonal(exactScene, footPt)) {
+    const exactFootPt = exactById.get(footId) ?? footPt;
+    if (footPt.perpendicular_witness?.from === fromId && isWitnessProvenAndOrthogonal(exactScene, exactFootPt)) {
       return true;
     }
     const fDeps = footPt.depends ?? [];
@@ -11342,8 +11444,12 @@ export function isStudiedSpatialLineOrSegment(
       ) {
         return true;
       }
+      // An angle between two PLANES studies no line: the edges it depends on only carry those planes (LA_06: AB in
+      // [S, BC, A]); its edge line is studied through `isPrimarySpatialLine`.
+      const planePlaneAngle = ["angle_plane_plane", "dihedral_angle"].includes(String(cand.annotation?.goal_kind ?? ""));
       if (
         cand.annotation?.kind === "angle"
+        && !planePlaneAngle
         && cand.value !== "0"
         && qDeps.some((id) => matchingLineIds.has(id))
       ) {
@@ -11512,16 +11618,42 @@ export function resolveCertifiedRightAngleMarkers(
     });
   };
 
+  const visIdSet = new Set(visibleObjects.map((v) => v.id));
+  const hasSolidVisible = visibleObjects.some((v) => v.type === "solid" || v.type === "curved_solid");
+  const isTargetVisibleForWitness = (targetId: string | undefined | null): boolean => {
+    if (!targetId) return true;
+    const tgt = byId.get(targetId);
+    if (!tgt) return true;
+    if (tgt.type === "plane3") {
+      if (isDuplicateOfSolidFace(scene as Scene3D, tgt) && hasSolidVisible) return true;
+      if (options?.stepIndex !== undefined && isObjectActiveAtStepByContract(scene as Scene3D, tgt, options.stepIndex) === false) {
+        return false;
+      }
+      return visIdSet.has(targetId);
+    }
+    if (tgt.type === "line3" || tgt.type === "segment3") {
+      if (hasVisibleLinearCarrier(tgt)) return true;
+      if (options?.stepIndex !== undefined && isObjectActiveAtStepByContract(scene as Scene3D, tgt, options.stepIndex) === false) {
+        return false;
+      }
+      return visIdSet.has(targetId);
+    }
+    return true;
+  };
+
   const emitObjectWitness = (vo: SceneObject): void => {
-    if (!isWitnessProvenAndOrthogonal(exactScene, vo)) return;
     const exVo = exactById.get(vo.id) ?? vo;
+    if (!isWitnessProvenAndOrthogonal(exactScene, exVo)) return;
     const wDisp = vo.perpendicular_witness ?? vo.annotation?.witness;
     const wEx = exVo.perpendicular_witness ?? exVo.annotation?.witness ?? wDisp;
     if (!wDisp || !wEx) return;
     if (typeof wDisp.min_step === "number" && options?.stepIndex !== undefined && options.stepIndex < wDisp.min_step) {
       return;
     }
-    if (wDisp.foot && wDisp.marker?.u && wDisp.marker?.v && wEx.marker?.u && wEx.marker?.v) {
+    if (
+      wDisp.foot && wDisp.marker?.u && wDisp.marker?.v && wEx.marker?.u && wEx.marker?.v
+      && isTargetVisibleForWitness(wDisp.on)
+    ) {
       pushMarker(
         `perp:${vo.id}:1`,
         wDisp.foot_id ?? null,
@@ -11542,6 +11674,7 @@ export function resolveCertifiedRightAngleMarkers(
       && wDisp.second.marker?.v
       && wEx.second?.marker?.u
       && wEx.second?.marker?.v
+      && isTargetVisibleForWitness(wDisp.second.on)
     ) {
       pushMarker(
         `perp:${vo.id}:2`,
@@ -11567,6 +11700,13 @@ export function resolveCertifiedRightAngleMarkers(
   // B. Đại lượng trung gian kiểm chứng `cos² = 0` giữa hai đường/đoạn thực sự đang có mặt trên hình
   for (const q of scene.objects) {
     if (q.type !== "quantity" || q.value !== "0" || hasUncertifiedObjectSource(q)) continue;
+    if (
+      options?.stepIndex !== undefined
+      && !visIdSet.has(q.id)
+      && isObjectActiveAtStepByContract(scene as Scene3D, q, options.stepIndex) === false
+    ) {
+      continue;
+    }
     const linDeps = (q.depends ?? [])
       .map((id) => byId.get(id))
       .filter((d): d is SceneObject => Boolean(d && (d.type === "line3" || d.type === "segment3") && !hasUncertifiedObjectSource(d)));
@@ -12083,10 +12223,10 @@ function angleGoalLabel(q: SceneObject): string {
 }
 
 /** Nhãn các góc mà renderer (`angleConstructionsAt`) bắt đầu vẽ trong khoảng bước (from, to]. */
-function anglesFirstDrawnIn(scene: Scene3D, from: number, to: number): string[] {
+function anglesFirstDrawnIn(scene: Scene3D, from: number, to: number): SceneObject[] {
   const presentAt = (k: number) => new Set(objectsAt(scene, k).map((o) => o.id));
   const before = new Set(from >= 0 ? angleConstructionQuantitiesAt(scene, from, presentAt(from)).map((q) => q.id) : []);
-  return angleConstructionQuantitiesAt(scene, to, presentAt(to)).filter((q) => !before.has(q.id)).map(angleGoalLabel);
+  return angleConstructionQuantitiesAt(scene, to, presentAt(to)).filter((q) => !before.has(q.id));
 }
 
 function buildPedagogicalNarrationForRange(
@@ -12156,7 +12296,21 @@ function buildPedagogicalNarrationForRange(
     ).values(),
   ];
   const lastEv = effectiveEvents[effectiveEvents.length - 1] ?? scene.events[anchor];
-  const primaryId = lastEv?.object ?? lastEv?.objects?.[0] ?? null;
+  const lastId = lastEv?.object ?? lastEv?.objects?.[0] ?? null;
+  // A segment that completes an operation of this step (the foot's perpendicular, a section circle's radius) is
+  // part of that operation: the step is named after the operation, not after the segment.
+  const lastObj = lastId ? byId.get(lastId) : undefined;
+  const ownerOfCompletingSegment = lastObj?.type === "segment3"
+    ? effectiveObjs.find((o) => {
+        if (o.id === lastObj.id) return false;
+        const ends = lastObj.endpoint_ids ?? lastObj.depends ?? [];
+        if (o.type === "point3" && /project/u.test(o.producer ?? "")) {
+          return ends.includes(o.id) && ends.includes(o.depends?.[0] ?? "");
+        }
+        return o.type === "circle3" && isSectionCircleRadius(scene, o, lastObj);
+      })
+    : undefined;
+  const primaryId = ownerOfCompletingSegment?.id ?? lastId;
   const primaryObj = primaryId ? byId.get(primaryId) : undefined;
 
   // 0s. Các bước trung gian dựng hình cầu cắt mặt phẳng (§3.3: `H, IH` và `M, IM, HM`)
@@ -12176,12 +12330,12 @@ function buildPedagogicalNarrationForRange(
       const pName = onPlane ? formatPlaneDisplayNotation(onPlane, scene) : "mặt phẳng cắt";
       if ((distSeg.display_group ?? []).includes("sphere_plane_tangent")) {
         // d = R: không có đường tròn giao tuyến; chân vuông góc (đã dựng ở bước trước) là điểm chung duy nhất.
-        const title = `Nối bán kính ${symI}${symH} tới tiếp điểm ${symH}`;
-        const subtitle = `Hạ ${symI}${symH} ⊥ ${pName} tại ${symH}; ${symI}${symH} bằng bán kính nên ${symH} là điểm chung duy nhất (tiếp điểm) của mặt cầu và ${pName}`;
+        const title = `Hạ ${symI}${symH} ⊥ ${pName}`;
+        const subtitle = `${symI}${symH} bằng bán kính nên ${symH} là điểm chung duy nhất (tiếp điểm) của mặt cầu và ${pName}.`;
         return { title, subtitle, label: title };
       }
-      const title = `Xác định hình chiếu vuông góc ${symH} của tâm ${symI} và đoạn ${symI}${symH}`;
-      const subtitle = `Hạ ${symI}${symH} ⊥ ${pName} tại ${symH}; điểm ${symH} là tâm của đường tròn giao tuyến trên ${pName}`;
+      const title = `Hạ ${symI}${symH} ⊥ ${pName}`;
+      const subtitle = `${symH} là hình chiếu vuông góc của ${symI} lên ${pName}, cũng là tâm của đường tròn giao tuyến.`;
       return { title, subtitle, label: title };
     }
     const sphRadSeg = effectiveObjs.find(
@@ -12730,22 +12884,32 @@ function buildPedagogicalNarrationForRange(
         const verb = hasPriorFoundation ? "Hoàn thiện" : "Dựng";
         const rawBallLabel = primaryObj.label && !/^\([A-Za-z0-9_′']+\)$/u.test(primaryObj.label.trim()) ? primaryObj.label : "";
         const cleanBallNoun = lowerLeadingVietnameseNoun(rawBallLabel || "mặt cầu");
+        // the engine's relation word ("Mặt cầu nội tiếp S.ABC") stays in the title once the centre is named
+        const ballRel = /(?:nội|ngoại)\s+tiếp\s+[A-Z][A-Z0-9′'.]*/u.exec(rawBallLabel)?.[0];
         const title = centerSym
           ? rimSym
             ? `${verb} mặt cầu${parenSym ? ` ${parenSym}` : ""} tâm ${centerSym} đi qua ${rimSym}`
             : refSym
               ? `${verb} mặt cầu${parenSym ? ` ${parenSym}` : ""} tâm ${centerSym}, bán kính R = ${centerSym}${refSym}`
-              : `${verb} mặt cầu${parenSym ? ` ${parenSym}` : ""} tâm ${centerSym}`
+              : `${verb} mặt cầu${parenSym ? ` ${parenSym}` : ballRel ? ` ${ballRel}` : ""} tâm ${centerSym}`
           : `${verb} ${parenSym ? `mặt cầu ${parenSym}` : cleanBallNoun}${rimSym && !cleanBallNoun.includes(rimSym) ? ` đi qua ${rimSym}` : ""}`;
+        const hostSolid = sphereRole === "CIRCUMSCRIBED_SPHERE"
+          ? scene.objects.find((o) => o.type === "solid" && (o.vertex_ids?.length ?? 0) >= 4)
+          : undefined;
+        const hostVertexSyms = (hostSolid?.vertex_ids ?? []).map((id) => shortSym(byId.get(id))).filter((s) => isCompactPointSym(s));
         return {
           title,
-          subtitle: rimSym && centerSym
+          subtitle: centerSym && hostVertexSyms.length >= 4
+            ? `${hostVertexSyms.map((v) => `${centerSym}${v}`).join(" = ")} = R.`
+            : rimSym && centerSym
             ? `Đặt tâm ${centerSym}, nối bán kính R = ${centerSym}${rimSym} rồi quay đường tròn lớn quanh đường kính chứa bán kính để dựng mặt cầu (phân biệt mặt cầu và khối cầu)`
             : refSym && centerSym
               ? `Đặt tâm ${centerSym}, mở bán kính R = ${centerSym}${refSym} và quay đường tròn lớn quanh đường kính trong mặt phẳng chứa bán kính để dựng mặt cầu`
               : rimSym
                 ? `Xác định mặt cầu đi qua ${rimSym} từ tâm vừa dựng bằng phép quay đường tròn lớn quanh đường kính chứa bán kính`
-                : `Xác định mặt cầu${parenSym ? ` ${parenSym}` : centerSym ? ` tâm ${centerSym}` : ""} từ tâm và bán kính (phân biệt lớp vỏ mặt cầu với phần khối bên trong)`,
+                : centerSym
+                  ? `Mặt cầu gồm các điểm cách ${centerSym} một khoảng bằng bán kính R.`
+                  : `Xác định mặt cầu${parenSym ? ` ${parenSym}` : ""} từ tâm và bán kính (phân biệt lớp vỏ mặt cầu với phần khối bên trong)`,
           label: title,
         };
       }
@@ -12943,9 +13107,28 @@ function buildPedagogicalNarrationForRange(
             ? visNow.some((so) => so.id === dedicatedPerpSeg.id)
             : Boolean(primaryObj.perpendicular_witness);
           // Chân không có tên ngắn (nhãn là mô tả "Hình chiếu của I lên (ABC)") thì không chèn vào câu — câu đã nói đủ.
-          const title = `Hạ hình chiếu vuông góc${isCompactPointSym(sym) ? ` ${sym}` : ""} của ${shortSym(fromObj)} lên ${onName}`;
-          const subtitle = coincPt
-            ? `Chân vuông góc ${sym} trùng ${shortSym(coincPt)} (${shortSym(fromObj)}${shortSym(coincPt)} ⊥ ${onName}); khoảng cách từ ${shortSym(fromObj)} đến ${onName} được biểu diễn bởi đoạn ${shortSym(fromObj)}${shortSym(coincPt)}`
+          // Bước đã gồm cả đoạn vuông góc (cùng thao tác hạ) thì gọi theo đoạn ấy, như bài sinh tự động: "Hạ AH ⊥ (SBC)".
+          const segInStep = Boolean(
+            dedicatedPerpSeg
+            && isCompactPointSym(sym)
+            && hasPerpSegVisibleNow
+            && !objectsAt(scene, Math.max(0, startAnchor - 1)).some((so) => so.id === dedicatedPerpSeg.id),
+          );
+          const cpW = dedicatedPerpSeg?.perpendicular_witness ?? dedicatedPerpSeg?.annotation?.witness;
+          const cpL1 = cpW?.relation === "common_perpendicular" && cpW.on ? byId.get(cpW.on) : undefined;
+          const cpL2 = cpW?.relation === "common_perpendicular"
+            ? (cpW.second?.on ? byId.get(cpW.second.on) : (cpW.from ? byId.get(cpW.from) : undefined))
+            : undefined;
+          const segName = `${shortSym(fromObj)}${sym}`;
+          const title = segInStep
+            ? `Hạ ${segName} ⊥ ${onName}`
+            : `Hạ hình chiếu vuông góc${isCompactPointSym(sym) ? ` ${sym}` : ""} của ${shortSym(fromObj)} lên ${onName}`;
+          const subtitle = segInStep && cpL1 && cpL2
+            ? `${segName} ⊥ ${shortSym(cpL1)} và ${segName} ⊥ ${shortSym(cpL2)} nên ${segName} là đoạn vuông góc chung của ${shortSym(cpL1)} và ${shortSym(cpL2)}.`
+            : segInStep && !coincPt
+              ? `${sym} là hình chiếu vuông góc của ${shortSym(fromObj)} lên ${onName}.`
+              : coincPt
+            ? `Chân vuông góc${isCompactPointSym(sym) ? ` ${sym}` : ""} trùng ${shortSym(coincPt)} (${shortSym(fromObj)}${shortSym(coincPt)} ⊥ ${onName}); khoảng cách từ ${shortSym(fromObj)} đến ${onName} được biểu diễn bởi đoạn ${shortSym(fromObj)}${shortSym(coincPt)}`
             : hasPerpSegVisibleNow
               ? `Kẻ ${shortSym(fromObj)}${sym} ⊥ ${onName} tại chân vuông góc ${sym}; đoạn vuông góc ${shortSym(fromObj)}${sym} biểu diễn khoảng cách từ ${shortSym(fromObj)} đến ${onName}`
               : `Điểm ${sym} thuộc ${onName} sao cho đường thẳng qua ${shortSym(fromObj)} và ${sym} vuông góc với ${onName}`;
@@ -12974,7 +13157,7 @@ function buildPedagogicalNarrationForRange(
             : `Kéo dài ${interRel.lineSym} cắt ${interRel.planeSym}`
           : !compactInterSym || /^giao\s+điểm\b/iu.test(sym)
             ? `Xác định giao điểm của ${interRel.lineSym} và ${interRel.planeSym}`
-            : `Xác định giao điểm ${sym} = ${interRel.lineSym} ∩ ${interRel.planeSym}`;
+            : `Xác định giao điểm ${sym} = ${interRel.lineName} ∩ ${interRel.planeSym}`;
         let subtitle = `Tìm giao điểm của đường thẳng ${interRel.lineSym} với mặt phẳng ${interRel.planeSym}`;
         if (interRel.isCoincidentEndpoint && interRel.coincidentSym) {
           subtitle = compactInterSym
@@ -13117,7 +13300,11 @@ function buildPedagogicalNarrationForRange(
         const exactLn = exactSceneOriginOf(scene).objects.find((o) => o.id === depLine.id) ?? depLine;
         if (!exactPl.normal || !exactLn.direction) return null;
         if (!vParallel(parseFracVec3(exactPl.normal), parseFracVec3(exactLn.direction))) return null;
-        return `${shortSym(byId.get(lPair[0]))}${shortSym(byId.get(lPair[1]))}`;
+        // Name the edge as the drawn segment is named (SA, not AS), matching the midpoint step.
+        const drawn = scene.objects.find(
+          (o) => o.type === "segment3" && o.notation && sameUnorderedPair(endpointPairOfLinear(o, byId) ?? ["", ""], lPair),
+        );
+        return drawn?.notation ?? `${shortSym(byId.get(lPair[0]))}${shortSym(byId.get(lPair[1]))}`;
       })();
       if (bisectedEdgeSym) {
         const title = `Dựng mặt phẳng trung trực ${pName} của cạnh ${bisectedEdgeSym}`;
@@ -13314,10 +13501,20 @@ function buildPedagogicalNarrationForRange(
         rawCutPlaneName && !rawCutPlaneName.startsWith("(") && !/^mặt\s+phẳng\b/iu.test(rawCutPlaneName)
           ? `mặt phẳng ${rawCutPlaneName}`
           : rawCutPlaneName;
+      // Bán kính của đường tròn thiết diện được dựng cùng bước (thao tác dựng đường tròn gồm tâm và bán kính).
+      const priorIds = new Set(startAnchor > 0 ? objectsAt(scene, startAnchor - 1).map((o) => o.id) : []);
+      const radiusSegs = objectsAt(scene, anchor).filter(
+        (o) => !priorIds.has(o.id) && o.type === "segment3" && isSectionCircleRadius(scene, primaryObj, o),
+      );
+      const centerPt = radiusSegs.length > 0
+        ? scene.objects.find((o) => o.type === "point3" && radiusSegs[0]!.endpoint_ids?.includes(o.id) && sameXyz(o.xyz, primaryObj.center))
+        : undefined;
       const title = (
-        planeDep && solidName
-          ? `Dựng ${kindLabel} giao của ${solidName} và ${cutPlanePhrase}`
-          : `Dựng ${kindLabel}`
+        centerPt && radiusSegs.length > 0
+          ? `Dựng ${kindLabel} tâm ${shortSym(centerPt)}, bán kính ${radiusSegs.map((o) => shortSym(o)).join(" = ")}`
+          : planeDep && solidName
+            ? `Dựng ${kindLabel} giao của ${solidName} và ${cutPlanePhrase}`
+            : `Dựng ${kindLabel}`
       ).replace(/«([^»]+)»/gu, "$1");
       const exactMathDesc = describeExactCurvedSectionMath(scene, primaryObj);
       return {
@@ -13390,6 +13587,37 @@ function buildPedagogicalNarrationForRange(
       const sym = shortSym(primaryObj);
       const segW = primaryObj.perpendicular_witness ?? primaryObj.annotation?.witness;
 
+      // Đường qua một điểm vuông góc với một mặt phẳng (trục Δ). Chỉ nói "cách đều" khi đã kiểm chính xác: chân
+      // trục cách đều (theo Gram của cảnh) mọi điểm có tên nằm trên mặt phẳng — khi đó Δ là trục đường tròn ngoại tiếp.
+      if (primaryObj.type === "line3" && (primaryObj.producer ?? "").split(".").includes("line_perpendicular_to_plane")) {
+        const ex = exactSceneOriginOf(scene);
+        const exById = new Map(ex.objects.map((o) => [o.id, o]));
+        const deps = (primaryObj.depends ?? []).map((id) => exById.get(id) ?? byId.get(id));
+        const foot = deps.find((o): o is SceneObject => o?.type === "point3");
+        const pl = deps.find((o): o is SceneObject => o?.type === "plane3");
+        const footSym = foot ? shortSym(byId.get(foot.id) ?? foot) : "";
+        const plNot = pl ? pl.notation?.trim() || shortSym(pl) : "";
+        const plSym = plNot && !plNot.startsWith("(") ? `(${plNot})` : plNot;
+        const title = footSym && plSym ? `Dựng đường thẳng ${sym} qua ${footSym} vuông góc với ${plSym}` : `Dựng đường thẳng ${sym}`;
+        let subtitle = footSym && plSym ? `${sym} đi qua ${footSym} và ${sym} ⊥ ${plSym}` : "";
+        if (foot?.xyz && pl?.point && pl.normal) {
+          const f = parseFracVec3(foot.xyz);
+          const p0 = parseFracVec3(pl.point);
+          const n = parseFracVec3(pl.normal);
+          const onPlane = ex.objects.filter(
+            (o) => o.type === "point3" && o.id !== foot.id && !isSubEntity(o.id) && o.xyz
+              && isCompactPointSym(shortSym(byId.get(o.id) ?? o))
+              && fIsZero(metricDot(vSub(parseFracVec3(o.xyz), p0), n)),
+          );
+          const d2 = onPlane.map((o) => { const r = vSub(parseFracVec3(o.xyz!), f); return metricDot(r, r, ex.chart_metric); });
+          if (onPlane.length >= 3 && d2.every((x) => fEq(x, d2[0]!))) {
+            const names = onPlane.map((o) => shortSym(byId.get(o.id) ?? o)).join(", ");
+            subtitle = `${footSym} cách đều ${names} và ${sym} ⊥ ${plSym} nên mọi điểm trên ${sym} cách đều ${names} (${sym} là trục đường tròn ngoại tiếp)`;
+          }
+        }
+        return { title, subtitle, label: title };
+      }
+
       if (segW?.relation === "common_perpendicular") {
         const l1 = segW.on ? byId.get(segW.on) : undefined;
         const l2 = segW.second?.on ? byId.get(segW.second.on) : (segW.from ? byId.get(segW.from) : undefined);
@@ -13440,7 +13668,7 @@ function buildPedagogicalNarrationForRange(
         const fromObj = segW.from ? byId.get(segW.from) : undefined;
         const footPart = footObj && isCompactPointSym(shortSym(footObj)) ? ` tại ${shortSym(footObj)}` : "";
         const title = isTangentSpherePerpRadius && onName
-          ? `Kiểm chứng bán kính tiếp điểm ${sym} ⊥ ${onName}${footPart}`
+          ? `Bán kính ${sym} ⊥ ${onName}${footPart}`
           : onName
             ? `Hạ đoạn vuông góc ${sym} ⊥ ${onName}${footPart}`
             : `Hạ đoạn vuông góc ${sym}`;
@@ -13732,11 +13960,48 @@ function buildPedagogicalNarrationForRange(
         }
       }
       const title = `Dựng ${noun} ${sym}`;
-      const genericRole = !primaryObj.role || primaryObj.role === "Đường thẳng" || primaryObj.role === "Đoạn thẳng";
+      // Đoạn nối hai trung điểm của hai cạnh chung đỉnh là đường trung bình: lí do hình học thay cho "nối hai điểm".
+      if (depPts.length === 2) {
+        const pa = midpointParentPairs(scene, depPts[0]);
+        const pb = midpointParentPairs(scene, depPts[1]);
+        for (const [u1, w1] of pa) {
+          for (const [u2, w2] of pb) {
+            const shared = [u1, w1].find((x) => x === u2 || x === w2);
+            if (!shared) continue;
+            const a = u1 === shared ? w1 : u1;
+            const b = u2 === shared ? w2 : u2;
+            if (a === b) continue;
+            const [sa, sb, sw] = [a, b, shared].map((id) => shortSym(byId.get(id)));
+            return {
+              title,
+              subtitle: `${sym} là đường trung bình của tam giác ${sa}${sb}${sw} nên ${sym} ∥ ${sa}${sb}.`,
+              label: title,
+            };
+          }
+        }
+      }
+      // A segment from a projection foot F (of P onto a plane) to a point X of that plane is the projection of PX:
+      // it gives the angle between PX and the plane.
+      if (primaryObj.type === "segment3" && depPts.length === 2) {
+        for (const [f, x] of [[depPts[0], depPts[1]], [depPts[1], depPts[0]]] as const) {
+          const [from, planeId] = /project/u.test(f.producer ?? "") ? (f.depends ?? []) : [];
+          const plane = planeId ? byId.get(planeId) : undefined;
+          const src = from ? byId.get(from) : undefined;
+          if (plane?.type !== "plane3" || !src || !(x.depends ?? []).includes(plane.id)) continue;
+          const [fs, xs, ps] = [shortSym(f), shortSym(x), shortSym(src)];
+          const pName = formatPlaneDisplayNotation(plane, scene);
+          return {
+            title,
+            subtitle: `${fs}${xs} là hình chiếu vuông góc của ${ps}${xs} lên ${pName} nên góc ${ps}${xs}${fs} là góc giữa ${ps}${xs} và ${pName}.`,
+            label: title,
+          };
+        }
+      }
+      // A plain "join X and Y" adds nothing to the title: no mechanical subtitle for an obvious segment.
+      const mechanicalRole = /^(Đoạn thẳng|Đường thẳng)( nối \S+ và \S+)?$/u.test(primaryObj.role ?? "");
+      const genericRole = !primaryObj.role || mechanicalRole;
       const fallbackSub = depPts.length === 2
-        ? (primaryObj.type === "segment3"
-          ? `Nối hai điểm ${shortSym(depPts[0])} và ${shortSym(depPts[1])} tạo đoạn thẳng ${sym}`
-          : `Đường thẳng xác định đi qua hai điểm ${shortSym(depPts[0])} và ${shortSym(depPts[1])}`)
+        ? (primaryObj.type === "segment3" ? "" : `Đường thẳng xác định đi qua hai điểm ${shortSym(depPts[0])} và ${shortSym(depPts[1])}`)
         : `Xác định ${noun} ${sym} từ hai điểm đã dựng`;
       return {
         title,
@@ -14640,20 +14905,12 @@ function expandPrimaryCurvedFoundation(baseScene: Scene3D): { scene: Scene3D; di
           }
         }
         if (bestRefDisp) {
-          const usedSyms = new Set(
-            curScene.objects
-              .filter((o) => !isSubEntity(o.id))
-              .map((o) => o.notation?.trim() ?? o.reference?.trim() ?? "")
-              .filter(Boolean),
-          );
-          const symX = (["X", "K", "E", "F", "U"] as const).find((c) => !usedSyms.has(c)) ?? "X′";
+          // The problem names no point on the sphere: the radius end stays unnamed (no invented "X").
           const createdRefPt: SceneObject = {
             id: `${cs.id}__ref_pt`,
             type: "point3",
-            label: `Điểm tham chiếu ${symX}`,
-            notation: symX,
-            reference: symX,
-            role: `Điểm tham chiếu ${symX} thuộc mặt cầu dùng để mở bán kính từ tâm ${shortSym(centerPt)}`,
+            label: "Điểm trên mặt cầu",
+            role: `Điểm trên mặt cầu dùng để mở bán kính từ tâm ${shortSym(centerPt)}`,
             origin: "derived",
             authoritative: false,
             semantic_role: "AUXILIARY_CONSTRUCTION",
@@ -14670,15 +14927,15 @@ function expandPrimaryCurvedFoundation(baseScene: Scene3D): { scene: Scene3D; di
         }
       }
       if (centerPt?.xyz && rimPt?.xyz && !byId.has(`${cs.id}__radius`) && !hasExistingBallFoundationRadius()) {
-        const sym = `${shortSym(centerPt)}${shortSym(rimPt)}`;
         const isRefRadius = rimPt.id === `${cs.id}__ref_pt`;
+        const sym = isRefRadius ? "" : `${shortSym(centerPt)}${shortSym(rimPt)}`;
         insertedObjs.push({
           id: `${cs.id}__radius`,
           type: "segment3",
-          label: `Bán kính ${sym}`,
-          notation: sym,
+          label: isRefRadius ? "Bán kính R" : `Bán kính ${sym}`,
+          ...(sym ? { notation: sym } : {}),
           role: isRefRadius
-            ? `Đoạn bán kính tham chiếu ${sym} xác định độ mở mặt cầu từ tâm ${shortSym(centerPt)}`
+            ? `Bán kính R của mặt cầu từ tâm ${shortSym(centerPt)}`
             : `Bán kính nối tâm ${shortSym(centerPt)} với điểm ${shortSym(rimPt)} thuộc mặt cầu`,
           origin: "derived",
           authoritative: false,
@@ -18548,6 +18805,8 @@ export function buildPedagogicalConstructionPlan(
           return false;
         }
         if (o && o.type === "point3" && Boolean(o.perpendicular_witness) && Boolean(o.notation?.trim())) return false;
+        // A line through a point perpendicular to a plane (the axis Δ) is a construction of its own, not a join.
+        if (o && o.type === "line3" && (o.producer ?? "").split(".").includes("line_perpendicular_to_plane")) return false;
         return phu.get(id)?.loai === "dung";
       });
     if (
@@ -18808,6 +19067,76 @@ export function buildPedagogicalConstructionPlan(
           prevU.hasMeasurementOrResult = prevU.hasMeasurementOrResult || u.hasMeasurementOrResult;
           for (const id of u.createdVisualIds) priorConstructedIds.add(id);
           continue;
+        }
+      }
+    }
+
+    // (b2) Hạ hình chiếu là MỘT thao tác: đoạn nối điểm với chân vuông góc vừa hạ thuộc cùng bước với chân ấy
+    if (prevU && u.conclusionQuantityIds.length === 0 && nonDupIds.length === 1) {
+      const segObj = byId.get(nonDupIds[0]);
+      const ends = segObj?.type === "segment3" ? (segObj.endpoint_ids ?? segObj.depends ?? []) : [];
+      const footId = ends.length === 2
+        ? ends.find((id) => {
+            const f = byId.get(id);
+            const other = ends.find((e) => e !== id);
+            // A foot is recognised by its producer, or — for synthesized feet with no producer — by being defined only
+            // by (point, plane) and named as the foot in the segment's witness. A base vertex, centroid or base centre
+            // that happens to be a witness foot is its own construction, not a dropped perpendicular.
+            const w = segObj?.perpendicular_witness as { from?: string; foot_id?: string; on?: string } | undefined;
+            const isFoot = (/project/u.test(f?.producer ?? "") && f?.depends?.[0] === other)
+              || (!f?.producer && w?.foot_id === id && w?.from === other
+                && f?.depends?.length === 2 && f.depends[0] === other && f.depends[1] === w?.on);
+            return Boolean(f?.type === "point3" && isFoot && prevU.createdVisualIds.includes(id));
+          })
+        : undefined;
+      // Bán kính của đường tròn thiết diện vừa dựng thuộc chính bước dựng đường tròn ấy.
+      const circleRadius = segObj?.type === "segment3" && prevU.createdVisualIds.some((id) => {
+        const c = byId.get(id);
+        return c?.type === "circle3" && isSectionCircleRadius(workScene, c, segObj);
+      });
+      if (footId || circleRadius) {
+        prevU.eventIndices.push(...u.eventIndices);
+        prevU.createdVisualIds.push(...u.createdVisualIds);
+        prevU.absorbedAuxIds.push(...u.absorbedAuxIds);
+        for (const id of u.createdVisualIds) priorConstructedIds.add(id);
+        continue;
+      }
+    }
+
+    // (b3) Giao điểm của hai đoạn vừa nối (hai đường chéo AC, BD cắt nhau tại Q) là MỘT thao tác:
+    //      các bước chỉ nối một trong hai đoạn ngay trước đó được gộp vào bước xác định giao điểm.
+    // Presentation helpers synthesised for this step (`O__diag_2`, the second diagonal) do not count as own objects.
+    const ownIds = nonDupIds.filter((id) => !id.includes("__"));
+    if (u.conclusionQuantityIds.length === 0 && ownIds.length === 1) {
+      const pt = byId.get(ownIds[0]);
+      const lineDeps = pt?.type === "point3" && /intersect_line_line/u.test(pt.producer ?? "")
+        ? (pt.depends ?? []).map((id) => byId.get(id)).filter((d): d is SceneObject => Boolean(d && (d.type === "line3" || d.type === "segment3")))
+        : [];
+      // A midpoint step includes the segment it halves when that segment was drawn just before it, only for it.
+      const midHost = pt?.type === "point3" && /\.?midpoint$/u.test(pt.producer ?? "") && (pt.depends ?? []).length === 2
+        && (pt.depends ?? []).every((id) => byId.get(id)?.type === "point3")
+        ? [pt.depends![0]!, pt.depends![1]!] as [string, string]
+        : null;
+      const depPairs = midHost
+        ? [midHost]
+        : lineDeps.map((d) => endpointPairOfLinear(d, byId)).filter((p): p is NonNullable<typeof p> => Boolean(p));
+      const need = midHost ? 1 : 2;
+      if (depPairs.length === need) {
+        const absorbed: typeof consolidatedPedagogicalUnits = [];
+        while (absorbed.length < need) {
+          const cand = consolidatedPedagogicalUnits[consolidatedPedagogicalUnits.length - 1];
+          const candIds = cand?.createdVisualIds.filter((id) => !isDupFacePlaneId(id) && !workMeasOnlyIds.has(id)) ?? [];
+          const candSeg = candIds.length === 1 ? byId.get(candIds[0]) : undefined;
+          const candPair = candSeg?.type === "segment3" ? endpointPairOfLinear(candSeg, byId) : null;
+          if (!cand || cand.conclusionQuantityIds.length > 0 || !candPair || !depPairs.some((p) => sameUnorderedPair(p, candPair))) break;
+          absorbed.unshift(consolidatedPedagogicalUnits.pop()!);
+        }
+        if (absorbed.length === need) {
+          u.eventIndices.unshift(...absorbed.flatMap((a) => a.eventIndices));
+          u.createdVisualIds.unshift(...absorbed.flatMap((a) => a.createdVisualIds));
+          u.absorbedAuxIds.push(...absorbed.flatMap((a) => a.absorbedAuxIds));
+        } else {
+          consolidatedPedagogicalUnits.push(...absorbed);
         }
       }
     }
@@ -19681,11 +20010,17 @@ export function buildPedagogicalConstructionPlan(
       unit.absorbedAuxIds.length > 0 ? new Set(unit.absorbedAuxIds) : undefined,
     );
     // Bước đo góc gộp vào bước này vẫn VẼ phép dựng góc (cạnh, cung, dấu vuông) ⇒ tên bước phải nói điều đó.
-    for (const label of anglesFirstDrawnIn(orderedSemanticScene, startAnchor - 1, anchor)) {
-      if (!nar.title.includes(label)) {
+    for (const q of anglesFirstDrawnIn(orderedSemanticScene, startAnchor - 1, anchor)) {
+      const label = angleGoalLabel(q);
+      if (nar.title.includes(label)) continue;
+      if (/^Dựng đoạn thẳng \S+$/u.test(nar.title)) {
+        // The segment only completes the angle's arm: the step IS the angle construction.
+        nar.title = `Dựng ${label}`;
+        nar.subtitle = ANGLE_CONSTRUCTION_RULE[q.angle_construction?.relation ?? ""] ?? nar.subtitle;
+      } else {
         nar.title = `${nar.title}; dựng ${label}`;
-        nar.label = nar.title;
       }
+      nar.label = nar.title;
     }
     const ungrounded = ungroundedFreePointIdsAt(orderedSemanticScene, anchor);
     const auxHidden = auxiliaryHiddenAt(orderedSemanticScene, anchor, false, null);
@@ -20146,6 +20481,14 @@ export function buildPedagogicalConstructionPlan(
           epistemicCategory = isCertifiedGivenSceneObject(orderedSemanticScene, primaryObj) ? "given" : "constructed";
           operation = "Chia đoạn thẳng theo tỉ số đã cho";
           premise = `Đoạn thẳng ${midRel.aSym}${midRel.bSym} đã tồn tại; tỉ số ${fmtFrac(midRel.ratioFrac)} đề cho`;
+        } else if (targetIds.some((id) => {
+          const seg = outById.get(id);
+          return seg?.type === "segment3" && (seg.perpendicular_witness ?? seg.annotation?.witness)?.relation === "common_perpendicular";
+        })) {
+          // The projection step also draws the common perpendicular (one operation): it carries that theorem.
+          epistemicCategory = "derived";
+          operation = "Xác định đoạn vuông góc chung của hai đường thẳng chéo nhau";
+          premise = nar.subtitle || "Đoạn nối hai chân vuông góc thỏa đồng thời hai điều kiện vuông góc chính xác";
         } else if (primaryObj.perpendicular_witness) {
           epistemicCategory = "constructed";
           operation = "Hạ hình chiếu vuông góc";
@@ -20683,12 +21026,15 @@ function resolveStudentObjectPresentationCore(
         .map((id) => byId.get(id))
         .find((p): p is SceneObject => Boolean(p && p.type === "point3"));
       const cSym = centerPt && isCompactPointSym(shortSym(centerPt)) ? shortSym(centerPt) : "";
+      // The radius end is unnamed when the problem names no point on the sphere.
+      const named = isCompactPointSym(sym);
+      const who = named ? sym : "Điểm";
       return finalizeStudentObjectPresentation({
-        title: `Điểm tham chiếu ${sym}`,
+        title: named ? `Điểm tham chiếu ${sym}` : "Điểm trên mặt cầu",
         role: "Điểm phụ trợ",
         description: cSym
-          ? `${sym} thuộc mặt cầu tâm ${cSym}, dùng để biểu diễn bán kính ${cSym}${sym} = R.`
-          : `${sym} thuộc mặt cầu, dùng để biểu diễn độ mở bán kính R từ tâm.`,
+          ? `${who} thuộc mặt cầu tâm ${cSym}, dùng để biểu diễn bán kính ${named ? `${cSym}${sym}` : "R"}${named ? " = R" : ""}.`
+          : `${who} thuộc mặt cầu, dùng để biểu diễn độ mở bán kính R từ tâm.`,
         evidence: null,
         accentHex,
         hasCanvasHoverTooltip: true,
@@ -20863,9 +21209,9 @@ function resolveStudentObjectPresentationCore(
     if (interRel) {
       const compactSym = isCompactPointSym(sym);
       const eqToken = compactSym
-        ? `${sym} = ${interRel.lineSym} ∩ ${interRel.planeSym}`
-        : `${interRel.lineSym} ∩ ${interRel.planeSym}`;
-      let body = `Giao điểm của ${interRel.lineSym} và ${interRel.planeSym} (${eqToken})`;
+        ? `${sym} = ${interRel.lineName} ∩ ${interRel.planeSym}`
+        : `${interRel.lineName} ∩ ${interRel.planeSym}`;
+      let body = `Giao điểm của ${interRel.lineName} và ${interRel.planeSym} (${eqToken})`;
       if (interRel.isCoincidentEndpoint && interRel.coincidentSym) {
         body = `Giao điểm ${interRel.lineSym} ∩ ${interRel.planeSym} · trùng đầu mút ${interRel.coincidentSym}`;
       } else if (interRel.isMidpoint && interRel.segA && interRel.segB) {
@@ -21296,10 +21642,14 @@ function resolveStudentObjectPresentationCore(
   if (obj.type === "segment3" || obj.type === "line3") {
     const sym = shortSym(obj);
     if (groups.includes("sphere_foundation_ref")) {
+      // An unnamed radius end (no point named on the sphere) leaves the radius named R only.
+      const named = Boolean(obj.notation);
       return finalizeStudentObjectPresentation({
-        title: `Bán kính tham chiếu ${sym}`,
+        title: named ? `Bán kính tham chiếu ${sym}` : "Bán kính R",
         role: "Bán kính tham chiếu",
-        description: `Đoạn nối tâm với điểm tham chiếu trên mặt cầu để biểu diễn độ mở bán kính ${sym} = R.`,
+        description: named
+          ? `Đoạn nối tâm với điểm tham chiếu trên mặt cầu để biểu diễn độ mở bán kính ${sym} = R.`
+          : "Đoạn nối tâm với một điểm trên mặt cầu để biểu diễn độ mở bán kính R.",
         evidence: null,
         accentHex,
         hasCanvasHoverTooltip: true,
@@ -24142,6 +24492,21 @@ function stripTrailingNumericAssignment(raw: string): string {
  * - `conciseRationale`: 1–2 quan hệ hình học trực tiếp nhất đã kiểm chứng trên ℚ³ (không dùng CSS line-clamp, không cắt chuỗi theo ký tự).
  * - `detailedEvidence`: Mọi phương trình giao tuyến từng mặt, quan hệ song song/vuông góc, tiền đề & giải thích chi tiết (truy cập qua "Xem giải thích").
  */
+/** The two section points on the cylinder's base circle (|P − O|² = R², exact), their midpoint, and whether it is O. */
+function cylinderBaseChord(
+  cyl: SceneObject,
+  pts: readonly FracVec3[],
+  chartMetric: Scene3D["chart_metric"],
+): { idx: [number, number]; mid: FracVec3; throughCentre: boolean } | null {
+  if (!cyl.anchor || !cyl.radius_sq) return null;
+  const o = parseFracVec3(cyl.anchor);
+  const r2 = parseExactFrac(cyl.radius_sq);
+  const onBase = pts.flatMap((p, i) => (fEq(metricDot(vSub(p, o), vSub(p, o), chartMetric), r2) ? [i] : []));
+  if (onBase.length !== 2) return null;
+  const mid = vScaleFrac([1n, 2n], vAdd(pts[onBase[0]!]!, pts[onBase[1]!]!));
+  return { idx: [onBase[0]!, onBase[1]!], mid, throughCentre: vIsZero(vSub(mid, o)) };
+}
+
 function computeExactPolygonNormal(
   polyObj: SceneObject,
   byId?: ReadonlyMap<string, SceneObject>,
@@ -24327,6 +24692,89 @@ export function buildPedagogicalStepNarration(
 
   const hostSolids = exactOrigin.objects.filter((o) => o.type === "solid");
   const hostCurvedSolids = exactOrigin.objects.filter((o) => o.type === "curved_solid");
+  // The axis-to-plane distance witness of a cylinder section parallel to the axis: OH from the base centre O to the
+  // midpoint H of the section's base chord AB (exact). OH ⊥ AB and OH ⊥ the axis ⇒ OH ⊥ (P).
+  for (const tid of step.targetIds) {
+    const pl = byId.get(tid);
+    if (pl?.type !== "plane3" || !pl.point || !pl.normal || step.targetIds.length !== 1) continue;
+    const [p0, n] = [parseFracVec3(pl.point), parseFracVec3(pl.normal)];
+    for (const cyl of hostCurvedSolids) {
+      if (cyl.curved_kind !== "cylinder" || !cyl.anchor || !cyl.radius_sq) continue;
+      const sec = exactOrigin.objects.find((poly) => poly.type === "polygon3" && poly.vertices?.length === 4
+        && poly.vertices.every((v) => fIsZero(metricDot(n, vSub(parseFracVec3(v), p0)))));
+      const chord = sec && cylinderBaseChord(cyl, sec.vertices!.map((v) => parseFracVec3(v)), exactOrigin.chart_metric);
+      if (!chord) continue;
+      // the chord exists ⇒ its midpoint is strictly inside the base circle: d < R is read off the exact chord itself
+      const pName = pl.notation ?? pl.label ?? "Mặt phẳng";
+      return {
+        actionTitle,
+        conciseRationale: chord.throughCentre
+          ? `${pName} đi qua trục của hình trụ.`
+          : `${pName} song song với trục của hình trụ và cách trục một khoảng nhỏ hơn bán kính đáy, nên cắt hình trụ.`,
+        detailedEvidence: [],
+      };
+    }
+  }
+  for (const tid of step.targetIds) {
+    const seg = byId.get(tid);
+    const ends = seg?.type === "segment3" ? [seg.point_a ?? seg.endpoints?.[0], seg.point_b ?? seg.endpoints?.[1]] : [];
+    if (!ends[0] || !ends[1]) continue;
+    for (const cyl of hostCurvedSolids) {
+      if (cyl.curved_kind !== "cylinder" || !cyl.anchor) continue;
+      const o = parseFracVec3(cyl.anchor);
+      const [e0, e1] = [parseFracVec3(ends[0]), parseFracVec3(ends[1])];
+      const h = vIsZero(vSub(e0, o)) ? e1 : vIsZero(vSub(e1, o)) ? e0 : null;
+      if (!h) continue;
+      for (const poly of exactOrigin.objects) {
+        if (poly.type !== "polygon3" || !poly.vertices || poly.vertices.length !== 4) continue;
+        const pts = poly.vertices.map((v) => parseFracVec3(v));
+        const chord = cylinderBaseChord(cyl, pts, exactOrigin.chart_metric);
+        if (!chord || chord.throughCentre || !vIsZero(vSub(chord.mid, h))) continue;
+        const symAt = (p: FracVec3): string => shortSym(exactOrigin.objects.find(
+          (x) => !isSubEntity(x.id) && x.type === "point3" && x.xyz && vIsZero(vSub(parseFracVec3(x.xyz), p))));
+        const [sO, sH, sA, sB] = [symAt(o), symAt(h), symAt(pts[chord.idx[0]]!), symAt(pts[chord.idx[1]]!)];
+        const plane = exactOrigin.objects.find((p) => p.type === "plane3" && p.point && p.normal
+          && pts.every((q) => fIsZero(metricDot(parseFracVec3(p.normal!), vSub(q, parseFracVec3(p.point!))))));
+        const pName = plane?.notation ?? plane?.label ?? "mặt phẳng thiết diện";
+        if (![sO, sH, sA, sB].every(Boolean)) continue;
+        const concise = `${sH} là trung điểm dây cung ${sA}${sB} nên ${sO}${sH} ⊥ ${sA}${sB}; ${sO}${sH} còn vuông góc với trục nên ${sO}${sH} ⊥ ${pName}. Vậy ${sO}${sH} là khoảng cách từ trục tới ${pName}.`;
+        return {
+          actionTitle,
+          conciseRationale: concise,
+          detailedEvidence: [`${sA}${sB} = 2·${sA}${sH} = 2√(R² − ${sO}${sH}²) (tam giác ${sO}${sH}${sA} vuông tại ${sH}).`],
+        };
+      }
+    }
+  }
+  // A bare segment the problem draws only for a measurement: say WHICH measurement — the distance it carries, or the
+  // backend-certified perpendicularity it witnesses (never inferred from a value or a name).
+  if (step.targetIds.length === 1 && !canonicalSubtitle) {
+    const seg = byId.get(step.targetIds[0]!);
+    const segPts = seg?.type === "segment3" ? [...new Set(seg.depends ?? [])] : [];
+    const segSym = seg ? shortSym(seg) : "";
+    if (segPts.length === 2 && segSym) {
+      const same = (ids: readonly string[]) => ids.length === 2 && ids.every((id) => segPts.includes(id));
+      const dist = exactOrigin.objects.find((q) => q.measured_quantity?.quantity_kind === "distance"
+        && same(q.measured_quantity.subject_ids));
+      const [sX, sY] = (dist?.measured_quantity?.subject_ids ?? segPts).map((id) => shortSym(byId.get(id)));
+      const perp = exactOrigin.objects.find((q) => q.measured_quantity?.certified_relation === "perpendicular_lines"
+        && (q.measured_quantity.subject_ids ?? []).some((lid) => same(byId.get(lid)?.depends ?? [])));
+      const otherLine = perp?.measured_quantity?.subject_ids.map((lid) => byId.get(lid))
+        .find((l) => !same(l?.depends ?? []));
+      const plane = exactOrigin.objects.find((p) => p.type === "plane3" && p.point && p.normal
+        && segPts.every((id) => {
+          const xyz = byId.get(id)?.xyz;
+          return xyz !== undefined
+            && fIsZero(metricDot(parseFracVec3(p.normal!), vSub(parseFracVec3(xyz), parseFracVec3(p.point!))));
+        }));
+      const concise = otherLine && shortSym(otherLine)
+        ? `${plane ? `${segSym} nằm trong ${shortSym(plane) || plane.notation}; ` : ""}${shortSym(otherLine)} ⊥ ${segSym} (đã kiểm chính xác).`
+        : dist && sX && sY
+          ? `${segSym} biểu diễn khoảng cách cần tính từ ${sX} đến ${sY}.`
+          : "";
+      if (concise) return { actionTitle, conciseRationale: concise, detailedEvidence: [] };
+    }
+  }
   const findClosedSectionTarget = (): SceneObject | undefined =>
     step.targetIds
       .map((id) => {
@@ -24686,6 +25134,13 @@ export function buildPedagogicalStepNarration(
     const cylHost = !curvedConcise ? hostCurvedSolids.find((cs) => cs.curved_kind === "cylinder") : undefined;
     if (cylHost && secPts.length === 4) {
       curvedConcise = `Mặt phẳng cắt hai đáy hình trụ theo hai dây cung song song và cắt mặt xung quanh theo hai đường sinh, khép kín thiết diện ${secNotation}.`;
+      const chord = cylinderBaseChord(cylHost, secPts.map((p) => parseFracVec3(p)), exactOrigin.chart_metric);
+      const cSyms = chord?.idx.map((i) => ptSymAt(secPts[i]!));
+      if (chord && cSyms?.every(Boolean)) {
+        curvedConcise = chord.throughCentre
+          ? `Mặt phẳng qua trục cắt đáy theo đường kính ${cSyms.join("")} và cắt mặt xung quanh theo hai đường sinh; thiết diện ${secNotation} là hình chữ nhật.`
+          : `Mặt phẳng song song với trục nên cắt đáy theo dây cung ${cSyms.join("")} (không qua tâm) và cắt mặt xung quanh theo hai đường sinh; thiết diện ${secNotation} là hình chữ nhật.`;
+      }
     }
 
     if (curvedConcise) {
@@ -24900,11 +25355,44 @@ export function buildPedagogicalStepNarration(
             )
           : undefined;
         const cSym = shortSym(cPt);
+        const c = cSym ? ` ${cSym}` : "";
+        // Only claim "intersection of the bisector planes" when at least two are actually drawn.
+        const bisectorPlanes = exactOrigin.objects.filter(
+          (p) => p.type === "plane3" && presentIdsAtAnchor.has(p.id) && /trung trực/iu.test(`${p.label ?? ""} ${p.role ?? ""}`),
+        ).length;
         pushSafeEvidence(
-          `Vì tâm${cSym ? ` ${cSym}` : ""} thuộc giao của các mặt phẳng trung trực nên cách đều toàn bộ các đỉnh của khối đa diện; mặt cầu tâm${cSym ? ` ${cSym}` : ""} đi qua các đỉnh là mặt cầu ngoại tiếp duy nhất.`,
+          bisectorPlanes >= 2
+            ? `Vì tâm${c} thuộc giao của các mặt phẳng trung trực nên cách đều toàn bộ các đỉnh của khối đa diện; mặt cầu tâm${c} đi qua các đỉnh là mặt cầu ngoại tiếp duy nhất.`
+            : `Vì tâm${c} cách đều toàn bộ các đỉnh của khối đa diện nên mặt cầu tâm${c} đi qua các đỉnh là mặt cầu ngoại tiếp duy nhất.`,
         );
       } else if (exTarget.type === "point3") {
         const pSym = shortSym(exTarget);
+        // Tâm = trục Δ ∩ mặt trung trực của một cạnh bên: nói "cách đều" chỉ khi khoảng cách (Gram) tới mọi đỉnh bằng nhau.
+        const ptDeps = (exTarget.depends ?? []).map((d) => byId.get(d));
+        const axisDep = ptDeps.find((o) => o?.type === "line3" && (o.producer ?? "").split(".").includes("line_perpendicular_to_plane"));
+        const medDep = ptDeps.find((o) => o?.type === "plane3" && (o.producer ?? "").split(".").includes("plane_perpendicular_to_line"));
+        const exPt = exactOrigin.objects.find((o) => o.id === exTarget.id);
+        const host = exactOrigin.objects.find((o) => o.type === "solid" && (o.vertex_ids?.length ?? 0) >= 4);
+        const verts = (host?.vertex_ids ?? []).map((id) => exactOrigin.objects.find((o) => o.id === id)).filter((o): o is SceneObject => Boolean(o?.xyz));
+        if (axisDep && medDep && pSym && exPt?.xyz && verts.length >= 4) {
+          const c = parseFracVec3(exPt.xyz);
+          const d2 = verts.map((v) => { const r = vSub(parseFracVec3(v.xyz!), c); return metricDot(r, r, exactOrigin.chart_metric); });
+          const edgeLine = (medDep.depends ?? []).map((d) => byId.get(d)).find((o) => o?.type === "line3" || o?.type === "segment3");
+          const edge = edgeLine ? endpointPairOfLinear(edgeLine, byId) : null;
+          if (d2.every((x) => fEq(x, d2[0]!)) && edge) {
+            const [a, b] = edge.map((id) => shortSym(byId.get(id)));
+            const medSym = medDep.notation?.trim() || shortSym(medDep);
+            // Name the edge as the drawn segment is named (SA, not AS), like the mediator-plane step.
+            const drawnEdge = byId.get(edgeLine!.id)?.type === "segment3" ? shortSym(edgeLine) : scene.objects.find(
+              (o) => o.type === "segment3" && o.notation && sameUnorderedPair(endpointPairOfLinear(o, byId) ?? ["", ""], edge),
+            )?.notation ?? `${a}${b}`;
+            const allVerts = verts.map((v) => shortSym(byId.get(v.id) ?? v)).join(", ");
+            pushSafeEvidence(
+              `Vì ${pSym} ∈ ${shortSym(axisDep)} nên ${pSym} cách đều các đỉnh của đáy; vì ${pSym} ∈ ${medSym} (mặt phẳng trung trực của ${drawnEdge}) nên ${pSym}${a} = ${pSym}${b}. Do đó ${pSym} cách đều ${allVerts}.`,
+            );
+            if (!conciseRationale || isParaphraseOrFillerRationale(actionTitle, conciseRationale)) conciseRationale = `${pSym} ∈ ${shortSym(axisDep)} và ${pSym} ∈ ${medSym} nên ${pSym} cách đều ${allVerts}.`;
+          }
+        }
         const hasBisectorDeps = (exTarget.depends ?? []).some((d) => {
           const dep = byId.get(d);
           return dep?.type === "plane3" && /trung trực/iu.test(`${dep.label ?? ""} ${dep.role ?? ""}`);
@@ -26443,4 +26931,68 @@ export function resolveVerifiedObjectRelations(
         ? `Có ${collected.length} quan hệ xác minh cho ${subjectLabel}`
         : "Chưa có dữ liệu quan hệ đã xác minh cho đối tượng này",
   };
+}
+
+/**
+ * Hợp nhất tập hình phụ đang ẩn giữa viewport 3D (`scene3d-view.tsx`) và Study Dock (`SimulationWorkspace.tsx`),
+ * giữ lại đúng những đối tượng phụ đang còn hiệu lực theo hợp đồng vòng đời hoặc đang đóng vai trò hiển thị
+ * ở bước `step` (mặt phẳng hỗ trợ thiết diện, bán kính nền mặt cầu, tia mở rộng, đường dựng đang hoạt động).
+ */
+export function resolveEffectiveHiddenAux(
+  scene: Scene3D,
+  step: number,
+  hiddenSet: Set<string>,
+  roles: ReturnType<typeof resolveStepVisualRoles>,
+): Set<string> {
+  if (hiddenSet.size === 0) return hiddenSet;
+  const present = objectsAt(scene, step);
+  const auxMap = auxiliaryObjects(scene);
+  const byObjId = new Map(scene.objects.map((o) => [o.id, o]));
+  const out = new Set(hiddenSet);
+  for (const id of hiddenSet) {
+    const obj = byObjId.get(id);
+    if (!obj) continue;
+    if (
+      obj.type === "plane3"
+      && roles.get(id)?.planeLifecycleStage === "consolidated_section_support"
+      && isObjectActiveAtStepByContract(scene, obj, step) !== false
+    ) {
+      out.delete(id);
+      continue;
+    }
+    if (
+      (obj.display_group ?? []).includes("sphere_foundation_ref")
+      && (roles.get(id)?.visible ?? false)
+      && isObjectActiveAtStepByContract(scene, obj, step) !== false
+    ) {
+      out.delete(id);
+      continue;
+    }
+    if (
+      obj.type === "line3"
+      && resolveLineDisplaySpan(scene, obj, present).mode === "extended_ray"
+      && (roles.get(id)?.visible ?? true)
+      && isObjectActiveAtStepByContract(scene, obj, step) !== false
+    ) {
+      out.delete(id);
+      continue;
+    }
+    const auxMeta = auxMap.get(id);
+    if (
+      (obj.type === "segment3" || obj.type === "line3")
+      && auxMeta?.loai === "dung"
+      && auxMeta.xongTai >= 0
+      && (roles.get(id)?.visible ?? false)
+      && isObjectActiveAtStepByContract(scene, obj, step) !== false
+    ) {
+      const depEndpoints = [...(obj.endpoint_ids ?? []), ...(obj.depends ?? [])]
+        .map((depId) => byObjId.get(depId))
+        .filter((dep): dep is SceneObject => Boolean(dep && dep.type === "point3"));
+      const usesHiddenPlaneAnchor = depEndpoints.some((pt) => laDiemPhuDungMatPhang(scene, pt, byObjId));
+      if (!usesHiddenPlaneAnchor) {
+        out.delete(id);
+      }
+    }
+  }
+  return out;
 }

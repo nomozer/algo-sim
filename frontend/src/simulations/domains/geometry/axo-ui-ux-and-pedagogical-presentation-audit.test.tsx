@@ -390,20 +390,22 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
     const step0 = spherePlan.steps[0]!;
     const finalAnchor = spherePlan.steps[spherePlan.steps.length - 1]!.anchor;
 
-    // 1. Mandatory repro object: Điểm tham chiếu X
+    // 1. Mandatory repro object: the radius end on the sphere. C178: the problem names no point on the sphere, so the
+    //    point stays unnamed (no invented "X") and is described by its role.
     const presX = resolveStudentObjectPresentation(spherePlan.scene, "cau__ref_pt", step0.anchor);
     expect(presX).not.toBeNull();
-    expect(presX!.title).toBe("Điểm tham chiếu X");
+    expect(spherePlan.scene.objects.find((o) => o.id === "cau__ref_pt")!.notation ?? "").toBe("");
+    expect(presX!.title).toBe("Điểm trên mặt cầu");
     expect(presX!.role).toBe("Điểm phụ trợ");
     expect(presX!.role.length).toBeLessThanOrEqual(26);
-    expect(presX!.description).toBe("X thuộc mặt cầu tâm I, dùng để biểu diễn bán kính IX = R.");
+    expect(presX!.description).toBe("Điểm thuộc mặt cầu tâm I, dùng để biểu diễn bán kính R.");
     expect(presX!.description).not.toBe(presX!.title);
     expect(presX!.description).not.toBe(presX!.role);
 
-    // 2. Reference radius IX
+    // 2. Reference radius (C178: unnamed radius end ⇒ the radius is named R, not an invented IX)
     const presIX = resolveStudentObjectPresentation(spherePlan.scene, "cau__radius", step0.anchor);
     expect(presIX).not.toBeNull();
-    expect(presIX!.title).toMatch(/Bán kính.*IX/u);
+    expect(presIX!.title).toBe("Bán kính R");
     expect(presIX!.role).toBe("Bán kính tham chiếu");
     expect(presIX!.role.length).toBeLessThanOrEqual(26);
     expect(presIX!.description).not.toBe(presIX!.role);
@@ -654,12 +656,13 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
     expect(SPHERE_FORMATION_DURATION_MS).toBeGreaterThanOrEqual(1200);
     expect(SPHERE_FORMATION_DURATION_MS).toBeLessThanOrEqual(1800);
 
-    // 2. External X collision check: sphere picks K instead of colliding with problem's X
+    // 2. External X collision check (C178): the synthesized radius end takes no name at all, so it can never collide
+    //    with the problem's own X — exactly one object is still called X.
     const extPlan = prepareScene(SPHERE_EXTERNAL_X_SCENE);
     const refPt = extPlan.scene.objects.find((o) => o.id === "ball_x__ref_pt");
     expect(refPt).toBeDefined();
-    expect(refPt!.notation).not.toBe("X");
-    expect(refPt!.notation).toBe("K");
+    expect(refPt!.notation ?? "").toBe("");
+    expect(extPlan.scene.objects.filter((o) => o.notation === "X")).toHaveLength(1);
 
     // 3. Future-step non-leakage & coordinate invariance across all steps of cau-cat-mat-phang and SPHERE_TANGENT_SCENE
     for (const raw of [sampleRawScene("cau-cat-mat-phang"), SPHERE_TANGENT_SCENE]) {
@@ -887,14 +890,14 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
     }
   });
 
-  it("Workstream G2 — Sphere single-step 4-beat formation timeline guards pre-existing vertices, triggers on Step-0 & forward step, and hides equator/shell until Beat 3", () => {
+  it("Workstream G2 — Sphere single-step 4-beat formation timeline guards pre-existing vertices, triggers on Step-0 & forward step, and keeps 3D translucent shell visible from Beat 0", () => {
     expect(SCENE3D_VIEW_SRC).toMatch(/if\s*\(prevPresentIds\.has\(pt\.id\)\)\s*continue;/);
     expect(SCENE3D_VIEW_SRC).toMatch(/\(!replayRequested\s*&&\s*buoc\s*!==\s*0\)\s*\|\|\s*reduced/);
     expect(SCENE3D_VIEW_SRC).toMatch(/const\s+forwardStep\s*=\s*buoc\s*>\s*prev\.buoc;/);
     expect(SCENE3D_VIEW_SRC).toMatch(/singleForwardPedStep/);
     expect(SCENE3D_VIEW_SRC).toMatch(/\(!forwardStep\s*&&\s*!isPlaying\s*&&\s*!replayRequested\)\s*\|\|\s*reduced/);
     expect(SCENE3D_VIEW_SRC).toMatch(/const\s+showRadiusBeat\s*=\s*formProg\s*>=\s*0\.22;/);
-    expect(SCENE3D_VIEW_SRC).toMatch(/\(formProg\s*-\s*0\.56\)\s*\/\s*0\.44/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/0\.30\s*\+\s*0\.70\s*\*/);
     expect(SCENE3D_VIEW_SRC).toMatch(/eqRim\.thayMesh\.visible\s*=\s*effectiveScale\s*>\s*0\.01;/);
     expect(SCENE3D_VIEW_SRC).toMatch(/eqRim\.khuatMesh\.visible\s*=\s*effectiveScale\s*>\s*0\.01;/);
   });
