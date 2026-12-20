@@ -147,8 +147,14 @@ def resolve_axo_tmp_root(subdir: str, *, repo_root: Path | None = None) -> Path:
     env_tmp = os.environ.get("AXO_TMP_ROOT")
     if env_tmp:
         return Path(env_tmp) / subdir
+    candidates: list[Path] = []
     storage = os.environ.get("AXO_STORAGE_ROOT")
     if storage:
-        return Path(storage) / "evidence" / "legacy-tmp" / subdir
+        candidates.append(Path(storage) / "evidence" / "legacy-tmp" / subdir)
     anchor = (repo_root or Path(__file__).resolve()).anchor or "/"
-    return Path(anchor) / "tmp" / subdir
+    anchor_tmp = Path(anchor) / "tmp" / subdir
+    candidates.append(anchor_tmp)
+    for cand in candidates:
+        if cand.exists():
+            return cand
+    return anchor_tmp
