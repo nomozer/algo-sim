@@ -7677,6 +7677,8 @@ export function classifyPolygonShapeWithProvenance(
         ...strArr(argsRec.vertices),
         ...strArr(argsRec.polygon),
         ...strArr(argsRec.base),
+        ...strArr(argsRec.bottom),
+        ...strArr(argsRec.top),
       ];
       const angleTokens = [
         ...polyTokens,
@@ -7719,6 +7721,39 @@ export function classifyPolygonShapeWithProvenance(
         }
         return { provenance: spOrigin === "derived" ? "DERIVED_VERIFIED" : "GIVEN", certifiedShape: expected, coordinateShape, weakerDeclared };
       }
+      if (
+        (kindNorm === "cube" || kindNorm === "regular_pyramid" || kindNorm === "regular_prism" || kindNorm === "regular_tetrahedron")
+        && (
+          matchesPolyTarget(strArr(argsRec.base))
+          || matchesPolyTarget(strArr(argsRec.bottom))
+          || matchesPolyTarget(strArr(argsRec.top))
+          || (kindNorm === "regular_tetrahedron" && strArr(argsRec.vertices).length === 4 && pts.length === 3)
+        )
+      ) {
+        const expected =
+          kindNorm === "cube"
+            ? "hình vuông"
+            : kindNorm === "regular_tetrahedron"
+              ? "tam giác đều"
+              : pts.length === 3
+                ? "tam giác đều"
+                : pts.length === 4
+                  ? "hình vuông"
+                  : pts.length === 6
+                    ? "lục giác đều"
+                    : null;
+        if (expected && coordinateShape === expected) {
+          return { provenance: spOrigin === "derived" ? "DERIVED_VERIFIED" : "GIVEN", certifiedShape: expected, coordinateShape, weakerDeclared };
+        }
+      }
+      if (
+        (kindNorm === "cuboid" || kindNorm === "rectangular_box")
+        && (matchesPolyTarget(strArr(argsRec.bottom)) || matchesPolyTarget(strArr(argsRec.top)) || matchesPolyTarget(strArr(argsRec.base)))
+      ) {
+        if (isCoordinateShapeConsistentWithWeakerDeclared("hình chữ nhật", coordinateShape)) {
+          return { provenance: spOrigin === "derived" ? "DERIVED_VERIFIED" : "GIVEN", certifiedShape: "hình chữ nhật", coordinateShape, weakerDeclared };
+        }
+      }
       const mappedWeaker =
         kindNorm === "rectangle"
           ? "hình chữ nhật"
@@ -7726,9 +7761,13 @@ export function classifyPolygonShapeWithProvenance(
             ? "hình thoi"
             : kindNorm === "parallelogram"
               ? "hình bình hành"
-              : kindNorm === "isosceles_triangle"
-                ? "tam giác cân"
-                : null;
+              : kindNorm === "right_trapezoid"
+                ? "hình thang vuông"
+                : kindNorm === "trapezoid"
+                  ? "hình thang"
+                  : kindNorm === "isosceles_triangle"
+                    ? "tam giác cân"
+                    : null;
       if (mappedWeaker && matchesPolyTarget(polyTokens)) {
         if (!isCoordinateShapeConsistentWithWeakerDeclared(mappedWeaker, coordinateShape)) {
           return { provenance: "CONTRADICTORY_OR_UNSUPPORTED", certifiedShape: null, coordinateShape, weakerDeclared };

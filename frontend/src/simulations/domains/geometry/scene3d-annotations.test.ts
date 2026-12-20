@@ -721,4 +721,34 @@ describe("nhân chứng hình chiếu (review I1)", () => {
     expect(analysis.givenDimensions.filter((x) => x.notation === "d(K, (Q))")).toHaveLength(1);
     expect(analysis.givenDimensions.find((x) => x.notation === "d(K, (Q))")?.valueDisplay).toBe("6a");
   });
+
+  it("preserves exact source radius variable r vs R in certifiedHybridGivenDimensions", () => {
+    const makeCone = (quote: string, radius: string) => {
+      const sc = {
+        free_objects: ["O", "K", "csolid_main"],
+        length_unit: "a",
+        objects: [
+          { id: "O", label: "O", notation: "O", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+          { id: "K", label: "K", notation: "K", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "8"] },
+          { id: "circle_base_bottom", label: "(O)", notation: "(O)", type: "circle3", render: "circle", origin: "given", producer: null, depends: ["O"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "16", surface_role: "BASE_REGION" },
+          { id: "csolid_main", label: "Hình nón", type: "curved_solid", curved_kind: "cone", render: "curved_solid", origin: "given", producer: null, depends: ["O", "K"], anchor: ["0", "0", "0"], apex_or_top: ["0", "0", "8"], radius_sq: "16", height_sq: "64" },
+        ],
+        events: [{ step_index: 0, action: "INIT", object: "csolid_main", objects: ["O", "K", "circle_base_bottom", "csolid_main"], depends: [], explanation: "Dựng hình nón." }],
+      } as unknown as Scene3D;
+      attachHybridViewToScene(sc, {
+        source_provenance: [
+          { id: "s1", fn: "curved_solid", verified: true, args: { kind: "cone", top: "K", radius, height: "8a" }, quotes: [quote] },
+        ],
+      });
+      return phanTichToanHocCuaCanh(sc);
+    };
+
+    const lowerR = makeCone("Cho hình nón đỉnh K có chiều cao h = 8a và bán kính đáy r = 4a", "4a");
+    expect(lowerR.givenDimensions.find((x) => x.label === "Bán kính đáy")?.notation).toBe("r");
+    expect(lowerR.givenDimensions.find((x) => x.label === "Bán kính đáy")?.valueDisplay).toBe("4a");
+
+    const upperR = makeCone("Cho hình nón đỉnh K có chiều cao h = 8a và bán kính đáy R = 6a", "6a");
+    expect(upperR.givenDimensions.find((x) => x.label === "Bán kính đáy")?.notation).toBe("R");
+    expect(upperR.givenDimensions.find((x) => x.label === "Bán kính đáy")?.valueDisplay).toBe("6a");
+  });
 });

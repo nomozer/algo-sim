@@ -3460,11 +3460,34 @@ def _derive_step_pedagogical_metadata(
             None,
         )
     if op_id == "op.midpoint_segment":
-        m_s = _sym(out_ids[0] if out_ids else "")
-        return (
-            f"{m_s or 'Trung điểm'} chia đôi đoạn thẳng thành hai đoạn có độ dài bằng nhau.",
-            f"Theo tính chất trung điểm, {m_s or 'điểm chia'} nằm giữa đoạn thẳng và cách đều hai đầu mút.",
-        )
+        m_oid = out_ids[0] if out_ids else ""
+        m_s = _sym(m_oid)
+        a_oid = str(in_ctx.get("a") or (in_ids[0] if len(in_ids) >= 1 else ""))
+        b_oid = str(in_ctx.get("b") or (in_ids[1] if len(in_ids) >= 2 else ""))
+        a_s, b_s = _sym(a_oid), _sym(b_oid)
+        ab_s = f"{a_s}{b_s}" if (a_s and b_s) else "đoạn thẳng"
+        if m_oid and proof_graph is not None:
+            for dn in proof_graph.nodes:
+                if dn.producing_operation_id == "op.circumscribed_sphere_polyhedron":
+                    dn_in = (dn.geometry_context or {}).get("inputs") or {}
+                    if dn_in.get("center") == m_oid:
+                        ax_oid = str(dn_in.get("axis") or "")
+                        ax_s = _sym(ax_oid) if ax_oid else "Δ"
+                        if m_s and a_s and b_s:
+                            return (
+                                f"{m_s} nằm trên trục {ax_s} và {m_s}{a_s} = {m_s}{b_s} nên {m_s} là tâm mặt cầu ngoại tiếp.",
+                                f"Trung điểm {m_s} của {ab_s} thuộc trục ngoại tiếp đáy {ax_s} nên cách đều các đỉnh đáy, đồng thời {m_s}{a_s} = {m_s}{b_s} nên cách đều mọi đỉnh của khối.",
+                            )
+            for dn in proof_graph.nodes:
+                if dn.producing_operation_id == "op.plane_through_point_perp_line":
+                    dn_in = (dn.geometry_context or {}).get("inputs") or {}
+                    if dn_in.get("point") == m_oid:
+                        if m_s and a_s and b_s:
+                            return (
+                                f"Lấy trung điểm {m_s} của {ab_s} làm điểm đi qua mặt phẳng trung trực của {ab_s}.",
+                                None,
+                            )
+        return (None, None)
     if op_id == "op.divide_segment_ratio":
         return (
             "Điểm chia theo tỉ số xác định giúp áp dụng định lý Thales và tính tỉ lệ đoạn thẳng.",
@@ -9523,7 +9546,9 @@ def compile_multiplan_scene3d_bundle(
     base_plan = plans[0] if plans else None
     metric_sig = repr(frame.chart_metric_strs)
     eff_u, _ = resolve_effective_display_length_unit(frame)
-    pt_sig = str(len(frame.problem_text or ""))
+    import hashlib
+
+    pt_sig = hashlib.sha256((frame.problem_text or "").encode("utf-8")).hexdigest()[:16]
     val_summaries: list[dict[str, Any]] = []
     passing_indices: list[int] = []
     raw_entries: list[tuple[Any, dict[str, Any], dict[str, Any], float, str, str, int, int]] = []
@@ -9635,7 +9660,9 @@ def compile_single_verified_plan_payload(
     pres_check = validate_presentation_step_graph(plan.proof_graph, plan.presentation_graph)
     metric_sig = repr(frame.chart_metric_strs)
     eff_u, _ = resolve_effective_display_length_unit(frame)
-    pt_sig = str(len(frame.problem_text or ""))
+    import hashlib
+
+    pt_sig = hashlib.sha256((frame.problem_text or "").encode("utf-8")).hexdigest()[:16]
     sc, val_rep, val_ms = _validate_and_cache_bundle_scene(
         frame, plan, metric_sig=metric_sig, eff_u=eff_u, pt_sig=pt_sig
     )

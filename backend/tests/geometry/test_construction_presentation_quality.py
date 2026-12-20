@@ -2896,6 +2896,59 @@ def test_curved_solid_composite_dynamic_constructions_and_lifecycle(monkeypatch:
     assert (bad_rd.get("status") or bad_body.get("status")) != "SERVED", bad_rd
 
 
+def test_source_notation_and_non_tautological_midpoint_explanations(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Source radius symbols (r vs R), clean cone apex labels (no duplicate 'đỉnh K đỉnh K'), and
+    role-grounded midpoint explanations (never tautological 'chia đôi đoạn thẳng') must hold across live plans."""
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+
+    # 1. Lowercase r vs uppercase R preservation and no doubled apex label
+    for prompt, expected_r_clause in (
+        (
+            "Cho hình nón đỉnh K có chiều cao h = 8a và bán kính đáy r = 4a. Tính bán kính mặt cầu ngoại tiếp hình nón đó.",
+            "bán kính r = 4a",
+        ),
+        (
+            "Cho hình nón đỉnh P có bán kính đáy R = 6a và chiều cao h = 8a. Tính diện tích mặt cầu ngoại tiếp hình nón đó.",
+            "bán kính R = 6a",
+        ),
+    ):
+        res = prepare_local_slm_v9_hybrid(prompt, mode_tag="local-only-scoped").run()
+        body = res.response if isinstance(res.response, dict) else {}
+        env = body.get("envelope") or {}
+        static_sc = env.get("scene3d") or {}
+        for st in (static_sc.get("formation") or {}).get("steps") or ():
+            lt = str(st.get("learner_text") or "")
+            assert "đỉnh K đỉnh K" not in lt and "đỉnh P đỉnh P" not in lt, lt
+        dc_sc = (env.get("alternative_plans") or [])[0]["scene3d"]
+        dc_steps = (dc_sc.get("formation") or {}).get("steps") or []
+        assert expected_r_clause in str(dc_steps[0].get("learner_text") or ""), dc_steps[0]
+
+    # 2. S.ABC circumsphere across all 3 plans: role-grounded midpoint reasoning, zero tautologies
+    pyr_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3a, BC = 4a, cạnh bên SA vuông góc với (ABC) và SA = 6a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+        mode_tag="local-only-scoped",
+    ).run()
+    pyr_alts = ((pyr_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    assert len(pyr_alts) >= 3
+    for pi, pl in enumerate(pyr_alts):
+        steps = ((pl.get("scene3d") or {}).get("formation") or {}).get("steps") or []
+        mid_steps = [st for st in steps if "trung điểm" in str(st.get("learner_text") or "").lower() and "ngoại tiếp tam giác" not in str(st.get("learner_text") or "").lower()]
+        assert mid_steps, (pi, [st.get("learner_text") for st in steps])
+        for ms in mid_steps:
+            sub = str(ms.get("pedagogical_subtitle") or "")
+            just = str(ms.get("justification_text") or "")
+            assert "chia đôi đoạn thẳng" not in sub.lower(), (pi, sub)
+            assert "tính chất trung điểm" not in just.lower(), (pi, just)
+        if pi == 0:
+            assert "tâm mặt cầu ngoại tiếp" in str(mid_steps[0].get("pedagogical_subtitle") or "").lower(), mid_steps[0]
+        else:
+            assert "mặt phẳng trung trực" in str(mid_steps[0].get("pedagogical_subtitle") or "").lower(), mid_steps[0]
+            assert "tâm mặt cầu ngoại tiếp" not in str(mid_steps[0].get("pedagogical_subtitle") or "").lower(), mid_steps[0]
+
+
+
 
 
 

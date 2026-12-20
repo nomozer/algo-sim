@@ -458,7 +458,11 @@ def _chuan_hoa_be_mat_khoi_cong(canh: dict[str, Any], trace: list[dict[str, Any]
     def _clean_curved_str(s: str, *, owner_ref: str | None = None) -> str:
         out = s
         for src, dst in thay_map:
-            out = out.replace(src, dst)
+            if dst.startswith(src) and len(dst) > len(src):
+                suffix = dst[len(src):]
+                out = re.sub(re.escape(src) + r"(?!" + re.escape(suffix) + r")", lambda _: dst, out)
+            else:
+                out = out.replace(src, dst)
         if single_ball:
             out = out.replace("Diện tích mặt cong của ", "Diện tích của ").replace("diện tích mặt cong của ", "diện tích của ")
         ref_use = owner_ref or single_ref

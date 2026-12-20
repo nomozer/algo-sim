@@ -3983,6 +3983,12 @@ export function certifiedHybridGivenDimensions(
         : null);
       const rVal = typeof args?.radius === "string" ? args.radius.trim() : "";
       const hVal = typeof args?.height === "string" ? args.height.trim() : "";
+      const quoteText = Array.isArray(sp.quotes) ? sp.quotes.join(" ") : "";
+      const radSymMatch =
+        /bán\s+kính(?:\s+(?:đáy|mặt\s+cầu|hình\s+cầu|đường\s+tròn\s+đáy))?\s*(?:là\s+|bằng\s+)?([rR])\s*=/iu.exec(quoteText)
+        ?? /(?:^|[^\p{L}0-9_])([rR])\s*=/u.exec(quoteText)
+        ?? /bán\s+kính(?:\s+(?:đáy|mặt\s+cầu|hình\s+cầu|đường\s+tròn\s+đáy))?\s+([rR])(?=$|[\s,.;:)=])/iu.exec(quoteText);
+      const radiusNotation = radSymMatch?.[1] === "r" ? "r" : "R";
       if (rVal) {
         const radSubj = baseCircle?.id ?? solidObj?.id ?? centerPt?.id;
         if (radSubj && !seenSeg.has(`curved_r:${radSubj}`)) {
@@ -3991,7 +3997,7 @@ export function certifiedHybridGivenDimensions(
             id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:radius:${radSubj}`,
             subjectIds: [radSubj],
             anchor: "solid",
-            notation: "R",
+            notation: radiusNotation,
             label: solidObj?.curved_kind === "ball" ? "Bán kính mặt cầu" : "Bán kính đáy",
             valueDisplay: rVal,
           });

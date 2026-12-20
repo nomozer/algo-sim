@@ -2334,7 +2334,16 @@ def append_missing_source_planes_and_collect_init_steps(
             if pl_gid in explicit_source_plane_ids:
                 explicit_source_plane_ids.remove(pl_gid)
 
-        r_note = f", bán kính {r_str}" if r_str else ""
+        _rad_sym_m = (
+            re.search(
+                r"[bB]án\s+[kK]ính(?:\s+(?:đáy|đường\s+tròn\s+đáy))?\s*(?:là\s+|bằng\s+)?([rR])\s*=",
+                problem_text,
+                re.UNICODE,
+            )
+            or re.search(r"(?:^|[\s,(;])([rR])\s*=", problem_text, re.UNICODE)
+        )
+        r_var_prefix = f"{_rad_sym_m.group(1)} = " if (_rad_sym_m and r_str) else ""
+        r_note = f", bán kính {r_var_prefix}{r_str}" if r_str else ""
         _add_step(
             ids=[x for x in (center_id, base_circle_id, *bot_cap_plane_ids) if x],
             focus=[x for x in (center_id, base_circle_id) if x],
@@ -2407,7 +2416,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 else f"Đoạn thẳng nối đỉnh {top_sym} và tâm đáy {ctr_sym} là trục đối xứng của hình nón."
             ),
             explanation=(
-                f"Vì {ctr_sym}{top_sym} ⊥ mặt đáy tại tâm {ctr_sym} nên mọi mặt phẳng chứa trục đều vuông góc với mặt đáy."
+                f"Vì {top_sym if c_kind == 'cone' else ctr_sym}{ctr_sym if c_kind == 'cone' else top_sym} ⊥ mặt đáy tại tâm {ctr_sym} nên mọi mặt phẳng chứa trục đều vuông góc với mặt đáy."
             ),
         )
 

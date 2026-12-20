@@ -12,6 +12,7 @@ import supplementalArchetypes from "./scene3d-regression-archetypes-fixtures.jso
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
   anchorOfGeometryStep,
+  attachHybridViewToScene,
   certifiedHybridGivenDimensions,
   diemHuuHan,
   geometryStepCount,
@@ -2455,5 +2456,41 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
       expect(allText).not.toContain("mặt phẳng trung trực");
       expect(allText).toContain(hostKind === "cylinder" ? "trung điểm trục" : "trục hình nón");
     }
+  });
+
+  it("certifies cube and regular-pyramid bases from source_provenance without spurious illustrative wording", () => {
+    const cubeScene: Scene3D = {
+      free_objects: ["A", "B", "C", "D"],
+      objects: [
+        { id: "A", type: "point3", render: "point_marker", label: "A", notation: "A", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "B", type: "point3", render: "point_marker", label: "B", notation: "B", origin: "given", producer: null, depends: [], xyz: ["4", "0", "0"] },
+        { id: "C", type: "point3", render: "point_marker", label: "C", notation: "C", origin: "given", producer: null, depends: [], xyz: ["4", "4", "0"] },
+        { id: "D", type: "point3", render: "point_marker", label: "D", notation: "D", origin: "given", producer: null, depends: [], xyz: ["0", "4", "0"] },
+        {
+          id: "day_ABCD",
+          type: "polygon3",
+          render: "polygon",
+          label: "Đáy ABCD",
+          notation: "ABCD",
+          origin: "given",
+          producer: null,
+          surface_role: "BASE_REGION",
+          formation_roles: ["CONSTRUCT_BASE"],
+          depends: ["A", "B", "C", "D"],
+          vertex_ids: ["A", "B", "C", "D"],
+          vertices: [["0", "0", "0"], ["4", "0", "0"], ["4", "4", "0"], ["0", "4", "0"]],
+        },
+      ],
+      events: [{ step_index: 0, action: "CREATE", object: "day_ABCD", objects: ["A", "B", "C", "D", "day_ABCD"], depends: [], explanation: "" }],
+    };
+    attachHybridViewToScene(cubeScene, {
+      source_provenance: [
+        { id: "s1", fn: "cube", verified: true, args: { bottom: ["A", "B", "C", "D"], top: ["A'", "B'", "C'", "D'"], side: "4a" }, quotes: ["Cho hình lập phương ABCD.A'B'C'D' cạnh 4a"] },
+      ],
+    });
+    const plan = buildPedagogicalConstructionPlan(cubeScene);
+    const step0 = plan.steps[0]!;
+    expect(`${step0.title} ${step0.subtitle ?? ""}`).not.toMatch(/cấu hình minh họa/iu);
+    expect(step0.title.toLowerCase()).toContain("hình vuông");
   });
 });
