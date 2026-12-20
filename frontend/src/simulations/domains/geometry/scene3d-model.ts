@@ -1115,10 +1115,14 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
   if (!scene || typeof scene !== "object" || !Array.isArray(scene.objects)) return scene;
   const rawSteps = scene.formation?.steps;
   if (!Array.isArray(rawSteps) || rawSteps.length === 0) return scene;
+  const spcIn = scene.semantic_presentation_contract;
   const alreadyNormalized =
-    Boolean(scene.semantic_presentation_contract?.schema_version)
+    Boolean(spcIn?.schema_version)
     && scene.objects.every((o) => o.type === "quantity" || (Boolean(o.visibility_lifecycle) && Array.isArray(o.visibility_lifecycle?.active_windows)));
-  if (alreadyNormalized) {
+  if (
+    alreadyNormalized
+    && (spcIn?.adapter_mode !== "official_sample_normalized" || spcIn?.helper_lifecycle_unified === true)
+  ) {
     return scene;
   }
   const clonedObjects = scene.objects.map((orig) => {
@@ -1207,6 +1211,136 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
     }
   }
 
+  const finiteEdgePairs = new Set<string>();
+  const solidEdgePairs = new Set<string>();
+  const solidVertexIds = new Set<string>();
+  const nonQtyConsumersById = new Map<string, Set<string>>();
+  const pairKey = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  if (solidObj && Array.isArray(solidObj.vertex_ids) && Array.isArray(solidObj.faces)) {
+    const sVids = solidObj.vertex_ids.map(String);
+    for (const sv of sVids) solidVertexIds.add(sv);
+    for (const face of solidObj.faces) {
+      if (!Array.isArray(face) || face.length < 3) continue;
+      for (let idx = 0; idx < face.length; idx += 1) {
+        const ia = face[idx];
+        const ib = face[(idx + 1) % face.length];
+        if (typeof ia === "number" && typeof ib === "number" && ia >= 0 && ib >= 0 && ia < sVids.length && ib < sVids.length && ia !== ib) {
+          const pk = pairKey(sVids[ia]!, sVids[ib]!);
+          finiteEdgePairs.add(pk);
+          solidEdgePairs.add(pk);
+        }
+      }
+    }
+  }
+  for (const co of workScene.objects) {
+    if (!co.id) continue;
+    if (co.type === "segment3") {
+      const eps = (co.endpoint_ids?.length === 2 ? co.endpoint_ids : co.depends) ?? [];
+      if (eps.length === 2 && eps[0] && eps[1] && eps[0] !== eps[1]) {
+        finiteEdgePairs.add(pairKey(String(eps[0]), String(eps[1])));
+      }
+    } else if (co.type === "polygon3" || co.type === "section") {
+      const vids = co.vertex_ids ?? [];
+      for (let idx = 0; idx < vids.length; idx += 1) {
+        const va = String(vids[idx] ?? "");
+        const vb = String(vids[(idx + 1) % vids.length] ?? "");
+        if (va && vb && va !== vb) finiteEdgePairs.add(pairKey(va, vb));
+      }
+    }
+    if (co.type !== "quantity" && !co.parent) {
+      for (const dep of co.depends ?? []) {
+        const dStr = String(dep);
+        if (!nonQtyConsumersById.has(dStr)) nonQtyConsumersById.set(dStr, new Set<string>());
+        nonQtyConsumersById.get(dStr)!.add(co.id);
+      }
+    }
+  }
+
+  // Dependency-closure derived-sphere scaffolding detection (mirrors backend educational_presentation.py)
+  const derivedSphereIds = new Set<string>();
+  const circumsphereCenterIds = new Set<string>();
+  const circumsphereScaffoldingIds = new Set<string>();
+  if (sphBuiltStep !== null) {
+    for (const os of workScene.objects) {
+      if (
+        (os.type === "sphere3" || (os.type === "curved_solid" && os.curved_kind === "ball"))
+        && (firstStepById.get(os.id) ?? 0) > 0
+      ) {
+        derivedSphereIds.add(os.id);
+        const anchorS = os.anchor ?? os.center;
+        const anchorKey = Array.isArray(anchorS) ? anchorS.join("|") : "";
+        for (const depS of os.depends ?? []) {
+          const depO = byId.get(depS);
+          if (depO?.type === "point3") {
+            if (!anchorKey || (Array.isArray(depO.xyz) && depO.xyz.join("|") === anchorKey)) {
+              circumsphereCenterIds.add(depS);
+            }
+          }
+        }
+      }
+    }
+    const sinkIds = new Set<string>([...derivedSphereIds, ...circumsphereCenterIds]);
+    let changedScaf = true;
+    while (changedScaf) {
+      changedScaf = false;
+      for (const oc of workScene.objects) {
+        if (
+          !oc.id
+          || circumsphereScaffoldingIds.has(oc.id)
+          || sinkIds.has(oc.id)
+          || solidVertexIds.has(oc.id)
+          || oc.type === "quantity"
+          || oc.type === "solid"
+          || oc.type === "curved_solid"
+          || oc.type === "sphere3"
+          || oc.type === "polygon3"
+          || oc.type === "section"
+          || isGivenOrigin(oc)
+          || (oc.display_group ?? []).includes("target")
+          || (firstStepById.get(oc.id) ?? 0) >= sphBuiltStep
+        ) {
+          continue;
+        }
+        const cons = nonQtyConsumersById.get(oc.id);
+        if (cons && cons.size > 0 && [...cons].every((cid) => sinkIds.has(cid) || circumsphereScaffoldingIds.has(cid))) {
+          circumsphereScaffoldingIds.add(oc.id);
+          changedScaf = true;
+        }
+      }
+    }
+    const scafMidPairs = new Set<string>();
+    for (const midId of circumsphereScaffoldingIds) {
+      const om = byId.get(midId);
+      if (om?.type === "point3") {
+        const ptDeps = (om.depends ?? []).filter((d) => byId.get(d)?.type === "point3");
+        if (ptDeps.length === 2 && ptDeps[0] !== ptDeps[1]) {
+          scafMidPairs.add(pairKey(ptDeps[0]!, ptDeps[1]!));
+        }
+      }
+    }
+    if (scafMidPairs.size > 0) {
+      for (const od of workScene.objects) {
+        if (
+          od.type === "segment3"
+          && !isGivenOrigin(od)
+          && !(od.display_group ?? []).includes("target")
+          && (firstStepById.get(od.id) ?? 0) < sphBuiltStep
+        ) {
+          const eps = (od.endpoint_ids?.length === 2 ? od.endpoint_ids : od.depends) ?? [];
+          if (eps.length === 2 && eps[0] && eps[1] && eps[0] !== eps[1]) {
+            const pk = pairKey(String(eps[0]), String(eps[1]));
+            if (scafMidPairs.has(pk) && !solidEdgePairs.has(pk)) {
+              const consD = nonQtyConsumersById.get(od.id);
+              if (!consD || consD.size === 0 || [...consD].every((cid) => sinkIds.has(cid) || circumsphereScaffoldingIds.has(cid))) {
+                circumsphereScaffoldingIds.add(od.id);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
   const objectRoles: Record<string, { type?: string; origin?: string; visual_role?: string; geometric_role?: string }> = {};
   const retiredByStep = new Map<number, Set<string>>();
 
@@ -1217,6 +1351,21 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
     }
     const firstStep = o.visibility_lifecycle?.first_step ?? firstStepById.get(o.id) ?? 0;
     const actSteps = [...(activeStepsById.get(o.id) ?? [])].sort((a, b) => a - b);
+    const nonQtyCons = nonQtyConsumersById.get(o.id) ?? new Set<string>();
+    const isTargetObj = (o.display_group ?? []).includes("target");
+    const linePtDeps = o.type === "line3"
+      ? (o.depends ?? []).filter((d) => byId.get(d)?.type === "point3")
+      : [];
+    const coincidesWithFiniteEdge =
+      o.type === "line3"
+      && linePtDeps.length === 2
+      && linePtDeps[0] !== linePtDeps[1]
+      && finiteEdgePairs.has(pairKey(linePtDeps[0]!, linePtDeps[1]!));
+    let maxNonQtyConsStep = firstStep;
+    for (const cid of nonQtyCons) {
+      const cs = firstStepById.get(cid) ?? firstStep;
+      if (cs > maxNonQtyConsStep) maxNonQtyConsStep = cs;
+    }
     const isAuxPlane =
       o.type === "plane3"
       && !o.coincides_with_solid_face
@@ -1231,9 +1380,10 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       && ((o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT")
         || o.surface_role === "CUTTING_PLANE"
         || workScene.objects.some((s) => (s.type === "section" || s.type === "circle3") && s.surface_role !== "BASE_REGION" && (s.depends ?? []).includes(o.id)));
+    const isScafHelper = circumsphereScaffoldingIds.has(o.id);
 
     let vRole = o.visual_role;
-    if (!vRole) {
+    if (!vRole || (isScafHelper && vRole === "goal_witness")) {
       if (o.type === "solid" || o.type === "curved_solid" || (o.type === "sphere3" && firstStep === 0)) {
         vRole = "primary_solid";
       } else if (o.type === "section" || o.surface_role === "SECTION_REGION" || (o.type === "circle3" && o.surface_role !== "BASE_REGION")) {
@@ -1242,7 +1392,15 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
         vRole = "cutting_plane";
       } else if (o.type === "plane3" && o.coincides_with_solid_face) {
         vRole = "solid_face_plane";
-      } else if (isAuxPlane || o.authoritative === false || (o.display_group ?? []).includes("auxiliary")) {
+      } else if (coincidesWithFiniteEdge && nonQtyCons.size === 0 && !isTargetObj) {
+        vRole = "superseded_math_helper";
+      } else if (
+        isScafHelper
+        || (coincidesWithFiniteEdge && nonQtyCons.size > 0 && !isTargetObj)
+        || isAuxPlane
+        || o.authoritative === false
+        || (o.display_group ?? []).includes("auxiliary")
+      ) {
         vRole = "construction_helper";
       } else {
         vRole = "goal_witness";
@@ -1255,13 +1413,31 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
     const hasPolygonSection = workScene.objects.some(
       (s) => (s.type === "section" || s.surface_role === "SECTION_REGION") && (!s.depends?.length || s.depends.includes(o.id)),
     );
-    if (!o.visibility_lifecycle) {
-      if (vRole === "cutting_plane" && sectionStep !== null && firstStep < sectionStep && !hasExteriorPt && hasPolygonSection) {
+    const needRecomputeLifecycle =
+      !o.visibility_lifecycle
+      || (hideAfter === null
+        && reason === "persistent_active"
+        && (isScafHelper || (vRole === "construction_helper" && coincidesWithFiniteEdge && nonQtyCons.size > 0 && !isTargetObj)));
+    if (needRecomputeLifecycle) {
+      if (vRole === "superseded_math_helper") {
+        hideAfter = -1;
+        reason = "superseded_measurement_only_line";
+      } else if (vRole === "cutting_plane" && sectionStep !== null && firstStep < sectionStep && !hasExteriorPt && hasPolygonSection) {
         hideAfter = sectionStep - 1;
         reason = "retired_after_section_formed";
-      } else if (vRole === "construction_helper" && sphBuiltStep !== null && isAuxPlane && firstStep < sphBuiltStep) {
+      } else if (vRole === "construction_helper" && sphBuiltStep !== null && (isAuxPlane || isScafHelper) && firstStep < sphBuiltStep) {
         hideAfter = sphBuiltStep - 1;
         reason = "retired_after_circumsphere_built";
+      } else if (
+        vRole === "construction_helper"
+        && coincidesWithFiniteEdge
+        && nonQtyCons.size > 0
+        && !isTargetObj
+        && maxNonQtyConsStep >= firstStep
+        && maxNonQtyConsStep < lastStepIdx
+      ) {
+        hideAfter = maxNonQtyConsStep;
+        reason = "retired_after_helper_consumed";
       } else if (vRole === "solid_face_plane" && actSteps.length > 0 && actSteps[actSteps.length - 1]! < lastStepIdx) {
         const lastUsed = actSteps[actSteps.length - 1]!;
         if (lastUsed >= firstStep && lastUsed < lastStepIdx) {
@@ -1271,7 +1447,11 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       }
     }
 
-    let activeWindows: [number, number][] = o.visibility_lifecycle?.active_windows ? [...o.visibility_lifecycle.active_windows] : [];
+    let activeWindows: [number, number][] = needRecomputeLifecycle
+      ? []
+      : o.visibility_lifecycle?.active_windows
+        ? [...o.visibility_lifecycle.active_windows]
+        : [];
     const reappear: number[] = o.visibility_lifecycle?.reappear_steps ? [...o.visibility_lifecycle.reappear_steps] : [];
     if (activeWindows.length === 0) {
       if (vRole === "superseded_math_helper" || (typeof hideAfter === "number" && hideAfter < 0)) {
@@ -1334,9 +1514,16 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       schema_version: "semantic-presentation-contract/1",
       lifecycle_schema: "active-windows/2",
       adapter_mode: "official_sample_normalized",
+      helper_lifecycle_unified: true,
       authoritative_pedagogy: true,
       retired_plane_label_policy: "hide_with_plane",
       focus_policy: "step_contract_only",
+      object_roles: objectRoles,
+    };
+  } else if (workScene.semantic_presentation_contract.adapter_mode === "official_sample_normalized") {
+    workScene.semantic_presentation_contract = {
+      ...workScene.semantic_presentation_contract,
+      helper_lifecycle_unified: true,
       object_roles: objectRoles,
     };
   }
@@ -1348,6 +1535,7 @@ export const normalizeSceneSemanticContract = normalizeOfficialSampleSemanticCon
 export interface SemanticPresentationContract {
   schema_version?: string;
   lifecycle_schema?: string;
+  helper_lifecycle_unified?: boolean;
   adapter_mode?: string;
   authoritative_pedagogy?: boolean;
   retired_plane_label_policy?: string;

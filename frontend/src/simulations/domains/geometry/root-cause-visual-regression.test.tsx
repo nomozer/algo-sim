@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import * as THREE from "three";
 import type { Exact, ExactVec3, Scene3D, SceneObject } from "./scene3d-model";
-import { objectsAt, registerExactSceneOrigin, tapKetQuaCuoi, toVec3 } from "./scene3d-model";
+import { normalizeOfficialSampleSemanticContract, objectsAt, registerExactSceneOrigin, tapKetQuaCuoi, toVec3 } from "./scene3d-model";
 import { veKhongGian } from "./scene3d-chart";
 import { withSubEntities } from "./scene3d-subentities";
 import {
@@ -22,13 +22,16 @@ import { vaiTroMien } from "./scene3d-roles";
 import { evaluateStudentPresentationPolicy } from "./scene3d-student-presentation-policy";
 import {
   buildPedagogicalConstructionPlan,
+  buildPedagogicalStepNarration,
   buildStepEntityGroups,
   classifySceneObjectSemantics,
   classifySphereSemanticRole,
   inspectAxialCurvedOrthogonality,
+  isParaphraseOrFillerRationale,
   resolvePlaneSectionVisibility,
   resolveSemanticObjectContract,
   resolveSolidFaceDuplicateCarrierPolygons,
+  resolveStepVisualRoles,
   resolveVisibleEqualSegmentMarks,
   shouldShowSphereReferenceEquator,
   verifySceneMathematicalConsistency,
@@ -847,6 +850,84 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
       const marks = resolveVisibleEqualSegmentMarks(tickScene, tickScene.objects, 1);
       expect(marks).toHaveLength(1);
       expect(marks[0]!.midpoint_id).toBe("N");
+    });
+
+    it("unifies all 11 official library samples with live lifecycle, certified base shapes, and clean geometric wording (§2.2/§2.4)", () => {
+      // 1. All 6 fully determined library samples certify exact base shape without false 'cấu hình minh họa'
+      for (const sid of [
+        "chop-thiet-dien-ba-diem",
+        "khoang-cach-diem-mat-phang-nghieng",
+        "goc-nhi-dien-hai-mat-phang",
+        "khoang-cach-hai-duong-cheo-nhau",
+        "lang-tru-tam-giac-thiet-dien",
+        "chop-mat-cau-ngoai-tiep",
+      ]) {
+        const norm = normalizeOfficialSampleSemanticContract(loadAdvancedSample(sid).scene);
+        const plan = buildPedagogicalConstructionPlan(norm);
+        const step0 = plan.steps[0]!;
+        const narr0 = buildPedagogicalStepNarration(norm, step0);
+        expect(`${step0.title} ${step0.subtitle ?? ""} ${narr0.conciseRationale}`, sid).not.toMatch(/cấu hình minh họa/iu);
+      }
+
+      // 2. Sample #11 (chop-mat-cau-ngoai-tiep): circumsphere scaffolding & midpoint marks retire cleanly on final step,
+      //    Step 9 circumcenter I has zero duplicate plural bisector evidence, and Step 10 title includes 'ngoại tiếp'
+      const sc11 = normalizeOfficialSampleSemanticContract(loadAdvancedSample("chop-mat-cau-ngoai-tiep").scene);
+      const plan11 = buildPedagogicalConstructionPlan(sc11);
+      const finalStep11 = plan11.steps[plan11.steps.length - 1]!;
+      const finalAnchor11 = finalStep11.anchor;
+      const roles11 = resolveStepVisualRoles(sc11, finalAnchor11, { auxiliaryShown: false });
+      for (const scafId of ["truc", "sa", "mp_tt_SA", "M", "O", "doan_AC"]) {
+        expect(roles11.get(scafId)?.visible, `${scafId} should retire at final step`).toBe(false);
+      }
+      expect(roles11.get("I")?.visible).toBe(true);
+      expect(roles11.get("cau_ngoai_tiep")?.visible).toBe(true);
+      const visible11 = objectsAt(sc11, finalAnchor11).filter((o) => roles11.get(o.id)?.visible !== false);
+      expect(resolveVisibleEqualSegmentMarks(sc11, visible11, finalAnchor11)).toHaveLength(0);
+      expect(finalStep11.title).toMatch(/ngoại tiếp/iu);
+
+      const centerStep11 = plan11.steps.find((st) => st.targetIds.includes("I"))!;
+      const centerNarr11 = buildPedagogicalStepNarration(sc11, centerStep11);
+      expect(centerNarr11.detailedEvidence.join(" ")).not.toMatch(/giao tuyến các mặt phẳng trung trực của cạnh đáy/iu);
+
+      // 3. Edge-carrier line3 helpers retire cleanly before final step across samples
+      for (const [sid, lineIds] of [
+        ["chop-thiet-dien-ba-diem", ["sb", "sd"]],
+        ["lap-phuong-thiet-dien-bat-ky", ["cc_prime", "ab_prime", "aa_prime"]],
+        ["goc-nhi-dien-hai-mat-phang", ["bc"]],
+        ["khoang-cach-hai-duong-cheo-nhau", ["ac", "bd"]],
+        ["lang-tru-tam-giac-thiet-dien", ["ab", "ab_prime"]],
+        ["mat-phang-tiep-xuc-mat-cau", ["ia"]],
+        ["hinh-non-cat-song-song-day", ["truc_SO", "sa", "sb"]],
+      ] as const) {
+        const sc = normalizeOfficialSampleSemanticContract(loadAdvancedSample(sid).scene);
+        const lastIdx = (sc.formation?.steps?.length ?? 1) - 1;
+        const roles = resolveStepVisualRoles(sc, lastIdx, { auxiliaryShown: false });
+        for (const lid of lineIds) {
+          expect(roles.get(lid)?.visible, `${sid}:${lid} should retire by final step`).toBe(false);
+        }
+      }
+
+      // 4. Precise geometric wording across samples (#2 cube, #4 dihedral rays, #8 Oxyz segment & no ratio leak, #9 no system tag, #10 cone generator)
+      const plan2 = buildPedagogicalConstructionPlan(normalizeOfficialSampleSemanticContract(loadAdvancedSample("lap-phuong-thiet-dien-bat-ky").scene));
+      expect(plan2.steps.map((s) => `${s.title} ${s.subtitle ?? ""}`).join(" ")).not.toMatch(/lăng trụ/iu);
+
+      const sc8 = normalizeOfficialSampleSemanticContract(loadAdvancedSample("oxyz-giao-diem-duong-mat").scene);
+      const plan8 = buildPedagogicalConstructionPlan(sc8);
+      const text8 = plan8.steps.map((s) => `${s.title} ${s.subtitle ?? ""}`).join(" ");
+      expect(text8).not.toMatch(/cạnh ED/iu);
+      expect(text8).not.toContain("3/5");
+
+      const sc9 = normalizeOfficialSampleSemanticContract(loadAdvancedSample("mat-phang-tiep-xuc-mat-cau").scene);
+      const plan9 = buildPedagogicalConstructionPlan(sc9);
+      const text9 = plan9.steps.map((s) => buildPedagogicalStepNarration(sc9, s).conciseRationale).join(" ");
+      expect(text9).not.toMatch(/đã kiểm chính xác/iu);
+
+      const sc10 = normalizeOfficialSampleSemanticContract(loadAdvancedSample("hinh-non-cat-song-song-day").scene);
+      const plan10 = buildPedagogicalConstructionPlan(sc10);
+      const text10 = plan10.steps.map((s) => `${s.title} ${s.subtitle ?? ""}`).join(" ");
+      expect(text10).not.toMatch(/cắt cạnh SA|cắt cạnh SB/iu);
+
+      expect(isParaphraseOrFillerRationale("Từ A dựng SA ⊥ (ABC).", "SA vuông góc mặt đáy (ABC) tại A.")).toBe(true);
     });
   });
 });

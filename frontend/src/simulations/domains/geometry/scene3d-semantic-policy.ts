@@ -2919,6 +2919,10 @@ export function resolvePlaneSectionVisibility(
       if ((fst.retired_ids ?? []).includes(planeObj.id)) {
         retiredByStepList = true;
       }
+      const stepReappearIds = ((fst as unknown as { reappear_ids?: string[] }).reappear_ids ?? []);
+      if (stepReappearIds.includes(planeObj.id) || reappearSet.has(si)) {
+        retiredByStepList = false;
+      }
       if (si === k && ((fst.focus_ids ?? []).includes(planeObj.id) || inActiveWindow)) {
         retiredByStepList = false;
       }
@@ -3236,8 +3240,12 @@ export function resolvePlaneSectionVisibility(
   const isTargetOrTangentPlane = Boolean(
     planeObj.visual_role === "goal_witness"
     || (planeObj.display_group ?? []).includes("target")
-    || scene.objects.some(
-      (x) => x.type === "curved_solid" && x.curved_kind === "ball" && visStepIds.has(x.id),
+    || (
+      planeObj.visual_role !== "construction_helper"
+      && planeObj.surface_role !== "AUXILIARY_PLANE"
+      && scene.objects.some(
+        (x) => x.type === "curved_solid" && x.curved_kind === "ball" && visStepIds.has(x.id),
+      )
     ),
   );
   const studiedScale = directlySelected
@@ -3967,7 +3975,7 @@ export function resolveStepVisualRoles(
     );
     if (
       hiddenAux.has(o.id)
-      && (isExplicitLifecycleRetired || lc !== undefined)
+      && (isExplicitLifecycleRetired || contractActive === false || lc === undefined)
       && o.type !== "plane3"
       && !auxiliaryShown
       && !selectedConnectedAuxIds.has(o.id)
@@ -4227,7 +4235,11 @@ export function resolveStepVisualRoles(
         // Các đường thẳng kéo dài đồng phẳng (`line3`, ví dụ MN cắt BC tại điểm E nằm ngoài đáy khối chóp)
         // là giá mang định hướng bắt buộc của giao điểm ngoài khối nên giữ ở tầng ORIENTATION_CONTEXT độ mờ thấp;
         // còn các đoạn dựng phụ nội bộ (`segment3`, ví dụ đường chéo EG, FH xác định tâm O) chuyển sang COMPLETED_AUXILIARY.
-        if (o.type === "line3") {
+        if (
+          o.type === "line3"
+          && contractActive !== false
+          && o.visual_role !== "construction_helper"
+        ) {
           result.set(
             o.id,
             enrichEntry(o, {
@@ -7961,6 +7973,58 @@ export function classifyPolygonShapeWithProvenance(
         coordinateShape,
         weakerDeclared,
       };
+    }
+  }
+
+  // 4b. Chứng chỉ Exact Kernel trên mặt đáy (`base_right_angles` + `certified_given_dimensions`):
+  // nhận diện hình dạng đáy đã được đề bài xác định rõ (không gán nhầm "cấu hình minh họa").
+  if (isBaseLike && (pts.length === 3 || pts.length === 4) && vertIds.length === pts.length) {
+    const exactBaseRightAngles = ((exactScene as Partial<Scene3D>).base_right_angles ?? []).filter(
+      (bra) =>
+        vertIdSet.has(bra.vertex_id)
+        && vertIdSet.has(bra.arm1_id)
+        && vertIdSet.has(bra.arm2_id),
+    );
+    const exactBaseGivenLengths = ((exactScene as Partial<Scene3D>).certified_given_dimensions ?? []).filter(
+      (gd) =>
+        gd.kind === "length"
+        && Array.isArray(gd.subjectIds)
+        && gd.subjectIds.length === 2
+        && vertIdSet.has(gd.subjectIds[0]!)
+        && vertIdSet.has(gd.subjectIds[1]!),
+    );
+    if (pts.length === 3) {
+      const hasRight = exactBaseRightAngles.length >= 1;
+      const valCounts = new Map<string, number>();
+      for (const gd of exactBaseGivenLengths) {
+        const kVal = String(gd.valueDisplay ?? "").trim();
+        if (kVal) valCounts.set(kVal, (valCounts.get(kVal) ?? 0) + 1);
+      }
+      const maxEqualGiven = Math.max(0, ...valCounts.values());
+      if (hasRight && maxEqualGiven >= 2 && coordinateShape === "tam giác vuông cân") {
+        return { provenance: "GIVEN", certifiedShape: "tam giác vuông cân", coordinateShape, weakerDeclared };
+      }
+      if (hasRight && (coordinateShape === "tam giác vuông" || coordinateShape === "tam giác vuông cân")) {
+        return { provenance: "GIVEN", certifiedShape: "tam giác vuông", coordinateShape, weakerDeclared };
+      }
+      if (maxEqualGiven >= 3 && coordinateShape === "tam giác đều") {
+        return { provenance: "GIVEN", certifiedShape: "tam giác đều", coordinateShape, weakerDeclared };
+      }
+      if (maxEqualGiven >= 2 && (coordinateShape === "tam giác cân" || coordinateShape === "tam giác đều" || coordinateShape === "tam giác vuông cân")) {
+        return {
+          provenance: "GIVEN",
+          certifiedShape: coordinateShape === "tam giác đều" ? "tam giác đều" : "tam giác cân",
+          coordinateShape,
+          weakerDeclared,
+        };
+      }
+    } else if (pts.length === 4 && exactBaseRightAngles.length >= 2) {
+      if (coordinateShape === "hình vuông" && exactBaseGivenLengths.length >= 1) {
+        return { provenance: "GIVEN", certifiedShape: "hình vuông", coordinateShape, weakerDeclared };
+      }
+      if (coordinateShape === "hình chữ nhật") {
+        return { provenance: "GIVEN", certifiedShape: "hình chữ nhật", coordinateShape, weakerDeclared };
+      }
     }
   }
 
@@ -11790,7 +11854,16 @@ export function resolveCertifiedRightAngleMarkers(
       if (options?.stepIndex !== undefined && isObjectActiveAtStepByContract(scene as Scene3D, tgt, options.stepIndex) === false) {
         return false;
       }
-      return visIdSet.has(targetId);
+      if (!visIdSet.has(targetId)) return false;
+      if (tgt.visual_role === "construction_helper") {
+        const depLines = (tgt.depends ?? [])
+          .map((did) => byId.get(did))
+          .filter((d): d is SceneObject => Boolean(d && (d.type === "line3" || d.type === "segment3")));
+        if (depLines.length > 0 && !depLines.some((dl) => hasVisibleLinearCarrier(dl))) {
+          return false;
+        }
+      }
+      return true;
     }
     if (tgt.type === "line3" || tgt.type === "segment3") {
       if (hasVisibleLinearCarrier(tgt)) return true;
@@ -11861,6 +11934,21 @@ export function resolveCertifiedRightAngleMarkers(
   // B. Đại lượng trung gian kiểm chứng `cos² = 0` giữa hai đường/đoạn thực sự đang có mặt trên hình
   for (const q of scene.objects) {
     if (q.type !== "quantity" || q.value !== "0" || hasUncertifiedObjectSource(q)) continue;
+    const qKind = q.measured_quantity?.quantity_kind;
+    if (
+      qKind !== undefined
+      && qKind !== "angle"
+      && q.measured_quantity?.certified_relation !== "perpendicular_lines"
+    ) {
+      continue;
+    }
+    if (
+      qKind === undefined
+      && !q.measured_quantity?.certified_relation
+      && !/góc|cos|vuông|⊥|perp|angle/iu.test(`${q.label ?? ""} ${q.role ?? ""} ${q.notation ?? ""} ${q.id}`)
+    ) {
+      continue;
+    }
     if (
       options?.stepIndex !== undefined
       && !visIdSet.has(q.id)
@@ -12408,7 +12496,15 @@ function buildPedagogicalNarrationForRange(
     const angQ = directEvs.map((ev) => (ev.object ? byId.get(ev.object) : undefined)).find((q) => q?.angle_construction);
     if (angQ?.angle_construction) {
       const title = `Dựng ${angleGoalLabel(angQ)}`;
-      const subtitle = ANGLE_CONSTRUCTION_RULE[angQ.angle_construction.relation] ?? "Dựng hai tia chung gốc xác định góc cần tìm";
+      const ac = angQ.angle_construction;
+      const vSym = ac.vertex_id ? shortSym(byId.get(ac.vertex_id)) : "";
+      const aSym = ac.arms?.[0]?.to_id ? shortSym(byId.get(ac.arms[0].to_id)) : "";
+      const bSym = ac.arms?.[1]?.to_id ? shortSym(byId.get(ac.arms[1].to_id)) : "";
+      const namedDihedralSub =
+        ac.relation === "plane_plane" && vSym && aSym && bSym
+          ? `Hai tia ${vSym}${aSym} và ${vSym}${bSym} nằm trong hai mặt phẳng và cùng vuông góc với giao tuyến tại ${vSym}, nên góc phẳng nhị diện là ∠${aSym}${vSym}${bSym}.`
+          : null;
+      const subtitle = namedDihedralSub ?? (ANGLE_CONSTRUCTION_RULE[ac.relation] ?? "Dựng hai tia chung gốc xác định góc cần tìm");
       return { title, subtitle, label: title };
     }
     return {
@@ -12669,9 +12765,14 @@ function buildPedagogicalNarrationForRange(
           ? `Dựng cạnh bên của ${hostSolidDesc}`
           : `Dựng các cạnh bên của ${hostSolidDesc}`;
       if (isPrism) {
+        const isCubeHost =
+          /lập\s+phương/iu.test(hostSolidDesc)
+          || scene.objects.some((o) => o.type === "solid" && /lập\s+phương/iu.test(String(o.label ?? "")));
         return {
           title,
-          subtitle: "Nối các cặp đỉnh tương ứng giữa hai mặt đáy tạo bộ khung các cạnh bên song song bằng nhau của hình lăng trụ",
+          subtitle: isCubeHost
+            ? "Nối các cặp đỉnh tương ứng giữa hai mặt đáy tạo bộ khung các cạnh bên bằng nhau của hình lập phương"
+            : "Nối các cặp đỉnh tương ứng giữa hai mặt đáy tạo bộ khung các cạnh bên song song bằng nhau của hình lăng trụ",
           label: title,
         };
       }
@@ -12715,7 +12816,9 @@ function buildPedagogicalNarrationForRange(
         : primaryObj.notation && /^[A-Z0-9′']+$/u.test(primaryObj.notation)
           ? primaryObj.notation
           : "";
-      const title = cyc ? `Dựng mặt đáy đối diện ${cyc} của lăng trụ` : "Dựng mặt đáy đối diện của lăng trụ";
+      const hostSolidCube = scene.objects.find((o) => o.type === "solid" && /lập\s+phương/iu.test(String(o.label ?? "")));
+      const hostPrismNoun = hostSolidCube ? "hình lập phương" : "lăng trụ";
+      const title = cyc ? `Dựng mặt đáy đối diện ${cyc} của ${hostPrismNoun}` : `Dựng mặt đáy đối diện của ${hostPrismNoun}`;
       return {
         title,
         subtitle: cyc
@@ -13066,12 +13169,20 @@ function buildPedagogicalNarrationForRange(
         const cleanBallNoun = lowerLeadingVietnameseNoun(rawBallLabel || "mặt cầu");
         // the engine's relation word ("Mặt cầu nội tiếp S.ABC") stays in the title once the centre is named
         const ballRel = /(?:nội|ngoại)\s+tiếp\s+[A-Z][A-Z0-9′'.]*/u.exec(rawBallLabel)?.[0];
+        const sphereRoleSuffix =
+          ballRel
+            ? ` ${ballRel}`
+            : sphereRole === "CIRCUMSCRIBED_SPHERE"
+              ? " ngoại tiếp"
+              : sphereRole === "INSCRIBED_SPHERE"
+                ? " nội tiếp"
+                : "";
         const title = centerSym
           ? rimSym
-            ? `${verb} mặt cầu${parenSym ? ` ${parenSym}` : ""} tâm ${centerSym} đi qua ${rimSym}`
+            ? `${verb} mặt cầu${sphereRoleSuffix}${parenSym ? ` ${parenSym}` : ""} tâm ${centerSym} đi qua ${rimSym}`
             : refSym
-              ? `${verb} mặt cầu${parenSym ? ` ${parenSym}` : ""} tâm ${centerSym}, bán kính R = ${centerSym}${refSym}`
-              : `${verb} mặt cầu${parenSym ? ` ${parenSym}` : ballRel ? ` ${ballRel}` : ""} tâm ${centerSym}`
+              ? `${verb} mặt cầu${sphereRoleSuffix}${parenSym ? ` ${parenSym}` : ""} tâm ${centerSym}, bán kính R = ${centerSym}${refSym}`
+              : `${verb} mặt cầu${parenSym ? ` ${parenSym}` : sphereRoleSuffix} tâm ${centerSym}`
           : `${verb} ${parenSym ? `mặt cầu ${parenSym}` : cleanBallNoun}${rimSym && !cleanBallNoun.includes(rimSym) ? ` đi qua ${rimSym}` : ""}`;
         const hostSolid = sphereRole === "CIRCUMSCRIBED_SPHERE"
           ? scene.objects.find((o) => o.type === "solid" && (o.vertex_ids?.length ?? 0) >= 4)
@@ -13339,22 +13450,25 @@ function buildPedagogicalNarrationForRange(
             ? `Xác định giao điểm của ${interRel.lineSym} và ${interRel.planeSym}`
             : `Xác định giao điểm ${sym} = ${interRel.lineName} ∩ ${interRel.planeSym}`;
         let subtitle = `Tìm giao điểm của đường thẳng ${interRel.lineSym} với mặt phẳng ${interRel.planeSym}`;
+        const hasPolySolidHere = scene.objects.some((o) => o.type === "solid");
+        const hasConeHere = scene.objects.some((o) => o.type === "curved_solid" && o.curved_kind === "cone");
+        const segKindNoun = hasConeHere && !hasPolySolidHere ? "đường sinh" : hasPolySolidHere ? "cạnh" : "đoạn thẳng";
         if (interRel.isCoincidentEndpoint && interRel.coincidentSym) {
           subtitle = compactInterSym
             ? `Mặt phẳng ${interRel.planeSym} đi qua đầu mút ${interRel.coincidentSym} nên giao điểm ${sym} trùng ${interRel.coincidentSym} (không cần kéo dài ${interRel.lineSym})`
             : `Mặt phẳng ${interRel.planeSym} đi qua đầu mút ${interRel.coincidentSym} nên giao điểm trùng ${interRel.coincidentSym} (không cần kéo dài ${interRel.lineSym})`;
         } else if (interRel.isMidpoint && interRel.segA && interRel.segB) {
           subtitle = compactInterSym
-            ? `Mặt phẳng ${interRel.planeSym} cắt cạnh ${interRel.lineSym} tại trung điểm ${sym} (${interRel.segA}${sym} = ${sym}${interRel.segB})`
-            : `Mặt phẳng ${interRel.planeSym} cắt cạnh ${interRel.lineSym} tại trung điểm của đoạn ${interRel.lineSym}`;
+            ? `Mặt phẳng ${interRel.planeSym} cắt ${segKindNoun} ${interRel.lineSym} tại trung điểm ${sym} (${interRel.segA}${sym} = ${sym}${interRel.segB})`
+            : `Mặt phẳng ${interRel.planeSym} cắt ${segKindNoun} ${interRel.lineSym} tại trung điểm của đoạn ${interRel.lineSym}`;
         } else if (interRel.isExterior && interRel.segA && interRel.segB) {
           subtitle = excludedFromSection
             ? compactInterSym
-              ? `Đường phụ kéo dài cạnh ${interRel.lineSym} (ngoài đoạn ${interRel.lineSym}) cắt ${interRel.planeSym} tại điểm phụ ${sym} nằm ngoài miền khối (${sym} không phải đỉnh của thiết diện)`
-              : `Đường phụ kéo dài cạnh ${interRel.lineSym} (ngoài đoạn ${interRel.lineSym}) cắt ${interRel.planeSym} tại giao điểm phụ nằm ngoài miền khối (không phải đỉnh của thiết diện)`
+              ? `Đường phụ kéo dài ${segKindNoun} ${interRel.lineSym} (ngoài đoạn ${interRel.lineSym}) cắt ${interRel.planeSym} tại điểm phụ ${sym} nằm ngoài miền khối (${sym} không phải đỉnh của thiết diện)`
+              : `Đường phụ kéo dài ${segKindNoun} ${interRel.lineSym} (ngoài đoạn ${interRel.lineSym}) cắt ${interRel.planeSym} tại giao điểm phụ nằm ngoài miền khối (không phải đỉnh của thiết diện)`
             : compactInterSym
-              ? `Đường phụ kéo dài cạnh ${interRel.lineSym} (ngoài đoạn ${interRel.lineSym}, đi qua ${interRel.segA} và ${interRel.segB}) để tìm giao điểm ${sym} = ${interRel.lineSym} ∩ ${interRel.planeSym}`
-              : `Đường phụ kéo dài cạnh ${interRel.lineSym} (ngoài đoạn ${interRel.lineSym}, đi qua ${interRel.segA} và ${interRel.segB}) cắt mặt phẳng ${interRel.planeSym}`;
+              ? `Đường phụ kéo dài ${segKindNoun} ${interRel.lineSym} (ngoài đoạn ${interRel.lineSym}, đi qua ${interRel.segA} và ${interRel.segB}) để tìm giao điểm ${sym} = ${interRel.lineSym} ∩ ${interRel.planeSym}`
+              : `Đường phụ kéo dài ${segKindNoun} ${interRel.lineSym} (ngoài đoạn ${interRel.lineSym}, đi qua ${interRel.segA} và ${interRel.segB}) cắt mặt phẳng ${interRel.planeSym}`;
         } else if (
           interRel.isInterior
           && interRel.segA
@@ -13364,8 +13478,8 @@ function buildPedagogicalNarrationForRange(
           && interRel.ratioFrac[0] < interRel.ratioFrac[1]
         ) {
           subtitle = compactInterSym
-            ? `Trên đoạn ${interRel.lineSym}, mặt phẳng ${interRel.planeSym} cắt cạnh ${interRel.lineSym} tại ${sym} (${interRel.segA}${sym}/${interRel.lineSym} = ${interRel.ratioFrac[0].toString()}/${interRel.ratioFrac[1].toString()})`
-            : `Trên đoạn ${interRel.lineSym}, mặt phẳng ${interRel.planeSym} cắt cạnh ${interRel.lineSym} theo tỉ số ${interRel.ratioFrac[0].toString()}/${interRel.ratioFrac[1].toString()} tính từ ${interRel.segA}`;
+            ? `Mặt phẳng ${interRel.planeSym} cắt ${segKindNoun} ${interRel.lineSym} tại điểm trong ${sym}.`
+            : `Mặt phẳng ${interRel.planeSym} cắt ${segKindNoun} ${interRel.lineSym} tại điểm nằm giữa ${interRel.segA} và ${interRel.segB}.`;
         }
         return { title, subtitle, label: title };
       }
@@ -18015,6 +18129,22 @@ function _cppfvContentTokens(text: string): Set<string> {
   return out;
 }
 
+function _canonRelSignal(raw: string): string {
+  const low = raw.toLowerCase().replace(/\s+/gu, " ").trim();
+  if (low === "⊥" || low === "vuông góc") return "⊥";
+  if (low === "∥" || low === "song song") return "∥";
+  if (low === "=" || low === "bằng") return "=";
+  if (low === "∈" || low === "thuộc") return "∈";
+  return low;
+}
+
+function _canonParaphraseText(text: string): string {
+  return text
+    .replace(/\bvuông\s+góc\b/giu, " ⊥ ")
+    .replace(/\bsong\s+song\b/giu, " ∥ ")
+    .replace(/\bthuộc\b/giu, " ∈ ");
+}
+
 export function isParaphraseOrFillerRationale(title: string | null | undefined, candidate: string | null | undefined): boolean {
   const sb = (candidate ?? "").replace(/\s+/gu, " ").trim().replace(/\.+$/u, "");
   if (!sb) return true;
@@ -18026,13 +18156,15 @@ export function isParaphraseOrFillerRationale(title: string | null | undefined, 
     if (!new RegExp(_CPPFV_RELATION_SIGNALS_RE.source, "iu").test(sb)) return true;
   } else if (sb.toLowerCase().includes(sa.toLowerCase())) {
     const extraTail = sb.toLowerCase().startsWith(sa.toLowerCase()) ? sb.slice(sa.length) : sb;
-    const extraToks = new Set([..._cppfvContentTokens(extraTail)].filter((t) => !_cppfvContentTokens(sa).has(t)));
-    if (!new RegExp(_CPPFV_RELATION_SIGNALS_RE.source, "iu").test(extraTail) && extraToks.size < 4 && !extraTail.includes(";")) {
+    const extraToks = new Set([..._cppfvContentTokens(_canonParaphraseText(extraTail))].filter((t) => !_cppfvContentTokens(_canonParaphraseText(sa)).has(t)));
+    const relA0 = new Set((sa.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map(_canonRelSignal));
+    const hasNewTailRel = (extraTail.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map(_canonRelSignal).some((r) => !relA0.has(r));
+    if (!hasNewTailRel && extraToks.size < 4 && !extraTail.includes(";")) {
       return true;
     }
   }
-  const ta = _cppfvContentTokens(sa);
-  const tb = _cppfvContentTokens(sb);
+  const ta = _cppfvContentTokens(_canonParaphraseText(sa));
+  const tb = _cppfvContentTokens(_canonParaphraseText(sb));
   if (tb.size === 0) return true;
   let inter = 0;
   for (const t of tb) if (ta.has(t)) inter += 1;
@@ -18041,8 +18173,8 @@ export function isParaphraseOrFillerRationale(title: string | null | undefined, 
   if (tbNewCount >= 3 || (sb.includes(";") && sa.split(";").length < sb.split(";").length)) return false;
   const jacc = inter / (ta.size + tb.size - inter || 1);
   const containB = inter / tb.size;
-  const relA = new Set((sa.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map((x) => x.toLowerCase()));
-  const relB = (sb.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map((x) => x.toLowerCase());
+  const relA = new Set((sa.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map(_canonRelSignal));
+  const relB = (sb.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map(_canonRelSignal);
   const hasNewRel = relB.some((r) => !relA.has(r));
   return (jacc >= 0.7 || containB >= 0.85) && !hasNewRel;
 }
@@ -24948,7 +25080,7 @@ export function buildPedagogicalStepNarration(
             && fIsZero(metricDot(parseFracVec3(p.normal!), vSub(parseFracVec3(xyz), parseFracVec3(p.point!))));
         }));
       const concise = otherLine && shortSym(otherLine)
-        ? `${plane ? `${segSym} nằm trong ${shortSym(plane) || plane.notation}; ` : ""}${shortSym(otherLine)} ⊥ ${segSym} (đã kiểm chính xác).`
+        ? `${plane ? `${segSym} nằm trong ${shortSym(plane) || plane.notation}; ` : ""}${shortSym(otherLine)} ⊥ ${segSym}.`
         : dist && sX && sY
           ? `${segSym} biểu diễn khoảng cách cần tính từ ${sX} đến ${sY}.`
           : "";
@@ -25567,6 +25699,7 @@ export function buildPedagogicalStepNarration(
         const exPt = exactOrigin.objects.find((o) => o.id === exTarget.id);
         const host = exactOrigin.objects.find((o) => o.type === "solid" && (o.vertex_ids?.length ?? 0) >= 4);
         const verts = (host?.vertex_ids ?? []).map((id) => exactOrigin.objects.find((o) => o.id === id)).filter((o): o is SceneObject => Boolean(o?.xyz));
+        let handledAxisAndMed = false;
         if (axisDep && medDep && pSym && exPt?.xyz && verts.length >= 4) {
           const c = parseFracVec3(exPt.xyz);
           const d2 = verts.map((v) => { const r = vSub(parseFracVec3(v.xyz!), c); return metricDot(r, r, exactOrigin.chart_metric); });
@@ -25584,9 +25717,10 @@ export function buildPedagogicalStepNarration(
               `Vì ${pSym} ∈ ${shortSym(axisDep)} nên ${pSym} cách đều các đỉnh của đáy; vì ${pSym} ∈ ${medSym} (mặt phẳng trung trực của ${drawnEdge}) nên ${pSym}${a} = ${pSym}${b}. Do đó ${pSym} cách đều ${allVerts}.`,
             );
             if (!conciseRationale || isParaphraseOrFillerRationale(actionTitle, conciseRationale)) conciseRationale = `${pSym} ∈ ${shortSym(axisDep)} và ${pSym} ∈ ${medSym} nên ${pSym} cách đều ${allVerts}.`;
+            handledAxisAndMed = true;
           }
         }
-        const hasBisectorDeps = (exTarget.depends ?? []).some((d) => {
+        const hasBisectorDeps = !handledAxisAndMed && (exTarget.depends ?? []).some((d) => {
           const dep = byId.get(d);
           return dep?.type === "plane3" && /trung trực/iu.test(`${dep.label ?? ""} ${dep.role ?? ""}`);
         });

@@ -2433,7 +2433,7 @@ export function buildObject3D(
         && Math.abs(uToDiff[0] * rawV[0] + uToDiff[1] * rawV[1] + uToDiff[2] * rawV[2]) <= 1e-4 * uToLen * rawVLen0,
       );
       const rawULenEarly = Math.hypot(rawU[0], rawU[1], rawU[2]);
-      const allSceneSegsEarly = sceneContext ? doanDaVe(sceneContext.objects) : [];
+      const allSceneSegsEarly = visibleStepObjects ? doanCoTrongCanh : [];
       let futureArmAlongRawU: Vec3 | null = null;
       if (rawULenEarly > 1e-6) {
         for (const [p0, p1] of allSceneSegsEarly) {
@@ -2567,15 +2567,31 @@ export function buildObject3D(
           const du2 = Math.hypot(ux2, uy2, uz2);
           const dv2 = Math.hypot(vx2, vy2, vz2);
           if (du2 > 1e-9 && dv2 > 1e-9) {
-            const lineMarker2 = dauGocVuong(
-              [cx2, cy2, cz2], [ux2 / du2, uy2 / du2, uz2 / du2], [vx2 / dv2, vy2 / dv2, vz2 / dv2], s,
-              PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * daiDoan, net(MAU.line),
-            );
-            (lineMarker2.material as THREE.LineBasicMaterial).depthTest = false;
-            lineMarker2.renderOrder = 10;
-            lineMarker2.name = `perp_marker_2:${o.id}`;
-            lineMarker2.userData.perpMarker = true;
-            nhom.add(lineMarker2);
+            const uUnit2: Vec3 = [ux2 / du2, uy2 / du2, uz2 / du2];
+            const coDoanTheoHuongU2 = !visibleStepObjects || doanCoTrongCanh.some(([p0, p1]) => {
+              const d0x = p0[0] - cx2, d0y = p0[1] - cy2, d0z = p0[2] - cz2;
+              const d1x = p1[0] - cx2, d1y = p1[1] - cy2, d1z = p1[2] - cz2;
+              const l0 = Math.hypot(d0x, d0y, d0z);
+              const l1 = Math.hypot(d1x, d1y, d1z);
+              if (l0 <= 1e-6 && l1 > 1e-5) return Math.abs(d1x * uUnit2[0] + d1y * uUnit2[1] + d1z * uUnit2[2]) / l1 > 0.999;
+              if (l1 <= 1e-6 && l0 > 1e-5) return Math.abs(d0x * uUnit2[0] + d0y * uUnit2[1] + d0z * uUnit2[2]) / l0 > 0.999;
+              if (l0 > 1e-5 && l1 > 1e-5) {
+                const cos01 = (d0x * d1x + d0y * d1y + d0z * d1z) / (l0 * l1);
+                if (cos01 < -0.999) return Math.abs(d0x * uUnit2[0] + d0y * uUnit2[1] + d0z * uUnit2[2]) / l0 > 0.999;
+              }
+              return false;
+            });
+            if (coDoanTheoHuongU2) {
+              const lineMarker2 = dauGocVuong(
+                [cx2, cy2, cz2], uUnit2, [vx2 / dv2, vy2 / dv2, vz2 / dv2], s,
+                PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * daiDoan, net(MAU.line),
+              );
+              (lineMarker2.material as THREE.LineBasicMaterial).depthTest = false;
+              lineMarker2.renderOrder = 10;
+              lineMarker2.name = `perp_marker_2:${o.id}`;
+              lineMarker2.userData.perpMarker = true;
+              nhom.add(lineMarker2);
+            }
           }
         }
         return finishBuilt(nhom, `segment:${o.id}`);
@@ -12241,7 +12257,33 @@ export function Scene3DWorkspace({
           const certSrcId = m.id.split(":")[1];
           if (certSrcId) addObjAndDepsToOverlay(certSrcId);
         }
+        const hasDrawnArmAlongRay = (footPt: Vec3, dirUnit: Vec3): boolean => {
+          const [fx, fy, fz] = footPt;
+          const [dx, dy, dz] = dirUnit;
+          return doanBuocCert.some(([p0, p1]) => {
+            const d0x = p0[0] - fx, d0y = p0[1] - fy, d0z = p0[2] - fz;
+            const d1x = p1[0] - fx, d1y = p1[1] - fy, d1z = p1[2] - fz;
+            const l0 = Math.hypot(d0x, d0y, d0z);
+            const l1 = Math.hypot(d1x, d1y, d1z);
+            if (l0 <= 1e-5 && l1 > 1e-5) return Math.abs(d1x * dx + d1y * dy + d1z * dz) / l1 > 0.995;
+            if (l1 <= 1e-5 && l0 > 1e-5) return Math.abs(d0x * dx + d0y * dy + d0z * dz) / l0 > 0.995;
+            if (l0 > 1e-5 && l1 > 1e-5) {
+              const cos01 = (d0x * d1x + d0y * d1y + d0z * d1z) / (l0 * l1);
+              if (cos01 < -0.995) return Math.abs(d0x * dx + d0y * dy + d0z * dz) / l0 > 0.995;
+            }
+            return false;
+          });
+        };
         for (const m of chonDauChungNhan(certRightMarkers, renderedPerpMarkers, certDaCoChu)) {
+          const nuC = Math.hypot(m.rayU[0], m.rayU[1], m.rayU[2]);
+          const nvC = Math.hypot(m.rayV[0], m.rayV[1], m.rayV[2]);
+          if (doanBuocCert.length > 0 && nuC > 1e-6 && nvC > 1e-6) {
+            const uUnitC: Vec3 = [m.rayU[0] / nuC, m.rayU[1] / nuC, m.rayU[2] / nuC];
+            const vUnitC: Vec3 = [m.rayV[0] / nvC, m.rayV[1] / nvC, m.rayV[2] / nvC];
+            if (!hasDrawnArmAlongRay(m.foot, uUnitC) && !hasDrawnArmAlongRay(m.foot, vUnitC)) {
+              continue;
+            }
+          }
           renderedPerpMarkers.push({ foot: m.foot, u: m.rayU, v: m.rayV });
           const certLine = dauGocVuong(m.foot, m.rayU, m.rayV, sCert, maxWorldCert, m.color);
           const mienCert = mienCanhTuDo(m, doanBuocCert);
@@ -12273,6 +12315,9 @@ export function Scene3DWorkspace({
             if (!(nu > 1e-6 && nv > 1e-6)) continue;
             const uN: Vec3 = [uRaw[0] / nu, uRaw[1] / nu, uRaw[2] / nu];
             const vN: Vec3 = [vRaw[0] / nv, vRaw[1] / nv, vRaw[2] / nv];
+            if (doanBuocCert.length > 0 && (!hasDrawnArmAlongRay(atV, uN) || !hasDrawnArmAlongRay(atV, vN))) {
+              continue;
+            }
             if (isDuplicatePerpMarker(atV, uN, vN)) continue;
             renderedPerpMarkers.push({ foot: atV, u: uN, v: vN });
             // Right-angle mark = perpendicular relation ⇒ Teal (`matphang.html` addRightAngleMarker default), not the edge ink.
