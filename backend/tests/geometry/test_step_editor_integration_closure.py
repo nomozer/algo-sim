@@ -732,7 +732,7 @@ def test_step_edit_postgres_migration_handoff_live_container(pg_container):
     eng = create_engine(pg_url, future=True)
     with eng.connect() as conn:
         assert "PostgreSQL 16" in conn.execute(text("SELECT version()")).scalar_one()
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "a4d7e2b9c5f1"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "d3f8b2a1c6e4"
     assert {"step_edit_sessions", "step_edit_revisions", "step_edit_feedback"} <= set(inspect(eng).get_table_names())
 
     PgSess = sessionmaker(bind=eng, autoflush=False, autocommit=False)

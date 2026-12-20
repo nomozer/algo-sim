@@ -1962,14 +1962,11 @@ export function classifySceneObjectSemantics(
   if (o.type === "line3" || o.type === "segment3") {
     const isSphereRadiusSeg =
       o.type === "segment3"
-      && (
-        groups.includes("sphere_radius")
-        || o.producer === "circumscribed_sphere_radius_witness"
-        || o.producer === "inscribed_sphere_radius_witness"
-      );
+      && groups.includes("sphere_radius");
     if (isSphereRadiusSeg) {
       const isInscribedRadius =
-        o.producer === "inscribed_sphere_radius_witness"
+        o.semantic_role === "INSCRIBED_SPHERE"
+        || groups.includes("inscribed")
         || (o.depends ?? []).some((dId) => {
           const dep = byIdForSem.get(dId);
           return dep?.type === "curved_solid"
@@ -3040,6 +3037,7 @@ export function resolvePlaneSectionVisibility(
         return evIds.some((id) => {
           const obj = byIdLocal.get(id);
           if (!obj || obj.id === planeObj.id || cutIdSet.has(obj.id)) return false;
+          if (obj.type === "curved_solid" || obj.type === "solid") return false;
           if (obj.type === "quantity" || obj.render === "readout" || obj.render === "non_visual") return false;
           if (obj.type === "line3" && measurementOnlyLines(scene).has(obj.id)) return false;
           return !(obj.depends ?? []).includes(planeObj.id);

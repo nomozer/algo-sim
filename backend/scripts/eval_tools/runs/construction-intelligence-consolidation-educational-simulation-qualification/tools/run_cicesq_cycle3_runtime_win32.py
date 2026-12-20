@@ -30,8 +30,8 @@ for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(SCRIPT_PATH.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import eval_helpers as C01  # noqa: E402
 import run_cicesq_cycle3_profiling as C3P  # noqa: E402
-import run_model2_qualification_cycle0_1 as C01  # noqa: E402
 import sgcci_eval_core as SC  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402

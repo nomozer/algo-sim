@@ -41,7 +41,7 @@ for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR)):
         sys.path.insert(0, _p)
 
 import run_gce_cycle0_intake_and_audit as c0  # noqa: E402
-import run_gce_cycle3_search_quality_and_runtime as c3  # noqa: E402
+import run_model2_multistep_eval as EV  # noqa: E402
 from app.simulation.construction import planner as PL, policy as P  # noqa: E402
 from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input  # noqa: E402
 from app.simulation.construction.presentation_adapter import (  # noqa: E402
@@ -109,7 +109,7 @@ def _build_quality_pool() -> list[tuple[str, str, str, Any, tuple[Any, ...], boo
         )
         if br.accepted and br.frame is not None:
             pool.append((cm["case_id"], "ss1_compat", cm["problem_text"], br.frame, br.goal_specs, False))
-    for it in c3.EV.PF._load_p75_items():
+    for it in EV.PF._load_p75_items():
         pool.append((it["case_id"], "prospective_75", it["frame"].problem_text, it["frame"], it["goal_specs"], False))
     return pool
 

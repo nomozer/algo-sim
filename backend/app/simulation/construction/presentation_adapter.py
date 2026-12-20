@@ -1056,7 +1056,11 @@ def _append_sphere_and_section_radius_witnesses(
                                 if is_inscribed_sph
                                 else "circumscribed_sphere_radius_witness"
                             ),
-                            display_group=["construction", "sphere_radius"],
+                            display_group=(
+                                ["construction", "sphere_radius", "inscribed"]
+                                if is_inscribed_sph
+                                else ["construction", "sphere_radius"]
+                            ),
                             formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
                             proof_node_id=obj.supporting_node_id,
                             authoritative=False,
@@ -1403,13 +1407,13 @@ def _append_sphere_and_section_radius_witnesses(
                                 seg_ih_id, seg_ih_obj = _ensure_ins_seg(
                                     f"seg_ins_ih_{oid}", c_pid, h_pid_b, val.center, h_vec_b,
                                     f"Bán kính tiếp xúc {c_sym}{h_sym_b} ⊥ ({s_sym_b}{u_sym_b}{v_sym_b})",
-                                    ["construction", "sphere_radius"],
+                                    ["construction", "sphere_radius", "inscribed"],
                                     prod_s="inscribed_sphere_radius_witness",
                                 )
                                 seg_io_id, seg_io_obj = _ensure_ins_seg(
                                     f"seg_ins_io_{oid}", c_pid, o_cand_id, val.center, o_vec_b,
                                     f"Bán kính tiếp xúc {c_sym}{o_sym_b} ⊥ mặt đáy",
-                                    ["construction", "sphere_radius"],
+                                    ["construction", "sphere_radius", "inscribed"],
                                     prod_s="inscribed_sphere_radius_witness",
                                 )
                                 # Exact Gram perpendicular witnesses on OM ⊥ UV, SM ⊥ UV, IH ⊥ SM, IO ⊥ base

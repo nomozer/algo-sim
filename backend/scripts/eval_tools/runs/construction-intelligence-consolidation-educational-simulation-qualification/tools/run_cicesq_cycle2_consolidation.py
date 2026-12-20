@@ -37,13 +37,13 @@ REPO_ROOT = SCRIPT_PATH.parents[6]
 BACKEND_DIR = REPO_ROOT / "backend"
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
 TESTS_GEOM_DIR = BACKEND_DIR / "tests/geometry"
-for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(TESTS_GEOM_DIR)):
+for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(TESTS_GEOM_DIR), str(SCRIPT_PATH.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 import build_agci_benchmark_corpus as BG  # noqa: E402
+import eval_helpers as SC4  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
-import run_sgcci_cycle4_final_eval_and_consolidate as SC4  # noqa: E402
 import sgcci_eval_core as SC  # noqa: E402
 from app.simulation.construction import operators as OP, policy as P  # noqa: E402
 from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input  # noqa: E402

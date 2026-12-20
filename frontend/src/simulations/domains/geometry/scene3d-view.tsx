@@ -3857,8 +3857,6 @@ function isDefaultSemanticEdgeObject(
     src.type === "segment3"
     && (
       (src.display_group ?? []).includes("sphere_radius")
-      || src.producer === "circumscribed_sphere_radius_witness"
-      || src.producer === "inscribed_sphere_radius_witness"
     );
   return (
     isCertifiedPerpendicularLinearObject(scene, src)
@@ -11383,8 +11381,6 @@ export function Scene3DWorkspace({
       if (
         isCertifiedPerpendicularLinearObject(scene, o)
         || (o.display_group ?? []).includes("sphere_radius")
-        || o.producer === "circumscribed_sphere_radius_witness"
-        || o.producer === "inscribed_sphere_radius_witness"
       ) {
         return 3;
       }

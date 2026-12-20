@@ -203,8 +203,8 @@ def test_pg16_admin_overview_db_probe_settings_and_user_quota(pg_sharing_app, mo
         stats = ov.json()["stats"]
         assert stats["dbConnected"] is True
         assert isinstance(stats["dbLatencyMs"], (int, float)) and stats["dbLatencyMs"] >= 0
-        assert stats["alembicRevision"] == "a4d7e2b9c5f1"
-        assert stats["alembicHead"] == "a4d7e2b9c5f1"
+        assert stats["alembicRevision"] == "d3f8b2a1c6e4"
+        assert stats["alembicHead"] == "d3f8b2a1c6e4"
         assert stats["alembicUpToDate"] is True
         assert stats["databaseDialect"] == "postgresql"
         assert stats["dbPoolSupported"] is True

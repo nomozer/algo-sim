@@ -2300,7 +2300,7 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
           depends: ["A", "M"],
           endpoint_ids: ["A", "M"],
           endpoints: [["0", "0", "0"], ["3/2", "2", "5/2"]],
-          display_group: ["construction", "sphere_radius"],
+          display_group: ["construction", "sphere_radius", "inscribed"],
         },
       ],
       events: [

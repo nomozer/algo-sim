@@ -47,8 +47,8 @@ for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(TOOLS_DIR)):
 import amocl_eval_core as AC  # noqa: E402
 import build_agci_benchmark_corpus as BG  # noqa: E402
 import dcp_eval_core as DC  # noqa: E402
-import run_gce_cycle4_final_eval_and_consolidate as GCE4  # noqa: E402
-import run_sgcci_cycle4_final_eval_and_consolidate as SC4  # noqa: E402
+import eval_helpers as GCE4  # noqa: E402
+import eval_helpers as SC4  # noqa: E402
 import sgcci_eval_core as SC  # noqa: E402
 
 from app.ai import adapter4_route  # noqa: E402
