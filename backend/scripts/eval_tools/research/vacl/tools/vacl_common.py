@@ -25,10 +25,11 @@ SRFRA_TOOLS = _EVAL_TOOLS_DIR / "research" / "srfra" / "tools"
 CPSEQ_DIR = _FIXTURES_RUNS_DIR / "planning" / "planning-efficiency-qualification"
 CPSEQ_TOOLS = _EVAL_TOOLS_DIR / "planning" / "cpseq" / "tools"
 
-for _p in (str(CPSEQ_TOOLS), str(SRFRA_TOOLS), str(CGVIS_TOOLS), str(SVAF_TOOLS), str(TOOLS_DIR)):
+for _p in (str(_EVAL_TOOLS_DIR), str(CPSEQ_TOOLS), str(SRFRA_TOOLS), str(CGVIS_TOOLS), str(SVAF_TOOLS), str(TOOLS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import common_io as CIO  # noqa: E402
 import svaf_common as SV  # noqa: E402
 import srfra_common as SR  # noqa: E402
 
@@ -73,16 +74,13 @@ load_regression_pools = SR.load_regression_pools
 
 
 def make_run_dirs() -> dict[str, Path]:
-    subs = {
+    return CIO.ensure_run_dirs({
         "run": RUN_DIR,
         "tools": TOOLS_DIR,
         "preregistered": RUN_DIR / "preregistered",
         "raw": RUN_DIR / "raw",
         "screenshots": RUN_DIR / "screenshots",
-    }
-    for d in subs.values():
-        d.mkdir(parents=True, exist_ok=True)
-    return subs
+    })
 
 
 def _forbidden_regex() -> re.Pattern[str]:
@@ -98,44 +96,27 @@ def sanitize_text(txt: str) -> str:
         (str(AMOCL_DATASET_PATH.parent), "<AMOCL_DATASETS_DIR>"),
         (str(AMOCL_DATASET_PATH.parent).replace("\\", "/"), "<AMOCL_DATASETS_DIR>"),
     )
-    out = txt
-    for src, dst in replacements:
-        out = out.replace(src, dst)
-    out = SV.sanitize_text(out)
-    pat = _forbidden_regex()
-    if pat.search(out):
-        out = pat.sub("<LOCAL_PATH>/", out)
-    return out
+    return CIO.sanitize_with_replacements(
+        txt, replacements, base_sanitizer=SV.sanitize_text, forbidden_re=_forbidden_regex()
+    )
 
 
 def write_json_clean(path: Path, data: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    raw = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-    clean = sanitize_text(raw)
-    if _forbidden_regex().search(clean):
-        raise ValueError(f"Host path leak detected writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_json_clean(path, data, sanitize=sanitize_text, forbidden_re=_forbidden_regex())
 
 
 def write_text_clean(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    clean = sanitize_text(text)
-    if _forbidden_regex().search(clean):
-        raise ValueError(f"Host path leak detected writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_text_clean(path, text, sanitize=sanitize_text, forbidden_re=_forbidden_regex())
 
 
-def dir_size_mib(path: Path) -> float:
-    return SV.dir_size_mib(path)
+dir_size_mib = CIO.dir_size_mib
 
 
 def free_disk_gib(path: Path | None = None) -> float:
-    target = path or STORAGE_ROOT
-    return round(shutil.disk_usage(str(target)).free / float(1024**3), 3)
+    return CIO.free_disk_gib(path or STORAGE_ROOT)
 
 
-def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+sha256_bytes = CIO.sha256_bytes
 
 
 def holdout69_fingerprints() -> dict[str, set[str]]:

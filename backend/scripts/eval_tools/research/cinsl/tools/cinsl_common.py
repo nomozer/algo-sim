@@ -35,6 +35,7 @@ GCRPQ_TOOLS = _EVAL_TOOLS_DIR / "presentation" / "gcrpq" / "tools"
 CRPF_TOOLS = _EVAL_TOOLS_DIR / "presentation" / "crpf" / "tools"
 
 for _p in (
+    str(_EVAL_TOOLS_DIR),
     str(BACKEND_DIR),
     str(CPPFV_TOOLS),
     str(GCRPQ_TOOLS),
@@ -47,6 +48,7 @@ for _p in (
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import common_io as CIO  # noqa: E402
 import cppfv_common as CPPFV  # noqa: E402
 import cpseq_common as CPSEQ  # noqa: E402
 import srfra_common as SRFRA  # noqa: E402
@@ -65,9 +67,10 @@ from app.simulation.construction import (  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, GoalSpec, SearchBudget  # noqa: E402
 
 RUN_ID = "construction-intelligence-neuro-symbolic-learning"
-WT_SFI = MAIN_REPO_ROOT / ".superpowers" / "worktrees" / "simulation-first-integration"
-WT_SS1 = MAIN_REPO_ROOT / ".superpowers" / "worktrees" / "model1-development-optimization"
-WT_MAIN = MAIN_REPO_ROOT / ".superpowers" / "worktrees" / "product-security-hardening"
+_WT_PARENT = Path(os.environ.get("AXO_WORKTREES_ROOT") or str(MAIN_REPO_ROOT))
+WT_SFI = Path(os.environ.get("AXO_WT_SFI") or str(_WT_PARENT / "simulation-first-integration"))
+WT_SS1 = Path(os.environ.get("AXO_WT_SS1") or str(_WT_PARENT / "model1-development-optimization"))
+WT_MAIN = Path(os.environ.get("AXO_WT_MAIN") or str(_WT_PARENT / "product-security-hardening"))
 
 PROSPECTIVE_75_PATH = _FIXTURES_RUNS_DIR / "integration" / "local-native-policy-adoption" / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 FRESH56_CORPUS_PATH = _FIXTURES_RUNS_DIR / "planning" / "planning-efficiency-qualification" / "inputs" / "fresh_cpseq_structural_corpus.json"
@@ -83,7 +86,7 @@ AMOCL_DATASET_PATH = Path(
 
 
 def ensure_dirs() -> dict[str, Path]:
-    dirs = {
+    return CIO.ensure_run_dirs({
         "run": RUN_DIR,
         "tools": TOOLS_DIR,
         "artifacts": RUN_DIR / "artifacts",
@@ -96,10 +99,7 @@ def ensure_dirs() -> dict[str, Path]:
         "eval": CINSL_WORK_ROOT / "eval",
         "logs": CINSL_WORK_ROOT / "logs",
         "closed_loop": CINSL_WORK_ROOT / "closed_loop",
-    }
-    for d in dirs.values():
-        d.mkdir(parents=True, exist_ok=True)
-    return dirs
+    })
 
 
 def sanitize_text(text: str) -> str:
@@ -122,25 +122,18 @@ def sanitize_text(text: str) -> str:
     return out
 
 
+_CINSL_FORBIDDEN_RE = re.compile(r"[A-Za-z]:[/\\]{1,2}(Users|Documents|tmp)")
+
+
 def write_json_clean(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    raw = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
-    clean = sanitize_text(raw)
-    if re.search(r"[A-Za-z]:[/\\]{1,2}(Users|Documents|tmp)", clean):
-        raise ValueError(f"Forbidden host path leaked while writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_json_clean(path, payload, sanitize=sanitize_text, forbidden_re=_CINSL_FORBIDDEN_RE)
 
 
 def write_text_clean(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    clean = sanitize_text(text)
-    if re.search(r"[A-Za-z]:[/\\]{1,2}(Users|Documents|tmp)", clean):
-        raise ValueError(f"Forbidden host path leaked while writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_text_clean(path, text, sanitize=sanitize_text, forbidden_re=_CINSL_FORBIDDEN_RE)
 
 
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+sha256_file = CIO.sha256_file
 
 
 def sha256_json_canonical(obj: Any) -> str:

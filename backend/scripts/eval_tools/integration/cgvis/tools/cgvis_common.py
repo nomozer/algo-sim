@@ -21,10 +21,11 @@ CPSEQ_TOOLS = _EVAL_TOOLS_DIR / "planning" / "cpseq" / "tools"
 CIRC_DIR = _FIXTURES_RUNS_DIR / "integration" / "coordinated-integration-reliability"
 GCE_DIR = _FIXTURES_RUNS_DIR / "planning" / "cross-session-verified-learning"
 
-for _p in (str(CPSEQ_TOOLS), str(SRFRA_TOOLS), str(TOOLS_DIR)):
+for _p in (str(_EVAL_TOOLS_DIR), str(CPSEQ_TOOLS), str(SRFRA_TOOLS), str(TOOLS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import common_io as CIO  # noqa: E402
 import srfra_common as S  # noqa: E402
 
 REPO_ROOT = S.REPO_ROOT
@@ -32,7 +33,7 @@ BACKEND_DIR = S.BACKEND_DIR
 MAIN_ROOT = REPO_ROOT.parents[2]
 WT3_ROOT = REPO_ROOT.parent / "model1-development-optimization"
 STORAGE_ROOT = Path(os.environ.get("AXO_STORAGE_ROOT") or str(REPO_ROOT.parents[4] / "axo-storage"))
-SS1_P10_RUN_REL = "tests/fixtures/geometry/runs/model1-semantic-learning-generalization"
+SS1_P10_RUN_REL = "tests/fixtures/geometry/parsing/model1-semantic-learning-generalization"
 SS1_P10_STORAGE = STORAGE_ROOT / "research" / "SS1" / "semantic-learning-generalization-20261206"
 
 RUN_ID = "cross-session-geometry-validation-integration-support"
@@ -62,29 +63,16 @@ P = S.P
 
 
 def make_run_dirs() -> dict[str, Path]:
-    subs = {
+    return CIO.ensure_run_dirs({
         "run": RUN_DIR,
         "tools": TOOLS_DIR,
         "fixtures": RUN_DIR / "fixtures",
         "raw": RUN_DIR / "raw",
-    }
-    for d in subs.values():
-        d.mkdir(parents=True, exist_ok=True)
-    return subs
+    })
 
 
 def _forbidden_regex() -> re.Pattern[str]:
-    roots = ["".join(parts) for parts in (
-        ("C:", "\\\\", "Users", "\\\\"),
-        ("C:", "/", "Users", "/"),
-        ("D:", "\\\\", "Documents", "\\\\"),
-        ("D:", "/", "Documents", "/"),
-        ("D:", "\\\\", "tmp", "\\\\"),
-        ("D:", "/", "tmp", "/"),
-        ("C:", "\\\\", "tmp", "\\\\"),
-        ("C:", "/", "tmp", "/"),
-    )]
-    return re.compile("|".join(re.escape(r) for r in roots), re.IGNORECASE)
+    return CIO.forbidden_host_path_regex()
 
 
 def sanitize_text(txt: str) -> str:
@@ -98,31 +86,21 @@ def sanitize_text(txt: str) -> str:
         (str(STORAGE_ROOT), "<AXO_STORAGE>"),
         (str(STORAGE_ROOT).replace("\\", "/"), "<AXO_STORAGE>"),
     )
-    out = S.sanitize_local_paths(txt)
-    for src, dst in replacements:
-        out = out.replace(src, dst)
-    # Catch any remaining root tokens generically
-    pat = _forbidden_regex()
-    if pat.search(out):
-        out = pat.sub("<LOCAL_PATH>/", out)
-    return out
+    return CIO.sanitize_with_replacements(
+        txt,
+        replacements,
+        base_sanitizer=S.sanitize_local_paths,
+        forbidden_re=_forbidden_regex(),
+        before_base=False,
+    )
 
 
 def write_json_clean(path: Path, data: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    raw = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-    clean = sanitize_text(raw)
-    if _forbidden_regex().search(clean):
-        raise ValueError(f"Path leak detected writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_json_clean(path, data, sanitize=sanitize_text, forbidden_re=_forbidden_regex())
 
 
 def write_text_clean(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    clean = sanitize_text(text)
-    if _forbidden_regex().search(clean):
-        raise ValueError(f"Path leak detected writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_text_clean(path, text, sanitize=sanitize_text, forbidden_re=_forbidden_regex())
 
 
 def load_ss1_wire_v2_readonly() -> Any:

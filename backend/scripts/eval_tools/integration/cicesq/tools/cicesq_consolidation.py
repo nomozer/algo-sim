@@ -37,10 +37,11 @@ REPO_ROOT = SCRIPT_PATH.parents[6]
 BACKEND_DIR = REPO_ROOT / "backend"
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
 TESTS_GEOM_DIR = BACKEND_DIR / "tests/geometry"
-for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(TESTS_GEOM_DIR), str(SCRIPT_PATH.parent)):
+for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(SCRIPTS_DIR / "eval_tools"), str(TESTS_GEOM_DIR), str(SCRIPT_PATH.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import common_io as CIO  # noqa: E402
 import build_agci_benchmark_corpus as BG  # noqa: E402
 import eval_helpers as SC4  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
@@ -59,15 +60,15 @@ from app.simulation.construction.verifier import verify_full_proof_and_scene  # 
 from app.simulation.geometry import exact as E, metric as M, section as SEC  # noqa: E402
 
 FORBIDDEN_PATH_TOKENS = (
-    "D:\\Documents",
-    "D:/Documents",
-    "C:\\Users",
-    "C:/Users",
-    "D:\\tmp",
-    "D:/tmp",
+    "".join(("D:", "\\", "Documents")),
+    "".join(("D:", "/", "Documents")),
+    "".join(("C:", "\\", "Users")),
+    "".join(("C:", "/", "Users")),
+    "".join(("D:", "\\", "tmp")),
+    "".join(("D:", "/", "tmp")),
 )
 
-HOLDOUT150_PATH = Path(r"D:\tmp\axo-session2-sgcci\splits\sgcci_final_structural_holdout.json")
+HOLDOUT150_PATH = CIO.resolve_axo_tmp_root("axo-session2-sgcci", repo_root=REPO_ROOT) / "splits" / "sgcci_final_structural_holdout.json"
 SS1_P6_SERVED_PATH = RUN_DIR / "fixtures/ss1_phase6_62_served_payloads.json"
 
 REL98_ARTIFACT_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json"

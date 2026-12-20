@@ -30,13 +30,14 @@ _CLEANED_SCRIPTS = (
     "build_gce_fresh_cross_domain_corpus.py",
     "evaluate_slm_quantization_val.py",
     "export_and_verify_slm_gguf.py",
-    "phase9_model2_research.py",
-    "reconcile_closed_loop_historical_evidence.py",
-    "run_gce_cycle0_intake_and_audit.py",
     "score_independent_holdout_equivalence.py",
     "train_and_export_slm_v9.py",
     "train_local_slm_lora.py",
-    "verify_adaptive_adoption_baseline.py",
+)
+
+_LOCAL_WORKTREE_OR_TMP_RE = re.compile(
+    r"\.superpowers[/\\]+worktrees|[A-Za-z]:[/\\]+tmp[/\\]",
+    re.IGNORECASE,
 )
 
 
@@ -126,3 +127,37 @@ def test_cleaned_backend_scripts_compile(script_name: str, tmp_path: Path) -> No
     script_path = BACKEND_ROOT / "scripts" / script_name
     assert script_path.exists(), f"Missing script: {script_path}"
     py_compile.compile(str(script_path), cfile=str(tmp_path / f"{script_name}.pyc"), doraise=True)
+
+
+def test_no_local_worktree_or_drive_tmp_paths_in_active_code_and_eval_tools() -> None:
+    """Product code, frontend src, and `eval_tools` must never hardcode `.superpowers/worktrees/` or `D:/tmp/`."""
+    scan_roots = (
+        BACKEND_ROOT / "app",
+        BACKEND_ROOT / "scripts" / "eval_tools",
+        BACKEND_ROOT / "tests",
+        REPO_ROOT / "frontend" / "src",
+        REPO_ROOT / "frontend" / "scripts",
+    )
+    # Explicit shrink-only exemptions: sanitizer/URL-decoding negative tests and the documented browser-runner Windows fallback.
+    exempt_rel = {
+        "backend/tests/test_finalization_hygiene.py",
+        "backend/tests/test_deployment_security.py",
+        "backend/tests/geometry/test_csisv_acceptance_gates.py",
+        "backend/tests/geometry/test_model1_runtime_budget_and_bounded_recovery.py",
+        "frontend/scripts/browser-runner.mjs",
+        "frontend/scripts/browser-runner.node-test.mjs",
+        "frontend/scripts/full-gate.mjs",
+        "frontend/scripts/full-gate.node-test.mjs",
+    }
+    offenders: list[str] = []
+    for root in scan_roots:
+        for path in root.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in {".py", ".ts", ".tsx", ".js", ".jsx", ".mjs"}:
+                continue
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            if rel in exempt_rel:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            if _LOCAL_WORKTREE_OR_TMP_RE.search(text):
+                offenders.append(rel)
+    assert not offenders, f"Hardcoded local worktree or drive-tmp path found in: {sorted(offenders)}"

@@ -1038,7 +1038,7 @@ def _collect_all_10_historical_index() -> tuple[dict[str, set[str]], list[str]]:
                 if tfs:
                     hist_tf_sigs.add(tfs)
 
-    ss1_mat_p = SS1_WT / "tests/fixtures/geometry/runs/model1-construction-semantics/GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json"
+    ss1_mat_p = SS1_WT / "tests/fixtures/geometry/parsing/model1-construction-semantics/GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json"
     if ss1_mat_p.is_file():
         sources.append("ss1_p6_full_capability_matrix")
         for row in json.loads(ss1_mat_p.read_text(encoding="utf-8")).get("probes") or []:

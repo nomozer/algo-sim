@@ -30,17 +30,21 @@ _FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" 
 RUN_DIR = _FIXTURES_RUNS_DIR / "planning" / "dynamic-quality-closure"
 WORKTREE = Path(__file__).resolve().parents[6]
 BACKEND_DIR = WORKTREE / "backend"
-if str(BACKEND_DIR) not in sys.path:
-    sys.path.insert(0, str(BACKEND_DIR))
+for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "scripts" / "eval_tools")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-BASELINE_TMP_DIR = Path(r"D:\tmp\axo-session2-step-quality-audit")
+import common_io as CIO  # noqa: E402
+
+BASELINE_TMP_DIR = CIO.resolve_axo_tmp_root("axo-session2-step-quality-audit", repo_root=WORKTREE)
 CORPUS_42_PATH = BASELINE_TMP_DIR / "corpus" / "additional_42_cases.json"
-WAVE2_EVAL_PATH = WORKTREE / "backend" / "scripts" / "eval_tools" / "runs" / "geometry-construction-soundness-maturation" / "tools" / "evaluate_soundness_maturation.py"
-
-spec_w2 = importlib.util.spec_from_file_location("wave2_eval_m5", str(WAVE2_EVAL_PATH))
-assert spec_w2 and spec_w2.loader
-wave2_eval = importlib.util.module_from_spec(spec_w2)
-spec_w2.loader.exec_module(wave2_eval)
+WAVE2_EVAL_PATH = Path(os.environ.get("AXO_WAVE2_EVAL_PATH") or "")
+wave2_eval: Any = None
+if WAVE2_EVAL_PATH.is_file():
+    spec_w2 = importlib.util.spec_from_file_location("wave2_eval_m5", str(WAVE2_EVAL_PATH))
+    if spec_w2 and spec_w2.loader:
+        wave2_eval = importlib.util.module_from_spec(spec_w2)
+        spec_w2.loader.exec_module(wave2_eval)
 
 from app.ai.function_route import run_fact_route  # noqa: E402
 from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally  # noqa: E402

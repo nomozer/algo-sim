@@ -18,9 +18,12 @@ import sys
 from typing import Any
 
 TOOLS_DIR = Path(__file__).resolve().parent
-if str(TOOLS_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOLS_DIR))
+EVAL_TOOLS_DIR = Path(__file__).resolve().parents[3]
+for _p in (str(EVAL_TOOLS_DIR), str(TOOLS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
+import common_io as CIO  # noqa: E402
 import csisv_common as CS  # noqa: E402
 import build_agci_benchmark_corpus as BG  # noqa: E402
 import build_fresh_adaptive_adoption_splits as BAF  # noqa: E402
@@ -48,9 +51,9 @@ def build_provenance_and_split_audit() -> tuple[dict[str, Any], dict[str, Any]]:
     """F1-F2 & C6: Audit all 13+ historical corpora and SS1 95 verified records with zero leakage."""
     hist, sources = BRE.absorb_all_historical_and_prior(
         extra_paths=[
-            (Path(r"D:\tmp\axo-session2-sgcci\splits\rel98_confirmatory_eval.json"), "rel98_confirmatory_eval"),
-            (Path(r"D:\tmp\axo-session2-sgcci\splits\sgcci_final_structural_holdout.json"), "sgcci_final_structural_holdout"),
-            (Path(r"D:\tmp\axo-session2-gce\splits\gce_fresh_cross_domain_corpus.json"), "gce_fresh_cross_domain_corpus"),
+            (CIO.resolve_axo_tmp_root("axo-session2-sgcci") / "splits" / "rel98_confirmatory_eval.json", "rel98_confirmatory_eval"),
+            (CIO.resolve_axo_tmp_root("axo-session2-sgcci") / "splits" / "sgcci_final_structural_holdout.json", "sgcci_final_structural_holdout"),
+            (CIO.resolve_axo_tmp_root("axo-session2-gce") / "splits" / "gce_fresh_cross_domain_corpus.json", "gce_fresh_cross_domain_corpus"),
         ]
     )
     runs_dir = CS.CIRC_DIR.parent
@@ -105,12 +108,11 @@ def build_provenance_and_split_audit() -> tuple[dict[str, Any], dict[str, Any]]:
 
     # Inspect historical training datasets safely without promoting diagnostic/protected records
     train_sources = {}
-    for name, rel in (
-        ("amocl_train_dev_v5", r"D:\tmp\axo-session2-amocl\datasets\amocl_train_dev_v5_multiobjective.json"),
-        ("agci_train_dev_v4", r"D:\tmp\axo-session2-advanced-construction\datasets\agci_train_dev_v4_counterfactual.json"),
-        ("sgcci_train_v6", r"D:\tmp\axo-session2-sgcci\datasets\sgcci_train_v6_structural.json"),
+    for name, p in (
+        ("amocl_train_dev_v5", CIO.resolve_axo_tmp_root("axo-session2-amocl") / "datasets" / "amocl_train_dev_v5_multiobjective.json"),
+        ("agci_train_dev_v4", CIO.resolve_axo_tmp_root("axo-session2-advanced-construction") / "datasets" / "agci_train_dev_v4_counterfactual.json"),
+        ("sgcci_train_v6", CIO.resolve_axo_tmp_root("axo-session2-sgcci") / "datasets" / "sgcci_train_v6_structural.json"),
     ):
-        p = Path(rel)
         if p.is_file():
             d = json.loads(p.read_text(encoding="utf-8"))
             summary = {
@@ -777,7 +779,7 @@ def main() -> int:
             "curved_dev_val": curved_val_cases,
             "dev_poly_subset_60": dev_items[:60],
         }
-        agci_p = Path(r"D:\tmp\axo-session2-advanced-construction\splits\agci_splits.json")
+        agci_p = CIO.resolve_axo_tmp_root("axo-session2-advanced-construction") / "splits" / "agci_splits.json"
         if agci_p.is_file():
             ag_doc = json.loads(agci_p.read_text(encoding="utf-8"))
             rare = [BG.hydrate_agci_spec(sp) for sp in ag_doc.get("agci_eval_rare_domain", [])]

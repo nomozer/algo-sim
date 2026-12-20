@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import collections
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -298,6 +299,37 @@ _RETIRED_OBSOLETE_PATHS = (
     "backend/scripts/audit_geometry_capability.py",
     "tests/fixtures/geometry/probes/clean-baseline-v1/SEAL.json",
     "tests/fixtures/geometry/runs/hybrid-v2-after-main-integration/full-t3/receipt.json",
+    # Release-readiness §4 reusability consolidation: broken 0-caller eval_tools, dead campaign scripts, duplicate preview bundles, proposed-v2 draft
+    "backend/scripts/eval_tools/geometry/unnamed-regular-pyramid-grounding/diagnostics/probe.py",
+    "backend/scripts/eval_tools/geometry/whole-solid-grounding/diagnostics/probe.py",
+    "backend/scripts/eval_tools/geometry/whole-solid-reader/diagnostics/probe.py",
+    "backend/scripts/eval_tools/geometry/whole-solid-reader/diagnostics/probe_c1_equivalence.py",
+    "backend/scripts/eval_tools/parsing/semantic-grounding-reliability/unseen/build.py",
+    "backend/scripts/eval_tools/planning/planner-premerge-review/tools/regression.py",
+    "backend/scripts/eval_tools/presentation/pedagogical-construction/final-review/runner.py",
+    "backend/scripts/eval_tools/presentation/pedagogical-construction/tools/regression.py",
+    "backend/scripts/eval_tools/presentation/pedagogical-construction/pre-freeze-review/probes.py",
+    "backend/scripts/eval_tools/parsing/ratio-projection-language-grounding/unified-solid-scope/review/baseline.py",
+    "backend/scripts/eval_tools/parsing/ratio-projection-language-grounding/unified-solid-scope/review/probes.py",
+    "backend/scripts/eval_tools/parsing/ratio-projection-language-grounding/unified-solid-scope-closure/pre-freeze-review/mutate.py",
+    "backend/scripts/eval_tools/parsing/ratio-projection-language-grounding/unified-solid-scope-closure/tools/gates.py",
+    "backend/scripts/phase9_model2_research.py",
+    "backend/scripts/run_gce_cycle0_intake_and_audit.py",
+    "backend/scripts/probe_model1_phase4_capability_matrix.py",
+    "backend/scripts/probe_model1_phase3_capability_matrix.py",
+    "backend/scripts/build_model1_phase3_holdout.py",
+    "backend/scripts/run_sgcci_cycle2_structural_and_diversity_learning.py",
+    "backend/scripts/run_amocl_cycle2_multiobjective_learning.py",
+    "backend/scripts/run_amocl_cycle1_stage_aware_and_m0.py",
+    "backend/scripts/run_dcp_cycle2_multigoal_and_learning.py",
+    "backend/scripts/verify_ss1_ss2_cross_compatibility.py",
+    "backend/scripts/reconcile_closed_loop_historical_evidence.py",
+    "backend/scripts/verify_adaptive_adoption_baseline.py",
+    "frontend/scripts/section-role-oracle-v2.mjs",
+    "frontend/scripts/section-role-oracle-v2.node-test.mjs",
+    "tests/fixtures/geometry/integration/system-finalization/fixtures-hybrid-preview-v175/manifest.json",
+    "tests/fixtures/geometry/integration/hybrid-preview-contract/fixtures-adapter-2/manifest.json",
+    "tests/fixtures/geometry/integration/system-finalization/fixtures-hybrid-preview-v174/manifest.json",
 )
 
 
@@ -344,9 +376,116 @@ def test_legacy_runs_trees_are_dismantled_and_do_not_reappear():
         "tests/fixtures/geometry/runs",
         "backend/scripts/eval_tools/runs",
         "tests/fixtures/geometry/probes/clean-baseline-v1",
+        "tests/fixtures/geometry/integration/system-finalization/fixtures-hybrid-preview-v175",
+        "tests/fixtures/geometry/integration/hybrid-preview-contract/fixtures-adapter-2",
+        "tests/fixtures/geometry/integration/system-finalization/fixtures-hybrid-preview-v174",
     )
     present = [rel for rel in forbidden_dirs if (REPO / rel).exists()]
-    assert present == [], f"Legacy campaign runs/obsolete trees reappeared: {present}"
+    assert present == [], f"Legacy campaign runs/obsolete/duplicate trees reappeared: {present}"
+
+
+_FORBIDDEN_ARCHIVE_DIR_NAMES = frozenset({"runs", "archive", "old", "legacy", "deprecated", "backup", "scratch"})
+# Frozen historical research evidence folders under active code/test/fixture trees (shrink-only allowlist).
+# (`docs/` is governed separately by `audit_docs_information_architecture.py`.)
+_FROZEN_ARCHIVE_DIRS_ALLOWLIST = frozenset(
+    {
+        "tests/fixtures/geometry/integration/final-quality-qualification/archive",
+        "tests/fixtures/geometry/integration/local-first-cutover-acceptance/archive",
+        "tests/fixtures/geometry/integration/release-freeze-gate/archive",
+        "tests/fixtures/geometry/integration/release-gate-closure/archive",
+    }
+)
+
+
+def test_no_forbidden_campaign_or_archive_directories_outside_frozen_allowlist():
+    """No new `runs/`, `archive/`, `old/`, `legacy/`, `deprecated/`, `backup/`, or `scratch/` directories in active trees."""
+    found: set[str] = set()
+    for rel in _working_files("backend", "frontend", "tests"):
+        parts = Path(rel).parts[:-1]
+        for idx, part in enumerate(parts):
+            if part.lower() in _FORBIDDEN_ARCHIVE_DIR_NAMES:
+                found.add("/".join(parts[: idx + 1]))
+    assert found - _FROZEN_ARCHIVE_DIRS_ALLOWLIST == set(), (
+        f"New forbidden runs/archive/legacy directories detected: {sorted(found - _FROZEN_ARCHIVE_DIRS_ALLOWLIST)}"
+    )
+    assert _FROZEN_ARCHIVE_DIRS_ALLOWLIST - found == set(), (
+        f"A frozen archive directory was removed; shrink _FROZEN_ARCHIVE_DIRS_ALLOWLIST: {sorted(_FROZEN_ARCHIVE_DIRS_ALLOWLIST - found)}"
+    )
+
+
+def test_no_duplicate_preview_fixture_bundles_under_integration():
+    """Canonical preview bundles live under `tests/fixtures/geometry/preview/`; no byte-identical copy may exist elsewhere."""
+    canonical_manifests: dict[str, str] = {}
+    for rel in _working_files("tests/fixtures/geometry/preview"):
+        if Path(rel).name == "manifest.json":
+            digest = hashlib.sha256((REPO / rel).read_bytes()).hexdigest()
+            canonical_manifests[digest] = rel
+    assert canonical_manifests, "No canonical preview manifest.json found under tests/fixtures/geometry/preview/"
+    dups: list[tuple[str, str]] = []
+    for rel in _working_files("tests/fixtures/geometry"):
+        if rel.startswith("tests/fixtures/geometry/preview/") or Path(rel).name != "manifest.json":
+            continue
+        digest = hashlib.sha256((REPO / rel).read_bytes()).hexdigest()
+        if digest in canonical_manifests:
+            dups.append((rel, canonical_manifests[digest]))
+    assert dups == [], f"Byte-identical duplicate preview bundles found outside preview/: {dups}"
+
+
+# Shrink-only frozen historical fixture filenames matching `_CAMPAIGN_CODE` under `tests/fixtures/`.
+_FROZEN_CAMPAIGN_CODED_FIXTURES = frozenset(
+    {
+        "tests/fixtures/geometry/integration/coordinated-integration-reliability/cycle4/fixtures/ss1_phase7_compatibility_fixtures.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-d.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-e.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-f.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-g.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-h.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-i.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-j.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-k.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-l.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-l2.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-m.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-n.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-n2.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-n3.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-n4.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-o.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-p.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-p2.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-q.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-r.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-s.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-s2.json",
+        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-task2.json",
+        "tests/fixtures/geometry/parsing/hybrid-contract/verification/evaluation/session1-family-replay.json",
+        "tests/fixtures/geometry/parsing/hybrid-contract/verification/evaluation/session3-evaluation-full.json",
+        "tests/fixtures/geometry/parsing/hybrid-contract/verification/evaluation/session3-evaluation-summary.json",
+        "tests/fixtures/geometry/parsing/model1-capability-closure/inputs/model1_phase4_internal_holdout.json",
+        "tests/fixtures/geometry/parsing/model1-capability-closure/inputs/model1_phase4_internal_holdout.lock.json",
+        "tests/fixtures/geometry/parsing/ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/f7-narrow-recovery/final-review/wave3-replay.json",
+        "tests/fixtures/geometry/parsing/ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/f7-narrow-recovery/wave3-post-feedback-regression.json",
+        "tests/fixtures/geometry/presentation/educational-simulation-qualification/fixtures/ss1_phase6_62_served_payloads.json",
+        "tests/fixtures/geometry/presentation/educational-simulation-qualification/runtime_receipts/cycle3_12milestone_profiling_and_replay_cache_audit.json",
+        "tests/fixtures/geometry/rendering/standalone-visual-acceptance/raw/svaf_cycle2_step_editor_backend.json",
+        "tests/fixtures/geometry/rendering/standalone-visual-acceptance/raw/svaf_cycle2_step_editor_browser.json",
+        "tests/fixtures/geometry/research/independent-vietnamese-geometry-holdout/inputs/holdout-wave3.json",
+        "tests/fixtures/geometry/solids/regular-square-pyramid-base/diagnostics/cache_proof_corpus_w01.json",
+        "tests/fixtures/geometry/solids/regular-square-pyramid-base/diagnostics/cache_proof_corpus_w01_r2.json",
+    }
+)
+
+
+def test_fixtures_do_not_introduce_new_campaign_coded_filenames():
+    """New fixtures must be named by domain/function, never by campaign/candidate/cycle codes."""
+    fixture_files = _working_files("tests/fixtures")
+    coded = {rel for rel in fixture_files if _CAMPAIGN_CODE.search(Path(rel).name)}
+    assert coded - _FROZEN_CAMPAIGN_CODED_FIXTURES == set(), (
+        f"New campaign-coded fixture files detected: {sorted(coded - _FROZEN_CAMPAIGN_CODED_FIXTURES)}"
+    )
+    assert _FROZEN_CAMPAIGN_CODED_FIXTURES - set(fixture_files) == set(), (
+        f"A frozen campaign-coded fixture was removed; shrink _FROZEN_CAMPAIGN_CODED_FIXTURES: {sorted(_FROZEN_CAMPAIGN_CODED_FIXTURES - set(fixture_files))}"
+    )
 
 
 # A campaign code in an active file name: candidate/session/phase/wave/cycle/version numbers, `w07`, `c176`, `v943`, `phase-b-`.
@@ -359,23 +498,15 @@ _GRANDFATHERED = frozenset(
     | {
         f"backend/scripts/{n}.py"
         for n in (
-            "build_model1_phase3_holdout",
             "evaluate_phase_f_model2_adoption",
             "evaluate_phase_g_goal_sensitivity_and_scene3d",
             "evaluate_session2_construction",
-            "phase9_model2_research",
-            "probe_model1_phase3_capability_matrix", "probe_model1_phase4_capability_matrix",
             "run_adaptive_cycle0_repro_and_option_b", "run_adaptive_cycle1_guidance_and_selection",
             "run_agci_cycle1_symbolic_and_quality",
             "run_agci_cycle2_representation_and_learning",
-            "run_amocl_cycle1_stage_aware_and_m0",
-            "run_amocl_cycle2_multiobjective_learning",
-            "run_dcp_cycle2_multigoal_and_learning",
-            "run_gce_cycle0_intake_and_audit",
             "run_model1_phase2_comparative_eval",
             "run_model1_phase3_comparative_eval", "run_model1_phase4_comparative_eval",
             "run_phase_d_model1_ablation",
-            "run_sgcci_cycle2_structural_and_diversity_learning",
         )
     }
 )
@@ -392,5 +523,5 @@ def test_campaign_code_pattern_matches_the_shapes_it_names():
     for name in ("test_cache_candidate_177_invalidation.py", "test_session3_x.py", "run_phase7a.py", "x_w07_y.py",
                  "scene3d-session2-a.test.tsx", "test_c177_fix.py", "run_cycle5.py"):
         assert _CAMPAIGN_CODE.search(name), name
-    for name in ("test_cache_step_explanation_invalidation.py", "scene3d-view.tsx", "test_model1_grammar_and_runtime_profile.py"):
+    for name in ("test_cache_policy_invalidation.py", "scene3d-view.tsx", "test_model1_grammar_and_runtime_profile.py"):
         assert not _CAMPAIGN_CODE.search(name), name

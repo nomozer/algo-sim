@@ -28,10 +28,11 @@ SRFRA_TOOLS = _EVAL_TOOLS_DIR / "research" / "srfra" / "tools"
 CPSEQ_DIR = _FIXTURES_RUNS_DIR / "planning" / "planning-efficiency-qualification"
 CPSEQ_TOOLS = _EVAL_TOOLS_DIR / "planning" / "cpseq" / "tools"
 
-for _p in (str(CPSEQ_TOOLS), str(SRFRA_TOOLS), str(CGVIS_TOOLS), str(SVAF_TOOLS), str(VACL_TOOLS), str(TOOLS_DIR)):
+for _p in (str(_EVAL_TOOLS_DIR), str(CPSEQ_TOOLS), str(SRFRA_TOOLS), str(CGVIS_TOOLS), str(SVAF_TOOLS), str(VACL_TOOLS), str(TOOLS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import common_io as CIO  # noqa: E402
 import vacl_common as V  # noqa: E402
 import svaf_common as SV  # noqa: E402
 import srfra_common as SR  # noqa: E402
@@ -73,17 +74,14 @@ dir_size_mib = V.dir_size_mib
 
 
 def make_run_dirs() -> dict[str, Path]:
-    subs = {
+    return CIO.ensure_run_dirs({
         "run": RUN_DIR,
         "tools": TOOLS_DIR,
         "preregistered": RUN_DIR / "preregistered",
         "receipts": RUN_DIR / "receipts",
         "screenshots": RUN_DIR / "screenshots",
         "contact_sheets": RUN_DIR / "contact_sheets",
-    }
-    for d in subs.values():
-        d.mkdir(parents=True, exist_ok=True)
-    return subs
+    })
 
 
 def _forbidden_regex() -> re.Pattern[str]:
@@ -97,52 +95,19 @@ def sanitize_text(txt: str) -> str:
         (str(MAIN_ROOT / "frontend" / "dist"), "<MAIN_FRONTEND_DIST>"),
         (str(MAIN_ROOT / "frontend" / "dist").replace("\\", "/"), "<MAIN_FRONTEND_DIST>"),
     )
-    out = txt
-    for src, dst in replacements:
-        out = out.replace(src, dst)
-    out = V.sanitize_text(out)
-    pat = _forbidden_regex()
-    if pat.search(out):
-        out = pat.sub("<LOCAL_PATH>/", out)
-    return out
+    return CIO.sanitize_with_replacements(
+        txt, replacements, base_sanitizer=V.sanitize_text, forbidden_re=_forbidden_regex()
+    )
 
 
 def write_json_clean(path: Path, data: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    raw = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-    clean = sanitize_text(raw)
-    if _forbidden_regex().search(clean):
-        raise ValueError(f"Host path leak detected writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_json_clean(path, data, sanitize=sanitize_text, forbidden_re=_forbidden_regex())
 
 
 def write_text_clean(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    clean = sanitize_text(text)
-    if _forbidden_regex().search(clean):
-        raise ValueError(f"Host path leak detected writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_text_clean(path, text, sanitize=sanitize_text, forbidden_re=_forbidden_regex())
 
 
-def norm_text_key(text: str) -> str:
-    return " ".join((text or "").split()).strip().lower()
-
-
-def text_sha256(text: str) -> str:
-    return hashlib.sha256(norm_text_key(text).encode("utf-8")).hexdigest()
-
-
-def tree_size_bytes(path: Path) -> tuple[int, int]:
-    """Return (bytes, file_count) under `path` safely."""
-    if not path.exists():
-        return 0, 0
-    total_b = 0
-    total_f = 0
-    for f in path.rglob("*"):
-        try:
-            if f.is_file():
-                total_b += f.stat().st_size
-                total_f += 1
-        except OSError:
-            pass
-    return total_b, total_f
+norm_text_key = CIO.norm_text_key
+text_sha256 = CIO.text_sha256
+tree_size_bytes = CIO.tree_size_bytes

@@ -21,10 +21,11 @@ CRPF_TOOLS = _EVAL_TOOLS_DIR / "presentation" / "crpf" / "tools"
 UCP_DIR = _FIXTURES_RUNS_DIR / "presentation" / "ucp"
 UCP_TOOLS = _EVAL_TOOLS_DIR / "presentation" / "ucp" / "tools"
 
-for _p in (str(CRPF_TOOLS), str(UCP_TOOLS), str(TOOLS_DIR)):
+for _p in (str(_EVAL_TOOLS_DIR), str(CRPF_TOOLS), str(UCP_TOOLS), str(TOOLS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import common_io as CIO  # noqa: E402
 import crpf_common as C  # noqa: E402
 import crpf_rubric_and_cases as CR  # noqa: E402
 import ucp_rubric_and_cases as UR  # noqa: E402
@@ -84,17 +85,14 @@ text_sha256 = C.text_sha256
 
 
 def make_run_dirs() -> dict[str, Path]:
-    subs = {
+    return CIO.ensure_run_dirs({
         "run": RUN_DIR,
         "tools": TOOLS_DIR,
         "preregistered": RUN_DIR / "preregistered",
         "receipts": RUN_DIR / "receipts",
         "screenshots": RUN_DIR / "screenshots",
         "contact_sheets": RUN_DIR / "contact_sheets",
-    }
-    for d in subs.values():
-        d.mkdir(parents=True, exist_ok=True)
-    return subs
+    })
 
 
 def _forbidden_regex() -> re.Pattern[str]:
@@ -106,31 +104,17 @@ def sanitize_text(txt: str) -> str:
         (str(GCRPQ_WORK_ROOT), "<GCRPQ_WORK>"),
         (str(GCRPQ_WORK_ROOT).replace("\\", "/"), "<GCRPQ_WORK>"),
     )
-    out = txt
-    for src, dst in replacements:
-        out = out.replace(src, dst)
-    out = C.sanitize_text(out)
-    pat = _forbidden_regex()
-    if pat.search(out):
-        out = pat.sub("<LOCAL_PATH>/", out)
-    return out
+    return CIO.sanitize_with_replacements(
+        txt, replacements, base_sanitizer=C.sanitize_text, forbidden_re=_forbidden_regex()
+    )
 
 
 def write_json_clean(path: Path, data: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    raw = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-    clean = sanitize_text(raw)
-    if _forbidden_regex().search(clean):
-        raise ValueError(f"Host path leak detected writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_json_clean(path, data, sanitize=sanitize_text, forbidden_re=_forbidden_regex())
 
 
 def write_text_clean(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    clean = sanitize_text(text)
-    if _forbidden_regex().search(clean):
-        raise ValueError(f"Host path leak detected writing {path.name}")
-    path.write_text(clean, encoding="utf-8")
+    CIO.write_text_clean(path, text, sanitize=sanitize_text, forbidden_re=_forbidden_regex())
 
 
 def materialize_blind_case(spec: dict[str, Any]) -> tuple[str, ST.InitialGeometryFrame | None, tuple[GoalSpec, ...], dict[str, Any]]:

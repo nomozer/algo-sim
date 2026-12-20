@@ -524,10 +524,10 @@ describe("Hybrid Preview Contract v2 — 41 fixtures & F1–F6", () => {
 
       // Fixture TỔNG HỢP (khai trong file): chỉ đổi refusal_cause UNKNOWN → SOURCE của refusal-missing-dimension.
       expect(SYNTHETIC_SOURCE.SYNTHETIC).toBe(true);
-      // Provenance names the bundle it was DERIVED from (superseded `hybrid-preview-contract-hardening/fixtures-adapter-2`,
-      // kept unchanged); the envelope equality below ties it to the CURRENT bundle.
-      const goc = JSON.parse(readFileSync(join(RUNS_DIR, "integration", "hybrid-preview-contract",
-        "fixtures-adapter-2", "manifest.json"), "utf8")) as { fixtures: { id: string; response_sha256: string }[] };
+      // Provenance names the bundle it was DERIVED from (`preview/adapter-2`, canonical copy of superseded
+      // `hybrid-preview-contract-hardening/fixtures-adapter-2`); the envelope equality below ties it to the CURRENT bundle.
+      const goc = JSON.parse(readFileSync(join(RUNS_DIR, "preview",
+        "adapter-2", "manifest.json"), "utf8")) as { fixtures: { id: string; response_sha256: string }[] };
       expect(SYNTHETIC_SOURCE.provenance.derived_from_response_sha256).toBe(
         goc.fixtures.find((f) => f.id === "refusal-missing-dimension")!.response_sha256);
       const sourceEnv = SYNTHETIC_SOURCE.response.envelope;
