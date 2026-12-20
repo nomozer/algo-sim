@@ -1275,7 +1275,7 @@ def _load_unlocked_and_prior_corpora() -> list[tuple[str, str]]:
     ):
         for it in json.loads((RUNS_DIR / fname).read_text(encoding="utf-8"))["items"]:
             pool.append(("REAL27", it["ground_truth_text"]))
-    sr = json.loads((RUNS_DIR / "student-ready-geometry-simulation-input-reliability/STUDENT_READY_EVALUATION.json").read_text(encoding="utf-8"))
+    sr = json.loads((RUNS_DIR / "parsing/student-input-reliability/STUDENT_READY_EVALUATION.json").read_text(encoding="utf-8"))
     for vr in ((sr.get("frozen_unseen_vmmu20") or {}).get("rows")) or []:
         st = vr.get("final_submitted_text") or vr.get("reconciled_draft_text") or ""
         if st:
@@ -1288,7 +1288,7 @@ def _load_unlocked_and_prior_corpora() -> list[tuple[str, str]]:
         pool.append(("PROBES39", txt))
     for entry in EUC.CDC.load_comp112().values():
         pool.append(("COMP112", entry["text"]))
-    for c in json.loads((RUNS_DIR / "hybrid-master-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]:
+    for c in json.loads((RUNS_DIR / "integration/hybrid-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]:
         pool.append(("S2_36", c["problem_text"]))
     if hasattr(EAC, "_build_reasoning_matrix_cases"):
         for c in EAC._build_reasoning_matrix_cases():

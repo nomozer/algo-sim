@@ -18,8 +18,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-CRPF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-reasoning-pedagogical-fidelity" / "tools"
-UCP_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "unified-construction-presentation-final-ss2-qualification" / "tools"
+CRPF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "crpf" / "tools"
+UCP_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "ucp" / "tools"
 for _p in (str(BACKEND_DIR), str(CRPF_TOOLS), str(UCP_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

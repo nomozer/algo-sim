@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Default output directory resolver for maintenance & benchmark scripts (never writes into docs/)."""
+"""Default output directory and frozen fixture input resolver (never writes into docs/)."""
 from __future__ import annotations
 
 import os
 from pathlib import Path
+
+from scripts.eval_tools.legacy_paths import LEGACY_FIXTURE_RUN_MAP
 
 
 def resolve_script_out_dir(run_name: str, *, repo_root: Path | None = None) -> Path:
@@ -18,8 +20,9 @@ def resolve_script_out_dir(run_name: str, *, repo_root: Path | None = None) -> P
 
 
 def resolve_script_input(run_name: str, rel: str, out_dir: Path, *, repo_root: Path) -> Path:
-    """A pre-registered input of `run_name`: the frozen copy under tests/fixtures when the repo holds one, else the
-    run's own output dir (a fresh chain that writes it in an earlier step). Inputs are never read from an output dir
-    while a frozen copy exists."""
-    frozen = repo_root / "tests" / "fixtures" / "geometry" / "runs" / run_name / rel
+    """A pre-registered input of `run_name`: the frozen copy under `tests/fixtures/geometry/<domain>/`
+    when the repo holds one, else the script's own output dir. Inputs are never read from an output dir
+    while a frozen fixture exists."""
+    mapped = LEGACY_FIXTURE_RUN_MAP.get(run_name, run_name)
+    frozen = repo_root / "tests" / "fixtures" / "geometry" / mapped / rel
     return frozen if frozen.exists() else out_dir / rel

@@ -107,7 +107,7 @@ describe("mọi bảng thông tin đi qua MỘT cơ chế", () => {
 
   it("mặc định không bảng nào mở", () => {
     const s: Scene3D = JSON.parse(readFileSync(fileURLToPath(new URL(
-      "../../../../../tests/fixtures/geometry/runs/regular-square-pyramid-w03/inputs/fixtures/regular_square_pyramid_positive.json",
+      "../../../../../tests/fixtures/geometry/solids/regular-square-pyramid-section/inputs/fixtures/regular_square_pyramid_positive.json",
       import.meta.url)), "utf8")).envelope.scene3d;
     const h = renderToString(<Scene3DExplorer scene={s} de="Đề" />);
     expect(h).not.toContain("geo3d-bang-noi");
@@ -167,7 +167,7 @@ describe("cây thành phần theo bước", () => {
 /* Yêu cầu 4 — canvas lấy phần chiều cao còn lại, thanh phát sát đáy vùng mô phỏng; «Bước n/N» trong thanh; mô tả
    đầy đủ của bước ở bảng «Các bước dựng», không thành dòng dài dưới thanh. */
 const RSP: Scene3D = JSON.parse(readFileSync(fileURLToPath(new URL(
-  "../../../../../tests/fixtures/geometry/runs/regular-square-pyramid-w03/inputs/fixtures/regular_square_pyramid_positive.json",
+  "../../../../../tests/fixtures/geometry/solids/regular-square-pyramid-section/inputs/fixtures/regular_square_pyramid_positive.json",
   import.meta.url)), "utf8")).envelope.scene3d;
 
 describe("canvas theo chiều cao khả dụng", () => {

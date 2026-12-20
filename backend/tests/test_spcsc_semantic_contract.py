@@ -13,8 +13,8 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-presentation-policy-final-validation" / "tools"
-GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "generalized-construction-reliability-pedagogical-qualification" / "tools"
+CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "cppfv" / "tools"
+GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "gcrpq" / "tools"
 for _p in (str(BACKEND_DIR), str(CPPFV_TOOLS), str(GCRPQ_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

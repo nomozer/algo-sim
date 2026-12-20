@@ -11,7 +11,7 @@ from app.ai.typed_fact_next_extraction import ReplayExtractor
 
 _P = (
     Path(__file__).resolve().parents[3]
-    / "backend/scripts/eval_tools/runs/hybrid-master-backend-replacement/tools/curved_section_probe.py"
+    / "backend/scripts/eval_tools/geometry/solid-probes/tools/curved_section_probe.py"
 )
 _spec = importlib.util.spec_from_file_location("curved_section_probe_trace", _P)
 S = importlib.util.module_from_spec(_spec)

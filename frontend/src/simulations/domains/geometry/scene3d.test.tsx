@@ -1026,7 +1026,7 @@ describe("(5D-lõm) renderer trình bày ĐÚNG phần lõm", () => {
 
   it("Owner 2026-10-26: one backend relation (4 lateral edges ⊥ base) shows ONE mark by default, stable under small turns; emphasis keeps its own", () => {
     const sc = JSON.parse(readFileSync(join(__dirname,
-      "../../../../../tests/fixtures/geometry/runs/visual-closure-hybrid-readiness/visual/final-inputs/fixtures/cuboid_positive.json"), "utf8")).envelope.scene3d as Scene3D;
+      "../../../../../tests/fixtures/geometry/rendering/visual-closure-readiness/visual/final-inputs/fixtures/cuboid_positive.json"), "utf8")).envelope.scene3d as Scene3D;
     const ben = sc.objects.filter((o) => o.perpendicular_witness?.rule === "prism_lateral_altitude");
     expect(ben.map((o) => o.id).sort()).toEqual(["canh_ben_A_A_prime", "canh_ben_B_B_prime", "canh_ben_C_C_prime", "canh_ben_D_D_prime"]);
     const dung = (nhan: string | null) => {

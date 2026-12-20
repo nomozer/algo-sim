@@ -12,14 +12,14 @@ import { TRANG_THAI_DAU, select } from "../src/simulations/domains/geometry/inte
 import { geometryTimeline, objectsAt, stepCount, toVec3 } from "../src/simulations/domains/geometry/scene3d-model";
 import { veKhongGian } from "../src/simulations/domains/geometry/scene3d-chart";
 import { withSubEntities } from "../src/simulations/domains/geometry/scene3d-subentities";
-import rowsHardening from "../../tests/fixtures/geometry/runs/hybrid-semantic-hardening/visual/scenes.json";
-import rowsGoal from "../../tests/fixtures/geometry/runs/goal-directed-section-planning/visual/scenes.json";
-import rowsTwoLine from "../../tests/fixtures/geometry/runs/two-line-plane-section/visual/scenes.json";
-import rowsSequencing from "../../tests/fixtures/geometry/runs/pedagogical-construction-sequencing/visual/scenes.json";
-import rowsResultBinding from "../../tests/fixtures/geometry/runs/source-bound-result-planning/visual/scenes.json";
-import rowsDiscovery from "../../tests/fixtures/geometry/runs/goal-directed-function-discovery/visual/scenes.json";
-import rowsGoalEntry from "../../tests/fixtures/geometry/runs/generalized-goal-entry/visual/scenes.json";
-import rowsIntegration from "../../tests/fixtures/geometry/runs/scene3d-visual-correctness/visual/scenes.json";
+import rowsHardening from "../../tests/fixtures/geometry/parsing/semantic-hardening/visual/scenes.json";
+import rowsGoal from "../../tests/fixtures/geometry/planning/goal-section-planning/visual/scenes.json";
+import rowsTwoLine from "../../tests/fixtures/geometry/solids/two-line-plane-section/visual/scenes.json";
+import rowsSequencing from "../../tests/fixtures/geometry/presentation/construction-sequencing/visual/scenes.json";
+import rowsResultBinding from "../../tests/fixtures/geometry/planning/source-bound-result-planning/visual/scenes.json";
+import rowsDiscovery from "../../tests/fixtures/geometry/planning/goal-function-discovery/visual/scenes.json";
+import rowsGoalEntry from "../../tests/fixtures/geometry/planning/generalized-goal-entry/visual/scenes.json";
+import rowsIntegration from "../../tests/fixtures/geometry/rendering/scene3d-visual-correctness/visual/scenes.json";
 import "../src/styles/global.css";
 
 const q = new URLSearchParams(location.search);

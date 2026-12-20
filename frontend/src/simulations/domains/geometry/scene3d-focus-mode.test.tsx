@@ -22,7 +22,7 @@ import { registerAllSimulations } from "../../index";
 import geometrySamples from "../../../data/geometry-samples.json";
 
 const FIXTURES = fileURLToPath(new URL(
-  "../../../../../tests/fixtures/geometry/runs/w11-pedagogical-polish/inputs/fixtures/", import.meta.url));
+  "../../../../../tests/fixtures/geometry/presentation/pedagogical-polish/inputs/fixtures/", import.meta.url));
 const FAMILIES = ["triangular_pyramid", "triangular_prism", "rectangular_pyramid",
   "cuboid", "cube", "cross_section"] as const;
 const canh = (f: string): Scene3D =>

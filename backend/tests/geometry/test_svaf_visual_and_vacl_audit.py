@@ -32,9 +32,9 @@ POST_CPSEQ_SS2_ALLOWED_FILES = frozenset({
 })
 SVAF_DIR = (
     ROOT
-    / "tests" / "fixtures" / "geometry" / "runs" / "standalone-visual-acceptance-feedback-learning-readiness"
+    / "tests" / "fixtures" / "geometry" / "rendering" / "standalone-visual-acceptance"
 )
-SVAF_TOOLS = ROOT / "backend/scripts/eval_tools/runs" / SVAF_DIR.name / "tools"
+SVAF_TOOLS = ROOT / "backend/scripts/eval_tools/presentation/svaf/tools"
 if str(SVAF_TOOLS) not in sys.path:
     sys.path.insert(0, str(SVAF_TOOLS))
 

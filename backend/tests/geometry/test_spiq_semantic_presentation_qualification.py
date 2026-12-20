@@ -12,10 +12,10 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
-CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-presentation-policy-final-validation" / "tools"
-CRPF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-reasoning-pedagogical-fidelity" / "tools"
-GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "generalized-construction-reliability-pedagogical-qualification" / "tools"
-UCP_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "unified-construction-presentation-final-ss2-qualification" / "tools"
+CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "cppfv" / "tools"
+CRPF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "crpf" / "tools"
+GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "gcrpq" / "tools"
+UCP_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "ucp" / "tools"
 for _p in (str(BACKEND_DIR), str(CPPFV_TOOLS), str(CRPF_TOOLS), str(GCRPQ_TOOLS), str(UCP_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -36,13 +36,13 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 
 GACLQ_FIXTURE = (
     REPO_ROOT
-    / "tests" / "fixtures" / "geometry" / "runs" / "generalization-assurance-and-continual-learning-qualification"
+    / "tests" / "fixtures" / "geometry" / "research" / "generalization-continual-learning"
     / "preregistered"
     / "gaclq_locked_evaluation_set.json"
 )
 CPPFV_FIXTURE = (
     REPO_ROOT
-    / "tests" / "fixtures" / "geometry" / "runs" / "construction-presentation-policy-final-validation"
+    / "tests" / "fixtures" / "geometry" / "presentation" / "presentation-policy-validation"
     / "preregistered"
     / "internal_holdout_set.json"
 )

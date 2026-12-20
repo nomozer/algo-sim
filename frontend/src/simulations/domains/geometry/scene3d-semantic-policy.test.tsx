@@ -620,7 +620,7 @@ describe("Pedagogical Camera Selection & Focus Surface Openness", () => {
   it("prevents perspective grazing on prism/cuboid top caps and oblique cylinder caps", () => {
     const fixDir = path.resolve(
       __dirname,
-      "../../../../../tests/fixtures/geometry/runs/visual-closure-hybrid-readiness/visual/final-inputs/fixtures",
+      "../../../../../tests/fixtures/geometry/rendering/visual-closure-readiness/visual/final-inputs/fixtures",
     );
     const prismScene = JSON.parse(fs.readFileSync(path.join(fixDir, "triangular_prism_positive.json"), "utf8")).envelope
       .scene3d as Scene3D;

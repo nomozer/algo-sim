@@ -17,8 +17,8 @@ import pytest
 from app.ai.adapter4_route import run_typed_fact_next_v2_route
 
 ROOT = Path(__file__).resolve().parents[3]
-LOCK = ROOT / "tests/fixtures/geometry/runs/hybrid-contract-v2/grammar-set.json"
-BEFORE = (ROOT / "tests/fixtures/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review"
+LOCK = ROOT / "tests/fixtures/geometry/parsing/hybrid-contract/grammar-set.json"
+BEFORE = (ROOT / "tests/fixtures/geometry/integration/hybrid-disabled-integration/results/adapter4-consumer-after-review"
           / "adapter4-frontend-fixtures.json")
 CASES = {c["id"]: c for c in json.loads(LOCK.read_text(encoding="utf-8"))["cases"]}
 OLD = {f["id"]: f for f in json.loads(BEFORE.read_text(encoding="utf-8"))["fixtures"]}

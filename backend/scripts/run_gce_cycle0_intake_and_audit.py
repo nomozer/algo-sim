@@ -61,7 +61,7 @@ assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong workt
 RUN_ID = "geometry-capability-expansion-cross-session-verified-learning"
 RUN_DIR = REPO_ROOT / f"docs/evaluation/geometry/runs/{RUN_ID}"
 MANIFESTS_DIR = RUN_DIR / "manifests"
-SGCCI_RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/structural-generalization-confidence-aware-construction-intelligence"
+SGCCI_RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/planning/structural-generalization-confidence"
 SGCCI_ARCHIVE_DIR = MAIN_REPO / ".superpowers/archives/session2-structural-generalization-confidence-aware-construction-intelligence"
 SS1_RUN_REL = "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration"
 

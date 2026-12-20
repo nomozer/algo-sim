@@ -24,8 +24,8 @@ import {
 } from "./hybrid-preview-adapter";
 
 const HYBRID_FIXTURE_FILES = [
-  path.resolve(__dirname, "../../../../../tests/fixtures/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json"),
-  path.resolve(__dirname, "../../../../../tests/fixtures/geometry/runs/visual-hybrid-integration/integrated/offline/fixtures.json"),
+  path.resolve(__dirname, "../../../../../tests/fixtures/geometry/integration/hybrid-primary-offline/results/offline/fixtures.json"),
+  path.resolve(__dirname, "../../../../../tests/fixtures/geometry/rendering/visual-integration/integrated/offline/fixtures.json"),
 ];
 
 describe("AXO Master §13: Repeatable Hybrid Backend <-> Frontend Scene3D Contract Matrix", () => {

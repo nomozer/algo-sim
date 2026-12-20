@@ -11,8 +11,8 @@ import subprocess
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
-RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "coordinated-integration-reliability-closure"
-TOOLS_DIR = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/coordinated-integration-reliability-closure/tools")
+RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "integration" / "coordinated-integration-reliability"
+TOOLS_DIR = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/integration/circ/tools")
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 

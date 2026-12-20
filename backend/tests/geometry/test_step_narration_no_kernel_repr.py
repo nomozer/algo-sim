@@ -18,7 +18,7 @@ import pytest
 
 from app.ai.adapter4_route import build_adapter4_response, run_typed_fact_next_v2_route
 
-_TOOLS = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-master-backend-replacement/tools"
+_TOOLS = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/solid-probes/tools"
 
 
 def _load(name: str):

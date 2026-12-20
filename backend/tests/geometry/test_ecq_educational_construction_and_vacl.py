@@ -14,8 +14,8 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
-SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
-ECQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "educational-construction-quality-continual-learning-qualification" / "tools"
+SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "srfra" / "tools"
+ECQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "ecq" / "tools"
 for _p in (str(BACKEND_DIR), str(SRFRA_TOOLS), str(ECQ_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

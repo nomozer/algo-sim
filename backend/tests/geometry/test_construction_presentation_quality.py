@@ -690,8 +690,8 @@ def test_standalone_sphere_reuses_surface_point_and_builds_three_step_foundation
     from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 
     manifest = Path(__file__).resolve().parents[3] / (
-        "tests/fixtures/geometry/runs/"
-        "geometry-capability-expansion-cross-session-verified-learning/"
+        "tests/fixtures/geometry/planning/"
+        "cross-session-verified-learning/"
         "manifests/ss1_verified_payload_manifest.json"
     )
     recs = {r["source_case_id"]: r for r in json.loads(manifest.read_text(encoding="utf-8"))["records"]}
@@ -1410,9 +1410,9 @@ def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases()
 
     repo_root = Path(__file__).resolve().parents[3]
     scripts_dir = repo_root / "backend" / "scripts"
-    runs_dir = repo_root / "tests" / "fixtures" / "geometry" / "runs"
-    cinsl_dir = runs_dir / "construction-intelligence-neuro-symbolic-learning" / "tools"
-    srfra_dir = runs_dir / "scientific-research-freeze-reproducibility-audit" / "tools"
+    eval_tools_dir = scripts_dir / "eval_tools"
+    cinsl_dir = eval_tools_dir / "research" / "cinsl" / "tools"
+    srfra_dir = eval_tools_dir / "research" / "srfra" / "tools"
     if not (scripts_dir.is_dir() and cinsl_dir.is_dir() and srfra_dir.is_dir()):
         pytest.skip("Pooled corpus scripts/tools unavailable")
 

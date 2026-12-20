@@ -696,7 +696,7 @@ class TestIntegratedCandidateLineageAndIsolation:
     # owner-approved local-first fixes (CACHE 160) and by run semantic-grounding-adaptive-construction (CACHE 161, owner
     # decision Phase 12); main's authentication release must not touch them.
     INTEGRATED_PRE_MAIN_ARCHIVE = (
-        ROOT / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-acceptance" / "archive"
+        ROOT / "tests" / "fixtures" / "geometry" / "integration" / "local-first-cutover-acceptance" / "archive"
         / "wt3-EVALUATION_CANDIDATE-119e30dc1.json"
     )
     LOCAL_FIRST_CORE_CHANGES = [

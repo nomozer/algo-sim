@@ -19,9 +19,9 @@ import pytest
 from pydantic import ValidationError
 
 ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = ROOT / "tests/fixtures/geometry/runs/hybrid-v2-holdout-failure-repair"
+RUN_DIR = ROOT / "tests/fixtures/geometry/research/holdout-failure-repair"
 CORPUS_PATH = RUN_DIR / "new-development-corpus.json"
-sys.path.insert(0, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-v2-holdout-failure-repair/oracle")))
+sys.path.insert(0, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/research/holdout-failure-repair/oracle")))
 
 from app.ai.adapter4_route import build_adapter4_response, run_typed_fact_next_v2_route  # noqa: E402
 from app.simulation.geometry_functions.planner import PLANNER_VERSION, TypedFact  # noqa: E402

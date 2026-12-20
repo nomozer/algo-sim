@@ -18,7 +18,7 @@ import pytest
 from app.ai.function_route import run_fact_route
 
 ROOT = Path(__file__).resolve().parents[3]
-RUN = ROOT / "tests/fixtures/geometry/runs/goal-directed-function-discovery"
+RUN = ROOT / "tests/fixtures/geometry/planning/goal-function-discovery"
 CORPUS = json.loads((RUN / "corpus.json").read_text(encoding="utf-8"))
 sys.path.insert(0, str(ROOT / "backend/scripts"))
 from measure_function_discovery import experimental_centroid_contract  # noqa: E402

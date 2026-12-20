@@ -11,7 +11,7 @@ from typing import Any
 WT_ROOT = Path(__file__).resolve().parents[2]
 UCP_TOOLS = (
     WT_ROOT
-    / "backend" / "scripts" / "eval_tools" / "runs" / "unified-construction-presentation-final-ss2-qualification" / "tools"
+    / "backend" / "scripts" / "eval_tools" / "presentation" / "ucp" / "tools"
 )
 if str(UCP_TOOLS) not in sys.path:
     sys.path.insert(0, str(UCP_TOOLS))

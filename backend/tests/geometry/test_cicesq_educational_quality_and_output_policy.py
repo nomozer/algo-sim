@@ -29,7 +29,7 @@ from app.simulation.construction.verifier import verify_full_proof_and_scene
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SS1_MANIFEST_PATH = (
     REPO_ROOT
-    / "tests/fixtures/geometry/runs/geometry-capability-expansion-cross-session-verified-learning"
+    / "tests/fixtures/geometry/planning/cross-session-verified-learning"
     / "manifests/ss1_verified_payload_manifest.json"
 )
 

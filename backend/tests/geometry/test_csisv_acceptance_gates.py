@@ -18,7 +18,7 @@ def _repo_root() -> Path:
 
 
 def _run_dir() -> Path:
-    return _repo_root() / "tests/fixtures/geometry/runs/construction-strategy-intelligence-scientific-validation"
+    return _repo_root() / "tests/fixtures/geometry/planning/strategy-intelligence-validation"
 
 
 def test_gate_a_public_contracts_and_handoff_invariants() -> None:

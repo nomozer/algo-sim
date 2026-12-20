@@ -6,7 +6,7 @@ import importlib.util as _iu
 import sys
 from pathlib import Path
 
-_TOOLS = Path(__file__).resolve().parent / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
+_TOOLS = Path(__file__).resolve().parent / "research" / "srfra" / "tools"
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 

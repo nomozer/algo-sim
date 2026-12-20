@@ -17,7 +17,7 @@ import pytest
 from app.ai.adapter4_route import run_typed_fact_next_v2_route
 from app.simulation.geometry.radical import parse_exact
 
-_RUN = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-master-backend-replacement/tools"
+_RUN = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/solid-probes/tools"
 
 
 def _load(name):

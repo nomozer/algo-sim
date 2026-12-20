@@ -73,7 +73,7 @@ from scripts.reconcile_and_compare_construction_v2 import verify_v1_run_immutabi
 
 V2_RUN_DIR = (
     REPO_ROOT
-    / "tests" / "fixtures" / "geometry" / "runs" / "axo-construction-proof-integrity-independent-evaluation-controlled-integration"
+    / "tests" / "fixtures" / "geometry" / "planning" / "proof-integrity-v2"
 )
 
 

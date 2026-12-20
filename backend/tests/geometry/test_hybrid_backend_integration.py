@@ -63,24 +63,24 @@ from tests.geometry.test_function_discovery_planning import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
-RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs"
-GOAL_COMP_RUN = RUNS_DIR / "contract-driven-goal-composition"
-STEP_MATH_RUN = RUNS_DIR / "step-math-validation"
-V3_REV_RUN = RUNS_DIR / "semantic-extraction-v3-runtime-revision"
-V3_PARENT_RUN = RUNS_DIR / "semantic-extraction-schema-contract"
+RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry"
+GOAL_COMP_RUN = RUNS_DIR / "planning" / "contract-goal-composition"
+STEP_MATH_RUN = RUNS_DIR / "solids" / "step-math-validation"
+V3_REV_RUN = RUNS_DIR / "parsing" / "semantic-extraction-runtime-revision"
+V3_PARENT_RUN = RUNS_DIR / "parsing" / "semantic-extraction-schema-contract"
 #: Declared, re-measured delta of the frozen baselines (run `goal-directed-function-composition`): the rows a later product
 #: change moves, with before/after and the independent expectation of each served row. Every other row must be unchanged.
-REGRESSION_DELTA = json.loads((RUNS_DIR / "goal-directed-function-composition/results/historical-regression-delta.json")
+REGRESSION_DELTA = json.loads((RUNS_DIR / "planning/goal-function-composition/results/historical-regression-delta.json")
                               .read_text(encoding="utf-8"))
 DELTA_174 = {(d["corpus"], d["id"]): d for d in REGRESSION_DELTA["bundle_174"]["changed"]}
-REGRESSION_DELTA_REASONING = json.loads((RUNS_DIR / "hybrid-reasoning-generalization/results/historical-regression-delta.json")
+REGRESSION_DELTA_REASONING = json.loads((RUNS_DIR / "planning/reasoning-generalization/results/historical-regression-delta.json")
                                         .read_text(encoding="utf-8"))
 REGRESSION_DELTA_STUDENT_READY = json.loads(
-    (RUNS_DIR / "student-ready-geometry-simulation-input-reliability/historical-regression-delta.json")
+    (RUNS_DIR / "parsing/student-input-reliability/historical-regression-delta.json")
     .read_text(encoding="utf-8")
 )
 REGRESSION_DELTA_SYSTEM_FINALIZATION = json.loads(
-    (RUNS_DIR / "system-finalization/historical-regression-delta.json")
+    (RUNS_DIR / "integration/system-finalization/historical-regression-delta.json")
     .read_text(encoding="utf-8")
 )
 #: Unnamed-angle blocker row: goal contracts for angles now exist, so a line partner hidden in `points_b` fills no
@@ -97,8 +97,8 @@ def _load_module(name: str, path: Path):
     return mod
 
 
-STEP_ORACLE = _load_module("_step_math_oracle_int", Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/step-math-validation/oracle.py")
-GRAM_ORACLE = _load_module("_gram_oracle_int", Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/contract-driven-goal-composition/oracle.py")
+STEP_ORACLE = _load_module("_step_math_oracle_int", Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/step-math-validation/oracle.py")
+GRAM_ORACLE = _load_module("_gram_oracle_int", Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/planning/contract-goal-composition/oracle.py")
 GOAL_CORPUS = json.loads((GOAL_COMP_RUN / "corpus.json").read_text(encoding="utf-8"))
 
 
@@ -526,7 +526,7 @@ def test_version_constants_surface_fingerprints_and_historical_receipt_preservat
         assert row["input_identity"]["product_sha256"] == "6ba9033bfca06d671cd27891e2dad06c7d44f365fed45527123c907d664b65ed"
 
     # The combined candidate's own receipt stays bound to ITS product hash (historical, immutable) ...
-    hbi = json.loads((RUNS_DIR / "hybrid-backend-integration/run.json").read_text(encoding="utf-8"))
+    hbi = json.loads((RUNS_DIR / "integration/hybrid-backend-integration/run.json").read_text(encoding="utf-8"))
     assert (hbi["product_sha256"], hbi["measured_files"]) == (
         "afab0a3ca3abfe3c3f7692d34be2aeadbd099b8d43b6543d8d234d19b5ef8443", 110)
     # ... while historical freeze verification proves the recorded snapshot at its original Git commit

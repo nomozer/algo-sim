@@ -129,7 +129,7 @@ def test_holm_bonferroni_monotonic():
 
 
 def test_amocl_reconciliation_and_receipt_present():
-    run_dir = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/structural-generalization-confidence-aware-construction-intelligence"
+    run_dir = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/planning/structural-generalization-confidence"
     rec = json.loads((run_dir / "AMOCL_EVIDENCE_RECONCILIATION.json").read_text(encoding="utf-8"))
     assert rec["a3_candidate_selection_integrity"]["verdict"] == "AMOCL_POST_HOC_SELECTION_IDENTIFIED"
     assert rec["historical_amocl_files_mutated"] is False

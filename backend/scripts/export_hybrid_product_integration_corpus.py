@@ -27,8 +27,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_DIR = resolve_script_out_dir(f"hybrid-master-backend-replacement", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-INPUT_RUN_DIR = ROOT / "tests/fixtures/geometry/runs/hybrid-master-backend-replacement"
-TOOLS_DIR = ROOT / "backend/scripts/eval_tools/runs/hybrid-master-backend-replacement/tools"
+INPUT_RUN_DIR = ROOT / "tests/fixtures/geometry/integration/hybrid-backend-replacement"
+TOOLS_DIR = ROOT / "backend/scripts/eval_tools/geometry/solid-probes/tools"
 sys.path.insert(0, str(ROOT / "backend"))
 
 MACHINE_ID_RE = re.compile(r"\b(?:kq_|td_|mp_td_)[A-Za-z0-9_]+|section:td_")
@@ -61,7 +61,7 @@ def collect_sources() -> tuple[dict[str, dict[str, Any]], dict[str, list[str]], 
         case_by_id[cid] = {"id": cid, "problem_text": text, "payload": payload, **meta}
 
     # 1. Stage 2 `hybrid-contract-v2` authored lock
-    ev = runpy.run_path(str(ROOT / "backend/scripts/eval_tools/runs/hybrid-contract-v2/evaluate_grammar_set.py"))
+    ev = runpy.run_path(str(ROOT / "backend/scripts/eval_tools/parsing/hybrid-contract/evaluate_grammar_set.py"))
     base_non_conflicting = build_local_v2()["outputs"]
     for c in ev["load_lock"]():
         text = c["payload"]["problem_text"]

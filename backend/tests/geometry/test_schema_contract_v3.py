@@ -10,14 +10,14 @@ import pytest
 from app.ai import fact_extraction as fx
 from app.simulation.geometry_functions.planner import _CAN, TypedFact
 
-RUNS = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs"
+RUNS = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry"
 V3 = fx.facts_response_schema("v3")
 ITEM = V3["properties"]["facts"]["items"]
 GOLD_ONLY = ("required", "alternatives", "rid")
 
 
 def gold_facts():
-    for run in ("hybrid-semantic-extraction-v2", "independent-nlu-extraction-evaluation"):
+    for run in ("parsing/semantic-extraction-v2", "parsing/independent-nlu-evaluation"):
         g = json.loads((RUNS / run / "inputs/gold_facts.json").read_text(encoding="utf-8"))
         for cid, c in g["cases"].items():
             for f in c["facts"]:
@@ -159,7 +159,7 @@ def test_v3_centroid_keeps_every_named_vertex():
 
 def test_existing_served_described_point_to_result_line_fits_v3():
     from app.ai.function_route import run_fact_route
-    data = json.loads((RUNS / "goal-directed-function-discovery/corpus.json").read_text(encoding="utf-8"))
+    data = json.loads((RUNS / "planning/goal-function-discovery/corpus.json").read_text(encoding="utf-8"))
     cases = [c for c in data["positive"] if c["id"] in
              ("pyr-midpoint-to-result-line", "cuboid-midpoint-to-result-line")]
     assert len(cases) == 2

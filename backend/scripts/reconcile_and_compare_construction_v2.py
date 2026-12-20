@@ -57,8 +57,8 @@ from experimental.construction_planner.scene3d_bridge import compile_proof_graph
 from experimental.construction_planner.verified_input_bridge import bridge_verified_facts_to_construction_input  # noqa: E402
 from slm_math_evaluator_v2 import same_value_v2  # noqa: E402
 
-V1_RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "axo-construction-verified-graph-dynamic-planner-feasibility"
-V2_RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "axo-construction-proof-integrity-independent-evaluation-controlled-integration"
+V1_RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "planning" / "verified-graph-feasibility"
+V2_RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "planning" / "proof-integrity-v2"
 #: Where the `/1` artifacts lived at commit ddf319c79 — historical git lookups must use this path, not the fixture copy.
 V1_HISTORICAL_REL = "docs/evaluation/geometry/runs/axo-construction-verified-graph-dynamic-planner-feasibility"
 

@@ -41,7 +41,7 @@ import run_model2_multistep_eval as EV  # noqa: E402
 
 MANIFEST_PATH = (
     REPO_ROOT
-    / "tests/fixtures/geometry/runs/geometry-capability-expansion-cross-session-verified-learning"
+    / "tests/fixtures/geometry/planning/cross-session-verified-learning"
     / "manifests/ss1_verified_payload_manifest.json"
 )
 

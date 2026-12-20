@@ -36,7 +36,7 @@ def test_recorded_l01_live_facts_are_correct_complete_under_v2_and_frozen_verdic
     """Real receipt, 0 model calls: the frozen scorer's L01 WRONG_SERVED came from fact pairing, not the served object."""
     import json
     from app.ai.function_route import run_fact_route
-    old = E.ROOT / "tests/fixtures/geometry/runs/independent-nlu-extraction-evaluation"
+    old = E.ROOT / "tests/fixtures/geometry/parsing/independent-nlu-evaluation"
     row_ = next(r for r in json.loads((old / "results/live-locked/manifest.json").read_bytes())["rows"] if r["case_id"] == "L01")
     case = next(c for c in json.loads((old / "inputs/corpus-authoring/corpus.json").read_bytes())["cases"] if c["id"] == "L01")
     (rid, ev), = case["expected_values"].items()

@@ -297,7 +297,7 @@ def test_local_parser_benchmark_corpora_zero_ai_zero_wrong_served(monkeypatch: p
     from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
 
     repo_root = Path(__file__).resolve().parents[3]
-    c26_dir = repo_root / "tests" / "fixtures" / "geometry" / "runs" / "hybrid-live-extraction-retest" / "full"
+    c26_dir = repo_root / "tests" / "fixtures" / "geometry" / "parsing" / "live-extraction-retest" / "full"
 
     # Under default Simulation-First ("on"), pure qualitative S2-C-C06 never fabricates scalar answers
     s2_rows = [

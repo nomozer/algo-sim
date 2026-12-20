@@ -11,12 +11,12 @@ from pathlib import Path
 import sys
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification"
-TOOLS_DIR = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/construction-intelligence-consolidation-educational-simulation-qualification/tools")
+RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/presentation/educational-simulation-qualification"
+TOOLS_DIR = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/integration/cicesq/tools")
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-import run_cicesq_cycle3_runtime_win32 as C3W  # noqa: E402
+import cicesq_runtime_win32 as C3W  # noqa: E402
 from app.simulation.construction import operators as OP, policy as P  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 from app.simulation.construction.state import InitialGeometryFrame  # noqa: E402

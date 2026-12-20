@@ -11,7 +11,7 @@ from app.ai.adapter4_route import build_adapter4_response, run_typed_fact_next_v
 from app.ai.hybrid_offline import hybrid_offline_policy, run_hybrid_offline
 from app.ai.typed_fact_next_extraction import ReplayExtractor
 
-_PATH = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/axo-final-mathematical-reliability/tools/mathematical_probe.py"
+_PATH = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/mathematical-reliability/tools/mathematical_probe.py"
 _SPEC = importlib.util.spec_from_file_location("mathematical_reliability", _PATH)
 CORPUS = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(CORPUS)

@@ -61,7 +61,7 @@ RUN_ID = "geometry-capability-expansion-cross-session-verified-learning"
 RUN_DIR = resolve_script_out_dir(f"{RUN_ID}", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 MANIFESTS_DIR = RUN_DIR / "manifests"
 SS1_MANIFEST_PATH = MANIFESTS_DIR / "ss1_verified_payload_manifest.json"
-SGCCI_MANIFESTS = REPO_ROOT / "tests/fixtures/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/manifests"
+SGCCI_MANIFESTS = REPO_ROOT / "tests/fixtures/geometry/planning/structural-generalization-confidence/manifests"
 REL98_CONF_PATH = Path(r"D:\tmp\axo-session2-sgcci\splits\rel98_confirmatory_eval.json")
 HOLDOUT150_PATH = Path(r"D:\tmp\axo-session2-sgcci\splits\sgcci_final_structural_holdout.json")
 TMP_GCE = Path(r"D:\tmp\axo-session2-gce")

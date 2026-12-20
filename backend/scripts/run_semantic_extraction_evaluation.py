@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 from scripts import run_nlu_extraction_evaluation as V1
 
-RUN = ROOT / "tests/fixtures/geometry/runs/hybrid-semantic-extraction-v2"
+RUN = ROOT / "tests/fixtures/geometry/parsing/semantic-extraction-v2"
 SCORER_VERSION = "grounded-source-obligations/3"  # /3: point-point distance = segment length (I3), height owned by its apex (M2)
 from app.ai.fact_extraction import SYSTEM_PROMPT as _PRODUCT_PROMPT  # noqa: E402 — the v2 arm is the product prompt
 
@@ -368,10 +368,10 @@ def extraction(case, gold, facts):
 
 
 def _registered_input(inputs: Path, name: str) -> Path:
-    """Registered inputs are data in tests/fixtures, except the run's .py tools, which moved to eval_tools (C176)."""
+    """Registered inputs are data in tests/fixtures, except .py tools which live in eval_tools/<domain>."""
     p = Path(inputs) / name
     if not p.exists() and name.endswith(".py"):
-        return Path(__file__).resolve().parent / "eval_tools" / "runs" / RUN.name / "inputs" / name
+        return Path(__file__).resolve().parent / "eval_tools" / "parsing" / RUN.name / "inputs" / name
     return p
 
 

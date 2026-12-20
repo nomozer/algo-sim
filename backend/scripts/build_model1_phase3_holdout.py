@@ -145,13 +145,13 @@ def _collect_prior_texts() -> dict[str, list[str]]:
         except Exception:
             pass
 
-    _add_json_texts("D-144", REPO_ROOT / "tests/fixtures/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json",
+    _add_json_texts("D-144", REPO_ROOT / "tests/fixtures/geometry/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json",
                     lambda d: [c.get("problem_text", "") for c in d.get("cases", [])])
-    _add_json_texts("LFA", REPO_ROOT / "tests/fixtures/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json",
+    _add_json_texts("LFA", REPO_ROOT / "tests/fixtures/geometry/integration/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json",
                     lambda d: [c.get("problem_text") or c.get("prompt", "") for st in (d.get("strata") or {}).values() if isinstance(st, list) for c in st if isinstance(c, dict)])
     _add_json_texts("Prospective-28", REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json",
                     lambda d: [c.get("problem_text", "") for c in d.get("cases", [])])
-    _add_json_texts("Prospective-75", REPO_ROOT / "tests/fixtures/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json",
+    _add_json_texts("Prospective-75", REPO_ROOT / "tests/fixtures/geometry/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json",
                     lambda d: [c.get("full_problem_text", "") for c in d.get("cases", [])])
     _add_json_texts("UNSEEN-150", REPO_ROOT / "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json",
                     lambda d: [c.get("source_text", "") for c in d.get("cases", [])])

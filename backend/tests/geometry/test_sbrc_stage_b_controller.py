@@ -31,7 +31,7 @@ from app.simulation.construction.verifier import verify_full_proof_and_scene
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-P75_JSON = REPO_ROOT / "tests/fixtures/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+P75_JSON = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 FROZEN = "optimized-s2-deep-prereq-certified"
 CAND = "optimized-s2-deep-prereq-certified-stage-b-progress"
 _CASES: dict[str, tuple] = {}

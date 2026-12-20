@@ -384,13 +384,13 @@ def test_09_consumed_approval_cannot_be_reused(tmp_path):
 # 10. C21 and C26 campaign ledgers remain byte-identical and isolated from H-1 budget
 def test_10_c21_and_c26_ledgers_are_immutable_and_isolated_from_h1_campaign(tmp_path, monkeypatch):
     immutable_files = [
-        REPO / "tests/fixtures/geometry/runs/hybrid-live-validation/live-pilots-8853c4b0/c21-global-budget-ledger.json",
-        REPO / "tests/fixtures/geometry/runs/hybrid-live-validation/live-pilots-8853c4b0/c21-delegated-execution-receipt.json",
-        REPO / "tests/fixtures/geometry/runs/hybrid-live-extraction-retest/full/c26-global-budget-ledger.json",
-        REPO / "tests/fixtures/geometry/runs/hybrid-live-extraction-retest/full/c21-delegated-execution-receipt.json",
-        REPO / "tests/fixtures/geometry/runs/hybrid-live-extraction-retest/full/k1-live.jsonl",
-        REPO / "tests/fixtures/geometry/runs/hybrid-live-extraction-retest/full/s2-live.jsonl",
-        REPO / "tests/fixtures/geometry/runs/hybrid-live-extraction-retest/full/r1-live.jsonl",
+        REPO / "tests/fixtures/geometry/parsing/live-extraction-validation/live-pilots-8853c4b0/c21-global-budget-ledger.json",
+        REPO / "tests/fixtures/geometry/parsing/live-extraction-validation/live-pilots-8853c4b0/c21-delegated-execution-receipt.json",
+        REPO / "tests/fixtures/geometry/parsing/live-extraction-retest/full/c26-global-budget-ledger.json",
+        REPO / "tests/fixtures/geometry/parsing/live-extraction-retest/full/c21-delegated-execution-receipt.json",
+        REPO / "tests/fixtures/geometry/parsing/live-extraction-retest/full/k1-live.jsonl",
+        REPO / "tests/fixtures/geometry/parsing/live-extraction-retest/full/s2-live.jsonl",
+        REPO / "tests/fixtures/geometry/parsing/live-extraction-retest/full/r1-live.jsonl",
     ]
     before = {p: E.sha256_file(p) for p in immutable_files}
 

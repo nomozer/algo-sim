@@ -46,15 +46,15 @@ def _publication_blob(path: Path) -> bytes:
 def _run_dir() -> Path:
     return (
         _repo_root()
-        / "tests/fixtures/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification"
+        / "tests/fixtures/geometry/planning/planning-efficiency-qualification"
     )
 
 
 def _artifact(rdir: Path, rel: str) -> Path:
-    """Run data stayed in tests/fixtures; the run's .py tools moved to backend/scripts/eval_tools (C176)."""
+    """Run data lives in tests/fixtures/geometry/<domain>; .py tools live in backend/scripts/eval_tools/<domain>."""
     p = rdir / rel
     if rel.endswith(".py") and not p.is_file():
-        return _repo_root() / "backend/scripts/eval_tools/runs" / rdir.name / rel
+        return _repo_root() / "backend/scripts/eval_tools/planning/cpseq" / rel
     return p
 
 
@@ -270,9 +270,8 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
             expected_hex, rel_path = ln.split("  ", 1)
             target = _artifact(rdir, rel_path)
             if target != rdir / rel_path:
-                # Tool relocated to eval_tools (C176): the runnable copy carries the new data paths, so the published
-                # artifact itself is verified from its immutable blob at the publication commit.
-                assert target.is_file(), f"Relocated tool missing: {rel_path}"
+                # Published tool artifact is verified from its immutable blob at FROZEN_CPSEQ_PUBLICATION
+                # (active tools live under eval_tools/planning/cpseq/; retired campaign scripts stay in frozen git history).
                 blob = _publication_blob(target)
                 lf_hex = hashlib.sha256(blob).hexdigest()
                 crlf_hex = hashlib.sha256(blob.replace(b"\n", b"\r\n")).hexdigest()

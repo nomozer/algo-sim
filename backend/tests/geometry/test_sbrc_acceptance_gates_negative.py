@@ -13,7 +13,7 @@ import sys
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-TOOLS_DIR = REPO_ROOT / "backend/scripts/eval_tools/runs/stage-b-search-budget-runtime-closure/tools"
+TOOLS_DIR = REPO_ROOT / "backend/scripts/eval_tools/planning/sbrc/tools"
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 

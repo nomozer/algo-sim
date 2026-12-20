@@ -23,41 +23,41 @@ from app.simulation.geometry_functions.typed_fact_next import TypedFactNextValid
 
 import scope_field_census as C
 
-RUNS = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/runs'
-RUN = RUNS / 'hybrid-v2-w3-f2-ratio-projection-language-grounding'
+RUNS = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry'
+RUN = RUNS / 'parsing' / 'ratio-projection-language-grounding'
 # v2 = preregistration-amendment-1 (F7 residual ancestry); v1 stays as the originally registered inventory.
 INVENTORY = json.loads((RUN / 'closed-input-contract/schema-census-v3.json').read_text(encoding='utf-8'))
 #: Fields the contract gained after v3 (hybrid-master seventh continuation: `distance_from_center`), additive, never a re-pin.
-_EXT = json.loads((RUNS / 'hybrid-master-backend-replacement/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT = json.loads((RUNS / 'integration/hybrid-backend-replacement/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT}}
-_EXT_UAG = json.loads((RUNS / 'unified-angle-geometry-verified-image-to-3d/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT_UAG = json.loads((RUNS / 'solids/unified-angle-geometry/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_UAG) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_UAG}}
-_EXT_FCRWA = json.loads((RUNS / 'formal-correctness-real-world-acceptance/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT_FCRWA = json.loads((RUNS / 'integration/formal-correctness-acceptance/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_FCRWA) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_FCRWA}}
-_EXT_VSID = json.loads((RUNS / 'verified-section-intersection-dihedral-local/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT_VSID = json.loads((RUNS / 'solids/verified-section-dihedral/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_VSID) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_VSID}}
-_EXT_DAVC = json.loads((RUNS / 'dimension-aware-verified-construction/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT_DAVC = json.loads((RUNS / 'solids/dimension-aware-construction/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_DAVC) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_DAVC}}
-_EXT_SRGSIR = json.loads((RUNS / 'student-ready-geometry-simulation-input-reliability/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT_SRGSIR = json.loads((RUNS / 'parsing/student-input-reliability/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_SRGSIR) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_SRGSIR}}
-_EXT_GDC = json.loads((RUNS / 'goal-driven-construction-final-qualification/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT_GDC = json.loads((RUNS / 'planning/goal-construction-qualification/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_GDC) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_GDC}}
-_EXT_SF = json.loads((RUNS / 'system-finalization/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT_SF = json.loads((RUNS / 'integration/system-finalization/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_SF) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_SF}}
-_EXT_CI = json.loads((RUNS / 'construction-intelligence/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+_EXT_CI = json.loads((RUNS / 'planning/construction-intelligence/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_CI) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_CI}}
 SUP = json.loads((RUN / 'inputs/recovery-supplementary.json').read_text(encoding='utf-8'))['control']
-A3DEV = {c['case_id']: c for c in json.loads((RUNS / 'typedfact-next-adapter3-simulation/corpus-dev.json').read_text(encoding='utf-8'))['cases']}
-SIM = {c['case_id']: c for c in json.loads((RUNS / 'simulation-coverage-visual-validation/corpus-dev.json').read_text(encoding='utf-8'))['cases']}
+A3DEV = {c['case_id']: c for c in json.loads((RUNS / 'integration/typedfact-simulation/corpus-dev.json').read_text(encoding='utf-8'))['cases']}
+SIM = {c['case_id']: c for c in json.loads((RUNS / 'rendering/coverage-visual-validation/corpus-dev.json').read_text(encoding='utf-8'))['cases']}
 SCOPE_CODES = {'UNKNOWN_SOLID_ID', 'UNKNOWN_SOLID', 'SOURCE_OBJECT_MISMATCH', 'AMBIGUOUS_REFERENCE', 'INVALID_MATH_GOAL',
                'INVALID_SIMULATION_GOAL', 'UNKNOWN_VERTEX_REF', 'INVALID_QUALIFIED_REF', 'UNKNOWN_SECTION_ID'}
 INTERNAL = {'ADAPTER_INTERNAL_ERROR', 'ROUTE_INTERNAL_ERROR'}
@@ -748,7 +748,7 @@ def test_census_inventory_complete():
 
 
 # R-1 (thirteenth continuation): the label operands of a described point are scoped by what uses it (`scope_records`).
-_R1 = {c['id']: c for c in json.loads((RUNS / 'hybrid-master-backend-replacement/r1-described-point-probe.json')
+_R1 = {c['id']: c for c in json.loads((RUNS / 'integration/hybrid-backend-replacement/r1-described-point-probe.json')
                                       .read_text(encoding='utf-8'))['cases']}
 
 

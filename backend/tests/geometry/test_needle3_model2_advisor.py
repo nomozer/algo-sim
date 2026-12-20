@@ -14,7 +14,7 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = BACKEND_DIR.parent
-RUN_DIR = REPO_DIR / "tests/fixtures/geometry/runs/dynamic-construction-planner-model2"
+RUN_DIR = REPO_DIR / "tests/fixtures/geometry/planning/dynamic-planner-model2"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 

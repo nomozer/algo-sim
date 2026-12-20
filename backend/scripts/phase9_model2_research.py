@@ -50,7 +50,7 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 
 OUT_ROOT = PIPE.DEFAULT_OUT
 RUN_DIR = resolve_script_out_dir("semantic-grounding-adaptive-construction", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-LFC_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-acceptance"
+LFC_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "integration" / "local-first-cutover-acceptance"
 
 
 def _sha256_bytes(b: bytes) -> str:

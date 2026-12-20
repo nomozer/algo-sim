@@ -27,18 +27,18 @@ import pytest
 os.environ["ALLOW_LIVE_AI"] = "0"
 
 WORKTREE_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = WORKTREE_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "step-math-validation"
+RUN_DIR = WORKTREE_ROOT / "tests" / "fixtures" / "geometry" / "solids" / "step-math-validation"
 if str(RUN_DIR) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/step-math-validation"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/step-math-validation"))
     sys.path.insert(0, str(RUN_DIR))
 
 import oracle  # noqa: E402
 
 # Correction layer for the scalar-radius sphere form (run `sphere-sample-source-authority`); the locked oracle above
 # stays byte-identical and is still what every hash/receipt check uses.
-_LAYER = WORKTREE_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "sphere-sample-source-authority"
+_LAYER = WORKTREE_ROOT / "tests" / "fixtures" / "geometry" / "solids" / "sphere-source-authority"
 if str(_LAYER) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/sphere-sample-source-authority"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/sphere-source-authority"))
     sys.path.insert(0, str(_LAYER))
 import oracle_scalar_radius  # noqa: E402
 
@@ -49,7 +49,7 @@ def _sha256_file(path: Path) -> str:
 
 def test_oracle_has_zero_product_or_test_imports() -> None:
     """P2 guard: Independent mathematical oracle must not import `app` or `tests`."""
-    oracle_path = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/step-math-validation/oracle.py")
+    oracle_path = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/step-math-validation/oracle.py")
     tree = ast.parse(oracle_path.read_text(encoding="utf-8"))
     imported_roots: set[str] = set()
     for node in ast.walk(tree):
@@ -213,7 +213,7 @@ def test_run_receipts_and_hashes_are_consistent() -> None:
     assert run_data["counterexamples_detected"] == "10/10"
     for fname, expected_hash in run_data["hashes"].items():
         fp = (
-            WORKTREE_ROOT / "backend/scripts/eval_tools/runs/step-math-validation/oracle.py"
+            WORKTREE_ROOT / "backend/scripts/eval_tools/geometry/step-math-validation/oracle.py"
             if fname == "oracle.py"
             else RUN_DIR / fname
         )

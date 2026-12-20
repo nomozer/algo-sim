@@ -28,7 +28,7 @@ import { Scene3DExplorer } from "./Scene3DExplorer";
 import { Scene3DWorkspace } from "./scene3d-view";
 
 const FIXTURES = fileURLToPath(new URL(
-  "../../../../../tests/fixtures/geometry/runs/w11-pedagogical-polish/inputs/fixtures/",
+  "../../../../../tests/fixtures/geometry/presentation/pedagogical-polish/inputs/fixtures/",
   import.meta.url));
 const FAMILIES = ["triangular_pyramid", "triangular_prism", "rectangular_pyramid",
   "cuboid", "cube", "cross_section"] as const;

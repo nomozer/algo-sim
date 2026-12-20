@@ -21,11 +21,11 @@ from app.simulation.geometry_functions.planner import TypedFact
 from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
 
 ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = ROOT / "tests/fixtures/geometry/runs/volume-reasoning"
+RUN_DIR = ROOT / "tests/fixtures/geometry/solids/volume-reasoning"
 
 
 def _load_oracle():
-    spec = importlib.util.spec_from_file_location("wave3a_oracle_test", (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/volume-reasoning/oracle.py"))
+    spec = importlib.util.spec_from_file_location("wave3a_oracle_test", (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/volume-reasoning/oracle.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -37,7 +37,7 @@ def _squared(r, q: str) -> F:
 
 
 def test_independent_oracle_has_zero_product_or_test_imports():
-    src = ((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/volume-reasoning/oracle.py")).read_text(encoding="utf-8")
+    src = ((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/volume-reasoning/oracle.py")).read_text(encoding="utf-8")
     tree = ast.parse(src)
     imported = []
     for node in ast.walk(tree):

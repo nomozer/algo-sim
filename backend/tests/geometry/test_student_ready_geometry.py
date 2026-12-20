@@ -38,7 +38,7 @@ from app.simulation.geometry_functions.typed_fact_next import (
 from tests.route_client import sign_in
 
 ROOT = Path(__file__).resolve().parents[3]
-RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs"
+RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry"
 
 LOCKED_SURFACE_HASHES = {
     "function_calling": "7ea511a6e3828c9adcc8402aa2d7d6b1d433e67a01ec4329c3009c46af652b25",
@@ -51,8 +51,8 @@ _FORBIDDEN_ANSWER_KEYS = ("answers", "answer", "exact_answers", "numeric_answers
 
 
 def _load_real27_map() -> dict[str, str]:
-    p25 = RUNS_DIR / "controlled-vision-real-image-validation" / "new_in_scope_image_manifest.json"
-    p2 = RUNS_DIR / "local-semantic-source-gate-reliability" / "fresh_external_manifest.json"
+    p25 = RUNS_DIR / "parsing" / "vision-real-image-validation" / "new_in_scope_image_manifest.json"
+    p2 = RUNS_DIR / "parsing" / "local-source-gate-reliability" / "fresh_external_manifest.json"
     items = json.loads(p25.read_text(encoding="utf-8"))["items"] + json.loads(
         p2.read_text(encoding="utf-8")
     )["items"]

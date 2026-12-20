@@ -19,10 +19,10 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 CINSL_TOOLS_DIR = (
-    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "construction-intelligence-neuro-symbolic-learning" / "tools"
+    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "cinsl" / "tools"
 )
 SRFRA_TOOLS_DIR = (
-    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
+    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "srfra" / "tools"
 )
 
 

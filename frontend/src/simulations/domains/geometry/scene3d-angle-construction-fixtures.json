@@ -1,5 +1,5 @@
 {
- "_generated_by": "backend/scripts/eval_tools/runs/verified-section-intersection-dihedral-local/tools/make_angle_fixture.py at CACHE_VERSION 133",
+ "_generated_by": "backend/scripts/eval_tools/geometry/verified-section-dihedral/tools/make_angle_fixture.py at CACHE_VERSION 133",
  "cases": {
   "line_plane": {
    "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với mặt phẳng đáy và SA = a. Tính góc giữa đường thẳng SC và mặt phẳng (ABCD).",

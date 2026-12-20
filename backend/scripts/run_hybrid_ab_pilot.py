@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-INPUTS = ROOT / "tests" / "fixtures" / "geometry" / "runs" / "hybrid-ab-pilot-readiness" / "inputs"
+INPUTS = ROOT / "tests" / "fixtures" / "geometry" / "integration" / "hybrid-ab-pilot" / "inputs"
 MAX_OUTPUT_TOKENS = 3072
 PROMPT_FRAMING_RESERVE = 4096
 INPUT_USD_PER_MILLION = 0.30

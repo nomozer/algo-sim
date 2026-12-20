@@ -14,7 +14,7 @@ from scripts.s1_diacritic_offline import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs" / "hybrid-master-backend-replacement"
+RUN_DIR = ROOT / "tests" / "fixtures" / "geometry" / "integration" / "hybrid-backend-replacement"
 
 
 def test_s1_strictly_isolated_from_backend_app_and_detect_domain():

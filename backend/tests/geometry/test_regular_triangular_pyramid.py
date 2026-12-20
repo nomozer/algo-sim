@@ -2,7 +2,7 @@
 """regular-triangular-pyramid-w01 — chóp tam giác đều và tứ diện đều qua đúng route sản phẩm. 0 lượt gọi model.
 
 Ca và kỳ vọng ghi TRƯỚC bản sửa ở
-`tests/fixtures/geometry/runs/regular-triangular-pyramid-w01/diagnostics/corpus/LABELS.json`; test đọc nhãn từ đó,
+`tests/fixtures/geometry/solids/regular-triangular-pyramid/diagnostics/corpus/LABELS.json`; test đọc nhãn từ đó,
 không chép lại. Mỗi ca chạy một chương trình kiểu LLM (đáy tam giác đều đặt trên mặt nghiêng x+y+z=k bằng toạ độ bố
 cục `LAYOUT_DERIVED`, trọng tâm dựng bằng giao hai trung tuyến, khối, phép đo) qua `verify_and_compile`
 (`route_cases.chay`). Luật: `docs/architecture/ASSUMPTION_CERTIFICATE_AMENDMENT.md` §18. Builder ở đây cũng là nguồn
@@ -21,7 +21,7 @@ from app.simulation.semantic_program.shape_constraint import doc_rang_buoc, phan
 from tests.geometry import route_cases as W
 
 _CORPUS = (Path(__file__).resolve().parents[3]
-           / "tests/fixtures/geometry/runs/regular-triangular-pyramid-w01/diagnostics/corpus")
+           / "tests/fixtures/geometry/solids/regular-triangular-pyramid/diagnostics/corpus")
 NHAN = json.loads((_CORPUS / "LABELS.json").read_text(encoding="utf-8"))["rows"]
 #: exact-dimensions: lớp đính chính có ngày — tệp nhãn lịch sử giữ nguyên từng byte, đọc chồng ở đây.
 _DINH_CHINH = json.loads((_CORPUS.parents[2] / "exact-dimensions/label_corrections.json")

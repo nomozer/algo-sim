@@ -19,7 +19,7 @@ import { auxiliaryHiddenAt } from "./scene3d-auxiliary";
 import { Scene3DPlayer } from "./scene3d-playback";
 
 const CANH: Scene3D = JSON.parse(readFileSync(fileURLToPath(new URL(
-  "../../../../../tests/fixtures/geometry/runs/w11-pedagogical-polish/inputs/fixtures/rectangular_pyramid_positive.json",
+  "../../../../../tests/fixtures/geometry/presentation/pedagogical-polish/inputs/fixtures/rectangular_pyramid_positive.json",
   import.meta.url)), "utf8")).envelope.scene3d;
 const CUOI = anchorOfGeometryStep(CANH, geometryStepCount(CANH) - 1);
 const sach = (h: string) => h.replace(/<!--.*?-->/g, "");
@@ -173,7 +173,7 @@ describe("bảng nổi «Các bước dựng»", () => {
  * qua. Thay chú thích «hình phụ, đang ẩn» bằng gốc: mặt phẳng chỉ để đo không mở bước dựng. */
 describe("mặt phẳng phụ chỉ để đo không mở bước dựng", () => {
   const RSP: Scene3D = JSON.parse(readFileSync(fileURLToPath(new URL(
-    "../../../../../tests/fixtures/geometry/runs/regular-square-pyramid-w02/inputs/fixtures/regular_square_pyramid_positive.json",
+    "../../../../../tests/fixtures/geometry/solids/regular-square-pyramid-metric/inputs/fixtures/regular_square_pyramid_positive.json",
     import.meta.url)), "utf8")).envelope.scene3d;
   const hinhTrungTinh = (sc: Scene3D, g: number) => {
     const k = anchorOfGeometryStep(sc, g);

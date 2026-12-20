@@ -12,7 +12,7 @@ import {
  * preserve validated internal metadata (`numeric_answer_shown = false`, `NOT_ANSWERED`), reject tampered
  * records claiming an answer was shown, and render normally without a top-of-canvas warning banner.
  */
-const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
+const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/integration/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
 const base = () => structuredClone({ ...rows[0], schema_version: rows[0].route_d.schema_version });
 const SGC = {
   schema_version: "source-goal-completion/1", source_goal_fully_satisfied: false, numeric_answer_shown: false,

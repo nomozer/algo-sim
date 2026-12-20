@@ -5,8 +5,8 @@ from copy import deepcopy
 from pathlib import Path
 import pytest
 
-RUN = Path(__file__).resolve().parents[3]/"tests/fixtures/geometry/runs/hybrid-v2-wave2-source-gate-language-generalization"
-spec = importlib.util.spec_from_file_location("source_language_evaluation",(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-v2-wave2-source-gate-language-generalization/tools/evaluate_development.py"))
+RUN = Path(__file__).resolve().parents[3]/"tests/fixtures/geometry/parsing/source-gate-language-generalization"
+spec = importlib.util.spec_from_file_location("source_language_evaluation",(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/parsing/source-gate-language-generalization/tools/evaluate_development.py"))
 evaluation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evaluation)
 CASES = json.loads((RUN/"inputs/development.json").read_text(encoding="utf-8"))["cases"]

@@ -43,10 +43,10 @@ import { Scene3DExplorer } from "../simulations/domains/geometry/Scene3DExplorer
 import { buildObject3D } from "../simulations/domains/geometry/scene3d-view";
 import { displayBrand } from "../branding";
 
-const RUNS_DIR = join(__dirname, "..", "..", "..", "tests", "fixtures", "geometry", "runs");
+const RUNS_DIR = join(__dirname, "..", "..", "..", "tests", "fixtures", "geometry");
 // Run `hybrid-v2-backend-generalization`: H03 now names its base plane (ABCD); earlier bundles stay as evidence.
 // W4 (CACHE 131): bundle re-exported with certified section-edge justifications; the named-plane bundle is kept as evidence.
-const FIXTURES_DIR = join(RUNS_DIR, "geometry-generalization-and-pedagogical-construction", "fixtures-adapter-2-section-justification");
+const FIXTURES_DIR = join(RUNS_DIR, "presentation", "pedagogical-construction", "fixtures-adapter-2-section-justification");
 
 interface ManifestRow {
   id: string;
@@ -89,7 +89,7 @@ function canonicalJson(val: unknown): string {
 
 /** Fixture TỔNG HỢP duy nhất của run hybrid-offline-readiness-finalization (provenance trong file). */
 const SYNTHETIC_SOURCE = JSON.parse(readFileSync(join(RUNS_DIR,
-  "hybrid-offline-readiness-finalization", "fixtures-synthetic", "synthetic-insufficient-specification-source.json"),
+  "integration", "hybrid-offline-readiness", "fixtures-synthetic", "synthetic-insufficient-specification-source.json"),
 "utf8"));
 const CHUNG_MINH = /đã\s*chứng\s*minh|được\s*chứng\s*minh|điều\s*phải\s*chứng\s*minh|đpcm|✓/i;
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -526,7 +526,7 @@ describe("Hybrid Preview Contract v2 — 41 fixtures & F1–F6", () => {
       expect(SYNTHETIC_SOURCE.SYNTHETIC).toBe(true);
       // Provenance names the bundle it was DERIVED from (superseded `hybrid-preview-contract-hardening/fixtures-adapter-2`,
       // kept unchanged); the envelope equality below ties it to the CURRENT bundle.
-      const goc = JSON.parse(readFileSync(join(RUNS_DIR, "hybrid-preview-contract-hardening",
+      const goc = JSON.parse(readFileSync(join(RUNS_DIR, "integration", "hybrid-preview-contract",
         "fixtures-adapter-2", "manifest.json"), "utf8")) as { fixtures: { id: string; response_sha256: string }[] };
       expect(SYNTHETIC_SOURCE.provenance.derived_from_response_sha256).toBe(
         goc.fixtures.find((f) => f.id === "refusal-missing-dimension")!.response_sha256);
@@ -664,7 +664,7 @@ describe("Hybrid Preview Contract v2 — 41 fixtures & F1–F6", () => {
             "..",
             "..",
             "..",
-            "tests", "fixtures", "geometry", "runs", "w11-pedagogical-polish",
+            "tests", "fixtures", "geometry", "presentation", "pedagogical-polish",
             "inputs",
             "fixtures",
             "rectangular_pyramid_positive.json",

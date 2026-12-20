@@ -13,7 +13,7 @@ import { certifiedHybridGivenDimensions } from "../simulations/domains/geometry/
  * validated metadata on the view, never promote internal scale/height defaults into stated problem givens,
  * and reject malformed or self-promoted labels fail-closed (without mounting a canvas top warning banner).
  */
-const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
+const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/integration/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
 const base = () => structuredClone({ ...rows[0], schema_version: rows[0].route_d.schema_version });
 const CFG = {
   unique: false, kind: "HEIGHT_INVARIANT_ILLUSTRATIVE", free_parameter: "height", free_for: ["S"],

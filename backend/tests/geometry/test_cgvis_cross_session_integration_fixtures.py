@@ -24,7 +24,7 @@ from app.simulation.geometry_functions.construction_continuity import validate_c
 from app.simulation.geometry_functions import typed_fact_next as TFN  # noqa: E402
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
-CGVIS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs" / "cross-session-geometry-validation-integration-support"
+CGVIS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "integration" / "cross-session-validation"
 FROZEN_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
 CPSEQ_ENGINE = "optimized-s2-cpseq-stage-b-progress"
 REL98_PROFILE = "unified_rel98_consolidated"
@@ -110,7 +110,7 @@ def test_cgvis_g2_student_http_10_leakage_surfaces_and_given_preservation() -> N
     assert g2["http_student_answer_disclosure_release_blocker"] == "OPEN"
 
     circ_s5 = json.loads(
-        (ROOT / "tests/fixtures/geometry/runs/coordinated-integration-reliability-closure/cycle5/fixtures/student_http_projection_fixtures.json").read_text(encoding="utf-8")
+        (ROOT / "tests/fixtures/geometry/integration/coordinated-integration-reliability/cycle5/fixtures/student_http_projection_fixtures.json").read_text(encoding="utf-8")
     )
     sample_bundle = copy.deepcopy(circ_s5["positive_fixtures"][0]["student_bundle"])
     sample_given = circ_s5["positive_fixtures"][0]["problem_text"]

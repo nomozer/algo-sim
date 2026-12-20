@@ -10,11 +10,11 @@ from typing import Any
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUNS_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs"
-GACLQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "generalization-assurance-and-continual-learning-qualification" / "tools"
-SPCSC_DIR = RUNS_DIR / "semantic-presentation-contract-and-ss2-closure"
-CPPFV_DIR = RUNS_DIR / "construction-presentation-policy-final-validation"
-GCRPQ_DIR = RUNS_DIR / "generalized-construction-reliability-pedagogical-qualification"
+RUNS_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry"
+GACLQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "gaclq" / "tools"
+SPCSC_DIR = RUNS_DIR / "presentation" / "semantic-presentation-contract"
+CPPFV_DIR = RUNS_DIR / "presentation" / "presentation-policy-validation"
+GCRPQ_DIR = RUNS_DIR / "presentation" / "pedagogical-qualification"
 
 for _p in (str(BACKEND_DIR), str(GACLQ_TOOLS)):
     if _p not in sys.path:
@@ -237,7 +237,7 @@ def test_cross_reference_tuple_float_metric_and_transformation_checks_and_4way_a
 
 
 def test_gaclq_locked_evaluation_set_and_protocol_preflight_integrity() -> None:
-    gaclq_prereg = RUNS_DIR / "generalization-assurance-and-continual-learning-qualification" / "preregistered"
+    gaclq_prereg = RUNS_DIR / "research" / "generalization-continual-learning" / "preregistered"
     set_path = gaclq_prereg / "gaclq_locked_evaluation_set.json"
     proto_path = gaclq_prereg / "gaclq_evaluation_protocol.json"
     assert set_path.is_file() and proto_path.is_file()

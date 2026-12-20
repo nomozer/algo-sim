@@ -212,7 +212,7 @@ await check('legacy record without scene3d and a sample-like title gets an hones
 const statementSource = () => page.locator('#dock-prob-statement').getAttribute('data-statement-source');
 
 // Phản hồi Hybrid /4 THẬT đã đóng băng của main (không dựng tay), phục vụ cho ô soạn đề qua `/api/analyze` giả, offline.
-const hybridRow = JSON.parse(readFileSync('../tests/fixtures/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json', 'utf8'))
+const hybridRow = JSON.parse(readFileSync('../tests/fixtures/geometry/integration/hybrid-backend-replacement/product-integration-frontend-fixtures.json', 'utf8'))
   .fixtures.find((f) => f.response.route_d?.status === 'SERVED');
 await check('real composer: two independent sends of the same statement ⇒ two attempts; a 502 then 200 retry ⇒ one attempt; reload keeps it', async () => {
   let analyzeCalls = 0; let failNext = false;

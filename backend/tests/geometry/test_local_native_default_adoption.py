@@ -20,7 +20,7 @@ from tests.route_client import route_client
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST_110 = (
     ROOT
-    / "tests" / "fixtures" / "geometry" / "runs" / "local-first-cutover-completion"
+    / "tests" / "fixtures" / "geometry" / "integration" / "local-first-cutover-completion"
     / "LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
 )
 

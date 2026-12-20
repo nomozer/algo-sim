@@ -8,7 +8,7 @@ import pytest
 
 
 CASES = json.loads((Path(__file__).resolve().parents[3] /
-    'tests/fixtures/geometry/runs/hybrid-contract-v2/grammar-set.json').read_text(encoding='utf-8'))['cases']
+    'tests/fixtures/geometry/parsing/hybrid-contract/grammar-set.json').read_text(encoding='utf-8'))['cases']
 
 
 def api():

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """regular-hexagonal-pyramid (G05) — chóp lục giác đều qua đúng route sản phẩm (amendment §26, khuôn T11). 0 lượt gọi.
 
-Nhãn ghi trước: `tests/fixtures/geometry/runs/regular-hexagonal-pyramid/labels.json` (oracle `oracle.py`, từ kích thước
+Nhãn ghi trước: `tests/fixtures/geometry/solids/regular-hexagonal-pyramid/labels.json` (oracle `oracle.py`, từ kích thước
 đề) + lớp đính chính `label_corrections.json`. Chương trình kiểu mô hình: đáy lục giác đều trong KHUNG AFFINE (cơ sở 60°),
 metric dẫn xuất từ đề (`do_luong_cua`), như T8.
 """
@@ -21,8 +21,8 @@ from app.simulation.semantic_program.assumption_gate import do_luong_cua
 from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.shape_constraint import che_muc_tieu, doc_rang_buoc, phan_chua_doc
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/regular-hexagonal-pyramid"
-sys.path.insert(0, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/regular-hexagonal-pyramid/diagnostics")))
+RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/regular-hexagonal-pyramid"
+sys.path.insert(0, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/regular-hexagonal-pyramid/diagnostics")))
 from cases import LABELS, hop_dong_va_chuong_trinh  # noqa: E402
 
 SUA = json.loads((RUN / "label_corrections.json").read_text(encoding="utf-8"))["rows"]
@@ -30,7 +30,7 @@ MONG = {k: SUA[k]["now"] if k in SUA else r["expect"] for k, r in LABELS.items()
 
 
 def test_oracle_doc_lap():
-    assert subprocess.run([sys.executable, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/regular-hexagonal-pyramid/oracle.py"))], capture_output=True).returncode == 0
+    assert subprocess.run([sys.executable, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/regular-hexagonal-pyramid/oracle.py"))], capture_output=True).returncode == 0
 
 
 @pytest.mark.parametrize("rid", sorted(LABELS))
@@ -76,7 +76,7 @@ _LUC_GIAC_HUU_TI = {"A": [1, -1, 0], "B": [1, 0, -1], "C": [0, 1, -1], "D": [-1,
 @pytest.mark.parametrize("S, mong", [([1, 1, 1], "served:3"), ([2, 1, 0], "refused")], ids=["nhat_quan", "dinh_lech"])
 def test_c0_luc_giac_deu_huu_ti(S, mong):
     """Lục giác đều CÓ toạ độ hữu tỉ (mặt x + y + z = 0, cạnh √2); đỉnh trên trục (1,1,1) cao √3 ⇒ V = (√3/2)·2·√3 = 3."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/c0-whole-solid-grounding/diagnostics"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/whole-solid-grounding/diagnostics"))
     import c0_whole_solid_cases as M
     M.LABELS["_hex"] = {"text": "Cho hình chóp lục giác đều S.ABCDEF với {coords}. Tính thể tích khối chóp S.ABCDEF.",
                         "points": {**_LUC_GIAC_HUU_TI, "S": S},

@@ -14,11 +14,11 @@ import pytest
 from app.ai.adapter4_route import build_adapter4_response, run_typed_fact_next_v2_route
 from app.ai.function_route import run_fact_route
 
-RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/runs/hybrid-v2-planner-generalization'
+RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/planning/planner-generalization'
 
 
 def _module(name):
-    spec = importlib.util.spec_from_file_location('prism_dev_'+name, (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-v2-planner-generalization/tools")/f'{name}.py')
+    spec = importlib.util.spec_from_file_location('prism_dev_'+name, (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/planning/planner-generalization/tools")/f'{name}.py')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

@@ -49,7 +49,7 @@ MULTIPLAN_TEXT = (
 )
 P75_PATH = (
     REPO_ROOT
-    / "tests" / "fixtures" / "geometry" / "runs" / "local-native-finalization-learned-policy-adoption"
+    / "tests" / "fixtures" / "geometry" / "integration" / "local-native-policy-adoption"
     / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 )
 UNSET_ENV_KEYS = (

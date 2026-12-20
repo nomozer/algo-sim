@@ -24,7 +24,7 @@ os.environ.setdefault("ALGOSIM_DISABLE_DOTENV", "1")
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "runs" / "scientific-research-freeze-reproducibility-audit" / "tools"
+SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "srfra" / "tools"
 for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "tests"), str(SRFRA_TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

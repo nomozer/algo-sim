@@ -32,7 +32,7 @@ from app.simulation.geometry_functions import engine, planner, typed_fact_next a
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2
 
-_TOOLS = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/hybrid-reasoning-generalization/tools"
+_TOOLS = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/planning/reasoning-generalization/tools"
 sys.path.insert(0, str(_TOOLS))
 import reasoning_matrix as RM  # noqa: E402  (read-only: case payloads + oracle expectations)
 
@@ -544,7 +544,7 @@ def test_section_iii_1_3_5_reconciliation_and_cross_platform_candidate_invariant
     """Phase 0 verification of Dev 72 positive/negative split (62 + 10 == 72), 12 photo benchmark fixtures,
     G2-G7 namespace registry, and cross-platform candidate hash duplicate entry."""
     repo_root = Path(__file__).resolve().parents[3]
-    r_tools = repo_root / "backend/scripts/eval_tools/runs/release-stabilization-validation-readiness/tools"
+    r_tools = repo_root / "backend/scripts/eval_tools/integration/release-stabilization-readiness/tools"
     if str(r_tools) not in sys.path:
         sys.path.insert(0, str(r_tools))
     import reconcile_and_verify_readiness as RVR

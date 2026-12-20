@@ -15,7 +15,7 @@ import pytest
 from app.ai.adapter4_route import run_typed_fact_next_v2_route
 from app.simulation.geometry_functions import registry as R
 
-RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/runs/geometry-generalization-and-pedagogical-construction'
+RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/presentation/pedagogical-construction'
 CASES = json.loads((RUN / 'dev-corpus/cases.json').read_text(encoding='utf-8'))
 INPUT_SHA256 = '17b66cae38b99d3faee2da5fbb34d538d2b47d9e42ec6fd983726c2c90449992'  # preregistration.md (0bcfed14)
 

@@ -15,7 +15,7 @@ import app.main as main
 from app.ai import route_policy as PL
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN = ROOT / 'tests/fixtures/geometry/runs/contract-driven-goal-composition'
+RUN = ROOT / 'tests/fixtures/geometry/planning/contract-goal-composition'
 CORPUS = json.loads((RUN / 'corpus.json').read_text(encoding='utf-8'))
 URL = '/api/preview/hybrid'
 TOKEN = 'offline-test-token-with-at-least-32-characters'

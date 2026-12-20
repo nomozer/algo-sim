@@ -17,7 +17,7 @@ os.environ.setdefault("ALLOW_LIVE_AI", "0")
 from app.ai.adapter4_route import build_adapter4_response, run_typed_fact_next_v2_route  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
-CORPUS = ROOT / "tests/fixtures/geometry/runs/hybrid-v2-independent-vietnamese-geometry-holdout-wave3/inputs/holdout-wave3.json"
+CORPUS = ROOT / "tests/fixtures/geometry/research/independent-vietnamese-geometry-holdout/inputs/holdout-wave3.json"
 
 
 def _case(cid: str) -> dict:

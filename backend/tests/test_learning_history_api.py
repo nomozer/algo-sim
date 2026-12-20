@@ -161,7 +161,7 @@ def test_history_keeps_hybrid_answer_evidence_and_attempt_identity_verbatim(api)
     from tests.route_client import sign_in
 
     layers = Path(__file__).resolve().parents[2] / (
-        "tests/fixtures/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/prism-layers.json")
+        "tests/fixtures/geometry/rendering/scene3d-usability/inputs/prism-layers.json")
     response = json.loads(layers.read_text(encoding="utf-8"))["rows"]["reference"]["response"]
     envelope = {**response["envelope"], "problem_statement": response["envelope"]["title"],
                 "hybrid_preview": {"answers": [{"quantity_id": "kq_q", "coefficient": "30", "symbolic": "30",
@@ -217,7 +217,7 @@ def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # 
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
 
     layers = Path(__file__).resolve().parents[2] / (
-        "tests/fixtures/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/prism-layers.json"
+        "tests/fixtures/geometry/rendering/scene3d-usability/inputs/prism-layers.json"
     )
     legacy_resp = json.loads(layers.read_text(encoding="utf-8"))["rows"]["reference"]["response"]
     legacy_env = dict(legacy_resp["envelope"])

@@ -11,7 +11,7 @@ import pytest
 from app.ai.function_route import run_fact_route
 
 ROOT = Path(__file__).resolve().parents[3]
-CORPUS_PATH = ROOT / "tests/fixtures/geometry/runs/goal-directed-planner-generalization-audit/next-slice-corpus.json"
+CORPUS_PATH = ROOT / "tests/fixtures/geometry/planning/planner-generalization-audit/next-slice-corpus.json"
 CORPUS = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
 
 

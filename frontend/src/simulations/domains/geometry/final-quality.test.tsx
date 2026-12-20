@@ -14,8 +14,8 @@ import {
   updateCanonicalEdgeVisibility,
 } from './scene3d-view';
 
-const rows = JSON.parse(readFileSync(new URL('../../../../../tests/fixtures/geometry/runs/simulation-visual-consistency-learning-ux/demos/audit_scenes.json', import.meta.url), 'utf8'));
-const correctedRows = JSON.parse(readFileSync(new URL('../../../../../tests/fixtures/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json', import.meta.url), 'utf8'));
+const rows = JSON.parse(readFileSync(new URL('../../../../../tests/fixtures/geometry/presentation/visual-consistency-ux/demos/audit_scenes.json', import.meta.url), 'utf8'));
+const correctedRows = JSON.parse(readFileSync(new URL('../../../../../tests/fixtures/geometry/rendering/visual-correctness-framing/demos/audit_scenes.json', import.meta.url), 'utf8'));
 
 describe('final visual quality', () => {
   it('encloses curved surfaces in diagonal camera directions before their geometry is constructed', () => {

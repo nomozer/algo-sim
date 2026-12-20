@@ -1217,8 +1217,8 @@ def evaluate(corpus_path: Path, out_path: Path, approval: dict[str, Any] | None,
 
 
 def default_c21_pilot_specs(run_dir: Path | None = None) -> dict[str, dict[str, Any]]:
-    base = run_dir or (BACKEND.parent / "tests" / "fixtures" / "geometry" / "runs"
-                       / "hybrid-master-backend-replacement")
+    base = run_dir or (BACKEND.parent / "tests" / "fixtures" / "geometry" / "integration"
+                       / "hybrid-backend-replacement")
     return {
         "K-1": {"slug": "k1", "corpus_path": base / "k1-live-pilot-corpus.json",
                 "template_path": base / "k1-owner-approval.template.json",

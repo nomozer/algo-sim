@@ -24,7 +24,7 @@ from app.simulation.semantic_program.quantity_annotations import _gan_chung_chi_
 LEGACY = json.loads(
     (
         Path(__file__).resolve().parents[2]
-        / "tests/fixtures/geometry/runs/segment-witness-cache-invalidation/cache/legacy-v126-rows.json"
+        / "tests/fixtures/geometry/integration/segment-witness-cache/cache/legacy-v126-rows.json"
     ).read_text(encoding="utf-8")
 )
 

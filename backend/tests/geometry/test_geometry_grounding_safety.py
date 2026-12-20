@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """geometry-grounding-safety — C0 kiểm ràng buộc hình dạng của đề trên toạ độ; compiler không tự coi đáy là hình chữ nhật.
 
-Nhãn ghi trước: `tests/fixtures/geometry/runs/geometry-grounding-safety/labels.json` (oracle `oracle.py`, chỉ từ đề).
+Nhãn ghi trước: `tests/fixtures/geometry/solids/grounding-safety/labels.json` (oracle `oracle.py`, chỉ từ đề).
 0 lượt gọi model.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ from app.simulation.semantic_program.interpreter import SemanticProgramInterpret
 from app.simulation.semantic_program.refusal_cause import theo_ma
 from app.simulation.semantic_program.route import verify_and_compile
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/geometry-grounding-safety"
+RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/grounding-safety"
 ROWS = json.loads((RUN / "labels.json").read_text(encoding="utf-8"))["rows"]
 C0 = sorted(r for r in ROWS if ROWS[r]["route"] == "llm_c0")
 COMP = sorted(r for r in ROWS if ROWS[r]["route"] == "compiler")
@@ -78,7 +78,7 @@ def _hop_dong(rid: str):
 
 
 def test_oracle_doc_lap_dong_y_voi_nhan():
-    assert subprocess.run([sys.executable, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/geometry-grounding-safety/oracle.py"))], capture_output=True).returncode == 0
+    assert subprocess.run([sys.executable, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/grounding-safety/oracle.py"))], capture_output=True).returncode == 0
 
 
 # ══ C0 — toạ độ ĐỀ CHO vs quan hệ ĐỀ NÓI ═════════════════════════════════════

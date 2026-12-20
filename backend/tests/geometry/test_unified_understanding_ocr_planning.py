@@ -164,7 +164,7 @@ def test_stream_a_a4_contains_points_served_and_non_contains_refused():
 
 
 def test_stream_a_nc_nl_and_dev37_promotions_with_continuity():
-    eval_nc = _load_mod("eval_nc_u", "backend/scripts/eval_tools/runs/planner-autonomous-composition-and-search-efficiency/tools/evaluate_autonomous_composition.py")
+    eval_nc = _load_mod("eval_nc_u", "backend/scripts/eval_tools/planning/autonomous-composition/tools/evaluate_autonomous_composition.py")
     nc_cases = {c["id"]: c for c in eval_nc._build_novel_positive_cases()}
     for cid in ("NC-A1", "NC-B1", "NC-C1", "NC-D2_E1", "NC-E3_T5"):
         c = nc_cases[cid]
@@ -173,7 +173,7 @@ def test_stream_a_nc_nl_and_dev37_promotions_with_continuity():
         assert out.telemetry.local_parse_status == LOCAL_PARSE_COMPLETE
         assert validate_construction_continuity(out.response["envelope"]["scene3d"]) == []
 
-    dev37 = _load_mod("dev37_u", "backend/scripts/eval_tools/runs/semantic-failure-safe-image-segmentation/tools/semantic_dev_corpus.py").CORPUS
+    dev37 = _load_mod("dev37_u", "backend/scripts/eval_tools/parsing/semantic-image-segmentation/tools/semantic_dev_corpus.py").CORPUS
     for cid in ("diagram_benign", "sec_do_P_cat"):
         out = AIR.route_text_input(dev37[cid]["text"], allow_live_ai=False)
         assert out.status == "SERVED", (cid, out.telemetry.fallback_reason)

@@ -13,12 +13,12 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUNS_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs"
+RUNS_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry"
 for _sub in (
     str(BACKEND_DIR),
-    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/runs/construction-presentation-policy-final-validation/tools")),
-    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/runs/generalized-construction-reliability-pedagogical-qualification/tools")),
-    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/runs/construction-reasoning-pedagogical-fidelity/tools")),
+    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/presentation/cppfv/tools")),
+    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/presentation/gcrpq/tools")),
+    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/presentation/crpf/tools")),
 ):
     if _sub not in sys.path:
         sys.path.insert(0, _sub)

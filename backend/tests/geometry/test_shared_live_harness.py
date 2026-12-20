@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 H = ROOT / "docs/evaluation/geometry/harness/live-acceptance"
-R12 = ROOT / "tests/fixtures/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation"
+R12 = ROOT / "tests/fixtures/geometry/research/compositional-language-grounded-simulation"
 OUTPUTS = ("LIVE_ACCEPTANCE_RESULTS", "SLM_LIVE_CONTRIBUTION_AUDIT", "VISUAL_AND_INTERACTION_ACCEPTANCE",
            "NETWORK_ISOLATION_PROOF")
 
@@ -63,7 +63,7 @@ def test_aggregate_replay_on_12_inputs_equals_the_frozen_12_deliverables(tmp_pat
 def test_unchanged_tools_are_byte_copies_of_the_12_tools():
     r12_rel = R12.relative_to(ROOT).as_posix()
     for name in ("egress_blackhole_proxy.py", "stack_memory_sampler.ps1", "tcp_egress_sampler.ps1"):
-        disk = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/tools") / name
+        disk = (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/research/compositional-language-grounded/tools") / name
         if disk.is_file():
             expected = disk.read_bytes().replace(b"\r\n", b"\n")
         else:
@@ -76,7 +76,7 @@ def test_holdout_freeze_is_intact():
     (LF-normalised SHA-256) before any Model 1 or geometry change; editing any of them afterwards is red."""
     import hashlib
 
-    freeze = _load(ROOT / "tests/fixtures/geometry/runs/axo-hybrid-local-model1-finalization-test-consolidation/ACCEPTANCE_FREEZE.json")
+    freeze = _load(ROOT / "tests/fixtures/geometry/research/local-model1-acceptance/ACCEPTANCE_FREEZE.json")
     for rel, digest in freeze["files"].items():
         raw = current_path(ROOT, rel).read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(raw).hexdigest() == digest, rel
@@ -105,7 +105,7 @@ def test_triangle_area_audit_preserves_frozen_scores_and_checks_gram_coordinates
     oracle = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(oracle)
 
-    run = R12.parent / "axo-hybrid-local-model1-finalization-test-consolidation"
+    run = R12.parent / "local-model1-acceptance"
     expected = {"H057": ("S", "B", "C", 80), "H069": ("I'", "J", "K", 61)}
     manifest = _load(run / "ACCEPTANCE_MANIFEST.json")
     registered = {c["case_id"]: c["metric_oracle"] for c in manifest["valid_cases"]}
@@ -236,7 +236,7 @@ def test_unified_verdict_enforces_small_denominator_and_safety_zero_tolerance():
 def test_historical_v15_live_results_reconciliation():
     from scripts.evaluate_live_text_acceptance import reconcile_live_results_artifact
 
-    r15 = ROOT / "tests/fixtures/geometry/runs/grounded-geometry-language-recovery"
+    r15 = ROOT / "tests/fixtures/geometry/parsing/grounded-language-recovery"
     rec = reconcile_live_results_artifact(
         live_results_path=r15 / "LIVE_TEXT_ACCEPTANCE_RESULTS.json",
         criteria_path=r15 / "holdout-3/ACCEPTANCE_CRITERIA.json",

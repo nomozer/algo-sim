@@ -32,7 +32,7 @@ from app.simulation.geometry_functions.construction_continuity import validate_c
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification"
+RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/presentation/educational-simulation-qualification"
 SS1_P6_FIXTURES = RUN_DIR / "fixtures/ss1_phase6_62_served_payloads.json"
 BACKEND_DIR = REPO_ROOT / "backend"
 

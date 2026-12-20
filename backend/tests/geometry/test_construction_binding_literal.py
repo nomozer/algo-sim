@@ -22,7 +22,7 @@ import pytest
 from tests.geometry import test_construction_binding as T
 from tests.geometry import route_cases as W
 
-_CORPUS = (Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/w20-cleanup-premerge"
+_CORPUS = (Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/integration/docs-curation-premerge"
            / "diagnostics/literal_target_corpus/LABELS.json")
 _L = json.loads(_CORPUS.read_text(encoding="utf-8"))
 NHAN, FD = _L["rows"], _L["fixed_data"]

@@ -375,20 +375,20 @@ def check_holdout_disjointness(holdout_items: list[dict[str, Any]]) -> dict[str,
     known_sets["DEV_CALIBRATION_16"] = {_norm_key(c["text"]) for c in DEV_CALIBRATION_16}
     known_sets["S2_36"] = {
         _norm_key(c["problem_text"])
-        for c in json.loads((RUNS_DIR / "hybrid-master-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
+        for c in json.loads((RUNS_DIR / "integration/hybrid-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
     }
     known_sets["DEV37"] = {_norm_key(v["text"]) for v in EUC.SDC.CORPUS.values()}
     known_sets["COMP112"] = {_norm_key(v["text"]) for v in EUC.CDC.load_comp112().values()}
     known_sets["PROBES39"] = {_norm_key(v[2]) for v in EUC.PCP.PROBES.values()}
     known_sets["NC_NL"] = {_norm_key(c["text"]) for c in EAC._build_novel_positive_cases()}
-    r25 = json.loads((RUNS_DIR / "controlled-vision-real-image-validation/new_in_scope_image_manifest.json").read_text(encoding="utf-8"))["items"]
-    r2 = json.loads((RUNS_DIR / "local-semantic-source-gate-reliability/fresh_external_manifest.json").read_text(encoding="utf-8"))["items"]
+    r25 = json.loads((RUNS_DIR / "parsing/vision-real-image-validation/new_in_scope_image_manifest.json").read_text(encoding="utf-8"))["items"]
+    r2 = json.loads((RUNS_DIR / "parsing/local-source-gate-reliability/fresh_external_manifest.json").read_text(encoding="utf-8"))["items"]
     known_sets["REAL27"] = {_norm_key(it["ground_truth_text"]) for it in (r25 + r2)}
-    vmmu = json.loads((RUNS_DIR / "student-ready-geometry-simulation-input-reliability/frozen_unseen_vmmu20_manifest.json").read_text(encoding="utf-8"))["items"]
+    vmmu = json.loads((RUNS_DIR / "parsing/student-input-reliability/frozen_unseen_vmmu20_manifest.json").read_text(encoding="utf-8"))["items"]
     known_sets["FROZEN_VMMU20"] = {_norm_key(it.get("ground_truth_text") or it.get("prompt_text") or "") for it in vmmu if it.get("ground_truth_text") or it.get("prompt_text")}
     rm_mod = _load_mod(
         "_rm72_corpus_mod",
-        RUNS_DIR / "hybrid-reasoning-generalization" / "tools" / "reasoning_matrix.py",
+        RUNS_DIR / "planning" / "reasoning-generalization" / "tools" / "reasoning_matrix.py",
     )
     known_sets["RM72"] = {_norm_key(it["text"]) for it in rm_mod.build_cases() if it.get("text")}
 
@@ -514,8 +514,8 @@ def evaluate_all_baselines(runtime: LocalSlmRuntime, strategy: str) -> dict[str,
         }
 
     # 1. REAL27_TEXT (27)
-    r25 = json.loads((RUNS_DIR / "controlled-vision-real-image-validation/new_in_scope_image_manifest.json").read_text(encoding="utf-8"))["items"]
-    r2 = json.loads((RUNS_DIR / "local-semantic-source-gate-reliability/fresh_external_manifest.json").read_text(encoding="utf-8"))["items"]
+    r25 = json.loads((RUNS_DIR / "parsing/vision-real-image-validation/new_in_scope_image_manifest.json").read_text(encoding="utf-8"))["items"]
+    r2 = json.loads((RUNS_DIR / "parsing/local-source-gate-reliability/fresh_external_manifest.json").read_text(encoding="utf-8"))["items"]
     r27_items = r25 + r2
     r27_rows = []
     for it in r27_items:
@@ -603,7 +603,7 @@ def evaluate_all_baselines(runtime: LocalSlmRuntime, strategy: str) -> dict[str,
     )
 
     # 4. S2_36 (36)
-    s2_cases = json.loads((RUNS_DIR / "hybrid-master-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
+    s2_cases = json.loads((RUNS_DIR / "integration/hybrid-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
     s2_entries = []
     for c in s2_cases:
         exp = c["expected"]
@@ -630,7 +630,7 @@ def evaluate_all_baselines(runtime: LocalSlmRuntime, strategy: str) -> dict[str,
     suite_results["SLM_INDEPENDENT_HOLDOUT_40"] = _run_text_suite("SLM_INDEPENDENT_HOLDOUT_40", holdout_entries)
 
     # 6. REAL27_IMAGES (replaying post-OCR drafts / confirmed texts from STUDENT_READY_EVALUATION.json cleanly!)
-    sr_eval = json.loads((RUNS_DIR / "student-ready-geometry-simulation-input-reliability/STUDENT_READY_EVALUATION.json").read_text(encoding="utf-8"))
+    sr_eval = json.loads((RUNS_DIR / "parsing/student-input-reliability/STUDENT_READY_EVALUATION.json").read_text(encoding="utf-8"))
     sr_r27_rows = ((sr_eval.get("ocr_before_after") or {}).get("real27_images") or {}).get("rows") or []
     r27_img_rows = []
     rmap = {it["case_id"]: it for it in r27_items}
@@ -715,7 +715,7 @@ def evaluate_all_baselines(runtime: LocalSlmRuntime, strategy: str) -> dict[str,
 def evaluate_model_comparison(runtime: LocalSlmRuntime, strategy: str) -> dict[str, Any]:
     """Compare Qwen3-0.6B-Q4_K_M vs Qwen2.5-0.5B-Instruct-Q4_K_M directly on DEV_CALIBRATION_16, S2_36 incomplete cases, and SLM_INDEPENDENT_HOLDOUT_40."""
     holdout = json.loads((OUT_DIR / "independent_slm_holdout_manifest.json").read_text(encoding="utf-8"))["items"]
-    s2_cases = json.loads((RUNS_DIR / "hybrid-master-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
+    s2_cases = json.loads((RUNS_DIR / "integration/hybrid-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
 
     eval_items: list[dict[str, Any]] = []
     for c in DEV_CALIBRATION_16:

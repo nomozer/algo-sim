@@ -37,7 +37,7 @@ const AUDIT_SCENES: AuditRow[] = JSON.parse(
   readFileSync(
     fileURLToPath(
       new URL(
-        "../../../../../tests/fixtures/geometry/runs/simulation-visual-consistency-learning-ux/demos/audit_scenes.json",
+        "../../../../../tests/fixtures/geometry/presentation/visual-consistency-ux/demos/audit_scenes.json",
         import.meta.url,
       ),
     ),

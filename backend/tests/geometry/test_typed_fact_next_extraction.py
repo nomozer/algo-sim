@@ -327,7 +327,7 @@ def test_transport_schema_and_normalizer_preserve_all_pilot_gold_payloads():
     from app.simulation.geometry_functions.typed_fact_next import parse_typed_fact_next_v2
 
     schema = build_typed_fact_next_v2_request(TEXT)["generationConfig"]["responseSchema"]
-    base = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/runs/hybrid-master-backend-replacement"
+    base = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/integration/hybrid-backend-replacement"
     checked = 0
     for fname in ("k1-live-pilot-corpus.json", "s2-student-language-pilot-corpus.json", "r1-live-pilot-corpus.json"):
         corpus = json.loads((base / fname).read_text(encoding="utf-8"))

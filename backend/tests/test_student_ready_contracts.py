@@ -35,7 +35,7 @@ from app.learner_messages import (
 from tests.route_client import sign_in
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "runs"
+RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry"
 
 _POISONED_SUBJECTS = ["s1", "s2", "c1", "q1", "p1", "d1", "@d1", "@orthocenter_1", "snake_case", "{'raw': 1}"]
 
@@ -363,7 +363,7 @@ def test_multi_problem_page_isolation_ext_prt_03_and_ext_prt_08(monkeypatch):
 
 
 def test_fe4_scene3d_auxiliary_role_metadata_distinguished_from_primary_solid():
-    p25 = RUNS_DIR / "controlled-vision-real-image-validation" / "new_in_scope_image_manifest.json"
+    p25 = RUNS_DIR / "parsing" / "vision-real-image-validation" / "new_in_scope_image_manifest.json"
     rmap = {it["case_id"]: it["statement"] for it in json.loads(p25.read_text(encoding="utf-8"))["items"]}
 
     r254 = run_typed_fact_next_v2_route(parse_geometry_problem_locally(rmap["vmmu_r254"]).payload)

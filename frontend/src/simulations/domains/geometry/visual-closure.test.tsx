@@ -28,12 +28,12 @@ const scene = fixture as unknown as Scene3D;
 const section = scene.objects.find(o => o.type === "section")!;
 const families = ["triangular_pyramid", "triangular_prism", "rectangular_pyramid", "cuboid", "cube", "regular_square_pyramid", "regular_triangular_pyramid"];
 const officialScene = (family: string): Scene3D => JSON.parse(readFileSync(new URL(
-  `../../../../../tests/fixtures/geometry/runs/visual-hybrid-final-corrections/visual/inputs/fixtures/${family}_positive.json`, import.meta.url), "utf8")).envelope.scene3d;
+  `../../../../../tests/fixtures/geometry/rendering/visual-final-corrections/visual/inputs/fixtures/${family}_positive.json`, import.meta.url), "utf8")).envelope.scene3d;
 
 describe("Owner F1: one formula region per selected quantity", () => {
   it("a final distance without a formula appears only in analysis after selection", () => {
     const data = JSON.parse(readFileSync(new URL(
-      "../../../../../tests/fixtures/geometry/runs/b3-distance-browser-e2e/fixtures.json", import.meta.url), "utf8"));
+      "../../../../../tests/fixtures/geometry/solids/distance-browser-e2e/fixtures.json", import.meta.url), "utf8"));
     const scene = data.fixtures.find((f: { expected: string }) => f.expected === "SERVE").envelope.scene3d as Scene3D;
     const result = scene.objects.find(o => tapKetQuaCuoi(scene).has(o.id) && o.value != null)!;
     expect(result).toBeDefined();
