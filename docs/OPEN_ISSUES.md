@@ -19,10 +19,11 @@
 ### ISSUE-EVAL-READER-CAPABILITY-BOUNDARY — Biên năng lực đọc đề & tập nghiệm chính xác (`10` ca `FAIL_CLOSED_ON_SERVABLE`)
 - Từ chối đúng: `FRESH_C172_01` (đề không định nghĩa điểm `O` trong `[M, GH, O]`), `FRESH_C176_HO_03` (`EXACT_DOMAIN_EXCEEDED`: `arctan 3` không chính xác theo độ).
 - Phụ thuộc Model 1 (`AxoV9`, không huấn luyện lại theo nguyên tắc bảo toàn nghiên cứu): `FRESH_C176_DEV_14` (`AMBIGUOUS_FACT`), một số mẫu nón/trụ/cầu-ngược chưa có luật parser tất định (`FRESH_C176_DEV_11`, `DEV_12`, `DEV_13`, `FRESH_C177_HO_07`).
-- Ngoài phạm vi đóng hiện hành (fail-closed có kiểm soát, không xấp xỉ số thực):
-  - Nón cắt qua trục (`C174_CONE_AXIAL`), trường hợp đòi biểu đồ Euclid ngoài metric (`FRESH_C172_05`), mặt phẳng `Oxyz` chỉ cho bằng phương trình không qua 3 điểm (`C174_OXYZ_LINE_PLANE`, tương tự `2/11` bài mẫu `Oxyz` trong thư viện vẫn `valid = True` qua hợp đồng hiển thị 3D thống nhất).
-  - Thiết diện khối trụ có nửa dây vô tỉ (`√(R² − d²) ∉ ℚ` → `CURVED_SECTION_OUTSIDE_V1_CLOSURE`), mặt cầu nội tiếp có tỉ số trung đoạn/bán kính nội tiếp đáy vô tỉ (`SM/OM ∉ ℚ` → `EXACT_DOMAIN_EXCEEDED`), góc nhị diện có hướng tù `(90°, 180°]` (`UNSUPPORTED_CAPABILITY`), độ sâu tìm kiếm `max_depth = 8`, mệnh đề điều kiện `"Nếu mặt phẳng … thì …"`.
-  - OCR ảnh bài toán phát triển độc lập ngoài phạm vi v1.0.0 (`503 LOCAL_ONLY_CLOUD_VISION_DISABLED` với ảnh trong `local-only-scoped`; `.docx`/`.pdf` có lớp văn bản hoạt động bình thường).
+  - Ngoài phạm vi đóng hiện hành (fail-closed có kiểm soát, không xấp xỉ số thực):
+    - Trường hợp đòi biểu đồ Euclid ngoài metric (`FRESH_C172_05`), mặt phẳng `Oxyz` chỉ cho bằng phương trình không qua 3 điểm (`C174_OXYZ_LINE_PLANE`, tương tự `2/11` bài mẫu `Oxyz` trong thư viện vẫn `valid = True` qua hợp đồng hiển thị 3D thống nhất).
+    - Mặt phẳng cắt trụ vuông góc trục không nêu vị trí cắt (`BRIDGE_UNSUPPORTED_CURVED`), mặt cầu độc lập tiếp xúc mặt phẳng 1 ký tự `(P)` (`OUT_OF_SCOPE`, hiện hỗ trợ tiếp diện trên khối đa diện 3 điểm), và yêu cầu chỉ `"Dựng mặt cầu ngoại tiếp..."` không có tỉ lệ cạnh/chiều cao (`QUESTION_CONTEXT_UNSUPPORTED`).
+    - Thiết diện khối trụ có nửa dây vô tỉ (`√(R² − d²) ∉ ℚ` → `CURVED_SECTION_OUTSIDE_V1_CLOSURE`), mặt cầu nội tiếp có tỉ số trung đoạn/bán kính nội tiếp đáy vô tỉ (`SM/OM ∉ ℚ` → `EXACT_DOMAIN_EXCEEDED`), góc nhị diện có hướng tù `(90°, 180°]` (`UNSUPPORTED_CAPABILITY`), độ sâu tìm kiếm `max_depth = 8`, mệnh đề điều kiện `"Nếu mặt phẳng … thì …"`.
+    - OCR ảnh bài toán phát triển độc lập ngoài phạm vi v1.0.0 (`503 LOCAL_ONLY_CLOUD_VISION_DISABLED` với ảnh trong `local-only-scoped`; `.docx`/`.pdf` có lớp văn bản hoạt động bình thường).
 
 ### ISSUE-OPS-WINDOWS-ACL-LEGACY-DIRS — Thư mục/tệp lịch sử khóa ACL Windows (`WinError 5`)
 - `17` thư mục rỗng và `4` `.pyc` cũ dưới `docs/evaluation/geometry/runs/` (cùng thư mục di sản `fixtures-hybrid-preview-v174` đã sao lưu sang `<storage_root>/archive/docs-restructure-c175/`) bị khóa ACL Windows ở cấp hệ điều hành (và `backend/.tmp/pytest-05045731f8a046b9ba317bc970ecca11/`), được allowlist nguyên trạng trong `audit_docs_information_architecture.py`; không chạy `takeown` hay nới ACL trái phép.
@@ -38,8 +39,9 @@
 - Nghiệm thu kỹ thuật (hình học, phụ thuộc, hiển thị 3D, lịch sử, hồi quy) không đồng nghĩa xác nhận hiệu quả học tập; đánh giá hiệu quả sư phạm cần thực nghiệm độc lập với giáo viên và học sinh.
 - `VACL_MODE = "off"` (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`); `3` template C21 trong `tests/fixtures/geometry/runs/hybrid-master-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
 
-### ISSUE-OPS-DOCKER-AND-POSTGRES — Cổng Docker Linux `4c/4G` & kiểm thử migration PostgreSQL cục bộ
-- Trên máy Windows cục bộ, Docker Desktop daemon không chạy (`npipe:////./pipe/dockerDesktopLinuxEngine` không khả dụng), nên Gate E Docker Linux `4c/4G` và migration live trên PostgreSQL 16 đang ở trạng thái `BLOCKED` (SQLite + static Alembic drift guard vẫn được kiểm thử trực tiếp).
+### ISSUE-OPS-DOCKER-GATE-E — Cổng Docker Linux `4c/4G` (`Gate E`)
+- **PostgreSQL 16 thực (`Gate C`) đã đóng đạt `22/22 PASS`** trên máy cục bộ qua nhị phân PostgreSQL 16 cô lập (`.superpowers/pgsql16`, `alembic upgrade head` tới `d3f8b2a1c6e4`, `alembic check` sạch, restart durability và concurrency).
+- Chỉ còn **Gate E Docker Linux `4c/4G`** ở trạng thái `BLOCKED` do Docker Desktop daemon trên máy Windows không chạy (`open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`); cần chạy trên máy chủ có Docker daemon Linux để đóng hoàn toàn Gate E trước khi gắn tag phát hành.
 
 ### ISSUE-OPS-PRODUCTION-DEPLOY — Triển khai Production Backend & Phát hành `v1.0.0`
 - `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`): đã kiểm chứng frontend Vercel (`https://hoclieu.tech`), nhưng chưa triển khai backend VPS, PostgreSQL 16 managed, Nginx/TLS, và chưa push/merge/tag `v1.0.0` trước khi Owner nghiệm thu.
