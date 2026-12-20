@@ -9,6 +9,7 @@ ZERO hardcoding by case ID, vertex labels, or sample IDs.
 from __future__ import annotations
 
 from fractions import Fraction
+import functools
 import math
 import re
 from typing import Any
@@ -124,23 +125,56 @@ def resolve_effective_display_length_unit(frame: InitialGeometryFrame) -> tuple[
 _PHYSICAL_LENGTH_UNITS = frozenset({"cm", "dm", "mm", "m", "km"})
 
 
+@functools.lru_cache(maxsize=4096)
+def _exact_sqrt_parts(n: int, d: int) -> tuple[int, int, int]:
+    """Return exact `(num_c, den_c, rad)` with `rad` square-free so `sqrt(n/d) == (num_c/den_c)*sqrt(rad)`."""
+    def _split_sq(x: int) -> tuple[int, int]:
+        s = math.isqrt(x)
+        if s * s == x:
+            return s, 1
+        sq = 1
+        rem = x
+        tz = (rem & -rem).bit_length() - 1
+        if tz:
+            sq <<= tz >> 1
+            rem >>= tz
+            sf = 2 if (tz & 1) else 1
+        else:
+            sf = 1
+        s = math.isqrt(rem)
+        if s * s == rem:
+            return sq * s, sf
+        f = 3
+        while f * f <= rem:
+            if rem % f == 0:
+                cnt = 0
+                while rem % f == 0:
+                    rem //= f
+                    cnt += 1
+                if cnt >= 2:
+                    sq *= f ** (cnt >> 1)
+                if cnt & 1:
+                    sf *= f
+                s = math.isqrt(rem)
+                if s * s == rem:
+                    return sq * s, sf
+            f += 2
+        return sq, sf * rem
+
+    kn, rn = _split_sq(n)
+    kd, rd = _split_sq(d)
+    # `Fraction(n, d)` guarantees gcd(n, d) == 1 -> gcd(rn, rd) == 1 -> rn * rd is square-free.
+    den_raw = kd * rd
+    g = math.gcd(kn, den_raw)
+    return kn // g, den_raw // g, rn * rd
+
+
 def format_exact_length_sq(norm_sq: Fraction, raw_unit: str | None = "a") -> str:
     """Format exact sqrt(norm_sq) in textbook Vietnamese style (e.g. 'a', 'a/2', '3a/2', '1cm', 'a√2', '5'), zero float drift."""
     if norm_sq <= 0:
         return "0"
     unit = _clean_unit(raw_unit)
-    n, d = norm_sq.numerator, norm_sq.denominator
-    nd = n * d
-    k = 1
-    tmp = nd
-    f = 2
-    while f * f <= tmp:
-        while tmp % (f * f) == 0:
-            k *= f
-            tmp //= f * f
-        f += 1
-    g = math.gcd(k, d)
-    num_c, den_c, rad = k // g, d // g, tmp
+    num_c, den_c, rad = _exact_sqrt_parts(norm_sq.numerator, norm_sq.denominator)
     if rad == 1:
         if not unit:
             return str(num_c) if den_c == 1 else f"{num_c}/{den_c}"
