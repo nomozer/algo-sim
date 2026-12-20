@@ -227,12 +227,19 @@ describe("Illustration Mode (svg-illustration/1)", () => {
       expect(labels.every((t) => /^(?:[A-Z]′?|\([A-Z]+\))$/.test(t))).toBe(true);
     }
 
-    // No witnesses -> zero right-angle polylines fabricated
+    // Grounded base_right_angles render on the cube; with witnesses stripped -> zero right-angle polylines fabricated
     const basicCube = extractPublicCases().find((c) => c.id === "lap-phuong-thiet-dien-bat-ky")!;
     const resCube = renderIllustrationMode({ scene: basicCube.scene3d });
     expect(resCube.ok).toBe(true);
     if (resCube.ok) {
       const polylines = resCube.plan.primitives.filter((p) => p.kind === "polyline");
+      expect(polylines.length).toBe(basicCube.scene3d.base_right_angles?.length ?? 0);
+    }
+    const noWitnessScene = { ...basicCube.scene3d, base_right_angles: undefined };
+    const resNoWitness = renderIllustrationMode({ scene: noWitnessScene });
+    expect(resNoWitness.ok).toBe(true);
+    if (resNoWitness.ok) {
+      const polylines = resNoWitness.plan.primitives.filter((p) => p.kind === "polyline");
       expect(polylines.length).toBe(0);
     }
   });
