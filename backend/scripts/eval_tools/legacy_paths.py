@@ -242,6 +242,8 @@ def legacy_docs_path(rel: str) -> str | None:
     rel = rel.replace("\\", "/")
     if rel.startswith("tests/fixtures/geometry/probes/"):
         return "docs/evaluation/geometry/" + rel[len("tests/fixtures/geometry/probes/"):]
+    if rel.startswith("tests/fixtures/geometry/runs/"):
+        return "docs/evaluation/geometry/runs/" + rel[len("tests/fixtures/geometry/runs/"):]
     if rel.startswith("tests/fixtures/geometry/"):
         rest = rel[len("tests/fixtures/geometry/"):]
         parts = rest.split("/", 2)

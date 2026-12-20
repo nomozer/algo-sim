@@ -550,7 +550,7 @@ def test_section_iii_1_3_5_reconciliation_and_cross_platform_candidate_invariant
     import reconcile_and_verify_readiness as RVR
     import freeze_evaluation_candidate as FEC
 
-    prev_rel = "docs/evaluation/geometry/runs/independent-geometry-and-vision-evaluation"
+    prev_rel = "tests/fixtures/geometry/runs/independent-geometry-and-vision-evaluation"
     if not (RVR.PREV_RUN_DIR / "workstream_a_vision_receipt.json").is_file():
         prev_tmp = tmp_path / "prev_run"
         prev_tmp.mkdir(parents=True, exist_ok=True)
