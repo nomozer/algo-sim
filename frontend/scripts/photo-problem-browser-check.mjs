@@ -37,7 +37,7 @@ const CO = Object.fromEntries(
 const GOC = resolve(import.meta.dirname, "..", "..");
 const FE = join(GOC, "frontend");
 const DIST = join(FE, "dist");
-const RUN = join(GOC, "tests", "fixtures", "geometry", "runs", "image-capture-crop-extraction");
+const RUN = join(process.env.AXO_STORAGE_ROOT || join(GOC, ".tmp-storage"), "evidence", "script-runs", "photo-problem-browser-check");
 const RA = resolve(CO.ra ?? join(RUN, "browser"));
 
 const ENVELOPE = JSON.parse(

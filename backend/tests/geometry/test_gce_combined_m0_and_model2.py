@@ -60,10 +60,10 @@ def test_v2_pin_preservation_and_h2_feature_coverage_35_ops_40_goals() -> None:
 
     pol_rel98, _ = _load_rel98_or_ms()
     cov = P.audit_policy_feature_coverage(pol_rel98)
-    assert cov["total_operators"] == 35
-    assert cov["covered_operators"] == 35
-    assert cov["total_goal_kinds"] == 40
-    assert cov["covered_goal_kinds"] == 40
+    assert cov["total_operators"] == 38
+    assert cov["covered_operators"] == 38
+    assert cov["total_goal_kinds"] == 43
+    assert cov["covered_goal_kinds"] == 43
     assert cov["uncovered_operators"] == []
     assert cov["uncovered_goal_kinds"] == []
     assert cov["zero_silent_mapping_verified"] is True
@@ -207,7 +207,7 @@ def test_g4_and_g5_certified_rejection_soundness_and_learned_independence() -> N
             )
         },
     )
-    cyl_goals = (OP.GoalSpec("curved_circumscribed_sphere_radius", {"curved_solid": "s1"}, "1"),)
+    cyl_goals = (OP.GoalSpec("curved_inscribed_sphere_radius", {"curved_solid": "s1"}, "1"),)
     bd_cert = SearchBudget(max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2000.0, **P.SEARCH_ENGINES["optimized-deep-prereq-certified"])
 
     for pol_obj in (None, pol_rel98, pol_ms, pol_adv):
@@ -217,7 +217,7 @@ def test_g4_and_g5_certified_rejection_soundness_and_learned_independence() -> N
             g = P.PolicyGuide(policy=pol_obj, beta=0.75, first_plan_only=False, fast_linear_scoring=True, enforce_trained_domain_guard=False)
             r = P.plan_with_policy_fallback(planner, policy_guide=g, frame=cyl_frame, goal_specs=cyl_goals, budget=bd_cert)
         assert r.status != "GOAL_VERIFIED"
-        assert r.failure_code in ("NO_CIRCUMSCRIBED_SPHERE", "MISSING_PRECONDITION")
+        assert r.failure_code in ("NO_INSCRIBED_SPHERE", "NO_CIRCUMSCRIBED_SPHERE", "MISSING_PRECONDITION")
         assert r.telemetry["expanded_states"] == 0
         assert r.telemetry.get("certified_early_rejection") is True
 

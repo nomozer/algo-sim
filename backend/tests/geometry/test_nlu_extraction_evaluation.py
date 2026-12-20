@@ -329,10 +329,16 @@ def test_locked_inputs_keep_their_registered_hashes_and_gold_outcomes(monkeypatc
     # Re-measured, not absorbed: each later product change that moves a row declares it in its own run's delta layer,
     # applied in order; every layer's `before` must be the state the earlier layers left.
     state = {c: (s, code, v) for c, s, code, v in map(key, rec)}
-    for layer in ("hybrid-semantic-extraction-v2", "semantic-extraction-schema-contract", "goal-directed-function-composition",
-                  "geometry-capability-expansion", "source-gate-hardening", "hybrid-master-backend-replacement",
-                  "hybrid-reasoning-generalization"):
-        delta = json.loads((E.RUN.parent / layer / "results/historical-gold-delta.json").read_bytes())
+    for layer in (
+        "parsing/semantic-extraction-v2",
+        "parsing/semantic-extraction-schema-contract",
+        "planning/goal-function-composition",
+        "solids/capability-expansion",
+        "parsing/source-gate-hardening",
+        "integration/hybrid-backend-replacement",
+        "planning/reasoning-generalization",
+    ):
+        delta = json.loads((E.RUN.parents[1] / layer / "results/historical-gold-delta.json").read_bytes())
         for c, d in delta["changed"].items():
             assert state[c] == (d["before"]["status"], d["before"]["code"], d["before"]["values"]), (layer, c)
             state[c] = (d["after"]["status"], d["after"]["code"], d["after"]["values"])

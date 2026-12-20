@@ -52,8 +52,8 @@ MODEL2_V5_REG_PATH = (
     / "tests"
     / "fixtures"
     / "geometry"
-    / "runs"
-    / "coordinated-geometry-integration-learnable-policy"
+    / "planning"
+    / "coordinated-learnable-policy"
     / "MODEL2_ADOPTION_DECISION.json"
 )
 MODEL2_VERSION_REG_PATH = (
@@ -61,8 +61,8 @@ MODEL2_VERSION_REG_PATH = (
     / "tests"
     / "fixtures"
     / "geometry"
-    / "runs"
-    / "search-engine-optimization-model2-v3"
+    / "planning"
+    / "search-engine-model2"
     / "MODEL2_VERSION_REGISTRY.json"
 )
 MODEL2_V4_REG_PATH = (
@@ -70,8 +70,8 @@ MODEL2_V4_REG_PATH = (
     / "tests"
     / "fixtures"
     / "geometry"
-    / "runs"
-    / "semantic-grounding-adaptive-construction"
+    / "planning"
+    / "adaptive-construction"
     / "MODEL2_TRAINING_AND_ARTIFACT_REGISTRY.json"
 )
 

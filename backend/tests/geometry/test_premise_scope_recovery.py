@@ -160,7 +160,7 @@ def test_fully_placed_projection_incidence_witness_reaches_geometric_verificatio
 
 
 def test_explicit_shared_face_preserves_parent_constructed_point_ownership():
-    corpus=json.loads((RUN.parent/'typedfact-next-adapter3-simulation/corpus-dev.json').read_text(encoding='utf-8'))
+    corpus=json.loads((RUN.parents[1]/'integration/typedfact-simulation/corpus-dev.json').read_text(encoding='utf-8'))
     payload=next(c['payload'] for c in corpus['cases'] if c['case_id']=='A3-DEV-08')
     # Its later ratio question still must refuse; ownership validation must not disable that Source Gate.
     translated=B.bridge(payload)

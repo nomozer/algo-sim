@@ -266,7 +266,7 @@ def test_seven_certified_early_rejection_classes_and_valid_control() -> None:
     neg_cases = [
         (deg_fr, (OP.GoalSpec("circumscribed_sphere_radius", {"apex": "S", "base": ["A", "B", "C", "D"]}, "1"),)),
         (nc_fr, (OP.GoalSpec("circumscribed_sphere_surface_area", {"apex": "S", "base": ["A", "B", "C", "D"]}, "1"),)),
-        (cyl_fr, (OP.GoalSpec("curved_circumscribed_sphere_radius", {"curved_solid": "s1"}, "1"),)),
+        (cyl_fr, (OP.GoalSpec("curved_inscribed_sphere_radius", {"curved_solid": "s1"}, "1"),)),
         (zero_fr, (OP.GoalSpec("curved_circumscribed_sphere_volume", {"curved_solid": "s1"}, "1"),)),
         (flat_fr, (OP.GoalSpec("inscribed_sphere_radius", {"apex": "S", "base": ["A", "B", "C"]}, "1"),)),
         (coinc_fr, (OP.GoalSpec("distance_point_plane", {"point": "M", "plane": ["A", "B", "C"]}, "1"),)),

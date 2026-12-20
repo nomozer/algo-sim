@@ -1310,14 +1310,20 @@ def _build_prerequisite_plan_impl(
             has_sub = bool(list(_rels("derived_cone_subsolid_witness")))
             root_ids.append(_add_node(kind="AND", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}", hints=("op.derive_cone_subsolid_from_section",), deps=(n_sec,), satisfied=has_sub, cost=0.7, g_idx=gi))
         elif gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+            from ..geometry import curved as CV
+
             has_csph = bool(list(_rels("circumscribed_sphere_cone_witness")) or list(_rels("circumscribed_sphere_cylinder_witness")))
-            cs_kind_p = next((getattr(o.exact_value, "kind", "") for o in state.objects.values() if o.object_kind == "curved_solid3"), "cone")
-            hint_op = "op.circumscribed_sphere_cylinder" if cs_kind_p == "cylinder" else "op.circumscribed_sphere_cone"
+            cs_kind_p = next((getattr(o.exact_value, "kind", "") for o in state.objects.values() if o.object_kind == "curved_solid3"), "")
+            cs_spec_p = CV.KHOI_CONG.get(CV.LOAI_TU_NGUON.get(cs_kind_p, ""), None)
+            hint_op = "op.circumscribed_sphere_cylinder" if (cs_spec_p is not None and cs_spec_p.co_truc and cs_spec_p.vai_dinh != "đỉnh") else "op.circumscribed_sphere_cone"
             root_ids.append(_add_node(kind="LEAF", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}", hints=(hint_op,), deps=pend_deps, satisfied=has_csph, cost=0.8, g_idx=gi))
         elif gk in ("curved_inscribed_sphere_radius", "curved_inscribed_sphere_surface_area", "curved_inscribed_sphere_volume"):
+            from ..geometry import curved as CV
+
             has_cisph = bool(list(_rels("inscribed_sphere_cone_witness")) or list(_rels("inscribed_sphere_cylinder_witness")))
-            cs_kind_p = next((getattr(o.exact_value, "kind", "") for o in state.objects.values() if o.object_kind == "curved_solid3"), "cone")
-            hint_op = "op.inscribed_sphere_cylinder" if cs_kind_p == "cylinder" else "op.inscribed_sphere_cone"
+            cs_kind_p = next((getattr(o.exact_value, "kind", "") for o in state.objects.values() if o.object_kind == "curved_solid3"), "")
+            cs_spec_p = CV.KHOI_CONG.get(CV.LOAI_TU_NGUON.get(cs_kind_p, ""), None)
+            hint_op = "op.inscribed_sphere_cylinder" if (cs_spec_p is not None and cs_spec_p.co_truc and cs_spec_p.vai_dinh != "đỉnh") else "op.inscribed_sphere_cone"
             root_ids.append(_add_node(kind="LEAF", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}", hints=(hint_op,), deps=pend_deps, satisfied=has_cisph, cost=0.85, g_idx=gi))
         elif gk in ("curved_solid_volume", "curved_solid_lateral_area", "curved_solid_surface_area"):
             has_cs_obj = has_any_sph or any(o.object_kind == "curved_solid3" for o in state.objects.values())

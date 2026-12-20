@@ -90,7 +90,7 @@ def test_metamorphic_lengths(transform):
 
 @pytest.mark.parametrize('labels',[[],['S'],['GHOST'],['M','M']])
 def test_certificate_labels_cannot_forge_scene_provenance(labels):
-    old=json.loads((RUN.parent/'goal-directed-function-discovery/corpus.json').read_text(encoding='utf-8'))['positive'][0]
+    old=json.loads((RUN.parents[1]/'planning/goal-function-discovery/corpus.json').read_text(encoding='utf-8'))['positive'][0]
     k=planner.lap_ke_hoach(old['payload'],old['text']); aux=deepcopy(k.auxiliary)
     aux[0]['labels']=labels
     r=run_function_route(old['text'],{'calls':k.calls},tuple(aux))

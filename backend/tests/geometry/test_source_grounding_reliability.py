@@ -54,7 +54,7 @@ def test_targeted_case_meets_its_preregistered_label(case):
 
 def test_historical_unread_second_ask_is_still_refused():
     """generalized-goal-entry row `unread-second-ask` keeps its refusal; only the code is now the specific one."""
-    corpus = json.loads((RUN.parent / "generalized-goal-entry/corpus.json").read_text(encoding="utf-8"))
+    corpus = json.loads((RUN.parents[1] / "planning/generalized-goal-entry/corpus.json").read_text(encoding="utf-8"))
     case = next(c for c in corpus["negative"] if c["id"] == "unread-second-ask")
     r = run(case)
     assert (r.status, r.code) == ("REFUSED", "REQUEST_NOT_ANSWERED"), (r.code, r.answers)

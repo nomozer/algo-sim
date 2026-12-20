@@ -6,7 +6,7 @@ ALWAYS run against that frozen surface, with no environment switch:
 
 - the surface is a committed fixture (`tests/geometry/fixtures/hybrid_ab_frozen_provider_surface.json`, extracted
   from commit 2990d87d) and is accepted only if its runner surface hashes equal the ones recorded in the locked
-  certification (`tests/fixtures/geometry/runs/hybrid-ab-pilot-readiness/fake-provider/final/CERTIFICATION.json`);
+  certification (`tests/fixtures/geometry/integration/hybrid-ab-pilot/fake-provider/final/CERTIFICATION.json`);
 - budget, hash, source and network guards stay on; only `build_request` is pinned.
 
 Whether the CURRENT surface may run a pilot is a separate question, answered NO-GO by
@@ -22,7 +22,7 @@ import pytest
 
 BACKEND = Path(__file__).resolve().parent
 FROZEN_SURFACE = BACKEND / "tests" / "geometry" / "fixtures" / "hybrid_ab_frozen_provider_surface.json"
-LOCKED_CERTIFICATION = (BACKEND.parent / "tests" / "fixtures" / "geometry" / "runs" / "hybrid-ab-pilot-readiness"
+LOCKED_CERTIFICATION = (BACKEND.parent / "tests" / "fixtures" / "geometry" / "integration" / "hybrid-ab-pilot"
                         / "fake-provider" / "final" / "CERTIFICATION.json")
 LOCKED_PRODUCT = "12da4768495572d7b4d04af733edf0c787337a6ab486ce2cae42f7c94bbbce52"
 PLACEHOLDER = "<<PROBLEM_TEXT>>"

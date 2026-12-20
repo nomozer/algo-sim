@@ -1258,12 +1258,25 @@ def _certify_depth0_algebraic_impossibility(
                 if cs_obj is None and len(curved_objs) == 1:
                     cs_obj = next(iter(curved_objs.values()))
                 if cs_obj is not None:
+                    from ..geometry import curved as CV
+
                     is_in_g = str(g.goal_kind).startswith("curved_inscribed_sphere_")
-                    cs_kind = getattr(cs_obj.exact_value, "kind", "")
+                    cs_spec = CV.KHOI_CONG.get(CV.LOAI_TU_NGUON.get(getattr(cs_obj.exact_value, "kind", ""), ""), None)
+                    if cs_spec is None or not cs_spec.co_truc:
+                        return DynamicPlannerResult(
+                            planner_version=PLANNER_VERSION,
+                            status="NO_INSCRIBED_SPHERE" if is_in_g else "NO_CIRCUMSCRIBED_SPHERE",
+                            case_id=frame.case_id,
+                            plans=(),
+                            failure_code="NO_INSCRIBED_SPHERE" if is_in_g else "NO_CIRCUMSCRIBED_SPHERE",
+                            failure_detail="Khối cầu không có phép dựng cầu nội/ngoại tiếp theo trục.",
+                            telemetry={**telemetry, "certified_early_rejection": True},
+                        )
+                    has_apex_cs = cs_spec.vai_dinh == "đỉnh"
                     op_check = (
-                        ("op.inscribed_sphere_cone" if cs_kind == "cone" else "op.inscribed_sphere_cylinder")
+                        ("op.inscribed_sphere_cone" if has_apex_cs else "op.inscribed_sphere_cylinder")
                         if is_in_g
-                        else ("op.circumscribed_sphere_cone" if cs_kind == "cone" else "op.circumscribed_sphere_cylinder")
+                        else ("op.circumscribed_sphere_cone" if has_apex_cs else "op.circumscribed_sphere_cylinder")
                     )
                     try:
                         with M.using(frame.chart_metric):
@@ -2517,50 +2530,55 @@ def _generate_candidates(
         cs_id = _al(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else (next(iter(sorted(c_solids)), None))
         if cs_id in c_solids:
             cs_val = c_solids[cs_id]
-            csk = canonical_curved_solid_key(cs_val.kind, cs_val.anchor, cs_val.apex_or_top, cs_val.radius_sq, height_sq=cs_val.height_sq)
-            if is_in_c:
-                if cs_val.kind == "cone":
-                    rel_w, op_w, sph_id_pref, hint_w = (
-                        "inscribed_sphere_cone_witness",
-                        "op.inscribed_sphere_cone",
-                        "sph_in",
-                        "Xác định tâm trên trục hình nón từ thiết diện qua trục và dựng mặt cầu nội tiếp",
-                    )
+            from ..geometry import curved as CV
+
+            cs_spec_c = CV.KHOI_CONG.get(CV.LOAI_TU_NGUON.get(getattr(cs_val, "kind", ""), ""), None)
+            if cs_spec_c is not None and cs_spec_c.co_truc:
+                has_apex_c = cs_spec_c.vai_dinh == "đỉnh"
+                csk = canonical_curved_solid_key(cs_val.kind, cs_val.anchor, cs_val.apex_or_top, cs_val.radius_sq, height_sq=cs_val.height_sq)
+                if is_in_c:
+                    if has_apex_c:
+                        rel_w, op_w, sph_id_pref, hint_w = (
+                            "inscribed_sphere_cone_witness",
+                            "op.inscribed_sphere_cone",
+                            "sph_in",
+                            "Xác định tâm trên trục hình nón từ thiết diện qua trục và dựng mặt cầu nội tiếp",
+                        )
+                    else:
+                        rel_w, op_w, sph_id_pref, hint_w = (
+                            "inscribed_sphere_cylinder_witness",
+                            "op.inscribed_sphere_cylinder",
+                            "sph_in",
+                            "Xác định trung điểm trục hình trụ và dựng mặt cầu nội tiếp",
+                        )
                 else:
-                    rel_w, op_w, sph_id_pref, hint_w = (
-                        "inscribed_sphere_cylinder_witness",
-                        "op.inscribed_sphere_cylinder",
-                        "sph_in",
-                        "Xác định trung điểm trục hình trụ và dựng mặt cầu nội tiếp",
+                    if has_apex_c:
+                        rel_w, op_w, sph_id_pref, hint_w = (
+                            "circumscribed_sphere_cone_witness",
+                            "op.circumscribed_sphere_cone",
+                            "sph_circum",
+                            "Xác định tâm trên trục và mặt cầu ngoại tiếp hình nón",
+                        )
+                    else:
+                        rel_w, op_w, sph_id_pref, hint_w = (
+                            "circumscribed_sphere_cylinder_witness",
+                            "op.circumscribed_sphere_cylinder",
+                            "sph_circum",
+                            "Xác định trung điểm trục hình trụ và dựng mặt cầu ngoại tiếp",
+                        )
+                if not any(r[0] == rel_w and r[1][0] == csk for r in state.relations):
+                    pref_ctr = ops.get("center_label") if isinstance(ops.get("center_label"), str) and ops.get("center_label") not in pts else ("I_in" if is_in_c and "I_in" not in pts else ("I_sph" if "I_sph" not in pts else None))
+                    candidates.append(
+                        {
+                            "operator_id": op_w,
+                            "inputs": {"curved_solid": cs_id},
+                            "params": {},
+                            "overrides": {"center": pref_ctr, "sphere": sph_id_pref if sph_id_pref not in state.objects else None},
+                            "pending_id": None,
+                            "origin": "DERIVED_OBJECT",
+                            "hint": hint_w,
+                        }
                     )
-            else:
-                if cs_val.kind == "cone":
-                    rel_w, op_w, sph_id_pref, hint_w = (
-                        "circumscribed_sphere_cone_witness",
-                        "op.circumscribed_sphere_cone",
-                        "sph_circum",
-                        "Xác định tâm trên trục và mặt cầu ngoại tiếp hình nón",
-                    )
-                else:
-                    rel_w, op_w, sph_id_pref, hint_w = (
-                        "circumscribed_sphere_cylinder_witness",
-                        "op.circumscribed_sphere_cylinder",
-                        "sph_circum",
-                        "Xác định trung điểm trục hình trụ và dựng mặt cầu ngoại tiếp",
-                    )
-            if not any(r[0] == rel_w and r[1][0] == csk for r in state.relations):
-                pref_ctr = ops.get("center_label") if isinstance(ops.get("center_label"), str) and ops.get("center_label") not in pts else ("I_in" if is_in_c and "I_in" not in pts else ("I_sph" if "I_sph" not in pts else None))
-                candidates.append(
-                    {
-                        "operator_id": op_w,
-                        "inputs": {"curved_solid": cs_id},
-                        "params": {},
-                        "overrides": {"center": pref_ctr, "sphere": sph_id_pref if sph_id_pref not in state.objects else None},
-                        "pending_id": None,
-                        "origin": "DERIVED_OBJECT",
-                        "hint": hint_w,
-                    }
-                )
 
     return candidates
 

@@ -687,7 +687,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "tests"
         / "fixtures"
         / "geometry"
-        / "runs"
+        / "integration"
         / "integrated-security-release"
         / "prior-EVALUATION_CANDIDATE-4978ac01f.json"
     )
@@ -810,7 +810,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "tests"
         / "fixtures"
         / "geometry"
-        / "runs"
+        / "integration"
         / "integrated-security-release"
         / "logs"
     )
@@ -819,8 +819,8 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "tests"
         / "fixtures"
         / "geometry"
-        / "runs"
-        / "candidate-166-freeze-final-release-gate"
+        / "integration"
+        / "release-freeze-gate"
         / "archive"
         / "prior-EVALUATION_CANDIDATE-165.json"
     )
@@ -829,8 +829,8 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "tests"
         / "fixtures"
         / "geometry"
-        / "runs"
-        / "release-gate-closure-candidate-167"
+        / "integration"
+        / "release-gate-closure"
         / "archive"
         / "prior-EVALUATION_CANDIDATE-166.json"
     )
@@ -839,8 +839,8 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "tests"
         / "fixtures"
         / "geometry"
-        / "runs"
-        / "final-integration-construction-quality-qualification"
+        / "integration"
+        / "final-quality-qualification"
         / "archive"
         / "prior-EVALUATION_CANDIDATE-167.json"
     )

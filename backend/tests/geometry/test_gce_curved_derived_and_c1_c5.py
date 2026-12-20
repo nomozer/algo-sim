@@ -60,10 +60,10 @@ def test_v2_frozen_contract_and_research_v3_isolation() -> None:
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
-    assert len(OP.RESEARCH_V3_OPERATOR_SPECS) == 2
-    assert len(OP.RESEARCH_V3_GOAL_KINDS) == 10
-    assert len(OP.ALL_OPERATOR_SPECS) == 35
-    assert len(OP.ALL_GOAL_KINDS) == 40
+    assert len(OP.RESEARCH_V3_OPERATOR_SPECS) == 5
+    assert len(OP.RESEARCH_V3_GOAL_KINDS) == 13
+    assert len(OP.ALL_OPERATOR_SPECS) == 38
+    assert len(OP.ALL_GOAL_KINDS) == 43
 
 
 @pytest.mark.parametrize(
