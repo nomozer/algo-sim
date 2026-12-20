@@ -45,8 +45,8 @@ describe("VerificationCodeInput — Shared 6-digit Segmented OTP Component", () 
       />,
     );
     expect(leadingZeroHtml).toContain('value="004219"');
-    expect(leadingZeroHtml).toContain('<span class="axo-otp-digit">0</span>');
-    expect(leadingZeroHtml).toContain('<span class="axo-otp-digit">9</span>');
+    expect(leadingZeroHtml).toContain('<span class="auth-otp-digit">0</span>');
+    expect(leadingZeroHtml).toContain('<span class="auth-otp-digit">9</span>');
 
     const errorHtml = renderToString(
       <VerificationCodeInput
@@ -59,7 +59,7 @@ describe("VerificationCodeInput — Shared 6-digit Segmented OTP Component", () 
       />,
     );
     expect(errorHtml).toContain('aria-invalid="true"');
-    expect(errorHtml).toContain("axo-otp-cell is-filled is-error");
+    expect(errorHtml).toContain("auth-otp-cell is-filled is-error");
     expect(errorHtml).toContain('id="otp-err-err"');
     expect(errorHtml).toContain("Mã khôi phục không đúng hoặc đã hết hạn.");
 
@@ -75,7 +75,7 @@ describe("VerificationCodeInput — Shared 6-digit Segmented OTP Component", () 
     );
     expect(verifyingHtml).toContain('aria-busy="true"');
     expect(verifyingHtml).toContain("disabled");
-    expect(verifyingHtml).toContain("axo-otp-spinner");
+    expect(verifyingHtml).toContain("auth-otp-spinner");
     expect(verifyingHtml).toContain("Đang xác minh mã...");
 
     const verifiedHtml = renderToString(
@@ -88,7 +88,7 @@ describe("VerificationCodeInput — Shared 6-digit Segmented OTP Component", () 
         onChange={noop}
       />,
     );
-    expect(verifiedHtml).toContain("axo-otp-cell is-filled is-verified");
+    expect(verifiedHtml).toContain("auth-otp-cell is-filled is-verified");
     expect(verifiedHtml).toContain("readonly");
     expect(verifiedHtml).toContain("Mã hợp lệ.");
 

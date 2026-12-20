@@ -981,6 +981,21 @@ def open_saved_simulation(
             from app.ai.response_projection import project_envelope_for_role
 
             envelope = project_envelope_for_role(envelope, audience=audience)  # type: ignore[arg-type]
+        from app.accounts.history_refresh import (
+            batch_protected_teacher_history_keys,
+            current_history_versions,
+            evaluate_history_refresh_eligibility,
+        )
+
+        cur_cv, cur_pv = current_history_versions()
+        protected_keys = batch_protected_teacher_history_keys(db, user_id, [hist.history_key])
+        refresh_meta = evaluate_history_refresh_eligibility(
+            hist,
+            current_cache_version=cur_cv,
+            current_policy_version=cur_pv,
+            teacher_protected_keys=protected_keys,
+            envelope=envelope if isinstance(envelope, dict) else None,
+        )
         return {
             "savedId": row.id,
             "sourceKind": "personal_history",
@@ -996,6 +1011,10 @@ def open_saved_simulation(
                 "lastCursor": hist.last_cursor,
                 "stepCount": hist.step_count,
                 "visualMode": "3d" if hist.visual_mode == "3d" else "2d",
+                "cacheVersion": refresh_meta.get("cacheVersion"),
+                "policyVersion": refresh_meta.get("policyVersion"),
+                "refreshEligible": bool(refresh_meta.get("refreshEligible", False)),
+                "protectedReason": refresh_meta.get("protectedReason"),
             },
         }
 

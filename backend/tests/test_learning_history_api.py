@@ -191,3 +191,329 @@ def test_history_keeps_hybrid_answer_evidence_and_attempt_identity_verbatim(api)
     assert stu_env["hybrid_preview"]["answers"] == []
     assert stu_env["hybrid_preview"]["source_provenance"] == response["route_d"]["source_provenance"]
     assert len(stu_env["scene3d"]["objects"]) == len(envelope["scene3d"]["objects"])
+
+
+def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # noqa: F811
+    """Real legacy-history E2E verification (§VIII):
+    - Legacy row from an older cache/policy version is flagged `refreshEligible=True`.
+    - Plain reopen `POST /api/history` without explicit version does NOT falsely stamp it current.
+    - `POST /api/history/{key}/refresh` upgrades IN PLACE via current pipeline/cache with 0 quota charge,
+      preserves row identity/createdAt/originalInput/title/visualMode/history_hidden_at, clamps cursor,
+      creates 0 duplicates, updates SavedSimulation.step_count, and keeps SharedSimulation snapshots immutable.
+    - Failure / refusal preserves legacy data verbatim (`preserved_legacy`).
+    - Teacher-edited (`step_edit_sessions`) and public library sample rows are NEVER overwritten (`skipped`).
+    """
+    import json
+    from datetime import datetime, timezone
+    from pathlib import Path
+    from sqlalchemy import select
+    import app.accounts.router as router_mod
+    from app.main import CACHE_VERSION, _effective_route_d_cache_policy
+    from app.persistence.classroom_models import LearningHistoryEntry, User, UserAccountMeta
+    from app.persistence.library_models import SavedSimulation
+    from app.persistence.sharing_models import SharedSimulation
+    from app.persistence.step_edit_models import StepEditSessionRecord, ensure_step_edit_tables
+
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
+
+    layers = Path(__file__).resolve().parents[2] / (
+        "tests/fixtures/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/prism-layers.json"
+    )
+    legacy_resp = json.loads(layers.read_text(encoding="utf-8"))["rows"]["reference"]["response"]
+    legacy_env = dict(legacy_resp["envelope"])
+
+    client = new_client(api)
+    assert register(client, email="legacy-refresh@algosim.edu.vn", name="Legacy Student").status_code == 200
+
+    real_prompt = "Cho tứ diện đều S.ABC có tất cả các cạnh bằng 6a. Tính bán kính mặt cầu nội tiếp hình chóp S.ABC."
+    legacy_created = datetime(2025, 9, 15, 8, 30, 0)
+    legacy_key = "legacy_hist_tet_insphere"
+    hidden_key = "legacy_hist_hidden_dp2"
+    fail_key = "legacy_hist_unsolvable"
+    teacher_key = "legacy_hist_teacher_edited"
+    sample_key = "legacy_hist_public_sample"
+
+    with router_mod.SessionLocal() as db:
+        ensure_step_edit_tables(db.get_bind())
+        user = db.execute(select(User).where(User.email == "legacy-refresh@algosim.edu.vn")).scalar_one()
+        uid = user.id
+
+        # 1. Standard outdated legacy row + linked SavedSimulation + immutable SharedSimulation
+        row_main = LearningHistoryEntry(
+            user_id=uid,
+            history_key=legacy_key,
+            sample_id=None,
+            title="Bài tứ diện cũ của em",
+            simulation_id=legacy_env["simulation_id"],
+            domain="geometry",
+            envelope_json=json.dumps(legacy_env, ensure_ascii=False),
+            original_input=real_prompt,
+            last_cursor=99,
+            step_count=4,
+            visual_mode="3d",
+            cache_version="166",
+            policy_version="166:route-d",
+            created_at=legacy_created,
+            updated_at=legacy_created,
+            last_viewed_at=legacy_created,
+            history_hidden_at=None,
+        )
+        # 2. DP-2 hidden outdated row referenced by Personal Library
+        row_hidden = LearningHistoryEntry(
+            user_id=uid,
+            history_key=hidden_key,
+            sample_id=None,
+            title="Bài ẩn lịch sử đã lưu thư viện",
+            simulation_id=legacy_env["simulation_id"],
+            domain="geometry",
+            envelope_json=json.dumps(legacy_env, ensure_ascii=False),
+            original_input=real_prompt,
+            last_cursor=2,
+            step_count=4,
+            visual_mode="3d",
+            cache_version=None,
+            policy_version=None,
+            created_at=legacy_created,
+            updated_at=legacy_created,
+            last_viewed_at=legacy_created,
+            history_hidden_at=legacy_created,
+        )
+        # 3. Outdated row whose prompt fails/refuses under current strict pipeline -> must preserve legacy
+        row_fail = LearningHistoryEntry(
+            user_id=uid,
+            history_key=fail_key,
+            sample_id=None,
+            title="Bài cũ không đủ dữ kiện",
+            simulation_id=legacy_env["simulation_id"],
+            domain="geometry",
+            envelope_json=json.dumps(legacy_env, ensure_ascii=False),
+            original_input="Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và chiều cao SO = 2a. Tính bán kính mặt cầu nội tiếp hình chóp S.ABCD.",
+            last_cursor=1,
+            step_count=4,
+            visual_mode="3d",
+            cache_version="160",
+            policy_version="160:route-d",
+            created_at=legacy_created,
+            updated_at=legacy_created,
+            last_viewed_at=legacy_created,
+            history_hidden_at=None,
+        )
+        # 4. Outdated row with committed teacher step edits -> MUST NOT be overwritten
+        row_teacher = LearningHistoryEntry(
+            user_id=uid,
+            history_key=teacher_key,
+            sample_id=None,
+            title="Bài đã chỉnh bước bởi giáo viên",
+            simulation_id=legacy_env["simulation_id"],
+            domain="geometry",
+            envelope_json=json.dumps(legacy_env, ensure_ascii=False),
+            original_input=real_prompt,
+            last_cursor=1,
+            step_count=4,
+            visual_mode="3d",
+            cache_version="166",
+            policy_version="166:route-d",
+            created_at=legacy_created,
+            updated_at=legacy_created,
+            last_viewed_at=legacy_created,
+            history_hidden_at=None,
+        )
+        # 5. Curated public sample history row -> MUST NOT be overwritten
+        row_sample = LearningHistoryEntry(
+            user_id=uid,
+            history_key=sample_key,
+            sample_id="thiet-dien-chop",
+            title="Thiết diện hình chóp",
+            simulation_id=legacy_env["simulation_id"],
+            domain="geometry",
+            envelope_json=json.dumps(legacy_env, ensure_ascii=False),
+            original_input=None,
+            last_cursor=1,
+            step_count=4,
+            visual_mode="3d",
+            cache_version=None,
+            policy_version=None,
+            created_at=legacy_created,
+            updated_at=legacy_created,
+            last_viewed_at=legacy_created,
+            history_hidden_at=None,
+        )
+        db.add_all([row_main, row_hidden, row_fail, row_teacher, row_sample])
+        db.flush()
+        orig_main_pk = row_main.id
+        orig_legacy_json = row_fail.envelope_json
+
+        saved_link = SavedSimulation(
+            user_id=uid,
+            source_kind="personal_history",
+            source_ref=legacy_key,
+            title_snapshot="Bài tứ diện cũ của em",
+            simulation_id=legacy_env["simulation_id"],
+            step_count=4,
+            created_at=legacy_created,
+            updated_at=legacy_created,
+        )
+        saved_hidden = SavedSimulation(
+            user_id=uid,
+            source_kind="personal_history",
+            source_ref=hidden_key,
+            title_snapshot="Bài ẩn lịch sử đã lưu thư viện",
+            simulation_id=legacy_env["simulation_id"],
+            step_count=4,
+            created_at=legacy_created,
+            updated_at=legacy_created,
+        )
+        share_snap_raw = json.dumps({"immutable": True, "envelope": legacy_env}, ensure_ascii=False)
+        share_row = SharedSimulation(
+            share_id="shrlegacyimmutable01",
+            owner_user_id=uid,
+            source_key=f"history:{legacy_key}",
+            source_history_key=legacy_key,
+            title="Snapshot chia sẻ cũ",
+            snapshot_json=share_snap_raw,
+            snapshot_sha256="0" * 64,
+            access_state="public_link",
+            created_at=legacy_created,
+        )
+        edit_sess = StepEditSessionRecord(
+            owner_scope=f"user:{uid}",
+            session_id="sess_teacher_01",
+            problem_key=f"history:{teacher_key}",
+            committed_scene_json=json.dumps({"edited": True}),
+            step_overrides_json=json.dumps({"step_1": "Giáo viên tự chỉnh"}),
+            revision_count=1,
+        )
+        db.add_all([saved_link, saved_hidden, share_row, edit_sess])
+        db.commit()
+        saved_hidden_id = saved_hidden.id
+
+    # A. GET /api/history accurately identifies stale vs protected entries
+    list_res = client.get("/api/history")
+    assert list_res.status_code == 200
+    by_id = {x["id"]: x for x in list_res.json()["items"]}
+    assert by_id[legacy_key]["refreshEligible"] is True
+    assert by_id[legacy_key]["cacheVersion"] == "166"
+    assert by_id[legacy_key]["protectedReason"] is None
+    assert by_id[teacher_key]["refreshEligible"] is False
+    assert by_id[teacher_key]["protectedReason"] == "TEACHER_STEP_EDITS"
+    assert by_id[sample_key]["refreshEligible"] is False
+    assert by_id[sample_key]["protectedReason"] == "PUBLIC_SAMPLE"
+
+    # B. Plain reopen POST /api/history (no cacheVersion/policyVersion) preserves stale markers
+    reopen_post = client.post(
+        "/api/history",
+        json={
+            "id": legacy_key,
+            "sampleId": None,
+            "title": "Bài tứ diện cũ của em",
+            "simulationId": legacy_env["simulation_id"],
+            "domain": "geometry",
+            "envelope": legacy_env,
+            "originalInput": real_prompt,
+            "lastCursor": 99,
+            "stepCount": 4,
+            "visualMode": "3d",
+        },
+    )
+    assert reopen_post.status_code == 200
+    assert reopen_post.json()["item"]["refreshEligible"] is True
+    assert reopen_post.json()["item"]["cacheVersion"] == "166"
+
+    # C. Lazy refresh upgrades legacy_key IN PLACE with 0 quota charge
+    with router_mod.SessionLocal() as db:
+        meta_before = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == uid)).scalar_one_or_none()
+        used_before = meta_before.used_today if meta_before else 0
+
+    ref_res = client.post(f"/api/history/{legacy_key}/refresh")
+    assert ref_res.status_code == 200
+    ref_body = ref_res.json()
+    assert ref_body["status"] == "refreshed", ref_body
+    ref_item = ref_body["item"]
+    assert ref_item["id"] == legacy_key
+    assert ref_item["title"] == "Bài tứ diện cũ của em"
+    assert ref_item["originalInput"] == real_prompt
+    assert ref_item["cacheVersion"] == CACHE_VERSION
+    assert ref_item["policyVersion"] == _effective_route_d_cache_policy()
+    assert ref_item["refreshEligible"] is False
+    assert ref_item["lastCursor"] < ref_item["stepCount"]
+    balls = [o for o in ref_item["envelope"]["scene3d"]["objects"] if o.get("curved_kind") == "ball"]
+    assert balls, ref_item["envelope"]["scene3d"]["objects"]
+    assert (
+        balls[0].get("semantic_role") == "INSCRIBED_SPHERE"
+        or "nội tiếp" in str(balls[0].get("label") or "").lower()
+    )
+    assert ref_body["rawAnalyzePayload"]["route_d"]["status"] == "SERVED"
+
+    # Verify DB invariants: 0 duplicates, same PK & created_at, 0 quota used, SavedSimulation updated, SharedSimulation immutable
+    with router_mod.SessionLocal() as db:
+        rows_after = db.execute(
+            select(LearningHistoryEntry).where(
+                LearningHistoryEntry.user_id == uid,
+                LearningHistoryEntry.history_key == legacy_key,
+            )
+        ).scalars().all()
+        assert len(rows_after) == 1
+        assert rows_after[0].id == orig_main_pk
+        assert rows_after[0].created_at == legacy_created
+        assert rows_after[0].history_hidden_at is None
+        meta_after = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == uid)).scalar_one_or_none()
+        assert (meta_after.used_today if meta_after else 0) == used_before
+        saved_after = db.execute(
+            select(SavedSimulation).where(
+                SavedSimulation.user_id == uid,
+                SavedSimulation.source_ref == legacy_key,
+            )
+        ).scalar_one()
+        assert saved_after.step_count == ref_item["stepCount"]
+        share_after = db.execute(
+            select(SharedSimulation).where(SharedSimulation.share_id == "shrlegacyimmutable01")
+        ).scalar_one()
+        assert share_after.snapshot_json == share_snap_raw
+
+    # D. Second refresh call is immediately up_to_date (idempotent, no re-compute)
+    ref_again = client.post(f"/api/history/{legacy_key}/refresh")
+    assert ref_again.status_code == 200
+    assert ref_again.json()["status"] == "up_to_date"
+
+    # E. DP-2 hidden personal_history entry opened from Personal Library shows refreshEligible=True & refreshes via cache while staying hidden
+    open_saved_res = client.get(f"/api/library/saved/{saved_hidden_id}/open")
+    assert open_saved_res.status_code == 200
+    assert open_saved_res.json()["item"]["refreshEligible"] is True
+    ref_hidden = client.post(f"/api/history/{hidden_key}/refresh")
+    assert ref_hidden.status_code == 200
+    assert ref_hidden.json()["status"] == "refreshed"
+    assert ref_hidden.json()["cacheState"] == "hit"
+    with router_mod.SessionLocal() as db:
+        h_row = db.execute(
+            select(LearningHistoryEntry).where(
+                LearningHistoryEntry.user_id == uid,
+                LearningHistoryEntry.history_key == hidden_key,
+            )
+        ).scalar_one()
+        assert h_row.history_hidden_at == legacy_created
+
+    # F. Refusal/failure preserves legacy data verbatim (`preserved_legacy`)
+    ref_fail = client.post(f"/api/history/{fail_key}/refresh")
+    assert ref_fail.status_code == 200
+    assert ref_fail.json()["status"] == "preserved_legacy"
+    with router_mod.SessionLocal() as db:
+        f_row = db.execute(
+            select(LearningHistoryEntry).where(
+                LearningHistoryEntry.user_id == uid,
+                LearningHistoryEntry.history_key == fail_key,
+            )
+        ).scalar_one()
+        assert f_row.envelope_json == orig_legacy_json
+        assert f_row.cache_version == "160"
+
+    # G. Teacher-edited & Public Sample rows are skipped and never overwritten
+    ref_teacher = client.post(f"/api/history/{teacher_key}/refresh")
+    assert ref_teacher.status_code == 200
+    assert ref_teacher.json()["status"] == "skipped"
+    assert ref_teacher.json()["reason"] == "TEACHER_STEP_EDITS"
+
+    ref_sample = client.post(f"/api/history/{sample_key}/refresh")
+    assert ref_sample.status_code == 200
+    assert ref_sample.json()["status"] == "skipped"
+    assert ref_sample.json()["reason"] == "PUBLIC_SAMPLE"
+

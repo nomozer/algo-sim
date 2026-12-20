@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createHistoryStore,
+  fromServerHistoryDto,
   HISTORY_ITEM_KEY_PREFIX,
   HISTORY_MAX_ITEMS,
   HISTORY_SCHEMA_VERSION,
   historyIdOf,
   memoryStorage,
   newAttemptId,
+  refreshServerHistoryItem,
   touchServerHistory,
   upsertServerHistory,
   type StorageLike,
@@ -371,6 +373,94 @@ describe("normalizeCylinderEnvelopeTitle readable geometry titles (Defect #5)", 
         "Cho hình lăng trụ tam giác đều ABC.ĐEF có cạnh đáy 2. Tính thể tích.",
       ),
     ).toBe("Hình lăng trụ tam giác đều ABC.ĐEF — Thể tích");
+  });
+});
+
+describe("Safe lazy refresh for outdated historical simulations (§VIII)", () => {
+  it("preserves server version/protection metadata, updates in place without duplicating or altering createdAt/customTitle/pinned, and single-flights refreshServerHistoryItem", async () => {
+    const store = createHistoryStore(memoryStorage());
+    const legacyDto = fromServerHistoryDto({
+      id: "legacy_s_01",
+      title: "Bài chóp cũ",
+      simulationId: "network.packet_routing",
+      domain: "geometry",
+      envelope: envelope("network.packet_routing", NET_CONFIG, "Bài chóp cũ"),
+      originalInput: "Cho hình chóp S.ABCD có đáy là hình vuông cạnh 2a.",
+      lastCursor: 4,
+      stepCount: 5,
+      visualMode: "3d",
+      cacheVersion: "166",
+      policyVersion: "166:route-d",
+      refreshEligible: true,
+      protectedReason: null,
+      createdAt: "2025-10-01T10:00:00.000Z",
+      updatedAt: "2025-10-01T10:00:00.000Z",
+      lastViewedAt: "2025-10-01T10:00:00.000Z",
+    })!;
+    expect(legacyDto.refreshEligible).toBe(true);
+    expect(legacyDto.cacheVersion).toBe("166");
+    expect(legacyDto.protectedReason).toBeNull();
+
+    store.replaceAll?.([legacyDto]);
+    // Verify refreshEligible/cacheVersion/policyVersion survive localStorage put() -> list() round-trip!
+    const roundTripped = store.list().find((x) => x.id === "legacy_s_01")!;
+    expect(roundTripped.refreshEligible).toBe(true);
+    expect(roundTripped.cacheVersion).toBe("166");
+    expect(roundTripped.policyVersion).toBe("166:route-d");
+    store.setPinned("legacy_s_01", true);
+    store.rename("legacy_s_01", "Tên em tự đặt");
+    const before = store.list().find((x) => x.id === "legacy_s_01")!;
+    const updated = store.updateInPlace?.("legacy_s_01", {
+      envelope: envelope("network.packet_routing", { ...NET_CONFIG, ttl: 9 }, "Tiêu đề mới"),
+      lastCursor: 3,
+      cacheVersion: "181",
+      policyVersion: "181:route-d",
+      refreshEligible: false,
+      protectedReason: null,
+    })!;
+    expect(store.list()).toHaveLength(1);
+    expect(updated.createdAt).toBe(before.createdAt);
+    expect(updated.title).toBe("Tên em tự đặt");
+    expect(updated.pinned).toBe(true);
+    expect(updated.originalInput).toBe(before.originalInput);
+    expect(updated.cacheVersion).toBe("181");
+    expect(updated.refreshEligible).toBe(false);
+
+    let fetchCount = 0;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      fetchCount += 1;
+      const url = typeof input === "string" ? input : input.toString();
+      expect(url).toBe("/api/history/legacy_s_01/refresh");
+      return new Response(
+        JSON.stringify({
+          status: "skipped",
+          reason: "TEACHER_STEP_EDITS",
+          item: {
+            id: "legacy_s_01",
+            title: "Bài chóp cũ",
+            simulationId: "network.packet_routing",
+            domain: "geometry",
+            envelope: envelope("network.packet_routing", NET_CONFIG, "Bài chóp cũ"),
+            originalInput: "Cho hình chóp S.ABCD có đáy là hình vuông cạnh 2a.",
+            cacheVersion: "166",
+            policyVersion: "166:route-d",
+            refreshEligible: false,
+            protectedReason: "TEACHER_STEP_EDITS",
+          },
+        }),
+        { status: 200 },
+      );
+    });
+    const [r1, r2] = await Promise.all([
+      refreshServerHistoryItem("legacy_s_01"),
+      refreshServerHistoryItem("legacy_s_01"),
+    ]);
+    expect(fetchCount).toBe(1);
+    expect(r1.ok).toBe(true);
+    expect(r1.status).toBe("skipped");
+    expect(r1.reason).toBe("TEACHER_STEP_EDITS");
+    expect(r2).toEqual(r1);
+    fetchSpy.mockRestore();
   });
 });
 

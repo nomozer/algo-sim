@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AxoClientError, isAiAvailable, type ServerHealth } from "../llm/client";
+import { SimulationApiError, isAiAvailable, type ServerHealth } from "../llm/client";
 import { describeComposerError } from "./ProblemInput";
 
 // /api/health under HYBRID_ROUTE_MODE=local-only-scoped without GEMINI_API_KEY (backend/app/main.py::health).
@@ -17,7 +17,7 @@ const localMissing: ServerHealth = { ...localReady, localSlmReady: false, aiAvai
 const cloudNoKey: ServerHealth = { ok: true, hasKey: false, cachedProblems: 0 };
 
 function serviceUnavailable(message: string) {
-  return new AxoClientError({ kind: "http", code: "SERVICE_UNAVAILABLE", status: 503, message }).toContract();
+  return new SimulationApiError({ kind: "http", code: "SERVICE_UNAVAILABLE", status: 503, message }).toContract();
 }
 
 describe("local-only keyless UX", () => {

@@ -123,6 +123,13 @@ export interface HistoryItem {
   pinnedAt?: number | null;
   /** V5: Tên hiển thị tùy chỉnh do người dùng đặt qua hành động Đổi tên. */
   customTitle?: string | null;
+  /** Phiên bản cache/policy của máy chủ đã sinh bản ghi lịch sử này (null trên bản ghi cũ). */
+  cacheVersion?: string | null;
+  policyVersion?: string | null;
+  /** Cờ máy chủ báo bản ghi cũ đủ điều kiện làm mới lười an toàn khi mở lại. */
+  refreshEligible?: boolean;
+  /** Lý do bảo vệ không tự ghi đè (`PUBLIC_SAMPLE`, `TEACHER_STEP_EDITS`, `NON_GEOMETRY`, ...). */
+  protectedReason?: string | null;
 }
 
 /** Đồng hồ đơn điệu tăng — tránh hoà lastViewedAt khi ghi liên tiếp trong 1ms. */
@@ -276,6 +283,19 @@ export interface HistoryStore {
    */
   record(env: SimulationEnvelope, originalInput: string | null, recordId?: string): HistoryItem;
   touch(id: string, patch: { lastCursor?: number; visualMode?: VisualMode }): void;
+  updateInPlace?(
+    id: string,
+    patch: {
+      envelope?: SimulationEnvelope;
+      title?: string;
+      simulationId?: string;
+      lastCursor?: number | null;
+      cacheVersion?: string | null;
+      policyVersion?: string | null;
+      refreshEligible?: boolean;
+      protectedReason?: string | null;
+    },
+  ): HistoryItem | null;
   setPinned(id: string, pinned: boolean): HistoryItem | null;
   rename(id: string, newTitle: string): HistoryItem | null;
   getMeta(id: string): ProblemLocalMeta | null;
@@ -650,6 +670,10 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
         lastViewedAt: item.lastViewedAt,
         lastCursor: item.lastCursor,
         visualMode: item.visualMode,
+        ...(item.cacheVersion !== undefined ? { cacheVersion: item.cacheVersion } : {}),
+        ...(item.policyVersion !== undefined ? { policyVersion: item.policyVersion } : {}),
+        ...(item.refreshEligible !== undefined ? { refreshEligible: item.refreshEligible } : {}),
+        ...(item.protectedReason !== undefined ? { protectedReason: item.protectedReason } : {}),
       };
       storage.setItem(HISTORY_ITEM_KEY_PREFIX + item.id, JSON.stringify(persisted));
     } catch {
@@ -747,6 +771,30 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
       item.lastViewedAt = t;
       item.updatedAt = t;
       put(item);
+    },
+
+    updateInPlace(id, patch) {
+      const item = readOne(id);
+      if (!item) return null;
+      const meta = readMetaMap()[id];
+      const customTitle = (meta?.customTitle ?? item.customTitle ?? "").trim() || null;
+      if (patch.envelope) {
+        const cleanEnv = sanitizeEnvelope(patch.envelope, item.originalInput);
+        const finalTitle = customTitle ?? (patch.title?.trim() || item.title || cleanEnv.title);
+        item.envelope = finalTitle !== cleanEnv.title ? { ...cleanEnv, title: finalTitle } : cleanEnv;
+        item.title = finalTitle;
+      } else if (patch.title && !customTitle) {
+        item.title = patch.title.trim() || item.title;
+      }
+      if (patch.simulationId) item.simulationId = patch.simulationId;
+      if (patch.lastCursor !== undefined) item.lastCursor = patch.lastCursor;
+      if (patch.cacheVersion !== undefined) item.cacheVersion = patch.cacheVersion;
+      if (patch.policyVersion !== undefined) item.policyVersion = patch.policyVersion;
+      if (patch.refreshEligible !== undefined) item.refreshEligible = patch.refreshEligible;
+      if (patch.protectedReason !== undefined) item.protectedReason = patch.protectedReason;
+      item.updatedAt = now();
+      put(item);
+      return item;
     },
 
     setPinned(id, pinned) {
@@ -1004,6 +1052,10 @@ interface ServerHistoryDto {
   lastCursor?: number | null;
   stepCount?: number | null;
   visualMode?: VisualMode | null;
+  cacheVersion?: string | null;
+  policyVersion?: string | null;
+  refreshEligible?: boolean;
+  protectedReason?: string | null;
   createdAt?: string;
   updatedAt?: string;
   lastViewedAt?: string;
@@ -1040,6 +1092,10 @@ export function fromServerHistoryDto(dto: ServerHistoryDto): HistoryItem | null 
     lastViewedAt: parseServerTimestamp(dto.lastViewedAt),
     lastCursor: typeof dto.lastCursor === "number" ? dto.lastCursor : null,
     visualMode: dto.visualMode === "3d" || dto.visualMode === "2d" ? dto.visualMode : null,
+    cacheVersion: typeof dto.cacheVersion === "string" ? dto.cacheVersion : null,
+    policyVersion: typeof dto.policyVersion === "string" ? dto.policyVersion : null,
+    refreshEligible: Boolean(dto.refreshEligible),
+    protectedReason: typeof dto.protectedReason === "string" ? dto.protectedReason : null,
   };
 }
 
@@ -1080,7 +1136,13 @@ const pendingServerUpserts = new Map<string, Promise<boolean>>();
 
 export async function upsertServerHistory(
   item: HistoryItem,
-  opts?: { sampleId?: string | null; stepCount?: number; hidden?: boolean },
+  opts?: {
+    sampleId?: string | null;
+    stepCount?: number;
+    hidden?: boolean;
+    cacheVersion?: string | null;
+    policyVersion?: string | null;
+  },
 ): Promise<boolean> {
   const prev = pendingServerUpserts.get(item.id);
   const task = (async (): Promise<boolean> => {
@@ -1104,6 +1166,8 @@ export async function upsertServerHistory(
           stepCount: opts?.stepCount ?? 0,
           visualMode: item.visualMode ?? "3d",
           ...(opts?.hidden !== undefined ? { hidden: Boolean(opts.hidden) } : {}),
+          ...(opts?.cacheVersion ? { cacheVersion: opts.cacheVersion } : {}),
+          ...(opts?.policyVersion ? { policyVersion: opts.policyVersion } : {}),
         }),
       });
       return res.ok;
@@ -1153,6 +1217,70 @@ export async function deleteServerHistoryItem(id: string): Promise<boolean> {
   } catch {
     /* mạng lỗi → báo thất bại để UI giữ nguyên mục */
     return false;
+  }
+}
+
+export interface ServerHistoryRefreshResult {
+  readonly ok: boolean;
+  readonly status: "refreshed" | "up_to_date" | "skipped" | "preserved_legacy" | "error";
+  readonly reason?: string | null;
+  readonly cacheState?: string | null;
+  readonly item?: HistoryItem | null;
+  readonly rawAnalyzePayload?: unknown;
+}
+
+const pendingServerRefreshes = new Map<string, Promise<ServerHistoryRefreshResult>>();
+
+export async function refreshServerHistoryItem(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ServerHistoryRefreshResult> {
+  const existing = pendingServerRefreshes.get(id);
+  if (existing) return existing;
+  const task = (async (): Promise<ServerHistoryRefreshResult> => {
+    try {
+      const r = await fetch(`/api/history/${encodeURIComponent(id)}/refresh`, {
+        method: "POST",
+        credentials: "include",
+        signal,
+      });
+      if (!r.ok) {
+        return { ok: false, status: "error", reason: `HTTP_${r.status}` };
+      }
+      const body = (await r.json().catch(() => null)) as {
+        status?: string;
+        reason?: string | null;
+        cacheState?: string | null;
+        item?: ServerHistoryDto | null;
+        rawAnalyzePayload?: unknown;
+      } | null;
+      if (!body || typeof body !== "object") {
+        return { ok: false, status: "error", reason: "INVALID_RESPONSE" };
+      }
+      const parsedItem = body.item ? fromServerHistoryDto(body.item) : null;
+      const st = body.status;
+      if (st === "refreshed" || st === "up_to_date" || st === "skipped" || st === "preserved_legacy") {
+        return {
+          ok: true,
+          status: st,
+          reason: body.reason ?? null,
+          cacheState: body.cacheState ?? null,
+          item: parsedItem,
+          rawAnalyzePayload: body.rawAnalyzePayload,
+        };
+      }
+      return { ok: false, status: "error", reason: "UNKNOWN_STATUS" };
+    } catch {
+      return { ok: false, status: "error", reason: signal?.aborted ? "ABORTED" : "NETWORK" };
+    }
+  })();
+  pendingServerRefreshes.set(id, task);
+  try {
+    return await task;
+  } finally {
+    if (pendingServerRefreshes.get(id) === task) {
+      pendingServerRefreshes.delete(id);
+    }
   }
 }
 

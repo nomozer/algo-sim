@@ -15,7 +15,7 @@ import {
   IconSend,
 } from "./icons";
 import {
-  AxoClientError,
+  SimulationApiError,
   analyzeViaServer,
   fetchHealth,
   isAiAvailable,
@@ -863,7 +863,7 @@ export async function runComposerSubmit({
       useAppStore.getState().clearProblemProcessing(attemptId);
       return;
     }
-    const contract = err instanceof AxoClientError ? err.toContract() : null;
+    const contract = err instanceof SimulationApiError ? err.toContract() : null;
     const rawMsg = err instanceof Error ? err.message : String(err);
     const safeMsg = (stage === "analyze" ? analyzeErrorMessage(err) : photoReadErrorMessage(err)) ?? rawMsg;
     store.setClientFailure(contract);

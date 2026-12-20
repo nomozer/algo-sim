@@ -4,7 +4,7 @@ import { renderReadyHtml } from "../test-source";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { publicCatalog } from "../data/offline-catalog";
-import { AxoClientError } from "../llm/client";
+import { SimulationApiError } from "../llm/client";
 import { registerAllSimulations } from "../simulations";
 import { useAppStore } from "../state/store";
 import {
@@ -220,8 +220,8 @@ describe("AXO Error Experience & Unbreakable Escape Navigation (§7–§8)", () 
     expect(refusalHtml).not.toContain('class="axo-error-actions"');
   });
 
-  it("4. Network / Data Loading Failure: phân loại từ hợp đồng lỗi có kiểu (AxoClientError), tuyệt đối không đoán từ chuỗi message", async () => {
-    const opaqueNetErr = new AxoClientError({
+  it("4. Network / Data Loading Failure: phân loại từ hợp đồng lỗi có kiểu (SimulationApiError), tuyệt đối không đoán từ chuỗi message", async () => {
+    const opaqueNetErr = new SimulationApiError({
       kind: "network",
       code: "NETWORK_UNREACHABLE",
       message: "opaque_transport_token_without_keywords_991",

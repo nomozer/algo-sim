@@ -11,7 +11,7 @@ import type {
   UnifiedCandidateProblem,
   UnifiedInputPrepareResponse,
 } from "../llm/client";
-import { AxoClientError } from "../llm/client";
+import { SimulationApiError } from "../llm/client";
 
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 export const MIN_PROBLEM_CHARS = 10;
@@ -287,7 +287,7 @@ export function canConfirmAssistText(state: UnifiedAssistState): boolean {
  */
 export function photoReadErrorMessage(err: unknown): string | null {
   if ((err as { name?: string } | null)?.name === "AbortError") return null;
-  if (err instanceof AxoClientError) {
+  if (err instanceof SimulationApiError) {
     if (err.reasonCode === "LIVE_AI_DISABLED") {
       return "Chức năng trích xuất ảnh trực tiếp đang tạm tắt trên máy chủ. Em gõ đề vào ô nhập, hoặc đính kèm tệp PDF/DOCX có sẵn văn bản.";
     }
@@ -306,7 +306,7 @@ export function photoReadErrorMessage(err: unknown): string | null {
  */
 export function analyzeErrorMessage(err: unknown): string | null {
   if ((err as { name?: string } | null)?.name === "AbortError") return null;
-  if (err instanceof AxoClientError) {
+  if (err instanceof SimulationApiError) {
     if (err.reasonCode === "LIVE_AI_DISABLED") {
       if (err.learnerDetail) return err.learnerDetail;
       return "Đề này cần bước phân tích bằng AI, nhưng bước đó đang tạm tắt trên máy chủ. Hệ chỉ tự giải được các dạng "

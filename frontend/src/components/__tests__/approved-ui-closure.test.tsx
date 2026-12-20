@@ -4,7 +4,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { publicCatalog } from "../../data/offline-catalog";
 import {
-  AxoClientError,
+  SimulationApiError,
   analyzeViaServer,
   prepareUnifiedInputViaServer,
   resetHealthCache,
@@ -145,7 +145,7 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
     const pres = describeComposerError(
       "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau.",
       null,
-      new AxoClientError({
+      new SimulationApiError({
         kind: "http",
         code: "SERVICE_UNAVAILABLE",
         status: 404,
@@ -169,7 +169,7 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
       analyzeViaServer({ type: "text", content: "Cho hình chóp S.ABC" }, undefined, { maxRetries: 0 }),
     ).rejects.toMatchObject({ code: "OFFLINE" });
     expect(
-      describeComposerError("x", cloudHealth, new AxoClientError({
+      describeComposerError("x", cloudHealth, new SimulationApiError({
         kind: "network",
         code: "OFFLINE",
         message: "offline",
@@ -184,7 +184,7 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
       analyzeViaServer({ type: "text", content: "Cho hình chóp S.ABC" }, undefined, { maxRetries: 0 }),
     ).rejects.toMatchObject({ code: "TIMEOUT" });
     expect(
-      describeComposerError("x", cloudHealth, new AxoClientError({
+      describeComposerError("x", cloudHealth, new SimulationApiError({
         kind: "http",
         code: "TIMEOUT",
         status: 504,
@@ -204,7 +204,7 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
     ).rejects.toMatchObject({ code: "AUTH_REQUIRED", status: 401 });
     expect(authCalls).toBe(1);
     expect(
-      describeComposerError("x", cloudHealth, new AxoClientError({
+      describeComposerError("x", cloudHealth, new SimulationApiError({
         kind: "http",
         code: "AUTH_REQUIRED",
         status: 401,
@@ -214,7 +214,7 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
 
     // 4. Restricted account (403)
     expect(
-      describeComposerError("x", cloudHealth, new AxoClientError({
+      describeComposerError("x", cloudHealth, new SimulationApiError({
         kind: "http",
         code: "ACCOUNT_RESTRICTED",
         status: 403,
@@ -224,7 +224,7 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
 
     // 5. Trial exhausted (402) suppresses duplicate error toast
     expect(
-      describeComposerError("lượt mô phỏng thử", cloudHealth, new AxoClientError({
+      describeComposerError("lượt mô phỏng thử", cloudHealth, new SimulationApiError({
         kind: "http",
         code: "TRIAL_EXHAUSTED",
         status: 402,
@@ -244,7 +244,7 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
 
     const analyzeFn = async () => {
       if (failMode) {
-        throw new AxoClientError({
+        throw new SimulationApiError({
           kind: "http",
           code: "SERVICE_UNAVAILABLE",
           status: 404,

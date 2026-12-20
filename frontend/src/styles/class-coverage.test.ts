@@ -55,7 +55,7 @@ const NO_RULE_NEEDED: Record<string, string> = {
 /**
  * NỢ ĐÓNG BĂNG lúc dựng cổng — **chỉ được NGẮN ĐI**.
  *
- * Cùng kỉ luật với `KNOWN_GAPS` của `code-index-sync.test.ts`: thêm một dòng ở
+ * Cùng kỉ luật với danh sách miễn trừ có căn cứ: thêm một dòng ở
  * đây là tự khai vừa tạo nợ mới; trả xong một mục mà quên xoá dòng cũng ĐỎ.
  *
  * Chúng render TRẦN ngay lúc này — không viền, không đệm, không màu. Chưa sửa

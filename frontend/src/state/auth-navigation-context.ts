@@ -8,8 +8,8 @@
 
 import type { HistoryItem } from "./history";
 
-export const AXO_INTENDED_DESTINATION_KEY = "axo_intended_destination_v1";
-export const AXO_PENDING_AUTH_SAVE_KEY = "axo_pending_auth_save_v1";
+export const INTENDED_DESTINATION_STORAGE_KEY = "axo_intended_destination_v1";
+export const PENDING_AUTH_SAVE_STORAGE_KEY = "axo_pending_auth_save_v1";
 
 const INTENDED_DEST_TTL_MS = 30 * 60 * 1000;
 export const PENDING_AUTH_SAVE_TTL_MS = 15 * 60 * 1000;
@@ -313,7 +313,7 @@ export function saveIntendedDestination(
   const ss = readSessionStorage();
   if (!ss) return;
   try {
-    ss.setItem(AXO_INTENDED_DESTINATION_KEY, JSON.stringify(normalized));
+    ss.setItem(INTENDED_DESTINATION_STORAGE_KEY, JSON.stringify(normalized));
   } catch {
     /* bỏ qua nếu trình duyệt chặn sessionStorage */
   }
@@ -323,7 +323,7 @@ export function peekIntendedDestination(): IntendedDestination | null {
   const ss = readSessionStorage();
   if (ss) {
     try {
-      const raw = ss.getItem(AXO_INTENDED_DESTINATION_KEY);
+      const raw = ss.getItem(INTENDED_DESTINATION_STORAGE_KEY);
       if (raw) {
         const parsedRaw = JSON.parse(raw) as Record<string, unknown>;
         if (parsedRaw && typeof parsedRaw === "object" && parsedRaw.libraryTab === "shared") {
@@ -354,7 +354,7 @@ export function clearIntendedDestination(): void {
   const ss = readSessionStorage();
   if (!ss) return;
   try {
-    ss.removeItem(AXO_INTENDED_DESTINATION_KEY);
+    ss.removeItem(INTENDED_DESTINATION_STORAGE_KEY);
   } catch {
     /* bỏ qua nếu trình duyệt chặn sessionStorage */
   }

@@ -41,7 +41,7 @@ describe("Route-level Lazy Loading, Retry & Sample Loading Concurrency", () => {
     useAppStore.getState().syncLocationRoute("/library", "", "");
     syncStoresForSSR();
     const libPendingHtml = renderToString(<App />);
-    expect(libPendingHtml).toContain("axo-route-loading");
+    expect(libPendingHtml).toContain("route-loading");
     expect(libPendingHtml).toContain("Đang tải thư viện mô phỏng");
     expect(libPendingHtml).toContain("axo-left-sidebar-slot");
   });

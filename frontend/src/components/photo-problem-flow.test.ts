@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AxoClientError, analyzeViaServer, type UnifiedInputPrepareResponse } from "../llm/client";
+import { SimulationApiError, analyzeViaServer, type UnifiedInputPrepareResponse } from "../llm/client";
 import { describeComposerError } from "./ProblemInput";
 import {
   PHOTO_MAX_BYTES,
@@ -124,7 +124,7 @@ describe("unifiedAssistReducer — mặc định không có màn xác nhận tru
 
 describe("lỗi chuẩn bị đầu vào → lời cho người học (không lộ biến cấu hình kỹ thuật)", () => {
   const http = (status: number, message: string, reasonCode?: string) =>
-    new AxoClientError({ kind: "http", code: "SERVICE_UNAVAILABLE", status, message, reasonCode });
+    new SimulationApiError({ kind: "http", code: "SERVICE_UNAVAILABLE", status, message, reasonCode });
 
   it("huỷ chủ động ⇒ trả null (im lặng)", () => {
     expect(photoReadErrorMessage(Object.assign(new Error("x"), { name: "AbortError" }))).toBeNull();
@@ -151,7 +151,7 @@ describe("lỗi chuẩn bị đầu vào → lời cho người học (không l�
       await analyzeViaServer({ type: "text", content: "Cho hình chóp S.ABC." }, undefined, { maxRetries: 0 });
     } catch (e) { err = e; } finally { globalThis.fetch = realFetch; }
     expect(analyzeErrorMessage(err)).toBe(detail);
-    const view = describeComposerError(detail, null, (err as AxoClientError).toContract());
+    const view = describeComposerError(detail, null, (err as SimulationApiError).toContract());
     expect(view).toMatchObject({ title: "Hệ thống chưa hiểu hết đề bài", description: detail });
     expect(view!.description).not.toMatch(/UNRECOGNIZED|LIVE_AI|_/);
 

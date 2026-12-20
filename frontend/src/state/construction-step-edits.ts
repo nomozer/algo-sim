@@ -8,7 +8,7 @@ import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
 import { verifySceneMathematicalConsistency } from "../simulations/domains/geometry/scene3d-semantic-policy";
 import { registerStepEditsClearHandler } from "./auth-navigation-context";
 
-export const AXO_CLIENT_SESSION_HEADER = "X-Axo-Client-Session";
+export const CLIENT_SESSION_HEADER = "X-Axo-Client-Session";
 
 const CLIENT_TOKEN_STORAGE_KEY = "axo:client-session-id:v1";
 const STEP_STATE_STORAGE_PREFIX = "axo:step-edits:v1:";
@@ -235,7 +235,7 @@ function notifyServerCancelStepEdit(
       signal: options?.signal,
       headers: {
         "Content-Type": "application/json",
-        [AXO_CLIENT_SESSION_HEADER]: getOrCreateAxoClientSessionToken(),
+        [CLIENT_SESSION_HEADER]: getOrCreateClientSessionToken(),
       },
       body: JSON.stringify({
         session_id: sessionId,
@@ -271,7 +271,7 @@ function fnv1aHex(input: string): string {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-export function getOrCreateAxoClientSessionToken(): string {
+export function getOrCreateClientSessionToken(): string {
   try {
     const existing = window.localStorage.getItem(CLIENT_TOKEN_STORAGE_KEY);
     if (existing && existing.trim().length >= 8) {
@@ -370,7 +370,7 @@ export async function fetchStepEditSessionState(
       credentials: "include",
       signal,
       headers: {
-        [AXO_CLIENT_SESSION_HEADER]: getOrCreateAxoClientSessionToken(),
+        [CLIENT_SESSION_HEADER]: getOrCreateClientSessionToken(),
       },
     });
     if (signal?.aborted || !res.ok) return null;
@@ -485,7 +485,7 @@ export async function submitConstructionStepEdit(params: {
       signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
-        [AXO_CLIENT_SESSION_HEADER]: getOrCreateAxoClientSessionToken(),
+        [CLIENT_SESSION_HEADER]: getOrCreateClientSessionToken(),
       },
       body: JSON.stringify({
         session_id: params.sessionId,
@@ -642,7 +642,7 @@ export async function submitConstructionStepEdit(params: {
           credentials: "include",
           signal: recoverCtrl.signal,
           headers: {
-            [AXO_CLIENT_SESSION_HEADER]: getOrCreateAxoClientSessionToken(),
+            [CLIENT_SESSION_HEADER]: getOrCreateClientSessionToken(),
           },
         });
         if (stateRes.ok) {
@@ -782,7 +782,7 @@ export async function approveVerifiedStepFeedback(
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        [AXO_CLIENT_SESSION_HEADER]: getOrCreateAxoClientSessionToken(),
+        [CLIENT_SESSION_HEADER]: getOrCreateClientSessionToken(),
       },
       body: JSON.stringify({
         approved,

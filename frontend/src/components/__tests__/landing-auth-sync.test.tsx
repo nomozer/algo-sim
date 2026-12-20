@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderReadyHtml } from "../../test-source";
 import App, {
-  AXO_AUTH_SYNC_STORAGE_KEY,
+  AUTH_SYNC_STORAGE_KEY,
   reconcileAuthSession,
   resetAuthReconcileForTests,
 } from "../../App";
@@ -192,7 +192,7 @@ describe("AXO Landing Page V1.2.1 — Auth & Navigation Sync", () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("offline"));
     await reconcileAuthSession(true);
     expect(useAuthStore.getState().user?.email).toBe(USERS_BY_ROLE[0].email);
-    expect(AXO_AUTH_SYNC_STORAGE_KEY).toBe("axo_auth_sync_v1");
+    expect(AUTH_SYNC_STORAGE_KEY).toBe("axo_auth_sync_v1");
   });
 
   it("prevents initial LeftSidebar/TopNav flash on cold load to /gioi-thieu before useEffect runs", async () => {

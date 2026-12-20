@@ -230,13 +230,13 @@ export function VerificationCodeInput({
     : -1;
 
   return (
-    <div className="axo-otp-field" data-otp-root={uid}>
+    <div className="auth-otp-field" data-otp-root={uid}>
       <label className="auth-label" htmlFor={id}>
         {label}
       </label>
 
       <div
-        className={`axo-otp-wrap${isError ? " is-error" : ""}${isVerifying ? " is-verifying" : ""}${isVerified ? " is-verified" : ""}`}
+        className={`auth-otp-wrap${isError ? " is-error" : ""}${isVerifying ? " is-verifying" : ""}${isVerified ? " is-verified" : ""}`}
       >
         <input
           ref={inputRef}
@@ -247,7 +247,7 @@ export function VerificationCodeInput({
           autoComplete="one-time-code"
           enterKeyHint="done"
           maxLength={length}
-          className="axo-otp-native-input"
+          className="auth-otp-native-input"
           value={normalized}
           disabled={isDisabled}
           readOnly={isVerified}
@@ -278,12 +278,12 @@ export function VerificationCodeInput({
           onBlur={() => setFocused(false)}
         />
 
-        <div className="axo-otp-grid" aria-hidden="true">
+        <div className="auth-otp-grid" aria-hidden="true">
           {Array.from({ length }, (_, idx) => {
             const digit = normalized[idx] ?? "";
             const isCellActive = idx === activeCell;
             const cls = [
-              "axo-otp-cell",
+              "auth-otp-cell",
               digit ? "is-filled" : "",
               isCellActive ? "is-active" : "",
               isError ? "is-error" : "",
@@ -296,9 +296,9 @@ export function VerificationCodeInput({
             return (
               <div key={idx} className={cls} data-otp-cell={idx}>
                 {digit ? (
-                  <span className="axo-otp-digit">{digit}</span>
+                  <span className="auth-otp-digit">{digit}</span>
                 ) : isCellActive ? (
-                  <span className="axo-otp-caret" />
+                  <span className="auth-otp-caret" />
                 ) : null}
               </div>
             );
@@ -308,18 +308,18 @@ export function VerificationCodeInput({
 
       {(isVerifying || isVerified) && statusMessage && (
         <div
-          className={`axo-otp-status-row${isVerifying ? " is-verifying" : ""}${isVerified ? " is-verified" : ""}`}
+          className={`auth-otp-status-row${isVerifying ? " is-verifying" : ""}${isVerified ? " is-verified" : ""}`}
           id={statusId}
           role="status"
           aria-live="polite"
         >
-          {isVerifying && <span className="axo-otp-spinner" aria-hidden="true" />}
+          {isVerifying && <span className="auth-otp-spinner" aria-hidden="true" />}
           <span>{statusMessage}</span>
         </div>
       )}
 
       {helperText && (
-        <p className="axo-otp-helper" id={helperId}>
+        <p className="auth-otp-helper" id={helperId}>
           {helperText}
         </p>
       )}

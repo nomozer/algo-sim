@@ -5,7 +5,7 @@ import { useAuthStore, type AuthUser } from "../../state/auth";
 import { useAppStore } from "../../state/store";
 import { LandingView } from "../LandingView";
 import {
-  AXO_INTENDED_DESTINATION_KEY,
+  INTENDED_DESTINATION_STORAGE_KEY,
   applyIntendedDestination,
   clearIntendedDestination,
   consumeIntendedDestination,
@@ -132,7 +132,7 @@ describe("AXO Landing — Canonical CTAs, Copy Accuracy & Intended Destination F
     expect(useAppStore.getState().view).toBe("login");
     expect(useAppStore.getState().guestEnteredApp).toBe(false);
     expect(peekIntendedDestination()?.kind).toBe("home");
-    expect(window.sessionStorage.getItem(AXO_INTENDED_DESTINATION_KEY)).toBeTruthy();
+    expect(window.sessionStorage.getItem(INTENDED_DESTINATION_STORAGE_KEY)).toBeTruthy();
 
     saveIntendedDestination({ kind: "sample", sampleId: "chop-thiet-dien-ba-diem" });
     const pendingSample = consumeIntendedDestination();

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { AxoClientError } from "../llm/client";
+import { SimulationApiError } from "../llm/client";
 import { analyzeErrorMessage, photoReadErrorMessage } from "./photo-problem-flow";
 
 /** Run `real-world-end-to-end-reliability`: a TEXT analysis failing with `LIVE_AI_DISABLED` must not tell the learner
  *  to "type the problem" (they just did) or talk about image extraction. Found in real-browser E2E. */
-function err(reasonCode: string | null, status = 503): AxoClientError {
-  const e = Object.create(AxoClientError.prototype) as AxoClientError & Record<string, unknown>;
-  Object.assign(e, { name: "AxoClientError", message: "raw", status, reasonCode });
+function err(reasonCode: string | null, status = 503): SimulationApiError {
+  const e = Object.create(SimulationApiError.prototype) as SimulationApiError & Record<string, unknown>;
+  Object.assign(e, { name: "SimulationApiError", message: "raw", status, reasonCode });
   return e;
 }
 

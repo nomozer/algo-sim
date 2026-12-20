@@ -123,6 +123,8 @@ import {
   isExplicitOxyzCoordinateScene,
   normalizeCylinderEnvelopeTitle,
   registerExactSceneOrigin,
+  resolveEffectiveHiddenAux,
+  resolveStepVisualRoles,
   verifySceneMathematicalConsistency,
 } from "../simulations/domains/geometry/scene3d-semantic-policy";
 import {
@@ -1450,6 +1452,10 @@ export function AxoWorkspaceV62({
       syncedSceneProblem.key === problemSnapshotKey
       && hasActiveEditedScene
       && syncedSceneProblem.rawScene !== sceneKhung;
+    const isSameProblemPlanSwitch =
+      syncedSceneProblem.key === problemSnapshotKey
+      && !hasActiveEditedScene
+      && syncedSceneProblem.scene !== scene;
     setSyncedSceneProblem({ scene, rawScene: sceneKhung, key: problemSnapshotKey });
     if (isSameProblemRebuild) {
       if (latestCameraPoseRef.current) {
@@ -1478,6 +1484,19 @@ export function AxoWorkspaceV62({
         setWebglLifecycle({ phase: "healthy", attempt: 0, maxAttempts: 2 });
         setWebglStageAttempt(0);
       }
+      setStageWebglFailed(false);
+      setViewerBoundaryCrashed(false);
+    } else if (isSameProblemPlanSwitch) {
+      pendingPlanStepResetRef.current = false;
+      const firstAnchor = dsBuoc[0]?.anchor ?? anchorOfGeometryStep(day, 0);
+      setTt({
+        ...taoTrangThai(),
+        current_step: firstAnchor,
+        selected_id: null,
+      });
+      setDangPhat(false);
+      setExpandedEvidenceStep(null);
+      setMoreEntitiesOpen(false);
       setStageWebglFailed(false);
       setViewerBoundaryCrashed(false);
     } else {
@@ -2013,10 +2032,14 @@ export function AxoWorkspaceV62({
     [day, buocHien],
   );
 
-  const anPhu = useMemo(
-    () => auxiliaryHiddenAt(day, buocHien, hinhPhu, tt.selected_id),
-    [day, buocHien, hinhPhu, tt.selected_id],
-  );
+  const anPhu = useMemo(() => {
+    const rawHidden = auxiliaryHiddenAt(day, buocHien, hinhPhu, tt.selected_id);
+    const roles = resolveStepVisualRoles(day, buocHien, {
+      auxiliaryShown: hinhPhu,
+      selectedId: tt.selected_id,
+    });
+    return resolveEffectiveHiddenAux(day, buocHien, rawHidden, roles);
+  }, [day, buocHien, hinhPhu, tt.selected_id]);
 
   // Phân nhóm đối tượng tại bước hiện tại theo 3 mức ưu tiên sư phạm (Chính / Liên quan / Khác)
   const entityGroups = useMemo(

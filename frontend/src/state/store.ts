@@ -23,11 +23,16 @@ import {
   loadSampleById,
   recoverCatalogScene3DAsync,
 } from "../data/sample-loader";
-import type { AxoClientError, ClientFailureContract } from "../llm/client";
+import {
+  docPhanHoiPhanTich,
+  getEnvelopeServerVersions,
+  type SimulationApiError,
+  type ClientFailureContract,
+} from "../llm/client";
 import { getSimulation } from "../simulations/registry";
 import { useAuthStore } from "./auth";
 import {
-  AXO_PENDING_AUTH_SAVE_KEY,
+  PENDING_AUTH_SAVE_STORAGE_KEY,
   clearIntendedDestination,
   clearRegisteredDraftAttachments,
   clearRegisteredPrivateThumbnailCaches,
@@ -60,6 +65,7 @@ import {
   normalizeStatement,
   PROBLEM_DRAFT_STORAGE_KEY,
   PROBLEM_PROCESSING_RECORDS_KEY,
+  refreshServerHistoryItem,
   sceneDigestOf,
   stripStatusPrefixesFromTitle,
   submissionIdOf,
@@ -1365,11 +1371,9 @@ interface AppState {
    */
   exploreOpen: boolean;
   /**
-   * M8: visual mode là TRÌNH BÀY THUẦN TÚY — chọn component vẽ, không hơn.
-   * KHÔNG nằm trong engine state/SimulationSpec, KHÔNG do LLM chọn, KHÔNG ảnh
-   * hưởng tính toán tất định. Đổi mode giữ nguyên active/state/cursor.
-   * Mặc định "2d"; nạp mô
-   * phỏng mới thì quay về "2d" (chính sách M8: 2D là mặc định).
+   * Trạng thái chọn trình bày thuần túy (KHÔNG thuộc engine state / SimulationSpec).
+   * Với hình học không gian (`Scene3D`), không gian 3D (`AxoWorkspaceV62`) là chế độ mô phỏng chính;
+   * `visualMode` giữ tương thích chuyển đổi chế độ cho các mô phỏng phi hình học và mở lại phiên.
    */
   visualMode: VisualMode;
 
@@ -1377,7 +1381,7 @@ interface AppState {
   setAnalyzing: (v: boolean) => void;
   setAnalysisError: (msg: string | null) => void;
   setClientFailure: (failure: ClientFailureContract | null) => void;
-  reportNetworkFailure: (err: AxoClientError | ClientFailureContract) => void;
+  reportNetworkFailure: (err: SimulationApiError | ClientFailureContract) => void;
   syncLocationRoute: (
     pathname: string,
     hash?: string,
@@ -1397,6 +1401,7 @@ interface AppState {
       savedItemId?: number | null;
       initialStepIndex?: number | null;
       historyMode?: "push" | "replace" | "none";
+      forceReplaceExistingTab?: boolean;
     },
   ) => void;
   loadUnsupported: (u: AnalysisUnsupported, attemptId?: string, statement?: string) => void;
@@ -3027,7 +3032,7 @@ export const useAppStore = create<AppState>((set, get) => {
         problemStatement: deGui ?? sampleStatement ?? savedEnvelope.problem_statement ?? null,
         envelope: savedEnvelope,
       });
-      if (existingOpenTab && existingOpenTab.active) {
+      if (!options?.forceReplaceExistingTab && existingOpenTab && existingOpenTab.active) {
         hasHydratedWorkspaceSession = true;
         if (recordId) {
           set((s) => {
@@ -3094,7 +3099,20 @@ export const useAppStore = create<AppState>((set, get) => {
       if (!options?.skipHistoryRecord && useAuthStore.getState().user !== null) {
         const hasScene3d = Boolean((env as { scene3d?: unknown }).scene3d);
         const stepCount = hasScene3d ? 0 : (mod.timeline ? mod.timeline.stepCount(initialState) : 0);
-        void upsertServerHistory(item as HistoryItem, { sampleId: resolvedSampleId, stepCount });
+        const srvVer = getEnvelopeServerVersions(env);
+        if (srvVer && historyStore.updateInPlace) {
+          historyStore.updateInPlace(item.id, {
+            cacheVersion: srvVer.cacheVersion,
+            policyVersion: srvVer.policyVersion,
+            refreshEligible: false,
+          });
+        }
+        void upsertServerHistory(item as HistoryItem, {
+          sampleId: resolvedSampleId,
+          stepCount,
+          cacheVersion: srvVer?.cacheVersion ?? undefined,
+          policyVersion: srvVer?.policyVersion ?? undefined,
+        });
       }
       const resolvedTitle = item.title?.trim() || env.title?.trim() || "Mô phỏng 3D";
       const activeEnv =
@@ -3211,8 +3229,7 @@ export const useAppStore = create<AppState>((set, get) => {
              phiên thì thành sai lệch đo được).
              W4B-3A — cùng lý do, cùng một dòng, nay chỉ còn một chế độ. */
           exploreOpen: false,
-          // Chính sách M8: mô phỏng MỚI luôn mở ở 2D (mặc định); 3D là lựa chọn
-          // của người dùng SAU đó, và chỉ khi module khai hỗ trợ.
+          // Giữ tương thích cho mô phỏng phi hình học; hình học không gian (`Scene3D`) mặc định mở mô phỏng 3D chính trong workspace.
           visualMode: "2d",
           view: "workspace",
           // Đổi bài ngay trong xưởng không phải "trang trước" — giữ đích quay lại cũ.
@@ -3704,6 +3721,82 @@ export const useAppStore = create<AppState>((set, get) => {
           }
         }
         if (item.visualMode) get().setVisualMode(item.visualMode);
+      }
+      // Làm mới lười an toàn cho bản ghi lịch sử cũ đã hết tương thích (0 trừ hạn mức, tái sử dụng cache,
+      // bỏ qua bài mẫu & bài đã được giáo viên chỉnh sửa, bảo toàn dữ liệu cũ nếu thất bại).
+      if (item.refreshEligible === true && !sampleId && useAuthStore.getState().user !== null) {
+        const targetHistoryId = item.id;
+        const targetOriginalInput = item.originalInput;
+        const targetVisualMode = item.visualMode;
+        const targetCursor = savedCursor;
+        void refreshServerHistoryItem(targetHistoryId)
+          .then((res) => {
+            if (!res.ok) return;
+            if (res.status !== "refreshed") {
+              historyStore.updateInPlace?.(targetHistoryId, {
+                refreshEligible: false,
+                protectedReason: res.reason ?? null,
+                ...(res.item?.cacheVersion !== undefined ? { cacheVersion: res.item.cacheVersion } : {}),
+                ...(res.item?.policyVersion !== undefined ? { policyVersion: res.item.policyVersion } : {}),
+              });
+              set({ history: historyStore.list() });
+              return;
+            }
+            let nextEnv: SimulationEnvelope | null = null;
+            if (res.rawAnalyzePayload) {
+              const parsed = docPhanHoiPhanTich(res.rawAnalyzePayload);
+              if (parsed && typeof parsed === "object" && "simulation_id" in parsed) {
+                nextEnv = parsed as SimulationEnvelope;
+              }
+            }
+            if (!nextEnv && res.item?.envelope) {
+              nextEnv = res.item.envelope;
+            }
+            if (!nextEnv) return;
+            const modCheck = getSimulation(nextEnv.simulation_id);
+            if (!modCheck) return;
+            try {
+              const chk = modCheck.validateEnvelope
+                ? modCheck.validateEnvelope(nextEnv)
+                : modCheck.validateConfig(nextEnv.config);
+              if (!chk.ok) return;
+            } catch {
+              return;
+            }
+            const nextCursor =
+              typeof res.item?.lastCursor === "number"
+                ? res.item.lastCursor
+                : targetCursor;
+            const updatedLocal = historyStore.updateInPlace?.(targetHistoryId, {
+              envelope: nextEnv,
+              title: res.item?.title || item.title,
+              simulationId: nextEnv.simulation_id,
+              lastCursor: nextCursor,
+              cacheVersion: res.item?.cacheVersion ?? null,
+              policyVersion: res.item?.policyVersion ?? null,
+              refreshEligible: false,
+              protectedReason: null,
+            });
+            set({ history: historyStore.list() });
+            const cur = get();
+            if (cur.activeHistoryId === targetHistoryId) {
+              const appliedEnv = updatedLocal?.envelope ?? nextEnv;
+              get().loadEnvelope(appliedEnv, undefined, targetOriginalInput ?? undefined, targetHistoryId, {
+                historyMode: "replace",
+                skipHistoryRecord: true,
+                forceReplaceExistingTab: true,
+              });
+              if (typeof nextCursor === "number") {
+                get().goToStep(nextCursor);
+              }
+              if (targetVisualMode) {
+                get().setVisualMode(targetVisualMode);
+              }
+            }
+          })
+          .catch(() => {
+            /* Giữ nguyên bản ghi cũ nếu làm mới gặp lỗi mạng */
+          });
       }
     },
 
@@ -5096,7 +5189,7 @@ export function purgeAllAccountClientState(opts?: {
     if (typeof window !== "undefined") {
       try {
         window.sessionStorage.removeItem("axo_auth_session_hint");
-        window.sessionStorage.removeItem(AXO_PENDING_AUTH_SAVE_KEY);
+        window.sessionStorage.removeItem(PENDING_AUTH_SAVE_STORAGE_KEY);
       } catch {
         /* bỏ qua nếu trình duyệt chặn sessionStorage */
       }

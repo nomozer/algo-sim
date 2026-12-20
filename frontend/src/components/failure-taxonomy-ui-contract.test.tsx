@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { AxoClientError, analyzeViaServer } from "../llm/client";
+import { SimulationApiError, analyzeViaServer } from "../llm/client";
 import { describeComposerError, describeHomeRefusal } from "./ProblemInput";
 import { UnsupportedNotice } from "./SimulationWorkspace";
 
@@ -102,8 +102,8 @@ describe("Stage P0 — Frontend Failure Taxonomy & HTTP 503 Consumer Contract", 
     }
 
     expect(calls).toBe(1);
-    expect(caught).toBeInstanceOf(AxoClientError);
-    const contract = (caught as AxoClientError).toContract();
+    expect(caught).toBeInstanceOf(SimulationApiError);
+    const contract = (caught as SimulationApiError).toContract();
     expect(contract.localUnderstanding?.rewriteMayHelp).toBe(false);
     expect(contract.localUnderstanding?.taxonomyClass).toBe("CAPABILITY_UNSUPPORTED");
 

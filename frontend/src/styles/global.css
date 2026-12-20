@@ -4875,6 +4875,24 @@ html {
   color: var(--ink-quiet);
 }
 
+.geo3d-so-do.geo3d-so-do-goc {
+  padding: 0 3px;
+  border-color: transparent;
+  background: transparent;
+  color: #2563eb;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-shadow:
+    0 0 4px color-mix(in srgb, var(--canvas) 96%, transparent),
+    0 0 2px color-mix(in srgb, var(--canvas) 96%, transparent);
+  pointer-events: none;
+}
+
+.geo3d-so-do.geo3d-so-do-goc.la-diu {
+  color: var(--ink-quiet);
+}
+
 /* ── XƯỞNG: khung 3D là màn hình, chữ gọi ra khi cần ──────────────────── */
 .geo3d-xuong {
   display: flex;
@@ -25838,7 +25856,7 @@ html::-webkit-scrollbar {
 
 
 /* ── Route / Chunk Loading Fallback (Phase 10.2) ───────────────────────── */
-.axo-route-loading {
+.route-loading {
   width: 100%;
   min-height: min(60vh, 420px);
   display: flex;
@@ -25847,7 +25865,7 @@ html::-webkit-scrollbar {
   padding: 24px;
 }
 
-.axo-route-loading-card {
+.route-loading-card {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -25860,7 +25878,7 @@ html::-webkit-scrollbar {
   font-weight: 500;
 }
 
-.axo-route-loading-dot {
+.route-loading-dot {
   width: 8px;
   height: 8px;
   border-radius: var(--rounded-full);

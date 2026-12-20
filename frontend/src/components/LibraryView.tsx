@@ -14,7 +14,8 @@ import { preloadSampleGroup } from "../data/sample-loader";
 import type { Domain, SimulationEnvelope } from "../simulations/types";
 import { useAuthStore } from "../state/auth";
 import { triggerAuthRouteRedirect } from "../state/auth-navigation-context";
-import { historyStore } from "../state/history";
+import { historyStore, refreshServerHistoryItem } from "../state/history";
+import { docPhanHoiPhanTich } from "../llm/client";
 import {
   usePersonalLibraryStore,
   type SavedSimulationItem,
@@ -619,10 +620,54 @@ export function LibraryView({
         return;
       }
       if (out.status === "personal_history" && out.historyItem) {
-        const h = out.historyItem;
+        let h = out.historyItem;
+        let openEnv = h.envelope as unknown as SimulationEnvelope;
         const inVisibleHistory = historyStore.list().some((x) => x.id === h.id);
+        if (h.refreshEligible === true) {
+          const refRes = await refreshServerHistoryItem(h.id);
+          if (refRes.ok && refRes.status === "refreshed") {
+            let upgraded: SimulationEnvelope | null = null;
+            if (refRes.rawAnalyzePayload) {
+              const parsed = docPhanHoiPhanTich(refRes.rawAnalyzePayload);
+              if (parsed && typeof parsed === "object" && "simulation_id" in parsed) {
+                upgraded = parsed as SimulationEnvelope;
+              }
+            }
+            if (!upgraded && refRes.item?.envelope) {
+              upgraded = refRes.item.envelope;
+            }
+            if (upgraded) {
+              openEnv = upgraded;
+              if (refRes.item) {
+                h = {
+                  ...h,
+                  title: refRes.item.title || h.title,
+                  simulationId: upgraded.simulation_id,
+                  lastCursor: typeof refRes.item.lastCursor === "number" ? refRes.item.lastCursor : h.lastCursor,
+                  cacheVersion: refRes.item.cacheVersion ?? null,
+                  policyVersion: refRes.item.policyVersion ?? null,
+                  refreshEligible: false,
+                  protectedReason: null,
+                };
+              }
+              if (inVisibleHistory) {
+                historyStore.updateInPlace?.(h.id, {
+                  envelope: upgraded,
+                  title: h.title,
+                  simulationId: upgraded.simulation_id,
+                  lastCursor: h.lastCursor,
+                  cacheVersion: h.cacheVersion ?? null,
+                  policyVersion: h.policyVersion ?? null,
+                  refreshEligible: false,
+                  protectedReason: null,
+                });
+                useAppStore.setState({ history: historyStore.list() });
+              }
+            }
+          }
+        }
         loadEnvelope(
-          h.envelope as unknown as SimulationEnvelope,
+          openEnv,
           undefined,
           h.originalInput ?? undefined,
           h.id,

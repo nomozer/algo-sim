@@ -7,10 +7,10 @@ import { renderReadyHtml } from "../test-source";
 import * as THREE from "three";
 import * as ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App, { AppRoot, AxoGlobalErrorState, AxoLibraryErrorState } from "../App";
+import App, { AppRoot, GlobalErrorState, LibraryErrorState } from "../App";
 import { useToastStore } from "./TopNav";
 import { offlineCatalog, publicCatalog } from "../data/offline-catalog";
-import { AxoClientError, analyzeViaServer } from "../llm/client";
+import { SimulationApiError, analyzeViaServer } from "../llm/client";
 import { registerAllSimulations } from "../simulations";
 import type { Scene3D } from "../simulations/domains/geometry/scene3d-model";
 import { disposeScene3DObject } from "../simulations/domains/geometry/scene3d-view";
@@ -85,7 +85,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         undefined,
         { maxRetries: Number.NaN, baseDelayMs: 5 },
       ),
-    ).rejects.toBeInstanceOf(AxoClientError);
+    ).rejects.toBeInstanceOf(SimulationApiError);
     expect(nanAttempts).toBe(3); // default maxRetries = 2 -> 1 initial + 2 retries
 
     // Counterfactual 1: 400/422/429 deterministic client/quota error MUST NOT auto-retry
@@ -102,7 +102,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         undefined,
         { maxRetries: 2, baseDelayMs: 5 },
       ),
-    ).rejects.toBeInstanceOf(AxoClientError);
+    ).rejects.toBeInstanceOf(SimulationApiError);
     expect(badInputAttempts).toBe(1);
 
     // Counterfactual 2: Tab becoming hidden DURING backoff wait cancels the next attempt immediately
@@ -121,7 +121,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         undefined,
         { maxRetries: 2, baseDelayMs: 12, isDocumentHidden: () => hiddenFlag },
       ),
-    ).rejects.toBeInstanceOf(AxoClientError);
+    ).rejects.toBeInstanceOf(SimulationApiError);
     expect(hiddenMidBackoffAttempts).toBe(1);
   });
 
@@ -897,7 +897,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
 
   it("7. AE3 & AE4: frameless Global Error UI, Study Dock boundary isolation, silent 3D recovery & toast deduplication", () => {
     const recoveringHiddenHtml = renderToString(
-      <AxoGlobalErrorState
+      <GlobalErrorState
         canRetry={true}
         isAutoRetrying={true}
         showRecoveringIndicator={false}
@@ -908,7 +908,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(recoveringHiddenHtml).not.toContain("Đang khôi phục giao diện...");
 
     const recoveringDelayedHtml = renderToString(
-      <AxoGlobalErrorState
+      <GlobalErrorState
         canRetry={true}
         isAutoRetrying={true}
         showRecoveringIndicator={true}
@@ -918,7 +918,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(recoveringDelayedHtml).toContain("Đang khôi phục giao diện...");
 
     const terminalNoBackHtml = renderToString(
-      <AxoGlobalErrorState
+      <GlobalErrorState
         canRetry={false}
         backTarget={null}
         onRetry={() => {}}
@@ -931,7 +931,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(terminalNoBackHtml).not.toContain("Ứng dụng gặp lỗi hiển thị");
 
     const terminalWithBackHtml = renderToString(
-      <AxoGlobalErrorState
+      <GlobalErrorState
         canRetry={true}
         backTarget={{ kind: "home" }}
         onRetry={() => {}}
@@ -974,9 +974,9 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
   });
 
   it("8. AG2 & AG3: centered Library Error State, concise Simulation Error copy, bounded backoff & Silent Success toast policy", () => {
-    // AG2.2 AxoLibraryErrorState renders frameless, centered inside content area, with icon & primary #0075de CTA copy
+    // AG2.2 LibraryErrorState renders frameless, centered inside content area, with icon & primary #0075de CTA copy
     const libErrHtml = renderToString(
-      <AxoLibraryErrorState
+      <LibraryErrorState
         isAutoRetrying={false}
         showRecoveringIndicator={false}
         onRetry={() => {}}
@@ -1025,7 +1025,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(sbSrc).not.toContain("Đã xóa bài toán");
     expect(libViewSrc).not.toContain("Đã bỏ lưu khỏi thư viện");
     expect(libStoreSrc).not.toContain("Đã bỏ lưu khỏi thư viện");
-    expect(appSrc).toContain("AxoLibraryErrorState");
+    expect(appSrc).toContain("LibraryErrorState");
     expect(shellCss).toContain("is-library-error");
     expect(shellCss).toContain("var(--primary, #0075de)");
 

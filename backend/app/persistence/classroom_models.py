@@ -92,6 +92,8 @@ class LearningHistoryEntry(Base):
     last_cursor: Mapped[int] = mapped_column(Integer, default=0)
     step_count: Mapped[int] = mapped_column(Integer, default=0)
     visual_mode: Mapped[str] = mapped_column(String(8), default="3d")
+    cache_version: Mapped[str | None] = mapped_column(String(16), nullable=True, default=None)
+    policy_version: Mapped[str | None] = mapped_column(String(64), nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     last_viewed_at: Mapped[datetime] = mapped_column(DateTime, default=_now)

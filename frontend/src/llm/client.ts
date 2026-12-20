@@ -86,7 +86,7 @@ export interface ClientFailureContract {
   readonly localUnderstanding?: LocalUnderstandingSummary;
 }
 
-export class AxoClientError extends Error implements ClientFailureContract {
+export class SimulationApiError extends Error implements ClientFailureContract {
   readonly kind: "network" | "http";
   readonly code: ClientFailureCode;
   readonly status?: number;
@@ -107,7 +107,7 @@ export class AxoClientError extends Error implements ClientFailureContract {
     localUnderstanding?: LocalUnderstandingSummary;
   }) {
     super(opts.message);
-    this.name = "AxoClientError";
+    this.name = "SimulationApiError";
     this.kind = opts.kind;
     this.code = opts.code;
     this.status = opts.status;
@@ -199,6 +199,23 @@ function classifyHttpFailureCode(
   return "HTTP_ERROR";
 }
 
+export interface EnvelopeServerVersions {
+  readonly cacheVersion: string | null;
+  readonly policyVersion: string | null;
+}
+
+const envelopeServerVersions = new WeakMap<object, EnvelopeServerVersions>();
+
+export function getEnvelopeServerVersions(env: unknown): EnvelopeServerVersions | null {
+  if (!env || typeof env !== "object") return null;
+  return envelopeServerVersions.get(env) ?? null;
+}
+
+export function setEnvelopeServerVersions(env: unknown, versions: EnvelopeServerVersions): void {
+  if (!env || typeof env !== "object") return;
+  envelopeServerVersions.set(env, versions);
+}
+
 async function postJson<T>(
   url: string,
   payload: unknown,
@@ -221,14 +238,14 @@ async function postJson<T>(
     if ((err as { name?: string } | null)?.name === "AbortError") throw err;
     const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
     if (isOffline) {
-      throw new AxoClientError({
+      throw new SimulationApiError({
         kind: "network",
         code: "OFFLINE",
         message: "Thiết bị đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng rồi thử lại.",
         transient: false,
       });
     }
-    throw new AxoClientError({
+    throw new SimulationApiError({
       kind: "network",
       code: "NETWORK_UNREACHABLE",
       message: CONNECT_HELP,
@@ -284,7 +301,7 @@ async function postJson<T>(
       : typeof rec?.reason_code === "string"
         ? rec.reason_code
         : "";
-    throw new AxoClientError({
+    throw new SimulationApiError({
       kind: "http",
       code,
       status: res.status,
@@ -297,6 +314,13 @@ async function postJson<T>(
       learnerDetail: rec?.local_understanding && typeof rawMsg === "string" ? rawMsg : undefined,
       localUnderstanding,
     });
+  }
+  if (body && typeof body === "object") {
+    const cv = res.headers?.get?.("X-Algosim-Cache-Version")?.trim() || null;
+    const pv = res.headers?.get?.("X-Algosim-Policy-Version")?.trim() || null;
+    if (cv || pv) {
+      envelopeServerVersions.set(body as object, { cacheVersion: cv, policyVersion: pv });
+    }
   }
   return body as T;
 }
@@ -346,7 +370,7 @@ async function postJsonWithBoundedRetry<T>(
       return await postJson<T>(url, payload, signal, extraHeaders);
     } catch (err) {
       if (
-        !(err instanceof AxoClientError)
+        !(err instanceof SimulationApiError)
         || !err.transient
         || attempt >= maxRetries
         || signal?.aborted
@@ -472,6 +496,10 @@ export function docPhanHoiPhanTich(raw: unknown): SimulationEnvelope | AnalysisU
       failure_category: "verification_gap",
       error_code: "HYBRID_RESPONSE_INVALID",
     };
+  }
+  const srvVer = getEnvelopeServerVersions(raw);
+  if (srvVer && r.envelope && typeof r.envelope === "object") {
+    setEnvelopeServerVersions(r.envelope, srvVer);
   }
   return r.envelope as unknown as SimulationEnvelope | AnalysisUnsupported;
 }

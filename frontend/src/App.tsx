@@ -97,17 +97,17 @@ const LazyWorkspaceTabBar = lazyWithRetry(
 
 function RouteLoadingFallback({ label }: { label: string }) {
   return (
-    <div className="axo-route-loading" role="status" aria-live="polite" aria-label={label}>
-      <div className="axo-route-loading-card">
-        <span className="axo-route-loading-dot" aria-hidden="true" />
+    <div className="route-loading" role="status" aria-live="polite" aria-label={label}>
+      <div className="route-loading-card">
+        <span className="route-loading-dot" aria-hidden="true" />
         <span>{label}</span>
       </div>
     </div>
   );
 }
 
-export const AXO_AUTH_SYNC_STORAGE_KEY = "axo_auth_sync_v1";
-export const AXO_AUTH_SYNC_CHANNEL = "axo_auth_sync_v1";
+export const AUTH_SYNC_STORAGE_KEY = "axo_auth_sync_v1";
+export const AUTH_SYNC_CHANNEL = "axo_auth_sync_v1";
 
 let activeAuthReconcile: Promise<void> | null = null;
 let lastAuthReconcileAt = 0;
@@ -397,13 +397,13 @@ export default function App() {
     prevBroadcastUserIdRef.current = nextUserId;
     const payload = JSON.stringify({ userId: nextUserId, ts: Date.now() });
     try {
-      window.localStorage.setItem(AXO_AUTH_SYNC_STORAGE_KEY, payload);
+      window.localStorage.setItem(AUTH_SYNC_STORAGE_KEY, payload);
     } catch {
       /* bỏ qua nếu trình duyệt chặn localStorage */
     }
     try {
       if (typeof BroadcastChannel !== "undefined") {
-        const ch = new BroadcastChannel(AXO_AUTH_SYNC_CHANNEL);
+        const ch = new BroadcastChannel(AUTH_SYNC_CHANNEL);
         ch.postMessage({ userId: nextUserId, ts: Date.now() });
         ch.close();
       }
@@ -438,7 +438,7 @@ export default function App() {
         void reconcileAuthSession(true);
         return;
       }
-      if (e.key !== AXO_AUTH_SYNC_STORAGE_KEY || !e.newValue) return;
+      if (e.key !== AUTH_SYNC_STORAGE_KEY || !e.newValue) return;
       try {
         const parsed = JSON.parse(e.newValue) as { userId?: number | null };
         const curUserId = useAuthStore.getState().user?.id ?? null;
@@ -453,7 +453,7 @@ export default function App() {
     let bc: BroadcastChannel | null = null;
     try {
       if (typeof BroadcastChannel !== "undefined") {
-        bc = new BroadcastChannel(AXO_AUTH_SYNC_CHANNEL);
+        bc = new BroadcastChannel(AUTH_SYNC_CHANNEL);
         bc.onmessage = (ev: MessageEvent<{ userId?: number | null }>) => {
           const curUserId = useAuthStore.getState().user?.id ?? null;
           if ((ev.data?.userId ?? null) !== curUserId) {
@@ -1197,7 +1197,7 @@ export default function App() {
                 </Suspense>
               </ErrorBoundary>
             ) : null}
-            <AxoLibraryErrorState
+            <LibraryErrorState
               isAutoRetrying={isAutoRetrying}
               showRecoveringIndicator={showRecoveringIndicator}
               onRetry={() => {
@@ -1598,7 +1598,7 @@ function getSafeGlobalBackTarget(): { kind: "back" | "home" } | null {
   return null;
 }
 
-export function AxoLibraryErrorState({
+export function LibraryErrorState({
   isAutoRetrying = false,
   showRecoveringIndicator = false,
   onRetry,
@@ -1640,7 +1640,7 @@ export function AxoLibraryErrorState({
   );
 }
 
-export function AxoGlobalErrorState({
+export function GlobalErrorState({
   canRetry,
   isAutoRetrying = false,
   showRecoveringIndicator = false,
@@ -1739,7 +1739,7 @@ export function AppRoot() {
       fallback={(thuLai, { canRetry, isAutoRetrying, showRecoveringIndicator }) => {
         const backTarget = getSafeGlobalBackTarget();
         return (
-          <AxoGlobalErrorState
+          <GlobalErrorState
             canRetry={canRetry}
             isAutoRetrying={isAutoRetrying}
             showRecoveringIndicator={showRecoveringIndicator}

@@ -277,18 +277,20 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
   it("6. Bảo toàn số bước dựng 3D và tích hợp đồng bộ trên Trang chủ & Thư viện", () => {
     // Cập nhật số bước sư phạm thực tế sau khi sửa thứ tự DAG của mat-cau-cat-mat-phang (dựng mặt cầu tâm I trước mặt phẳng (P) và hình chiếu H: 6 -> 7 bước)
     // và chop-mat-cau-ngoai-tiep (giữ tường minh giao tuyến của (α),(β) và mặt phẳng trung trực (γ) trước giao điểm tâm I: 15 -> 17 bước).
+    // C178: hạ hình chiếu gồm luôn đoạn vuông góc (AH, IH, EH, QP), giao điểm/trung điểm gồm luôn đường cha (Q = AC ∩ BD),
+    // đường tròn thiết diện gồm luôn bán kính; chop-mat-cau-ngoai-tiep dùng một mặt phẳng trung trực của SA (17 -> 10 bước).
     const expectedSteps: Record<string, number> = {
       "chop-thiet-dien-ba-diem": 12,
       "lap-phuong-thiet-dien-bat-ky": 12,
-      "khoang-cach-diem-mat-phang-nghieng": 7,
-      "goc-nhi-dien-hai-mat-phang": 8, // Mặt bên (SBC) đã được dựng khi khép khối.
-      "khoang-cach-hai-duong-cheo-nhau": 10,
+      "khoang-cach-diem-mat-phang-nghieng": 5,
+      "goc-nhi-dien-hai-mat-phang": 7, // Mặt bên (SBC) đã được dựng khi khép khối.
+      "khoang-cach-hai-duong-cheo-nhau": 7,
       "lang-tru-tam-giac-thiet-dien": 11,
-      "mat-cau-cat-mat-phang": 7,
-      "oxyz-giao-diem-duong-mat": 7,
+      "mat-cau-cat-mat-phang": 5,
+      "oxyz-giao-diem-duong-mat": 6,
       "mat-phang-tiep-xuc-mat-cau": 6,
-      "hinh-non-cat-song-song-day": 12,
-      "chop-mat-cau-ngoai-tiep": 17,
+      "hinh-non-cat-song-song-day": 10,
+      "chop-mat-cau-ngoai-tiep": 10,
     };
 
     for (const entry of publicCatalog()) {

@@ -25,11 +25,8 @@
  *      nơi cơ chế đặt-lại sống.
  *   ② **fallback dựng ra chữ gì** — `renderToString` trên chính fallback, vì
  *      nó không ném nên SSR chạy được.
- *   ③ **hành vi thật khi một cây sống ném** — Chrome thật,
- *      `frontend/scripts/certify-error-boundary.mjs`.
- *
- * Kho không có `@testing-library/react` và không có jsdom, nên ③ là cách duy
- * nhất để câu *"lỗi có bị chặn không"* được trả lời bằng đo chứ không bằng suy.
+ *   ③ **hành vi khi một cây sống ném** — smoke Chrome lịch sử tại
+ *      `8bc71df99:frontend/scripts/certify-error-boundary.mjs`.
  */
 import { readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
@@ -195,7 +192,7 @@ describe("HAI MỨC, và mỗi mức có việc riêng", () => {
     expect(app).toContain("window.location.reload()");
   });
 
-  it("AE3: ErrorBoundary gọi onBeforeRetry, tôn trọng isRecoverable, cô lập sidebar/library và AppRoot dùng AxoGlobalErrorState không đóng khung", () => {
+  it("AE3: ErrorBoundary gọi onBeforeRetry, tôn trọng isRecoverable, cô lập sidebar/library và AppRoot dùng GlobalErrorState không đóng khung", () => {
     let beforeRetryCount = 0;
     let nhan: (() => void) | null = null;
     const b = new ErrorBoundary({

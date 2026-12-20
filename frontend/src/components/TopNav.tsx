@@ -478,7 +478,7 @@ interface Item {
  */
 void IconHistory;
 
-const AXO_V27_NAV_ITEMS: Item[] = [
+const PRIMARY_NAV_ITEMS: Item[] = [
   { view: "home", label: "Trang chủ", icon: <IconHome size={15} /> },
   { view: "library", label: "Thư viện", icon: <IconLibrary size={15} /> },
 ];
@@ -502,7 +502,7 @@ export const TEN_TRANG: Partial<Record<AppView, string>> = {
 };
 
 export function itemsForRole(_role?: "student" | "teacher" | "admin"): Item[] {
-  return AXO_V27_NAV_ITEMS;
+  return PRIMARY_NAV_ITEMS;
 }
 
 function getInitials(displayName: string): string {

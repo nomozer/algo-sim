@@ -3,7 +3,7 @@ import path from "node:path";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App, {
-  AXO_AUTH_SYNC_STORAGE_KEY,
+  AUTH_SYNC_STORAGE_KEY,
   reconcileAuthSession,
   resetAuthReconcileForTests,
 } from "../../App";
@@ -15,7 +15,7 @@ import { registerAllSimulations } from "../../simulations";
 import { useAppStore } from "../../state/store";
 import { LandingHeader } from "../landing/LandingHeader";
 import {
-  AXO_INTENDED_DESTINATION_KEY,
+  INTENDED_DESTINATION_STORAGE_KEY,
   applyIntendedDestination,
   clearIntendedDestination,
   enterAxoWorkspace,
@@ -193,18 +193,18 @@ describe("AXO Landing — Auth & Navigation Streamlining", () => {
     expect(authedHeader).toContain("Vào ứng dụng");
     expect(authedHeader).not.toContain('id="header-user-actions"');
     expect(authedHeader).not.toContain(USERS.teacher.displayName);
-    expect(AXO_AUTH_SYNC_STORAGE_KEY).toBe("axo_auth_sync_v1");
+    expect(AUTH_SYNC_STORAGE_KEY).toBe("axo_auth_sync_v1");
   });
 
   it("rejects tampered or external-URL intendedDestination payloads to prevent open redirects", () => {
     window.sessionStorage.setItem(
-      AXO_INTENDED_DESTINATION_KEY,
+      INTENDED_DESTINATION_STORAGE_KEY,
       JSON.stringify({ kind: "external", sampleId: "https://evil.example/phish", createdAt: Date.now() }),
     );
     expect(peekIntendedDestination()).toBeNull();
 
     window.sessionStorage.setItem(
-      AXO_INTENDED_DESTINATION_KEY,
+      INTENDED_DESTINATION_STORAGE_KEY,
       JSON.stringify({ kind: "sample", sampleId: "https://evil.example/x", createdAt: Date.now() }),
     );
     expect(peekIntendedDestination()).toBeNull();
@@ -374,7 +374,7 @@ describe("AXO Landing — Auth & Navigation Streamlining", () => {
     // Override IntendedDestination as if triggered while viewing /s/RevokedShare123
     useAppStore.setState({ view: "login" });
     window.sessionStorage.setItem(
-      AXO_INTENDED_DESTINATION_KEY,
+      INTENDED_DESTINATION_STORAGE_KEY,
       JSON.stringify({ kind: "shared", shareId: "RevokedShare123", createdAt: Date.now() }),
     );
     useAuthStore.setState({ user: USERS.student, resolved: true });
@@ -428,7 +428,7 @@ describe("AXO Landing — Auth & Navigation Streamlining", () => {
       sourceRef: "chop-thiet-dien-ba-diem",
     });
     window.sessionStorage.setItem(
-      AXO_INTENDED_DESTINATION_KEY,
+      INTENDED_DESTINATION_STORAGE_KEY,
       JSON.stringify({ kind: "sample", sampleId: "chop-thiet-dien-ba-diem", createdAt: Date.now() }),
     );
     useAuthStore.setState({ user: USERS.student, resolved: true });

@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import {
-  GEOMETRY_SAMPLES,
   PUBLIC_GEOMETRY_SAMPLES,
+  type GeometrySample,
 } from "../data/geometry-samples";
+import editorFixture from "../simulations/domains/geometry/__fixtures__/circumsphere-three-bisector-planes.fixture.json";
+import { attachProblemContextToScene } from "../simulations/domains/geometry/scene3d-metadata";
 import { registerAllSimulations } from "../simulations";
 import { veKhongGian } from "../simulations/domains/geometry/scene3d-chart";
 import type { Scene3D } from "../simulations/domains/geometry/scene3d-model";
@@ -76,7 +78,12 @@ const resetAuthForSSR = () => {
   });
   syncStoreForSSR();
 };
-const sample11 = GEOMETRY_SAMPLES.find((s) => s.id === "chop-mat-cau-ngoai-tiep")!;
+// Editor mechanics are tested on a frozen scene (ids such as `mp_tt_AB`), not on library content that may improve.
+const sample11 = structuredClone((editorFixture as unknown as { sample: GeometrySample }).sample);
+attachProblemContextToScene((sample11.envelope as unknown as { scene3d: Scene3D }).scene3d as never, {
+  title: sample11.envelope.title,
+  statement: sample11.problemText,
+});
 const GLOBAL_CSS = readFileSync(new URL("../styles/global.css", import.meta.url), "utf-8");
 const EDITOR_SRC = readFileSync(new URL("./ConstructionStepEditor.tsx", import.meta.url), "utf-8");
 const stripHtml = (html: string) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, "");

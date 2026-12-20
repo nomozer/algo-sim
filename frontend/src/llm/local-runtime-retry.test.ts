@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AxoClientError, analyzeViaServer } from "./client";
+import { SimulationApiError, analyzeViaServer } from "./client";
 
 // /10 live: a LOCAL_SLM_TIMEOUT (45 s on the server) was retried twice by the client => ~135 s of "Đang dựng hình…".
 // A failure the backend has already classified as local-runtime timeout/busy is not retried; a bare gateway 502/504
@@ -16,11 +16,11 @@ function stub(status: number, body: Record<string, unknown>) {
   return () => calls;
 }
 
-async function fail(): Promise<AxoClientError> {
+async function fail(): Promise<SimulationApiError> {
   try {
     await analyzeViaServer(INPUT, undefined, POLICY);
   } catch (e) {
-    return e as AxoClientError;
+    return e as SimulationApiError;
   }
   throw new Error("expected a failure");
 }

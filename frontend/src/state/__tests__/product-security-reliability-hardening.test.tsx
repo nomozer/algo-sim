@@ -11,7 +11,7 @@ import { AxoErrorExperience } from "../../components/AxoErrorExperience";
 import { DEV_DIAGNOSTICS_ENABLED } from "../../utils/dev-diagnostics";
 import { useAuthStore, type AuthUser } from "../auth";
 import {
-  AXO_INTENDED_DESTINATION_KEY,
+  INTENDED_DESTINATION_STORAGE_KEY,
   clearIntendedDestination,
   saveIntendedDestination,
 } from "../auth-navigation-context";
@@ -137,7 +137,7 @@ describe("Product Security & Reliability Hardening (Group C)", () => {
     // Guest -> User preserves draft, intended destination & guest pendingAuthSave while wiping guest history
     useAuthStore.setState({ user: STUDENT, resolved: true });
     expect(historyStore.readDraftText()).toBe("Cho hình chóp S.ABC có đáy là tam giác đều.");
-    expect(window.sessionStorage.getItem(AXO_INTENDED_DESTINATION_KEY)).not.toBeNull();
+    expect(window.sessionStorage.getItem(INTENDED_DESTINATION_STORAGE_KEY)).not.toBeNull();
     expect(usePersonalLibraryStore.getState().pendingAuthSave?.sourceRef).toBe("chop-thiet-dien-ba-diem");
     expect(historyStore.list().some((x) => x.id === "guest-hist-1")).toBe(false);
     expect(readClientStateOwner()).toBe("user:101");

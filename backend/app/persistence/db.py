@@ -117,7 +117,7 @@ class SimulationCache(Base):
     simulation_id: Mapped[str] = mapped_column(String(80))
     envelope_json: Mapped[str] = mapped_column(Text)
     dsl_version: Mapped[str] = mapped_column(String(16))
-    policy_version: Mapped[str] = mapped_column(String(16))
+    policy_version: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     last_used_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     hit_count: Mapped[int] = mapped_column(Integer, default=0)

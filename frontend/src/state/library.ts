@@ -6,7 +6,7 @@ import {
   stepCountOfEnvelopeLite,
 } from "../data/sample-catalog-meta";
 import {
-  AXO_PENDING_AUTH_SAVE_KEY,
+  PENDING_AUTH_SAVE_STORAGE_KEY,
   PENDING_AUTH_SAVE_TTL_MS,
   resolveActiveTabHistorySnapshot,
   triggerAuthRouteRedirect,
@@ -62,13 +62,13 @@ export function writePersistedPendingAuthSave(pending: PendingLibrarySave | null
   if (!ss) return;
   try {
     if (!pending) {
-      ss.removeItem(AXO_PENDING_AUTH_SAVE_KEY);
+      ss.removeItem(PENDING_AUTH_SAVE_STORAGE_KEY);
       return;
     }
     const cleanRef = normalizeSavedSourceRef(pending.sourceKind, pending.sourceRef);
     if (!cleanRef || !SOURCE_KINDS_CLIENT.has(pending.sourceKind)) return;
     ss.setItem(
-      AXO_PENDING_AUTH_SAVE_KEY,
+      PENDING_AUTH_SAVE_STORAGE_KEY,
       JSON.stringify({
         sourceKind: pending.sourceKind,
         sourceRef: cleanRef,
@@ -98,11 +98,11 @@ export function readPersistedPendingAuthSave(): PendingLibrarySave | null {
   const ss = getPendingSaveStorage();
   if (!ss) return null;
   try {
-    const raw = ss.getItem(AXO_PENDING_AUTH_SAVE_KEY);
+    const raw = ss.getItem(PENDING_AUTH_SAVE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     if (!parsed || typeof parsed !== "object") {
-      ss.removeItem(AXO_PENDING_AUTH_SAVE_KEY);
+      ss.removeItem(PENDING_AUTH_SAVE_STORAGE_KEY);
       return null;
     }
     const kind = parsed.sourceKind;
@@ -116,7 +116,7 @@ export function readPersistedPendingAuthSave(): PendingLibrarySave | null {
       !Number.isFinite(createdAt) ||
       Date.now() - createdAt > PENDING_AUTH_SAVE_TTL_MS
     ) {
-      ss.removeItem(AXO_PENDING_AUTH_SAVE_KEY);
+      ss.removeItem(PENDING_AUTH_SAVE_STORAGE_KEY);
       return null;
     }
     return {
@@ -177,6 +177,10 @@ export interface OpenSavedOutcome {
     lastCursor: number;
     stepCount: number;
     visualMode: "2d" | "3d";
+    cacheVersion?: string | null;
+    policyVersion?: string | null;
+    refreshEligible?: boolean;
+    protectedReason?: string | null;
   };
   errorMessage?: string;
 }

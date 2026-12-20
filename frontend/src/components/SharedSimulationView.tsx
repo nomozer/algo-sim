@@ -41,14 +41,14 @@ export function SharedSimulationView() {
   if (status === "idle" || status === "loading") {
     return (
       <div
-        className="axo-route-loading"
+        className="route-loading"
         id="ws-shared-loading"
         role="status"
         aria-live="polite"
         aria-label="Đang tải mô phỏng được chia sẻ"
       >
-        <div className="axo-route-loading-card">
-          <span className="axo-route-loading-dot" aria-hidden="true" />
+        <div className="route-loading-card">
+          <span className="route-loading-dot" aria-hidden="true" />
           <span>Đang tải mô phỏng chia sẻ…</span>
         </div>
       </div>

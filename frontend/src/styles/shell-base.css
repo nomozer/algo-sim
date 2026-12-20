@@ -905,7 +905,7 @@ html::-webkit-scrollbar {
 
 
 /* ── Route / Chunk Loading Fallback (Phase 10.2) ───────────────────────── */
-@keyframes axo-route-loading-reveal {
+@keyframes route-loading-reveal {
   from { opacity: 0; }
   to { opacity: 1; }
 }
@@ -940,7 +940,7 @@ html::-webkit-scrollbar {
   }
 }
 
-.axo-route-loading {
+.route-loading {
   width: 100%;
   min-height: min(60vh, 420px);
   display: flex;
@@ -948,11 +948,11 @@ html::-webkit-scrollbar {
   justify-content: center;
   padding: 24px;
   opacity: 0;
-  animation: axo-route-loading-reveal 160ms ease forwards;
+  animation: route-loading-reveal 160ms ease forwards;
   animation-delay: 150ms;
 }
 
-.axo-route-loading-card {
+.route-loading-card {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -965,7 +965,7 @@ html::-webkit-scrollbar {
   font-weight: 500;
 }
 
-.axo-route-loading-dot {
+.route-loading-dot {
   width: 8px;
   height: 8px;
   border-radius: var(--rounded-full);
@@ -973,7 +973,7 @@ html::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .axo-route-loading {
+  .route-loading {
     opacity: 1;
     animation: none;
   }
