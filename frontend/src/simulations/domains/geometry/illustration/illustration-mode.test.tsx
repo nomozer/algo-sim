@@ -1391,11 +1391,15 @@ describe("Illustration Mode Cache Peek & Budgeted rAF Scheduler", () => {
     }
   });
 
-  it("wires IllustrationSurface synchronously with an ErrorBoundary in SimulationWorkspace (eliminating dynamic chunk failures)", () => {
+  it("separates 3D primary simulation from 2D illustration: LibraryView keeps IllustrationSurface for 2D thumbnails while SimulationWorkspace removes the parallel 2D/3D toolbar toggle", () => {
     const wsPath = path.resolve(__dirname, "../../../../components/SimulationWorkspace.tsx");
     const wsSource = readFileSync(wsPath, "utf8");
-    expect(wsSource).not.toMatch(/lazy\(\(\)\s*=>\s*import\([^)]*IllustrationSurface/);
-    expect(wsSource).toMatch(/import\s+\{\s*IllustrationSurface\s*\}\s+from\s+["'][^"']*IllustrationSurface["']/);
-    expect(wsSource).toContain('mien="illustration-2d"');
+    const libPath = path.resolve(__dirname, "../../../../components/LibraryView.tsx");
+    const libSource = readFileSync(libPath, "utf8");
+    expect(wsSource).not.toContain("illustrationMode");
+    expect(wsSource).not.toContain("Chuyển sang minh họa 2D");
+    expect(wsSource).not.toContain("Chuyển sang mô hình 3D");
+    expect(wsSource).not.toMatch(/import\s+\{\s*IllustrationSurface\s*\}/);
+    expect(libSource).toMatch(/import\s+\{\s*IllustrationSurface\s*\}\s+from\s+["'][^"']*IllustrationSurface["']/);
   });
 });

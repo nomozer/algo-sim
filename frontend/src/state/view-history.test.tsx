@@ -121,7 +121,7 @@ describe("(9) MỞ LẠI TỪ LỊCH SỬ — zero-AI, khôi phục tiến độ
     const stale6StepEnv = JSON.parse(JSON.stringify(canonicalEntry.envelope)) as SimulationEnvelope & {
       scene3d: { objects: Array<Record<string, unknown>>; events: Array<Record<string, unknown>> };
     };
-    stale6StepEnv.problem_statement = canonicalEntry.problemText;
+    stale6StepEnv.problem_statement = canonicalEntry.envelope.description ?? canonicalEntry.envelope.problem_statement;
     // Inject synthetic obsolete HC segment simulating pre-fix 6-step snapshot
     stale6StepEnv.scene3d.objects.push({
       id: "seg_HC_legacy",

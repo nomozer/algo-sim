@@ -178,8 +178,6 @@ import {
   type HybridPreviewView,
 } from "../simulations/domains/geometry/hybrid-preview-adapter";
 
-import { IllustrationSurface } from "../simulations/domains/geometry/illustration/IllustrationSurface";
-
 /**
  * Workspace V6.2 trong Axo V2.7 (Phase C — P3/P4/P5).
  *
@@ -538,7 +536,6 @@ export function AxoWorkspaceV62({
     cameraPose?: SceneCameraPose | null;
   } | null;
 }) {
-  const [illustrationMode, setIllustrationMode] = useState(false);
   const activeHistoryId = useAppStore((s) => (readOnlyShared ? null : s.activeHistoryId));
   const activeSampleId = useAppStore((s) => (readOnlyShared ? null : s.activeSampleId));
   const workspaceTabs = useAppStore((s) =>
@@ -2736,7 +2733,7 @@ export function AxoWorkspaceV62({
         <div
           ref={stageRef}
           role="region"
-          aria-label={illustrationMode ? "Khung minh họa hình học 2D" : "Khung mô hình 3D tương tác"}
+          aria-label="Khung mô hình 3D tương tác"
           className={`stage-3d${!isStudyInfoOpen ? " is-dock-collapsed" : ""}${
             tbCollapsed ? " is-tb-collapsed" : ""
           }${compactStage ? " is-compact-stage" : ""}${isSheetMode ? " is-sheet-mode" : ""}${
@@ -2745,7 +2742,6 @@ export function AxoWorkspaceV62({
               : ""
           }`}
           id="stage-3d-box"
-          data-illustration-mode={illustrationMode || undefined}
         >
           <div
             className={`stage-spatial-grid${luoi ? "" : " grid-off is-hidden"}`}
@@ -2812,37 +2808,6 @@ export function AxoWorkspaceV62({
                   }
                 />
               </div>
-            ) : illustrationMode ? (
-              <ErrorBoundary
-                mien="illustration-2d"
-                resetKey={`${problemSnapshotKey}|${buocHien}|${illustrationMode}`}
-                autoRetryMax={1}
-                autoRetryDelayMs={150}
-                fallback={(thuLai, { retryCount, isAutoRetrying }) => (
-                  <div className="geo3d-recovery-center-wrap">
-                    <AxoViewerRecoverySurface
-                      state={{
-                        phase: isAutoRetrying ? "recovering" : "failed",
-                        reason: "render_crash",
-                        attempt: isAutoRetrying ? retryCount + 1 : retryCount,
-                        maxAttempts: 1,
-                        onRetry: isAutoRetrying ? undefined : thuLai,
-                        onBack: { label: "Chuyển sang 3D", onClick: () => setIllustrationMode(false) },
-                      }}
-                    />
-                  </div>
-                )}
-              >
-                <IllustrationSurface
-                  scene={renderedScene}
-                  stepIndex={buocHien}
-                  sourceKind="workspace"
-                  sourceId={problemSnapshotKey}
-                  userId={authUser?.id}
-                  ariaLabel="Minh họa hình học 2D của bước hiện tại"
-                  className="ws-illustration"
-                />
-              </ErrorBoundary>
             ) : (
               <ErrorBoundary
                 mien="scene3d-viewer"
@@ -3028,21 +2993,6 @@ export function AxoWorkspaceV62({
             aria-label="Hành động mô phỏng"
             data-che-khung=""
           >
-            {invalidSceneReason === null && mathVerification.valid && (
-              <button
-                type="button"
-                className="ws-sim-action-btn"
-                aria-label={illustrationMode ? "Chuyển sang mô hình 3D" : "Chuyển sang minh họa 2D"}
-                onClick={() => {
-                  if (!illustrationMode && latestCameraPoseRef.current) {
-                    setSavedCameraPose(latestCameraPoseRef.current);
-                  }
-                  setIllustrationMode(!illustrationMode);
-                }}
-              >
-                {illustrationMode ? "3D" : "2D"}
-              </button>
-            )}
             {canShowMoreMenu && (
               <button
                 ref={moreBtnRef}
