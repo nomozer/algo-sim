@@ -102,7 +102,10 @@ _HEIGHT_SEG_CLAUSE_RE = re.compile(
 )
 
 _CYL_CENTERS_RE = re.compile(
-    r"(?:(?:có\s+)?tâm(?:\s+của)?\s+(?:hai|các)\s+đáy(?:\s+lần\s+lượt)?\s+(?:là\s+)?|(?:hai|các)\s+đáy(?:\s+lần\s+lượt)?\s+có\s+tâm(?:\s+(?:lần\s+lượt\s+)?là)?\s+)(?P<c1>[A-Z][0-9]*'*)\s+và\s+(?P<c2>[A-Z][0-9]*'*)",
+    r"(?:(?:có\s+)?tâm(?:\s+của)?\s+(?:hai|các)\s+đáy(?:\s+lần\s+lượt)?\s+(?:là\s+)?|"
+    r"(?:hai|các)\s+đáy(?:\s+lần\s+lượt)?\s+có\s+tâm(?:\s+(?:lần\s+lượt\s+)?là)?\s+|"
+    r"(?:có\s+)?(?:hai|các)\s+đáy(?:\s+lần\s+lượt)?\s+là\s+(?:hai|các)\s+(?:hình|đường)\s+tròn(?:\s+có)?\s+tâm(?:\s+(?:lần\s+lượt\s+)?là)?\s+)"
+    r"(?P<c1>[A-Z][0-9]*'*)\s+và\s+(?P<c2>[A-Z][0-9]*'*)",
     re.IGNORECASE,
 )
 
@@ -161,6 +164,28 @@ _CURVED_PAR_DIST_SECTION_RE = re.compile(
     rf"song\s+song\s+với\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy\s+và\s+"
     rf"cách\s+(?P<ref>đáy|đỉnh(?:\s+(?P<ap>[A-Z][0-9]*'*))?)(?:\s+một\s+khoảng)?(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})\s+"
     rf"cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện\s+là\s+(?:một\s+)?)?đường\s+tròn(?:\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?)\s*[.?!]?\s*$",
+    re.IGNORECASE,
+)
+
+_CURVED_PAR_DIST_SECTION_PASSIVE_RE = re.compile(
+    rf"^\s*Cắt\s+(?:hình|khối)\s+(?:nón|trụ)(?:\s+(?-i:[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))?\s+bởi\s+(?:một\s+)?mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+"
+    rf"song\s+song\s+với\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy\s+và\s+"
+    rf"cách\s+(?P<ref>đáy|đỉnh(?:\s+(?P<ap>[A-Z][0-9]*'*))?)(?:\s+một\s+khoảng)?(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})\s*[.?!]?\s*$",
+    re.IGNORECASE,
+)
+
+_CONE_DIAM_ENDPOINTS_RE = re.compile(
+    r"^\s*(?:Gọi|Cho|Biết)\s+(?:"
+    r"(?-i:(?P<p1>[A-Z][0-9]*'*))\s*(?:,|và)\s*(?-i:(?P<p2>[A-Z][0-9]*'*))\s+là\s+hai\s+đầu(?:\s+mút)?(?:\s+của)?|"
+    r"(?-i:(?P<s1>[A-Z][0-9]*'*)(?P<s2>[A-Z][0-9]*'*))\s+là)\s+"
+    r"(?:một\s+)?đường\s+kính(?:\s+(?:của\s+)?(?:đường\s+tròn\s+)?)?đáy\s*[.?!]?\s*$",
+    re.IGNORECASE,
+)
+
+_CONE_DIAM_SECTION_GOAL_PLANE_RE = re.compile(
+    r"thiết\s+diện\s+(?:"
+    r"(?:của\s+(?:hình|khối)\s+nón\s+)?(?:với|cắt\s+bởi|tạo\s+bởi)\s+(?:mặt\s+phẳng\s+)?\((?-i:(?P<pts>[A-Z0-9']+))\)|"
+    r"\((?-i:(?P<pts2>[A-Z0-9']+))\)(?:\s+của\s+(?:hình|khối)\s+nón)?)",
     re.IGNORECASE,
 )
 
@@ -585,10 +610,36 @@ def _parse_parallel_axis_section(
     return sec, None
 
 
+def _has_cone_base_diameter_axial_form(text: str) -> bool:
+    """True when `đường kính` appears ONLY to define endpoints of a cone base diameter for an axial section `(apex,p1,p2)`."""
+    sents = _split_curved_sentences(text)
+    if len(sents) < 3:
+        return False
+    if not re.search(r"(?:hình|khối)\s+nón", sents[0], re.IGNORECASE):
+        return False
+    diam_sents = [s for s in sents[1:] if _CONE_DIAM_ENDPOINTS_RE.match(s)]
+    if len(diam_sents) != 1:
+        return False
+    # No other sentence may mention 'đường kính' (e.g. 'đường kính đáy bằng 8a' stays fail-closed under C3)
+    other_diam = [s for s in sents if s is not diam_sents[0] and re.search(r"đường\s+kính", s, re.IGNORECASE)]
+    if other_diam:
+        return False
+    return any(_CONE_DIAM_SECTION_GOAL_PLANE_RE.search(s) for s in sents[1:])
+
+
 def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseResult | None:
     text = (problem_text or "").strip()
-    if not text or _CURVED_BAILOUT_P3_RE.search(text):
+    if not text:
         return None
+    m_bail = _CURVED_BAILOUT_P3_RE.search(text)
+    if m_bail:
+        is_diam_axial = (
+            m_bail.group(0).lower().replace("  ", " ") == "đường kính"
+            and _has_cone_base_diameter_axial_form(text)
+            and not _CURVED_BAILOUT_P3_RE.search(re.sub(r"đường\s+kính", "", text, flags=re.IGNORECASE))
+        )
+        if not is_diam_axial:
+            return None
     sents = _split_curved_sentences(text)
     if not sents:
         return None
@@ -658,6 +709,7 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
     ]
     clause_records: list[dict[str, Any]] = [_make_clause(0, stem_quote, CLAUSE_MAPPED_FACT, problem_text)]
     has_subsolid = False
+    diam_axial_endpoints: tuple[str, str, str] | None = None
 
     for ms_idx, ms_txt in enumerate(mid_sents):
         sq = ms_txt.strip()
@@ -665,9 +717,18 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
             return None
         if re.search(r"nón\s+cụt", sq, re.IGNORECASE) and not _CONE_SPLIT_SUBSOLID_RE.match(sq):
             return None
+        m_diam = _CONE_DIAM_ENDPOINTS_RE.match(sq) if (stype == _CURVED_KIND_CONE and apex_or_top and diam_axial_endpoints is None) else None
+        if m_diam:
+            p1_d = (m_diam.group("p1") or m_diam.group("s1") or "").strip()
+            p2_d = (m_diam.group("p2") or m_diam.group("s2") or "").strip()
+            if not p1_d or not p2_d or p1_d == p2_d or p1_d in (apex_or_top, center_pt) or p2_d in (apex_or_top, center_pt):
+                return None
+            diam_axial_endpoints = (p1_d, p2_d, sq)
+            clause_records.append(_make_clause(len(clause_records), sq, CLAUSE_MAPPED_FACT, problem_text))
+            continue
         m_ax = _AXIAL_SECTION_RE.match(sq) if stype in _CURVED_AXIAL_KINDS else None
         m_cr = _CONE_RATIO_SECTION_RE.match(sq) if stype in _CURVED_AXIAL_KINDS else None
-        m_cd = _CURVED_PAR_DIST_SECTION_RE.match(sq) if stype in _CURVED_AXIAL_KINDS else None
+        m_cd = (_CURVED_PAR_DIST_SECTION_RE.match(sq) or _CURVED_PAR_DIST_SECTION_PASSIVE_RE.match(sq)) if stype in _CURVED_AXIAL_KINDS else None
         m_sd = _SPHERE_DIST_SECTION_RE.match(sq) if stype == _CURVED_KIND_SPHERE else None
         m_sc2 = _SPHERE_CENTER_SECTION_RE.match(sq) if stype == _CURVED_KIND_SPHERE else None
         m_sp = _CONE_SPLIT_SUBSOLID_RE.match(sq) if (stype == _CURVED_KIND_CONE and derived_sections and not has_subsolid) else None
@@ -887,7 +948,44 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                         "quote": goal_quote,
                     }
                 )
-            elif ("thiết diện" in sq_low or "đường tròn giao tuyến" in sq_low or "giao tuyến" in sq_low) and derived_sections:
+            elif ("thiết diện" in sq_low or "đường tròn giao tuyến" in sq_low or "giao tuyến" in sq_low) and (
+                derived_sections
+                or (stype in _CURVED_AXIAL_KINDS and "thiết diện qua trục" in sq_low)
+                or (diam_axial_endpoints is not None and _CONE_DIAM_SECTION_GOAL_PLANE_RE.search(sq_clean))
+            ):
+                if not derived_sections and stype in _CURVED_AXIAL_KINDS and "thiết diện qua trục" in sq_low:
+                    derived_sections.append(
+                        {
+                            "section_id": "td",
+                            "target_solid_id": "s1",
+                            "plane_kind": "axial_section",
+                            "section_shape": "polygon",
+                            "quote": goal_quote,
+                        }
+                    )
+                    sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": goal_quote})
+                elif not derived_sections and diam_axial_endpoints is not None:
+                    m_dp = _CONE_DIAM_SECTION_GOAL_PLANE_RE.search(sq_clean)
+                    if not m_dp or not apex_or_top:
+                        return None
+                    p1_d, p2_d, diam_sq = diam_axial_endpoints
+                    pts_raw = m_dp.group("pts") or m_dp.group("pts2") or ""
+                    pts_toks = re.findall(r"[A-Z][0-9]*'*", pts_raw)
+                    if len(pts_toks) != 3 or set(pts_toks) != {apex_or_top, p1_d, p2_d}:
+                        return None
+                    diam_sec_quote = f"{diam_sq.rstrip('. ')}. {goal_quote.rstrip('. ')}"
+                    if diam_sec_quote not in problem_text:
+                        diam_sec_quote = goal_quote
+                    derived_sections.append(
+                        {
+                            "section_id": "td",
+                            "target_solid_id": "s1",
+                            "plane_kind": "axial_section",
+                            "section_shape": "polygon",
+                            "quote": diam_sec_quote,
+                        }
+                    )
+                    sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": diam_sec_quote})
                 sec_id = derived_sections[-1]["section_id"]
                 gtype = _goal_kind_from_phrase(sq_clean, stype)
                 if gtype not in ("area", "radius"):
@@ -1610,6 +1708,12 @@ def analyze_unsupported_curved_quantity_request(problem_text: str) -> dict[str, 
         re.IGNORECASE,
     )
     if not m:
+        return {"matched": False}
+    if (
+        m.group("kw").lower().replace("  ", " ") == "đường kính"
+        and _has_cone_base_diameter_axial_form(text)
+        and not re.search(r"\b(?:đường\s+sinh|nửa\s+góc\s+ở\s+đỉnh|góc\s+ở\s+đỉnh|t[ỉỷ]\s+số\s+bán\s+kính)\b", text, re.IGNORECASE)
+    ):
         return {"matched": False}
     return {
         "matched": True,

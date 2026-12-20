@@ -265,7 +265,7 @@ def test_c175_phase_e_flagship_pentagon_section_and_paraphrase(
 @pytest.mark.parametrize(
     "problem_text",
     [
-        "Cho hình nón có đỉnh T, tâm đáy O, bán kính đáy 4a và chiều cao TO = 9a. Gọi M, N là hai đầu của một đường kính đáy. Tính diện tích thiết diện của hình nón với mặt phẳng (TMN).",
+        "Cho hình nón đỉnh S, tâm đáy O có đường kính đáy bằng 8a và chiều cao h = 6a. Tính thể tích khối nón.",
         "Trong không gian Oxyz, cho A(2; 0; 5), B(2; 0; 1) và mặt phẳng (P): z = 3. Xác định giao điểm của đường thẳng AB với (P).",
         "Cho hình chóp đều M.EFGH có cạnh đáy bằng 4a và cạnh bên bằng 2a√6. Tính góc nhị diện [M, GH, O].",
         "Cho hình chóp tam giác đều Q.XYZ có cạnh đáy bằng 4a√3 và cạnh bên bằng 6a. Tính bán kính mặt cầu nội tiếp hình chóp Q.XYZ.",

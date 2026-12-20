@@ -297,3 +297,102 @@ def test_c1_c5_internal_research_contracts_and_public_fail_closed() -> None:
     }
     br_cond = bridge_verified_facts_to_construction_input(case_id="c5_neg", problem_text=cond_text, raw_facts_payload=cond_payload)
     assert not br_cond.accepted
+
+
+@pytest.mark.parametrize(
+    ("prompt", "expected_answers"),
+    [
+        (
+            "Cho hình trụ có hai đáy là hai hình tròn tâm O và O', bán kính đáy R = 3a và chiều cao OO' = 8a. "
+            "Tính diện tích thiết diện qua trục của hình trụ và thể tích khối trụ.",
+            {"q1": "48a²", "q2": "72πa³"},
+        ),
+        (
+            "Cho hình trụ có hai đáy là hai hình tròn tâm I và I', bán kính đáy R = 2a và chiều cao h = 5a. "
+            "Tính diện tích thiết diện qua trục và thể tích khối trụ.",
+            {"q1": "20a²", "q2": "20πa³"},
+        ),
+        (
+            "Một hình nón đỉnh D tâm đáy I có chiều cao DI = 9a và bán kính đáy bằng 6a. "
+            "Cắt hình nón bởi mặt phẳng (P) song song với mặt đáy và cách đáy một khoảng 3a. "
+            "Tính diện tích thiết diện tạo thành.",
+            {"q1": "16πa²"},
+        ),
+        (
+            "Cho hình nón đỉnh K, tâm đáy H có bán kính đáy R = 9a và chiều cao h = 12a. "
+            "Cắt hình nón bởi mặt phẳng (Q) song song với mặt đáy và cách đáy một khoảng 4a. "
+            "Tính diện tích thiết diện tạo bởi mặt phẳng (Q) và hình nón.",
+            {"q1": "36πa²"},
+        ),
+        (
+            "Cho hình nón có đỉnh T, tâm đáy O, bán kính đáy 4a và chiều cao TO = 9a. "
+            "Gọi M, N là hai đầu của một đường kính đáy. "
+            "Tính diện tích thiết diện của hình nón với mặt phẳng (TMN).",
+            {"q1": "36a²"},
+        ),
+        (
+            "Cho hình nón đỉnh S, tâm đáy I có bán kính đáy R = 4a và đường cao h = 5a. "
+            "Biết AB là một đường kính của đường tròn đáy. "
+            "Tính diện tích thiết diện (SAB) của hình nón.",
+            {"q1": "20a²"},
+        ),
+    ],
+)
+def test_curved_lowering_base_circle_pair_passive_cut_and_cone_diameter_axial(
+    prompt: str,
+    expected_answers: dict[str, str],
+) -> None:
+    from app.ai.adapter4_route import run_typed_fact_next_v2_route
+    from app.ai.local_curved_sphere_lowering import (
+        analyze_unsupported_curved_quantity_request,
+        try_lower_curved_or_hosted_sphere_locally,
+    )
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    assert not analyze_unsupported_curved_quantity_request(prompt)["matched"]
+    parsed = parse_geometry_problem_locally(prompt)
+    lowered = try_lower_curved_or_hosted_sphere_locally(prompt, parsed)
+    assert lowered is not None and lowered.payload is not None
+    res = run_typed_fact_next_v2_route(lowered.payload)
+    assert res.status == "SERVED", (res.code, res.reason)
+    assert res.answers == expected_answers
+    assert res.scene3d is not None
+    assert validate_construction_continuity(res.scene3d) == []
+
+
+def test_curved_lowering_base_diameter_and_passive_cut_negative_controls() -> None:
+    from app.ai.adapter4_route import run_typed_fact_next_v2_route
+    from app.ai.local_curved_sphere_lowering import (
+        analyze_unsupported_curved_quantity_request,
+        try_lower_curved_or_hosted_sphere_locally,
+    )
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+
+    # Numeric diameter stays strictly fail-closed under CONTRACT_C3_CURVED_QUANTITIES.
+    numeric_diam = "Cho hình nón đỉnh S, tâm đáy O có đường kính đáy bằng 8a và chiều cao h = 6a. Tính thể tích khối nón."
+    assert analyze_unsupported_curved_quantity_request(numeric_diam)["matched"] is True
+    lowered_num = try_lower_curved_or_hosted_sphere_locally(numeric_diam, parse_geometry_problem_locally(numeric_diam))
+    assert lowered_num is not None and lowered_num.payload is None
+    assert lowered_num.reason_code == "BRIDGE_UNSUPPORTED_CURVED"
+    assert lowered_num.fallback_reason == "CONTRACT_C3_CURVED_QUANTITIES"
+
+    # Plane (KMN) using a non-apex vertex K is rejected.
+    wrong_apex = (
+        "Cho hình nón có đỉnh T, tâm đáy O, bán kính đáy 4a và chiều cao TO = 9a. "
+        "Gọi M, N là hai đầu của một đường kính đáy. "
+        "Tính diện tích thiết diện của hình nón với mặt phẳng (KMN)."
+    )
+    assert try_lower_curved_or_hosted_sphere_locally(wrong_apex, parse_geometry_problem_locally(wrong_apex)) is None
+
+    # Distance exceeding height fails closed in the exact kernel.
+    out_of_height = (
+        "Một hình nón đỉnh D tâm đáy I có chiều cao DI = 9a và bán kính đáy bằng 6a. "
+        "Cắt hình nón bởi mặt phẳng (P) song song với mặt đáy và cách đáy một khoảng 12a. "
+        "Tính diện tích thiết diện tạo thành."
+    )
+    lowered_ooh = try_lower_curved_or_hosted_sphere_locally(out_of_height, parse_geometry_problem_locally(out_of_height))
+    assert lowered_ooh is not None and lowered_ooh.payload is not None
+    res_ooh = run_typed_fact_next_v2_route(lowered_ooh.payload)
+    assert res_ooh.status == "REFUSED"
+    assert res_ooh.code == "CURVED_PLANE_DOES_NOT_CUT"
