@@ -3017,11 +3017,14 @@ export const useAppStore = create<AppState>((set, get) => {
                 sceneDigestOf(x.envelope) === sceneDigestOf(savedEnvelope),
             )
           : undefined;
-      const expectedHistoryId = resolvedSampleId
-        ? historyIdOf(savedEnvelope)
-        : (recordId ??
-            legacyMatch?.id ??
-            (statementInput ? submissionIdOf(savedEnvelope, statementInput) : historyIdOf(savedEnvelope)));
+      const expectedHistoryId =
+        options?.skipHistoryRecord && recordId
+          ? recordId
+          : resolvedSampleId
+            ? historyIdOf(savedEnvelope)
+            : (recordId ??
+                legacyMatch?.id ??
+                (statementInput ? submissionIdOf(savedEnvelope, statementInput) : historyIdOf(savedEnvelope)));
       const curState = get();
       const { tabs: effectiveTabs } = resolveEffectiveWorkspaceTabs({
         workspaceTabs: curState.workspaceTabs,
@@ -3678,12 +3681,16 @@ export const useAppStore = create<AppState>((set, get) => {
             savedCursor !== null && stepTotal > 0
               ? Math.min(Math.max(0, savedCursor), stepTotal - 1)
               : savedCursor;
+          const canonicalDigestSync = sceneDigestOf(stampedCanonical);
+          const srvVerSync = getCachedServerRuntimeVersions();
           const updated = historyStore.updateInPlace?.(item.id, {
             envelope: stampedCanonical,
             title: item.customTitle || stampedCanonical.title || item.title,
             simulationId: stampedCanonical.simulation_id,
             sampleId: canonicalSampleId,
             lastCursor: effectiveCursor,
+            ...(srvVerSync?.cacheVersion ? { cacheVersion: srvVerSync.cacheVersion } : { cacheVersion: null }),
+            policyVersion: canonicalDigestSync ? `sample:${canonicalSampleId}:${canonicalDigestSync}` : null,
             refreshEligible: false,
             protectedReason: null,
           });
@@ -3742,10 +3749,12 @@ export const useAppStore = create<AppState>((set, get) => {
         }
       }
       // Envelope đã validate + engine tất định → 0 gọi AI, không đi pipeline.
-      // Mở lại = cùng lần học: truyền chính ID bản ghi để không bị khoá lại theo nội dung (giữ ID qua reload/Back/Forward).
+      // Mở lại = cùng bản ghi lịch sử đang có (`skipHistoryRecord: true`): tuyệt đối không tạo thêm
+      // bản sao trùng lặp dưới một `historyIdOf` khác ngay cả khi bản mẫu chuẩn chưa nằm sẵn trong RAM.
       get().loadEnvelope(effectiveEnvelope, sampleId, item.originalInput ?? undefined, item.id, {
         historyMode: opts?.historyMode,
-        ...(upgradedSampleSync ? { skipHistoryRecord: true, forceReplaceExistingTab: true } : {}),
+        skipHistoryRecord: true,
+        ...(upgradedSampleSync ? { forceReplaceExistingTab: true } : {}),
       });
       if (get().active) {
         if (effectiveCursor !== null) {
@@ -3766,6 +3775,7 @@ export const useAppStore = create<AppState>((set, get) => {
                   if (cur.active?.envelope === effectiveEnvelope && cur.activeHistoryId === item.id) {
                     get().loadEnvelope(recovered, sampleId, item.originalInput ?? undefined, item.id, {
                       historyMode: "replace",
+                      skipHistoryRecord: true,
                       forceReplaceExistingTab: true,
                     });
                     get().goToStep(effectiveCursor);
@@ -3776,6 +3786,9 @@ export const useAppStore = create<AppState>((set, get) => {
               })
               .catch(() => {});
           }
+        } else {
+          historyStore.touch(item.id, {});
+          set({ history: historyStore.list() });
         }
         if (item.visualMode) get().setVisualMode(item.visualMode);
       }
@@ -5308,12 +5321,15 @@ export function reconcileHistoryItemInBackground(targetHistoryId: string): Promi
               item.lastCursor !== null && stepTotal > 0
                 ? Math.min(Math.max(0, item.lastCursor), stepTotal - 1)
                 : item.lastCursor;
+            const srvVerBg = getCachedServerRuntimeVersions();
             const updatedLocal = historyStore.updateInPlace?.(targetHistoryId, {
               envelope: canonicalEnv,
               title: item.customTitle || canonicalEnv.title || item.title,
               simulationId: canonicalEnv.simulation_id,
               sampleId: canonicalSampleId,
               lastCursor: nextCursor,
+              ...(srvVerBg?.cacheVersion ? { cacheVersion: srvVerBg.cacheVersion } : { cacheVersion: null }),
+              policyVersion: canonicalDigest ? `sample:${canonicalSampleId}:${canonicalDigest}` : null,
               refreshEligible: false,
               protectedReason: null,
             });

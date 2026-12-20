@@ -148,6 +148,26 @@ describe("(9) MỞ LẠI TỪ LỊCH SỬ — zero-AI, khôi phục tiến độ
     expect(upgradedList[0]!.title).toBe("Bài khoảng cách em lưu");
     expect(upgradedList[0]!.pinned).toBe(true);
     expect(upgradedList[0]!.sampleId).toBe("khoang-cach-diem-mat-phang-nghieng");
+    expect(upgradedList[0]!.policyVersion).toMatch(/^sample:khoang-cach-diem-mat-phang-nghieng:/);
+    expect(store().activeHistoryId).toBe(staleRec.id);
+
+    // Reopening a legacy sample row with an unrelated custom/legacy ID must NEVER mint a duplicate historyIdOf row
+    const legacyAltId = "h_legacy_cold_reopen_sample3";
+    const altRec = historyStore.record(stale6StepEnv, null, legacyAltId);
+    historyStore.updateInPlace?.(altRec.id, { cacheVersion: "166", policyVersion: "166:route-d" });
+    useAppStore.setState({ history: historyStore.list() });
+    const countBeforeReopen = historyStore.list().length;
+    store().reopenFromHistory(legacyAltId);
+    await reconcileHistoryItemInBackground(legacyAltId);
+    expect(historyStore.list()).toHaveLength(countBeforeReopen);
+    const altAfter = historyStore.list().find((x) => x.id === legacyAltId)!;
+    expect(altAfter.sampleId).toBe("khoang-cach-diem-mat-phang-nghieng");
+    expect(altAfter.policyVersion).toMatch(/^sample:khoang-cach-diem-mat-phang-nghieng:/);
+    expect(
+      ((altAfter.envelope as { scene3d?: { objects?: Array<{ id?: string }> } }).scene3d?.objects ?? []).some(
+        (o) => o.id === "seg_HC_legacy",
+      ),
+    ).toBe(false);
 
     const activeObjs = (
       (store().active?.envelope as { scene3d?: { objects?: Array<{ id?: string; label?: string }> } })
