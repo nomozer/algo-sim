@@ -1,7 +1,7 @@
 # THESIS_DEMO — kịch bản trình bày
 
 > **Đây là sổ tay TRÌNH BÀY.** Tuyên bố và giới hạn thuộc
-> `docs/research/CLAIM_EVIDENCE_MAP.md` (hàng B3); số liệu gốc của tập demo và smoke trình duyệt: `docs/legacy/research/THESIS_READINESS.md` §5–§6 — ở đây không
+> `docs/research/CLAIM_EVIDENCE_MAP.md` (hàng B3); số liệu gốc của tập demo và smoke trình duyệt: `3fd0e8f07^:docs/legacy/research/THESIS_READINESS.md` §5–§6 — ở đây không
 > chép lại số. Kiến trúc: `docs/research/thesis/THESIS_ARCHITECTURE.md`.
 >
 > **Không có bài demo nào được dựng mới cho tài liệu này.** Cả sáu ca đều lấy
@@ -35,14 +35,8 @@ cd backend && .venv/Scripts/python.exe scripts/replay_demo_cases.py
 cd backend && .venv/Scripts/python.exe scripts/audit_demo_crash_surface.py
 ```
 
-Muốn kiểm cả đường trình duyệt trước khi lên nói:
-
-```bash
-cd frontend && node scripts/spot-check-demo.mjs   # cần cửa sổ 1 đang chạy
-```
-
-Kỳ vọng: `DEMO_REPLAY 5/5` · `REDUCED_CHAIN 1/1` · `6/6` biên, **0** đường ném ·
-`DEMO_BROWSER_SMOKE 12/12`, 0 lỗi console.
+Kỳ vọng của lần đo lịch sử: `DEMO_REPLAY 5/5`, `REDUCED_CHAIN 1/1`, `6/6` ca biên và **0** ngoại lệ.
+[Biên nhận smoke trình duyệt](../../../tests/fixtures/geometry/probes/DEMO_SPOT_CHECK.json) ghi `DEMO_BROWSER_SMOKE 12/12` và 0 lỗi console.
 
 ---
 

@@ -7,7 +7,7 @@
 ## 1. Core Principle (`R0`)
 
 **AI extracts verified semantics; the deterministic engine simulates and certifies.**
-Model 1 strictly extracts structured geometric facts, relations, and goals into `TypedFactNext /2` JSON with verbatim source quotes. All construction search, exact rational/Gram computation, mathematical verification, construction continuity, Scene3D generation, and 2D illustration derive deterministically from verified state.
+Model 1 strictly extracts structured geometric facts, relations, and goals into `TypedFactNext /2` JSON with verbatim source quotes. All construction search, exact rational/Gram computation, mathematical verification, construction continuity, primary 3D Scene3D simulation, and secondary 2D illustration derive deterministically from verified state.
 
 ---
 
@@ -31,7 +31,7 @@ Vietnamese Problem (text or learner-verified extracted text from .docx/.pdf)
   └─▶ Presentation Adapter & Continuity (`adapter4_route.py` `/4`, `presentation_adapter.py`, `educational_presentation.py`, `construction_continuity.py`, `route.py::verify_and_compile`)
         Emits `ProofGraph`, `PresentationStepGraph`, `Scene3D`, verified symbols, lifecycles & exact results
   └─▶ Interactive Workspace (`SimulationWorkspace.tsx`, `scene3d-view.tsx`, `illustration-renderer.ts`)
-        Unified 3D + 2D presentation across Samples, Live, Saved, and Shared (`/s/<share_id>`)
+        Primary 3D simulation (`Scene3D`) + secondary 2D illustration across Samples, Live, Saved, and Shared (`/s/<share_id>`)
 ```
 
 ---
@@ -39,10 +39,10 @@ Vietnamese Problem (text or learner-verified extracted text from .docx/.pdf)
 ## 3. Layer Ownership & Dependency Direction (Do Not Invert)
 
 1. **Extraction & Config (`main.py`, `app/ai/local_*.py`, `app/runtime_paths.py`):** Owns route admission and `TypedFactNext /2` extraction only. Cannot invent coordinates or construction steps.
-2. **Planning & Operators (`construction/planner.py`, `registry.py`, `policy.py`, `operators.py`):** Goal-directed search (`optimized`, `max_plans=3`, `v5_shipped`, `AXO_VACL_MODE="off"`).
+2. **Planning & Operators (`construction/planner.py`, `registry.py`, `policy.py`, `operators.py`):** Goal-directed search (`optimized`, `max_plans=3`, `v5_shipped`, `VACL_MODE="off"`).
 3. **Exact Kernel & Presentation Backend (`geometry_functions/engine.py`, `construction/presentation_adapter.py`, `educational_presentation.py`, `construction_continuity.py`):** Owns exact coordinates, `solid_main` topology (`edge_ownership`/`surfaces`), step-gated witnesses, bounded auxiliary planes, midpoint/base marks, and causal step visibility lifecycles (`hide_after_step`, `reappear_steps`, `active_goal_groups`).
 4. **Security & Student Projection (`app/ai/response_projection.py`, `accounts/`, `sharing/`):** Strips certified numeric answers from Student Mode A & `/s/<share_id>` shares; enforces RBAC (`student`/`teacher`/`admin`), CSRF, and `0` live AI in default tests.
-5. **Renderer Frontend (`scene3d-semantic-policy.ts`, `scene3d-auxiliary.ts`, `scene3d-view.tsx`, `illustration-renderer.ts`):** Pure consumer of backend `Scene3D`; owns only camera framing, interactive selection/isolation, Single-Stroke Priority deduplication, `SOLID_FACE` visibility classification, and 2D/3D playback.
+5. **Renderer Frontend (`scene3d-semantic-policy.ts`, `scene3d-auxiliary.ts`, `scene3d-view.tsx`, `illustration-renderer.ts`):** Pure consumer of backend `Scene3D`; `Scene3D` is the primary 3D spatial construction simulator (camera framing, interactive selection/isolation, Single-Stroke Priority deduplication, `SOLID_FACE` visibility classification, step playback), while `illustration-renderer.ts` provides secondary read-only 2D illustration/thumbnails (never a parallel simulation pipeline).
 
 ```text
 # Strict One-Way Dependency Flow:
@@ -58,7 +58,7 @@ Frontend: types -> registry -> store -> components / Scene3DExplorer / Illustrat
 - **Fail-Closed Validation & Grounding:** Missing facts (`insufficient_specification`), contradictory/degenerate solids (`geometry_generation_failed`), and missing operators (`capability_gap`) never degrade silently or substitute ungrounded defaults (`product_capability.py`).
 - **Plane Normals Are Covectors in Every Chart:** a plane-like `normal` in Scene3D (cutting plane, great circle of a sphere) is the plane covector (`metric.plane_covector`), never a G-orthogonal vector; the frontend maps it with T⁻ᵀ once at the display boundary. Since C177 the great circle is built this way, so its radius stays in its plane under any Gram metric (`circle3_membership_issues` checks it exactly).
 - **Alembic Owns PostgreSQL Schema:** Production Postgres runs strictly via `migration_preflight.py --startup && alembic upgrade head`; `create_all()` applies only to ephemeral local SQLite.
-- **Step-Causal & Unified Geometry Presentation:** Every construction step aligns causally with the active Scene3D objects, symbols, labels, and 2D Illustration; samples and live responses use the exact same styling and semantic visibility rules.
+- **Step-Causal & Unified 3D Geometry Presentation:** Every construction step aligns causally with the active Scene3D objects, symbols, labels, and plane/auxiliary lifecycles; samples and live responses use the exact same styling and semantic visibility rules (with 2D serving read-only illustration without duplicating 3D simulation logic).
 - **Server-Owned RBAC & Reopen = Zero-AI:** Saved simulations and shared views revalidate envelopes deterministically without calling AI; role checks and diagnostics (`/api/diagnostics/*`) are enforced server-side.
 
 ---

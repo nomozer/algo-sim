@@ -24,7 +24,7 @@
 
 | Loại | Nghĩa | Hành động cho phép |
 |---|---|---|
-| **CORE** | Tạo/hoàn thiện chức năng cốt lõi phục vụ hiểu đề, lập kế hoạch, tính toán, trình bày hình học 2D/3D | Triển khai đầy đủ theo root-cause |
+| **CORE** | Tạo/hoàn thiện chức năng cốt lõi phục vụ hiểu đề, lập kế hoạch, tính toán, trình bày mô phỏng 3D (và giữ ổn định minh họa 2D hiện có) | Triển khai đầy đủ theo root-cause |
 | **SUPPORTING** | Test, refactor có căn cứ, tài liệu sống, dọn dẹp kho | Làm phần sạch gọn, không tạo bloat |
 | **DEEP_HARDENING / OUT_OF_SCOPE** | Self-healing LLM orchestration nhiều tầng, vá một prompt hiếm bằng patch wave nối tiếp, mở rộng thành interpreter/CAD tự do, redesign UI đã nghiệm thu | **DỪNG — trình bày phương án tối thiểu & xin quyết định Owner** |
 
@@ -36,7 +36,7 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 
 1. **Đọc đề tiếng Việt có kiểm chứng nguồn:** Model 1 (`local-only-scoped` mặc định phát hành) trích xuất JSON `TypedFactNext /2` kèm trích dẫn nguyên văn → `bridge_v2` → `registry.kiem_nguon` → `planner.py /26` → `engine.py /24` (`Fraction`/`Radical`/Gram) → `adapter4_route.py /4` + `construction_continuity.py`.
 2. **Fail-closed tất định:** Cổng tĩnh, grounding nguồn, phủ nghĩa vụ, hậu điều kiện, chứng chỉ giả định đều fail-closed; ngoài khả năng hoặc thiếu dữ kiện thì báo rõ chặng dừng (`route-d-clarification/1`, `capability_gap`, `GATE_OUT_OF_SCOPE`).
-3. **Renderer là consumer của trạng thái đã kiểm chứng:** `Scene3D` (3D) và `IllustrationRenderer` (2D) đọc cùng một hợp đồng dữ kiện, bước dựng, quan hệ và vòng đời hiển thị. Camera, cô lập, chọn đối tượng, xoay nhìn và tua bước thuộc về renderer, không sửa state toán học.
+3. **Renderer là consumer của trạng thái đã kiểm chứng (`3D` chính · `2D` minh họa):** `Scene3D` (3D) là công cụ mô phỏng quá trình dựng hình không gian chính thức; `IllustrationRenderer` (2D) phục vụ minh họa/thumbnail chỉ-đọc dùng chung bảng màu và ký hiệu (không phát triển thành pipeline mô phỏng song song, không tự ý xóa). Camera, cô lập, chọn đối tượng, xoay nhìn và tua bước thuộc về renderer, không sửa state toán học.
 4. **Học sinh được tách khỏi đáp số ở Mode A:** `response_projection.py` loại đáp số cuối khỏi lượt mở đầu/chia sẻ; Mode B, giáo viên và kiểm thử tự động tuân thủ RBAC và `0` external AI call mặc định (`backend/conftest.py`, `frontend/src/test-setup.ts`).
 5. **Bảo mật & Xuất bản:** Không commit secrets, token, traceback thô hay đường dẫn cá nhân; luôn xác minh bằng `backend/scripts/check_publication_safety.py`, `backend/tests/test_finalization_hygiene.py`, `backend/tests/geometry/test_docs_information_architecture.py`.
 
@@ -57,6 +57,7 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 - Cấu hình loại trừ nằm ở `.graphifyignore`; đầu ra cục bộ `graphify-out/` bị gitignore (không commit vào Git).
 - Trước khi thay đổi diện rộng, cập nhật đồ thị AST mã nguồn sản phẩm/script (`backend/app`, `backend/scripts`, `frontend/src`) và truy vấn thực tế bằng `graphify query`, `graphify path`, `graphify explain`.
 - Kết hợp kiểm tra chéo registry/dynamic import (`git grep` trên loader JSON, router mount, simulation registry) để không bỏ sót phụ thuộc runtime.
+- Tra cứu đường dẫn và quan hệ mã nguồn bằng `graphify-out/graph.json`. Mô tả trách nhiệm từng tầng tại [`architecture/overview.md`](architecture/overview.md).
 
 ### 4.3. Chính sách Kiểm thử & Tài nguyên Tạm
 - Định nghĩa bốn tầng `IMPACT_GATE_PASS` (T0), `DOMAIN_GATE_PASS` (T1), `WAVE_GATE_PASS` (T2), `FULL_PRODUCT_GATE_PASS` (T3) và quy tắc **không bao giờ được chọn 0 test** xem tại [`development/testing.md`](development/testing.md).
@@ -66,13 +67,14 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 
 ## 5. Chuẩn Kỹ Thuật Bền Vững (`Permanent Engineering Contract`)
 
-1. **Root Cause First & Quality Before Completion:** Khi có lỗi, truy vết toàn bộ pipeline từ hiểu đề → lập kế hoạch → chuyển đổi bước dựng → trình bày 3D/2D → UI để sửa tận gốc tại tầng chịu trách nhiệm; không đánh đổi tính đúng và chất lượng trình bày để đóng nhanh.
+1. **Root Cause First & Quality Before Completion:** Khi có lỗi, truy vết toàn bộ pipeline từ hiểu đề → lập kế hoạch → chuyển đổi bước dựng → trình bày 3D (và phần minh họa 2D nếu bị ảnh hưởng) → UI để sửa tận gốc tại tầng chịu trách nhiệm; không đánh đổi tính đúng và chất lượng trình bày để đóng nhanh.
 2. **Example Generalization:** Mọi ví dụ, đề toán, Case ID hay ảnh Owner gửi chỉ là đại diện cho một nhóm lỗi tổng quát; phải chủ động tìm biến thể, đổi tên, đa mục tiêu và phản ví dụ cùng cơ chế.
 3. **No Case-Specific Patching:** Cấm tuyệt đối hardcode theo đề bài, tên điểm, tên mặt phẳng, số bước cố định hay Case ID trong mã sản phẩm hoặc trong test giả.
 4. **System-wide Impact Analysis & Regression Prevention:** Đánh giá mọi consumer dùng chung hợp đồng trước khi sửa và khóa mọi lớp lỗi đã sửa bằng regression test tổng quát trong suite miền hiện có.
-5. **Unified Geometry Presentation (`Unified Presentation Policy`):** Bài mẫu thư viện, bài live từ người học, mô phỏng đã lưu và chia sẻ `/s/<id>`, cùng hai chế độ 3D (`scene3d-view.tsx`) và 2D (`illustration-renderer.ts`) dùng chung chuẩn màu, nét, ký hiệu và hợp đồng trình bày (`frontend/design-system.md`).
+5. **Unified Geometry Presentation (`Unified Presentation Policy`):** Bài mẫu thư viện, bài live từ người học, mô phỏng đã lưu và chia sẻ `/s/<id>` dùng chung một chuẩn màu, nét, ký hiệu, mặt phẳng 5 trạng thái và hợp đồng trình bày trên công cụ mô phỏng 3D chính (`scene3d-view.tsx`); lớp minh họa 2D (`illustration-renderer.ts`) đọc cùng bảng màu/ký hiệu cho mục đích minh họa mà không tạo pipeline mô phỏng song song (`frontend/design-system.md`).
 6. **Step-aware Rendering & Minimal Sufficient Representation:** Mọi đối tượng chính, đối tượng phụ, mặt phẳng, nhãn, cung góc và dấu vuông góc chỉ xuất hiện khi bước dựng tương ứng có hiệu lực, dùng mức biểu diễn tối giản đủ nghĩa, và thu hồi đúng lúc khi vai trò kết thúc.
 7. **Preserve Semantic Context:** Không ẩn sớm đối tượng đang làm ngữ cảnh cho bước hiện tại hoặc các bước tiêu thụ kế tiếp trong cùng nhóm mục tiêu.
 8. **Reuse First:** Ưu tiên mở rộng module, helper, tài liệu sống và bộ kiểm thử sẵn có; không đẻ wrapper hoặc báo cáo dư thừa mỗi lần làm việc.
 9. **Active Cleanup:** Tháo bỏ logic, tài liệu, nhánh và tài nguyên tạm đã hết vai trò ngay trong phạm vi thay đổi (luôn an toàn với NTFS junction theo [`development/storage.md`](development/storage.md)).
 10. **Live Verification (`Live Evidence`):** Các thay đổi ảnh hưởng đến hiểu đề, dựng hình hoặc hiển thị bắt buộc được xác minh trên runtime và trình duyệt thật kèm ảnh trước/sau trước khi coi là hoàn tất.
+11. **Accepted Content Preservation:** Bảo toàn nội dung toán học, phương pháp đúng và các phần đã được nghiệm thu; cho phép sửa những lỗi thực sự tồn tại trong văn phong, chuỗi bước, ký hiệu, mặt phẳng, đường phụ và trình bày. Phạm vi: 11 bài mẫu thư viện (`frontend/src/data/*geometry-samples.json`: đề, dữ kiện, tên điểm, mô hình, phương pháp), thumbnail `frontend/public/samples/*.svg`, giao diện/layout/màu/typography. Không thay bài mẫu bằng đầu ra pipeline live, không sinh lại toàn bộ, không "làm cho nhất quán" một phần đang đúng để chữa một phần đang sai. Bài mẫu và bài sinh dùng chung luật ngữ nghĩa và renderer — không có pipeline thứ ba; lỗi trình bày sửa ở tầng sở hữu (`presentation_adapter.py`, `educational_presentation.py`, renderer) rồi mới áp vào bài mẫu, từng lỗi một, có bằng chứng. Guard: `src/data/sample-catalog-meta.test.ts` (băm cấu trúc dựng từng bài, loại trừ dữ liệu ký hiệu) và `sample-thumbnail-assets.test.ts` (SHA-256 từng SVG); chỉ cập nhật khoá cho thay đổi cấu trúc Owner cho phép, không nới guard. Test PASS không thay được việc giữ nguyên nội dung đã nghiệm thu.

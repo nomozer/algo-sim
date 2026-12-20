@@ -55,11 +55,11 @@
 | 5 | **PARTIAL** | [MIR25] | nguồn nói về độ bền trước biến thể đề, không về ngẫu nhiên lấy mẫu |
 | 6 | **RESOLVED** | [TAM24] | vế "hình dạng ≠ ngữ nghĩa" giữ là lập luận thiết kế |
 | 7 | **RESOLVED** | [GAO23] | dùng để **hạ** tuyên bố đóng góp |
-| 8 | **UNRESOLVED** | — | placeholder còn trong bản thảo; mức C |
+| 8 | **UNRESOLVED** | — | nguồn giáo trình về IR còn thiếu; mức C |
 | 9 | **RESOLVED** | [SHE97] | |
 | 10 | **RESOLVED** | [GOL91] [SHE97] | |
 | 11 | **UNRESOLVED** | — | không chặn; §2.5 không cần citation riêng |
-| 12 | **UNRESOLVED** | — | placeholder còn trong bản thảo; mức B |
+| 12 | **UNRESOLVED** | — | nguồn nền về fail-safe defaults còn thiếu; mức B |
 | 13 | **PARTIAL** | [PAS22] | báo cáo kỹ thuật, không bình duyệt ⇒ câu đã hạ giọng |
 | 14 | **RESOLVED** | [GIB23] [TRI24] | không tự gán nhãn taxonomy |
 | 15 | **PARTIAL** | [JUA21] | có nguồn về hiệu quả DGS, chưa có nguồn riêng về *dragging* |
@@ -69,7 +69,7 @@
 
 | | số | dẫn từ |
 |---|:-:|---|
-| Mức **A** tổng | **9** | 1 · 2 · 4 · 5 · 6 · 7 · 10 · 13 · 14 · 16 → *(10 mục; xem dưới)* |
+| Mức **A** tổng | **10** | 1 · 2 · 4 · 5 · 6 · 7 · 10 · 13 · 14 · 16 |
 | Mức A RESOLVED | **7** | 2 · 4 · 6 · 7 · 10 · 14 · 16 |
 | Mức A PARTIAL | **3** | 1 · 5 · 13 |
 | Mức A UNRESOLVED | **0** | |
@@ -85,10 +85,7 @@ Tổng toàn bộ: `10 (A) + 4 (B) + 2 (C) = 16` ✔
 cách **hạ giọng câu trong bản thảo** cho khớp mức chống đỡ thật, chứ không giữ
 câu mạnh rồi để trống trích dẫn.
 
-**Hai placeholder `[CẦN TÀI LIỆU THAM KHẢO]` còn lại trong bản thảo** là mục 8
-(IR trong trình biên dịch, mức C) và mục 12 (fail-safe defaults, mức B). Cả hai
-là **kiến thức nền**, không phải luận điểm nghiên cứu, và mỗi mục chỉ cần một
-giáo trình chuẩn. Chúng **không chặn** việc đọc và bảo vệ khoá luận.
+Mục 8 (IR trong trình biên dịch, mức C) và mục 12 (fail-safe defaults, mức B) còn cần nguồn giáo trình. Đây là các mục kiến thức nền.
 
 ---
 

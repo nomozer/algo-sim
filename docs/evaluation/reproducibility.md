@@ -5,8 +5,8 @@
 ## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
 
 <!-- Sync-locked by backend/tests/test_current_state_identity.py -->
-- **Product `CACHE_VERSION`:** `"180"` (`backend/app/main.py`, `frontend/vite.config.ts`)
-- **Registry Counts:** `len(_CHU_KY) = 11`, `len(_KIEU_DUNG) = 9`, `len(_KIEU_DO) = 7` (`app.simulation.semantic_program.ir_static_check`)
+- **Product `CACHE_VERSION`:** `"181"` (`backend/app/main.py`, `frontend/vite.config.ts`; C178 working tree, not yet frozen — the last frozen candidate, `177`, used `"180"`)
+- **Registry Counts:** `len(_CHU_KY) = 12`, `len(_KIEU_DUNG) = 9`, `len(_KIEU_DO) = 7` (`app.simulation.semantic_program.ir_static_check`)
 
 | Candidate | Role | Commit / Tag | `CACHE_VERSION` | `measured_system` Hash | `cache_identity.lock.json` Hash |
 |---|---|---|---|---|---|
@@ -24,6 +24,8 @@
 The frozen Candidate 177 cache lock is `4644c0f144de43315c448fdad40801f16b21d68bd7e9372de693053291f8b1ab` (`backend/cache_identity.lock.json` LF SHA-256 `5247984f222dbf986502310623869741487c585384a0bfb7e38526c155c24fd7`; `tree_hash = f35e00d7ffb23e716d0f5ac71de4ac4f49a3a004c74e88cfa3bd26ea18705dce`); its evidence (CHECKPOINT, gate logs, live every-step traces, contact sheets, orbit gate) lives under `<storage_root>/evidence/system-integrity-consolidation-c177/`. Candidate 176's lock was `54dd0d413bb4829b5fd92cd004dd03c7f0970e67ddb6414372746937611632b0` (LF SHA-256 `509c844865c65fdd8a377b5f91df47a7860b2a26ea2307d2272876a9f283a4b7`; `tree_hash = f77d2c6b082af7b05b764815a7f664383632949c4923a210443d3189ecc0dcd5`). Candidate 176 runtime evidence, gate logs, live every-step QA and contact sheets live under `<storage_root>/evidence/live-construction-integrity-c176/`; Candidate 175 evidence stays under `<storage_root>/evidence/construction-integrity-closure-c175/`.
 
 Archived manifests live under [`semantic-benchmark/archive/`](semantic-benchmark/archive/).
+
+Run the historical spot-check and classroom acceptance scripts from their measured revisions. Their archived inputs and report IDs describe those revisions. Current script names, run instructions and output locations are in the [testing guide](../development/testing.md).
 
 ## 2. Verification Commands (Read-Only)
 

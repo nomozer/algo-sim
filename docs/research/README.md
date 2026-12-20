@@ -15,24 +15,24 @@
 | [`SYSTEMATIC_LITERATURE_GAP_SYNTHESIS.md`](SYSTEMATIC_LITERATURE_GAP_SYNTHESIS.md) + `systematic_literature_*.json` | tổng hợp tài liệu có hệ thống, dữ liệu máy và nhật ký tìm kiếm |
 | [`RELATED_WORK_SEARCH_PROTOCOL.md`](RELATED_WORK_SEARCH_PROTOCOL.md) | phương pháp tìm công trình liên quan |
 | [`HYBRID_ARCHITECTURE_EVALUATION_PROTOCOL.md`](HYBRID_ARCHITECTURE_EVALUATION_PROTOCOL.md) + manifest | tiền đăng ký đánh giá kiến trúc lai (chưa chạy) |
-| [`LLM_ONLY_PAIRED_BASELINE_COLLECTION_PREREGISTRATION.md`](LLM_ONLY_PAIRED_BASELINE_COLLECTION_PREREGISTRATION.md) + registry | tiền đăng ký baseline cặp; `backend/scripts/collect_llm_only_paired_baseline.py` đọc registry |
+| [`LLM_ONLY_PAIRED_BASELINE_COLLECTION_PREREGISTRATION.md`](LLM_ONLY_PAIRED_BASELINE_COLLECTION_PREREGISTRATION.md) + registry | tiền đăng ký baseline cặp. Bộ thu thập lịch sử nằm ở `52205f45f^:backend/scripts/collect_llm_only_paired_baseline.py` |
 
-Hai tiền đăng ký niêm phong — `HYBRID_ARCHITECTURE_EVALUATION_PROTOCOL.md` và
-`LLM_ONLY_PAIRED_BASELINE_COLLECTION_PREREGISTRATION.md` — giữ nguyên byte, nên 9 link của chúng vẫn là đường dẫn tuyệt
-đối theo máy (`file:///d:/Documents/projects/algo-sim/…`). Bỏ tiền tố ấy là ra đường dẫn trong kho; chữ hiển thị của
-mỗi link đã ghi sẵn đường dẫn đó (ghi nhận 2026-10-05, `cuboid-final-review`).
+Hai tiền đăng ký niêm phong giữ đường dẫn nguyên bản. Dùng tên hiển thị của liên kết làm đường dẫn tương đối từ gốc kho.
+Mã thu thập, test fake transport và bộ định tuyến `LLM_ONLY` ở cây `52205f45f^`. Manifest prism đã chuyển vào
+[`tests/fixtures/geometry/probes/`](../../tests/fixtures/geometry/probes/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_MANIFEST.json).
+Manifest pilot của bài chóp có thể đọc bằng `git show 95656fa4d^:docs/evaluation/geometry/photo-problem-to-scene/primitive-compiler-ab-benchmark/PRIMITIVE_COMPILER_AB_MANIFEST.json`.
 
 ## [`thesis/`](thesis/) — khoá luận
 
 | file | vai trò |
 |---|---|
 | [`thesis/THESIS_DRAFT.md`](thesis/THESIS_DRAFT.md) | bản thảo chính (cập nhật lần cuối 2026-09-09; chưa phản ánh w09–w18) |
-| [`thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md`](thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md) · [`thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md`](thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md) | chương 4–5 viết riêng (bản thảo có **hai thân Chương 4 rời nhau** — hợp nhất là việc của wave viết bản thảo) |
+| [`thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md`](thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md) · [`thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md`](thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md) | kết quả lượt nghiệm thu cuối và giới hạn tương ứng, bổ sung cho bốn lượt lịch sử trong bản thảo |
 | [`thesis/THESIS_ARCHITECTURE.md`](thesis/THESIS_ARCHITECTURE.md) | kiến trúc hệ đóng băng 2026-09-02 cho chương thiết kế; hệ **hiện tại** ở [`../architecture/overview.md`](../architecture/overview.md) |
-| [`thesis/RELATED_WORK_DRAFT.md`](thesis/RELATED_WORK_DRAFT.md) · [`thesis/references_geometry_systems.bib`](thesis/references_geometry_systems.bib) | công trình liên quan — bản thứ hai bên cạnh `THESIS_DRAFT` §1.8 |
+| [Công trình liên quan](thesis/THESIS_DRAFT.md#18-công-trình-liên-quan) · [`thesis/references_geometry_systems.bib`](thesis/references_geometry_systems.bib) | phần khảo sát trong bản thảo và nguồn BibTeX |
 | [`thesis/THESIS_REFERENCES.md`](thesis/THESIS_REFERENCES.md) · [`thesis/THESIS_CITATION_MATRIX.md`](thesis/THESIS_CITATION_MATRIX.md) · [`thesis/THESIS_REFERENCE_NEEDS.md`](thesis/THESIS_REFERENCE_NEEDS.md) | luật trích dẫn + danh mục, ma trận trích dẫn, nhu cầu tài liệu |
 | [`thesis/THESIS_DEMO.md`](thesis/THESIS_DEMO.md) | kịch bản trình bày demo |
-| [`thesis/THESIS_FIGURE_CAPTURE_PLAN.md`](thesis/THESIS_FIGURE_CAPTURE_PLAN.md) · [`thesis/figures/`](thesis/figures/FIGURE_MANIFEST.md) | kế hoạch chụp hình và hình (SVG/PNG + nhật ký chụp) |
+| [Hồ sơ hình](thesis/figures/FIGURE_MANIFEST.md) | SVG/PNG, xuất xứ, chú thích và cách dựng lại |
 | [`thesis/THESIS_SUBMISSION_CHECKLIST.md`](thesis/THESIS_SUBMISSION_CHECKLIST.md) | checklist nộp |
 
 ## [`paper/`](paper/) — bài báo & Đối chứng Chuỗi Bước Dựng

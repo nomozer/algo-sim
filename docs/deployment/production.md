@@ -4,18 +4,17 @@
 
 ## 1. Current Deployment Status
 
-- **Frontend Production (`https://hoclieu.tech`):** The C173 record covers the Vercel static bundle, build provenance and static-cache rules. C174 verified clean production build (`vite build` + `227/227` Vitest files / `2,545` tests) and live Playwright E2E on `http://127.0.0.1:3000` + `http://127.0.0.1:8000` (with local PostgreSQL 16 `22/22` passing via `.superpowers/pgsql16/pgsql/bin`). Production backend VPS & managed PG16 cutover remain pending.
-- **Backend & PostgreSQL Production:** `BACKEND_DEPLOYMENT_PENDING = true`, `PRODUCTION_DEPLOYMENT_VERIFIED = NO`. No production backend VPS, managed PostgreSQL instance, TLS API subdomain (`api.hoclieu.tech`), or Nginx reverse proxy has been cut over yet.
+The release status and backend cutover blocker are tracked in [Current state](../CURRENT_STATE.md). The Vercel frontend, local qualification and production backend have separate evidence in [Evaluation results](../evaluation/results.md).
 
 ## 2. Deployment Architecture Boundary
 
 - **Frontend (`frontend/vercel.json`):** Vercel Root Directory = `frontend`, Build = `npm run build` (`tsc -b && vite build`), Output = `dist`. Never store backend secrets in `VITE_*` variables.
-- **Backend (`backend/Dockerfile`):** Runs one non-root Uvicorn worker with `DEV_RELOAD=0` and `ALGOSIM_STARTUP_MODE=1`. It runs `migration_preflight.py --startup` and `alembic upgrade head` before listening on port 8000. The VPS must bind the host port to loopback for Nginx. The checked-in Compose file uses development credentials, an application source bind mount and a public host port. `docker compose --env-file backend/.env.example config --quiet` parsed that development configuration during C174 qualification.
+- **Backend (`backend/Dockerfile`):** Runs one non-root Uvicorn worker with `DEV_RELOAD=0` and `ALGOSIM_STARTUP_MODE=1`. It runs `migration_preflight.py --startup` and `alembic upgrade head` before listening on port 8000. The VPS must bind the host port to loopback for Nginx. The checked-in Compose file uses development credentials, an application source bind mount and a public host port.
 - **Linux Native SLM Requirement:** Windows bundles use `llama-server.exe`; Linux VPS production requires extracting the verified Ubuntu runtime (`llama-b12470-bin-ubuntu-x64.tar.gz`) directly inside the target Linux image so ELF `.so` symlinks are preserved cleanly.
 
 ## 3. Remaining Prerequisites Before Production Backend Cutover
 
-1. Complete Owner Acceptance Review (`OWNER_REVIEW_READY_QUALIFICATION_BLOCKED` locally verified on C174 freeze `8922d89a1`).
+1. Complete Owner acceptance for the release subject identified in [Current state](../CURRENT_STATE.md).
 2. Authorize pushing pending finalization/CI fixes to `main` and confirm green GitHub Actions CI run.
 3. Run Docker Linux `4c/4G` Gate E once Docker Desktop Linux engine (`dockerDesktopLinuxEngine`) is started cleanly by host Owner.
 4. Provision the VPS, managed PostgreSQL 16 and DNS for `api.hoclieu.tech`. Stage the backend image by recorded Git SHA and image digest. The [Model 1 Dockerfile](../../backend/Dockerfile.model1) checks the Linux runtime archive and takes the model from a read-only mount.

@@ -18,10 +18,22 @@
 | Geometry Analysis | `POST /api/analyze`, `POST /api/input/prepare`, `POST /api/image/extract` | Image vision disabled fail-closed HTTP `503 LOCAL_ONLY_CLOUD_VISION_DISABLED` in `local-only-scoped`; `.docx`/text `.pdf` extract cleanly |
 | Authentication | `POST /api/auth/{register,login,logout,password,forgot-password,verify-recovery-code,reset-password,activate,verify-email}`, `GET /api/auth/{me,recovery-status}`, `PATCH /api/auth/profile` | HttpOnly cookie `algosim_session`, CSRF Origin/Sec-Fetch-Site protection, rate limited |
 | Student Workspace | `/api/history` (list/create/patch/delete), `/api/saved` (list/save/open/delete/illustrations), `/api/shares` (`GET /api/shares/{share_id}`) | Deleting history preserves saved simulations and `/s/<share_id>` shares |
-| Teacher Step Editor | `POST /api/simulation/construction/steps/edit`, `cancel`, `GET /sessions/{id}/state` | RBAC `teacher`/`admin`; `AXO_VACL_MODE=off` prevents phrasing/exploratory edits entering Model 2 training |
+| Teacher Step Editor | `POST /api/simulation/construction/steps/edit`, `cancel`, `GET /sessions/{id}/state` | RBAC `teacher`/`admin`; `VACL_MODE=off` prevents phrasing/exploratory edits entering Model 2 training |
 | Admin | `GET /api/admin/overview`, `GET/POST/PATCH/DELETE /api/admin/users*`, `PUT /api/admin/settings`, `/api/admin/export/*` | Strictly `admin` role |
 
 > **v1.0 Scope Note:** Dedicated multi-student classroom/assignment HTTP endpoints (`classrooms`, `assignments`) are retired from HTTP routing (`404`); Teacher workflows in v1.0 cover Teacher authentication, answer view, Step Editor, and simulation sharing.
+
+### Analysis failures and client compatibility
+
+| Condition | Public behavior |
+|---|---|
+| Missing or ambiguous geometry data | `insufficient_specification`, with a reason such as `MISSING_DIMENSION`, `UNDERDETERMINED_POINT` or `AMBIGUOUS_FACT` |
+| Inconsistent facts or degenerate geometry | `geometry_generation_failed`, with a reason such as `INCONSISTENT_FACTS`, `DEGENERATE_SOLID` or `LINES_NOT_SKEW` |
+| Source verification gap | `verification_gap` |
+| Outside the domain, or an unavailable operation | `GATE_OUT_OF_SCOPE` with `status="unsupported"` for the domain gate. `capability_gap` for an unavailable operation within the domain. |
+| Infrastructure failure | HTTP `502`, `503` or `504` with `Cache-Control: no-store` and no cache write |
+
+Teacher-step requests use `X-Axo-Client-Session`. Browser auth and save flows use `axo_auth_sync_v1`, `axo_intended_destination_v1` and `axo_pending_auth_save_v1`. These literals identify the HTTP session scope and persisted or cross-tab browser data. Internal TypeScript names can change while their values stay fixed.
 
 ## 3. Frontend Build Provenance (`dist/build-provenance.json`)
 

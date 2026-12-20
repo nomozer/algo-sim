@@ -7,11 +7,10 @@
 | Path | Ownership |
 |---|---|
 | [`results.md`](results.md) | Reconciled non-dev benchmarks (`424/370`), L6, PQ/Docker, live E2E acceptance, and selective research methodology summary |
-| [`reproducibility.md`](reproducibility.md) | Frozen candidate identities (`research-candidate-168`, Candidate `169`/`170`), `cache_identity.lock.json`, and read-only verify commands |
+| [`reproducibility.md`](reproducibility.md) | Frozen candidate identities (`research-candidate-168` … Candidate `177`), `cache_identity.lock.json`, and read-only verify commands |
 | [`RUN_NAMING.md`](RUN_NAMING.md) | Naming conventions for evaluation scripts and external evidence packages |
 | `semantic-benchmark/` | Live [`EVALUATION_CANDIDATE.json`](semantic-benchmark/EVALUATION_CANDIDATE.json), `archive/`, dev benchmark cases & `P1_LIMITATION.md` |
 | `geometry/` | Protected oracle (`custodian/geometry_oracle.py`), live harness (`harness/live-acceptance/`), sealed `holdout/`, `HOLDOUT_PROTOCOL.md`, `runs/hybrid-independent-h1/`, and immutable wave-13/14/provenance-repair byte-integrity records |
-| `integration/` | Curved-solid regression fixtures referenced by `frontend/scripts/certify-*.mjs` |
 
 ## 2. Two Strict Verification Classes (Do Not Mix)
 

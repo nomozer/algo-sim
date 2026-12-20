@@ -303,7 +303,7 @@ biên từ chối *đúng kiểu của nó*, không có biên nào thành lỗi 
 
 ## J. Phạm vi và giới hạn
 
-Giới hạn đã chốt (chi tiết + bằng chứng: `docs/legacy/research/THESIS_READINESS.md` §4):
+Giới hạn đã chốt (chi tiết + bằng chứng: `3fd0e8f07^:docs/legacy/research/THESIS_READINESS.md` §4):
 
 | giới hạn | trạng thái |
 |---|---|
@@ -329,7 +329,7 @@ biểu diễn được trước khi có nó. Nó giảm ma sát tổng hợp và
 
 Về ca `n3`: **không dùng làm bằng chứng tính đúng ngữ nghĩa**, vì oracle số học
 của nó không phân biệt được hai cách dựng khác nhau. Điểm số lịch sử giữ
-nguyên, không hồi tố (`docs/legacy/research/THESIS_READINESS.md` §3).
+nguyên, không hồi tố (`3fd0e8f07^:docs/legacy/research/THESIS_READINESS.md` §3).
 
 ---
 
@@ -339,7 +339,7 @@ nguyên, không hồi tố (`docs/legacy/research/THESIS_READINESS.md` §3).
 |---|---|
 | tuyên bố ↔ bằng chứng ↔ giới hạn | `docs/research/CLAIM_EVIDENCE_MAP.md` |
 | kịch bản trình bày demo | `docs/research/thesis/THESIS_DEMO.md` |
-| trạng thái vận hành cuối | `docs/CURRENT_STATE.md` §1a |
-| module nào ở đâu, ai sở hữu gì | `docs/CODE_INDEX.md` §0b–§0d |
-| bất biến đánh số + anti-pattern | `docs/ARCHITECTURE_MAP.md` §5, §8 |
+| trạng thái vận hành cuối | [trạng thái hiện hành](../../CURRENT_STATE.md) |
+| module nào ở đâu, ai sở hữu gì | `graphify query` hoặc `graphify explain`, cùng [trách nhiệm từng tầng](../../architecture/overview.md#3-layer-ownership--dependency-direction-do-not-invert) |
+| bất biến đánh số + anti-pattern | [bất biến kiến trúc](../../architecture/overview.md#4-enforced-core-invariants) và [chuẩn kỹ thuật](../../RULES.md#5-chuẩn-kỹ-thuật-bền-vững-permanent-engineering-contract) |
 | bằng chứng của các wave đã qua | `docs/evaluation/**` (đông cứng, không sửa) |

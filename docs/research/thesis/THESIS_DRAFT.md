@@ -2,17 +2,14 @@
 
 # Nghiên cứu và xây dựng hệ thống mô phỏng 3D hình học không gian
 
-> **Trạng thái tài liệu.** Bản thảo nội dung, hoàn thiện văn phong ngày
-> 2026-09-02, viết từ **mã nguồn đã đóng băng** và từ các bản ghi thực nghiệm đã
-> niêm phong trong `docs/evaluation/`. Không có thực nghiệm mới, không có số liệu
-> mới, không sửa mã sản phẩm trong quá trình soạn.
+> **Phạm vi bản thảo.** Các chương kiến trúc và thực nghiệm theo phiên bản hệ thống đã đóng băng mà các phép đo sử dụng. Kiến trúc của sản phẩm đang phát triển được mô tả ở [tổng quan Hybrid /4](../../architecture/overview.md). Mục công trình liên quan tích hợp lượt khảo sát ngày 2026-09-10.
 >
 > Nội dung nghiên cứu đã đóng. Việc còn lại trước khi nộp — áp mẫu trình bày của
 > trường, dựng hình, chụp màn hình — liệt kê ở
 > `docs/research/thesis/THESIS_SUBMISSION_CHECKLIST.md`.
 >
 > **Thẩm quyền số liệu.** Mọi con số trong bản thảo này trích từ
-> `docs/legacy/research/THESIS_READINESS.md` (thẩm quyền tới W18) và các bản ghi mà tài liệu đó nêu tên; từ W19 thẩm quyền là
+> `3fd0e8f07^:docs/legacy/research/THESIS_READINESS.md` (thẩm quyền tới W18) và các bản ghi mà tài liệu đó nêu tên; từ W19 thẩm quyền là
 > `docs/research/CLAIM_EVIDENCE_MAP.md`. Khi bản thảo
 > và bản ghi lệch nhau, **bản ghi thắng**.
 >
@@ -21,10 +18,7 @@
 > `docs/research/thesis/THESIS_REFERENCES.md`. Bảng *trích dẫn nào chống đỡ câu nào*:
 > `docs/research/thesis/THESIS_CITATION_MATRIX.md`.
 >
-> **Hình và bảng.** Chú thích hình được viết dạng nghiêng ngay dưới vị trí hình;
-> bốn hình cần ảnh chụp màn hình còn ở dạng chú thích chờ. Kế hoạch dựng hình,
-> đặc tả chụp và chú thích dự kiến: `docs/research/thesis/THESIS_FIGURE_CAPTURE_PLAN.md`.
-> Danh mục đầy đủ ở phần cuối bản thảo.
+> **Hình và bảng.** [Hồ sơ hình](figures/FIGURE_MANIFEST.md) ghi nguồn SVG/PNG, chú thích và cách dựng lại. Danh mục ở cuối bản thảo cho biết vị trí chèn hình và bảng.
 
 ---
 
@@ -85,7 +79,7 @@ lên người học **chưa được đánh giá**.
 > trình, có chủ đích; mỗi họ hình được đo **một ca, một lượt**, nên không tuyên
 > bố gì về độ ổn định; tác động lên người học chưa được đánh giá."*
 > Chi tiết: Chương 4 mới (`docs/research/thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md`) và
-> `docs/legacy/research/CLAIM_EVIDENCE_MATRIX.md` §D-2, §D-4.
+> `3fd0e8f07^:docs/legacy/research/CLAIM_EVIDENCE_MATRIX.md` §D-2, §D-4.
 
 **Từ khoá:** hình học không gian; mô phỏng 3D trong giáo dục; mô hình ngôn ngữ
 lớn; biểu diễn trung gian; thực thi tất định; số học chính xác; kiểm chứng
@@ -291,7 +285,7 @@ hệ song song và vuông góc, giao tuyến, thiết diện, khoảng cách, g�
 > vì mỗi họ mới có **một ca, một lượt**. Thẩm quyền:
 > `backend/app/simulation/product_capability.py`.
 >
-> Truy xuất đầy đủ: `docs/legacy/research/CLAIM_EVIDENCE_MATRIX.md` §D-2 và §F.
+> Truy xuất đầy đủ: `3fd0e8f07^:docs/legacy/research/CLAIM_EVIDENCE_MATRIX.md` §D-2 và §F.
 
 | ngoài phạm vi | lý do |
 |---|---|
@@ -522,87 +516,189 @@ do các tầng tất định sinh ra.
 
 ## 1.8. Công trình liên quan
 
-Mục này định vị đề tài trong năm hướng đã có, và kết thúc bằng **khoảng trống**
-mà hệ thống nhắm tới. Nó cố ý đặt **trước** phần cơ sở lý thuyết, vì mỗi hướng
-dưới đây quyết định một lựa chọn thiết kế ở Chương 3.
+Mục này định vị đề tài trong sáu hướng đã có và kết bằng khoảng trống mà hệ
+thống nhắm tới. Nó đặt **trước** phần cơ sở lý thuyết vì mỗi hướng dưới đây dẫn
+tới một quyết định thiết kế cụ thể ở Chương 3.
+
+**Về phương pháp khảo sát.** Phần này dựa trên một *structured scoping review*
+thực hiện ngày 10/09/2026: 14 chuỗi truy vấn, 111 kết quả xem sơ bộ, 26 nguồn
+được chọn (23 nguồn học thuật + 3 tài liệu chính thức của sản phẩm). Đây **không**
+phải một systematic review theo PRISMA, và có một sai lệch phải khai: mọi truy
+vấn đi qua một giao diện tìm kiếm web tổng quát chứ không qua giao diện native
+của IEEE Xplore, ACM Digital Library hay SpringerLink. Vì vậy mọi phát biểu dưới
+đây mang giới hạn *"trong phạm vi đã khảo sát"*. Ngoài ra, **12 trong 23 nguồn
+học thuật là tiền ấn bản** — phần lớn công trình gần đề tài nhất mới xuất hiện
+trong 12–18 tháng gần đây và chưa qua phản biện; chúng được trích với đúng nhãn
+ấy.
 
 ### A. Công cụ hình học động và trực quan hoá 3D trong dạy học
 
 Phần mềm hình học động là hướng lâu đời nhất và đã được đánh giá định lượng: một
-phân tích tổng hợp 29 nghiên cứu trên 2.111 học sinh cho hiệu quả cao so với dạy
-học truyền thống (Juandi và cs., 2021), và các công cụ trực quan hoá không gian
-được ghi nhận là hỗ trợ đúng chỗ người học thiếu hụt (Medina Herrera và cs.,
-2024).
+phân tích tổng hợp 29 nghiên cứu trên 2 111 học sinh cho hiệu quả cao so với dạy
+học truyền thống \cite{juandi2021geogebra}, và công cụ trực quan hoá không gian
+được ghi nhận là hỗ trợ đúng chỗ người học thiếu hụt \cite{medina2024spatial}.
+Cả hai kết quả phải trích kèm giới hạn do chính các tác giả khai: mẫu của nghiên
+cứu thứ nhất chỉ gồm các nghiên cứu tại Indonesia 2010–2020, mẫu của nghiên cứu
+thứ hai là sinh viên kỹ thuật — **không** phải học sinh THPT Việt Nam.
 
-**Khác biệt về nhiệm vụ.** Các công cụ ấy nhận **thao tác dựng hình của người
-dùng**; chúng không nhận một đề bằng tiếng Việt. Toàn bộ công đoạn *đọc đề →
-dịch thành chuỗi dựng* vẫn thuộc về người. Đề tài này tự động hoá đúng công đoạn
-đó, và đánh đổi lại một thứ mà công cụ hình học động có còn nó không có: **kéo
-liên tục** (§3.8).
+Ba sản phẩm tiêu biểu đã được đối chiếu bằng **tài liệu chính thức của nhà cung
+cấp**: GeoGebra 3D Calculator \cite{geogebra2026apps}, Desmos 3D Calculator
+\cite{desmos2023threed} và Cabri 3D \cite{cabrilog2026cabri3d}.
+
+**Khác biệt về nhiệm vụ.** Cả ba nhận **thao tác dựng hình của người dùng** hoặc
+**biểu thức**; không tài liệu chính thức nào mô tả khả năng nhận một đề bài bằng
+ngôn ngữ tự nhiên rồi tự dựng hình. Toàn bộ công đoạn *đọc đề → dịch thành chuỗi
+dựng* vẫn thuộc về người. Đề tài này tự động hoá đúng công đoạn đó, và đánh đổi
+lại một thứ mà phần mềm hình học động có còn nó không có: **kéo liên tục** (§3.8).
+
+Một sắc thái phải giữ để không bị bắt lỗi: GeoGebra *có* một sản phẩm đọc đề —
+**Math Solver**, mô tả chính thức là *"chụp ảnh bài tập, nhận lời giải từng bước
+kèm giải thích"* \cite{geogebra2026apps}. Nhưng đầu ra của nó là **lời giải đại
+số**, không phải một cảnh 3D dựng được và kiểm chứng được.
 
 ### B. Năng lực và giới hạn suy luận toán của mô hình ngôn ngữ
 
-Có hai vế, và cả hai đều cần thiết cho luận điểm của đề tài. Vế thứ nhất: mô
-hình **phân rã tốt** bài toán phát biểu bằng ngôn ngữ tự nhiên (Gao và cs.,
-2023). Vế thứ hai: chúng **sai ở phần tính**, và độ bền của kết quả trước những
-thay đổi nhỏ của đề là thấp — đổi giá trị số làm kết quả dao động, thêm một mệnh
-đề thừa làm hiệu năng giảm tới 65% (Mirzadeh và cs., 2025).
+Hai vế, và cả hai đều cần cho luận điểm. Vế thứ nhất: mô hình **phân rã tốt** bài
+toán phát biểu bằng ngôn ngữ tự nhiên \cite{gao2023pal}. Vế thứ hai: chúng **sai
+ở phần tính**, và kết quả kém bền trước những thay đổi nhỏ của đề — đổi giá trị
+số làm kết quả dao động, thêm một mệnh đề thừa làm hiệu năng giảm tới 65 %
+\cite{mirzadeh2025gsmsymbolic}.
 
-**Hệ quả thiết kế.** Hai vế ấy hợp lại thành lập luận cho ranh giới R0: dùng mô
-hình ở đúng vế thứ nhất, và **không** để nó chạm vào vế thứ hai.
+Riêng ở miền hình học **không gian**, hai bộ đo gần đây cho thấy khoảng cách còn
+lớn: SolidGeo với 3 113 bài K-12 và bài thi kết luận các mô hình đa phương thức
+*còn cách xa mức người* \cite{wang2025solidgeo}, và DynaSolidGeo báo hiệu năng
+sụt mạnh ở các tác vụ đòi trí tuệ không gian bậc cao như xoay và tưởng tượng hình
+\cite{wu2025dynasolidgeo}.
 
-### C. Mô hình ngôn ngữ sinh chương trình / dùng công cụ
+**Hệ quả thiết kế.** Ba kết quả ấy hợp lại thành lập luận cho ranh giới R0: dùng
+mô hình ở đúng vế thứ nhất, và **không** để nó chạm vào vế thứ hai — đặc biệt ở
+miền 3D, nơi nó yếu nhất.
 
-Đây là hướng **gần đề tài nhất**. *Program-aided Language Models* (Gao và cs.,
-2023) đề xuất đúng nguyên tắc: mô hình đọc đề và sinh **chương trình** làm bước
-suy luận trung gian, còn bước giải giao cho một runtime tất định.
+Một chi phí phải khai: ép mô hình viết ra một định dạng có cấu trúc **làm giảm**
+năng lực suy luận của nó, và ràng buộc càng chặt thì giảm càng nhiều
+\cite{tam2024format}. Thiết kế IR của đề tài vì thế là một đánh đổi có ý thức,
+không phải một lựa chọn miễn phí.
+
+### C. Mô hình ngôn ngữ sinh chương trình cho bộ giải
+
+Đây là hướng gần đề tài nhất về **nguyên tắc**. *Program-aided Language Models*
+\cite{gao2023pal} đề xuất đúng ý: mô hình đọc đề và sinh **chương trình** làm
+bước suy luận trung gian, còn bước giải giao cho một runtime tất định. Hướng này
+đã được đẩy xa trong hình học: GF-Reasoner huấn luyện với một bộ giải trong vòng
+lặp và báo cải thiện tới 15 % \cite{yang2025gfreasoner}; AutoGPS hình thức hoá đa
+phương thức rồi suy diễn, đạt 99 % mạch lạc logic theo bước
+\cite{ping2025autogps}; SD-GPS coi bộ giải là *execution oracle* xuyên suốt cả
+quá trình hình thức hoá lẫn suy diễn \cite{li2026sdgps}.
 
 **Khác biệt.** Ở PAL, chương trình là **mã Python đa dụng** và runtime là trình
-thông dịch. Ở đây, chương trình là một **IR chuyên biệt cho hình học không
-gian** — có kiểu, có xuất xứ, và **cố ý bị giới hạn** để mô hình không phát ra
-được toạ độ kết quả (§3.4.3). Một trình thông dịch Python đa dụng không có ràng
-buộc ấy: nó sẽ vui vẻ chạy một chương trình gán thẳng đáp số.
+thông dịch — không có ràng buộc nào ngăn một chương trình gán thẳng đáp số. Ở ba
+hệ hình học vừa kể, chương trình hình thức phục vụ mục tiêu **đáp số**. Ở đây,
+chương trình là một **IR chuyên biệt cho hình học không gian**: có kiểu, có xuất
+xứ, và cố ý bị giới hạn để mọi toán hạng hình học là **tên của vật đã dựng**
+(§3.4.3) — nên mô hình không có chỗ nào để phát ra một toạ độ kết quả.
 
-### D. Neural-symbolic và kiểm chứng hình thức
+### D. Sinh sơ đồ hình học từ văn bản
 
-Việc ghép thành phần nơ-ron với thành phần ký hiệu là một hướng có tên và có
-khảo sát trong tài liệu (Gibaut và cs., 2023).
+Hướng này bùng lên trong hai năm gần đây và là **đối chứng gần nhất về nhiệm
+vụ**. MagicGeo hình thức hoá mô tả thành bài toán tối ưu toạ độ rồi giải bằng bộ
+giải hình thức, kèm benchmark 220 mô tả \cite{wang2025magicgeo}. GeoLoom tách
+đôi bài toán thành *hình thức hoá logic* và *hiện thực hoá không gian*, với một
+ngôn ngữ hình thức riêng — GeoLingua — mã hoá tường minh cả **phụ thuộc dựng
+hình**, rồi giải toạ độ bằng tối ưu Monte Carlo \cite{wei2025geoloom}.
+GeoBuildBench đi xa hơn một bước và biến chính bài toán ấy thành thước đo: cho
+một đề bằng văn bản, tác tử phải sinh một chương trình DSL dựng ra hình thoả các
+**ràng buộc kiểm được**; trên 489 đề sách giáo khoa tiếng Trung, các mô hình
+mạnh nhất vẫn *"ảo giác cấu trúc, thiếu đối tượng và không thoả ràng buộc hình
+học"* \cite{kim2026geobuildbench}. Ở nhánh sinh đề, SDE-GPG dùng bộ suy diễn ký
+hiệu để sinh bài toán kiểm soát được về điểm kiến thức và độ khó
+\cite{jiang2025sdegpg}, còn VeriGeo bổ sung một pipeline ba chặng kiểm — nhất
+quán số, khả thi giải tích, nhất quán toàn cục — rồi **sửa hoặc loại bỏ**
+\cite{duan2026verigeo}. Xu hướng ấy đã đủ rõ để hình thành thước đo riêng:
+GGBench lấy chính việc **dựng hình** làm phép thử cho "suy luận sinh", với lập
+luận rằng các bộ đo hiện có tách rời khả năng *hiểu* khỏi khả năng *tạo ra*
+\cite{wei2025ggbench}.
 
-⚠️ Khoá luận **không** tự gán mình vào một ô taxonomy nào của hướng này. Lý do
-nêu ở §5.2: bản khảo sát vừa dẫn là tiền ấn bản và chưa được đọc toàn văn, nên
-mọi phân loại rút từ nó sẽ là trích dẫn theo tiêu đề.
+**Ba khác biệt, và phải nói đủ cả ba.** Thứ nhất, **toàn bộ nhóm này làm hình học
+phẳng**. Thứ hai, đầu ra là **một hình tĩnh** hoặc một đề bài, không phải một
+cảnh tua được theo bước dựng. Thứ ba, toạ độ được tìm bằng **tối ưu số** — nên
+không có khái niệm đáp số ở dạng chính xác như `3√6` hay `25π√5`.
 
-### E. Suy luận hình học tự động
+⚠️ Điều **phải** thừa nhận: GeoBuildBench đã đặt đúng khuôn *"đề tự nhiên →
+chương trình thực thi được → hình kiểm chứng được"*. Khoá luận này **không** tuyên
+bố phát minh ra khuôn ấy; nó làm khuôn ấy ở **hình học không gian**, với một
+thẩm quyền số khác, và cho một mục đích khác — trình bày cho người học thay vì
+chấm điểm mô hình.
 
-AlphaGeometry (Trinh và cs., 2024) đạt mức gần huy chương vàng olympiad, giải 25
-trong 30 bài, bằng cách để một mô hình ngôn ngữ dẫn đường cho một engine suy diễn
-ký hiệu.
+### E. Neural-symbolic, suy luận và phân tích hình học tự động
 
-**Hai khác biệt, và cả hai đều là khác biệt về *nhiệm vụ*, không phải về mức độ
-giỏi:**
+Ghép thành phần nơ-ron với thành phần ký hiệu là một hướng có tên và có khảo sát
+\cite{gibaut2023neurosymbolic}; khoá luận **không** tự gán mình vào một ô taxonomy
+nào của hướng này, vì bản khảo sát vừa dẫn là tiền ấn bản và chưa được đọc toàn
+văn. Ở đỉnh của hướng, AlphaGeometry đạt mức gần huy chương vàng olympiad, giải
+25 trong 30 bài, bằng cách để một mô hình ngôn ngữ dẫn đường cho engine suy diễn
+ký hiệu \cite{trinh2024alphageometry}.
 
-| | AlphaGeometry | đề tài này |
-|---|---|---|
-| Miền | hình học **phẳng** Euclid | hình học **không gian** |
-| Đầu ra | một **chứng minh** đọc được | một **mô phỏng 3D chạy được** |
-| Người dùng | bài toán olympiad | học sinh lớp 11–12 |
-| Tiêu chí | định lí được chứng minh | dựng đúng · đo chính xác · **từ chối khi không kiểm chứng được** |
+Hai công trình 2026 chạm tới hình học **không gian** và phải được nêu tên riêng,
+vì chúng là chỗ phát biểu khoảng trống của đề tài dễ bị bác nhất:
 
-⇒ Vì mục tiêu khác nhau, khoá luận dùng công trình này để **định vị**, không để
-so điểm chuẩn thắng–thua. Một hệ chứng minh định lí không trả lời được câu hỏi
-mà đề tài này đặt ra, và ngược lại.
+**Geoparsing** \cite{wang2026geoparsing} xây một **ngôn ngữ hình thức hợp nhất
+cho cả hình phẳng và hình không gian** — trong tập đã khảo sát, đây là công trình
+duy nhất làm điều đó. Nhưng nó chạy **chiều ngược**: từ **hình vẽ** ra ngôn ngữ
+hình thức. Đề tài này đi chiều *đề bài → chương trình → hình*.
+
+**Draw2Think** \cite{hu2026draw2think} chuyển việc giải hình học thành tương tác
+với bộ máy ràng buộc của GeoGebra qua vòng *Propose–Draw–Verify*, khai phủ cả
+hình phẳng lẫn hình không gian và báo cải thiện 16,4 % ở hình không gian. Vậy
+*"dựng hình 3D từ đề bài"* **không còn** là chỗ trống. Khác biệt còn lại nằm ở
+**mục đích** và **thẩm quyền số**: Draw2Think dựng hình để **giải đúng hơn**, với
+thẩm quyền số thuộc về một bộ máy có sẵn; đề tài này dựng hình để **người học xem
+được quá trình**, và bắt mọi đại lượng đi qua một nhân số học chính xác riêng có
+oracle độc lập đối chiếu.
+
+### F. Đối chứng ranh giới: sinh vật thể 3D từ văn bản
+
+Để định vị đúng, cần một đối chứng ở phía *"sinh 3D từ văn bản nhưng không phải
+hình học giáo dục"*. Text2CAD sinh **mô hình CAD tham số** dạng chuỗi lệnh từ chỉ
+dẫn bằng văn bản, huấn luyện trên ~170 K mô hình \cite{khan2024text2cad}. Nó có
+đúng thứ AlgoSim có — một biểu diễn trung gian tuần tự, chạy lại được — nhưng
+đánh giá bằng **chỉ số thị giác, tham số và hình học**, không bằng kiểm chứng
+hình thức, và mục tiêu là thiết kế công nghiệp chứ không phải dạy học.
+
+Cần thêm một điểm neo lý thuyết cho quyết định số học: vị ngữ hình học cài bằng
+số dấu chấm động có thể cho kết quả **sai hoặc không nhất quán**
+\cite{shewchuk1997predicates}. Đây là bằng chứng rằng *độ chắc chắn của vị ngữ* là
+vấn đề ngành đã nhận diện từ lâu — không phải bằng chứng rằng mọi engine dùng
+`float` đều không dùng được.
+
+Bối cảnh chung của cả sáu hướng được hệ thống hoá trong khảo sát mới nhất về học
+sâu cho giải toán hình học \cite{ma2026dl4gps}.
 
 ### Khoảng trống mà đề tài nhắm tới
 
-Gộp năm hướng trên lại, chỗ chưa có ai đứng là giao của bốn điều kiện:
+Gộp sáu hướng lại, khoảng trống **không** nằm ở bất kỳ điều kiện đơn lẻ nào —
+mỗi điều kiện đều đã có người làm. Nó nằm ở **giao**:
 
-> **đầu vào là đề tự nhiên** (khác A) · **đầu ra là mô phỏng 3D tương tác chứ
-> không phải đáp số hay chứng minh** (khác C, E) · **miền là hình học không
-> gian** (khác E) · và **mô hình bị chặn không cho phát ra kết quả**, bằng ràng
-> buộc kiểu chứ không bằng lời dặn (khác C).
+> **đầu vào là đề hình học KHÔNG GIAN bằng tiếng Việt** (khác A, khác D) ·
+> **biểu diễn trung gian có KIỂU, mọi toán hạng hình học là tên của vật đã dựng**
+> (khác C) · **mọi đại lượng tính bằng SỐ HỌC CHÍNH XÁC trên ℚ mở rộng bởi căn
+> thức và π, không dùng `float` trong miền hình học** (khác D, khác F) ·
+> **đầu ra là cảnh 3D TUA ĐƯỢC giữ song ánh giữa khung hình và bước dựng** (khác
+> mọi hướng) · và **TỪ CHỐI CÓ CẤU TRÚC hướng người học** — nêu giai đoạn dừng,
+> loại thất bại và mã lỗi — khi không kiểm chứng được (khác mọi hướng; VeriGeo
+> có *sửa-hoặc-loại* nhưng ở bên trong pipeline, không đưa ra tới người học).
 
-Điều kiện thứ tư là điều kiện ít hiển nhiên nhất và là chỗ khoá luận đóng góp
-nhiều nhất — Chương 3 §3.4.3 và Chương 5 §5.2 nói rõ.
+Kết quả khảo sát cho thấy còn thiếu một hệ đồng thời thoả năm điều kiện ấy. Điều
+kiện thứ ba và thứ năm là hai điều kiện ít hiển nhiên nhất, và là chỗ khoá luận
+đóng góp nhiều nhất — Chương 3 §3.4.3 và Chương 5 §5.2 nói rõ.
+
+⚠️ **Ba giới hạn của chính phát biểu này**, ghi ngay tại đây thay vì ở cuối
+chương: (i) nó là phát biểu về **phạm vi đã khảo sát**, với sai lệch giao thức đã
+nêu ở đầu mục; (ii) phần lớn công trình gần nhất là **tiền ấn bản**, nên bức
+tranh có thể đổi trong vài tháng; (iii) bằng chứng nội bộ chống đỡ vế *"hệ làm
+được"* của phát biểu này là **một lượt đo trên 9 ca, n = 1 mỗi họ, không
+held-out** — nó không chống đỡ được bất kỳ vế nào về độ ổn định.
+
+Phương pháp và ma trận khảo sát nằm tại [giao thức tìm công trình liên quan](../RELATED_WORK_SEARCH_PROTOCOL.md) và [ma trận đối chiếu](../LITERATURE_COMPARISON_MATRIX.md). Khoá trích dẫn thuộc [thư mục BibTeX](references_geometry_systems.bib).
 
 ---
 
@@ -1889,7 +1985,7 @@ giữa khung hình và bước ở §3.7.1.
 được đưa vào có chủ đích, và lượt kiểm hạ xuống 8/12 — một phép kiểm chưa từng
 báo lỗi là một phép kiểm chưa được chứng minh.
 
-*[Hình 4.2 — xem kế hoạch chụp ở `docs/research/thesis/THESIS_FIGURE_CAPTURE_PLAN.md`]*
+[Hình 4.2 trong hồ sơ hình](figures/FIGURE_MANIFEST.md#hình-42--xuất-xứ-và-phụ-thuộc).
 
 ## 4.10. Phủ chương trình
 
@@ -2344,7 +2440,7 @@ hơn ở việc điều chỉnh prompt.
 # DANH MỤC HÌNH VÀ BẢNG
 
 Kế hoạch dựng hình, đặc tả chụp màn hình và chú thích dự kiến cho toàn bộ hình:
-`docs/research/thesis/THESIS_FIGURE_CAPTURE_PLAN.md`.
+[hồ sơ hình](figures/FIGURE_MANIFEST.md).
 
 ## Danh mục hình
 
@@ -2403,12 +2499,11 @@ cd frontend && npx vitest run && npm run build
 cd backend  && .venv/Scripts/python.exe scripts/replay_demo_cases.py
 cd backend  && .venv/Scripts/python.exe scripts/audit_demo_crash_surface.py
 
-# Smoke trình duyệt (cần `npm run dev` ở cửa sổ khác)
-cd frontend && node scripts/spot-check-demo.mjs
-
 # Danh tính năng lực (không chép tay)
 # GET /api/diagnostics/runtime
 ```
+
+[Biên nhận smoke trình duyệt của tập demo](../../../tests/fixtures/geometry/probes/DEMO_SPOT_CHECK.json).
 
 ## Phụ lục B. Bản đồ artifact thực nghiệm
 

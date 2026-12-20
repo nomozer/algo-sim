@@ -11,4 +11,9 @@
 | [`geometry_capability_matrix_v2.json`](geometry_capability_matrix_v2.json) | Immutable capability audit snapshot across 17 geometry groups |
 
 - **Product Capability Authority:** `backend/app/simulation/product_capability.py`.
+- **Architecture decisions:** recorded in `overview.md` (the foundational ones: Hybrid `/4`, R0 layer ownership, Scene3D identity & occlusion, unified 2D/3D presentation). Add a separate decision note only for a significant, irreversible, cross-cutting change with real alternatives — never for routine fixes, doc updates or tests.
 - **UI & Geometry Visual Language:** [`../frontend/design-system.md`](../frontend/design-system.md) & [`../../DESIGN.md`](../../DESIGN.md).
+
+### Historical sources for the assumption amendment
+
+The original amendment preserves its historical paths. Use `git show 3fd0e8f07^:<path>` for the foundation preregistration and W15 Track B root-cause table. Use `git show` or `git ls-tree -r` on `0e7aa5ce3^` for the W15 gold-row and scope records and the W16/W17 run directories. W18 and W20 data still reside under `tests/fixtures/geometry/runs/` as `w18-binding-focus` and `w20-cleanup-premerge`.

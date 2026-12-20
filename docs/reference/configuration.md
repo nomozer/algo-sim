@@ -14,7 +14,7 @@
 | `AXO_DYNAMIC_CONSTRUCTION_MODE` | `"experimental"` | `backend/app/ai/adapter4_route.py` | Goal-directed symbolic planning active |
 | `AXO_CONSTRUCTION_SEARCH_ENGINE` | `"optimized"` | `backend/app/simulation/construction/` | Multi-plan (`max_plans = 3`) |
 | `AXO_CONSTRUCTION_EXECUTION` | `"process"` | `backend/app/ai/adapter4_route.py` | Worker process isolation |
-| `AXO_MODEL2_ADVISOR_MODE` | `"trained_policy"` | `backend/app/simulation/construction/policy.py` | Uses `v5_shipped` artifact (`AXO_VACL_MODE = "off"`) |
+| `AXO_MODEL2_ADVISOR_MODE` | `"trained_policy"` | `backend/app/simulation/construction/policy.py` | Uses `v5_shipped` artifact (`VACL_MODE = "off"`) |
 | `AXO_MODEL2_POLICY_PATH` | `app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json` | `policy.py` | `AXO_MODEL2_POLICY_SHA256 = "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"` |
 | `AXO_MODEL2_POLICY_FIRST_PLAN_ONLY` | `"1"` | `policy.py` | Guided first-plan convergence |
 | `AXO_MODEL2_POLICY_STALL_EXPANSIONS` | `"24"` | `policy.py` | Bounded advisor fallback threshold |
@@ -30,7 +30,8 @@
 - **Auth, Session, OTP & Quota:** `ALGOSIM_OTP_SECRET`, `COOKIE_SECURE`, `COOKIE_SAMESITE` (`lax`), `AUTH_RATE_LIMIT_MAX_ATTEMPTS` (`15`), `AUTH_RATE_LIMIT_WINDOW_SECONDS` (`60`), `EMAIL_VERIFICATION_TOKEN_TTL_MINUTES` (`1440`), `PASSWORD_RESET_TOKEN_TTL_MINUTES` (`15`), `OTP_MAX_ATTEMPTS`, `PERSONAL_LIBRARY_MAX_ITEMS`.
 - **Transactional Email (Resend & Legacy SMTP):** `EMAIL_PROVIDER` (`resend`), `EMAIL_ENABLED` (`false`), `RESEND_API_KEY` (server secret only), `EMAIL_FROM`, `EMAIL_MAX_PER_RECIPIENT_PER_HOUR` (`5`), `EMAIL_MAX_PER_HOUR` (`100`), `EMAIL_MAX_PER_DAY` (`100`, 1-worker RAM lock), plus legacy `ALGOSIM_SMTP_*`.
 - **Branding & Public Domain:** `APP_BRAND_NAME` (`Axo`), `APP_BRAND_SLUG` (`axo`), `VITE_PUBLIC_SITE_URL` (`https://hoclieu.tech` — regenerate OpenGraph image via `npm --prefix frontend run og:generate` when changing public domain; `og:check` enforces build parity).
-- **Opt-In Research Flags (Off by Default):** Model 1 `Config B` (`p11-r2-mixed-q5_k_m`, profile `p4`, `capability_dual_v10_r2`), Model 2 comparator `Rel98` / `ms_v1_scoped`, `AXO_VACL_MODE` (`"off"` in production), `HYBRID_REPLAY_CORPUS`, `SEMANTIC_TELEMETRY`.
+- **Opt-In Research Flags (Off by Default):** Model 1 `Config B` (`p11-r2-mixed-q5_k_m`, profile `p4`, `capability_dual_v10_r2`), Model 2 comparator `Rel98` / `ms_v1_scoped`, `VACL_MODE` (`"off"` in production), `HYBRID_REPLAY_CORPUS`, `SEMANTIC_TELEMETRY`.
+- Set `PIPELINE_PROFILE=1` to collect local pipeline timings. Profiling is disabled by default. Its stage names and timing fields stay stable across the environment-key rename.
 
 ---
 

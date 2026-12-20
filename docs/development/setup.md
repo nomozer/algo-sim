@@ -4,25 +4,31 @@
 
 ## 1. Prerequisites
 
-- **Python:** 3.12+ with virtual environment at `backend/.venv`.
-- **Node.js:** 20+ (CI uses Node 22) with npm dependencies in `frontend/node_modules`.
+- **Python:** 3.12 with virtual environment at `backend/.venv`.
+- **Node.js:** 22 (same major version as CI) with npm dependencies in `frontend/node_modules`.
 - **Local Model 1 (optional for SLM inference tests / live SLM):** Resolves automatically via `backend/app/runtime_paths.py::resolve_local_slm_cache_dir()`:
   1. Explicit `LOCAL_SLM_CACHE_DIR` env var
-  2. Portable Windows directory (`%SystemDrive%\tmp\axo-slm` when present)
+  2. On Windows, the portable `%SystemDrive%\tmp\axo-slm` directory when it is a regular directory containing `models/` or `active_model.json`.
   3. `%LOCALAPPDATA%\axo-slm` (Windows) or `~/.cache/axo-slm` (Linux/macOS)
 
 ## 2. Backend Setup (`http://127.0.0.1:8000`)
 
+Windows (PowerShell)
+
+```powershell
+Set-Location backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Linux and macOS
+
 ```bash
 cd backend
-python -m venv .venv
-# Windows:
-.venv\Scripts\pip.exe install -r requirements-dev.txt
-# Linux/macOS:
-# .venv/bin/pip install -r requirements-dev.txt
-
-# Run API server (local SQLite by default unless DATABASE_URL is set):
-.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 - Copy `backend/.env.example` only if customizing local env vars; never commit `.env`.

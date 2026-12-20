@@ -15,7 +15,9 @@
 
 ### Mandatory Tier Invariants (Non-Negotiable)
 - **Quy tắc bắt buộc:** không bao giờ được chọn 0 test khi có thay đổi mã sản phẩm: nếu `impact.mjs` không tra ra chủ sở hữu, phải phát `IMPACT_MAPPING_MISSING` và leo thang lên tầng rộng hơn — tuyệt đối không trả về `"0 test, xanh"`.
-- **Shared owners widen blast radius:** thay đổi ở module dùng chung (`store.ts`, `global.css`, `SimulationWorkspace.tsx`, `scene3d-model.ts`) tự động kích hoạt các suite phụ thuộc và guard kiến trúc (`code-index-sync.test.ts`, `tokens.test.ts`, `ui-hygiene.test.ts`, `rules-hygiene.test.ts`).
+- **Shared owners widen blast radius:** thay đổi ở module dùng chung (`store.ts`, `global.css`, `SimulationWorkspace.tsx`, `scene3d-model.ts`) tự động kích hoạt các suite phụ thuộc và guard kiến trúc (`graphify-navigation.test.ts`, `tokens.test.ts`, `ui-hygiene.test.ts`, `rules-hygiene.test.ts`).
+
+- **Dynamic construction E2E.** Chạy `node scripts/verify-dynamic-construction-e2e.mjs` từ `frontend/` sau khi build. Mặc định chạy `local-only-scoped`. Dùng `E2E_TIER_C_CORPUS` với corpus staging replay có sẵn khi cần kiểm thử offline. Biên nhận lưu vào thư mục mới dưới `<storage_root>/evidence/script-runs/` hoặc thư mục mới chỉ định bằng `--out-dir`.
 - **Tầng nhỏ không nói giọng tầng lớn:** chỉ T3 được phát `FULL_PRODUCT_GATE_PASS`; các tầng T0–T2 chỉ xác nhận tập chọn của chúng.
 - **Live AI is opt-in only:** cả `backend/conftest.py` và `frontend/src/test-setup.ts` khóa `0` external API calls mặc định.
 
@@ -23,7 +25,7 @@
 
 ## 2. Test Reusability & Capture Hygiene Rules
 
-1. **Reuse existing domain suites:** Add new regression cases to the owning domain suite (e.g., `backend/tests/geometry/test_construction_presentation_quality.py`, `backend/tests/geometry/test_presentation_adapter*.py`, `frontend/src/simulations/domains/geometry/scene3d.test.tsx`, `illustration/illustration-mode.test.tsx`). Do not create temporary task/session-named test files.
+1. **Reuse existing domain suites:** Add new regression cases to the owning domain suite (e.g., `backend/tests/geometry/test_construction_presentation_quality.py`, `backend/tests/geometry/test_presentation_adapter*.py`, `frontend/src/simulations/domains/geometry/scene3d.test.tsx`, `root-cause-visual-regression.test.tsx`, and existing 2D illustration tests `illustration/illustration-mode.test.tsx`). Do not create temporary task/session-named test files. Acceptance QA screenshots capture **3D simulation mode only** (never generate redundant 2D captures).
 2. **No weakened assertions or silent skips:** Never relax numeric tolerances, drop failing checks, or inflate skipped counts to force green CI.
 3. **Preserve frozen research boundaries:** Keep `research-candidate-168` (`--verify-historical`), `test_inv_20`, and independent `H-1` separation intact.
 4. **Promote reusable harnesses & decouple runtime fixtures from `docs/`:** Store committed test fixture bundles under `tests/fixtures/geometry/` (`preview/`, `runs/`, `probes/`), keep reusable CLI runners under `backend/scripts/` and `frontend/scripts/` with shared Python evaluation helpers in `backend/scripts/eval_tools/`, and write script outputs out of Git to `<storage_root>/evidence/script-runs/` via `eval_tools.output_paths.resolve_script_out_dir()`. Only outputs move: a script's pre-registered inputs (split manifests, locks, gates, holdout sets) and any tool it imports stay committed under `tests/fixtures/geometry/` / `backend/scripts/eval_tools/` — never read them from the output dir (C176 L6 regression, fixed in `efe5b8e3b`).
@@ -41,7 +43,7 @@ cd frontend && npx vitest run src/simulations/domains/geometry/scene3d.test.tsx
 cd backend && .venv\Scripts\python.exe -m pytest -q tests/geometry/test_construction_presentation_quality.py
 
 # --- Guard & Governance Checks (Before Commit) ---
-backend/.venv/Scripts/python.exe backend/scripts/check_publication_safety.py --staged
+backend/.venv/Scripts/python.exe backend/scripts/check_publication_safety.py --head
 backend/.venv/Scripts/python.exe backend/scripts/audit_docs_information_architecture.py
 backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify --json
 backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify-historical --json
