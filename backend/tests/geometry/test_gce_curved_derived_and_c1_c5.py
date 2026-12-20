@@ -336,6 +336,12 @@ def test_c1_c5_internal_research_contracts_and_public_fail_closed() -> None:
             "Tính diện tích thiết diện (SAB) của hình nón.",
             {"q1": "20a²"},
         ),
+        (
+            "Cho mặt cầu (S) có tâm J và bán kính R = 10a. "
+            "Mặt phẳng (Q) cách tâm J một khoảng bằng 6a cắt mặt cầu (S) theo một đường tròn giao tuyến. "
+            "Tính bán kính và diện tích của đường tròn giao tuyến đó.",
+            {"q1": "8a", "q2": "64πa²"},
+        ),
     ],
 )
 def test_curved_lowering_base_circle_pair_passive_cut_and_cone_diameter_axial(

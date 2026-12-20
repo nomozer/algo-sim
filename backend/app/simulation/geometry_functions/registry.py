@@ -6076,10 +6076,10 @@ _CUM_HOI = {
         (_cum(rf"{_CURVED_COORD_LEAD}bán\s+kính(?:\s+đáy)?{_CURVED_COORD_TAIL}{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k)),
         (_cum(rf"{_CURVED_COORD_LEAD}bán\s+kính(?:\s+đáy)?{_CURVED_COORD_TAIL}{_KHOI_CONG_NOI_TIEP_CUM}"), lambda m, a, k: _cong_khop(m, a, k, noi_tiep_rule=True)),
     ],
-    "ask_curved_section_area": [(_cum(r"diện\s+tích\s+(?:của\s+)?(?:thiết\s+diện|(?:hình|đường)\s+tròn\s+giao\s+tuyến)"
+    "ask_curved_section_area": [(_cum(r"(?:bán\s+kính(?:\s*,\s*|\s+và\s+))?diện\s+tích(?:\s+(?:và|với)\s+bán\s+kính)?\s+(?:của\s+)?(?:thiết\s+diện|(?:hình|đường)\s+tròn\s+(?:giao\s+tuyến|thiết\s+diện))"
                                       rf"(?:\s+(?:đó|này|tạo\s+thành))?{_GIAO_TUYEN_CUA}(?![\w])"),
                                  lambda m, a, k: _mat_cat_khop(a) and _giao_tuyen_cua_khop(m, a))],
-    "ask_curved_section_radius": [(_cum(r"bán\s+kính\s+(?:của\s+)?(?:đường\s+tròn\s+)?(?:thiết\s+diện|giao\s+tuyến)"
+    "ask_curved_section_radius": [(_cum(r"(?:diện\s+tích(?:\s*,\s*|\s+và\s+))?bán\s+kính(?:\s+(?:và|với)\s+diện\s+tích)?\s+(?:của\s+)?(?:(?:hình|đường)\s+tròn\s+)?(?:thiết\s+diện|giao\s+tuyến)"
                                         rf"(?:\s+(?:đó|này|tạo\s+thành))?{_GIAO_TUYEN_CUA}(?![\w])"),
                                    lambda m, a, k: _mat_cat_khop(a) and _giao_tuyen_cua_khop(m, a))],
     "ask_curved_volume_ratio": [(_cum(rf"tỉ\s+số\s+(?:giữa\s+)?thể\s+tích\s+(?:của\s+)?(?P<a>{_VAI_KHOI_NON})\s+(?:và|với)\s+"
@@ -9388,7 +9388,7 @@ _CAU_MAT_CAT = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
                       rf"|(?-i:(?P<x2>{_L})(?P<y2>{_L})))(?![\w'])"),
     ("axis_distance", rf"cách\s+trục(?:\s+(?:của\s+)?(?:hình|khối)\s+trụ)?(?:\s+(?-i:(?P<x>{_L})(?P<y>{_L})))?(?![\w'])\s+"
                       rf"(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
-    ("cuts", r"cắt\s+(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)(?:\s+theo\s+(?:một\s+)?(?:thiết\s+diện\s+là\s+(?:một\s+)?)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|thiết\s+diện|đường\s+tròn|"
+    ("cuts", r"cắt\s+(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)(?:\s+(?P<n2>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?(?:\s+theo\s+(?:một\s+)?(?:thiết\s+diện\s+là\s+(?:một\s+)?)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|thiết\s+diện|đường\s+tròn|"
              r"hình\s+chữ\s+nhật|tam\s+giác(?:\s+cân)?)(?:\s+giao\s+tuyến)?)?(?![\w])"),
     # passive inline sphere cut shape after "bị cắt bởi" (only accepted by `_phan_cong_dung_nguon` when the preceding solid prefix parses whole)
     ("passive_cut_shape", r"theo\s+(?:một\s+)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|đường\s+tròn|thiết\s+diện)(?![\w])"),
@@ -9537,6 +9537,10 @@ def _phan_cong_dung_nguon(c: LoiGoi, calls: tuple[LoiGoi, ...], de: str = "") ->
     # a separate sentence "Mặt phẳng (P) cách tâm I …" names THIS sphere by its centre: that binds it like a kind word
     tam_neo = bool(not kc.co_truc and k.center is not None and len(tam) == 1
                    and (tam[0][1].groupdict().get("c") or tam[0][1].groupdict().get("c2")) == k.center)
+    cut_n2 = [m.groupdict().get("n2") for v, m in clauses if v == "cuts" and m.groupdict().get("n2")]
+    solid_quotes_joined = " ".join(solids[0].quotes)
+    if any(n2 != a.solid and n2 not in solid_quotes_joined for n2 in cut_n2):
+        return "SOURCE_OBJECT_MISMATCH"
     if ((not kinds and not (inline_sphere_conn is not None and not kc.co_truc) and not tam_neo)
             or any(_KIEU_CONG[x.lower()] != k.kind for x in kinds) or mo["mp"] not in (None, a.plane)
             or len(set(vai)) != len(vai) or (mo.groupdict().get("n") or a.solid) != a.solid or shapes - hop):

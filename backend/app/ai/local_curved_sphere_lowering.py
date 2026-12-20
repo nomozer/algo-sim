@@ -202,7 +202,7 @@ _CYL_PAR_AXIS_SECTION_RE = re.compile(
 _SPHERE_DIST_SECTION_RE = re.compile(
     rf"^\s*(?:bị\s+cắt\s+bởi\s+|(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+"
     rf"cách\s+(?:tâm\s+)?(?P<cpt>[A-Z][0-9]*'*)\s+(?:một\s+)?khoảng(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})"
-    rf"(?:\s+(?:cắt\s+(?:mặt|khối)\s+cầu(?:\s+theo\s+(?:một\s+)?(?:giao\s+tuyến\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?))?|"
+    rf"(?:\s+(?:cắt\s+(?:mặt|khối)\s+cầu(?:\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?(?:\s+theo\s+(?:một\s+)?(?:giao\s+tuyến\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?))?|"
     rf"theo\s+(?:một\s+)?(?:giao\s+tuyến\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?)))?\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
@@ -214,7 +214,7 @@ _INLINE_SPHERE_SEC_SPLIT_RE = re.compile(
 )
 
 _SPHERE_CENTER_SECTION_RE = re.compile(
-    r"^\s*Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+(?:đi\s+)?qua\s+tâm\s+(?P<cpt>[A-Z][0-9]*'*)\s+cắt\s+(?:mặt|khối)\s+cầu\s+theo\s+một\s+đường\s+tròn\s*[.?!]?\s*$",
+    r"^\s*Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+(?:đi\s+)?qua\s+tâm\s+(?P<cpt>[A-Z][0-9]*'*)\s+cắt\s+(?:mặt|khối)\s+cầu(?:\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?\s+theo\s+một\s+đường\s+tròn(?:\s+(?:giao\s+tuyến|thiết\s+diện))?\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
@@ -811,6 +811,8 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
             cpt_sec = m_sd.group("cpt").strip()
             if center_pt and cpt_sec != center_pt:
                 return None
+            if m_sd.group("snot") and notation and m_sd.group("snot").strip() != notation:
+                return None
             d_val = _compact_dim(m_sd.group("dist"))
             dim_tokens.append(d_val)
             derived_sections.append(
@@ -826,6 +828,11 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
             )
             sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": sq})
         elif m_sc2:
+            cpt_sec = m_sc2.group("cpt").strip()
+            if center_pt and cpt_sec != center_pt:
+                return None
+            if m_sc2.group("snot") and notation and m_sc2.group("snot").strip() != notation:
+                return None
             derived_sections.append(
                 {
                     "section_id": "td",
@@ -920,13 +927,24 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                 gs.rstrip(".,;: ")
                 if len(sub_quotes) > 1
                 and (
-                    not re.search(r"(?:khối|hình|mặt)\s+(?:trụ|nón|cầu)|thiết\s+diện", sq_clean, re.IGNORECASE)
+                    not re.search(r"(?:khối|hình|mặt)\s+(?:trụ|nón|cầu)|thiết\s+diện|giao\s+tuyến", sq_clean, re.IGNORECASE)
                     or not re.search(r"\b(?:tính|tìm|xác\s+định)\b", sq_clean, re.IGNORECASE)
                 )
                 and gs.rstrip(".,;: ") in problem_text
                 else sq_clean
             )
             sq_low = sq_clean.lower()
+            gq_low = goal_quote.lower()
+            sq_targets_section = (
+                "thiết diện" in sq_low
+                or "đường tròn giao tuyến" in sq_low
+                or "giao tuyến" in sq_low
+                or (
+                    len(sub_quotes) > 1
+                    and not re.search(r"(?:khối|hình|mặt)\s+(?:trụ|nón|cầu)", sq_low)
+                    and ("thiết diện" in gq_low or "đường tròn giao tuyến" in gq_low or "giao tuyến" in gq_low)
+                )
+            )
             gid = f"q{len(math_goals) + 1}"
             if re.search(r"t[ỉỷ]\s+số\s+thể\s+tích", sq_low) and has_subsolid:
                 math_goals.append(
@@ -948,7 +966,7 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                         "quote": goal_quote,
                     }
                 )
-            elif ("thiết diện" in sq_low or "đường tròn giao tuyến" in sq_low or "giao tuyến" in sq_low) and (
+            elif sq_targets_section and (
                 derived_sections
                 or (stype in _CURVED_AXIAL_KINDS and "thiết diện qua trục" in sq_low)
                 or (diam_axial_endpoints is not None and _CONE_DIAM_SECTION_GOAL_PLANE_RE.search(sq_clean))
