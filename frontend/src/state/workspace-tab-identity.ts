@@ -320,6 +320,67 @@ export interface AdjacentProjectedTabsResult<T extends { readonly resourceKey: s
  * Xác định tab liền kề bên trái / bên phải theo đúng thứ tự hiển thị trên TabBar (Stage F1).
  * Không chuyển vòng từ tab cuối về tab đầu và vô hiệu hóa ở hai đầu hoặc khi thiếu tab hợp lệ.
  */
+const sampleNormalizedTitleMap = new Map<string, string>();
+for (const sample of ALL_SAMPLE_META) {
+  if (sample.visibility !== "public") continue;
+  const normTitle = normalizeStatement(sample.title);
+  if (normTitle && !sampleNormalizedTitleMap.has(normTitle)) {
+    sampleNormalizedTitleMap.set(normTitle, sample.id);
+  }
+}
+
+/**
+ * Xác định mã bài mẫu công khai chính tắc (`sample.id`) cho một bản ghi lịch sử, kể cả bản sao cũ
+ * được lưu với khoá `h...` của phiên bản trước khi số bước bài mẫu thay đổi (vd 6 bước → 5 bước).
+ * Tuyệt đối không nhận nhầm bài toán live người học tự nhập (`a...`/`s...`, có `originalInput`,
+ * hoặc mang `route_d_simulation`/`dynamic_construction`).
+ */
+export function resolveCanonicalPublicSampleIdForHistoryItem(item: {
+  readonly id: string;
+  readonly sampleId?: string | null;
+  readonly title?: string | null;
+  readonly originalInput?: string | null;
+  readonly envelope?: SimulationEnvelope | null;
+}): string | null {
+  if (item.sampleId) {
+    const byExplicit =
+      sampleMetaById(item.sampleId) ?? resolveSampleByRouteToken(item.sampleId);
+    if (byExplicit && byExplicit.visibility === "public") return byExplicit.id;
+  }
+  const byToken = sampleMetaById(item.id) ?? resolveSampleByRouteToken(item.id);
+  if (byToken && byToken.visibility === "public") return byToken.id;
+
+  const hasOriginalInput = Boolean(normalizeStatement(item.originalInput));
+  if (hasOriginalInput) return null;
+  if (item.id.startsWith("a") || item.id.startsWith("s")) return null;
+
+  const env = item.envelope as
+    | (SimulationEnvelope & { route_d_simulation?: unknown; dynamic_construction?: unknown })
+    | null
+    | undefined;
+  if (env?.route_d_simulation || env?.dynamic_construction) return null;
+
+  const byHistory = ALL_SAMPLE_META.find(
+    (s) => s.visibility === "public" && s.historyId === item.id,
+  );
+  if (byHistory) return byHistory.id;
+
+  const stmtNorm = normalizeStatement(env?.problem_statement ?? env?.description ?? null);
+  if (stmtNorm) {
+    const byStmt = sampleNormalizedStatementMap.get(stmtNorm);
+    if (byStmt) {
+      const meta = sampleMetaById(byStmt);
+      if (meta && meta.visibility === "public") return meta.id;
+    }
+  }
+  const titleNorm = normalizeStatement(item.title ?? env?.title ?? null);
+  if (titleNorm) {
+    const byTitle = sampleNormalizedTitleMap.get(titleNorm);
+    if (byTitle) return byTitle;
+  }
+  return null;
+}
+
 export function resolveAdjacentProjectedTabs<T extends { readonly resourceKey: string }>(
   displayedTabs: readonly T[],
   activeResourceKey: string | null | undefined,

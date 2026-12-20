@@ -1002,7 +1002,7 @@ def open_saved_simulation(
             "readOnly": False,
             "item": {
                 "id": hist.history_key,
-                "sampleId": hist.sample_id,
+                "sampleId": refresh_meta.get("sampleId") if refresh_meta.get("sampleId") is not None else hist.sample_id,
                 "title": hist.title,
                 "simulationId": hist.simulation_id,
                 "domain": hist.domain,

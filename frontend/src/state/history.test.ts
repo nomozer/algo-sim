@@ -8,11 +8,13 @@ import {
   historyIdOf,
   memoryStorage,
   newAttemptId,
+  refreshLocalGuestHistoryItem,
   refreshServerHistoryItem,
   touchServerHistory,
   upsertServerHistory,
   type StorageLike,
 } from "./history";
+import { resolveCanonicalPublicSampleIdForHistoryItem } from "./workspace-tab-identity";
 import type { SimulationEnvelope } from "../simulations/types";
 import { normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
 
@@ -460,6 +462,76 @@ describe("Safe lazy refresh for outdated historical simulations (§VIII)", () =>
     expect(r1.status).toBe("skipped");
     expect(r1.reason).toBe("TEACHER_STEP_EDITS");
     expect(r2).toEqual(r1);
+    fetchSpy.mockRestore();
+  });
+
+  it("identifies legacy public sample copies even with old hash IDs while keeping live learner submissions distinct, and single-flights guest local refresh", async () => {
+    const legacySampleEnv: SimulationEnvelope = {
+      ...envelope("generic.semantic_program", { spec_version: "1.0" }, "Khoảng cách từ điểm A đến mặt phẳng nghiêng (SBC)"),
+      domain: "geometry",
+      problem_statement:
+        "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, cạnh AB = 3, BC = 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABC) và SA = 6. Xác định hình chiếu vuông góc H của A lên mặt phẳng (SBC) và tính khoảng cách d(A, (SBC)).",
+    };
+    expect(
+      resolveCanonicalPublicSampleIdForHistoryItem({
+        id: "h_old_6step_hash",
+        sampleId: null,
+        title: legacySampleEnv.title,
+        originalInput: null,
+        envelope: legacySampleEnv,
+      }),
+    ).toBe("khoang-cach-diem-mat-phang-nghieng");
+
+    // Live learner submission with explicit originalInput or `a...` attempt key must NOT be treated as a catalog sample
+    expect(
+      resolveCanonicalPublicSampleIdForHistoryItem({
+        id: "a1234567890abcdef1234567890abcdef",
+        sampleId: null,
+        title: legacySampleEnv.title,
+        originalInput: legacySampleEnv.problem_statement ?? null,
+        envelope: legacySampleEnv,
+      }),
+    ).toBeNull();
+
+    // sampleId persists cleanly across put() -> list() -> updateInPlace()
+    const store = createHistoryStore(memoryStorage());
+    const rec = store.record(legacySampleEnv, null, "h_old_6step_hash");
+    store.updateInPlace?.(rec.id, { sampleId: "khoang-cach-diem-mat-phang-nghieng" });
+    expect(store.list()[0]?.sampleId).toBe("khoang-cach-diem-mat-phang-nghieng");
+
+    // Concurrent guest local refreshes single-flight to a single POST /api/history/refresh-local
+    let guestFetchCount = 0;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      guestFetchCount += 1;
+      const url = typeof input === "string" ? input : input.toString();
+      expect(url).toBe("/api/history/refresh-local");
+      return new Response(
+        JSON.stringify({
+          status: "refreshed",
+          cacheState: "hit",
+          cacheVersion: "181",
+          policyVersion: "181:route-d:dyn:newhash12345",
+          envelope: legacySampleEnv,
+        }),
+        { status: 200 },
+      );
+    });
+    const guestItem = {
+      id: "a_guest_01",
+      simulationId: "generic.semantic_program",
+      originalInput: "Cho tứ diện đều S.ABC cạnh 6a. Tính bán kính mặt cầu nội tiếp tứ diện.",
+      cacheVersion: "181",
+      policyVersion: "181:route-d:dyn:000000000000",
+    };
+    const [g1, g2] = await Promise.all([
+      refreshLocalGuestHistoryItem(guestItem),
+      refreshLocalGuestHistoryItem(guestItem),
+    ]);
+    expect(guestFetchCount).toBe(1);
+    expect(g1.ok).toBe(true);
+    expect(g1.status).toBe("refreshed");
+    expect(g1.policyVersion).toBe("181:route-d:dyn:newhash12345");
+    expect(g2).toEqual(g1);
     fetchSpy.mockRestore();
   });
 });

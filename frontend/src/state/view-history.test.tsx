@@ -3,8 +3,8 @@ import App from "../App";
 import { renderReadyHtml } from "../test-source";
 import { registerAllSimulations } from "../simulations";
 import type { SimulationEnvelope } from "../simulations/types";
-import { useAppStore } from "./store";
-import { __resetHistoryForTest } from "./history";
+import { reconcileHistoryItemInBackground, useAppStore } from "./store";
+import { __resetHistoryForTest, historyStore } from "./history";
 import { offlineCatalog } from "../data/offline-catalog";
 
 /**
@@ -111,6 +111,59 @@ describe("(9) MỞ LẠI TỪ LỊCH SỬ — zero-AI, khôi phục tiến độ
     useAppStore.getState().reopenFromHistory("khong-ton-tai");
     expect(useAppStore.getState().view).toBe("home");
     expect(useAppStore.getState().active).toBeNull();
+  });
+
+  it("bài mẫu lỗi thời trong lịch sử khách (vd bản 6 bước cũ có HC) tự nâng cấp tại chỗ sang bản chuẩn 5 bước mà không cần gọi live AI và không ghi đè bài giáo viên chỉnh sửa", async () => {
+    const store = () => useAppStore.getState();
+    const canonicalEntry = offlineCatalog().find(
+      (c) => c.id === "khoang-cach-diem-mat-phang-nghieng",
+    )!;
+    const stale6StepEnv = JSON.parse(JSON.stringify(canonicalEntry.envelope)) as SimulationEnvelope & {
+      scene3d: { objects: Array<Record<string, unknown>>; events: Array<Record<string, unknown>> };
+    };
+    stale6StepEnv.problem_statement = canonicalEntry.problemText;
+    // Inject synthetic obsolete HC segment simulating pre-fix 6-step snapshot
+    stale6StepEnv.scene3d.objects.push({
+      id: "seg_HC_legacy",
+      type: "segment",
+      label: "HC",
+      from: "H",
+      to: "C",
+    });
+
+    const staleRec = historyStore.record(stale6StepEnv, null, "h_legacy_6step_dist");
+    historyStore.rename(staleRec.id, "Bài khoảng cách em lưu");
+    historyStore.setPinned(staleRec.id, true);
+    const createdAtBefore = historyStore.list()[0]!.createdAt;
+    useAppStore.setState({ history: historyStore.list() });
+
+    // Reopen from history -> immediately reconciles to canonical verified sample without live AI call
+    store().reopenFromHistory(staleRec.id);
+    await reconcileHistoryItemInBackground(staleRec.id);
+
+    const upgradedList = historyStore.list();
+    expect(upgradedList).toHaveLength(1);
+    expect(upgradedList[0]!.id).toBe(staleRec.id);
+    expect(upgradedList[0]!.createdAt).toBe(createdAtBefore);
+    expect(upgradedList[0]!.title).toBe("Bài khoảng cách em lưu");
+    expect(upgradedList[0]!.pinned).toBe(true);
+    expect(upgradedList[0]!.sampleId).toBe("khoang-cach-diem-mat-phang-nghieng");
+
+    const activeObjs = (
+      (store().active?.envelope as { scene3d?: { objects?: Array<{ id?: string; label?: string }> } })
+        ?.scene3d?.objects ?? []
+    );
+    expect(activeObjs.some((o) => o.id === "seg_HC_legacy" || o.label === "HC")).toBe(false);
+
+    // Teacher-protected copy must NEVER be overwritten
+    const protRec = historyStore.record(stale6StepEnv, null, "h_teacher_protected_sample");
+    historyStore.updateInPlace?.(protRec.id, { protectedReason: "TEACHER_STEP_EDITS" });
+    await reconcileHistoryItemInBackground(protRec.id);
+    const protAfter = historyStore.list().find((x) => x.id === protRec.id)!;
+    const protObjs = (
+      (protAfter.envelope as { scene3d?: { objects?: Array<{ id?: string }> } })?.scene3d?.objects ?? []
+    );
+    expect(protObjs.some((o) => o.id === "seg_HC_legacy")).toBe(true);
   });
 });
 

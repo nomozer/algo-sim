@@ -1618,6 +1618,14 @@ class TouchHistoryBody(BaseModel):
     visualMode: str | None = Field(default=None, max_length=8)
 
 
+class RefreshLocalHistoryBody(BaseModel):
+    historyKey: str = Field(min_length=1, max_length=80)
+    originalInput: str = Field(min_length=10, max_length=20000)
+    legacySimulationId: str = Field(default="generic.semantic_program", max_length=80)
+    legacyCacheVersion: str | None = Field(default=None, max_length=16)
+    legacyPolicyVersion: str | None = Field(default=None, max_length=64)
+
+
 def _iso_utc(dt: datetime) -> str:
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
@@ -1647,7 +1655,7 @@ def _history_public(
     return {
         "id": row.history_key,
         "schemaVersion": 1,
-        "sampleId": row.sample_id,
+        "sampleId": meta.get("sampleId") if meta.get("sampleId") is not None else row.sample_id,
         "title": row.title,
         "simulationId": row.simulation_id,
         "domain": row.domain,
@@ -1753,6 +1761,8 @@ def upsert_learning_history(
         batch_protected_teacher_history_keys,
         current_history_versions,
         evaluate_history_refresh_eligibility,
+        load_canonical_public_sample,
+        scene3d_content_digest,
     )
     from app.ai.response_projection import resolve_audience_for_user
 
@@ -1761,6 +1771,11 @@ def upsert_learning_history(
     protected_keys = batch_protected_teacher_history_keys(caller.db, user.id, [body.id])
     req_cv = (body.cacheVersion or "").strip() or None
     req_pv = (body.policyVersion or "").strip() or None
+    if req_pv is None and body.sampleId:
+        canonical_sample = load_canonical_public_sample(body.sampleId)
+        if canonical_sample is not None and scene3d_content_digest(body.envelope) == canonical_sample["digest"]:
+            req_cv = req_cv or cur_cv
+            req_pv = canonical_sample["revision"]
     if existing is not None:
         was_hidden = existing.history_hidden_at is not None
         keep_hidden = bool(body.hidden and was_hidden)
@@ -1838,6 +1853,104 @@ def upsert_learning_history(
     return {"item": _history_public(row, audience=audience, refresh_meta=meta)}
 
 
+@router.post("/history/refresh-local")
+async def refresh_local_guest_history(
+    body: RefreshLocalHistoryBody,
+    request: Request,
+    caller: Caller = Depends(get_caller),
+):
+    """Làm mới lười an toàn cho bản ghi lịch sử cục bộ của khách (0 trừ lượt thử khách).
+
+    - Giới hạn tốc độ chặt theo IP (`history_refresh_local`); chỉ chấp nhận bản ghi hình học cũ
+      có `legacyPolicyVersion` khác chính sách hiện hành (hoặc thiếu).
+    - Tái sử dụng `SimulationCache` hợp lệ, kiểm chứng liên tục trước khi trả về, và luôn chiếu
+      theo quyền `student` (Mode A zero-leak); trả `preserved_legacy` nếu làm mới thất bại.
+    """
+    from app.accounts.history_refresh import (
+        current_history_versions,
+        is_valid_history_key,
+        validate_refreshed_geometry_envelope,
+    )
+    from app.ai.response_projection import project_api_response_for_role
+    from app.main import _analyze_hybrid_route, hybrid_route_mode
+
+    enforce_not_in_maintenance(caller.db, caller.user)
+    _consume_auth_rate_limit("history_refresh_local", request, body.historyKey)
+    if not is_valid_history_key(body.historyKey):
+        raise HTTPException(400, "Mã bản ghi lịch sử không hợp lệ.")
+    if body.legacySimulationId != "generic.semantic_program":
+        return {"status": "skipped", "reason": "NON_GEOMETRY"}
+
+    cur_cv, cur_pv = current_history_versions()
+    leg_cv = (body.legacyCacheVersion or "").strip() or None
+    leg_pv = (body.legacyPolicyVersion or "").strip() or None
+    if leg_cv == cur_cv and leg_pv == cur_pv:
+        return {
+            "status": "up_to_date",
+            "reason": None,
+            "cacheVersion": cur_cv,
+            "policyVersion": cur_pv,
+        }
+
+    prompt = body.originalInput.strip()
+    if len(prompt) < 10:
+        return {"status": "skipped", "reason": "MISSING_ORIGINAL_INPUT"}
+
+    try:
+        resp = await _analyze_hybrid_route(
+            text=prompt,
+            mode=hybrid_route_mode(),
+            api_key=None,
+            algosim_session=None,
+        )
+    except Exception:
+        return {
+            "status": "preserved_legacy",
+            "reason": "REFRESH_EXECUTION_ERROR",
+            "cacheVersion": cur_cv,
+            "policyVersion": cur_pv,
+        }
+
+    if getattr(resp, "status_code", 500) != 200:
+        return {
+            "status": "preserved_legacy",
+            "reason": f"HTTP_{getattr(resp, 'status_code', 500)}",
+            "cacheVersion": cur_cv,
+            "policyVersion": cur_pv,
+        }
+
+    try:
+        raw_payload = json.loads(resp.body.decode("utf-8"))
+    except Exception:
+        return {
+            "status": "preserved_legacy",
+            "reason": "INVALID_JSON",
+            "cacheVersion": cur_cv,
+            "policyVersion": cur_pv,
+        }
+
+    ok_valid, valid_reason = validate_refreshed_geometry_envelope(raw_payload)
+    if not ok_valid:
+        return {
+            "status": "preserved_legacy",
+            "reason": valid_reason,
+            "cacheVersion": cur_cv,
+            "policyVersion": cur_pv,
+        }
+
+    projected_payload = project_api_response_for_role(raw_payload, audience="student")
+    cache_state = resp.headers.get("X-Algosim-Cache", "none") if hasattr(resp, "headers") else "none"
+    return {
+        "status": "refreshed",
+        "reason": None,
+        "cacheState": cache_state,
+        "cacheVersion": cur_cv,
+        "policyVersion": cur_pv,
+        "envelope": projected_payload.get("envelope"),
+        "rawAnalyzePayload": projected_payload,
+    }
+
+
 @router.post("/history/{history_key}/refresh")
 async def refresh_learning_history_entry(
     history_key: str,
@@ -1845,12 +1958,13 @@ async def refresh_learning_history_entry(
 ):
     """Làm mới lười an toàn một mô phỏng lịch sử đã lỗi thời theo phiên bản dựng hình hiện hành.
 
-    - Không trừ hạn mức phân tích ngày; ưu tiên tái sử dụng `SimulationCache` hợp lệ.
-    - Tự động bỏ qua bài mẫu thư viện, bài đã được giáo viên chỉnh sửa/duyệt bước dựng,
-      hoặc bản ghi không phải hình học; không bao giờ chạm tới `shared_simulations`.
-    - Kiểm chứng tính liên tục của kết quả mới trước khi ghi đè tại chỗ; giữ nguyên
-      `history_key`, `created_at`, `original_input`, `title`, `visual_mode`, `history_hidden_at`
-      và không làm mất dữ liệu cũ nếu làm mới thất bại.
+    - Đối với bài mẫu thư viện (`canonical_sample`) chưa bị giáo viên chỉnh sửa: đối chiếu và cập nhật
+      trực tiếp từ danh mục bài mẫu đã kiểm chứng (0 gọi pipeline live, 0 trừ hạn mức).
+    - Đối với bài toán sinh tự động (`live_pipeline`): không trừ hạn mức ngày, ưu tiên tái sử dụng
+      `SimulationCache`, kiểm chứng liên tục trước khi ghi đè tại chỗ, bảo toàn dữ liệu cũ nếu thất bại.
+    - Tuyệt đối không ghi đè bài đã được giáo viên chỉnh sửa/duyệt (`TEACHER_STEP_EDITS`), miền ngoài
+      hình học hoặc `shared_simulations`.
+    - Giữ nguyên `history_key`, `created_at`, `original_input`, `title`, `visual_mode`, `history_hidden_at`.
     """
     from app.accounts.history_refresh import (
         batch_protected_teacher_history_keys,
@@ -1859,6 +1973,7 @@ async def refresh_learning_history_entry(
         evaluate_history_refresh_eligibility,
         extract_prompt_for_refresh,
         is_valid_history_key,
+        load_canonical_public_sample,
         validate_refreshed_geometry_envelope,
     )
     from app.ai.response_projection import project_api_response_for_role, resolve_audience_for_user
@@ -1900,6 +2015,82 @@ async def refresh_learning_history_entry(
             "status": "up_to_date",
             "reason": None,
             "item": _history_public(row, audience=audience, refresh_meta=meta),
+        }
+
+    # Nhánh 1 (§5.1): Bản sao lịch sử của bài mẫu thư viện đã lỗi thời → cập nhật từ danh mục chuẩn,
+    # KHÔNG chạy lại pipeline live và vẫn giữ nguyên danh tính bản ghi lịch sử.
+    if meta.get("refreshKind") == "canonical_sample" and meta.get("sampleId"):
+        canonical = load_canonical_public_sample(meta["sampleId"])
+        if canonical is None:
+            return {
+                "status": "preserved_legacy",
+                "reason": "CANONICAL_SAMPLE_UNAVAILABLE",
+                "item": _history_public(row, audience=audience, refresh_meta=meta),
+            }
+        if not lock_user_for_library_mutation(caller.db, user.id):
+            raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
+        fresh_row = caller.db.execute(
+            select(LearningHistoryEntry).where(
+                LearningHistoryEntry.user_id == user.id,
+                LearningHistoryEntry.history_key == history_key,
+            )
+        ).scalar_one_or_none()
+        if fresh_row is None:
+            raise HTTPException(404, "Không tìm thấy mục lịch sử.")
+        protected_recheck = batch_protected_teacher_history_keys(caller.db, user.id, [fresh_row.history_key])
+        if fresh_row.history_key in protected_recheck:
+            meta_re = evaluate_history_refresh_eligibility(
+                fresh_row,
+                current_cache_version=cur_cv,
+                current_policy_version=cur_pv,
+                teacher_protected_keys=protected_recheck,
+            )
+            return {
+                "status": "skipped",
+                "reason": meta_re["protectedReason"] or "TEACHER_STEP_EDITS",
+                "item": _history_public(fresh_row, audience=audience, refresh_meta=meta_re),
+            }
+        refreshed_env = dict(canonical["envelope"])
+        if fresh_row.title and fresh_row.title.strip():
+            refreshed_env["title"] = fresh_row.title.strip()
+        new_step_count = int(canonical["step_count"] or count_scene_steps(refreshed_env))
+        clamped_cursor = min(max(0, fresh_row.last_cursor), max(0, new_step_count - 1)) if new_step_count > 0 else 0
+        now = _view_time(caller.db, user.id)
+        fresh_row.sample_id = canonical["id"]
+        fresh_row.envelope_json = json.dumps(refreshed_env, ensure_ascii=False)
+        fresh_row.simulation_id = str(refreshed_env.get("simulation_id") or fresh_row.simulation_id)
+        fresh_row.step_count = new_step_count if new_step_count > 0 else fresh_row.step_count
+        fresh_row.last_cursor = clamped_cursor
+        fresh_row.cache_version = cur_cv
+        fresh_row.policy_version = canonical["revision"]
+        fresh_row.updated_at = now
+        if new_step_count > 0:
+            saved_links = (
+                caller.db.execute(
+                    select(SavedSimulation).where(
+                        SavedSimulation.user_id == user.id,
+                        SavedSimulation.source_kind == "personal_history",
+                        SavedSimulation.source_ref == fresh_row.history_key,
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            for sl in saved_links:
+                sl.step_count = new_step_count
+                sl.updated_at = now
+        caller.db.flush()
+        updated_meta = evaluate_history_refresh_eligibility(
+            fresh_row,
+            current_cache_version=cur_cv,
+            current_policy_version=cur_pv,
+            teacher_protected_keys=protected_recheck,
+        )
+        return {
+            "status": "refreshed",
+            "reason": None,
+            "cacheState": "canonical_sample",
+            "item": _history_public(fresh_row, audience=audience, refresh_meta=updated_meta),
         }
 
     prompt = extract_prompt_for_refresh(row)
@@ -1963,7 +2154,7 @@ async def refresh_learning_history_entry(
     if fresh_row is None:
         raise HTTPException(404, "Không tìm thấy mục lịch sử.")
     protected_recheck = batch_protected_teacher_history_keys(caller.db, user.id, [fresh_row.history_key])
-    if fresh_row.history_key in protected_recheck or fresh_row.sample_id is not None:
+    if fresh_row.history_key in protected_recheck:
         meta_re = evaluate_history_refresh_eligibility(
             fresh_row,
             current_cache_version=cur_cv,
@@ -1972,7 +2163,7 @@ async def refresh_learning_history_entry(
         )
         return {
             "status": "skipped",
-            "reason": meta_re["protectedReason"] or "PROTECTED",
+            "reason": meta_re["protectedReason"] or "TEACHER_STEP_EDITS",
             "item": _history_public(fresh_row, audience=audience, refresh_meta=meta_re),
         }
 

@@ -318,18 +318,26 @@ def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # 
             last_viewed_at=legacy_created,
             history_hidden_at=None,
         )
-        # 5. Curated public sample history row -> MUST NOT be overwritten
+        # 5. Outdated public sample history row (old 6-step copy with legacy hash, NULL sample_id,
+        #    matching canonical sample problem_statement) -> MUST upgrade from verified canonical catalog (0 live AI)
+        stale_sample_env = dict(legacy_env)
+        stale_sample_env["title"] = "Khoảng cách từ điểm A đến mặt phẳng nghiêng (SBC)"
+        stale_sample_env["problem_statement"] = (
+            "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, cạnh AB = 3, BC = 4, "
+            "cạnh bên SA vuông góc với mặt phẳng đáy (ABC) và SA = 6. "
+            "Xác định hình chiếu vuông góc H của A lên mặt phẳng (SBC) và tính khoảng cách d(A, (SBC))."
+        )
         row_sample = LearningHistoryEntry(
             user_id=uid,
             history_key=sample_key,
-            sample_id="thiet-dien-chop",
-            title="Thiết diện hình chóp",
+            sample_id=None,
+            title="Khoảng cách từ điểm A đến mặt phẳng nghiêng (SBC)",
             simulation_id=legacy_env["simulation_id"],
             domain="geometry",
-            envelope_json=json.dumps(legacy_env, ensure_ascii=False),
+            envelope_json=json.dumps(stale_sample_env, ensure_ascii=False),
             original_input=None,
-            last_cursor=1,
-            step_count=4,
+            last_cursor=5,
+            step_count=6,
             visual_mode="3d",
             cache_version=None,
             policy_version=None,
@@ -338,7 +346,28 @@ def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # 
             last_viewed_at=legacy_created,
             history_hidden_at=None,
         )
-        db.add_all([row_main, row_hidden, row_fail, row_teacher, row_sample])
+        # 6. Same CACHE_VERSION ("181") but older content-revision policy_version -> MUST be flagged outdated
+        same_cv_key = "a_same_cv_old_rev"
+        row_same_cv = LearningHistoryEntry(
+            user_id=uid,
+            history_key=same_cv_key,
+            sample_id=None,
+            title="Bài cùng CACHE_VERSION khác revision",
+            simulation_id=legacy_env["simulation_id"],
+            domain="geometry",
+            envelope_json=json.dumps(legacy_env, ensure_ascii=False),
+            original_input=real_prompt,
+            last_cursor=1,
+            step_count=4,
+            visual_mode="3d",
+            cache_version=CACHE_VERSION,
+            policy_version=f"{CACHE_VERSION}:route-d:dyn:000000000000",
+            created_at=legacy_created,
+            updated_at=legacy_created,
+            last_viewed_at=legacy_created,
+            history_hidden_at=None,
+        )
+        db.add_all([row_main, row_hidden, row_fail, row_teacher, row_sample, row_same_cv])
         db.flush()
         orig_main_pk = row_main.id
         orig_legacy_json = row_fail.envelope_json
@@ -396,8 +425,11 @@ def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # 
     assert by_id[legacy_key]["protectedReason"] is None
     assert by_id[teacher_key]["refreshEligible"] is False
     assert by_id[teacher_key]["protectedReason"] == "TEACHER_STEP_EDITS"
-    assert by_id[sample_key]["refreshEligible"] is False
-    assert by_id[sample_key]["protectedReason"] == "PUBLIC_SAMPLE"
+    assert by_id[sample_key]["refreshEligible"] is True
+    assert by_id[sample_key]["sampleId"] == "khoang-cach-diem-mat-phang-nghieng"
+    assert by_id[sample_key]["protectedReason"] is None
+    assert by_id[same_cv_key]["refreshEligible"] is True
+    assert by_id[same_cv_key]["cacheVersion"] == CACHE_VERSION
 
     # B. Plain reopen POST /api/history (no cacheVersion/policyVersion) preserves stale markers
     reopen_post = client.post(
@@ -506,14 +538,102 @@ def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # 
         assert f_row.envelope_json == orig_legacy_json
         assert f_row.cache_version == "160"
 
-    # G. Teacher-edited & Public Sample rows are skipped and never overwritten
+    # G. Teacher-edited rows are skipped and never overwritten
     ref_teacher = client.post(f"/api/history/{teacher_key}/refresh")
     assert ref_teacher.status_code == 200
     assert ref_teacher.json()["status"] == "skipped"
     assert ref_teacher.json()["reason"] == "TEACHER_STEP_EDITS"
 
+    # H. Outdated PUBLIC_SAMPLE history row upgrades directly from verified canonical catalog (0 live AI)
     ref_sample = client.post(f"/api/history/{sample_key}/refresh")
     assert ref_sample.status_code == 200
-    assert ref_sample.json()["status"] == "skipped"
-    assert ref_sample.json()["reason"] == "PUBLIC_SAMPLE"
+    sample_body = ref_sample.json()
+    assert sample_body["status"] == "refreshed", sample_body
+    assert sample_body["cacheState"] == "canonical_sample"
+    sample_item = sample_body["item"]
+    assert sample_item["id"] == sample_key
+    assert sample_item["sampleId"] == "khoang-cach-diem-mat-phang-nghieng"
+    assert sample_item["stepCount"] == 5
+    assert sample_item["lastCursor"] == 4
+    assert sample_item["refreshEligible"] is False
+    sample_objs = sample_item["envelope"]["scene3d"]["objects"]
+    assert not any("HC" in str(o.get("id", "")) or str(o.get("label", "")) == "HC" for o in sample_objs if isinstance(o, dict))
+    # Idempotent second call on canonical sample -> up_to_date
+    ref_sample_again = client.post(f"/api/history/{sample_key}/refresh")
+    assert ref_sample_again.status_code == 200
+    assert ref_sample_again.json()["status"] == "up_to_date"
+
+    # I. Same CACHE_VERSION with older content-revision policy upgrades cleanly via cache
+    ref_same_cv = client.post(f"/api/history/{same_cv_key}/refresh")
+    assert ref_same_cv.status_code == 200
+    assert ref_same_cv.json()["status"] == "refreshed"
+    assert ref_same_cv.json()["item"]["policyVersion"] == _effective_route_d_cache_policy()
+
+    # J. Guest local history refresh endpoint (`POST /api/history/refresh-local`): 0 guest trials deducted,
+    #    Mode A student zero-leak projection, /api/health exposes cacheVersion & policyVersion (without runtime key)
+    health_res = api.get("/api/health")
+    assert health_res.status_code == 200
+    health_json = health_res.json()
+    assert health_json["cacheVersion"] == CACHE_VERSION
+    assert health_json["policyVersion"] == _effective_route_d_cache_policy()
+    assert "runtime" not in health_json
+
+    guest_client = api
+    guest_ref = guest_client.post(
+        "/api/history/refresh-local",
+        json={
+            "historyKey": "a_guest_legacy_01",
+            "originalInput": real_prompt,
+            "legacySimulationId": "generic.semantic_program",
+            "legacyCacheVersion": CACHE_VERSION,
+            "legacyPolicyVersion": f"{CACHE_VERSION}:route-d:dyn:000000000000",
+        },
+    )
+    assert guest_ref.status_code == 200
+    guest_body = guest_ref.json()
+    assert guest_body["status"] == "refreshed", guest_body
+    assert guest_body["cacheVersion"] == CACHE_VERSION
+    assert guest_body["policyVersion"] == _effective_route_d_cache_policy()
+    assert isinstance(guest_body["envelope"]["scene3d"]["objects"], list)
+    # Guest failure preserves legacy safely
+    guest_fail = guest_client.post(
+        "/api/history/refresh-local",
+        json={
+            "historyKey": "a_guest_fail_01",
+            "originalInput": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và chiều cao SO = 2a. Tính bán kính mặt cầu nội tiếp hình chóp S.ABCD.",
+            "legacySimulationId": "generic.semantic_program",
+            "legacyCacheVersion": "160",
+            "legacyPolicyVersion": "160:route-d",
+        },
+    )
+    assert guest_fail.status_code == 200
+    assert guest_fail.json()["status"] == "preserved_legacy"
+
+
+def test_sqlite_init_db_adds_missing_history_version_columns(tmp_path):
+    """Legacy local SQLite dev DB (missing cache_version/policy_version) upgrades cleanly on init_db()."""
+    from sqlalchemy import create_engine, text
+    from app.persistence.db import init_db
+
+    db_file = tmp_path / "legacy_local.db"
+    eng = create_engine(f"sqlite:///{db_file}")
+    with eng.begin() as conn:
+        conn.execute(
+            text(
+                "CREATE TABLE learning_history_entries ("
+                "id INTEGER PRIMARY KEY, user_id INTEGER, history_key VARCHAR(80), "
+                "sample_id VARCHAR(80), title VARCHAR(240), simulation_id VARCHAR(80), "
+                "domain VARCHAR(40), envelope_json TEXT, original_input TEXT, "
+                "last_cursor INTEGER, step_count INTEGER, visual_mode VARCHAR(8), "
+                "created_at DATETIME, updated_at DATETIME, last_viewed_at DATETIME)"
+            )
+        )
+    init_db(eng)
+    with eng.connect() as conn:
+        cols = {r[1] for r in conn.execute(text("PRAGMA table_info(learning_history_entries)")).fetchall()}
+    assert "cache_version" in cols
+    assert "policy_version" in cols
+    eng.dispose()
+
+
 

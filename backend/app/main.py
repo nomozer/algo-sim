@@ -1601,6 +1601,8 @@ def health():
         "localSlmModel": local_stat["localSlmModel"],
         "extractionBackend": local_stat["extractionBackend"],
         "aiAvailable": ai_available,
+        "cacheVersion": CACHE_VERSION,
+        "policyVersion": _effective_route_d_cache_policy(),
         "maintenanceMode": bool(sys_settings.get("maintenanceMode", False)),
         "allowNewRegistrations": bool(sys_settings.get("allowNewRegistrations", True)),
     }

@@ -18,6 +18,8 @@ export interface ServerHealth {
   localSlmReady?: boolean;
   localSlmModel?: string | null;
   routeMode?: string;
+  cacheVersion?: string | null;
+  policyVersion?: string | null;
   maintenanceMode?: boolean;
   allowNewRegistrations?: boolean;
 }
@@ -397,6 +399,16 @@ export function resetHealthCache(): void {
   cachedHealthValue = null;
   cachedHealthExpiresAt = 0;
   inFlightHealthPromise = null;
+}
+
+export function getCachedServerRuntimeVersions(): {
+  readonly cacheVersion: string;
+  readonly policyVersion: string;
+} | null {
+  const cv = typeof cachedHealthValue?.cacheVersion === "string" ? cachedHealthValue.cacheVersion.trim() : "";
+  const pv = typeof cachedHealthValue?.policyVersion === "string" ? cachedHealthValue.policyVersion.trim() : "";
+  if (!cv || !pv) return null;
+  return { cacheVersion: cv, policyVersion: pv };
 }
 
 function raceWithAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T | null> {

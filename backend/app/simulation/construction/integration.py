@@ -14,7 +14,9 @@ from __future__ import annotations
 import os
 import time
 from copy import deepcopy
+from functools import lru_cache
 from hashlib import sha256
+from pathlib import Path
 from typing import Any, Literal
 
 from . import INTEGRATION_ADAPTER_VERSION
@@ -29,12 +31,44 @@ VALID_DYNAMIC_MODES = frozenset({"off", "shadow", "experimental"})
 
 
 
+@lru_cache(maxsize=1)
+def _construction_runtime_content_digest() -> str:
+    """Short cross-platform (LF-normalized) content digest of construction & presentation runtime modules.
+
+    Ensures any meaningful change to construction planning, grounding, continuity, or presentation
+    automatically advances `dynamic_cache_policy_suffix()` even within the same `CACHE_VERSION`,
+    preventing stale `SimulationCache` or `LearningHistoryEntry` rows from masquerading as current.
+    """
+    base = Path(__file__).resolve().parent
+    files = (
+        base / "bridge.py",
+        base / "educational_presentation.py",
+        base / "graph.py",
+        base / "operators.py",
+        base / "planner.py",
+        base / "presentation_adapter.py",
+        base / "state.py",
+        base.parent / "geometry_functions" / "construction_continuity.py",
+    )
+    h = sha256()
+    for path in files:
+        h.update(path.name.encode("utf-8"))
+        h.update(b"\x00")
+        try:
+            raw = path.read_bytes().replace(b"\r\n", b"\n")
+        except OSError:
+            raw = b""
+        h.update(raw)
+        h.update(b"\x00")
+    return h.hexdigest()[:12]
+
+
 def dynamic_cache_policy_suffix() -> str:
     """Suffix of `main.ROUTE_D_CACHE_POLICY`: `""` unless this process serves dynamic plans (`experimental`), so the
     default policy stays `"<CACHE_VERSION>:route-d"`. Otherwise a short hash of everything that shapes the attached
-    plans (adapter, planner, search engine, operator contract, answer comparator), so rows with and without plans — or
-    from another planner / comparator — never answer each other. Admission capacity is NOT identity: a response whose
-    plans were skipped for a transient reason is never cached (see `TRANSIENT_SKIP_CODES`)."""
+    plans (adapter, planner, search engine, operator contract, answer comparator, and runtime module content), so rows
+    from another planner, comparator, or presentation revision never answer each other. Admission capacity is NOT
+    identity: a response whose plans were skipped for a transient reason is never cached (see `TRANSIENT_SKIP_CODES`)."""
     if resolve_dynamic_construction_mode() != "experimental":
         return ""
     from . import PRESENTATION_STEP_GRAPH_SCHEMA, SCENE3D_BRIDGE_VERSION, VERIFIED_INPUT_BRIDGE_VERSION
@@ -47,9 +81,9 @@ def dynamic_cache_policy_suffix() -> str:
     engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
     simfirst_mode = (os.getenv("AXO_SIMULATION_FIRST_MODE") or "on").strip().lower()
     m1_fp = compute_model1_semantic_fingerprint()
-    # Every version that shapes the CACHED envelope: a Scene3D change without a new suffix served stale broken scenes
-    # (run final-runtime-closure, Tier C browser, rows written before the dihedral-ray fix). Model 2 (`trained_policy`)
-    # can change which alternative plans are found: its pin + controller join the identity (`""` when off ⇒ unchanged).
+    # Every version that shapes the CACHED envelope: a Scene3D or presentation change without a new suffix served
+    # stale broken scenes (same CACHE_VERSION across passes). Model 2 (`trained_policy`) can change which alternative
+    # plans are found: its pin + controller join the identity (`""` when off ⇒ unchanged).
     parts = (
         INTEGRATION_ADAPTER_VERSION,
         VERIFIED_INPUT_BRIDGE_VERSION,
@@ -63,6 +97,7 @@ def dynamic_cache_policy_suffix() -> str:
         simfirst_mode,
         "student-construction-bundle/1",
         m1_fp,
+        _construction_runtime_content_digest(),
     )
     m2 = trained_policy_cache_identity()
     ident = "|".join(parts + ((m2,) if m2 else ()))

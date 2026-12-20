@@ -25,6 +25,8 @@ import {
 } from "../data/sample-loader";
 import {
   docPhanHoiPhanTich,
+  fetchHealth,
+  getCachedServerRuntimeVersions,
   getEnvelopeServerVersions,
   type SimulationApiError,
   type ClientFailureContract,
@@ -65,6 +67,7 @@ import {
   normalizeStatement,
   PROBLEM_DRAFT_STORAGE_KEY,
   PROBLEM_PROCESSING_RECORDS_KEY,
+  refreshLocalGuestHistoryItem,
   refreshServerHistoryItem,
   sceneDigestOf,
   stripStatusPrefixesFromTitle,
@@ -87,6 +90,7 @@ import {
   getWorkspaceTabResourceKey,
   LIBRARY_RESOURCE_KEY,
   LIBRARY_TAB_ID,
+  resolveCanonicalPublicSampleIdForHistoryItem,
 } from "./workspace-tab-identity";
 import type {
   SimAction,
@@ -1960,6 +1964,9 @@ export const useAppStore = create<AppState>((set, get) => {
       });
       if (openTab) {
         get().activateWorkspaceTab(openTab.id);
+        if (histItem) {
+          void reconcileHistoryItemInBackground(histItem.id);
+        }
         return;
       }
       if (histItem) {
@@ -3096,23 +3103,30 @@ export const useAppStore = create<AppState>((set, get) => {
             title: normalizedSkipTitle.trim() || "Mô phỏng 3D",
           }
         : historyStore.record(savedEnvelope, statementInput, sampleId ? undefined : recordId);
-      if (!options?.skipHistoryRecord && useAuthStore.getState().user !== null) {
-        const hasScene3d = Boolean((env as { scene3d?: unknown }).scene3d);
-        const stepCount = hasScene3d ? 0 : (mod.timeline ? mod.timeline.stepCount(initialState) : 0);
-        const srvVer = getEnvelopeServerVersions(env);
-        if (srvVer && historyStore.updateInPlace) {
+      if (!options?.skipHistoryRecord) {
+        const srvVer = getEnvelopeServerVersions(env) ?? (resolvedSampleId ? null : getCachedServerRuntimeVersions());
+        if (historyStore.updateInPlace && (srvVer || resolvedSampleId)) {
           historyStore.updateInPlace(item.id, {
-            cacheVersion: srvVer.cacheVersion,
-            policyVersion: srvVer.policyVersion,
+            ...(resolvedSampleId ? { sampleId: resolvedSampleId } : {}),
+            ...(srvVer
+              ? {
+                  cacheVersion: srvVer.cacheVersion,
+                  policyVersion: srvVer.policyVersion,
+                }
+              : {}),
             refreshEligible: false,
           });
         }
-        void upsertServerHistory(item as HistoryItem, {
-          sampleId: resolvedSampleId,
-          stepCount,
-          cacheVersion: srvVer?.cacheVersion ?? undefined,
-          policyVersion: srvVer?.policyVersion ?? undefined,
-        });
+        if (useAuthStore.getState().user !== null) {
+          const hasScene3d = Boolean((env as { scene3d?: unknown }).scene3d);
+          const stepCount = hasScene3d ? 0 : (mod.timeline ? mod.timeline.stepCount(initialState) : 0);
+          void upsertServerHistory(item as HistoryItem, {
+            sampleId: resolvedSampleId,
+            stepCount,
+            cacheVersion: srvVer?.cacheVersion ?? undefined,
+            policyVersion: srvVer?.policyVersion ?? undefined,
+          });
+        }
       }
       const resolvedTitle = item.title?.trim() || env.title?.trim() || "Mô phỏng 3D";
       const activeEnv =
@@ -3633,14 +3647,52 @@ export const useAppStore = create<AppState>((set, get) => {
       const item = historyStore.list().find((x) => x.id === id);
       if (!item) return;
       const savedCursor = item.lastCursor;
+      const isTeacherProtected = item.protectedReason === "TEACHER_STEP_EDITS";
+      const canonicalSampleId = isTeacherProtected
+        ? null
+        : resolveCanonicalPublicSampleIdForHistoryItem(item);
       // History opens its own saved statement; matching catalog geometry cannot recover missing original wording.
-      // Bản ghi là bài mẫu chỉ khi CHÍNH nó mang bằng chứng: không có đề người học, khoá biên dịch của bài mẫu và dấu
-      // `problem_statement` mà lần mở bài mẫu tường minh đã ghi (`loadEnvelope`). Bản ghi cũ không dấu vẫn là "thiếu đề".
+      // Bản ghi là bài mẫu khi mang bằng chứng rõ (`sampleId`, khoá biên dịch bài mẫu, hoặc bản sao mẫu cũ khớp đề gốc).
       const matchedSampleMeta = item.originalInput ? undefined : sampleMetaByHistoryId(item.id);
       const sampleId =
-        matchedSampleMeta && matchedSampleMeta.problemText === item.envelope.problem_statement
+        canonicalSampleId ??
+        (matchedSampleMeta && matchedSampleMeta.problemText === item.envelope.problem_statement
           ? matchedSampleMeta.id
-          : undefined;
+          : undefined);
+
+      // Nếu là bản sao lịch sử của bài mẫu thư viện và bản chuẩn hiện hành đã sẵn trong bộ nhớ,
+      // đối chiếu đồng bộ ngay trước khi dựng để tuyệt đối không nháy bản cũ (vd bản 6 bước cũ có HC).
+      let effectiveEnvelope = item.envelope;
+      let effectiveCursor = savedCursor;
+      let upgradedSampleSync = false;
+      if (canonicalSampleId && !isTeacherProtected) {
+        const cachedCanonical = getCachedSampleEnvelope(canonicalSampleId);
+        if (cachedCanonical && sceneDigestOf(cachedCanonical) !== sceneDigestOf(item.envelope)) {
+          const canonicalMeta = sampleMetaById(canonicalSampleId);
+          const stampedCanonical: SimulationEnvelope =
+            canonicalMeta?.problemText && !cachedCanonical.problem_statement
+              ? { ...cachedCanonical, problem_statement: canonicalMeta.problemText }
+              : cachedCanonical;
+          const stepTotal = countEnvelopeSceneSteps(stampedCanonical);
+          effectiveCursor =
+            savedCursor !== null && stepTotal > 0
+              ? Math.min(Math.max(0, savedCursor), stepTotal - 1)
+              : savedCursor;
+          const updated = historyStore.updateInPlace?.(item.id, {
+            envelope: stampedCanonical,
+            title: item.customTitle || stampedCanonical.title || item.title,
+            simulationId: stampedCanonical.simulation_id,
+            sampleId: canonicalSampleId,
+            lastCursor: effectiveCursor,
+            refreshEligible: false,
+            protectedReason: null,
+          });
+          effectiveEnvelope = updated?.envelope ?? stampedCanonical;
+          upgradedSampleSync = true;
+          set({ history: historyStore.list() });
+        }
+      }
+
       const curState = get();
       const { tabs: effectiveTabs } = resolveEffectiveWorkspaceTabs({
         workspaceTabs: curState.workspaceTabs,
@@ -3655,17 +3707,22 @@ export const useAppStore = create<AppState>((set, get) => {
         historyId: item.id,
         title: item.title,
         originalInput: item.originalInput,
-        problemStatement: item.envelope.problem_statement ?? null,
-        envelope: item.envelope,
+        problemStatement: effectiveEnvelope.problem_statement ?? null,
+        envelope: effectiveEnvelope,
       });
-      if (existingTab && existingTab.active) {
-        const mod = getSimulation(item.envelope.simulation_id);
+      const existingTabMatchesEnvelope = Boolean(
+        existingTab?.active &&
+        !upgradedSampleSync &&
+        sceneDigestOf(existingTab.active.envelope) === sceneDigestOf(effectiveEnvelope),
+      );
+      if (existingTab && existingTab.active && existingTabMatchesEnvelope) {
+        const mod = getSimulation(effectiveEnvelope.simulation_id);
         let validatedOk = Boolean(mod);
         if (mod) {
           try {
             const check = mod.validateEnvelope
-              ? mod.validateEnvelope(item.envelope)
-              : mod.validateConfig(item.envelope.config);
+              ? mod.validateEnvelope(effectiveEnvelope)
+              : mod.validateConfig(effectiveEnvelope.config);
             validatedOk = check.ok;
           } catch {
             validatedOk = false;
@@ -3680,38 +3737,38 @@ export const useAppStore = create<AppState>((set, get) => {
           if (item.visualMode && get().visualMode !== item.visualMode) {
             get().setVisualMode(item.visualMode);
           }
+          void reconcileHistoryItemInBackground(item.id);
           return;
         }
       }
       // Envelope đã validate + engine tất định → 0 gọi AI, không đi pipeline.
       // Mở lại = cùng lần học: truyền chính ID bản ghi để không bị khoá lại theo nội dung (giữ ID qua reload/Back/Forward).
-      // Bài mẫu được khoá bằng `historyIdOf`, chính là `item.id` theo điều kiện trên.
-      get().loadEnvelope(item.envelope, sampleId, item.originalInput ?? undefined, item.id, {
+      get().loadEnvelope(effectiveEnvelope, sampleId, item.originalInput ?? undefined, item.id, {
         historyMode: opts?.historyMode,
+        ...(upgradedSampleSync ? { skipHistoryRecord: true, forceReplaceExistingTab: true } : {}),
       });
       if (get().active) {
-        if (savedCursor !== null) {
-          get().goToStep(savedCursor);
-          // Cảnh 3D có số bước dựng nhiều hơn `view_steps` 2D: giữ nguyên `savedCursor` trong `historyStore`
-          // để `AxoWorkspaceV62` khôi phục đúng bước dựng 3D mà không bị timeline 2D kẹp cụt.
+        if (effectiveCursor !== null) {
+          get().goToStep(effectiveCursor);
           const hasScene3d = Boolean(
-            (item.envelope as { scene3d?: unknown }).scene3d ||
-            (recoverCachedCatalogScene3D(item.envelope) as { scene3d?: unknown })?.scene3d,
+            (effectiveEnvelope as { scene3d?: unknown }).scene3d ||
+            (recoverCachedCatalogScene3D(effectiveEnvelope) as { scene3d?: unknown })?.scene3d,
           );
           if (hasScene3d) {
-            historyStore.touch(item.id, { lastCursor: savedCursor });
+            historyStore.touch(item.id, { lastCursor: effectiveCursor });
             set({ history: historyStore.list() });
           } else {
-            void recoverCatalogScene3DAsync(item.envelope)
+            void recoverCatalogScene3DAsync(effectiveEnvelope)
               .then((recovered) => {
                 if ((recovered as { scene3d?: unknown }).scene3d) {
-                  historyStore.touch(item.id, { lastCursor: savedCursor });
+                  historyStore.touch(item.id, { lastCursor: effectiveCursor });
                   const cur = get();
-                  if (cur.active?.envelope === item.envelope && cur.activeHistoryId === item.id) {
+                  if (cur.active?.envelope === effectiveEnvelope && cur.activeHistoryId === item.id) {
                     get().loadEnvelope(recovered, sampleId, item.originalInput ?? undefined, item.id, {
                       historyMode: "replace",
+                      forceReplaceExistingTab: true,
                     });
-                    get().goToStep(savedCursor);
+                    get().goToStep(effectiveCursor);
                   } else {
                     set({ history: historyStore.list() });
                   }
@@ -3722,82 +3779,8 @@ export const useAppStore = create<AppState>((set, get) => {
         }
         if (item.visualMode) get().setVisualMode(item.visualMode);
       }
-      // Làm mới lười an toàn cho bản ghi lịch sử cũ đã hết tương thích (0 trừ hạn mức, tái sử dụng cache,
-      // bỏ qua bài mẫu & bài đã được giáo viên chỉnh sửa, bảo toàn dữ liệu cũ nếu thất bại).
-      if (item.refreshEligible === true && !sampleId && useAuthStore.getState().user !== null) {
-        const targetHistoryId = item.id;
-        const targetOriginalInput = item.originalInput;
-        const targetVisualMode = item.visualMode;
-        const targetCursor = savedCursor;
-        void refreshServerHistoryItem(targetHistoryId)
-          .then((res) => {
-            if (!res.ok) return;
-            if (res.status !== "refreshed") {
-              historyStore.updateInPlace?.(targetHistoryId, {
-                refreshEligible: false,
-                protectedReason: res.reason ?? null,
-                ...(res.item?.cacheVersion !== undefined ? { cacheVersion: res.item.cacheVersion } : {}),
-                ...(res.item?.policyVersion !== undefined ? { policyVersion: res.item.policyVersion } : {}),
-              });
-              set({ history: historyStore.list() });
-              return;
-            }
-            let nextEnv: SimulationEnvelope | null = null;
-            if (res.rawAnalyzePayload) {
-              const parsed = docPhanHoiPhanTich(res.rawAnalyzePayload);
-              if (parsed && typeof parsed === "object" && "simulation_id" in parsed) {
-                nextEnv = parsed as SimulationEnvelope;
-              }
-            }
-            if (!nextEnv && res.item?.envelope) {
-              nextEnv = res.item.envelope;
-            }
-            if (!nextEnv) return;
-            const modCheck = getSimulation(nextEnv.simulation_id);
-            if (!modCheck) return;
-            try {
-              const chk = modCheck.validateEnvelope
-                ? modCheck.validateEnvelope(nextEnv)
-                : modCheck.validateConfig(nextEnv.config);
-              if (!chk.ok) return;
-            } catch {
-              return;
-            }
-            const nextCursor =
-              typeof res.item?.lastCursor === "number"
-                ? res.item.lastCursor
-                : targetCursor;
-            const updatedLocal = historyStore.updateInPlace?.(targetHistoryId, {
-              envelope: nextEnv,
-              title: res.item?.title || item.title,
-              simulationId: nextEnv.simulation_id,
-              lastCursor: nextCursor,
-              cacheVersion: res.item?.cacheVersion ?? null,
-              policyVersion: res.item?.policyVersion ?? null,
-              refreshEligible: false,
-              protectedReason: null,
-            });
-            set({ history: historyStore.list() });
-            const cur = get();
-            if (cur.activeHistoryId === targetHistoryId) {
-              const appliedEnv = updatedLocal?.envelope ?? nextEnv;
-              get().loadEnvelope(appliedEnv, undefined, targetOriginalInput ?? undefined, targetHistoryId, {
-                historyMode: "replace",
-                skipHistoryRecord: true,
-                forceReplaceExistingTab: true,
-              });
-              if (typeof nextCursor === "number") {
-                get().goToStep(nextCursor);
-              }
-              if (targetVisualMode) {
-                get().setVisualMode(targetVisualMode);
-              }
-            }
-          })
-          .catch(() => {
-            /* Giữ nguyên bản ghi cũ nếu làm mới gặp lỗi mạng */
-          });
-      }
+      // Làm mới lười an toàn thống nhất cho cả bài mẫu thư viện, bài live đăng nhập và lịch sử cục bộ khách.
+      void reconcileHistoryItemInBackground(item.id);
     },
 
     removeHistoryItem: (id) => {
@@ -4641,7 +4624,26 @@ export const useAppStore = create<AppState>((set, get) => {
         const histItem = entry.historyId
           ? historyItems.find((x) => x.id === entry.historyId)
           : undefined;
-        const rawEnv = histItem?.envelope ?? getCachedSampleEnvelope(entry.sampleId) ?? null;
+        const isTeacherProtected = histItem?.protectedReason === "TEACHER_STEP_EDITS";
+        const canonicalSampleFromHist =
+          histItem && !isTeacherProtected
+            ? resolveCanonicalPublicSampleIdForHistoryItem(histItem)
+            : null;
+        const inferredSampleMeta =
+          !entry.sampleId && !canonicalSampleFromHist && histItem && !histItem.originalInput
+            ? sampleMetaByHistoryId(histItem.id)
+            : undefined;
+        const inferredSampleId =
+          entry.sampleId ??
+          canonicalSampleFromHist ??
+          (inferredSampleMeta && inferredSampleMeta.problemText === histItem?.envelope.problem_statement
+            ? inferredSampleMeta.id
+            : null);
+        // Nếu là bài mẫu công khai chưa bị giáo viên chỉnh sửa và bản chuẩn đã nạp sẵn trong bộ nhớ,
+        // luôn ưu tiên bản chuẩn hiện hành thay vì bản sao lịch sử lỗi thời (vd 6 bước cũ có HC).
+        const cachedCanonicalSampleEnv =
+          inferredSampleId && !isTeacherProtected ? getCachedSampleEnvelope(inferredSampleId) : null;
+        const rawEnv = cachedCanonicalSampleEnv ?? histItem?.envelope ?? null;
         if (!rawEnv) {
           if (
             entry.sampleId &&
@@ -4661,16 +4663,6 @@ export const useAppStore = create<AppState>((set, get) => {
           }
           continue;
         }
-
-        const inferredSampleMeta =
-          !entry.sampleId && histItem && !histItem.originalInput
-            ? sampleMetaByHistoryId(histItem.id)
-            : undefined;
-        const inferredSampleId =
-          entry.sampleId ??
-          (inferredSampleMeta && inferredSampleMeta.problemText === histItem?.envelope.problem_statement
-            ? inferredSampleMeta.id
-            : null);
 
         const existingMatch = findMatchingOpenSimulationTab(nextTabs, {
           tabId: entry.id,
@@ -4851,6 +4843,13 @@ export const useAppStore = create<AppState>((set, get) => {
         };
       });
       persistWorkspaceSessionSnapshot(get());
+      // Đối chiếu nền mọi tab mô phỏng vừa khôi phục từ phiên cũ (bài mẫu, bài live đăng nhập hoặc lịch sử khách)
+      // để tab đã mở trước khi nâng cấp tự cập nhật tại chỗ mà không mất phiên hay trùng bản ghi.
+      for (const restoredTab of nextTabs) {
+        if (restoredTab.kind === "simulation" && restoredTab.historyId) {
+          void reconcileHistoryItemInBackground(restoredTab.historyId);
+        }
+      }
       if (
         snapshot.view === "workspace" &&
         !get().active &&
@@ -5154,8 +5153,361 @@ function syncServerHistoryForUser(nextId: number): void {
           navHistoryMode: "replace",
         });
       }
+    } else {
+      const curActiveHistoryId = useAppStore.getState().activeHistoryId;
+      if (curActiveHistoryId && syncedList.some((x) => x.id === curActiveHistoryId)) {
+        void reconcileHistoryItemInBackground(curActiveHistoryId);
+      }
     }
   });
+}
+
+function countEnvelopeSceneSteps(env: SimulationEnvelope | null | undefined): number {
+  const sc = (env as { scene3d?: { formation?: { steps?: unknown[] }; events?: unknown[] } } | null | undefined)?.scene3d;
+  if (sc && typeof sc === "object") {
+    if (Array.isArray(sc.formation?.steps) && sc.formation.steps.length > 0) {
+      return sc.formation.steps.length;
+    }
+    if (Array.isArray(sc.events) && sc.events.length > 0) {
+      return sc.events.length;
+    }
+  }
+  return 0;
+}
+
+const pendingReconcileHistoryTasks = new Map<string, Promise<void>>();
+
+function applyUpgradedHistoryEnvelopeInPlace(opts: {
+  readonly targetHistoryId: string;
+  readonly canonicalSampleId: string | null;
+  readonly nextEnv: SimulationEnvelope;
+  readonly originalInput: string | null;
+  readonly visualMode: VisualMode | null;
+  readonly nextCursor: number | null;
+}): void {
+  const { targetHistoryId, canonicalSampleId, nextEnv, originalInput, visualMode, nextCursor } = opts;
+  const modCheck = getSimulation(nextEnv.simulation_id);
+  if (!modCheck) return;
+  let validCfg: ConfigResult<unknown>;
+  try {
+    validCfg = modCheck.validateEnvelope
+      ? modCheck.validateEnvelope(nextEnv)
+      : modCheck.validateConfig(nextEnv.config);
+  } catch {
+    return;
+  }
+  if (!validCfg.ok) return;
+
+  const cur = useAppStore.getState();
+  const matchesActive =
+    cur.activeHistoryId === targetHistoryId ||
+    Boolean(canonicalSampleId && cur.activeSampleId === canonicalSampleId);
+
+  if (matchesActive) {
+    cur.loadEnvelope(
+      nextEnv,
+      canonicalSampleId ?? undefined,
+      originalInput ?? undefined,
+      targetHistoryId,
+      {
+        historyMode: "replace",
+        skipHistoryRecord: true,
+        forceReplaceExistingTab: true,
+      },
+    );
+    if (typeof nextCursor === "number") {
+      useAppStore.getState().goToStep(nextCursor);
+    }
+    if (visualMode) {
+      useAppStore.getState().setVisualMode(visualMode);
+    }
+    return;
+  }
+
+  // Cập nhật cả các tab đang mở ở nền để khi chuyển lại tab cũng thấy phiên bản mới nhất.
+  const hasMatchingInactiveTab = cur.workspaceTabs.some(
+    (t) =>
+      t.kind === "simulation" &&
+      (t.historyId === targetHistoryId ||
+        Boolean(canonicalSampleId && t.sampleId === canonicalSampleId)),
+  );
+  if (!hasMatchingInactiveTab) return;
+  let nextState: unknown;
+  try {
+    nextState = modCheck.init(validCfg.config);
+    if (typeof nextCursor === "number" && modCheck.timeline) {
+      const total = modCheck.timeline.stepCount(nextState);
+      if (nextCursor >= 0 && nextCursor <= total) {
+        nextState = modCheck.timeline.goToStep(nextState, nextCursor);
+      }
+    }
+  } catch {
+    return;
+  }
+  useAppStore.setState((s) => ({
+    workspaceTabs: s.workspaceTabs.map((t) => {
+      if (
+        t.kind !== "simulation" ||
+        (t.historyId !== targetHistoryId &&
+          !(canonicalSampleId && t.sampleId === canonicalSampleId))
+      ) {
+        return t;
+      }
+      return {
+        ...t,
+        sampleId: canonicalSampleId ?? t.sampleId,
+        active: {
+          moduleId: modCheck.id,
+          envelope: nextEnv,
+          config: validCfg.config,
+          state: nextState,
+          problemStatement: originalInput ?? nextEnv.problem_statement ?? t.active?.problemStatement ?? null,
+        },
+      };
+    }),
+  }));
+}
+
+export function reconcileHistoryItemInBackground(targetHistoryId: string): Promise<void> {
+  const existingTask = pendingReconcileHistoryTasks.get(targetHistoryId);
+  if (existingTask) return existingTask;
+
+  const task = (async (): Promise<void> => {
+    const item = historyStore.list().find((x) => x.id === targetHistoryId);
+    if (!item) return;
+    if (item.protectedReason === "TEACHER_STEP_EDITS" || item.protectedReason === "NON_GEOMETRY") {
+      return;
+    }
+
+    const isAuthed = useAuthStore.getState().user !== null;
+    const canonicalSampleId = resolveCanonicalPublicSampleIdForHistoryItem(item);
+
+    // 1. Bài mẫu công khai trong lịch sử (khách hoặc đã đăng nhập): luôn đối chiếu bản chuẩn đã kiểm chứng,
+    //    tuyệt đối không dùng pipeline live để sinh lại bài mẫu và không giữ bản sao 6 bước đã lỗi thời.
+    if (canonicalSampleId) {
+      try {
+        const loaded = await loadSampleById(canonicalSampleId);
+        if (loaded?.envelope) {
+          const canonicalMeta = sampleMetaById(canonicalSampleId);
+          const canonicalEnv: SimulationEnvelope =
+            canonicalMeta?.problemText && !loaded.envelope.problem_statement
+              ? { ...loaded.envelope, problem_statement: canonicalMeta.problemText }
+              : loaded.envelope;
+          const storedDigest = sceneDigestOf(item.envelope);
+          const canonicalDigest = sceneDigestOf(canonicalEnv);
+          const curState = useAppStore.getState();
+          const activeMatchesAndStale = Boolean(
+            curState.active &&
+              (curState.activeHistoryId === targetHistoryId ||
+                curState.activeSampleId === canonicalSampleId) &&
+              sceneDigestOf(curState.active.envelope) !== canonicalDigest,
+          );
+          if (storedDigest !== canonicalDigest || item.sampleId !== canonicalSampleId || activeMatchesAndStale) {
+            const stepTotal = countEnvelopeSceneSteps(canonicalEnv);
+            const nextCursor =
+              item.lastCursor !== null && stepTotal > 0
+                ? Math.min(Math.max(0, item.lastCursor), stepTotal - 1)
+                : item.lastCursor;
+            const updatedLocal = historyStore.updateInPlace?.(targetHistoryId, {
+              envelope: canonicalEnv,
+              title: item.customTitle || canonicalEnv.title || item.title,
+              simulationId: canonicalEnv.simulation_id,
+              sampleId: canonicalSampleId,
+              lastCursor: nextCursor,
+              refreshEligible: false,
+              protectedReason: null,
+            });
+            useAppStore.setState({ history: historyStore.list() });
+            applyUpgradedHistoryEnvelopeInPlace({
+              targetHistoryId,
+              canonicalSampleId,
+              nextEnv: updatedLocal?.envelope ?? canonicalEnv,
+              originalInput: null,
+              visualMode: item.visualMode,
+              nextCursor,
+            });
+          }
+          if (isAuthed && (item.refreshEligible === true || storedDigest !== canonicalDigest)) {
+            const srvRes = await refreshServerHistoryItem(targetHistoryId);
+            if (srvRes.ok && srvRes.item) {
+              historyStore.updateInPlace?.(targetHistoryId, {
+                sampleId: canonicalSampleId,
+                cacheVersion: srvRes.item.cacheVersion ?? null,
+                policyVersion: srvRes.item.policyVersion ?? null,
+                refreshEligible: false,
+                protectedReason: srvRes.status === "skipped" ? (srvRes.reason ?? null) : null,
+              });
+              useAppStore.setState({ history: historyStore.list() });
+            }
+          }
+        }
+      } catch {
+        /* Giữ nguyên dữ liệu hiện có nếu không tải được chunk bài mẫu */
+      }
+      return;
+    }
+
+    // 2. Bài toán sinh tự động — tài khoản đã đăng nhập: làm mới qua `/api/history/{id}/refresh` (0 trừ hạn mức).
+    if (isAuthed) {
+      let needsServerRefresh = item.refreshEligible === true;
+      if (!needsServerRefresh && item.domain === "geometry" && item.originalInput) {
+        const srvVer = getCachedServerRuntimeVersions();
+        if (
+          srvVer &&
+          (item.cacheVersion !== srvVer.cacheVersion || item.policyVersion !== srvVer.policyVersion)
+        ) {
+          needsServerRefresh = true;
+        }
+      }
+      if (!needsServerRefresh) return;
+      try {
+        const res = await refreshServerHistoryItem(targetHistoryId);
+        if (!res.ok) return;
+        if (res.status !== "refreshed") {
+          historyStore.updateInPlace?.(targetHistoryId, {
+            refreshEligible: false,
+            protectedReason: res.status === "skipped" ? (res.reason ?? null) : item.protectedReason ?? null,
+            ...(res.item?.cacheVersion !== undefined ? { cacheVersion: res.item.cacheVersion } : {}),
+            ...(res.item?.policyVersion !== undefined ? { policyVersion: res.item.policyVersion } : {}),
+          });
+          useAppStore.setState({ history: historyStore.list() });
+          return;
+        }
+        let nextEnv: SimulationEnvelope | null = null;
+        if (res.rawAnalyzePayload) {
+          const parsed = docPhanHoiPhanTich(res.rawAnalyzePayload);
+          if (parsed && typeof parsed === "object" && "simulation_id" in parsed) {
+            nextEnv = parsed as SimulationEnvelope;
+          }
+        }
+        if (!nextEnv && res.item?.envelope) {
+          nextEnv = res.item.envelope;
+        }
+        if (!nextEnv) return;
+        const modCheck = getSimulation(nextEnv.simulation_id);
+        if (!modCheck) return;
+        try {
+          const chk = modCheck.validateEnvelope
+            ? modCheck.validateEnvelope(nextEnv)
+            : modCheck.validateConfig(nextEnv.config);
+          if (!chk.ok) return;
+        } catch {
+          return;
+        }
+        const nextCursor =
+          typeof res.item?.lastCursor === "number" ? res.item.lastCursor : item.lastCursor;
+        const updatedLocal = historyStore.updateInPlace?.(targetHistoryId, {
+          envelope: nextEnv,
+          title: res.item?.title || item.title,
+          simulationId: nextEnv.simulation_id,
+          lastCursor: nextCursor,
+          cacheVersion: res.item?.cacheVersion ?? null,
+          policyVersion: res.item?.policyVersion ?? null,
+          refreshEligible: false,
+          protectedReason: null,
+        });
+        useAppStore.setState({ history: historyStore.list() });
+        applyUpgradedHistoryEnvelopeInPlace({
+          targetHistoryId,
+          canonicalSampleId: null,
+          nextEnv: updatedLocal?.envelope ?? nextEnv,
+          originalInput: item.originalInput,
+          visualMode: item.visualMode,
+          nextCursor,
+        });
+      } catch {
+        /* Giữ nguyên bản ghi cũ nếu làm mới gặp lỗi mạng */
+      }
+      return;
+    }
+
+    // 3. Bài toán sinh tự động — lịch sử cục bộ của khách (`localStorage`): đối chiếu phiên bản thực tế qua `/api/health`,
+    //    nếu lỗi thời hoặc khác revision cùng `CACHE_VERSION` thì làm mới qua `/api/history/refresh-local` (0 trừ lượt thử khách).
+    if (item.domain !== "geometry" || !item.originalInput || item.originalInput.trim().length < 10) {
+      return;
+    }
+    try {
+      let srvVer = getCachedServerRuntimeVersions();
+      if (!srvVer) {
+        const health = await fetchHealth();
+        if (health?.cacheVersion && health?.policyVersion) {
+          srvVer = { cacheVersion: health.cacheVersion, policyVersion: health.policyVersion };
+        }
+      }
+      if (!srvVer) return;
+      const isOutdated =
+        item.cacheVersion !== srvVer.cacheVersion || item.policyVersion !== srvVer.policyVersion;
+      if (!isOutdated) return;
+
+      const res = await refreshLocalGuestHistoryItem(item);
+      if (!res.ok) return;
+      if (res.status === "up_to_date") {
+        historyStore.updateInPlace?.(targetHistoryId, {
+          cacheVersion: res.cacheVersion ?? srvVer.cacheVersion,
+          policyVersion: res.policyVersion ?? srvVer.policyVersion,
+          refreshEligible: false,
+        });
+        useAppStore.setState({ history: historyStore.list() });
+        return;
+      }
+      if (res.status !== "refreshed") return;
+      let nextEnv: SimulationEnvelope | null = null;
+      if (res.rawAnalyzePayload) {
+        const parsed = docPhanHoiPhanTich(res.rawAnalyzePayload);
+        if (parsed && typeof parsed === "object" && "simulation_id" in parsed) {
+          nextEnv = parsed as SimulationEnvelope;
+        }
+      }
+      if (!nextEnv && res.envelope) {
+        nextEnv = res.envelope;
+      }
+      if (!nextEnv) return;
+      const modCheck = getSimulation(nextEnv.simulation_id);
+      if (!modCheck) return;
+      try {
+        const chk = modCheck.validateEnvelope
+          ? modCheck.validateEnvelope(nextEnv)
+          : modCheck.validateConfig(nextEnv.config);
+        if (!chk.ok) return;
+      } catch {
+        return;
+      }
+      const stepTotal = countEnvelopeSceneSteps(nextEnv);
+      const nextCursor =
+        item.lastCursor !== null && stepTotal > 0
+          ? Math.min(Math.max(0, item.lastCursor), stepTotal - 1)
+          : item.lastCursor;
+      const updatedLocal = historyStore.updateInPlace?.(targetHistoryId, {
+        envelope: nextEnv,
+        title: item.customTitle || item.title || nextEnv.title,
+        simulationId: nextEnv.simulation_id,
+        lastCursor: nextCursor,
+        cacheVersion: res.cacheVersion ?? srvVer.cacheVersion,
+        policyVersion: res.policyVersion ?? srvVer.policyVersion,
+        refreshEligible: false,
+        protectedReason: null,
+      });
+      useAppStore.setState({ history: historyStore.list() });
+      applyUpgradedHistoryEnvelopeInPlace({
+        targetHistoryId,
+        canonicalSampleId: null,
+        nextEnv: updatedLocal?.envelope ?? nextEnv,
+        originalInput: item.originalInput,
+        visualMode: item.visualMode,
+        nextCursor,
+      });
+    } catch {
+      /* Giữ nguyên bản ghi cũ của khách nếu máy chủ không khả dụng */
+    }
+  })();
+
+  pendingReconcileHistoryTasks.set(targetHistoryId, task);
+  void task.finally(() => {
+    if (pendingReconcileHistoryTasks.get(targetHistoryId) === task) {
+      pendingReconcileHistoryTasks.delete(targetHistoryId);
+    }
+  });
+  return task;
 }
 
 export function retryServerHistorySync(): boolean {

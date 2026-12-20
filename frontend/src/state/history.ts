@@ -123,12 +123,14 @@ export interface HistoryItem {
   pinnedAt?: number | null;
   /** V5: Tên hiển thị tùy chỉnh do người dùng đặt qua hành động Đổi tên. */
   customTitle?: string | null;
+  /** Mã bài mẫu thư viện chính tắc (nếu bản ghi xuất phát từ thư viện mẫu). */
+  sampleId?: string | null;
   /** Phiên bản cache/policy của máy chủ đã sinh bản ghi lịch sử này (null trên bản ghi cũ). */
   cacheVersion?: string | null;
   policyVersion?: string | null;
   /** Cờ máy chủ báo bản ghi cũ đủ điều kiện làm mới lười an toàn khi mở lại. */
   refreshEligible?: boolean;
-  /** Lý do bảo vệ không tự ghi đè (`PUBLIC_SAMPLE`, `TEACHER_STEP_EDITS`, `NON_GEOMETRY`, ...). */
+  /** Lý do bảo vệ không tự ghi đè (`TEACHER_STEP_EDITS`, `NON_GEOMETRY`, ...). */
   protectedReason?: string | null;
 }
 
@@ -289,6 +291,7 @@ export interface HistoryStore {
       envelope?: SimulationEnvelope;
       title?: string;
       simulationId?: string;
+      sampleId?: string | null;
       lastCursor?: number | null;
       cacheVersion?: string | null;
       policyVersion?: string | null;
@@ -670,6 +673,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
         lastViewedAt: item.lastViewedAt,
         lastCursor: item.lastCursor,
         visualMode: item.visualMode,
+        ...(item.sampleId !== undefined ? { sampleId: item.sampleId } : {}),
         ...(item.cacheVersion !== undefined ? { cacheVersion: item.cacheVersion } : {}),
         ...(item.policyVersion !== undefined ? { policyVersion: item.policyVersion } : {}),
         ...(item.refreshEligible !== undefined ? { refreshEligible: item.refreshEligible } : {}),
@@ -787,6 +791,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
         item.title = patch.title.trim() || item.title;
       }
       if (patch.simulationId) item.simulationId = patch.simulationId;
+      if (patch.sampleId !== undefined) item.sampleId = patch.sampleId;
       if (patch.lastCursor !== undefined) item.lastCursor = patch.lastCursor;
       if (patch.cacheVersion !== undefined) item.cacheVersion = patch.cacheVersion;
       if (patch.policyVersion !== undefined) item.policyVersion = patch.policyVersion;
@@ -1092,6 +1097,7 @@ export function fromServerHistoryDto(dto: ServerHistoryDto): HistoryItem | null 
     lastViewedAt: parseServerTimestamp(dto.lastViewedAt),
     lastCursor: typeof dto.lastCursor === "number" ? dto.lastCursor : null,
     visualMode: dto.visualMode === "3d" || dto.visualMode === "2d" ? dto.visualMode : null,
+    sampleId: typeof dto.sampleId === "string" && dto.sampleId.trim() ? dto.sampleId.trim() : null,
     cacheVersion: typeof dto.cacheVersion === "string" ? dto.cacheVersion : null,
     policyVersion: typeof dto.policyVersion === "string" ? dto.policyVersion : null,
     refreshEligible: Boolean(dto.refreshEligible),
@@ -1230,6 +1236,86 @@ export interface ServerHistoryRefreshResult {
 }
 
 const pendingServerRefreshes = new Map<string, Promise<ServerHistoryRefreshResult>>();
+const pendingLocalRefreshes = new Map<string, Promise<LocalGuestHistoryRefreshResult>>();
+
+export interface LocalGuestHistoryRefreshResult {
+  readonly ok: boolean;
+  readonly status: "refreshed" | "up_to_date" | "skipped" | "preserved_legacy" | "error";
+  readonly reason?: string | null;
+  readonly cacheState?: string | null;
+  readonly cacheVersion?: string | null;
+  readonly policyVersion?: string | null;
+  readonly envelope?: SimulationEnvelope | null;
+  readonly rawAnalyzePayload?: unknown;
+}
+
+export async function refreshLocalGuestHistoryItem(
+  item: Pick<HistoryItem, "id" | "simulationId" | "originalInput" | "cacheVersion" | "policyVersion">,
+  signal?: AbortSignal,
+): Promise<LocalGuestHistoryRefreshResult> {
+  const prompt = (item.originalInput ?? "").trim();
+  if (!prompt || prompt.length < 10) {
+    return { ok: true, status: "skipped", reason: "MISSING_ORIGINAL_INPUT" };
+  }
+  const existing = pendingLocalRefreshes.get(item.id);
+  if (existing) return existing;
+  const task = (async (): Promise<LocalGuestHistoryRefreshResult> => {
+    try {
+      const r = await fetch("/api/history/refresh-local", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        signal,
+        body: JSON.stringify({
+          historyKey: item.id,
+          originalInput: prompt,
+          legacySimulationId: item.simulationId || "generic.semantic_program",
+          legacyCacheVersion: item.cacheVersion ?? null,
+          legacyPolicyVersion: item.policyVersion ?? null,
+        }),
+      });
+      if (!r.ok) {
+        return { ok: false, status: "error", reason: `HTTP_${r.status}` };
+      }
+      const body = (await r.json().catch(() => null)) as {
+        status?: string;
+        reason?: string | null;
+        cacheState?: string | null;
+        cacheVersion?: string | null;
+        policyVersion?: string | null;
+        envelope?: SimulationEnvelope | null;
+        rawAnalyzePayload?: unknown;
+      } | null;
+      if (!body || typeof body !== "object") {
+        return { ok: false, status: "error", reason: "INVALID_RESPONSE" };
+      }
+      const st = body.status;
+      if (st === "refreshed" || st === "up_to_date" || st === "skipped" || st === "preserved_legacy") {
+        return {
+          ok: true,
+          status: st,
+          reason: body.reason ?? null,
+          cacheState: body.cacheState ?? null,
+          cacheVersion: typeof body.cacheVersion === "string" ? body.cacheVersion : null,
+          policyVersion: typeof body.policyVersion === "string" ? body.policyVersion : null,
+          envelope: body.envelope && typeof body.envelope === "object" ? body.envelope : null,
+          rawAnalyzePayload: body.rawAnalyzePayload,
+        };
+      }
+      return { ok: false, status: "error", reason: "UNKNOWN_STATUS" };
+    } catch {
+      return { ok: false, status: "error", reason: signal?.aborted ? "ABORTED" : "NETWORK" };
+    }
+  })();
+  pendingLocalRefreshes.set(item.id, task);
+  try {
+    return await task;
+  } finally {
+    if (pendingLocalRefreshes.get(item.id) === task) {
+      pendingLocalRefreshes.delete(item.id);
+    }
+  }
+}
 
 export async function refreshServerHistoryItem(
   id: string,

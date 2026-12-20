@@ -622,6 +622,7 @@ export function LibraryView({
       if (out.status === "personal_history" && out.historyItem) {
         let h = out.historyItem;
         let openEnv = h.envelope as unknown as SimulationEnvelope;
+        let upgradedFromRefresh = false;
         const inVisibleHistory = historyStore.list().some((x) => x.id === h.id);
         if (h.refreshEligible === true) {
           const refRes = await refreshServerHistoryItem(h.id);
@@ -638,6 +639,7 @@ export function LibraryView({
             }
             if (upgraded) {
               openEnv = upgraded;
+              upgradedFromRefresh = true;
               if (refRes.item) {
                 h = {
                   ...h,
@@ -668,13 +670,14 @@ export function LibraryView({
         }
         loadEnvelope(
           openEnv,
-          undefined,
+          h.sampleId ?? undefined,
           h.originalInput ?? undefined,
           h.id,
           {
             skipHistoryRecord: !inVisibleHistory,
             savedItemId: item.id,
             initialStepIndex: typeof h.lastCursor === "number" ? h.lastCursor : null,
+            forceReplaceExistingTab: upgradedFromRefresh,
           },
         );
         if (useAppStore.getState().active) {

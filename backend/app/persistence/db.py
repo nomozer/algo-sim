@@ -215,12 +215,33 @@ def sqlite_owns_schema(target_engine) -> bool:
     return target_engine.dialect.name == "sqlite"
 
 
+def _ensure_sqlite_compat_columns(eng) -> None:
+    """Bổ sung cột phiên bản lịch sử cho file SQLite dev cũ (chỉ SQLite; PostgreSQL luôn qua Alembic)."""
+    from sqlalchemy import text
+
+    try:
+        with eng.begin() as conn:
+            cols = {
+                str(r[1])
+                for r in conn.execute(text("PRAGMA table_info(learning_history_entries)")).fetchall()
+            }
+            if not cols:
+                return
+            if "cache_version" not in cols:
+                conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN cache_version VARCHAR(16)"))
+            if "policy_version" not in cols:
+                conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN policy_version VARCHAR(64)"))
+    except Exception:
+        # Không chặn khởi động nếu bảng chưa tồn tại hoặc engine chỉ-đọc.
+        pass
+
+
 def init_db(target_engine=None) -> None:
     """Tạo schema trên DB ephemeral SQLite (idempotent — checkfirst mặc định).
 
     QUYỀN SỞ HỮU SCHEMA THEO DIALECT (DB-HARDEN-2):
     - SQLite (test offline, dev nhanh): create_all() là LƯỚI AN TOÀN — tạo bảng
-      còn thiếu, KHÔNG bao giờ ALTER bảng cũ.
+      còn thiếu và chỉ bổ sung các cột tương thích lịch sử cục bộ khi thiếu.
     - PostgreSQL (deploy bền): **no-op có chủ đích**. Nguồn tạo & tiến hoá schema
       DUY NHẤT là **Alembic** (`alembic upgrade head`, chạy ở entrypoint Docker
       TRƯỚC khi app khởi động). Runtime KHÔNG được lặng lẽ create_all() — schema
@@ -231,6 +252,7 @@ def init_db(target_engine=None) -> None:
         from . import classroom_models, library_models, sharing_models, step_edit_models  # noqa: F401
 
         Base.metadata.create_all(eng)
+        _ensure_sqlite_compat_columns(eng)
 
 
 def db_dialect() -> str:
