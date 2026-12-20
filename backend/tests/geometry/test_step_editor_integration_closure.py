@@ -656,7 +656,7 @@ def test_ic4_alembic_handoff_migration_upgrade_downgrade_zero_drift(tmp_path):
     assert {"step_edit_sessions", "step_edit_revisions", "step_edit_feedback"} <= table_names
     assert {"classrooms", "assignments", "classroom_sessions", "practice_sessions", "class_memberships"} <= table_names
     with mig_engine.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "a4d7e2b9c5f1"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "d3f8b2a1c6e4"
         assert conn.execute(text("SELECT COUNT(*) FROM users WHERE email = 'seed-step@algosim.edu.vn'")).scalar_one() == 1
         for tbl in ("classrooms", "class_memberships", "assignments", "practice_sessions", "classroom_sessions"):
             assert conn.execute(text(f"SELECT COUNT(*) FROM {tbl}")).scalar_one() == 1, f"{tbl} lost rows"

@@ -697,12 +697,12 @@ def bridge_verified_facts_to_construction_input(
                 center_lbl = str((primary_curved or {}).get("center") or "O")
                 apex_lbl = str(
                     (primary_curved or {}).get("top")
-                    or (f"{center_lbl}'" if curved_kc.kind == "cylinder" else ("S_ax" if center_lbl != "S_ax" else "T_ax"))
+                    or (f"{center_lbl}'" if curved_kc.vai_dinh != "đỉnh" else ("S_ax" if center_lbl != "S_ax" else "T_ax"))
                 )
                 if ck == "axial_section":
                     curved_planes.append({"plane_id": sec_pl_id, "kind": "axial_section", "plane": pl_raw})
                 elif ck == "parallel_to_axis_at_distance":
-                    if curved_kc.kind != "cylinder":
+                    if curved_kc.vai_dinh == "đỉnh":
                         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "SOURCE_OBJECT_MISMATCH", "Parallel-to-axis section at distance applies to cylinders.", None, None, (), tuple(kh.calls))
                     curved_planes.append({
                         "plane_id": sec_pl_id,

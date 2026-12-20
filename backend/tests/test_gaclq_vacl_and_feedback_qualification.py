@@ -211,9 +211,9 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
         (ctx_s2_32, _editable_step_ids(ctx_s2_32)[0], "Hạ hình chiếu vuông góc H của A lên (SBC)"),
         (ctx23, _editable_step_ids(ctx23)[0], "Gọi I là trung điểm của đoạn thẳng TG"),
     ]
-    # Mediator plane on a real axis-intersection plan: every downstream step depends on the sphere's foundation great
-    # circle, which the step editor cannot recompute yet (same on HEAD for this plan; the old passing case was the
-    # redundant mediator plane through an on-axis midpoint, no longer built). It must fail closed and never train.
+    # Mediator plane phrasing edit on a real axis-intersection plan: after retiring the standalone
+    # `sphere_foundation_great_circle` renderer helper, downstream recomputation succeeds cleanly as a
+    # phrasing-only equivalent alternative and MUST still never enter Model 2 preference training.
     out_bis = apply_verified_b7b_step_edit(
         ctx42,
         step_id=_bisector_step_42,
@@ -224,8 +224,10 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
         training_permission=True,
         method_cost_comparison=None,
     )
-    assert out_bis.verified_record.classification == "UNSUPPORTED_CONTRACT"
-    assert out_bis.verified_record.diagnostic_code == "UNSUPPORTED_DOWNSTREAM_RECOMPUTE"
+    assert out_bis.verified_record.l0_l4_passed is True
+    assert out_bis.verified_record.downstream_verified is True
+    assert out_bis.verified_record.classification == "VERIFIED_EQUIVALENT_ALTERNATIVE"
+    assert out_bis.verified_record.diagnostic_code == "PHRASING_ONLY_EQUIVALENT"
     assert out_bis.eligibility_receipt.eligible is False
     assert extract_98d_preference_samples(ctx42, out_bis)["preference_samples"] == []
     for ctx_p, sid_p, instr_p in phrasing_cases:

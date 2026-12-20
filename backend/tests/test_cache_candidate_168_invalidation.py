@@ -133,8 +133,13 @@ def test_c168_invalidates_stale_167_cache_and_serves_great_circle_sphere_foundat
             env = body["envelope"]
             sc = env["alternative_plans"][0]["scene3d"]
             by_id = {o["id"]: o for o in sc["objects"]}
-            assert "circ_great_circle_sph_out" in by_id
-            assert by_id["circ_great_circle_sph_out"]["visual_role"] == "construction_helper"
+            # Final Consolidation §8 retired standalone renderer-helper great-circle steps (`circ_great_circle_*`):
+            # spheres render as full 3D shells with equator directly in Scene3D.
+            assert "sph_out" in by_id
+            assert by_id["sph_out"].get("type") == "curved_solid"
+            assert by_id["sph_out"].get("curved_kind") == "ball"
+            assert by_id["sph_out"].get("sphere_kind") == "circumscribed"
+            assert "circ_great_circle_sph_out" not in by_id
 
         with TestClient(M.app) as stu_client:
             sign_in(stu_client, role=Role.STUDENT)

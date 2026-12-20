@@ -6082,8 +6082,8 @@ _CUM_HOI = {
     "ask_distance_point_plane": [
         (_cum(rf"{_KC}\s+(?:từ\s+)?(?:(?:điểm|đỉnh)\s+)?(?<![\w'.])(?P<p>{_P1})(?![\w'])\s+(?:đến|tới)\s+{_mat_cum('m')}"),
          lambda m, a, k: m["p"] == a.point and _cung_mat(_mat_cua(m, "m", k), a.plane)),
-        (_cum(rf"(?:{_KC}\s+)?(?-i:d)\s*\(\s*(?P<p>{_P1})\s*[,;]\s*{_mat_cum('m')}\s*\)"),
-         lambda m, a, k: m["p"] == a.point and _cung_mat(_mat_cua(m, "m", k), a.plane)),
+        (_cum(rf"(?:{_KC}\s+)?(?-i:d)\s*\(\s*(?P<dp>{_P1})\s*[,;]\s*{_mat_cum('dm')}\s*\)"),
+         lambda m, a, k: m["dp"] == a.point and _cung_mat(_mat_cua(m, "dm", k), a.plane)),
         (_cum(rf"(?:độ dài\s+)?(?:chiều cao|đường cao)(?:\s+(?:hạ\s+)?từ\s+(?:đỉnh\s+)?(?<![\w'.])(?P<hp>{_P1})(?![\w']))?(?:\s+của)?{_khoi_cum('hk')}"),
          _chieu_cao_khoi_khop)],
     "ask_distance_lines": [

@@ -394,7 +394,7 @@ def _build_curved_initial_frame(
         eff_top_lbl: str | None = None
         if isinstance(h_rad, Fraction):
             eff_top_lbl = top_lbl or (
-                f"{center_lbl}'" if internal_kind == "cylinder" else ("S_ax" if center_lbl != "S_ax" else "T_ax")
+                f"{center_lbl}'" if kc.vai_dinh != "đỉnh" else ("S_ax" if center_lbl != "S_ax" else "T_ax")
             )
             T_pt = E.Vec3(Fraction(0), Fraction(0), h_rad)
             points[eff_top_lbl] = T_pt
@@ -430,7 +430,7 @@ def _build_curved_initial_frame(
                 return _fail("CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Curved axial section requires rational radius and height.")
             planes[pl_id] = E.Plane3(O_pt, E.Vec3(Fraction(0), Fraction(1), Fraction(0)))
         elif cp_kind == "parallel_to_axis_at_distance":
-            if internal_kind != "cylinder":
+            if not kc.co_truc or kc.vai_dinh == "đỉnh":
                 return _fail("SOURCE_OBJECT_MISMATCH", "Parallel-to-axis section applies to cylinders.")
             if not isinstance(h_rad, Fraction):
                 return _fail("CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Cylinder parallel-to-axis section requires rational height.")

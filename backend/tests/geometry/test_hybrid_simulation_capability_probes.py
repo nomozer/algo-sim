@@ -82,7 +82,7 @@ CURRENT = [
     ("E02_ke_vuong_goc_tai", [_proj("f5", "Kẻ AH vuông góc với SB tại H.", "H", "A", "SB"), _ask_len("A", "H")],
      ("REFUSED", "PREDICATE_NOT_IN_QUOTE")),
     ("E03_dung_hinh_chieu", [_proj("f5", "Dựng hình chiếu H của A lên SB.", "H", "A", "SB"), _ask_len("A", "H")],
-     ("REFUSED", "SOURCE_OBJECT_MISMATCH")),
+     ("SERVED", SQ_AH)),
     ("E05_chan_duong_vuong_goc", [_proj("f5", "Gọi H là chân đường vuông góc hạ từ A xuống SB.", "H", "A", "SB"),
                                   _ask_len("A", "H")], ("REFUSED", "PREDICATE_NOT_IN_QUOTE")),
     ("E06_midpoint_goi", [HB._mid("f5", "M", "S", "C"), _ask_len("A", "M")], ("SERVED", SQ_AM)),
