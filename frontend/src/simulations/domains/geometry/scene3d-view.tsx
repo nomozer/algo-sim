@@ -2280,10 +2280,7 @@ export function buildObject3D(
     const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
     const laVuongGocChungNhan = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
     const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects));
-    const isSphereRadiusSeg =
-      (o.display_group ?? []).includes("sphere_radius")
-      || o.producer === "inscribed_sphere_radius_witness"
-      || o.producer === "circumscribed_sphere_radius_witness";
+    const isSphereRadiusSeg = (o.display_group ?? []).includes("sphere_radius");
     const laCanhBienKhoi = !laGiaoTuyen
       && !isSphereRadiusSeg
       && !laVuongGocChungNhan

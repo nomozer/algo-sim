@@ -2450,7 +2450,7 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
         },
       };
       const steps = buildPedagogicalConstructionPlan(sc).steps;
-      const allText = steps.map((s) => `${s.title} ${s.subtitle ?? ""} ${s.explanation ?? ""}`).join(" ").toLowerCase();
+      const allText = steps.map((s) => `${s.title} ${s.subtitle ?? ""} ${s.premise ?? ""}`).join(" ").toLowerCase();
       expect(allText).not.toContain("cách đều các đỉnh");
       expect(allText).not.toContain("cách đều mọi đỉnh");
       expect(allText).not.toContain("mặt phẳng trung trực");
@@ -2555,8 +2555,8 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     const pts = diemHuuHan(sc.objects);
     const ioObj = sc.objects.find((o) => o.id === "seg_circ_radius_sph_in")!;
     const koObj = sc.objects.find((o) => o.id === "edge_given_K_O")!;
-    const builtIO = buildObject3D(ioObj, false, undefined, pts, undefined, undefined, undefined, false, "primary", true, true, false, sc, sc.objects, 1);
-    const builtKO = buildObject3D(koObj, false, undefined, pts, undefined, undefined, undefined, false, "primary", true, true, false, sc, sc.objects, 1);
+    const builtIO = buildObject3D(ioObj, false, undefined, pts, undefined, undefined, undefined, false, "primary", true, true, false, sc, undefined, undefined, undefined, sc.objects, 1);
+    const builtKO = buildObject3D(koObj, false, undefined, pts, undefined, undefined, undefined, false, "primary", true, true, false, sc, undefined, undefined, undefined, sc.objects, 1);
     expect(builtIO).toBeTruthy();
     expect(builtKO).toBeTruthy();
     const findSegNode = (g: THREE.Object3D): THREE.Object3D | undefined => {

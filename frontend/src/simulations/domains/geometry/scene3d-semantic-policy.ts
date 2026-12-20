@@ -1893,16 +1893,11 @@ export function classifySceneObjectSemantics(
 
   const isSphereRadiusSeg =
     o.type === "segment3"
-    && (
-      groups.includes("sphere_radius")
-      || o.producer === "inscribed_sphere_radius_witness"
-      || o.producer === "circumscribed_sphere_radius_witness"
-    );
+    && groups.includes("sphere_radius");
   if (isSphereRadiusSeg) {
     const isInscribedRadius =
       o.semantic_role === "INSCRIBED_SPHERE"
       || groups.includes("inscribed")
-      || o.producer === "inscribed_sphere_radius_witness"
       || (o.depends ?? []).some((dId) => {
         const dep = byIdForSem.get(dId);
         return dep?.type === "curved_solid"
