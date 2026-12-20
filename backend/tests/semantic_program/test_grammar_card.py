@@ -347,7 +347,9 @@ def test_the_du_gon_de_khong_thanh_nhoi_prompt():
     # 6672 → 6835 byte, **+163**, thêm construct_prism và provenance.
     # 6900 → 7050 (2026-09-25, RECTANGULAR_PYRAMID_BOUNDED_GEOMETRY_AND_VISUAL_SEMANTIC_REPAIR):
     # 6835 → 6989 byte, **+154**, thêm construct_segment.
-    assert m <= 7050, (
+    # 7050 → 7200 (2026-12-19, Construction Intelligence & System Consolidation §5.1): thẻ 7156 byte, thêm ĐÚNG
+    # MỘT phép `line_perpendicular_to_plane` (đường qua một điểm ⊥ một mặt phẳng — trục Δ của mặt cầu ngoại tiếp).
+    assert m <= 7200, (
         f"thẻ hình học = {m} byte — đây mới là thẻ mô hình THẬT SỰ nhận.")
 
 

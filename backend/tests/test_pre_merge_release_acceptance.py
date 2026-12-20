@@ -39,6 +39,7 @@ from tests.test_database_safety_closure import (
     _table_digest,
 )
 from tests.test_postgres_integration import pg_container  # noqa: F401
+from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 WORKTREE_ROOT = BACKEND_DIR.parent
@@ -80,7 +81,7 @@ def _run_alembic(work: Path, ini_path: Path, env: dict[str, str], *args: str) ->
 def _load_sample(sample_id: str) -> dict:
     raw = json.loads((DATA_DIR / "advanced-geometry-samples.json").read_text(encoding="utf-8"))
     items = raw if isinstance(raw, list) else raw.get("samples", raw)
-    return copy.deepcopy(next(x["envelope"]["scene3d"] for x in items if x["id"] == sample_id))
+    return copy.deepcopy(next(x["envelope"]["scene3d"] for x in with_frozen_circumsphere(items) if x["id"] == sample_id))
 
 
 # ── Pure-Python Fraction Analytical Geometry Oracle (Independent of app.simulation.geometry) ──
@@ -502,7 +503,7 @@ def test_absorbed_helper_and_hoisted_event_learner_text_sync_without_stale_opera
     from app.simulation.geometry_functions.step_editor import execute_step_edit
 
     samples = json.loads((DATA_DIR / "advanced-geometry-samples.json").read_text(encoding="utf-8"))
-    items = samples if isinstance(samples, list) else samples["samples"]
+    items = with_frozen_circumsphere(samples if isinstance(samples, list) else samples["samples"])
     s11 = copy.deepcopy(next(x["envelope"]["scene3d"] for x in items if x["id"] == "chop-mat-cau-ngoai-tiep"))
     ev11 = next(e for e in s11["events"] if e.get("object") == "mp_tt_AB")
 

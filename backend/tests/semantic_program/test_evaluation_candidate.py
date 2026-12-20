@@ -418,15 +418,23 @@ def test_I2_every_historical_candidate_reproduces_under_its_recorded_rule():
 
 def test_I2_test_only_files_are_never_imported_by_product_code():
     """The exclusion is by name; this keeps it honest — no product module may import an excluded file."""
-    import fnmatch
+    import subprocess
 
     src = ROOT / "frontend" / "src"
     files = [p for p in src.rglob("*") if p.is_file() and p.suffix in (".ts", ".tsx", ".json")]
     fz = _freeze_module()
+    # Hỏi chính git, với đúng pathspec `product_commit` dùng: ở `:(glob)` `*` không vượt `/`, nên
+    # `**/*fixture*.json` khớp TÊN FILE. Giả lập bằng fnmatch (nơi `*` vượt `/`) từng coi mọi file dưới
+    # thư mục `__fixtures__/` là test-only — một tập khác tập freeze thật sự loại.
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+         *(f":(glob){g}" for g in fz.TEST_ONLY_GLOBS)],
+        cwd=ROOT, capture_output=True, check=True,
+    ).stdout.decode("utf-8")
+    excluded_rel = {r for r in out.split("\0") if r}
 
     def excluded(p):
-        rel = p.relative_to(ROOT).as_posix()
-        return any(fnmatch.fnmatch(rel, g.replace("**/", "*")) for g in fz.TEST_ONLY_GLOBS)
+        return p.relative_to(ROOT).as_posix() in excluded_rel
 
     hidden = [p for p in files if excluded(p) and not p.name.endswith((".test.ts", ".test.tsx"))]
     assert hidden, "expected fixture/setup files to exist"

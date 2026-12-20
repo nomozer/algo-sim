@@ -96,6 +96,7 @@ TOAN_HANG: dict[str, tuple[str, ...]] = {
     "intersect_plane_curved": ("solid", "plane"),
     "intersect_plane_curved_ellipse": ("solid", "plane"),
     "plane_perpendicular_to_line": ("point", "line"),
+    "line_perpendicular_to_plane": ("point", "plane"),
 }
 #: Trường KHÔNG mang tên: literal (vai trò kiểm ở §4) hoặc từ mô tả phép.
 KHONG_TOAN_HANG: dict[str, tuple[str, ...]] = {
@@ -115,7 +116,7 @@ KHUNG_TU_DO = frozenset({
     "construct_plane", "construct_polygon", "construct_solid", "construct_section", "measure",
     "var", "arith", "unary", "literal", "midpoint", "divide_segment", "translate",
     "vector_from_points", "project_onto", "intersect_line_line", "intersect_line_plane",
-    "intersect_plane_plane", "plane_perpendicular_to_line"})
+    "intersect_plane_plane", "plane_perpendicular_to_line", "line_perpendicular_to_plane"})
 PHEP_DO_C1 = frozenset({"volume", "area", "distance"})
 _PHEP_TOAN_C1 = frozenset({"+", "-", "*"})
 #: Bước con của MỘT câu lệnh: hành động → hành động khép nó (cùng `target`).

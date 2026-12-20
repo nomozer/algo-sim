@@ -633,6 +633,11 @@ def eval_geometry_expr(kind: str, node: Any, mem: dict[str, Any]) -> Any:
             _lay(mem, node.point, Vec3, "điểm"),
             _lay(mem, node.line, Line3, "đường thẳng"),
         )
+    if kind == "line_perpendicular_to_plane":
+        return K.line_through_point_perpendicular_to(
+            _lay(mem, node.point, Vec3, "điểm"),
+            _lay(mem, node.plane, Plane3, "mặt phẳng"),
+        )
 
     if kind == "intersect_plane_curved":
         # Trả ĐÚNG `Circle3` như `_CHU_KY` khai, hoặc ném. Mọi ca suy biến do

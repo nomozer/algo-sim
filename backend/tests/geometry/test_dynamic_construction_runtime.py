@@ -295,7 +295,11 @@ def test_l0_l4_mutation_rejections_and_invariance():
     f_gl = transform_basis_frame(frame, shear, suffix="gl3")
     r_gl = dp.plan(frame=f_gl, goal_spec=goal)
     assert r_gl.best_plan.answer == "2a√5/5"
-    assert graph_structural_isomorphism_signature(r_gl.best_plan.proof_graph) == graph_structural_isomorphism_signature(pg)
+    # `transform_basis_frame` re-derives every incidence/perpendicularity from coordinates, the hand-built base frame
+    # lists only some (38 vs 45 relations); compare the shear against the identity image so only the shear differs.
+    identity = tuple(tuple(Fraction(int(i == j)) for j in range(3)) for i in range(3))
+    pg_id = dp.plan(frame=transform_basis_frame(frame, identity, suffix="id"), goal_spec=goal).best_plan.proof_graph
+    assert graph_structural_isomorphism_signature(r_gl.best_plan.proof_graph) == graph_structural_isomorphism_signature(pg_id)
 
     f_sc, g_sc = scale_frame(frame, goal, Fraction(2), new_unit="cm")
     assert dp.plan(frame=f_sc, goal_spec=g_sc).best_plan.answer == "4cm√5/5"

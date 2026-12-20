@@ -154,7 +154,18 @@ def gaclq_vacl_fixtures() -> dict[str, Any]:
 
     _, _, ctx01 = _mk("P75_01_dpp_rect_pyr", "Prospective_75")
     _, _, ctx23 = _mk("P75_23_int_mid_sq", "Prospective_75")
-    _, _, ctx42 = _mk("P75_42_sph_rtri_r", "Prospective_75")
+    it42, res42, _ctx42_best = _mk("P75_42_sph_rtri_r", "Prospective_75")
+    # The best plan takes the on-axis midpoint of KG as the centre (no mediator plane); the mediator-plane phrasing
+    # case is exercised on the first alternative plan that still builds (α).
+    bis42 = next(p for p in res42.plans if any(n.producing_operation_id == "op.plane_through_point_perp_line" for n in p.proof_graph.nodes))
+    ctx42 = build_edit_context_from_plan_result(
+        problem_id="P75_42_sph_rtri_r",
+        problem_text=str(it42["problem_text"]),
+        structural_family="Prospective_75",
+        frame=it42["frame"],
+        goal_specs=it42["goal_specs"],
+        plan_result=_dc_replace(res42, plans=(bis42, *(p for p in res42.plans if p is not bis42))),
+    )
     _, _, ctx44 = _mk("P75_44_sph_sq_vol", "Prospective_75")
     _, _, ctx46 = _mk("P75_46_mg_cuboid", "Prospective_75")
     _, _, ctx57 = _mk("P75_57_deep_ratio_dpl", "Prospective_75")
@@ -191,12 +202,32 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
     # Category (a): Phrasing / wording-only edits (scalar, multi-goal angle+dist, intersection line, bisector plane)
     # Must NEVER be mechanically turned into Model 2 preference-training pairs!
     # ------------------------------------------------------------------
+    _bis42 = next(o["id"] for o in ctx42.scene3d["objects"] if str(o["id"]).startswith("bis_"))
+    _bisector_step_42 = _editable_step_for_target(ctx42, _bis42)
+    assert _bis42 in inspect_step_editability(ctx42, _bisector_step_42).target_ids
+    _bis42_edge = "".join(_bis42.split("_")[1:3])
     phrasing_cases = [
         (ctx01, _editable_step_ids(ctx01)[0], "Hạ hình chiếu vuông góc I của E lên (KFG)"),
         (ctx_s2_32, _editable_step_ids(ctx_s2_32)[0], "Hạ hình chiếu vuông góc H của A lên (SBC)"),
         (ctx23, _editable_step_ids(ctx23)[0], "Gọi I là trung điểm của đoạn thẳng TG"),
-        (ctx42, _editable_step_for_target(ctx42, "bis_K_G"), "Dựng mặt phẳng trung trực (α) của đoạn thẳng KG"),
     ]
+    # Mediator plane on a real axis-intersection plan: every downstream step depends on the sphere's foundation great
+    # circle, which the step editor cannot recompute yet (same on HEAD for this plan; the old passing case was the
+    # redundant mediator plane through an on-axis midpoint, no longer built). It must fail closed and never train.
+    out_bis = apply_verified_b7b_step_edit(
+        ctx42,
+        step_id=_bisector_step_42,
+        edited_instruction=f"Dựng mặt phẳng trung trực (α) của đoạn thẳng {_bis42_edge}",
+        actor_role="teacher",
+        actor_id="teacher_cat_a",
+        revision_id="rev-1",
+        training_permission=True,
+        method_cost_comparison=None,
+    )
+    assert out_bis.verified_record.classification == "UNSUPPORTED_CONTRACT"
+    assert out_bis.verified_record.diagnostic_code == "UNSUPPORTED_DOWNSTREAM_RECOMPUTE"
+    assert out_bis.eligibility_receipt.eligible is False
+    assert extract_98d_preference_samples(ctx42, out_bis)["preference_samples"] == []
     for ctx_p, sid_p, instr_p in phrasing_cases:
         out_a = apply_verified_b7b_step_edit(
             ctx_p,

@@ -79,6 +79,22 @@ def test_sg1_spoofed_or_swapped_segment_values_are_refused(sentence, lengths, co
     refused(rect(sentence, lengths), *codes)
 
 
+@pytest.mark.parametrize("sentence", [   # C178 (FRESH_C176_HO_01): the base named after its values
+    "Cho hình chữ nhật ABCD có AB = 2, BC = 3 làm đáy của hình chóp S.ABCD.",
+    "Cho hình chữ nhật ABCD có AB = CD = 2 và BC = 3 làm đáy của hình chóp S.ABCD.",
+])
+def test_sg1_a_role_clause_after_the_value_closes_the_equality(sentence):
+    served(rect(sentence, [("AB", "2"), ("BC", "3")]), {"q": "2"})
+
+
+@pytest.mark.parametrize("sentence", [   # the role clause never rescues a value that is itself qualified
+    "Cho hình chữ nhật ABCD có AB = 2, BC = 3 lần làm đáy của hình chóp S.ABCD.",
+    "Cho hình chữ nhật ABCD có AB = 2, BC = 3 hoặc 4 làm đáy của hình chóp S.ABCD.",
+])
+def test_sg1_a_qualified_value_before_a_role_clause_stays_refused(sentence):
+    refused(rect(sentence, [("AB", "2"), ("BC", "3")]))
+
+
 @pytest.mark.parametrize("quote,seg,codes", [
     ("Đáy ABCD là hình vuông cạnh 2.", ["S", "A"], ("UNGROUNDED_VALUE",)),   # a lateral edge is not the base's "cạnh"
     ("Cạnh bên bằng 2.", ["A", "B"], ("UNGROUNDED_VALUE",)),                 # "cạnh bên" is not a base side

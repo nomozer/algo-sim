@@ -411,3 +411,39 @@ def test_equal_edge_tetrahedron_sphere_of_and_compound_base_center_paraphrases(m
 
 
 
+
+
+# A base-centre / centroid clause after a height value reads as the height's foot description, also in parentheses;
+# a clause naming a different point, or a point that is not the centre, still leaves the value unbound.
+@pytest.mark.parametrize("text,ok", [
+    ("Cho hình chóp tam giác đều Q.BCD có cạnh đáy bằng 4a và đường cao QG bằng 2a√3 (với G là trọng tâm đáy BCD). "
+     "Tính số đo góc nhị diện [Q, CD, B].", True),
+    ("Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 4a và đường cao SO bằng 2a√3 (O là trọng tâm tam giác ABC). "
+     "Tính số đo góc nhị diện [S, BC, A].", True),
+    ("Cho hình chóp tứ giác đều K.MNPQ có cạnh đáy bằng 2a và đường cao KO bằng 3a (với O là tâm đáy MNPQ). "
+     "Tính thể tích khối chóp K.MNPQ.", True),
+    ("Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại A, AB = 3a, AC = 4a, đường cao SG = 2a với G là trọng tâm "
+     "đáy ABC. Tính thể tích khối chóp S.ABC.", True),
+    ("Cho hình chóp tam giác đều Q.BCD có cạnh đáy bằng 4a và đường cao QG bằng 2a√3 (với G là trung điểm CD). "
+     "Tính số đo góc nhị diện [Q, CD, B].", False),
+    ("Cho hình chóp tam giác đều Q.BCD có cạnh đáy bằng 4a và đường cao QG bằng 2a√3 (với H là trọng tâm đáy BCD). "
+     "Tính số đo góc nhị diện [Q, CD, B].", False),
+])
+def test_parenthesised_base_centre_clause_binds_the_height_value(text: str, ok: bool) -> None:
+    r = parse_geometry_problem_locally(text)
+    assert (r.status == LOCAL_PARSE_COMPLETE) is ok, (r.status, r.reason_code, r.fallback_reason)
+
+
+@pytest.mark.parametrize("solid_word", ["khối chóp", "hình chóp"])
+def test_cut_clause_never_reads_lowercase_words_as_edge_labels(solid_word: str) -> None:
+    # "cắt khối chóp" once matched the edge "kh" under IGNORECASE and produced a section with an empty edge.
+    text = (
+        "Cho hình chóp P.UVWX có đáy UVWX là hình vuông cạnh 4a, cạnh bên PU vuông góc với (UVWX) và PU = 6a. "
+        f"Gọi M là trung điểm cạnh PU. Mặt phẳng (α) qua M và song song với (UVWX) cắt {solid_word} theo một thiết diện. "
+        "Tính diện tích thiết diện đó."
+    )
+    r = parse_geometry_problem_locally(text)
+    assert r.reason_code != "INVALID_TYPED_FACT_NEXT", r.fallback_reason
+    for sec in (r.payload or {}).get("derived_sections") or ():
+        for si in sec.get("stated_intersections") or ():
+            assert len(si["edge"]) == 2 and all(p[0].isupper() for p in si["edge"]), si

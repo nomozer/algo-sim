@@ -617,6 +617,9 @@ def run_function_route(problem_text: str, plan: Any, auxiliary: tuple[dict, ...]
         # planner's parallel-plane translates H, H1 gave "(MHH1)"); keep it as notation/reference, with or without
         # stated cut edges (run `scene3d-plane-section-display-identity`, review F1).
         cut = any(d.get('rule') in (DINH_CAT_CANH, MAT_SONG_SONG, MAT_VUONG_DUONG, MAT_RANG_BUOC) for d in auxiliary)
+        # a curved solid's section plane is built through engine-chosen points (A, B, B′): the source's "(P)" is its name
+        cut = cut or any(isinstance(c, dict) and c.get('fn') == 'curved_section'
+                         for c in ((plan or {}).get('calls') or () if isinstance(plan, dict) else ()))
         with _metric.using(r.chart_metric):
             state = build_simulation_state(r.spec, r.exec_result, r.declared_topology,
                                            prefer_declared_plane_names=bool(two_line) or cut,

@@ -2157,7 +2157,8 @@ def _resolve_plane_id(
             if o.get("type") != "plane3" or o["id"] in downstream_ids or o["id"] in post_step_ids:
                 continue
             dep_syms = {_normalize_vi_math(all_objs_by_id.get(d, {}).get("notation") or d) for d in (o.get("depends") or ())}
-            if set(inner_pts) <= dep_syms:
+            # A plane with no exact value in the replay memory cannot be used; fall through to materialising it.
+            if set(inner_pts) <= dep_syms and (mem is None or o["id"] in mem):
                 return o["id"]
             if mem is not None and isinstance(mem.get(o["id"]), Plane3):
                 pt_ids_avail = []

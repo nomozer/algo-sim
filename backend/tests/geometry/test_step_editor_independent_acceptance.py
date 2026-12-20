@@ -23,6 +23,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = BACKEND_DIR.parent
@@ -61,7 +62,7 @@ def _load_all_catalog_samples() -> dict[str, dict]:
     for fname in ("geometry-samples.json", "advanced-geometry-samples.json"):
         raw = json.loads((DATA_DIR / fname).read_text(encoding="utf-8"))
         items = raw if isinstance(raw, list) else raw.get("samples", raw)
-        for item in items:
+        for item in with_frozen_circumsphere(items):
             out[item["id"]] = item
     return out
 

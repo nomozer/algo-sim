@@ -219,8 +219,13 @@ def test_KHONG_them_tu_vung_moi():
       LỆNH 10 → 11 (2026-09-25, `RECTANGULAR_PYRAMID_BOUNDED_GEOMETRY_AND_VISUAL_SEMANTIC_REPAIR`):
       thêm `construct_segment` cho đoạn thẳng hữu hạn. Số BIỂU THỨC giữ 16.
 
+      BIỂU THỨC 16 → 17 (2026-12-19, Construction Intelligence & System Consolidation §5.1): thêm
+      `line_perpendicular_to_plane` — đường qua một điểm vuông góc với một mặt phẳng. Lối vòng `project_onto`
+      không dựng được khi điểm nằm TRÊN mặt phẳng (tâm đáy O ∈ (ABCD)): hình chiếu trùng O, không có hướng.
+      Bộ sửa bước dựng (`step_editor.py`) đã chờ sẵn producer này.
+
     Khẳng định gốc của test vẫn nguyên: wave `CARD_CATEGORY_AFFORDANCE` không
     thêm phép nào. Đây là cổng chống thêm phép **âm thầm** — mỗi lần tăng phải
     đi kèm một dòng nói phép nào và vì sao.
     """
-    assert len(LENH) == 11 and len(BT) == 16, (len(LENH), len(BT))
+    assert len(LENH) == 11 and len(BT) == 17, (len(LENH), len(BT))

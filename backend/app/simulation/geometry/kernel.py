@@ -186,6 +186,13 @@ def plane_through_point_perpendicular_to(p: Point3, ln: Line3) -> Plane3:
     return Plane3(p, _m.plane_covector(ln.direction))
 
 
+def line_through_point_perpendicular_to(p: Point3, pl: Plane3) -> Line3:
+    """Đường qua `p` và vuông góc với `(pl)` — phương CHÍNH LÀ pháp tuyến của
+    `pl`. Khác `perpendicular_foot_line`: `p` được phép nằm trên `(pl)` (trục
+    qua tâm đáy)."""
+    return Line3(p, _m.normal_vector(pl.normal))
+
+
 def plane_through_point_parallel_to(p: Point3, pl: Plane3) -> Plane3:
     return Plane3(p, pl.normal)
 

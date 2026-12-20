@@ -162,6 +162,44 @@ def test_p1_2_fourth_lateral_edge_sd_midpoint_prioritized_in_circumsphere() -> N
     assert first_plan_uses_sd_midpoint, "Expected given midpoint M on 4th edge SD to be prioritized before [:3] truncation"
 
 
+def test_box_circumsphere_centre_is_space_diagonal_midpoint_and_bisector_method_is_kept() -> None:
+    br = _parse_and_bridge(
+        "Cho hình hộp chữ nhật EFGH.E'F'G'H' có EF = 1, EH = 2 và EE' = 2. Tính bán kính mặt cầu ngoại tiếp hình hộp chữ nhật.",
+        "box_circum_space_diagonal",
+    )
+    res = DynamicConstructionPlanner(mode="v2").plan(
+        frame=br.frame, goal_specs=br.goal_specs, budget=SearchBudget(max_plans=3, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert res.status == "GOAL_VERIFIED" and len(res.plans) >= 2, (res.status, res.failure_detail)
+    assert {p.answer for p in res.plans} == {"3/2"}
+
+    def _sphere_inputs(plan):
+        return next(n.geometry_context["inputs"] for n in plan.proof_graph.nodes if n.producing_operation_id == "op.circumscribed_sphere_polyhedron")
+
+    first = _sphere_inputs(res.plans[0])
+    top, bot = {first["edge_a"], first["edge_b"]}, set("EFGH")
+    # A space diagonal (top vertex to the opposite bottom vertex), whose midpoint is itself the centre.
+    assert len(top & bot) == 1 and not any(v.rstrip("'") == next(iter(top & bot)) for v in top - bot)
+    assert first["center"] == first["midpoint"]
+    # The lateral-edge bisector-plane method stays available as another plan.
+    assert any(_sphere_inputs(p)["center"] != _sphere_inputs(p)["midpoint"] for p in res.plans[1:])
+
+
+def test_regular_pyramid_circumsphere_never_bisects_the_segment_along_the_axis() -> None:
+    # S over the base centre O: SO lies on the axis, so its midpoint is trivially "on the axis" yet O is no vertex.
+    br = _parse_and_bridge(
+        "Cho hình chóp đều S.ABC có cạnh đáy bằng 6a và cạnh bên bằng 5a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+        "regular_pyramid_axis_segment",
+    )
+    res = DynamicConstructionPlanner(mode="v2").plan(
+        frame=br.frame, goal_specs=br.goal_specs, budget=SearchBudget(max_plans=3, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert res.status == "GOAL_VERIFIED" and len(res.plans) == 3, (res.status, res.failure_detail, len(res.plans))
+    for p in res.plans:
+        inp = next(n.geometry_context["inputs"] for n in p.proof_graph.nodes if n.producing_operation_id == "op.circumscribed_sphere_polyhedron")
+        assert {inp["edge_a"], inp["edge_b"]} <= {"S", "A", "B", "C"}
+
+
 # ---------------------------------------------------------------------------
 # P2: True S4-06 (OABC, 9πa²) vs oblique S.ABC 60deg (8πa²)
 # ---------------------------------------------------------------------------

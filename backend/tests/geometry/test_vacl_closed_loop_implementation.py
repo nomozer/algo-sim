@@ -126,8 +126,10 @@ def vacl_fixtures() -> dict[str, Any]:
     it57, res57, ctx57 = _mk_ctx("P75_57_deep_ratio_dpl", "Prospective_75")
     it46, res46, ctx46 = _mk_ctx("P75_46_mg_cuboid", "Prospective_75")
     it_s2, res_s2, ctx_s2 = _mk_ctx("S2_04_righttri34_12_dist_A_SBC", "S2_48")
+    _it03, _res03, ctx03 = _mk_ctx("P75_03_dpp_cuboid", "Prospective_75")
 
     return {
+        "ctx03": ctx03,
         "planner": pl,
         "budget": bd,
         "holdout150_ids": {str(x["case_id"]) for x in pools["Holdout150"]},
@@ -202,6 +204,26 @@ def test_a1_step0_guard_and_b7b_corrective_edit_recomputes_goals_and_student_saf
     assert out1.eligibility_receipt.manual_admin_approval_required is False
     assert out1.verified_record.student_safe is True
     assert out1.student_safe_bundle is not None
+
+
+def test_a1b_edit_naming_a_plane_without_exact_value_fails_closed(vacl_fixtures: dict[str, Any]):
+    # The goal plane (E'FH) exists in the scene only as a target object with no value in the replay memory; resolving it by
+    # its vertex names must not hand that id to the kernel (was KeyError) but fall through to a verified refusal or rebuild.
+    ctx03 = vacl_fixtures["ctx03"]
+    out = apply_verified_b7b_step_edit(
+        ctx03,
+        step_id=_first_editable_step_id(ctx03),
+        edited_instruction="Hạ hình chiếu vuông góc I của E lên (E'FH)",
+        actor_role="teacher",
+        actor_id="t_a1b",
+        revision_id="rev-1",
+        training_permission=True,
+        method_cost_comparison="strict_better",
+    )
+    assert out.verified_record is not None
+    assert out.verified_record.classification in {"VERIFIED_CORRECTION", "VERIFIED_INVALID", "VERIFICATION_INCONCLUSIVE"}
+    if out.verified_record.classification != "VERIFIED_CORRECTION":
+        assert out.eligibility_receipt.eligible is False
 
 
 def test_a2_premise_mutation_separated_from_correction(vacl_fixtures: dict[str, Any]):
@@ -677,11 +699,22 @@ def test_d1_d2_d3_lifecycle_pinning_cache_identity_and_all_9_rollbacks(tmp_path:
 # Group E: Backward Compatibility & Preserved Product/Research Contracts
 # ---------------------------------------------------------------------------
 
-def test_e1_production_defaults_and_frozen_research_preserved():
+def test_vacl_mode_reads_environment_and_fails_closed(monkeypatch):
+    monkeypatch.delenv("VACL_MODE", raising=False)
+    assert resolve_vacl_mode() == "off"
+    monkeypatch.setenv("VACL_MODE", " Isolated_Test ")
+    assert resolve_vacl_mode() == "isolated_test"
+    assert resolve_vacl_mode("off") == "off"
+    monkeypatch.setenv("VACL_MODE", "unsupported")
+    assert resolve_vacl_mode() == "off"
+
+
+def test_e1_production_defaults_and_frozen_research_preserved(monkeypatch):
     from app import main as app_main
 
     assert VACL_CORE_VERSION == "vacl-core/1"
     assert DEFAULT_VACL_MODE == "off"
+    monkeypatch.delenv("VACL_MODE", raising=False)
     assert resolve_vacl_mode(None) == "off"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"

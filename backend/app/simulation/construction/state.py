@@ -393,7 +393,9 @@ def _build_curved_initial_frame(
     if kc.co_truc:
         eff_top_lbl: str | None = None
         if isinstance(h_rad, Fraction):
-            eff_top_lbl = top_lbl or ("S_ax" if center_lbl != "S_ax" else "T_ax")
+            eff_top_lbl = top_lbl or (
+                f"{center_lbl}'" if internal_kind == "cylinder" else ("S_ax" if center_lbl != "S_ax" else "T_ax")
+            )
             T_pt = E.Vec3(Fraction(0), Fraction(0), h_rad)
             points[eff_top_lbl] = T_pt
             seg_ax = E.Segment3.between(O_pt, T_pt)
@@ -427,6 +429,33 @@ def _build_curved_initial_frame(
             if not isinstance(h_rad, Fraction) or not isinstance(r_rad, Fraction):
                 return _fail("CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Curved axial section requires rational radius and height.")
             planes[pl_id] = E.Plane3(O_pt, E.Vec3(Fraction(0), Fraction(1), Fraction(0)))
+        elif cp_kind == "parallel_to_axis_at_distance":
+            if internal_kind != "cylinder":
+                return _fail("SOURCE_OBJECT_MISMATCH", "Parallel-to-axis section applies to cylinders.")
+            if not isinstance(h_rad, Fraction):
+                return _fail("CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Cylinder parallel-to-axis section requires rational height.")
+            if cp.get("distance") is None:
+                d_sq = Fraction(0)
+                x_d = Fraction(0)
+            else:
+                try:
+                    d_sq, d_has_a = engine.doc_so(str(cp["distance"]))
+                except Exception as exc:
+                    return _fail("MISSING_PRECONDITION", f"Invalid cylinder section distance: {exc}")
+                d_unit = d_has_a[0][0] if d_has_a else None
+                if (unit is not None and d_unit != unit) or (unit is None and bool(d_has_a)):
+                    return _fail("CONTRADICTORY_CONSTRAINTS", "Cylinder section distance unit differs from cylinder radius unit.")
+                x_rad = R.sqrt_rational(d_sq)
+                if not isinstance(x_rad, Fraction):
+                    return _fail("CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Cylinder section distance must be rational.")
+                x_d = x_rad
+            if cp.get("distance") is not None and d_sq <= 0:
+                return _fail("NON_POSITIVE_DIMENSION", "Cylinder parallel-to-axis section distance must be positive.")
+            if d_sq > r2:
+                return _fail("DEGENERATE_DISJOINT_NO_INTERSECTION", "Plane distance exceeds cylinder radius (plane misses cylinder).")
+            if d_sq == r2:
+                return _fail("DEGENERATE_TANGENCY_GENERATRIX", "Plane distance equals cylinder radius (tangent along generatrix).")
+            planes[pl_id] = E.Plane3(E.Vec3(x_d, Fraction(0), Fraction(0)), E.Vec3(Fraction(1), Fraction(0), Fraction(0)))
         elif cp_kind in ("at_distance_from_center", "through_center"):
             if cp.get("distance") is None:
                 d_sq = Fraction(0)

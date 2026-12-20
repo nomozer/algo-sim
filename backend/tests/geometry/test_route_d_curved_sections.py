@@ -165,6 +165,22 @@ def test_parallel_to_base_at_apex_distance_serves_and_preserves_from_apex_refusa
             "Tính bán kính của đường tròn giao tuyến.",
             "12a",
         ),
+        # the two cut objects named after "giao tuyến" (either order), plane in its own sentence by the centre's name
+        (
+            "Cho mặt cầu tâm O bán kính bằng 5 và mặt phẳng (P) cách O một khoảng bằng 3. "
+            "Tính bán kính của đường tròn giao tuyến giữa mặt cầu và mặt phẳng (P).",
+            "4",
+        ),
+        (
+            "Cho mặt cầu (S) tâm I bán kính R = 5. Mặt phẳng (P) cách tâm I một khoảng bằng 3. "
+            "Tính bán kính đường tròn giao tuyến của (P) và (S).",
+            "4",
+        ),
+        (
+            "Cho mặt cầu (S) tâm I bán kính R = 5. Mặt phẳng (P) cách tâm I một khoảng bằng 3. "
+            "Tính diện tích hình tròn giao tuyến của mặt cầu (S) và mặt phẳng (P).",
+            "16π",
+        ),
     ],
 )
 def test_c175_phase_e_curved_and_sphere_sections_lower_and_serve(problem_text: str, expected_answer: str):
@@ -182,6 +198,23 @@ def test_c175_phase_e_curved_and_sphere_sections_lower_and_serve(problem_text: s
     route_res = run_typed_fact_next_v2_route(local_res.payload)
     assert route_res.status == "SERVED", (route_res.code, getattr(route_res, "message", ""))
     assert expected_answer in route_res.answers.values(), route_res.answers
+
+
+@pytest.mark.parametrize(
+    "problem_text",
+    [
+        # the named plane is not the section's plane
+        "Cho mặt cầu (S) tâm I bán kính R = 5. Mặt phẳng (P) cách tâm I một khoảng bằng 3. "
+        "Tính bán kính đường tròn giao tuyến của (Q) và (S).",
+        # the named sphere is not the solid
+        "Cho mặt cầu (S) tâm I bán kính R = 5. Mặt phẳng (P) cách tâm I một khoảng bằng 3. "
+        "Tính bán kính đường tròn giao tuyến của (P) và (T).",
+    ],
+)
+def test_section_named_by_other_objects_is_not_served(problem_text: str):
+    from app.ai.adaptive_input_router import route_text_input
+
+    assert route_text_input(problem_text).status != "SERVED"
 
 
 def test_c175_phase_e_curved_lowering_preserves_anaphora_and_strict_source_guards():

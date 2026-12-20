@@ -672,6 +672,9 @@ def build_scene(
             tho.append((ten, "quantity", _dai_luong(gt)))
             continue
         mac_dinh, noi_dung = than
+        # A declared point's name ("I" for `tam_cau_…`; the contract carries it only for ids that are no symbol).
+        if (lbl := getattr(mem_map.get(ten), "label", None)) and not prov.get(ten, {}).get("label"):
+            prov.setdefault(ten, {"producer": None, "sources": []})["label"] = lbl
         kieu_khai = kieu.get(ten) or (
             "vector3" if prov.get(ten, {}).get("producer") == "vector_from_points" else None
         )

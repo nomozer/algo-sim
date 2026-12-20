@@ -20,6 +20,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 import pytest
+from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 if str(BACKEND_DIR / "scripts") not in sys.path:
@@ -47,7 +48,7 @@ from app.simulation.geometry_functions.step_editor import (  # noqa: E402
 @pytest.fixture(scope="module")
 def samples_by_id() -> dict[str, dict]:
     ensure_step_edit_tables()
-    return {item["id"]: item for item in adv_samples.build_all_advanced_samples()}
+    return {item["id"]: item for item in with_frozen_circumsphere(adv_samples.build_all_advanced_samples(), internal=True)}
 
 
 def _find_obj(scene: dict, oid: str) -> dict | None:

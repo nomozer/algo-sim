@@ -15,7 +15,7 @@ from app.observability.pipeline_profiler import (
 
 
 def test_profiler_disabled_by_default_zero_overhead(monkeypatch):
-    monkeypatch.delenv("AXO_PIPELINE_PROFILE", raising=False)
+    monkeypatch.delenv("PIPELINE_PROFILE", raising=False)
     assert profiling_env_enabled() is False
     assert current_profile() is None
 
@@ -32,7 +32,7 @@ def test_profiler_disabled_by_default_zero_overhead(monkeypatch):
 
 
 def test_profiler_opt_in_records_monotonic_wall_and_cpu_without_pii(monkeypatch):
-    monkeypatch.setenv("AXO_PIPELINE_PROFILE", "1")
+    monkeypatch.setenv("PIPELINE_PROFILE", "1")
     assert profiling_env_enabled() is True
 
     with profile_scope() as prof:

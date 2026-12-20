@@ -166,7 +166,12 @@ def test_gcrpq_h1_source_unit_labels_orphans_and_witnesses(gcrpq_compiled_suite:
         assert len(dih_segs) == 2
         assert all(o["dihedral_ray_witness"]["edge_dot_zero"] and o["dihedral_ray_witness"]["half_plane_pos"] for o in dih_segs)
         assert any(o["id"].startswith("dih_mid_") for o in sc_dih["objects"])
-        assert any("⊥" in st["learner_text"] and "∠" in st["learner_text"] for st in sc_dih["formation"]["steps"])
+        # First ⊥ ray is constructed before the angle step; second ⊥ ray is joined with the dihedral angle arc
+        texts = [st["learner_text"] for st in sc_dih["formation"]["steps"]]
+        angle_idx = next(i for i, t in enumerate(texts) if "∠" in t)
+        assert sum("⊥" in t for t in texts[:angle_idx]) >= 1, texts
+        assert "⊥" in texts[angle_idx], texts
+        assert sum("⊥" in t for t in texts[: angle_idx + 1]) >= 2, texts
 
     # 1g. Multiplan skew plane with point ∈ line1 does not claim plane is parallel to both lines
     p07_bundle = gcrpq_compiled_suite["P75_07_skew_sq_pyr"]["bundle"]
@@ -208,7 +213,8 @@ def test_gcrpq_h2_three_level_copy_folding_and_visual_lifecycle(gcrpq_compiled_s
         )
     vol_steps = gcrpq_compiled_suite["P75_67_m0_cuboid_vol"]["scene3d"]["formation"]["steps"]
     assert "kq_goal" in (vol_steps[-1].get("readout_ids") or ())
-    assert vol_steps[-1].get("pedagogical_category") == "derived"
+    assert vol_steps[-1].get("pedagogical_category") == "given"
+    assert len(vol_steps) == 3  # no empty formal height-projection step for right prism/cuboid
 
     # Multi-goal P75_47 populates goal_group_ids and keeps visible_ids monotone
     mg_sc = gcrpq_compiled_suite["P75_47_mg_rtri"]["scene3d"]

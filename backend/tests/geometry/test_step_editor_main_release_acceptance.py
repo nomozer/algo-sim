@@ -40,12 +40,13 @@ from app.simulation.geometry.exact import hf  # noqa: E402
 from app.simulation.geometry.radical import sqrt_rational  # noqa: E402
 from app.simulation.geometry_functions import step_editor as se  # noqa: E402
 from app.simulation.semantic_program.geometry_exec import area_of  # noqa: E402
+from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
 
 
 def _load_catalog() -> dict[str, dict]:
     raw = json.loads((DATA_DIR / "advanced-geometry-samples.json").read_text(encoding="utf-8"))
     items = raw if isinstance(raw, list) else raw.get("samples", raw)
-    return {x["id"]: copy.deepcopy(x["envelope"]["scene3d"]) for x in items}
+    return {x["id"]: copy.deepcopy(x["envelope"]["scene3d"]) for x in with_frozen_circumsphere(items)}
 
 
 def _find_obj(scene: dict, oid: str) -> dict | None:

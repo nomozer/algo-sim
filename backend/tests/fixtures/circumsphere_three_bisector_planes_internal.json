@@ -1,0 +1,4664 @@
+{
+ "khai": "Bài 11 'chop-mat-cau-ngoai-tiep' bản NỘI BỘ (đủ đáp án) trước C178: tâm I dựng bằng ba mặt phẳng trung trực của SA, AB, AD. Sinh bằng scripts/build_advanced_geometry_samples.py tại commit 8bc71df99 (build_all_advanced_samples). C178 rút bài mẫu thư viện về một mặt phẳng trung trực; các test bộ sửa bước dựng vẫn kiểm cấu trúc ba mặt phẳng nên đọc bản đóng băng này. Bản chiếu học sinh tương ứng: frontend/src/simulations/domains/geometry/__fixtures__/circumsphere-three-bisector-planes.fixture.json.",
+ "sample": {
+  "id": "chop-mat-cau-ngoai-tiep",
+  "group": "Khối cong · cầu, trụ, nón",
+  "problemText": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông tâm O cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 4. Dựng trục đường tròn ngoại tiếp đáy đi qua tâm O, dựng mặt phẳng trung trực của cạnh bên SA qua trung điểm M của SA để xác định tâm I của mặt cầu ngoại tiếp hình chóp S.ABCD. Kiểm chứng IA = IB = IC = ID = IS và tính bán kính R cùng thể tích khối cầu ngoại tiếp.",
+  "envelope": {
+   "status": "ok",
+   "simulation_id": "generic.semantic_program",
+   "domain": "geometry",
+   "visual_mode": "2d",
+   "title": "Hình chóp S.ABCD và mặt cầu ngoại tiếp (S) tâm I",
+   "description": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông tâm O cạnh bằng 4, cạnh bên SA vuông góc với mặt phẳng đáy (ABCD) và SA = 4. Dựng trục đường tròn ngoại tiếp đáy đi qua tâm O, dựng mặt phẳng trung trực của cạnh bên SA qua trung điểm M của SA để xác định tâm I của mặt cầu ngoại tiếp hình chóp S.ABCD. Kiểm chứng IA = IB = IC = ID = IS và tính bán kính R cùng thể tích khối cầu ngoại tiếp.",
+   "config": {
+    "spec_version": "1.0",
+    "title": "Hình chóp S.ABCD và mặt cầu ngoại tiếp (S) tâm I",
+    "frames": [
+     {
+      "step_index": 0,
+      "narration": "Khởi tạo mô phỏng và nạp trạng thái ban đầu của bộ nhớ.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 1,
+      "narration": "Dựng Đáy ABCD.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 2,
+      "narration": "Dựng đoạn thẳng nối S và A.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 3,
+      "narration": "Dựng các cạnh bên SB, SC, SD.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 4,
+      "narration": "Dựng khối S.ABCD từ 5 đỉnh và 5 mặt.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 5,
+      "narration": "Dựng mặt phẳng (ABCD) qua ba điểm A, B, C.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 6,
+      "narration": "Dựng đoạn thẳng AC nối A và C.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 7,
+      "narration": "Dựng điểm O = (2, 2, 0).",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 8,
+      "narration": "Dựng điểm M = (0, 0, 2).",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 9,
+      "narration": "Dựng điểm = (2, 0, 0).",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 10,
+      "narration": "Dựng điểm = (0, 2, 0).",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 11,
+      "narration": "Dựng đường thẳng AB qua hai điểm đã có.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 12,
+      "narration": "Dựng đường thẳng AD qua hai điểm đã có.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 13,
+      "narration": "Dựng đường thẳng SA qua hai điểm đã có.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 14,
+      "narration": "Dựng mặt phẳng cần dùng.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 15,
+      "narration": "Dựng mặt phẳng cần dùng.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 16,
+      "narration": "Dựng mặt phẳng cần dùng.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 17,
+      "narration": "Dựng đường thẳng cần dùng.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 18,
+      "narration": "Dựng điểm I = (2, 2, 2).",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 19,
+      "narration": "Dựng đoạn thẳng OI nối O và I.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 20,
+      "narration": "Dựng đoạn thẳng MI nối M và I.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 21,
+      "narration": "Dựng đoạn thẳng IS nối I và S.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 22,
+      "narration": "Dựng đoạn thẳng IA nối I và A.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 23,
+      "narration": "Dựng khối cầu (S): tâm I, đi qua S.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 24,
+      "narration": "Tính bán kính của (S): 2√3.",
+      "objects": [],
+      "highlighted_object_ids": []
+     },
+     {
+      "step_index": 25,
+      "narration": "Tính thể tích (S): 32π√3.",
+      "objects": [],
+      "highlighted_object_ids": []
+     }
+    ],
+    "view_steps": [
+     {
+      "view_index": 0,
+      "frame_lo": 0,
+      "frame_hi": 0,
+      "narration": "Khởi tạo mô phỏng và nạp trạng thái ban đầu của bộ nhớ."
+     },
+     {
+      "view_index": 1,
+      "frame_lo": 1,
+      "frame_hi": 1,
+      "narration": "Dựng Đáy ABCD."
+     },
+     {
+      "view_index": 2,
+      "frame_lo": 2,
+      "frame_hi": 2,
+      "narration": "Dựng đoạn thẳng nối S và A."
+     },
+     {
+      "view_index": 3,
+      "frame_lo": 3,
+      "frame_hi": 3,
+      "narration": "Dựng các cạnh bên SB, SC, SD."
+     },
+     {
+      "view_index": 4,
+      "frame_lo": 4,
+      "frame_hi": 4,
+      "narration": "Dựng khối S.ABCD từ 5 đỉnh và 5 mặt."
+     },
+     {
+      "view_index": 5,
+      "frame_lo": 5,
+      "frame_hi": 5,
+      "narration": "Dựng mặt phẳng (ABCD) qua ba điểm A, B, C."
+     },
+     {
+      "view_index": 6,
+      "frame_lo": 6,
+      "frame_hi": 6,
+      "narration": "Dựng đoạn thẳng AC nối A và C."
+     },
+     {
+      "view_index": 7,
+      "frame_lo": 7,
+      "frame_hi": 7,
+      "narration": "Dựng điểm O = (2, 2, 0)."
+     },
+     {
+      "view_index": 8,
+      "frame_lo": 8,
+      "frame_hi": 8,
+      "narration": "Dựng điểm M = (0, 0, 2)."
+     },
+     {
+      "view_index": 9,
+      "frame_lo": 9,
+      "frame_hi": 9,
+      "narration": "Dựng điểm = (2, 0, 0)."
+     },
+     {
+      "view_index": 10,
+      "frame_lo": 10,
+      "frame_hi": 10,
+      "narration": "Dựng điểm = (0, 2, 0)."
+     },
+     {
+      "view_index": 11,
+      "frame_lo": 11,
+      "frame_hi": 11,
+      "narration": "Dựng đường thẳng AB qua hai điểm đã có."
+     },
+     {
+      "view_index": 12,
+      "frame_lo": 12,
+      "frame_hi": 12,
+      "narration": "Dựng đường thẳng AD qua hai điểm đã có."
+     },
+     {
+      "view_index": 13,
+      "frame_lo": 13,
+      "frame_hi": 13,
+      "narration": "Dựng đường thẳng SA qua hai điểm đã có."
+     },
+     {
+      "view_index": 14,
+      "frame_lo": 14,
+      "frame_hi": 14,
+      "narration": "Dựng mặt phẳng cần dùng."
+     },
+     {
+      "view_index": 15,
+      "frame_lo": 15,
+      "frame_hi": 15,
+      "narration": "Dựng mặt phẳng cần dùng."
+     },
+     {
+      "view_index": 16,
+      "frame_lo": 16,
+      "frame_hi": 16,
+      "narration": "Dựng mặt phẳng cần dùng."
+     },
+     {
+      "view_index": 17,
+      "frame_lo": 17,
+      "frame_hi": 17,
+      "narration": "Dựng đường thẳng cần dùng."
+     },
+     {
+      "view_index": 18,
+      "frame_lo": 18,
+      "frame_hi": 18,
+      "narration": "Dựng điểm I = (2, 2, 2)."
+     },
+     {
+      "view_index": 19,
+      "frame_lo": 19,
+      "frame_hi": 19,
+      "narration": "Dựng đoạn thẳng OI nối O và I."
+     },
+     {
+      "view_index": 20,
+      "frame_lo": 20,
+      "frame_hi": 20,
+      "narration": "Dựng đoạn thẳng MI nối M và I."
+     },
+     {
+      "view_index": 21,
+      "frame_lo": 21,
+      "frame_hi": 21,
+      "narration": "Dựng đoạn thẳng IS nối I và S."
+     },
+     {
+      "view_index": 22,
+      "frame_lo": 22,
+      "frame_hi": 22,
+      "narration": "Dựng đoạn thẳng IA nối I và A."
+     },
+     {
+      "view_index": 23,
+      "frame_lo": 23,
+      "frame_hi": 23,
+      "narration": "Dựng khối cầu (S): tâm I, đi qua S."
+     },
+     {
+      "view_index": 24,
+      "frame_lo": 24,
+      "frame_hi": 24,
+      "narration": "Tính bán kính của (S): 2√3."
+     },
+     {
+      "view_index": 25,
+      "frame_lo": 25,
+      "frame_hi": 25,
+      "narration": "Tính thể tích (S): 32π√3."
+     }
+    ],
+    "grouping_level": "step",
+    "presentation_overflow": false,
+    "execution_truncated": false
+   },
+   "notes": null,
+   "scene3d": {
+    "objects": [
+     {
+      "id": "A",
+      "label": "Điểm A",
+      "notation": "A",
+      "reference": "A",
+      "role": "Điểm",
+      "display_label": "Điểm A",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "free",
+      "producer": null,
+      "depends": [],
+      "dependency_edges": [],
+      "parent": "chop",
+      "display_group": [
+       "given"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "assumption": "hệ trục do đề chọn"
+      },
+      "formation_roles": [],
+      "xyz": [
+       "0",
+       "0",
+       "0"
+      ],
+      "computational_depends": [],
+      "visible_prerequisites": [],
+      "occludes_edges": false
+     },
+     {
+      "id": "B",
+      "label": "Điểm B",
+      "notation": "B",
+      "reference": "B",
+      "role": "Điểm",
+      "display_label": "Điểm B",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "free",
+      "producer": null,
+      "depends": [],
+      "dependency_edges": [],
+      "parent": "chop",
+      "display_group": [
+       "given"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "assumption": "hệ trục do đề chọn"
+      },
+      "formation_roles": [],
+      "xyz": [
+       "4",
+       "0",
+       "0"
+      ],
+      "computational_depends": [],
+      "visible_prerequisites": [],
+      "occludes_edges": false
+     },
+     {
+      "id": "C",
+      "label": "Điểm C",
+      "notation": "C",
+      "reference": "C",
+      "role": "Điểm",
+      "display_label": "Điểm C",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "free",
+      "producer": null,
+      "depends": [],
+      "dependency_edges": [],
+      "parent": "chop",
+      "display_group": [
+       "given"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "assumption": "hệ trục do đề chọn"
+      },
+      "formation_roles": [],
+      "xyz": [
+       "4",
+       "4",
+       "0"
+      ],
+      "computational_depends": [],
+      "visible_prerequisites": [],
+      "occludes_edges": false
+     },
+     {
+      "id": "D",
+      "label": "Điểm D",
+      "notation": "D",
+      "reference": "D",
+      "role": "Điểm",
+      "display_label": "Điểm D",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "free",
+      "producer": null,
+      "depends": [],
+      "dependency_edges": [],
+      "parent": "chop",
+      "display_group": [
+       "given"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "assumption": "hệ trục do đề chọn"
+      },
+      "formation_roles": [],
+      "xyz": [
+       "0",
+       "4",
+       "0"
+      ],
+      "computational_depends": [],
+      "visible_prerequisites": [],
+      "occludes_edges": false
+     },
+     {
+      "id": "S",
+      "label": "Điểm S",
+      "notation": "S",
+      "reference": "S",
+      "role": "Điểm",
+      "display_label": "Điểm S",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "free",
+      "producer": null,
+      "depends": [],
+      "dependency_edges": [],
+      "parent": "chop",
+      "display_group": [
+       "given"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "assumption": "hệ trục do đề chọn"
+      },
+      "formation_roles": [],
+      "xyz": [
+       "0",
+       "0",
+       "4"
+      ],
+      "computational_depends": [],
+      "visible_prerequisites": [],
+      "occludes_edges": false
+     },
+     {
+      "id": "O",
+      "label": "O",
+      "notation": "O",
+      "reference": "O",
+      "role": "Trung điểm của A và C",
+      "display_label": "O",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_point.midpoint",
+      "depends": [
+       "A",
+       "C"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "C",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_point.midpoint"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "xyz": [
+       "2",
+       "2",
+       "0"
+      ],
+      "computational_depends": [
+       "A",
+       "C"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "C"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_point.midpoint"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "M",
+      "label": "M",
+      "notation": "M",
+      "reference": "M",
+      "role": "Trung điểm của S và A",
+      "display_label": "M",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_point.midpoint",
+      "depends": [
+       "A",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_point.midpoint"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "xyz": [
+       "0",
+       "0",
+       "2"
+      ],
+      "computational_depends": [
+       "A",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_point.midpoint"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "M_AB",
+      "label": "Trung điểm của A và B",
+      "notation": null,
+      "reference": "Trung điểm của A và B",
+      "role": "Điểm",
+      "display_label": "Trung điểm của A và B",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_point.midpoint",
+      "depends": [
+       "A",
+       "B"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "B",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_point.midpoint",
+       "binding": "AUXILIARY"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "xyz": [
+       "2",
+       "0",
+       "0"
+      ],
+      "computational_depends": [
+       "A",
+       "B"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "B"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_point.midpoint"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "M_AD",
+      "label": "Trung điểm của A và D",
+      "notation": null,
+      "reference": "Trung điểm của A và D",
+      "role": "Điểm",
+      "display_label": "Trung điểm của A và D",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_point.midpoint",
+      "depends": [
+       "A",
+       "D"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "D",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_point.midpoint",
+       "binding": "AUXILIARY"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "xyz": [
+       "0",
+       "2",
+       "0"
+      ],
+      "computational_depends": [
+       "A",
+       "D"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "D"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_point.midpoint"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "I",
+      "label": "I",
+      "notation": "I",
+      "reference": "I",
+      "role": "Giao điểm của giao tuyến (α) ∩ (β) và (γ)",
+      "display_label": "I",
+      "type": "point3",
+      "render": "point_marker",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_point.intersect_line_plane",
+      "depends": [
+       "mp_tt_SA",
+       "truc_day"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "mp_tt_SA",
+        "relation": "topological"
+       },
+       {
+        "source_id": "truc_day",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_point.intersect_line_plane"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "xyz": [
+       "2",
+       "2",
+       "2"
+      ],
+      "computational_depends": [
+       "mp_tt_SA",
+       "truc_day"
+      ],
+      "visible_prerequisites": [
+       "mp_tt_SA",
+       "truc_day"
+      ],
+      "construction_lineage": {
+       "mode": "algebraic_line_plane_intersection",
+       "line_id": "truc_day",
+       "plane_id": "mp_tt_SA",
+       "pedagogical_limitation": "Giao điểm được tính trực tiếp từ phương trình đường thẳng và mặt phẳng (chưa tách bước dựng đường phụ đồng phẳng trung gian)."
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "chop",
+      "label": "Hình chóp S.ABCD",
+      "notation": "S.ABCD",
+      "reference": "S.ABCD",
+      "role": "Đỉnh S, đáy ABCD",
+      "display_label": "Hình chóp S.ABCD",
+      "type": "solid",
+      "render": "mesh",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_solid",
+      "depends": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "B",
+        "relation": "topological"
+       },
+       {
+        "source_id": "C",
+        "relation": "topological"
+       },
+       {
+        "source_id": "D",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction",
+       "solid"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_solid"
+      },
+      "formation_roles": [
+       "CLOSE_SOLID"
+      ],
+      "vertices": [
+       [
+        "0",
+        "0",
+        "0"
+       ],
+       [
+        "4",
+        "0",
+        "0"
+       ],
+       [
+        "4",
+        "4",
+        "0"
+       ],
+       [
+        "0",
+        "4",
+        "0"
+       ],
+       [
+        "0",
+        "0",
+        "4"
+       ]
+      ],
+      "vertex_ids": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "S"
+      ],
+      "faces": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        0,
+        1,
+        4
+       ],
+       [
+        1,
+        2,
+        4
+       ],
+       [
+        2,
+        3,
+        4
+       ],
+       [
+        3,
+        0,
+        4
+       ]
+      ],
+      "shape_class": "PYRAMID_LIKE",
+      "formation_requirements": [
+       "CONSTRUCT_BASE",
+       "CONSTRUCT_HEIGHT",
+       "CONSTRUCT_LATERAL_BOUNDARY",
+       "CLOSE_SOLID"
+      ],
+      "computational_depends": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_solid"
+      },
+      "edge_ownership": [
+       {
+        "edge_id": "chop::edge:A-B",
+        "endpoint_ids": [
+         "A",
+         "B"
+        ],
+        "adjacent_surface_ids": [
+         "chop::face:0",
+         "chop::face:1"
+        ]
+       },
+       {
+        "edge_id": "chop::edge:B-C",
+        "endpoint_ids": [
+         "B",
+         "C"
+        ],
+        "adjacent_surface_ids": [
+         "chop::face:0",
+         "chop::face:2"
+        ]
+       },
+       {
+        "edge_id": "chop::edge:C-D",
+        "endpoint_ids": [
+         "C",
+         "D"
+        ],
+        "adjacent_surface_ids": [
+         "chop::face:0",
+         "chop::face:3"
+        ]
+       },
+       {
+        "edge_id": "chop::edge:A-D",
+        "endpoint_ids": [
+         "A",
+         "D"
+        ],
+        "adjacent_surface_ids": [
+         "chop::face:0",
+         "chop::face:4"
+        ]
+       },
+       {
+        "edge_id": "chop::edge:B-S",
+        "endpoint_ids": [
+         "B",
+         "S"
+        ],
+        "adjacent_surface_ids": [
+         "chop::face:1",
+         "chop::face:2"
+        ]
+       },
+       {
+        "edge_id": "chop::edge:A-S",
+        "endpoint_ids": [
+         "A",
+         "S"
+        ],
+        "adjacent_surface_ids": [
+         "chop::face:1",
+         "chop::face:4"
+        ]
+       },
+       {
+        "edge_id": "chop::edge:C-S",
+        "endpoint_ids": [
+         "C",
+         "S"
+        ],
+        "adjacent_surface_ids": [
+         "chop::face:2",
+         "chop::face:3"
+        ]
+       },
+       {
+        "edge_id": "chop::edge:D-S",
+        "endpoint_ids": [
+         "D",
+         "S"
+        ],
+        "adjacent_surface_ids": [
+         "chop::face:3",
+         "chop::face:4"
+        ]
+       }
+      ],
+      "surfaces": [
+       {
+        "surface_id": "chop::face:0",
+        "vertex_indices": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "boundary_edge_ids": [
+         "chop::edge:A-B",
+         "chop::edge:B-C",
+         "chop::edge:C-D",
+         "chop::edge:A-D"
+        ],
+        "surface_role": "SOLID_FACE",
+        "occludes_edges": true
+       },
+       {
+        "surface_id": "chop::face:1",
+        "vertex_indices": [
+         0,
+         1,
+         4
+        ],
+        "boundary_edge_ids": [
+         "chop::edge:A-B",
+         "chop::edge:B-S",
+         "chop::edge:A-S"
+        ],
+        "surface_role": "SOLID_FACE",
+        "occludes_edges": true
+       },
+       {
+        "surface_id": "chop::face:2",
+        "vertex_indices": [
+         1,
+         2,
+         4
+        ],
+        "boundary_edge_ids": [
+         "chop::edge:B-C",
+         "chop::edge:C-S",
+         "chop::edge:B-S"
+        ],
+        "surface_role": "SOLID_FACE",
+        "occludes_edges": true
+       },
+       {
+        "surface_id": "chop::face:3",
+        "vertex_indices": [
+         2,
+         3,
+         4
+        ],
+        "boundary_edge_ids": [
+         "chop::edge:C-D",
+         "chop::edge:D-S",
+         "chop::edge:C-S"
+        ],
+        "surface_role": "SOLID_FACE",
+        "occludes_edges": true
+       },
+       {
+        "surface_id": "chop::face:4",
+        "vertex_indices": [
+         3,
+         0,
+         4
+        ],
+        "boundary_edge_ids": [
+         "chop::edge:A-D",
+         "chop::edge:A-S",
+         "chop::edge:D-S"
+        ],
+        "surface_role": "SOLID_FACE",
+        "occludes_edges": true
+       }
+      ]
+     },
+     {
+      "id": "day",
+      "label": "(ABCD)",
+      "notation": "(ABCD)",
+      "reference": "(ABCD)",
+      "role": "Mặt phẳng qua A, B, C",
+      "display_label": "(ABCD)",
+      "type": "plane3",
+      "render": "surface",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_plane",
+      "depends": [
+       "A",
+       "B",
+       "C"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "B",
+        "relation": "topological"
+       },
+       {
+        "source_id": "C",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_plane"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point": [
+       "0",
+       "0",
+       "0"
+      ],
+      "normal": [
+       "0",
+       "0",
+       "16"
+      ],
+      "computational_depends": [
+       "A",
+       "B",
+       "C"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "B",
+       "C"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_plane"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "ab",
+      "label": "AB",
+      "notation": "AB",
+      "reference": "AB",
+      "role": "Đường thẳng qua A và B",
+      "display_label": "AB",
+      "type": "line3",
+      "render": "line",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_line",
+      "depends": [
+       "A",
+       "B"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "B",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_line"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point": [
+       "0",
+       "0",
+       "0"
+      ],
+      "direction": [
+       "4",
+       "0",
+       "0"
+      ],
+      "computational_depends": [
+       "A",
+       "B"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "B"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_line"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "ad",
+      "label": "AD",
+      "notation": "AD",
+      "reference": "AD",
+      "role": "Đường thẳng qua A và D",
+      "display_label": "AD",
+      "type": "line3",
+      "render": "line",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_line",
+      "depends": [
+       "A",
+       "D"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "D",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_line"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point": [
+       "0",
+       "0",
+       "0"
+      ],
+      "direction": [
+       "0",
+       "4",
+       "0"
+      ],
+      "computational_depends": [
+       "A",
+       "D"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "D"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_line"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "sa",
+      "label": "SA",
+      "notation": "SA",
+      "reference": "SA",
+      "role": "Đường thẳng qua S và A",
+      "display_label": "SA",
+      "type": "line3",
+      "render": "line",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_line",
+      "depends": [
+       "A",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_line"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point": [
+       "0",
+       "0",
+       "4"
+      ],
+      "direction": [
+       "0",
+       "0",
+       "-4"
+      ],
+      "computational_depends": [
+       "A",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_line"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "mp_tt_AB",
+      "label": "Mặt phẳng trung trực của đoạn AB",
+      "notation": "(α)",
+      "reference": "(α)",
+      "role": "Mặt phẳng",
+      "display_label": "Mặt phẳng trung trực của đoạn AB",
+      "type": "plane3",
+      "render": "surface",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "plane_perpendicular_to_line",
+      "depends": [
+       "M_AB",
+       "ab"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "M_AB",
+        "relation": "topological"
+       },
+       {
+        "source_id": "ab",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "plane_perpendicular_to_line"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point": [
+       "2",
+       "0",
+       "0"
+      ],
+      "normal": [
+       "4",
+       "0",
+       "0"
+      ],
+      "computational_depends": [
+       "M_AB",
+       "ab"
+      ],
+      "visible_prerequisites": [
+       "M_AB",
+       "ab"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "plane_perpendicular_to_line"
+      },
+      "notation_assigned": true,
+      "occludes_edges": false
+     },
+     {
+      "id": "mp_tt_AD",
+      "label": "Mặt phẳng trung trực của đoạn AD",
+      "notation": "(β)",
+      "reference": "(β)",
+      "role": "Mặt phẳng",
+      "display_label": "Mặt phẳng trung trực của đoạn AD",
+      "type": "plane3",
+      "render": "surface",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "plane_perpendicular_to_line",
+      "depends": [
+       "M_AD",
+       "ad"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "M_AD",
+        "relation": "topological"
+       },
+       {
+        "source_id": "ad",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "plane_perpendicular_to_line"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point": [
+       "0",
+       "2",
+       "0"
+      ],
+      "normal": [
+       "0",
+       "4",
+       "0"
+      ],
+      "computational_depends": [
+       "M_AD",
+       "ad"
+      ],
+      "visible_prerequisites": [
+       "M_AD",
+       "ad"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "plane_perpendicular_to_line"
+      },
+      "notation_assigned": true,
+      "occludes_edges": false
+     },
+     {
+      "id": "mp_tt_SA",
+      "label": "Mặt phẳng qua M và vuông góc với SA",
+      "notation": "(γ)",
+      "reference": "(γ)",
+      "role": "Mặt phẳng",
+      "display_label": "Mặt phẳng qua M và vuông góc với SA",
+      "type": "plane3",
+      "render": "surface",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "plane_perpendicular_to_line",
+      "depends": [
+       "M",
+       "sa"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "M",
+        "relation": "topological"
+       },
+       {
+        "source_id": "sa",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "plane_perpendicular_to_line"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point": [
+       "0",
+       "0",
+       "2"
+      ],
+      "normal": [
+       "0",
+       "0",
+       "-4"
+      ],
+      "computational_depends": [
+       "M",
+       "sa"
+      ],
+      "visible_prerequisites": [
+       "M",
+       "sa"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "plane_perpendicular_to_line"
+      },
+      "notation_assigned": true,
+      "occludes_edges": false
+     },
+     {
+      "id": "truc_day",
+      "label": "Giao tuyến của (α) và (β)",
+      "notation": null,
+      "reference": "giao tuyến (α) ∩ (β)",
+      "role": "Đường thẳng",
+      "display_label": "Giao tuyến của (α) và (β)",
+      "type": "line3",
+      "render": "line",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "intersect_plane_plane",
+      "depends": [
+       "mp_tt_AB",
+       "mp_tt_AD"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "mp_tt_AB",
+        "relation": "topological"
+       },
+       {
+        "source_id": "mp_tt_AD",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "intersect_plane_plane"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point": [
+       "2",
+       "2",
+       "0"
+      ],
+      "direction": [
+       "0",
+       "0",
+       "16"
+      ],
+      "computational_depends": [
+       "mp_tt_AB",
+       "mp_tt_AD"
+      ],
+      "visible_prerequisites": [
+       "mp_tt_AB",
+       "mp_tt_AD"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "intersect_plane_plane"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "doan_AC",
+      "label": "AC",
+      "notation": "AC",
+      "reference": "AC",
+      "role": "Đoạn thẳng nối A và C",
+      "display_label": "AC",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "A",
+       "C"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "C",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point_a": [
+       "0",
+       "0",
+       "0"
+      ],
+      "point_b": [
+       "4",
+       "4",
+       "0"
+      ],
+      "endpoints": [
+       [
+        "0",
+        "0",
+        "0"
+       ],
+       [
+        "4",
+        "4",
+        "0"
+       ]
+      ],
+      "endpoint_ids": [
+       "A",
+       "C"
+      ],
+      "computational_depends": [
+       "A",
+       "C"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "C"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "doan_OI",
+      "label": "OI",
+      "notation": "OI",
+      "reference": "OI",
+      "role": "Đoạn thẳng nối O và I",
+      "display_label": "OI",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "I",
+       "O"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "I",
+        "relation": "topological"
+       },
+       {
+        "source_id": "O",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point_a": [
+       "2",
+       "2",
+       "0"
+      ],
+      "point_b": [
+       "2",
+       "2",
+       "2"
+      ],
+      "endpoints": [
+       [
+        "2",
+        "2",
+        "0"
+       ],
+       [
+        "2",
+        "2",
+        "2"
+       ]
+      ],
+      "endpoint_ids": [
+       "O",
+       "I"
+      ],
+      "computational_depends": [
+       "I",
+       "O"
+      ],
+      "visible_prerequisites": [
+       "I",
+       "O"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "doan_MI",
+      "label": "MI",
+      "notation": "MI",
+      "reference": "MI",
+      "role": "Đoạn thẳng nối M và I",
+      "display_label": "MI",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "I",
+       "M"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "I",
+        "relation": "topological"
+       },
+       {
+        "source_id": "M",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point_a": [
+       "0",
+       "0",
+       "2"
+      ],
+      "point_b": [
+       "2",
+       "2",
+       "2"
+      ],
+      "endpoints": [
+       [
+        "0",
+        "0",
+        "2"
+       ],
+       [
+        "2",
+        "2",
+        "2"
+       ]
+      ],
+      "endpoint_ids": [
+       "M",
+       "I"
+      ],
+      "computational_depends": [
+       "I",
+       "M"
+      ],
+      "visible_prerequisites": [
+       "I",
+       "M"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "doan_IS",
+      "label": "IS",
+      "notation": "IS",
+      "reference": "IS",
+      "role": "Đoạn thẳng nối I và S",
+      "display_label": "IS",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "I",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "I",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point_a": [
+       "2",
+       "2",
+       "2"
+      ],
+      "point_b": [
+       "0",
+       "0",
+       "4"
+      ],
+      "endpoints": [
+       [
+        "2",
+        "2",
+        "2"
+       ],
+       [
+        "0",
+        "0",
+        "4"
+       ]
+      ],
+      "endpoint_ids": [
+       "I",
+       "S"
+      ],
+      "computational_depends": [
+       "I",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "I",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false,
+      "boundary_edge_ids": [
+       "chop::edge:C-S"
+      ],
+      "edge_span": {
+       "edge_id": "chop::edge:C-S",
+       "t0": 0.5,
+       "t1": 1.0
+      }
+     },
+     {
+      "id": "doan_IA",
+      "label": "IA",
+      "notation": "IA",
+      "reference": "IA",
+      "role": "Đoạn thẳng nối I và A",
+      "display_label": "IA",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "A",
+       "I"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "I",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_AUXILIARY_GEOMETRY"
+      ],
+      "point_a": [
+       "2",
+       "2",
+       "2"
+      ],
+      "point_b": [
+       "0",
+       "0",
+       "0"
+      ],
+      "endpoints": [
+       [
+        "2",
+        "2",
+        "2"
+       ],
+       [
+        "0",
+        "0",
+        "0"
+       ]
+      ],
+      "endpoint_ids": [
+       "I",
+       "A"
+      ],
+      "computational_depends": [
+       "A",
+       "I"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "I"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "cau_ngoai_tiep",
+      "label": "(S)",
+      "notation": null,
+      "reference": "(S)",
+      "role": "Khối cầu tâm I, đi qua S",
+      "display_label": "(S)",
+      "type": "curved_solid",
+      "render": "curved_solid",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_curved_solid.ball",
+      "depends": [
+       "I",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "I",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction",
+       "target"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_curved_solid.ball"
+      },
+      "formation_roles": [
+       "CLOSE_SOLID"
+      ],
+      "curved_kind": "ball",
+      "anchor": [
+       "2",
+       "2",
+       "2"
+      ],
+      "apex_or_top": null,
+      "rim_point": [
+       "0",
+       "0",
+       "4"
+      ],
+      "radius_sq": "12",
+      "height_sq": "0",
+      "computational_depends": [
+       "I",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "I",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_curved_solid.ball"
+      },
+      "occludes_edges": false
+     },
+     {
+      "id": "R",
+      "label": "Bán kính (S)",
+      "notation": null,
+      "reference": "Bán kính khối cong",
+      "role": "Bán kính",
+      "display_label": "Bán kính (S)",
+      "type": "quantity",
+      "render": "readout",
+      "display_role": "measurement",
+      "origin": "derived",
+      "producer": "measure.radius",
+      "depends": [
+       "cau_ngoai_tiep"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "cau_ngoai_tiep",
+        "relation": "structural"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction",
+       "measurement",
+       "target"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "measure.radius"
+      },
+      "formation_roles": [],
+      "value": "2√3",
+      "exact": {
+       "kind": "radical",
+       "coefficient": "2",
+       "radicand": 3
+      },
+      "measured_quantity": {
+       "quantity_kind": "radius",
+       "producer": "measure.radius",
+       "subject_ids": [
+        "cau_ngoai_tiep"
+       ],
+       "subject_labels": [
+        "(S)"
+       ],
+       "subject_types": [
+        "curved_solid"
+       ],
+       "value": "2√3",
+       "exact": {
+        "kind": "radical",
+        "coefficient": "2",
+        "radicand": 3
+       },
+       "certified_relation": null
+      },
+      "computational_depends": [
+       "cau_ngoai_tiep"
+      ],
+      "visible_prerequisites": [
+       "cau_ngoai_tiep"
+      ],
+      "occludes_edges": false,
+      "formula": {
+       "text": "Bán kính khối cong = 2√3",
+       "references": []
+      }
+     },
+     {
+      "id": "V_cau",
+      "label": "Thể tích (S)",
+      "notation": null,
+      "reference": "Thể tích khối cong",
+      "role": "Thể tích khối",
+      "display_label": "Thể tích (S)",
+      "type": "quantity",
+      "render": "readout",
+      "display_role": "measurement",
+      "origin": "derived",
+      "producer": "measure.volume",
+      "depends": [
+       "cau_ngoai_tiep"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "cau_ngoai_tiep",
+        "relation": "structural"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction",
+       "measurement",
+       "target"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "measure.volume"
+      },
+      "formation_roles": [],
+      "value": "32π√3",
+      "exact": {
+       "kind": "radical",
+       "coefficient": "32",
+       "radicand": 3,
+       "pi": 1
+      },
+      "measured_quantity": {
+       "quantity_kind": "volume",
+       "producer": "measure.volume",
+       "subject_ids": [
+        "cau_ngoai_tiep"
+       ],
+       "subject_labels": [
+        "(S)"
+       ],
+       "subject_types": [
+        "curved_solid"
+       ],
+       "value": "32π√3",
+       "exact": {
+        "kind": "radical",
+        "coefficient": "32",
+        "radicand": 3,
+        "pi": 1
+       },
+       "certified_relation": null
+      },
+      "computational_depends": [
+       "cau_ngoai_tiep"
+      ],
+      "visible_prerequisites": [
+       "cau_ngoai_tiep"
+      ],
+      "occludes_edges": false
+     },
+     {
+      "id": "day_ABCD",
+      "label": "Đáy ABCD",
+      "notation": "ABCD",
+      "reference": "ABCD",
+      "role": "Đa giác A, B, C, D",
+      "display_label": "Đáy ABCD",
+      "type": "polygon3",
+      "render": "polygon",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_polygon",
+      "depends": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "B",
+        "relation": "topological"
+       },
+       {
+        "source_id": "C",
+        "relation": "topological"
+       },
+       {
+        "source_id": "D",
+        "relation": "topological"
+       }
+      ],
+      "parent": "chop",
+      "display_group": [
+       "construction",
+       "face"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_polygon"
+      },
+      "formation_roles": [
+       "CONSTRUCT_BASE"
+      ],
+      "vertices": [
+       [
+        "0",
+        "0",
+        "0"
+       ],
+       [
+        "4",
+        "0",
+        "0"
+       ],
+       [
+        "4",
+        "4",
+        "0"
+       ],
+       [
+        "0",
+        "4",
+        "0"
+       ]
+      ],
+      "vertex_ids": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "computational_depends": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_polygon"
+      },
+      "occludes_edges": false,
+      "surface_role": "BASE_REGION",
+      "boundary_edge_ids": [
+       "chop::edge:A-B",
+       "chop::edge:B-C",
+       "chop::edge:C-D",
+       "chop::edge:A-D"
+      ]
+     },
+     {
+      "id": "chieu_cao_SA",
+      "label": "Chiều cao SA",
+      "notation": "SA",
+      "reference": "SA",
+      "role": "Đoạn thẳng nối S và A",
+      "display_label": "Chiều cao SA",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "A",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "A",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_HEIGHT",
+       "CONSTRUCT_LATERAL_BOUNDARY"
+      ],
+      "point_a": [
+       "0",
+       "0",
+       "4"
+      ],
+      "point_b": [
+       "0",
+       "0",
+       "0"
+      ],
+      "endpoints": [
+       [
+        "0",
+        "0",
+        "4"
+       ],
+       [
+        "0",
+        "0",
+        "0"
+       ]
+      ],
+      "endpoint_ids": [
+       "S",
+       "A"
+      ],
+      "perpendicular_witness": {
+       "certificate": "exact-gram-line-plane-orthogonality/1",
+       "relation": "line_perpendicular_plane",
+       "status": "ENGINE_VERIFIED",
+       "rule": "formation_construct_height",
+       "from": "S",
+       "foot_id": "A",
+       "foot": [
+        "0",
+        "0",
+        "0"
+       ],
+       "on": "day_ABCD",
+       "plane_vertex_ids": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "line_direction": [
+        "0",
+        "0",
+        "4"
+       ],
+       "plane_directions": [
+        [
+         "4",
+         "0",
+         "0"
+        ],
+        [
+         "0",
+         "4",
+         "0"
+        ]
+       ],
+       "supporting_calls": [],
+       "supporting_step_index": null,
+       "conclusion_step_index": null,
+       "can_present_as_proven": true,
+       "marker": {
+        "u": [
+         "4",
+         "0",
+         "0"
+        ],
+        "v": [
+         "0",
+         "0",
+         "4"
+        ]
+       }
+      },
+      "computational_depends": [
+       "A",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false,
+      "boundary_edge_ids": [
+       "chop::edge:A-S"
+      ]
+     },
+     {
+      "id": "canh_ben_S_B",
+      "label": "Cạnh bên SB",
+      "notation": "SB",
+      "reference": "SB",
+      "role": "Đoạn thẳng nối S và B",
+      "display_label": "Cạnh bên SB",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "B",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "B",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_LATERAL_BOUNDARY"
+      ],
+      "point_a": [
+       "0",
+       "0",
+       "4"
+      ],
+      "point_b": [
+       "4",
+       "0",
+       "0"
+      ],
+      "endpoints": [
+       [
+        "0",
+        "0",
+        "4"
+       ],
+       [
+        "4",
+        "0",
+        "0"
+       ]
+      ],
+      "endpoint_ids": [
+       "S",
+       "B"
+      ],
+      "computational_depends": [
+       "B",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "B",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false,
+      "boundary_edge_ids": [
+       "chop::edge:B-S"
+      ]
+     },
+     {
+      "id": "canh_ben_S_C",
+      "label": "Cạnh bên SC",
+      "notation": "SC",
+      "reference": "SC",
+      "role": "Đoạn thẳng nối S và C",
+      "display_label": "Cạnh bên SC",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "C",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "C",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_LATERAL_BOUNDARY"
+      ],
+      "point_a": [
+       "0",
+       "0",
+       "4"
+      ],
+      "point_b": [
+       "4",
+       "4",
+       "0"
+      ],
+      "endpoints": [
+       [
+        "0",
+        "0",
+        "4"
+       ],
+       [
+        "4",
+        "4",
+        "0"
+       ]
+      ],
+      "endpoint_ids": [
+       "S",
+       "C"
+      ],
+      "computational_depends": [
+       "C",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "C",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false,
+      "boundary_edge_ids": [
+       "chop::edge:C-S"
+      ]
+     },
+     {
+      "id": "canh_ben_S_D",
+      "label": "Cạnh bên SD",
+      "notation": "SD",
+      "reference": "SD",
+      "role": "Đoạn thẳng nối S và D",
+      "display_label": "Cạnh bên SD",
+      "type": "segment3",
+      "render": "segment",
+      "display_role": "visual_owner",
+      "origin": "derived",
+      "producer": "construct_segment",
+      "depends": [
+       "D",
+       "S"
+      ],
+      "dependency_edges": [
+       {
+        "source_id": "D",
+        "relation": "topological"
+       },
+       {
+        "source_id": "S",
+        "relation": "topological"
+       }
+      ],
+      "parent": null,
+      "display_group": [
+       "construction"
+      ],
+      "visual_transform": {
+       "translate": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1
+      },
+      "source": {
+       "instruction": "construct_segment"
+      },
+      "formation_roles": [
+       "CONSTRUCT_LATERAL_BOUNDARY"
+      ],
+      "point_a": [
+       "0",
+       "0",
+       "4"
+      ],
+      "point_b": [
+       "0",
+       "4",
+       "0"
+      ],
+      "endpoints": [
+       [
+        "0",
+        "0",
+        "4"
+       ],
+       [
+        "0",
+        "4",
+        "0"
+       ]
+      ],
+      "endpoint_ids": [
+       "S",
+       "D"
+      ],
+      "computational_depends": [
+       "D",
+       "S"
+      ],
+      "visible_prerequisites": [
+       "D",
+       "S"
+      ],
+      "construction_lineage": {
+       "mode": "direct_euclidean_primitive",
+       "producer": "construct_segment"
+      },
+      "occludes_edges": false,
+      "boundary_edge_ids": [
+       "chop::edge:D-S"
+      ]
+     }
+    ],
+    "events": [
+     {
+      "step_index": 0,
+      "action": "INIT",
+      "object": null,
+      "depends": [],
+      "explanation": "Khởi tạo mô phỏng và nạp trạng thái ban đầu của bộ nhớ.",
+      "display_label": "Bước dựng hình",
+      "semantic_kind": "EXPLANATION",
+      "details": {},
+      "learner_text": "Đặt các điểm đề cho vào không gian."
+     },
+     {
+      "step_index": 1,
+      "action": "CREATE",
+      "object": "day_ABCD",
+      "depends": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "explanation": "Dựng Đáy ABCD.",
+      "display_label": "Đáy ABCD",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "Đáy ABCD",
+       "dinh": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ]
+      },
+      "learner_text": "Dựng đáy ABCD.",
+      "visible_prerequisites": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     {
+      "step_index": 2,
+      "action": "CREATE",
+      "object": "chieu_cao_SA",
+      "depends": [
+       "S",
+       "A"
+      ],
+      "explanation": "Dựng đoạn thẳng nối S và A.",
+      "display_label": "Chiều cao SA",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "Chiều cao SA",
+       "objects": [
+        "chieu_cao_SA"
+       ],
+       "qua": [
+        "S",
+        "A"
+       ]
+      },
+      "learner_text": "Dựng chiều cao SA.",
+      "objects": [
+       "chieu_cao_SA"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "S"
+      ]
+     },
+     {
+      "step_index": 3,
+      "action": "CREATE",
+      "object": "canh_ben",
+      "depends": [
+       "canh_ben_S_B",
+       "canh_ben_S_C",
+       "canh_ben_S_D"
+      ],
+      "explanation": "Dựng các cạnh bên SB, SC, SD.",
+      "display_label": "Các cạnh bên SB, SC, SD",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "Các cạnh bên SB, SC, SD",
+       "objects": [
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D"
+       ],
+       "qua": [
+        [
+         "S",
+         "B"
+        ],
+        [
+         "S",
+         "C"
+        ],
+        [
+         "S",
+         "D"
+        ]
+       ]
+      },
+      "learner_text": "Dựng các cạnh bên SB, SC, SD.",
+      "objects": [
+       "canh_ben_S_B",
+       "canh_ben_S_C",
+       "canh_ben_S_D"
+      ]
+     },
+     {
+      "step_index": 4,
+      "action": "CREATE",
+      "object": "chop",
+      "depends": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "S"
+      ],
+      "explanation": "Dựng khối S.ABCD từ 5 đỉnh và 5 mặt.",
+      "display_label": "Hình chóp S.ABCD",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "S.ABCD",
+       "dinh": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S"
+       ],
+       "so_mat": 5
+      },
+      "learner_text": "Dựng hình chóp S.ABCD (5 đỉnh, 5 mặt).",
+      "visible_prerequisites": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "S"
+      ]
+     },
+     {
+      "step_index": 5,
+      "action": "CREATE",
+      "object": "day",
+      "depends": [
+       "A",
+       "B",
+       "C"
+      ],
+      "explanation": "Dựng mặt phẳng (ABCD) qua ba điểm A, B, C.",
+      "display_label": "(ABCD)",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "(ABCD)",
+       "qua": [
+        "A",
+        "B",
+        "C"
+       ]
+      },
+      "learner_text": "Dựng (ABCD).",
+      "visible_prerequisites": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "step_index": 6,
+      "action": "CREATE",
+      "object": "doan_AC",
+      "depends": [
+       "A",
+       "C"
+      ],
+      "explanation": "Dựng đoạn thẳng AC nối A và C.",
+      "display_label": "AC",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "AC",
+       "objects": [
+        "doan_AC"
+       ],
+       "qua": [
+        "A",
+        "C"
+       ]
+      },
+      "learner_text": "Dựng AC.",
+      "objects": [
+       "doan_AC"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "C"
+      ]
+     },
+     {
+      "step_index": 7,
+      "action": "CREATE",
+      "object": "O",
+      "depends": [
+       "A",
+       "C"
+      ],
+      "explanation": "Dựng điểm O = (2, 2, 0).",
+      "display_label": "O",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "O",
+       "toa_do": [
+        "2",
+        "2",
+        "0"
+       ]
+      },
+      "learner_text": "Dựng O.",
+      "visible_prerequisites": [
+       "A",
+       "C"
+      ]
+     },
+     {
+      "step_index": 8,
+      "action": "CREATE",
+      "object": "M",
+      "depends": [
+       "S",
+       "A"
+      ],
+      "explanation": "Dựng điểm M = (0, 0, 2).",
+      "display_label": "M",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "M",
+       "toa_do": [
+        "0",
+        "0",
+        "2"
+       ]
+      },
+      "learner_text": "Dựng M.",
+      "visible_prerequisites": [
+       "A",
+       "S"
+      ]
+     },
+     {
+      "step_index": 9,
+      "action": "CREATE",
+      "object": "M_AB",
+      "depends": [
+       "A",
+       "B"
+      ],
+      "explanation": "Dựng điểm = (2, 0, 0).",
+      "display_label": "Trung điểm của A và B",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "M_AB",
+       "toa_do": [
+        "2",
+        "0",
+        "0"
+       ]
+      },
+      "learner_text": "Dựng trung điểm của A và B.",
+      "visible_prerequisites": [
+       "A",
+       "B"
+      ]
+     },
+     {
+      "step_index": 10,
+      "action": "CREATE",
+      "object": "M_AD",
+      "depends": [
+       "A",
+       "D"
+      ],
+      "explanation": "Dựng điểm = (0, 2, 0).",
+      "display_label": "Trung điểm của A và D",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "M_AD",
+       "toa_do": [
+        "0",
+        "2",
+        "0"
+       ]
+      },
+      "learner_text": "Dựng trung điểm của A và D.",
+      "visible_prerequisites": [
+       "A",
+       "D"
+      ]
+     },
+     {
+      "step_index": 11,
+      "action": "CREATE",
+      "object": "ab",
+      "depends": [
+       "A",
+       "B"
+      ],
+      "explanation": "Dựng đường thẳng AB qua hai điểm đã có.",
+      "display_label": "AB",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "AB",
+       "qua": [
+        "A",
+        "B"
+       ]
+      },
+      "learner_text": "Dựng AB.",
+      "visible_prerequisites": [
+       "A",
+       "B"
+      ]
+     },
+     {
+      "step_index": 12,
+      "action": "CREATE",
+      "object": "ad",
+      "depends": [
+       "A",
+       "D"
+      ],
+      "explanation": "Dựng đường thẳng AD qua hai điểm đã có.",
+      "display_label": "AD",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "AD",
+       "qua": [
+        "A",
+        "D"
+       ]
+      },
+      "learner_text": "Dựng AD.",
+      "visible_prerequisites": [
+       "A",
+       "D"
+      ]
+     },
+     {
+      "step_index": 13,
+      "action": "CREATE",
+      "object": "sa",
+      "depends": [
+       "S",
+       "A"
+      ],
+      "explanation": "Dựng đường thẳng SA qua hai điểm đã có.",
+      "display_label": "SA",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "SA",
+       "qua": [
+        "S",
+        "A"
+       ]
+      },
+      "learner_text": "Dựng SA.",
+      "visible_prerequisites": [
+       "A",
+       "S"
+      ]
+     },
+     {
+      "step_index": 14,
+      "action": "CREATE",
+      "object": "mp_tt_AB",
+      "depends": [
+       "M_AB",
+       "ab"
+      ],
+      "explanation": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
+      "display_label": "Mặt phẳng trung trực của đoạn AB",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "value": {
+        "kind": "plane3",
+        "point": [
+         "2",
+         "0",
+         "0"
+        ],
+        "normal": [
+         "4",
+         "0",
+         "0"
+        ]
+       }
+      },
+      "learner_text": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
+      "visible_prerequisites": [
+       "M_AB",
+       "ab"
+      ]
+     },
+     {
+      "step_index": 15,
+      "action": "CREATE",
+      "object": "mp_tt_AD",
+      "depends": [
+       "M_AD",
+       "ad"
+      ],
+      "explanation": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
+      "display_label": "Mặt phẳng trung trực của đoạn AD",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "value": {
+        "kind": "plane3",
+        "point": [
+         "0",
+         "2",
+         "0"
+        ],
+        "normal": [
+         "0",
+         "4",
+         "0"
+        ]
+       }
+      },
+      "learner_text": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
+      "visible_prerequisites": [
+       "M_AD",
+       "ad"
+      ]
+     },
+     {
+      "step_index": 16,
+      "action": "CREATE",
+      "object": "mp_tt_SA",
+      "depends": [
+       "M",
+       "sa"
+      ],
+      "explanation": "Gọi (γ) là mặt phẳng qua M và vuông góc với SA.",
+      "display_label": "Mặt phẳng qua M và vuông góc với SA",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "value": {
+        "kind": "plane3",
+        "point": [
+         "0",
+         "0",
+         "2"
+        ],
+        "normal": [
+         "0",
+         "0",
+         "-4"
+        ]
+       }
+      },
+      "learner_text": "Gọi (γ) là mặt phẳng qua M và vuông góc với SA.",
+      "visible_prerequisites": [
+       "M",
+       "sa"
+      ]
+     },
+     {
+      "step_index": 17,
+      "action": "CREATE",
+      "object": "truc_day",
+      "depends": [
+       "mp_tt_AB",
+       "mp_tt_AD"
+      ],
+      "explanation": "Dựng giao tuyến của (α) và (β).",
+      "display_label": "Giao tuyến của (α) và (β)",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "value": {
+        "kind": "line3",
+        "point": [
+         "2",
+         "2",
+         "0"
+        ],
+        "direction": [
+         "0",
+         "0",
+         "16"
+        ]
+       }
+      },
+      "learner_text": "Dựng giao tuyến của (α) và (β).",
+      "visible_prerequisites": [
+       "mp_tt_AB",
+       "mp_tt_AD"
+      ]
+     },
+     {
+      "step_index": 18,
+      "action": "CREATE",
+      "object": "I",
+      "depends": [
+       "truc_day",
+       "mp_tt_SA"
+      ],
+      "explanation": "Dựng điểm I = (2, 2, 2).",
+      "display_label": "I",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "I",
+       "toa_do": [
+        "2",
+        "2",
+        "2"
+       ]
+      },
+      "learner_text": "Dựng I.",
+      "visible_prerequisites": [
+       "mp_tt_SA",
+       "truc_day"
+      ]
+     },
+     {
+      "step_index": 19,
+      "action": "CREATE",
+      "object": "doan_OI",
+      "depends": [
+       "O",
+       "I"
+      ],
+      "explanation": "Dựng đoạn thẳng OI nối O và I.",
+      "display_label": "OI",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "OI",
+       "objects": [
+        "doan_OI"
+       ],
+       "qua": [
+        "O",
+        "I"
+       ]
+      },
+      "learner_text": "Dựng OI.",
+      "objects": [
+       "doan_OI"
+      ],
+      "visible_prerequisites": [
+       "I",
+       "O"
+      ]
+     },
+     {
+      "step_index": 20,
+      "action": "CREATE",
+      "object": "doan_MI",
+      "depends": [
+       "M",
+       "I"
+      ],
+      "explanation": "Dựng đoạn thẳng MI nối M và I.",
+      "display_label": "MI",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "MI",
+       "objects": [
+        "doan_MI"
+       ],
+       "qua": [
+        "M",
+        "I"
+       ]
+      },
+      "learner_text": "Dựng MI.",
+      "objects": [
+       "doan_MI"
+      ],
+      "visible_prerequisites": [
+       "I",
+       "M"
+      ]
+     },
+     {
+      "step_index": 21,
+      "action": "CREATE",
+      "object": "doan_IS",
+      "depends": [
+       "I",
+       "S"
+      ],
+      "explanation": "Dựng đoạn thẳng IS nối I và S.",
+      "display_label": "IS",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "IS",
+       "objects": [
+        "doan_IS"
+       ],
+       "qua": [
+        "I",
+        "S"
+       ]
+      },
+      "learner_text": "Dựng IS.",
+      "objects": [
+       "doan_IS"
+      ],
+      "visible_prerequisites": [
+       "I",
+       "S"
+      ]
+     },
+     {
+      "step_index": 22,
+      "action": "CREATE",
+      "object": "doan_IA",
+      "depends": [
+       "I",
+       "A"
+      ],
+      "explanation": "Dựng đoạn thẳng IA nối I và A.",
+      "display_label": "IA",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "IA",
+       "objects": [
+        "doan_IA"
+       ],
+       "qua": [
+        "I",
+        "A"
+       ]
+      },
+      "learner_text": "Dựng IA.",
+      "objects": [
+       "doan_IA"
+      ],
+      "visible_prerequisites": [
+       "A",
+       "I"
+      ]
+     },
+     {
+      "step_index": 23,
+      "action": "CREATE",
+      "object": "cau_ngoai_tiep",
+      "depends": [
+       "I",
+       "S"
+      ],
+      "explanation": "Dựng khối cầu (S): tâm I, đi qua S.",
+      "display_label": "(S)",
+      "semantic_kind": "GEOMETRY_CONSTRUCTION",
+      "details": {
+       "label": "(S)",
+       "loai": "ball",
+       "neo": [
+        "I",
+        "S"
+       ]
+      },
+      "learner_text": "Dựng (S).",
+      "visible_prerequisites": [
+       "I",
+       "S"
+      ]
+     },
+     {
+      "step_index": 24,
+      "action": "MEASURE",
+      "object": "R",
+      "depends": [
+       "cau_ngoai_tiep"
+      ],
+      "explanation": "Tính bán kính của (S): 2√3.",
+      "display_label": "Bán kính (S)",
+      "semantic_kind": "FINAL_RESULT",
+      "details": {
+       "value": {
+        "kind": "radical",
+        "coefficient": "2",
+        "radicand": 3
+       }
+      },
+      "learner_text": "Bán kính (S) bằng 2√3.",
+      "visible_prerequisites": [
+       "cau_ngoai_tiep"
+      ],
+      "measured_quantity": {
+       "quantity_kind": "radius",
+       "producer": "measure.radius",
+       "subject_ids": [
+        "cau_ngoai_tiep"
+       ],
+       "subject_labels": [
+        "(S)"
+       ],
+       "subject_types": [
+        "curved_solid"
+       ],
+       "value": "2√3",
+       "exact": {
+        "kind": "radical",
+        "coefficient": "2",
+        "radicand": 3
+       },
+       "certified_relation": null
+      }
+     },
+     {
+      "step_index": 25,
+      "action": "MEASURE",
+      "object": "V_cau",
+      "depends": [
+       "cau_ngoai_tiep"
+      ],
+      "explanation": "Tính thể tích (S): 32π√3.",
+      "display_label": "Thể tích (S)",
+      "semantic_kind": "FINAL_RESULT",
+      "details": {
+       "value": {
+        "kind": "radical",
+        "coefficient": "32",
+        "radicand": 3,
+        "pi": 1
+       }
+      },
+      "learner_text": "Thể tích (S) bằng 32π√3.",
+      "visible_prerequisites": [
+       "cau_ngoai_tiep"
+      ],
+      "measured_quantity": {
+       "quantity_kind": "volume",
+       "producer": "measure.volume",
+       "subject_ids": [
+        "cau_ngoai_tiep"
+       ],
+       "subject_labels": [
+        "(S)"
+       ],
+       "subject_types": [
+        "curved_solid"
+       ],
+       "value": "32π√3",
+       "exact": {
+        "kind": "radical",
+        "coefficient": "32",
+        "radicand": 3,
+        "pi": 1
+       },
+       "certified_relation": null
+      }
+     }
+    ],
+    "formation": {
+     "steps": [
+      {
+       "step_index": 0,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S"
+       ],
+       "focus_ids": [],
+       "readout_ids": [],
+       "learner_text": "Đặt các điểm đề cho vào không gian.",
+       "semantic_kind": "EXPLANATION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "DECLARE_ENTITIES"
+       ]
+      },
+      {
+       "step_index": 1,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S",
+        "day_ABCD"
+       ],
+       "focus_ids": [
+        "day_ABCD"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng đáy ABCD.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_BASE"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ]
+      },
+      {
+       "step_index": 2,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S",
+        "chieu_cao_SA",
+        "day_ABCD"
+       ],
+       "focus_ids": [
+        "chieu_cao_SA"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng chiều cao SA.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_HEIGHT",
+        "CONSTRUCT_LATERAL_BOUNDARY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "S"
+       ]
+      },
+      {
+       "step_index": 3,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "day_ABCD"
+       ],
+       "focus_ids": [
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng các cạnh bên SB, SC, SD.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_LATERAL_BOUNDARY"
+       ]
+      },
+      {
+       "step_index": 4,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day_ABCD"
+       ],
+       "focus_ids": [
+        "chop"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng hình chóp S.ABCD (5 đỉnh, 5 mặt).",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CLOSE_SOLID"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S"
+       ]
+      },
+      {
+       "step_index": 5,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD"
+       ],
+       "focus_ids": [
+        "day"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng (ABCD).",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "B",
+        "C"
+       ]
+      },
+      {
+       "step_index": 6,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "S",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC"
+       ],
+       "focus_ids": [
+        "doan_AC"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng AC.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "C"
+       ]
+      },
+      {
+       "step_index": 7,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "O",
+        "S",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC"
+       ],
+       "focus_ids": [
+        "O"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng O.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "C"
+       ]
+      },
+      {
+       "step_index": 8,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "O",
+        "S",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC"
+       ],
+       "focus_ids": [
+        "M"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng M.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "S"
+       ]
+      },
+      {
+       "step_index": 9,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "O",
+        "S",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC"
+       ],
+       "focus_ids": [
+        "M_AB"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng trung điểm của A và B.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "B"
+       ]
+      },
+      {
+       "step_index": 10,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC"
+       ],
+       "focus_ids": [
+        "M_AD"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng trung điểm của A và D.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "D"
+       ]
+      },
+      {
+       "step_index": 11,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC"
+       ],
+       "focus_ids": [
+        "ab"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng AB.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "B"
+       ]
+      },
+      {
+       "step_index": 12,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC"
+       ],
+       "focus_ids": [
+        "ad"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng AD.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "D"
+       ]
+      },
+      {
+       "step_index": 13,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "sa"
+       ],
+       "focus_ids": [
+        "sa"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng SA.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "S"
+       ]
+      },
+      {
+       "step_index": 14,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "mp_tt_AB",
+        "sa"
+       ],
+       "focus_ids": [
+        "mp_tt_AB"
+       ],
+       "readout_ids": [],
+       "learner_text": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "M_AB",
+        "ab"
+       ]
+      },
+      {
+       "step_index": 15,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "sa"
+       ],
+       "focus_ids": [
+        "mp_tt_AD"
+       ],
+       "readout_ids": [],
+       "learner_text": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "M_AD",
+        "ad"
+       ]
+      },
+      {
+       "step_index": 16,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa"
+       ],
+       "focus_ids": [
+        "mp_tt_SA"
+       ],
+       "readout_ids": [],
+       "learner_text": "Gọi (γ) là mặt phẳng qua M và vuông góc với SA.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "M",
+        "sa"
+       ]
+      },
+      {
+       "step_index": 17,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "truc_day"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng giao tuyến của (α) và (β).",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "mp_tt_AB",
+        "mp_tt_AD"
+       ]
+      },
+      {
+       "step_index": 18,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "I",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "I"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng I.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "mp_tt_SA",
+        "truc_day"
+       ]
+      },
+      {
+       "step_index": 19,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "I",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "doan_OI",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "doan_OI"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng OI.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "I",
+        "O"
+       ]
+      },
+      {
+       "step_index": 20,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "I",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "doan_MI",
+        "doan_OI",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "doan_MI"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng MI.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "I",
+        "M"
+       ]
+      },
+      {
+       "step_index": 21,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "I",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "doan_IS",
+        "doan_MI",
+        "doan_OI",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "doan_IS"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng IS.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "I",
+        "S"
+       ]
+      },
+      {
+       "step_index": 22,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "I",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "doan_IA",
+        "doan_IS",
+        "doan_MI",
+        "doan_OI",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "doan_IA"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng IA.",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "I"
+       ]
+      },
+      {
+       "step_index": 23,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "I",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "cau_ngoai_tiep",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "doan_IA",
+        "doan_IS",
+        "doan_MI",
+        "doan_OI",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "cau_ngoai_tiep"
+       ],
+       "readout_ids": [],
+       "learner_text": "Dựng (S).",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "geometry_progress": [],
+       "formation_roles": [
+        "CLOSE_SOLID"
+       ],
+       "visible_prerequisites": [
+        "I",
+        "S"
+       ]
+      },
+      {
+       "step_index": 24,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "I",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "R",
+        "S",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "cau_ngoai_tiep",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "doan_IA",
+        "doan_IS",
+        "doan_MI",
+        "doan_OI",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "R"
+       ],
+       "readout_ids": [
+        "R"
+       ],
+       "learner_text": "Bán kính (S) bằng 2√3.",
+       "semantic_kind": "FINAL_RESULT",
+       "geometry_progress": [],
+       "formation_roles": [],
+       "visible_prerequisites": [
+        "cau_ngoai_tiep"
+       ]
+      },
+      {
+       "step_index": 25,
+       "visible_ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "I",
+        "M",
+        "M_AB",
+        "M_AD",
+        "O",
+        "R",
+        "S",
+        "V_cau",
+        "ab",
+        "ad",
+        "canh_ben_S_B",
+        "canh_ben_S_C",
+        "canh_ben_S_D",
+        "cau_ngoai_tiep",
+        "chieu_cao_SA",
+        "chop",
+        "day",
+        "day_ABCD",
+        "doan_AC",
+        "doan_IA",
+        "doan_IS",
+        "doan_MI",
+        "doan_OI",
+        "mp_tt_AB",
+        "mp_tt_AD",
+        "mp_tt_SA",
+        "sa",
+        "truc_day"
+       ],
+       "focus_ids": [
+        "V_cau"
+       ],
+       "readout_ids": [
+        "R",
+        "V_cau"
+       ],
+       "learner_text": "Thể tích (S) bằng 32π√3.",
+       "semantic_kind": "FINAL_RESULT",
+       "geometry_progress": [],
+       "formation_roles": [],
+       "visible_prerequisites": [
+        "cau_ngoai_tiep"
+       ]
+      }
+     ]
+    },
+    "free_objects": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "S"
+    ],
+    "unused_auxiliary_ids": [],
+    "diagnostics": [
+     "ANNOTATION_UNBOUND R: measure radius has no registered anchor",
+     "ANNOTATION_UNBOUND V_cau: volume of a curved_solid has no registered anchor"
+    ],
+    "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`."
+   },
+   "source": "geometry_sample"
+  }
+ }
+}

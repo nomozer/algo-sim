@@ -2,7 +2,7 @@
 """Low-overhead, opt-in monotonic stage profiler for the AlgoSim analysis pipeline.
 
 Design invariants:
-- Strictly off by default (`AXO_PIPELINE_PROFILE != "1"` and no active `profile_scope()`):
+- Strictly off by default (`PIPELINE_PROFILE != "1"` and no active `profile_scope()`):
   zero heap allocations, zero logging, zero response mutations on normal requests.
 - Uses `time.perf_counter()` (wall-clock) and `time.process_time()` (CPU) monotonically.
 - Never records PII, raw problem statements, tokens, cookies, emails, or IP addresses —
@@ -96,12 +96,12 @@ class RequestProfile:
 
 
 _active_profile: contextvars.ContextVar[RequestProfile | None] = contextvars.ContextVar(
-    "axo_pipeline_profile", default=None
+    "pipeline_profile", default=None
 )
 
 
 def profiling_env_enabled() -> bool:
-    return os.getenv("AXO_PIPELINE_PROFILE", "0") == "1"
+    return os.getenv("PIPELINE_PROFILE", "0") == "1"
 
 
 def current_profile() -> RequestProfile | None:
@@ -110,7 +110,7 @@ def current_profile() -> RequestProfile | None:
 
 @contextmanager
 def profile_scope(*, force: bool = False) -> Iterator[RequestProfile | None]:
-    """Open a scoped stage-timing context if forced or `AXO_PIPELINE_PROFILE=1`."""
+    """Open a scoped stage-timing context if forced or `PIPELINE_PROFILE=1`."""
     if not force and not profiling_env_enabled():
         yield None
         return

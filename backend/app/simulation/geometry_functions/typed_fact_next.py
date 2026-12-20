@@ -663,8 +663,11 @@ class DerivedPlaneSectionSpecV2(_PlaneSectionBase):
         "at_distance_from_center",
         "through_center",
         "constrained",
+        # a cylinder: the plane parallel to the axis at a stated distance from it (rectangle 2·√(R² − d²) × h)
+        "parallel_to_axis_at_distance",
     ]
     distance_from_apex: NonEmptyText | None = None
+    distance_from_axis: NonEmptyText | None = None
     constraints: tuple[PlaneConstraintSpec, ...] = ()
     stated_intersections: tuple[StatedIntersectionSpec, ...] = ()
     declared_boundary: tuple[tuple[NonEmptyText, NonEmptyText], ...] | None = None
@@ -680,6 +683,11 @@ class DerivedPlaneSectionSpecV2(_PlaneSectionBase):
             raise TypedFactNextValidationError(
                 "INVALID_DERIVED_SECTION",
                 f"Section {self.section_id!r} ({self.plane_kind}) forbids 'distance_from_apex'.",
+            )
+        if (self.plane_kind == "parallel_to_axis_at_distance") != (self.distance_from_axis is not None):
+            raise TypedFactNextValidationError(
+                "INVALID_DERIVED_SECTION",
+                f"Section {self.section_id!r}: exactly a plane parallel to the axis carries 'distance_from_axis'.",
             )
         return self
 

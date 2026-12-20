@@ -22,6 +22,7 @@ from .coercion_stats import (
     LOP_SPEC_VERSION,
     ghi_coercion,
 )
+from .source_entities import ky_hieu_toan
 
 SPEC_VERSION: Literal["1.0"] = "1.0"
 
@@ -269,6 +270,9 @@ class MemoryDeclaration(BaseModel):
             "(giả định của mô hình), `LAYOUT_DERIVED` (bố cục tất định tính toán)."
         ),
     )
+    # Chỉ có khi id không phải ký hiệu toán (tâm cầu `tam_cau_…` → "I"); trống thì không xuất, nên IR cũ giữ nguyên byte.
+    label: Optional[str] = Field(None, exclude_if=lambda v: v is None,
+                                 description="nhãn hiển thị của điểm khai (chở từ `declare_point`), vd I")
 
 
 # ── 2. Biểu thức giá trị đóng (Closed Value Expressions) ────────────────────
@@ -553,6 +557,30 @@ class PlanePerpendicularToLineExpr(BaseModel):
     line: GeometryName = Field(..., description="tên đường thẳng vuông góc với mặt phẳng")
 
 
+class LinePerpendicularToPlaneExpr(BaseModel):
+    """Đường thẳng qua một điểm và vuông góc với một mặt phẳng.
+
+    ─── VÌ SAO ĐƯỜNG VÒNG `project_onto` KHÔNG ĐỦ ────────────────────────────
+
+    Đường vòng ghi ở `PlanePerpendicularToLineExpr` (`H = project_onto(M, P)`
+    rồi `construct_line(M, H)`) chỉ đúng khi M **ngoài** (P). Trục đường tròn
+    ngoại tiếp đáy đi qua tâm O **nằm trên** mặt đáy: hình chiếu của O là chính
+    O, và `construct_line(O, O)` suy biến. Lấy một điểm khác trên trục cần một
+    vectơ pháp tuyến của đáy — đề chỉ có nó khi tình cờ cho một cạnh vuông góc
+    với đáy; dựng trục bằng cạnh ấy là nói "song song với SA", không phải
+    "vuông góc với đáy". Khoảng trống vì thế là THẬT, và học sinh dựng trục
+    trước khi có tâm mặt cầu.
+
+    ─── XÁC ĐỊNH DUY NHẤT ───────────────────────────────────────────────────
+
+    `(điểm, mặt phẳng)` xác định **đúng một** đường: phương chính là pháp
+    tuyến của mặt. R0 nguyên vẹn: hai trường đều là **TÊN**.
+    """
+    kind: Literal["line_perpendicular_to_plane"] = "line_perpendicular_to_plane"
+    point: GeometryName = Field(..., description="tên điểm đường thẳng đi qua")
+    plane: GeometryName = Field(..., description="tên mặt phẳng vuông góc với đường thẳng")
+
+
 class MeasureExpr(BaseModel):
     """ĐO một đại lượng — kernel tính, IR chỉ nói *đo cái gì*.
 
@@ -631,6 +659,8 @@ ValueExpr = Annotated[
         # `intersect_plane_plane` (trả `line3`). Vào `PointExpr` là nói với mô
         # hình rằng `construct_point` nhận nó, và nó sẽ thử.
         Annotated[PlanePerpendicularToLineExpr, Tag("plane_perpendicular_to_line")],
+        # Trả `line3` — cùng lý do chỉ ở `ValueExpr`.
+        Annotated[LinePerpendicularToPlaneExpr, Tag("line_perpendicular_to_plane")],
         # Trả `circle3`, nên CHỈ ở `ValueExpr` — cùng chỗ với hai phép trên.
         Annotated[IntersectPlaneCurvedExpr, Tag("intersect_plane_curved")],
         # Trả `ellipse3` — cùng lý do chỉ ở `ValueExpr`: nó không sinh ĐIỂM.
@@ -1491,6 +1521,8 @@ class SemanticProgramSpec(BaseModel):
                    if isinstance(d, dict)}
         for st in nang:
             ten = st.get("target_var")
+            # Id đã là ký hiệu toán (`A`, `A_prime`) thì tự đọc được — chỉ chở nhãn cho id máy (tâm cầu → "I").
+            nhan = st.get("label") if ky_hieu_toan(str(ten)) is None else None
             if ten in co_san:
                 # ĐÃ KHAI RỒI — và đây KHÔNG phải mâu thuẫn. Mô hình nói cùng
                 # một điều hai lần: một mục trong `memory_declarations` và một
@@ -1517,7 +1549,8 @@ class SemanticProgramSpec(BaseModel):
                     )
                 for khoa, gt in (("initial_value", moi),
                                  ("model_assumption", st.get("model_assumption")),
-                                 ("source_fact_id", st.get("source_fact_id"))):
+                                 ("source_fact_id", st.get("source_fact_id")),
+                                 ("label", nhan)):
                     if gt is not None and cu.get(khoa) is None:
                         cu[khoa] = gt
                 continue
@@ -1526,6 +1559,7 @@ class SemanticProgramSpec(BaseModel):
                 "initial_value": st.get("at"),
                 "model_assumption": st.get("model_assumption"),
                 "source_fact_id": st.get("source_fact_id"),
+                **({"label": nhan} if nhan else {}),
             })
             chi_muc[ten] = len(khai) - 1
             co_san.add(ten)

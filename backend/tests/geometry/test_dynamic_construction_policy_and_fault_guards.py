@@ -125,7 +125,7 @@ def test_c1_skew_cube_three_step_common_perpendicular_decomposition() -> None:
     # On AA' vs BD, foot on AA' coincides with given vertex A -> reused with natural textbook wording!
     t2 = step_by_phase["common_perp_feet"].learner_text
     assert "tái sử dụng" not in t2
-    assert "từ điểm A" in t2
+    assert t2.startswith("Từ A ")
     assert "A" not in step_by_phase["common_perp_feet"].object_ids
     assert len(step_by_phase["common_perp_segment"].object_ids) >= 1
 
@@ -138,9 +138,35 @@ def test_c1_skew_cube_three_step_common_perpendicular_decomposition() -> None:
     for pl_b in bundle["plans"]:
         sc = pl_b["scene3d"]
         assert validate_construction_continuity(sc) == []
-        # Progressive INIT (ECQCLQ/UCPFSQ) and 3-perpendiculars decomposition (CRPF) expand Scene3D steps
-        assert len(sc["formation"]["steps"]) >= len(pl_b["presentation_step_graph"]["steps"])
+        # Scene3D steps expand INIT progressively and may coalesce dependent feet+segment operations cleanly
+        assert len(sc["formation"]["steps"]) >= 4
         assert len(sc["formation"]["steps"]) == len(sc["events"])
+
+
+def test_complete_plan_ranking_locates_feet_before_cost_and_advisors_cannot_override() -> None:
+    """A plan that only asserts "Hạ OH ⊥ (SBC)" is cheaper but never locates H; the auxiliary-plane plan does.
+
+    Correctness (L0–L4) is the filter; among verified plans a located foot ranks first, and a complete-plan advisor
+    (M5 `feature_ranker`) may only reorder inside the same locatedness class."""
+    from app.simulation.construction.model2_advisor import PedagogicalFeatureRankerAdvisor
+    from app.simulation.construction.planner import unlocated_spatial_feet
+
+    text = ("Cho hình chóp S.ABCD có đáy ABCD là hình thoi với AC = 8a, BD = 6a, SA vuông góc (ABCD), SA = 4a. "
+            "Gọi O là trung điểm của AC. Tính khoảng cách từ O đến mặt phẳng (SBC).")
+    br, res = _solve_text(text, "RANK-LOCATED-FOOT", max_plans=3)
+    feet = [unlocated_spatial_feet(p.proof_graph, br.frame) for p in res.plans]
+    assert len(res.plans) >= 2 and feet[0] == 0 and 1 in feet, feet
+    assert res.plans[0].score_tuple > min(p.score_tuple for p in res.plans)  # not "fewest steps wins"
+    assert {p.answer for p in res.plans} == {res.plans[0].answer}
+    for pref in ("minimal_aux", "synthetic_pedagogical"):
+        adv = DynamicConstructionPlanner(mode="v2").plan(
+            frame=br.frame, goal_specs=br.goal_specs,
+            budget=SearchBudget(max_plans=3, **P.OPTIMIZED_S2_SEARCH_FLAGS),
+            advisor=PedagogicalFeatureRankerAdvisor(), advisory_context={"pedagogical_preference": pref},
+        )
+        u = [unlocated_spatial_feet(p.proof_graph, br.frame) for p in adv.plans]
+        assert u == sorted(u), (pref, u)
+        assert [p.rank for p in adv.plans] == list(range(1, len(adv.plans) + 1))
 
 
 # ---------------------------------------------------------------------------

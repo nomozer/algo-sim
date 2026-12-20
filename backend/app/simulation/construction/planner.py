@@ -691,8 +691,16 @@ def _append_circumscribed_sphere_candidates(
                         if M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
                             edge_pairs.append((tid, bid))
                             break
+            # A segment whose midpoint is on the axis (a box's space diagonal) has that midpoint as the centre.
+            for tid in top_ids:
+                for bid in bot_ids:
+                    if (tid, bid) not in edge_pairs and M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0 and MS.distance_sq_point_line(
+                        (pts[tid] + pts[bid]).scale(Fraction(1, 2)), ax_ln
+                    ) == 0 and MS.distance_sq_point_line(pts[bid], ax_ln) != 0:
+                        edge_pairs.append((tid, bid))
+                        break
 
-    def _edge_stage(tid: str, bid: str) -> tuple[str | None, str | None, str | None, str | None, int, int, int, int]:
+    def _edge_stage(tid: str, bid: str, given_mid_exists: bool = False) -> tuple[str | None, str | None, str | None, str | None, int, int, int, int]:
         eln_id = _resolve_object_by_ref(state, [tid, bid], "line3", pts=pts, key_cache=key_cache)
         mid_pt = (pts[tid] + pts[bid]).scale(Fraction(1, 2))
         mid_k = canonical_point_key(mid_pt)
@@ -700,7 +708,13 @@ def _append_circumscribed_sphere_candidates(
         bis_id = None
         ctr_id = None
         with M.using(frame.chart_metric):
-            mid_on_axis = 1 if (mid_id is not None and MS.distance_sq_point_line(pts[mid_id], ax_ln) == 0) else 0
+            # Geometric: the midpoint is on the axis whether or not it is constructed yet (box space diagonal). A
+            # segment lying ALONG the axis (apex S to base centre O) has that trivially and gives no centre.
+            mid_on_axis = 1 if (
+                MS.distance_sq_point_line(mid_pt, ax_ln) == 0 and MS.distance_sq_point_line(pts[bid], ax_ln) != 0
+            ) else 0
+            if mid_id is None and given_mid_exists:
+                mid_on_axis = 0  # a midpoint the problem gives keeps priority over an unbuilt on-axis one
             if eln_id and mid_id:
                 eln_k = state.objects[eln_id].canonical_geom_key
                 bis_id = next(
@@ -738,13 +752,54 @@ def _append_circumscribed_sphere_candidates(
         return eln_id, mid_id, bis_id, ctr_id, aux_progress, has_pref_mid, mid_on_axis, has_existing_line
 
     all_edge_stages = [((tid, bid), *_edge_stage(tid, bid)) for tid, bid in edge_pairs]
+    if any(st[6] for st in all_edge_stages):
+        all_edge_stages = [((tid, bid), *_edge_stage(tid, bid, True)) for tid, bid in edge_pairs]
     all_edge_stages.sort(key=lambda st: (-st[5], -st[6], -st[7], -int(st[2] is not None), -st[8], st[0]))
-    edge_stages = all_edge_stages[:3]
+    # One on-axis segment (its midpoint IS the centre) plus the bisector-plane method on other segments, so the
+    # alternatives differ in method, not only in which symmetric segment they use.
+    on_axis = [st for st in all_edge_stages if st[7]]
+    edge_stages = [st for st in all_edge_stages if not st[7] or st is on_axis[0]]
+    edge_stages = (edge_stages + on_axis[1:])[:3]
     max_prog = max((st[5] for st in edge_stages), default=0)
     if max_prog > 0:
         edge_stages = [st for st in edge_stages if st[5] == max_prog][:1]
 
     for (tid, bid), eln_id, mid_id, bis_id, ctr_id, _prog, _pm, _moa, _el in edge_stages:
+        if _moa and bis_id is None:
+            # The segment's midpoint lies on the axis, so it IS the centre: no carrier line, no bisector plane.
+            if mid_id is None:
+                m_lbl = f"M_{tid}_{bid}"
+                candidates.append(
+                    {
+                        "operator_id": "op.midpoint_segment",
+                        "inputs": {"a": tid, "b": bid},
+                        "params": {},
+                        "overrides": {"point": m_lbl if m_lbl not in pts else None},
+                        "pending_id": None,
+                        "origin": "AUXILIARY_CONSTRUCTION",
+                        "hint": f"Lấy trung điểm của {tid}{bid}; trung điểm này nằm trên trục ngoại tiếp đáy",
+                    }
+                )
+            else:
+                candidates.append(
+                    {
+                        "operator_id": "op.circumscribed_sphere_polyhedron",
+                        "inputs": {
+                            "solid": "solid_main",
+                            "axis": ax_id,
+                            "edge_a": tid,
+                            "edge_b": bid,
+                            "midpoint": mid_id,
+                            "center": mid_id,
+                        },
+                        "params": {"primitive_chain": True},
+                        "overrides": {"sphere": "sph_out" if "sph_out" not in state.objects else None},
+                        "pending_id": None,
+                        "origin": "DERIVED_OBJECT",
+                        "hint": f"Trung điểm {mid_id} của {tid}{bid} nằm trên trục nên cách đều mọi đỉnh; dựng mặt cầu ngoại tiếp",
+                    }
+                )
+            continue
         if eln_id is None:
             candidates.append(
                 {
@@ -1175,7 +1230,7 @@ def _certify_depth0_algebraic_impossibility(
                         )
                 except (VerificationError, E.GeometryError) as exc:
                     ecode = getattr(exc, "code", None)
-                    if ecode in ("NO_INSCRIBED_SPHERE", "DEGENERATE_SOLID", "NON_POSITIVE_DIMENSION"):
+                    if ecode in ("NO_INSCRIBED_SPHERE", "DEGENERATE_SOLID", "NON_POSITIVE_DIMENSION", "EXACT_DOMAIN_EXCEEDED"):
                         return False, str(ecode), str(exc)
                 except Exception:
                     pass
@@ -1815,6 +1870,8 @@ def _generate_candidates(
                                     if r[0] == "perp_point_line_witness" and r[1][0] == pk and r[1][1] == slant_k
                                 ]
                                 if not feet_on_slant:
+                                    perp_rel_key = ("perp_line_plane", (edge_k, aux_plk))
+                                    req_rel_nid = state.relation_node_ids.get(perp_rel_key)
                                     candidates.append(
                                         {
                                             "operator_id": "op.project_point_to_line",
@@ -1824,6 +1881,7 @@ def _generate_candidates(
                                             "pending_id": None,
                                             "origin": "AUXILIARY_CONSTRUCTION",
                                             "hint": f"Kẻ đường vuông góc từ {pt_target_id} xuống {slant_id}",
+                                            "extra_dep_nids": (req_rel_nid,) if req_rel_nid else (),
                                         }
                                     )
                                 else:
@@ -2269,18 +2327,24 @@ def _generate_candidates(
 
     if gk in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume"):
         if "solid_main" in state.objects and not any(r[0] == "inscribed_sphere_witness" for r in state.relations):
+            req_ins_ctr = str(ops.get("center_label") or "").strip()
+            ins_ctr_override = (
+                req_ins_ctr
+                if (req_ins_ctr and req_ins_ctr not in pts)
+                else ("I_in" if "I_in" not in pts else None)
+            )
             candidates.append(
                 {
                     "operator_id": "op.inscribed_sphere_polyhedron",
                     "inputs": {"solid": "solid_main"},
                     "params": {},
                     "overrides": {
-                        "center": "I_in" if "I_in" not in pts else None,
+                        "center": ins_ctr_override,
                         "sphere": "sph_in" if "sph_in" not in state.objects else None,
                     },
                     "pending_id": None,
                     "origin": "DERIVED_OBJECT",
-                    "hint": "Tìm tâm I_in cách đều mọi mặt của khối đa diện và xác định mặt cầu nội tiếp",
+                    "hint": f"Tìm tâm {ins_ctr_override or 'I'} cách đều mọi mặt của khối đa diện và xác định mặt cầu nội tiếp",
                 }
             )
 
@@ -2451,6 +2515,58 @@ def _generate_candidates(
                 )
 
     return candidates
+
+
+#: Operations that place a NEW point off every drawn plane by fiat (the foot of a perpendicular to a plane, the two
+#: feet of a common perpendicular). A ruler-and-square learner cannot locate such a point without a certificate.
+_SPATIAL_FOOT_OPS = frozenset({"op.project_point_to_plane", "op.common_perpendicular_skew_lines"})
+#: Operations that certify a perpendicular to a plane; a later foot on that plane is located by them.
+_PLANE_PERP_CERTIFICATE_OPS = frozenset({
+    "op.deduce_line_perp_plane_two_lines",
+    "op.plane_through_point_perp_line",
+    "op.line_perp_plane_through_point",
+})
+
+
+def unlocated_spatial_feet(pg: ConstructionProofGraph, frame: InitialGeometryFrame | None = None) -> int:
+    """Number of spatial feet a plan asserts without locating them — the complete-plan ranking key.
+
+    A foot is located when it is an existing point (an edge as common perpendicular, a projection onto a given
+    centre), when an earlier node certifies a perpendicular to the plane it lies on (the auxiliary-plane method), or
+    when the presentation decomposes the projection into the three-perpendiculars steps ("Xét mặt (KEF). Trong (KEF),
+    kẻ EI ⊥ KF" / "Trong đáy, kẻ AI ⊥ BC, nối SI …") — the same detector the presentation uses, so the ranking and
+    the learner's steps never disagree. Planar feet (point onto a line) are always constructible and never count."""
+    from .educational_presentation import detect_perp_face_altitude_witness
+
+    certified: set[str] = set()
+    n = 0
+    for node in pg.nodes:
+        op = node.producing_operation_id or ""
+        if op in _PLANE_PERP_CERTIFICATE_OPS:
+            certified.update(i for i in node.input_object_ids if getattr(pg.objects.get(i), "object_kind", "") == "plane3")
+            certified.update(o for o in node.output_objects if getattr(pg.objects.get(o), "object_kind", "") == "plane3")
+            continue
+        if node.node_type != "CONSTRUCTION" or op not in _SPATIAL_FOOT_OPS:
+            continue
+        new_feet = [
+            o for o in node.output_objects
+            if getattr(pg.objects.get(o), "object_kind", "") == "point3" and pg.objects[o].origin != "GIVEN_OBJECT"
+        ]
+        if not new_feet or set(node.input_object_ids) & certified:
+            continue
+        # One foot of the common perpendicular already exists (AA′ vs BD: the foot on AA′ is A): the other is the
+        # foot from that point to a line — a planar drop in the plane (A, BD), located like any point-to-line foot.
+        if op == "op.common_perpendicular_skew_lines" and len(new_feet) < 2:
+            continue
+        if (
+            frame is not None
+            and op == "op.project_point_to_plane"
+            and len(node.input_object_ids) >= 2
+            and detect_perp_face_altitude_witness(frame, pg, node.input_object_ids[0], node.input_object_ids[1], new_feet[0], {}) is not None
+        ):
+            continue
+        n += 1
+    return n
 
 
 def _plan_footprint(pg: ConstructionProofGraph) -> str:
@@ -4293,7 +4409,10 @@ class DynamicConstructionPlanner:
         if stop_reason is None:
             stop_reason = "CERTIFIED_EARLY_REJECTION" if certified_early_rejection else "FRONTIER_EXHAUSTED"
         if collected_solutions:
-            collected_solutions.sort(key=lambda item: item[0])
+            # Every collected plan already passed L0–L4 (correctness is a filter, not a score). Among them a plan that
+            # leaves a spatial foot unlocated ranks after one that locates it; the cost tuple orders the rest.
+            unlocated = {id(item[1]): unlocated_spatial_feet(item[1], frame) for item in collected_solutions}
+            collected_solutions.sort(key=lambda item: (unlocated[id(item[1])], item[0]))
             ranked_list = [
                 RankedPlan(
                     rank=idx + 1,
@@ -4337,7 +4456,10 @@ class DynamicConstructionPlanner:
                             if r in by_rank
                         ]
                         if len(reordered) == len(ranked_list):
-                            ranked_list = reordered
+                            # An advisor expresses a preference among plans of the same locatedness class; it
+                            # never lifts a plan with an unlocated foot over one that locates it (stable sort).
+                            reordered.sort(key=lambda p: unlocated[id(p.proof_graph)])
+                            ranked_list = [replace(p, rank=i + 1) for i, p in enumerate(reordered)]
                 except Exception as exc:
                     advisory_telemetry = {
                         "advisor_used": True,

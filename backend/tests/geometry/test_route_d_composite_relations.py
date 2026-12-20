@@ -827,3 +827,36 @@ def test_compound_inscribed_sphere_and_host_volume_goals_and_negative_guard():
     assert exc.value.code in ("NOT_ASKED_IN_SOURCE", "SOURCE_PREMISE_UNREAD", "UNGROUNDED_VALUE"), exc.value.code
     assert parse_geometry_problem_locally(bad_text, use_cache=False).status != LOCAL_PARSE_COMPLETE
 
+
+@pytest.mark.parametrize(
+    "goal_sentence",
+    [
+        "Tính thể tích khối chóp và bán kính mặt cầu nội tiếp hình chóp.",
+        "Tính thể tích khối chóp S.ABCD và bán kính mặt cầu nội tiếp hình chóp S.ABCD.",
+        "Tính thể tích khối chóp và bán kính mặt cầu ngoại tiếp hình chóp.",
+    ],
+)
+def test_compound_goal_with_the_host_measure_first_reads_like_sphere_first(goal_sentence):
+    """Goal order is not meaning: "thể tích khối chóp và bán kính mặt cầu …" asks the same two things as the
+    sphere-first wording the grammar already reads (`_SPH_Q_COMPOUND_TAIL`)."""
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+
+    text = "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và chiều cao bằng a√3. " + goal_sentence
+    parsed = parse_geometry_problem_locally(text, use_cache=False)
+    assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None, (parsed.status, parsed.reason_code)
+    r = run_typed_fact_next_v2_route(parsed.payload)
+    assert r.status == "SERVED", (r.status, getattr(r, "refusal", None))
+    assert sorted(r.answers) == ["q1", "q2"] and "4a³√3/3" in r.answers.values(), r.answers
+
+
+def test_compound_goal_head_naming_another_solid_is_not_the_sphere_host():
+    from app.simulation.geometry_functions import registry as R
+
+    m = R._CAU_CONG_NOI_TIEP[2].fullmatch(
+        R.chuan_hoa("Tính thể tích khối lăng trụ ABC.DEF và bán kính mặt cầu nội tiếp hình chóp S.ABCD")
+    )
+    calls = R.doc_ke_hoach({"calls": [
+        {"id": "s1", "fn": "regular_pyramid", "args": {"apex": "S", "base": ["A", "B", "C", "D"]}, "source": {"quotes": ["Cho hình chóp tứ giác đều S.ABCD"]}},
+    ]})
+    assert m is None or not R._host_khop(m, "ph", "S.ABCD", calls, R._khoi_cua_loi_goi(calls))
+

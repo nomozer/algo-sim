@@ -829,12 +829,18 @@ def _exec_circumscribed_sphere_polyhedron(
             if inputs.get("midpoint") != mid:
                 raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied edge midpoint disagrees with exact midpoint.")
             in_bis = inputs.get("bisector_plane")
-            if in_bis is None or canonical_plane_key(in_bis) != canonical_plane_key(bis_pl):
-                raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied perpendicular bisector plane disagrees with edge bisector.")
             if inputs.get("center") != center:
                 raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied sphere center disagrees with axis-bisector intersection.")
             verify_point_on_line(center, axis, chart_metric)
-            verify_point_on_plane(center, in_bis, chart_metric)
+            if in_bis is None:
+                # A midpoint lying on the axis is itself the centre (equidistant from the base vertices via the axis and
+                # from both ends of its segment); the bisector plane adds nothing to the chain.
+                if center != mid:
+                    raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Without a bisector plane the centre must be the on-axis edge midpoint.")
+            else:
+                if canonical_plane_key(in_bis) != canonical_plane_key(bis_pl):
+                    raise VerificationError("UNVERIFIED_CONSTRUCTION", "L2", "Supplied perpendicular bisector plane disagrees with edge bisector.")
+                verify_point_on_plane(center, in_bis, chart_metric)
         if not poly.vertices:
             raise VerificationError("DEGENERATE_COINCIDENT_POINTS", "L1", "Polyhedron has no vertices.")
         r_sq = MS.distance_sq(center, poly.vertices[0])
@@ -1390,19 +1396,6 @@ def _is_euclidean_metric_or_none(m: M.Metric | None) -> bool:
         return True
     eye = ((Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(1), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1)))
     return m.g == eye
-
-
-def _exact_rational_sqrt(q: Fraction) -> Fraction | None:
-    if q < 0:
-        return None
-    if q == 0:
-        return Fraction(0)
-    rad = R.sqrt_rational(q)
-    if isinstance(rad, Fraction):
-        return rad
-    if isinstance(rad, R.Radical) and rad.can == 1:
-        return Fraction(rad.he)
-    return None
 
 
 def _exec_curved_solid_plane_section(inputs: dict[str, Any], params: dict[str, Any], m: M.Metric | None) -> dict[str, Any]:

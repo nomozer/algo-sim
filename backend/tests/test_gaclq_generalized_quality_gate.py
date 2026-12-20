@@ -485,12 +485,19 @@ def test_all_15_quality_gate_detection_capabilities_and_severity_taxonomy(
     assert r12a["valid"] is False
     assert any(i["code"] == "RETIRED_LIFECYCLE_HYGIENE_ERROR" and i["severity"] == SEVERITY_MAJOR for i in r12a["issues"])
 
+    # The face-flag drop hits every plane; the leak is any derived helper kept alive past its goal.
     m12 = copy.deepcopy(sc_mg3)
+    n_flag_drop = n_leak = 0
     for o in m12["objects"]:
-        if o.get("type") == "plane3" and o.get("origin") != "given":
+        if o.get("type") == "plane3":
             o.pop("coincides_with_solid_face", None)
-            o["visibility_lifecycle"]["hide_after_step"] = None
-            o["visibility_lifecycle"]["goal_group_ids"] = ["q1"]
+            n_flag_drop += 1
+        elif o.get("origin") != "given" and o.get("visual_role") in ("construction_helper", "cutting_plane", "solid_face_plane"):
+            vlc = o.setdefault("visibility_lifecycle", {})
+            vlc["hide_after_step"] = None
+            vlc["goal_group_ids"] = ["q1"]
+            n_leak += 1
+    assert n_flag_drop and n_leak, (n_flag_drop, n_leak)
     r12 = validate_student_presentation_output(m12, fr_mg3, pg_mg3)
     assert r12["valid"] is False
     codes12 = {i["code"] for i in r12["issues"]}

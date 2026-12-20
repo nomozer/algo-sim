@@ -148,7 +148,11 @@ def test_strategy_aware_prereq_target_resolution_and_historical_preservation():
     r_strat = pl.plan(frame=p47["frame"], goal_specs=p47["goal_specs"], budget=b_strat)
     r_ucs = pl.plan(frame=p47["frame"], goal_specs=p47["goal_specs"], budget=b_ucs)
     assert r_hist.status == "GOAL_VERIFIED" and r_strat.status == "GOAL_VERIFIED" and r_ucs.status == "GOAL_VERIFIED"
-    assert r_hist.telemetry["first_plan_expanded_states"] == 206
+    # 206 → 204 (System Final Completion): the circumsphere candidate generator ranks a lateral edge whose midpoint
+    # lies on the base axis first (SC here); same answer, same strategy-aware count.
+    # 204 → 102 (integrated development): an on-axis midpoint is the centre with no mediator plane, so the historical
+    # engine's first plan is one operator shallower; same answer below.
+    assert r_hist.telemetry["first_plan_expanded_states"] == 102
     assert r_strat.telemetry["first_plan_expanded_states"] < 40
     assert r_strat.plans[0].answer == r_hist.plans[0].answer
 

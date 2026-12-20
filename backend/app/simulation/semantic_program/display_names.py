@@ -246,6 +246,8 @@ _CACH_GOI: dict[str, tuple[Callable[[list[str]], str],
         lambda s: f"Giao tuyến của {s[0]} và {s[1]}", None),
     "plane_perpendicular_to_line": (
         lambda s: f"Mặt phẳng qua {s[0]} và vuông góc với {s[1]}", None),
+    "line_perpendicular_to_plane": (
+        lambda s: f"Đường thẳng qua {s[0]} và vuông góc với {s[1]}", None),
     "vector_from_points": (
         lambda s: f"Vectơ từ {s[0]} đến {s[1]}", lambda k: _ghep(k[0], k[1])),
     # ── phép ĐO ───────────────────────────────────────────────────────────
@@ -393,6 +395,10 @@ def _ten_mp_khai(nhan: Any) -> Optional[str]:
     return m.group(1).replace("’", "'").replace("′", "'") if m else None
 
 
+#: Nhãn khai cho một đường thẳng là TÊN một chữ: `Δ`, `Δ1`, `d`, `d′`.
+_TEN_DUONG_KHAI = re.compile(r"(?:[Δa-z][0-9]*)['’′]?")
+
+
 #: Nhãn mặt phẳng dạng tên nhiều điểm: `(ABCD)`, `(BCC′B′)`, `(A1B1C1)`.
 _TEN_MP_NHIEU_DIEM = re.compile(r"\(((?:[A-Z][0-9]*['’′]*){3,})\)")
 
@@ -454,13 +460,19 @@ def ten_hien_thi(
     "mặt phẳng alpha"), và gán `(β)` khi ấy là nói trái đề.
     """
     ra = _mot_luot(thong_tin, {}, prefer_declared_plane_names, source_plane_names, unresolved)
+    gan: dict[str, str] = {}
+    # Trục: đúng MỘT đường dựng qua một điểm vuông góc với một mặt phẳng, chưa có ký hiệu ⇒ tên trình bày `Δ`
+    # (cách sách gọi trục đường tròn ngoại tiếp đáy), trừ khi `Δ` đã có chủ.
+    truc = [t for t, o in thong_tin.items() if o.get("type") == "line3"
+            and o.get("producer") == "line_perpendicular_to_plane" and ra[t]["notation"] is None]
+    if len(truc) == 1 and not any("Δ" in str(r["notation"] or "") for r in ra.values()) and not any(
+            "Δ" in str(o.get("label") or "") for o in thong_tin.values()):
+        gan[truc[0]] = "Δ"
     trong = [t for t, o in thong_tin.items() if o.get("type") == "plane3" and ra[t]["notation"] is None
              and _ten_mp_khai(o.get("label")) is None]
     da_hien = {(r["notation"] or "").strip("()").replace("′", "'") for r in ra.values()}
     thieu = sorted(set(source_plane_names) - da_hien)
-    if not trong:
-        return ra
-    if thieu:
+    if trong and thieu:
         # Chỉ gán tên từ đề khi có đúng 1 mặt phẳng vô danh (`label=None`) dựng vuông góc với đường thẳng
         # và đúng 1 tên trong đề chưa có chủ (tránh đoán sai khi có nhiều mặt/tên như `_HAI_MP_TRONG`).
         if (
@@ -469,18 +481,17 @@ def ten_hien_thi(
             and thong_tin[trong[0]].get("label") is None
             and thong_tin[trong[0]].get("producer") == "plane_perpendicular_to_line"
         ):
-            gan = {trong[0]: f"({thieu[0]})"}
-            if unresolved is not None:
-                unresolved.clear()
-            return _mot_luot(thong_tin, gan, prefer_declared_plane_names, source_plane_names, unresolved)
+            gan[trong[0]] = f"({thieu[0]})"
+    elif trong:
+        chu_da_dung = set(source_plane_names) | da_hien | {
+            c for o in thong_tin.values() for c in str(o.get("label") or "") if c in _CHU_MP_GAN}
+        tu_do = (c for c in _CHU_MP_GAN if c not in chu_da_dung)
+        gan.update({t: f"({c})" for t, c in zip(trong, tu_do)})
+    if not gan:
         return ra
-    chu_da_dung = set(source_plane_names) | da_hien | {
-        c for o in thong_tin.values() for c in str(o.get("label") or "") if c in _CHU_MP_GAN}
-    tu_do = (c for c in _CHU_MP_GAN if c not in chu_da_dung)
-    gan = {t: f"({c})" for t, c in zip(trong, tu_do)}
-    if gan and unresolved is not None:
+    if unresolved is not None:
         unresolved.clear()
-    return _mot_luot(thong_tin, gan, prefer_declared_plane_names, source_plane_names, unresolved) if gan else ra
+    return _mot_luot(thong_tin, gan, prefer_declared_plane_names, source_plane_names, unresolved)
 
 
 def _mot_luot(
@@ -576,6 +587,10 @@ def _mot_luot(
                     kh = f"({''.join(phan)})"
                 else:
                     nhan_sai.add(ten)
+        # ①b Đường thẳng khai tên một chữ thường hoặc chữ Hy Lạp (`Δ`, `d`, `d′`) — tên đề/giáo viên đặt cho
+        #    trục hay đường dựng, không ghép lại được từ hai điểm.
+        if kh is None and loai == "line3" and isinstance(nhan_khai, str) and _TEN_DUONG_KHAI.fullmatch(nhan_khai.strip()):
+            kh = nhan_khai.strip()
         # ② Tên vật, cho những kiểu mà ký hiệu CHÍNH LÀ tên.
         if kh is None and loai in _KIEU_KY_HIEU_LA_TEN:
             kh = ky_hieu_toan(ten)
@@ -585,11 +600,15 @@ def _mot_luot(
                 kh = cong_thuc[1]([ky_hieu.get(s) for s in nguon])
             except (IndexError, TypeError):
                 kh = None
-        # ④ Ký hiệu cho đại lượng đo được: độ dài đoạn thẳng (AB_length -> AB) hoặc biến witness (v -> v)
+        # ④ Ký hiệu cho đại lượng đo được: độ dài đoạn thẳng (AB_length -> AB), tham số khối tròn xoay (R_* / h_*), hoặc biến witness (v -> v)
         if kh is None and loai == "quantity" and (not du_nguon or cong_thuc[1] is None):
             if ten.endswith("_length"):
                 raw = ten[:-7]
                 kh = ky_hieu_toan(raw)
+            elif not prod and ten.startswith("R_"):
+                kh = "R"
+            elif not prod and ten.startswith("h_"):
+                kh = "h"
             elif prod == "assign" and re.fullmatch(r"[a-zA-Z][a-zA-Z0-9₀-₉'’]*", ten):
                 kh = ten
 
@@ -789,8 +808,16 @@ def _mot_luot(
             vai[ten] = (_VAI_DAI_LUONG.get(prod or "")
                         or (f"Bằng {_goi_tam(nguon[0])}" if la_bi_danh else None)
                         or ("Giá trị tính được" if prod else None)
-                        or ("Độ dài cho trong đề" if ten.endswith("_length")
+                        or ("Bán kính đáy cho trong đề" if ten.startswith("R_")
+                            else "Chiều cao cho trong đề" if ten.startswith("h_")
+                            else "Độ dài cho trong đề" if ten.endswith("_length")
                             else "Giá trị cho trong đề"))
+            if not prod and ten.startswith("R_") and nhan.get(ten) in (None, "Đại lượng đo", ten):
+                nhan[ten] = "Bán kính đáy"
+                goi_ngan[ten] = "bán kính R"
+            elif not prod and ten.startswith("h_") and nhan.get(ten) in (None, "Đại lượng đo", ten):
+                nhan[ten] = "Chiều cao"
+                goi_ngan[ten] = "chiều cao h"
         dang_giai.discard(ten)
 
     for ten in thong_tin:

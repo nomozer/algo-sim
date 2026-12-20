@@ -64,6 +64,7 @@ from app.simulation.geometry.section import Polyhedron, cross_section  # noqa: E
 from app.simulation.geometry_functions import step_editor as se  # noqa: E402
 from app.simulation.geometry_functions.construction_continuity import enrich_construction_continuity  # noqa: E402
 from app.simulation.semantic_program.geometry_exec import area_of  # noqa: E402
+from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # noqa: E402  C178: bài 11 ba mặt phẳng, đóng băng
 from tests.test_postgres_integration import pg_container  # noqa: F401, E402
 
 
@@ -1289,7 +1290,7 @@ def test_generalized_semantic_equivalence_families_vs_hypothesis_mutation_and_re
     # Retired helper integrity:
     # 1) On unmodified sample 11 (which has a circumscribed sphere invariant), replacing the bisector with a plane through A fails closed!
     raw = json.loads((DATA_DIR / "advanced-geometry-samples.json").read_text(encoding="utf-8"))
-    items = raw if isinstance(raw, list) else raw.get("samples", raw)
+    items = with_frozen_circumsphere(raw if isinstance(raw, list) else raw.get("samples", raw))
     s11 = copy.deepcopy(next(x["envelope"]["scene3d"] for x in items if x["id"] == "chop-mat-cau-ngoai-tiep"))
     m_ab_obj = _find_obj(s11, "M_AB")
     assert m_ab_obj is not None
@@ -1436,7 +1437,7 @@ def test_postgres_real_step_editor_end_to_end_persistence_restart_and_rollback(p
 
     s1 = _load_sample1_scene()
     raw = json.loads((DATA_DIR / "advanced-geometry-samples.json").read_text(encoding="utf-8"))
-    items = raw if isinstance(raw, list) else raw.get("samples", raw)
+    items = with_frozen_circumsphere(raw if isinstance(raw, list) else raw.get("samples", raw))
     s11 = copy.deepcopy(next(x["envelope"]["scene3d"] for x in items if x["id"] == "chop-mat-cau-ngoai-tiep"))
 
     sid1 = f"pg-e2e-s1-{uuid.uuid4().hex[:8]}"
@@ -1610,9 +1611,9 @@ def test_phase_c2_independent_exact_geometry_invariants_across_4_problems():
     from scripts.build_advanced_geometry_samples import build_all_advanced_samples
 
     raw = json.loads((DATA_DIR / "advanced-geometry-samples.json").read_text(encoding="utf-8"))
-    items = raw if isinstance(raw, list) else raw.get("samples", raw)
+    items = with_frozen_circumsphere(raw if isinstance(raw, list) else raw.get("samples", raw))
     by_slug = {x["id"]: copy.deepcopy(x["envelope"]["scene3d"]) for x in items}
-    internal_by_slug = {x["id"]: x["envelope"]["scene3d"] for x in build_all_advanced_samples()}
+    internal_by_slug = {x["id"]: x["envelope"]["scene3d"] for x in with_frozen_circumsphere(build_all_advanced_samples(), internal=True)}
 
     # 1) chop-mat-cau-ngoai-tiep: A=(0,0,0), B=(4,0,0), D=(0,4,0), S=(0,0,4) -> I=(2,2,2), R=2√3 (r²=12), V=32π√3
     A, B, C, D, S = Point3(0, 0, 0), Point3(4, 0, 0), Point3(4, 4, 0), Point3(0, 4, 0), Point3(0, 0, 4)

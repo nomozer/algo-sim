@@ -5456,6 +5456,13 @@ class _Dung:
             khai.append(P.memory_declaration(ten, "segment3"))
         td = self._bien_dich_mat_cat(khai, lenh)
         khoi_cong_ir: dict[str, tuple[str, Any, Fraction, V3, str, tuple[str, V3] | None]] = {}
+        da_dat = set(self.text_labels) | set(self.pts)
+
+        def ten_tam() -> str:
+            """A centre the source leaves unnamed is still named on the figure — "I", never the word "điểm"."""
+            ten = next(t for t in ("I", "J", "K", *(f"I{i}" for i in range(1, 50))) if t not in da_dat)
+            da_dat.add(ten)
+            return ten
         for c in self.of("curved_solid"):
             a = c.args
             cert = self.curved_certificates[c.id]
@@ -5467,7 +5474,7 @@ class _Dung:
                     tam_var = ir_name(a.center)
                 else:
                     tam_var = f"tam_cau_{ir_name(c.id)}"
-                    self._emit_tam_ngoai_tiep(ir_name(c.id), tam_var, None, bon, lenh, khai, so_huu)
+                    self._emit_tam_ngoai_tiep(ir_name(c.id), tam_var, ten_tam(), bon, lenh, khai, so_huu)
                 rim_var = ir_name(bon[0])
                 tx_info: tuple[str, V3] | None = None
                 deps_cong = list(bon)
@@ -5484,7 +5491,7 @@ class _Dung:
                     tam_var = ir_name(a.center)
                 else:
                     tam_var = f"tam_cau_{ir_name(c.id)}"
-                    lenh.append(P.declare_point(tam_var, center_xyz))
+                    lenh.append(P.declare_point(tam_var, center_xyz, ten_tam()))
                     khai.append(P.memory_declaration(tam_var, "point3", provenance="LAYOUT_DERIVED"))
                 mp_tx = f"mp_tx_{ir_name(c.id)}"
                 tx_var = f"tx_cau_{ir_name(c.id)}"
@@ -6856,6 +6863,46 @@ def _dung_phan_cong(k: LoiGoi, kc: Any, secs: list[LoiGoi], subs: list[LoiGoi], 
             info[s.section] = {"var": var, "kind": "axial"}
             kiem.append(("axis", mp, [(Fraction(0), Fraction(0), Fraction(0)), (Fraction(0), Fraction(0), h)]))
             continue
+        if s.kind == "parallel_to_axis_at_distance":    # a cylinder, axis Oz: the plane x = d cuts the rectangle ABB'A'
+            if apex:
+                raise TuChoi("CURVED_RELATION_UNSUPPORTED", f"{c.id}: mặt phẳng song song với trục hình nón cắt theo một "
+                             "nhánh hypebol — ngoài phạm vi", (c.id,))
+            d2, has_a = doc_so(s.distance)
+            if (((unit, 1),) != (has_a or ()) if unit else bool(has_a)):
+                raise TuChoi("NON_HOMOGENEOUS_LENGTHS", f"{c.id}: khoảng cách và kích thước khối khác đơn vị", (c.id,))
+            dd = sqrt_rational(d2)
+            if not isinstance(dd, Fraction):
+                raise TuChoi("CURVED_SECTION_OUTSIDE_V1_CLOSURE", f"{c.id}: khoảng cách tới trục phải hữu tỉ", (c.id,))
+            if dd <= 0:
+                raise TuChoi("NON_POSITIVE_LENGTH", f"{c.id}: mặt phẳng cách trục 0 là mặt phẳng qua trục", (c.id,))
+            if dd > r:
+                raise TuChoi("CURVED_PLANE_DOES_NOT_CUT", f"{c.id}: mặt phẳng cách trục {dd} > R = {r}: không cắt hình trụ", (c.id,))
+            if dd == r:
+                raise TuChoi("CURVED_PLANE_TANGENT", f"{c.id}: mặt phẳng cách trục đúng R: tiếp xúc mặt trụ theo một đường "
+                             "sinh, không có thiết diện", (c.id,))
+            half = sqrt_rational(r2 - dd * dd)                  # HA = HB = √(R² − d²): the chord AB of the base circle
+            if not isinstance(half, Fraction):
+                raise TuChoi("CURVED_SECTION_OUTSIDE_V1_CLOSURE", f"{c.id}: nửa dây cung √(R² − d²) phải hữu tỉ", (c.id,))
+            ctr = ir_name(k.args.center) if k.args.center else point("O", (0, 0, 0), "parallel_to_axis: centre of the base")
+            foot = point("H", (dd, 0, 0), "parallel_to_axis: foot of the perpendicular from the axis to the plane")
+            verts = [point("A", (dd, -half, 0), "parallel_to_axis: chord end on the lower base"),
+                     point("B", (dd, half, 0), "parallel_to_axis: chord end on the lower base")]
+            verts += [point("B'", (dd, half, h), "parallel_to_axis: generatrix through B"),
+                      point("A'", (dd, -half, h), "parallel_to_axis: generatrix through A")]
+            var = decl("td_" + ir_name(s.section), "polygon3")
+            mp = decl("mp_td_" + ir_name(c.id), "plane3")
+            oh = decl("kc_truc_" + ir_name(c.id), "segment3")
+            stmts += [{"kind": "construct_plane", "target_var": mp, "through": verts[:3], "label": f"({s.plane or 'α'})"},
+                      {"kind": "construct_polygon", "target_var": var, "vertices": verts, "label": "Thiết diện song song với trục"},
+                      # OH after the chord AB exists: H is its midpoint, OH the axis-to-plane distance witness
+                      {"kind": "construct_segment", "target_var": oh, "endpoint_a": ctr, "endpoint_b": foot}]
+            trace.append({"step": "construct_section", "object": s.section, "rule": "cylinder_parallel_to_axis", "calls": [c.id],
+                          "plane_distance": str(dd), "note": "OH ⊥ AB tại trung điểm H, OH = d ⇒ AB = 2√(R² − d²); "
+                                                              "thiết diện là hình chữ nhật ABB'A' cao h"})
+            info[s.section] = {"var": var, "kind": "parallel_axis", "area": 2 * half * h}
+            # the plane contains the line x = d parallel to the axis: every point of it is at distance d from the axis
+            kiem.append(("parallel_axis", mp, [(dd, Fraction(0), Fraction(0)), (dd, Fraction(0), h)]))
+            continue
         if s.kind in ("at_distance_from_center", "through_center"):     # a sphere: centre at the origin, plane z = d
             if s.distance is None:
                 z = Fraction(0)
@@ -6957,6 +7004,8 @@ def _dung_phan_cong(k: LoiGoi, kc: Any, secs: list[LoiGoi], subs: list[LoiGoi], 
             stmts.append({"kind": "assign", "target_var": kq, "expr": {"kind": "measure", "quantity": q, "of": sec["var"]}})
             if sec["kind"] == "axial":
                 cert[c.id] = r * h if apex else 2 * r * h
+            elif sec["kind"] == "parallel_axis":       # AB · h with AB = 2√(R² − d²), the closed form, never the kernel's
+                cert[c.id] = sec["area"]
             elif sec.get("rsq") is not None:          # a sphere section: r' = √(R² − d²), S = π(R² − d²)
                 cert[c.id] = sqrt_rational(sec["rsq"]) if q == "radius" else times_rational(pi, sec["rsq"])
             else:
@@ -7035,8 +7084,11 @@ def _dung_cong(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen:
               "provenance": "LAYOUT_DERIVED", "note": pose_note}, *steps]
     decls, stmts, pts = [], [], ({a.center: (Fraction(0),) * 3} if a.center else {})
 
-    def decl(name: str, mtype: str, init: Any = None) -> str:
-        decls.append({"name": name, "type": mtype, "initial_value": init})
+    def decl(name: str, mtype: str, init: Any = None, source_fact_id: str | None = None) -> str:
+        entry: dict[str, Any] = {"name": name, "type": mtype, "initial_value": init}
+        if source_fact_id:
+            entry["source_fact_id"] = source_fact_id
+        decls.append(entry)
         return name
     o = decl(ir_name(a.center), "point3", [0, 0, 0]) if a.center else None
     top = rim = rad = hgt = None
@@ -7045,9 +7097,9 @@ def _dung_cong(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen:
     if a.rim and isinstance(r, Fraction):
         rim, pts[a.rim] = decl(ir_name(a.rim), "point3", [str(r), 0, 0]), (r, Fraction(0), Fraction(0))
     if rim is None:
-        rad = decl("R_" + ir_name(k.id), "float", display(r))
+        rad = decl("R_" + ir_name(k.id), "float", display(r), source_fact_id=k.id)
     if h is not None and top is None:
-        hgt = decl("h_" + ir_name(k.id), "float", display(h))
+        hgt = decl("h_" + ir_name(k.id), "float", display(h), source_fact_id=k.id)
     solid = decl("khoi_" + ir_name(k.id), "curved_solid")
     ten = kc.danh_tu if kc.co_truc else kc.ten_mat_cong.capitalize()        # "Hình trụ", "Hình nón", "Mặt cầu"
     stmts.append({"kind": "construct_curved_solid", "target_var": solid,
@@ -7121,7 +7173,8 @@ def _dung_cong(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen:
             if got is None or (got.center.x, got.center.y, got.center.z) != centre or got.radius_sq != rsq:
                 raise TuChoi("ENGINE_SELF_CHECK_FAILED", "đường tròn thiết diện thực thi khác chứng chỉ đồng dạng")
         elif got is None or not all(point_on_plane(Vec3(*p), got) for p in expected):
-            raise TuChoi("ENGINE_SELF_CHECK_FAILED", "mặt phẳng thiết diện qua trục không chứa trục của khối")
+            raise TuChoi("ENGINE_SELF_CHECK_FAILED", "mặt phẳng thiết diện qua trục không chứa trục của khối" if what == "axis"
+                         else "mặt phẳng thiết diện không chứa đường song song với trục ở khoảng cách đã cho")
     for t, p in pts.items():                       # every named point executed exactly where the layout put it
         v = fm.get(ir_name(t))
         if v is None or (v.x, v.y, v.z) != p:

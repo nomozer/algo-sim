@@ -454,7 +454,9 @@ def test_crpf_22_ucpfsq_cases_provenance_and_pedagogical_fidelity() -> None:
     # 4. 3-perp face-altitude decomposition + D4 source fidelity + right-triangle circumcenter
     _, p01_steps, _ = by_id["P75_01_dpp_rect_pyr"]
     assert "EF = 3a" in p01_steps[0]["learner_text"] and "EH = 5a" in p01_steps[0]["learner_text"]
-    assert any("mặt phẳng phụ (KEF)" in st["learner_text"] for st in p01_steps)
+    # the perpendicular face is the solid face itself: it is named, no extra plane sheet (RULES §5.11, design-system)
+    assert any(st["learner_text"] == "Xét mặt (KEF)." for st in p01_steps)
+    assert not any("mặt phẳng phụ (KEF)" in st["learner_text"] for st in p01_steps)
     _, p47_steps, _ = by_id["P75_47_mg_rtri"]
     p47_text = "\n".join(st["learner_text"] for st in p47_steps)
     assert "trung điểm" in p47_text and "MK" in p47_text and "MS" not in p47_text
@@ -483,7 +485,7 @@ def test_crpf_12_generalization_cases() -> None:
     # Check key non-hardcoded generalization invariants:
     p01_gen0 = by_id["CRPF_GEN_01_RECT_PYR_RENAMED"][1][0]["learner_text"]
     assert "UV = 3a" in p01_gen0 and "UT = 5a" in p01_gen0
-    assert any("mặt phẳng phụ (XUV)" in st["learner_text"] for st in by_id["CRPF_GEN_01_RECT_PYR_RENAMED"][1])
+    assert any(st["learner_text"] == "Xét mặt (XUV)." for st in by_id["CRPF_GEN_01_RECT_PYR_RENAMED"][1])
 
     g3_text = "\n".join(st["learner_text"] for st in by_id["CRPF_GEN_03_SQ_PYR_DIH_RENAMED"][1])
     assert "tia XT" in g3_text and "tia XW" in g3_text and "∠TXW" in g3_text

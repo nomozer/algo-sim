@@ -62,6 +62,17 @@ def test_declare_point_duoc_NANG_ve_memory_declarations():
     assert r.spec.statements == []
 
 
+def test_nang_CHO_NHAN_cua_declare_point():
+    """`declare_point.label` từng rơi khi nâng: tâm mặt cầu nội tiếp vô danh hiện thành chữ "điểm" ("đoạn điểmO")."""
+    r = validate_semantic_program(_ct([_diem("tam_cau_x", [0, 0, 1], label="I"), _diem("B", [1, 0, 0]),
+                                       _diem("A", [0, 1, 0], label="A")]))
+    assert r.ok, r.error
+    ten = {d.name: d for d in r.spec.memory_declarations}
+    assert ten["tam_cau_x"].label == "I" and ten["B"].label is None
+    # Nhãn trùng tên không chở: đỉnh khối giữ nhãn hiển thị "Điểm A" như trước (test_formation_plan_parity).
+    assert ten["A"].label is None
+
+
 def test_nang_giu_nguyen_KHAI_BAO_co_san():
     """Nâng không được nuốt mất khai báo viết theo lối cũ."""
     r = validate_semantic_program(_ct(

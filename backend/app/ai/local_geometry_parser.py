@@ -3560,7 +3560,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         pt_cen = m_cen.group("pt") or m_cen.group("pt2")
         if not pt_cen or not pt_cen[0].isupper():
             continue
-        poly_raw = m_cen.group("poly") or m_cen.group("poly2")
+        poly_raw = m_cen.group("poly") or m_cen.group("poly2") or m_cen.group("poly3")
         poly_pts = _split_pts(poly_raw) if poly_raw else list(builder._base_vertices)
         if len(poly_pts) != 3 or len(set(poly_pts)) != 3:
             continue
@@ -6076,7 +6076,8 @@ _RX_S102 = re.compile(rf"(?P<full>Gọi\s+(?P<p1>{_PT})\s*(?:[,;]\s*|\s+và\s+)(
 _RX_S103 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+trung\s+điểm(?:\s+của)?(?:\s+cạnh|\s+đoạn(?:\s+thẳng)?)?\s+(?P<seg>{_PTS2}))(?![\w'])", _RE_IU)
 _RX_S104 = re.compile(rf"(?P<full>(?:Gọi\s+|Điểm\s+)?(?<![\w'])(?P<pt>{_PT})\s+(?:là\s+(?:một\s+)?điểm\s+)?(?:thuộc|nằm\s+trên|trên)\s+(?:cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*,?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+(?P<subseg>{_PTS2})\s*=\s*(?P<rat>\d+\s*/\s*\d+)\s*(?P<seg2>{_PTS2}))(?![\w'])", _RE_IU)
 _RX_S105 = re.compile(rf"(?P<full>(?:Gọi\s+|Điểm\s+)?(?<![\w'])(?P<pt>{_PT})\s+(?:là\s+(?:một\s+)?điểm\s+)?(?:thuộc|nằm\s+trên|trên)\s+(?:cạnh\s+|đoạn(?:\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*,?\s*(?:sao\s+cho|thỏa\s+mãn|với|biết(?:\s+rằng)?|mà)\s+(?P<p1>{_PTS2})\s*=\s*(?P<k>\d+(?:\s*/\s*\d+)?)\s*(?P<p2>{_PTS2}))(?![\w'/])", _RE_IU)
-_RX_S106 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+trọng\s+tâm(?:\s+của)?\s+tam\s+giác\s+(?P<poly>{_PTS3})"
+_RX_S106 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+trọng\s+tâm(?:\s+của)?\s+(?:tam\s+giác\s+(?P<poly>{_PTS3})"
+        rf"|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly3>{_PTS3})\)?)?)"
         rf"|trọng\s+tâm(?:\s+của)?\s+(?:tam\s+giác\s+(?P<poly2>{_PTS3})|(?:(?:mặt\s+phẳng\s+|mặt\s+)?(?P<day2>đáy)))\s+là\s+(?:điểm\s+)?(?P<pt2>{_PT}))(?![\w'])", _RE_IU)
 _RX_S107 = re.compile(rf"(?P<full>(?:(?P<lead>gọi|đặt|lấy|chọn|với|biết)\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+(?<!trọng\s)tâm(?:\s+đối\s+xứng)?(?:\s+của)?\s+(?P<obj>(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|mặt\s+đáy|đáy)\s*)?\(?(?P<poly>{_PTS3_6})\)?|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly_d>{_PTS3_6})\)?)?)"
         rf"|(?<![\w'])tâm(?:\s+đối\s+xứng)?\s+(?P<pt2>{_PT})\s+của\s+(?P<obj2>(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|mặt\s+đáy|đáy)\s*)?\(?(?P<poly2>{_PTS3_6})\)?|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly_d2>{_PTS3_6})\)?)?))(?![\w'])", _RE_IU)
@@ -6122,10 +6123,11 @@ _RX_S125 = re.compile(rf"(?:(?:Gọi\s+\((?P<p1>{_PT}|[α-ω]'?)\)\s+là\s+mặt
         rf"|(?:(?<=biết\s)|(?<=biết\srằng\s)|(?<=^))\((?P<p2b>{_PT}|[α-ω]'?)\))\s+(?:đi\s+qua|qua|chứa)\s+(?P<thru>[^,;]+?)|Qua\s+(?P<thru2>{_PT})\s+(?:kẻ|dựng)\s+mặt\s+phẳng\s+\((?P<p3>{_PT}|[α-ω]'?)\))(?:\s*,\s*(?:và\s+)?|\s+và\s+|\s+)(?:(?P<par>song\s+song\s+với\s+(?:(?:mặt\s+phẳng\s+|mp\s*|đáy\s*)?\((?P<pplane>{_PTS3_6})\)|(?P<pday>(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?![\w])))|(?P<perp>vuông\s+góc\s+với\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<pline>{_PTS2})))(?P<cuts>(?:\s*,\s*(?:\([A-Za-z0-9'α-ω]+\)\s+)?|\s+(?:và\s+)?)cắt\s+.+)?", _RE_IU)
 _RX_S126 = re.compile(rf"{_PT}\s*(?:,\s*{_PT})+")
 _RX_S127 = re.compile(rf"(?:điểm\s+)?(?P<dk>trung\s+điểm|trọng\s+tâm)\s+(?P<pt>{_PT})\s+của\s+(?:(?:(?:cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<seg>{_PTS2})|tam\s+giác\s+(?P<tri>{_PTS3}))", _RE_IU)
-_RX_S128 = re.compile(rf"cắt\s+(?:các\s+cạnh\s+)?(?P<edges>{_PTS2}(?:\s*(?:,\s*|\s+và\s+){_PTS2})*)(?:\s+(?:lần\s+lượt\s+)?tại\s+(?P<pts>{_PT}(?:\s*(?:,\s*|\s+và\s+){_PT})*))?", _RE_IU)
+_RX_S128 = re.compile(rf"cắt\s+(?:các\s+cạnh\s+)?(?P<edges>(?-i:{_PTS2})(?![\w'])(?:\s*(?:,\s*|\s+và\s+)(?-i:{_PTS2})(?![\w']))*)(?:\s+(?:lần\s+lượt\s+)?tại\s+(?P<pts>{_PT}(?:\s*(?:,\s*|\s+và\s+){_PT})*))?", _RE_IU)
 _RX_S129 = re.compile(rf"{_PTS2}")
 _RX_S130 = re.compile(r"\s*(?:,|\bvà\b)\s*")
-_RX_S131 = re.compile(rf"cắt\s+(?P<e>{_PTS2})(?:\s+tại\s+(?P<x>{_PT}))?", _RE_IU)
+#: Point labels are case-sensitive even under `_RE_IU`: "cắt khối chóp" names no edge "kh".
+_RX_S131 = re.compile(rf"cắt\s+(?P<e>(?-i:{_PTS2}))(?![\w'])(?:\s+tại\s+(?P<x>(?-i:{_PT})))?", _RE_IU)
 _RX_S132 = re.compile(rf"^\s*(?:Mặt\s+phẳng\s+)?\((?P<pname>{_PT}|[α-ω]'?)\)\s+cắt\s+(?P<edges>{_PTS2}(?:\s*(?:,\s*|\s+và\s+){_PTS2})*)(?:\s+(?:lần\s+lượt\s+)?tại\s+(?P<pts>{_PT}(?:\s*(?:,\s*|\s+và\s+){_PT})*))?\s*$", _RE_IU)
 _RX_S133 = re.compile(rf"(?:(?:Gọi\s+\((?P<p1>{_PT}|[α-ω]'?)\)\s+là\s+mặt\s+phẳng|Mặt\s+phẳng\s+\((?P<p2>{_PT}|[α-ω]'?)\))\s+(?:đi\s+qua|qua|chứa)\s+(?P<thru>{_PT})|Qua\s+(?P<thru2>{_PT})\s+(?:kẻ|dựng)\s+mặt\s+phẳng\s+\((?P<p3>{_PT}|[α-ω]'?)\))(?:\s*,\s*(?:và\s+)?|\s+và\s+|\s+)song\s+song\s+với\s+(?:hai\s+đường\s+thẳng\s+|hai\s+cạnh\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<l1>{_PTS2})\s*(?:,\s*|\s+và\s+)\s*(?:đường\s+thẳng\s+|cạnh\s+)?(?P<l2>{_PTS2})(?![\w'])", _RE_IU)
 _RX_S134 = re.compile(rf"(?P<full>(?:(?:Gọi|Cho|Lấy)\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+giao\s+điểm(?:\s+của)?\s+(?:(?:(?:đường\s+thẳng|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<edge>{_PTS2})\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname>{_PT}|[α-ω]'?)\)|(?:mặt\s+phẳng\s+|mp\s*)?\((?P<pname2>{_PT}|[α-ω]'?)\)\s+(?:và|với)\s+(?:(?:đường\s+thẳng|cạnh|đoạn(?:\s+thẳng)?)\s+)?(?P<edge2>{_PTS2})))(?![\w'])", _RE_IU)

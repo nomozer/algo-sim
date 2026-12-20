@@ -96,15 +96,18 @@ def test_11_advanced_samples_catalog_completeness_and_schema() -> None:
     expected_formation_steps_by_id = {
         "chop-thiet-dien-ba-diem": 23,
         "lap-phuong-thiet-dien-bat-ky": 25,
-        "khoang-cach-diem-mat-phang-nghieng": 16,
+        # C178 (Owner yêu cầu, RULES §11): bỏ đoạn HC thừa (16→15), thêm đường AC cho Q = AC ∩ BD
+        # (18→19), bài 11 một mặt phẳng trung trực thay ba (26→17).
+        "khoang-cach-diem-mat-phang-nghieng": 15,
         "goc-nhi-dien-hai-mat-phang": 19,
-        "khoang-cach-hai-duong-cheo-nhau": 18,
+        "khoang-cach-hai-duong-cheo-nhau": 19,
         "lang-tru-tam-giac-thiet-dien": 21,
         "mat-cau-cat-mat-phang": 14,
         "oxyz-giao-diem-duong-mat": 15,
         "mat-phang-tiep-xuc-mat-cau": 14,
         "hinh-non-cat-song-song-day": 21,
-        "chop-mat-cau-ngoai-tiep": 26,
+        # Construction Intelligence: trục Δ qua O ⊥ (ABCD) dựng trước, I = Δ ∩ (α) thay I = SC ∩ (α) rồi OI (17→16).
+        "chop-mat-cau-ngoai-tiep": 16,
     }
 
     for sample in samples:

@@ -305,20 +305,24 @@ def test_cppfv_multi_goal_folding_and_standalone_observation(cppfv_regression_an
             for st in steps
         ), f"{mg_cid} left an unfolded OBSERVATION step despite supporting constructions"
 
-    # Genuine standalone direct-solid OBSERVATION steps must be preserved when goal needs no derived construction beyond INIT
+    # A goal read directly off the given solid folds onto the step completing that solid: no closing step restates it
     sc_cyl_lat = cppfv_regression_and_diag_suite["GCRPQ_BLIND_10_CYL_LAT_AREA_SYMB"]["scene3d"]
-    assert any(st.get("presentation_role") == "OBSERVATION" and st.get("readout_ids") for st in sc_cyl_lat["formation"]["steps"])
+    cyl_lat_steps = sc_cyl_lat["formation"]["steps"]
+    assert any(st.get("presentation_role") == "CONSTRUCTION" and st.get("readout_ids") for st in cyl_lat_steps)
+    assert not any(st.get("presentation_role") == "OBSERVATION" and st.get("readout_ids") for st in cyl_lat_steps)
 
-    # Cuboid right-prism height derivation folds kq_goal cleanly onto derived height relation step
+    # Right-prism cuboid volume folds kq_goal directly onto the solid completion step without a formal height step
     sc_cub = cppfv_regression_and_diag_suite["P75_67_m0_cuboid_vol"]["scene3d"]
-    assert sc_cub["formation"]["steps"][-1]["pedagogical_category"] == "derived"
+    assert len(sc_cub["formation"]["steps"]) == 3
+    assert sc_cub["formation"]["steps"][-1]["pedagogical_category"] == "given"
     assert "kq_goal" in (sc_cub["formation"]["steps"][-1].get("readout_ids") or ())
 
-    # Mixed multi-goal: CPSEQ_CURVED_CYL_1 folds section area & distance, preserves genuine direct lateral area OBSERVATION
+    # Mixed multi-goal: CPSEQ_CURVED_CYL_1 folds section area, distance and the direct lateral area
     sc_cyl = cppfv_regression_and_diag_suite["CPSEQ_CURVED_CYL_1"]["scene3d"]
     cyl_steps = sc_cyl["formation"]["steps"]
     assert any(st.get("presentation_role") == "CONSTRUCTION" and st.get("readout_ids") for st in cyl_steps)
-    assert any(st.get("presentation_role") == "OBSERVATION" and st.get("readout_ids") for st in cyl_steps)
+    assert not any(st.get("presentation_role") == "OBSERVATION" and st.get("readout_ids") for st in cyl_steps)
+    assert {o["id"] for o in sc_cyl["objects"] if o["type"] == "quantity"} <= {r for st in cyl_steps for r in (st.get("readout_ids") or ())}
 
 
 def test_cppfv_lifecycle_official_samples_and_vacl(cppfv_regression_and_diag_suite: dict[str, dict[str, Any]]) -> None:
@@ -350,9 +354,16 @@ def test_cppfv_lifecycle_official_samples_and_vacl(cppfv_regression_and_diag_sui
         goal_specs=mg08["goal_specs"],
         plan_result=mg08["plan_result"],
     )
+    given_vol_step = next(
+        st for st in mg08["scene3d"]["formation"]["steps"]
+        if st.get("readout_ids") and st.get("pedagogical_category") == "given"
+    )
+    assert inspect_step_editability(ctx, given_vol_step["step_id"]).editable is False
     folded_mg_step = next(
         st for st in mg08["scene3d"]["formation"]["steps"]
-        if st.get("readout_ids") and st.get("presentation_role") == "CONSTRUCTION"
+        if st.get("readout_ids")
+        and st.get("presentation_role") == "CONSTRUCTION"
+        and st.get("pedagogical_category") != "given"
     )
     assert inspect_step_editability(ctx, folded_mg_step["step_id"]).editable is True
     assert STUDENT_TRAINING_ALLOWED is False

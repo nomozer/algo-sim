@@ -1,18 +1,18 @@
 {
   "khai": "Cặp (CACHE_VERSION ↔ môi trường sinh ngữ nghĩa). Sinh bởi `scripts/lock_cache_identity.py`; đừng sửa tay. Khoá bởi `tests/test_cache_identity.py`.",
-  "cache_version": "180",
-  "semantic_environment_hash": "4644c0f144de43315c448fdad40801f16b21d68bd7e9372de693053291f8b1ab",
+  "cache_version": "181",
+  "semantic_environment_hash": "af12e56cc6132d81f5b745c822bb7755e4fd54d9b7c2877e95dc2d591014c78b",
   "components": {
     "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
-    "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
-    "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+    "grammar_card": "f60aa3ffc9df82f7d02ebbce08ba109540583d566d812bec841c465083cd3a8a",
+    "synthesis_schema": "278b3a16788112c22f1db8c14e35797e75cbe725573f4fd89012bdedf982b69c",
     "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
-    "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+    "capability": "25cbb829ac0341ecf29abc4037ce04a0e2c85809a09ab8c537f04bd46ab376d1",
     "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
-    "model1_semantic_fingerprint": "e874df8de7e69bfb601a814b811d392098b8c4bbe4c121988bf709a65c96235b",
+    "model1_semantic_fingerprint": "2d16e3643c23ffeae792a170a489e29ac9338c6d67f9b332029b9a5c407ac1e2",
     "dynamic_construction_surface": "7fbf5948dfe0d1476a8d49654039aa615e654c1587f30bbe26fbc9fd63fe4715",
-    "presentation_surface": "0a90e0bde2b1724b03510631b13b1ecabc5cc4e28b1884d88eaba1d4565a4c15",
+    "presentation_surface": "f5c336753385a323bbb32c8b83e3a3330eb827011bf7b75c0b12b8a76eb0f4a5",
     "role_projection_surface": "96f052d80c1cf653087ae0012d68fac5e2671783b88830edaa8397deb9c0646b",
-    "hybrid_route_surface": "c0cedd7bc083a21ce16bff39eb995631799fb905ea211b13bd5914dc8fe6fca6"
+    "hybrid_route_surface": "5aabbed0c156e6804fc496d52a2fe2e9bb2dec72affcef79131df0d09592ff5e"
   }
 }

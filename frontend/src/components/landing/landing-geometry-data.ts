@@ -4,7 +4,7 @@ import {
 } from "../../data/sample-catalog-meta";
 import { useAuthStore } from "../../state/auth";
 import {
-  AXO_INTENDED_DESTINATION_KEY,
+  INTENDED_DESTINATION_STORAGE_KEY,
   clearIntendedDestination,
   consumeIntendedDestination,
   intendedDestinationFromReturnPath,
@@ -24,7 +24,7 @@ import { useAppStore } from "../../state/store";
 import { shouldPrefetchOnIntent } from "../../utils/lazy-with-retry";
 
 export {
-  AXO_INTENDED_DESTINATION_KEY,
+  INTENDED_DESTINATION_STORAGE_KEY,
   applyIntendedDestination,
   clearIntendedDestination,
   consumeIntendedDestination,

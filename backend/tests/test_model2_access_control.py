@@ -40,6 +40,7 @@ from app.simulation.geometry_functions.feedback_dataset import (
     export_step_feedback_dataset,
 )
 from tests.conftest_classroom import TEST_PASSWORD, api, login, new_client, register  # noqa: F401
+from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ADV_SAMPLES = REPO_ROOT / "frontend" / "src" / "data" / "advanced-geometry-samples.json"
@@ -50,7 +51,7 @@ STRONG_PW = "PhaseC1-" + secrets.token_urlsafe(10)
 def sample_scene_s11() -> dict:
     raw = json.loads(ADV_SAMPLES.read_text(encoding="utf-8"))
     items = raw.get("samples", raw) if isinstance(raw, dict) else raw
-    for item in items:
+    for item in with_frozen_circumsphere(items):
         if isinstance(item, dict) and item.get("id") == "chop-mat-cau-ngoai-tiep":
             return item["envelope"]["scene3d"]
     raise AssertionError("Missing chop-mat-cau-ngoai-tiep sample")

@@ -10864,42 +10864,36 @@
       },
       {
        "step_index": 9,
-       "narration": "Dựng đoạn thẳng HC nối H và C.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 10,
        "narration": "Dựng đường thẳng AH qua hai điểm đã có.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 11,
+       "step_index": 10,
        "narration": "Dựng đường thẳng SB qua hai điểm đã có.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 12,
+       "step_index": 11,
        "narration": "Dựng đường thẳng BC qua hai điểm đã có.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 13,
+       "step_index": 12,
        "narration": "Quan sát Côsin bình phương của góc giữa AH và SB trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 14,
+       "step_index": 13,
        "narration": "Quan sát Côsin bình phương của góc giữa AH và BC trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 15,
+       "step_index": 14,
        "narration": "Quan sát Khoảng cách giữa A và (SBC) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
@@ -10964,42 +10958,36 @@
        "view_index": 9,
        "frame_lo": 9,
        "frame_hi": 9,
-       "narration": "Dựng đoạn thẳng HC nối H và C."
+       "narration": "Dựng đường thẳng AH qua hai điểm đã có."
       },
       {
        "view_index": 10,
        "frame_lo": 10,
        "frame_hi": 10,
-       "narration": "Dựng đường thẳng AH qua hai điểm đã có."
+       "narration": "Dựng đường thẳng SB qua hai điểm đã có."
       },
       {
        "view_index": 11,
        "frame_lo": 11,
        "frame_hi": 11,
-       "narration": "Dựng đường thẳng SB qua hai điểm đã có."
+       "narration": "Dựng đường thẳng BC qua hai điểm đã có."
       },
       {
        "view_index": 12,
        "frame_lo": 12,
        "frame_hi": 12,
-       "narration": "Dựng đường thẳng BC qua hai điểm đã có."
+       "narration": "Quan sát Côsin bình phương của góc giữa AH và SB trên mô hình 3D."
       },
       {
        "view_index": 13,
        "frame_lo": 13,
        "frame_hi": 13,
-       "narration": "Quan sát Côsin bình phương của góc giữa AH và SB trên mô hình 3D."
+       "narration": "Quan sát Côsin bình phương của góc giữa AH và BC trên mô hình 3D."
       },
       {
        "view_index": 14,
        "frame_lo": 14,
        "frame_hi": 14,
-       "narration": "Quan sát Côsin bình phương của góc giữa AH và BC trên mô hình 3D."
-      },
-      {
-       "view_index": 15,
-       "frame_lo": 15,
-       "frame_hi": 15,
        "narration": "Quan sát Khoảng cách giữa A và (SBC) trên mô hình 3D."
       }
      ],
@@ -11054,14 +11042,14 @@
         "first_step": 0,
         "hide_after_step": null,
         "active_steps": [
+         12,
          13,
-         14,
-         15
+         14
         ],
         "active_windows": [
          [
           0,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -11118,7 +11106,7 @@
         "active_windows": [
          [
           0,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -11175,7 +11163,7 @@
         "active_windows": [
          [
           0,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -11232,7 +11220,7 @@
         "active_windows": [
          [
           0,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -11315,7 +11303,7 @@
         "active_windows": [
          [
           7,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -11590,14 +11578,14 @@
         "hide_after_step": null,
         "active_steps": [
          4,
+         12,
          13,
-         14,
-         15
+         14
         ],
         "active_windows": [
          [
           4,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -11866,10 +11854,10 @@
        "occludes_edges": false,
        "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
-        "first_step": 10,
+        "first_step": 9,
         "hide_after_step": -1,
         "active_steps": [
-         10
+         9
         ],
         "active_windows": [],
         "reappear_steps": [],
@@ -11949,10 +11937,10 @@
        "occludes_edges": false,
        "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
-        "first_step": 11,
+        "first_step": 10,
         "hide_after_step": -1,
         "active_steps": [
-         11
+         10
         ],
         "active_windows": [],
         "reappear_steps": [],
@@ -12032,10 +12020,10 @@
        "occludes_edges": false,
        "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
-        "first_step": 12,
+        "first_step": 11,
         "hide_after_step": -1,
         "active_steps": [
-         12
+         11
         ],
         "active_windows": [],
         "reappear_steps": [],
@@ -12192,111 +12180,7 @@
         "active_windows": [
          [
           8,
-          15
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
-       }
-      },
-      {
-       "id": "doan_HC",
-       "label": "HC",
-       "notation": "HC",
-       "reference": "HC",
-       "role": "Đoạn thẳng nối H và C",
-       "display_label": "HC",
-       "type": "segment3",
-       "render": "segment",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_segment",
-       "depends": [
-        "C",
-        "H"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "C",
-         "relation": "topological"
-        },
-        {
-         "source_id": "H",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_segment"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point_a": [
-        "12/5",
-        "0",
-        "6/5"
-       ],
-       "point_b": [
-        "3",
-        "4",
-        "0"
-       ],
-       "endpoints": [
-        [
-         "12/5",
-         "0",
-         "6/5"
-        ],
-        [
-         "3",
-         "4",
-         "0"
-        ]
-       ],
-       "endpoint_ids": [
-        "H",
-        "C"
-       ],
-       "computational_depends": [
-        "C",
-        "H"
-       ],
-       "visible_prerequisites": [
-        "C",
-        "H"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_segment"
-       },
-       "occludes_edges": false,
-       "visual_role": "goal_witness",
-       "visibility_lifecycle": {
-        "first_step": 9,
-        "hide_after_step": null,
-        "active_steps": [
-         9
-        ],
-        "active_windows": [
-         [
-          9,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -12712,7 +12596,7 @@
         "active_windows": [
          [
           1,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -12872,7 +12756,7 @@
         "active_windows": [
          [
           2,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -12979,7 +12863,7 @@
         "active_windows": [
          [
           3,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -13086,7 +12970,7 @@
         "active_windows": [
          [
           3,
-          15
+          14
          ]
         ],
         "reappear_steps": [],
@@ -13344,36 +13228,6 @@
       {
        "step_index": 9,
        "action": "CREATE",
-       "object": "doan_HC",
-       "depends": [
-        "H",
-        "C"
-       ],
-       "explanation": "Dựng đoạn thẳng HC nối H và C.",
-       "display_label": "HC",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "HC",
-        "objects": [
-         "doan_HC"
-        ],
-        "qua": [
-         "H",
-         "C"
-        ]
-       },
-       "learner_text": "Dựng HC.",
-       "objects": [
-        "doan_HC"
-       ],
-       "visible_prerequisites": [
-        "C",
-        "H"
-       ]
-      },
-      {
-       "step_index": 10,
-       "action": "CREATE",
        "object": "ah",
        "depends": [
         "A",
@@ -13396,7 +13250,7 @@
        ]
       },
       {
-       "step_index": 11,
+       "step_index": 10,
        "action": "CREATE",
        "object": "sb",
        "depends": [
@@ -13420,7 +13274,7 @@
        ]
       },
       {
-       "step_index": 12,
+       "step_index": 11,
        "action": "CREATE",
        "object": "bc",
        "depends": [
@@ -13444,7 +13298,7 @@
        ]
       },
       {
-       "step_index": 13,
+       "step_index": 12,
        "action": "MEASURE",
        "object": "goc_AH_SB",
        "depends": [
@@ -13479,7 +13333,7 @@
        }
       },
       {
-       "step_index": 14,
+       "step_index": 13,
        "action": "MEASURE",
        "object": "goc_AH_BC",
        "depends": [
@@ -13514,7 +13368,7 @@
        }
       },
       {
-       "step_index": 15,
+       "step_index": 14,
        "action": "MEASURE",
        "object": "kc_A_SBC",
        "depends": [
@@ -13816,6 +13670,7 @@
          "C",
          "H",
          "S",
+         "ah",
          "canh_ben_S_B",
          "canh_ben_S_C",
          "chieu_cao_SA",
@@ -13823,21 +13678,20 @@
          "day",
          "day_ABC",
          "doan_AH",
-         "doan_HC",
          "sbc"
         ],
         "focus_ids": [
-         "doan_HC"
+         "ah"
         ],
         "readout_ids": [],
-        "learner_text": "Dựng HC.",
+        "learner_text": "Dựng AH.",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
          "CONSTRUCT_AUXILIARY_GEOMETRY"
         ],
         "visible_prerequisites": [
-         "C",
+         "A",
          "H"
         ],
         "retired_ids": []
@@ -13858,42 +13712,6 @@
          "day",
          "day_ABC",
          "doan_AH",
-         "doan_HC",
-         "sbc"
-        ],
-        "focus_ids": [
-         "ah"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng AH.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "A",
-         "H"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 11,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "H",
-         "S",
-         "ah",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABC",
-         "doan_AH",
-         "doan_HC",
          "sb",
          "sbc"
         ],
@@ -13914,7 +13732,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 12,
+        "step_index": 11,
         "visible_ids": [
          "A",
          "B",
@@ -13930,7 +13748,6 @@
          "day",
          "day_ABC",
          "doan_AH",
-         "doan_HC",
          "sb",
          "sbc"
         ],
@@ -13951,7 +13768,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 13,
+        "step_index": 12,
         "visible_ids": [
          "A",
          "B",
@@ -13967,7 +13784,6 @@
          "day",
          "day_ABC",
          "doan_AH",
-         "doan_HC",
          "goc_AH_SB",
          "sb",
          "sbc"
@@ -13990,7 +13806,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 14,
+        "step_index": 13,
         "visible_ids": [
          "A",
          "B",
@@ -14006,7 +13822,6 @@
          "day",
          "day_ABC",
          "doan_AH",
-         "doan_HC",
          "goc_AH_BC",
          "goc_AH_SB",
          "sb",
@@ -14031,7 +13846,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 15,
+        "step_index": 14,
         "visible_ids": [
          "A",
          "B",
@@ -14047,7 +13862,6 @@
          "day",
          "day_ABC",
          "doan_AH",
-         "doan_HC",
          "goc_AH_BC",
          "goc_AH_SB",
          "kc_A_SBC",
@@ -14154,11 +13968,6 @@
         "origin": "derived",
         "visual_role": "goal_witness"
        },
-       "doan_HC": {
-        "type": "segment3",
-        "origin": "derived",
-        "visual_role": "goal_witness"
-       },
        "day_ABC": {
         "type": "polygon3",
         "origin": "derived",
@@ -14259,13 +14068,13 @@
       },
       {
        "step_index": 9,
-       "narration": "Dựng mặt phẳng (SAH) qua ba điểm S, A, H.",
+       "narration": "Dựng đoạn thẳng AH nối A và H.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 10,
-       "narration": "Dựng đoạn thẳng AH nối A và H.",
+       "narration": "Dựng mặt phẳng (SAH) qua ba điểm S, A, H.",
        "objects": [],
        "highlighted_object_ids": []
       },
@@ -14377,13 +14186,13 @@
        "view_index": 9,
        "frame_lo": 9,
        "frame_hi": 9,
-       "narration": "Dựng mặt phẳng (SAH) qua ba điểm S, A, H."
+       "narration": "Dựng đoạn thẳng AH nối A và H."
       },
       {
        "view_index": 10,
        "frame_lo": 10,
        "frame_hi": 10,
-       "narration": "Dựng đoạn thẳng AH nối A và H."
+       "narration": "Dựng mặt phẳng (SAH) qua ba điểm S, A, H."
       },
       {
        "view_index": 11,
@@ -15316,14 +15125,14 @@
        "surface_role": "AUXILIARY_PLANE",
        "visual_role": "construction_helper",
        "visibility_lifecycle": {
-        "first_step": 9,
+        "first_step": 10,
         "hide_after_step": null,
         "active_steps": [
-         9
+         10
         ],
         "active_windows": [
          [
-          9,
+          10,
           18
          ]
         ],
@@ -15705,14 +15514,14 @@
        "occludes_edges": false,
        "visual_role": "goal_witness",
        "visibility_lifecycle": {
-        "first_step": 10,
+        "first_step": 9,
         "hide_after_step": null,
         "active_steps": [
-         10
+         9
         ],
         "active_windows": [
          [
-          10,
+          9,
           18
          ]
         ],
@@ -17043,33 +16852,6 @@
       {
        "step_index": 9,
        "action": "CREATE",
-       "object": "mp_SAH",
-       "depends": [
-        "S",
-        "A",
-        "H"
-       ],
-       "explanation": "Dựng mặt phẳng (SAH) qua ba điểm S, A, H.",
-       "display_label": "(SAH)",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "(SAH)",
-        "qua": [
-         "S",
-         "A",
-         "H"
-        ]
-       },
-       "learner_text": "Dựng (SAH).",
-       "visible_prerequisites": [
-        "A",
-        "H",
-        "S"
-       ]
-      },
-      {
-       "step_index": 10,
-       "action": "CREATE",
        "object": "doan_AH",
        "depends": [
         "A",
@@ -17095,6 +16877,33 @@
        "visible_prerequisites": [
         "A",
         "H"
+       ]
+      },
+      {
+       "step_index": 10,
+       "action": "CREATE",
+       "object": "mp_SAH",
+       "depends": [
+        "S",
+        "A",
+        "H"
+       ],
+       "explanation": "Dựng mặt phẳng (SAH) qua ba điểm S, A, H.",
+       "display_label": "(SAH)",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "details": {
+        "label": "(SAH)",
+        "qua": [
+         "S",
+         "A",
+         "H"
+        ]
+       },
+       "learner_text": "Dựng (SAH).",
+       "visible_prerequisites": [
+        "A",
+        "H",
+        "S"
        ]
       },
       {
@@ -17623,14 +17432,14 @@
          "chop",
          "day",
          "day_ABC",
-         "mp_SAH",
+         "doan_AH",
          "sbc"
         ],
         "focus_ids": [
-         "mp_SAH"
+         "doan_AH"
         ],
         "readout_ids": [],
-        "learner_text": "Dựng (SAH).",
+        "learner_text": "Dựng AH.",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -17638,8 +17447,7 @@
         ],
         "visible_prerequisites": [
          "A",
-         "H",
-         "S"
+         "H"
         ],
         "retired_ids": []
        },
@@ -17663,10 +17471,10 @@
          "sbc"
         ],
         "focus_ids": [
-         "doan_AH"
+         "mp_SAH"
         ],
         "readout_ids": [],
-        "learner_text": "Dựng AH.",
+        "learner_text": "Dựng (SAH).",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -17674,7 +17482,8 @@
         ],
         "visible_prerequisites": [
          "A",
-         "H"
+         "H",
+         "S"
         ],
         "retired_ids": []
        },
@@ -18205,54 +18014,60 @@
       },
       {
        "step_index": 9,
-       "narration": "Dựng đường thẳng BD qua hai điểm đã có.",
+       "narration": "Dựng đường thẳng AC qua hai điểm đã có.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 10,
-       "narration": "Quan sát đối tượng mục tiêu trên mô hình 3D.",
+       "narration": "Dựng đường thẳng BD qua hai điểm đã có.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 11,
-       "narration": "Dựng mặt phẳng (SAC) qua ba điểm S, A, C.",
+       "narration": "Quan sát đối tượng mục tiêu trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 12,
-       "narration": "Dựng điểm P = (8/3, 8/3, 4/3).",
+       "narration": "Dựng mặt phẳng (SAC) qua ba điểm S, A, C.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 13,
-       "narration": "Dựng đoạn thẳng PQ nối P và Q.",
+       "narration": "Dựng điểm P = (8/3, 8/3, 4/3).",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 14,
-       "narration": "Dựng đường thẳng PQ qua hai điểm đã có.",
+       "narration": "Dựng đoạn thẳng PQ nối P và Q.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 15,
-       "narration": "Quan sát Côsin bình phương của góc giữa PQ và SC trên mô hình 3D.",
+       "narration": "Dựng đường thẳng PQ qua hai điểm đã có.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 16,
-       "narration": "Quan sát Côsin bình phương của góc giữa PQ và BD trên mô hình 3D.",
+       "narration": "Quan sát Côsin bình phương của góc giữa PQ và SC trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 17,
+       "narration": "Quan sát Côsin bình phương của góc giữa PQ và BD trên mô hình 3D.",
+       "objects": [],
+       "highlighted_object_ids": []
+      },
+      {
+       "step_index": 18,
        "narration": "Quan sát Khoảng cách giữa SC và BD trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
@@ -18317,54 +18132,60 @@
        "view_index": 9,
        "frame_lo": 9,
        "frame_hi": 9,
-       "narration": "Dựng đường thẳng BD qua hai điểm đã có."
+       "narration": "Dựng đường thẳng AC qua hai điểm đã có."
       },
       {
        "view_index": 10,
        "frame_lo": 10,
        "frame_hi": 10,
-       "narration": "Quan sát đối tượng mục tiêu trên mô hình 3D."
+       "narration": "Dựng đường thẳng BD qua hai điểm đã có."
       },
       {
        "view_index": 11,
        "frame_lo": 11,
        "frame_hi": 11,
-       "narration": "Dựng mặt phẳng (SAC) qua ba điểm S, A, C."
+       "narration": "Quan sát đối tượng mục tiêu trên mô hình 3D."
       },
       {
        "view_index": 12,
        "frame_lo": 12,
        "frame_hi": 12,
-       "narration": "Dựng điểm P = (8/3, 8/3, 4/3)."
+       "narration": "Dựng mặt phẳng (SAC) qua ba điểm S, A, C."
       },
       {
        "view_index": 13,
        "frame_lo": 13,
        "frame_hi": 13,
-       "narration": "Dựng đoạn thẳng PQ nối P và Q."
+       "narration": "Dựng điểm P = (8/3, 8/3, 4/3)."
       },
       {
        "view_index": 14,
        "frame_lo": 14,
        "frame_hi": 14,
-       "narration": "Dựng đường thẳng PQ qua hai điểm đã có."
+       "narration": "Dựng đoạn thẳng PQ nối P và Q."
       },
       {
        "view_index": 15,
        "frame_lo": 15,
        "frame_hi": 15,
-       "narration": "Quan sát Côsin bình phương của góc giữa PQ và SC trên mô hình 3D."
+       "narration": "Dựng đường thẳng PQ qua hai điểm đã có."
       },
       {
        "view_index": 16,
        "frame_lo": 16,
        "frame_hi": 16,
-       "narration": "Quan sát Côsin bình phương của góc giữa PQ và BD trên mô hình 3D."
+       "narration": "Quan sát Côsin bình phương của góc giữa PQ và SC trên mô hình 3D."
       },
       {
        "view_index": 17,
        "frame_lo": 17,
        "frame_hi": 17,
+       "narration": "Quan sát Côsin bình phương của góc giữa PQ và BD trên mô hình 3D."
+      },
+      {
+       "view_index": 18,
+       "frame_lo": 18,
+       "frame_hi": 18,
        "narration": "Quan sát Khoảng cách giữa SC và BD trên mô hình 3D."
       }
      ],
@@ -18421,7 +18242,7 @@
         "active_windows": [
          [
           0,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -18478,7 +18299,7 @@
         "active_windows": [
          [
           0,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -18535,7 +18356,7 @@
         "active_windows": [
          [
           0,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -18592,7 +18413,7 @@
         "active_windows": [
          [
           0,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -18649,7 +18470,7 @@
         "active_windows": [
          [
           0,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -18665,24 +18486,24 @@
        "label": "Q",
        "notation": "Q",
        "reference": "Q",
-       "role": "Trung điểm của B và D",
+       "role": "Giao điểm của AC và BD",
        "display_label": "Q",
        "type": "point3",
        "render": "point_marker",
        "display_role": "visual_owner",
        "origin": "derived",
-       "producer": "construct_point.midpoint",
+       "producer": "construct_point.intersect_line_line",
        "depends": [
-        "B",
-        "D"
+        "ac",
+        "bd"
        ],
        "dependency_edges": [
         {
-         "source_id": "B",
+         "source_id": "ac",
          "relation": "topological"
         },
         {
-         "source_id": "D",
+         "source_id": "bd",
          "relation": "topological"
         }
        ],
@@ -18699,7 +18520,8 @@
         "scale": 1
        },
        "source": {
-        "instruction": "construct_point.midpoint"
+        "instruction": "construct_point.intersect_line_line",
+        "binding": "TEXT_RELATION"
        },
        "formation_roles": [
         "CONSTRUCT_AUXILIARY_GEOMETRY"
@@ -18710,29 +18532,32 @@
         "0"
        ],
        "computational_depends": [
-        "B",
-        "D"
+        "ac",
+        "bd"
        ],
        "visible_prerequisites": [
-        "B",
-        "D"
+        "ac",
+        "bd"
        ],
        "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_point.midpoint"
+        "mode": "euclidean_coplanar_intersection",
+        "coplanar_lines": [
+         "ac",
+         "bd"
+        ]
        },
        "occludes_edges": false,
        "visual_role": "goal_witness",
        "visibility_lifecycle": {
-        "first_step": 10,
+        "first_step": 11,
         "hide_after_step": null,
         "active_steps": [
-         10
+         11
         ],
         "active_windows": [
          [
-          10,
-          17
+          11,
+          18
          ]
         ],
         "reappear_steps": [],
@@ -18807,15 +18632,15 @@
        "occludes_edges": false,
        "visual_role": "goal_witness",
        "visibility_lifecycle": {
-        "first_step": 12,
+        "first_step": 13,
         "hide_after_step": null,
         "active_steps": [
-         12
+         13
         ],
         "active_windows": [
          [
-          12,
-          17
+          13,
+          18
          ]
         ],
         "reappear_steps": [],
@@ -19148,14 +18973,14 @@
         "hide_after_step": null,
         "active_steps": [
          4,
-         15,
          16,
-         17
+         17,
+         18
         ],
         "active_windows": [
          [
           4,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -19336,15 +19161,15 @@
        "surface_role": "AUXILIARY_PLANE",
        "visual_role": "construction_helper",
        "visibility_lifecycle": {
-        "first_step": 11,
+        "first_step": 12,
         "hide_after_step": null,
         "active_steps": [
-         11
+         12
         ],
         "active_windows": [
          [
-          11,
-          17
+          12,
+          18
          ]
         ],
         "reappear_steps": [],
@@ -19429,14 +19254,14 @@
         "hide_after_step": null,
         "active_steps": [
          8,
-         15,
          16,
-         17
+         17,
+         18
         ],
         "active_windows": [
          [
           8,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -19444,6 +19269,94 @@
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
+        "lifecycle_reason": "persistent_active"
+       }
+      },
+      {
+       "id": "ac",
+       "label": "AC",
+       "notation": "AC",
+       "reference": "AC",
+       "role": "Đường thẳng qua A và C",
+       "display_label": "AC",
+       "type": "line3",
+       "render": "line",
+       "display_role": "visual_owner",
+       "origin": "derived",
+       "producer": "construct_line",
+       "depends": [
+        "A",
+        "C"
+       ],
+       "dependency_edges": [
+        {
+         "source_id": "A",
+         "relation": "topological"
+        },
+        {
+         "source_id": "C",
+         "relation": "topological"
+        }
+       ],
+       "parent": null,
+       "display_group": [
+        "construction"
+       ],
+       "visual_transform": {
+        "translate": [
+         0,
+         0,
+         0
+        ],
+        "scale": 1
+       },
+       "source": {
+        "instruction": "construct_line"
+       },
+       "formation_roles": [
+        "CONSTRUCT_AUXILIARY_GEOMETRY"
+       ],
+       "point": [
+        "0",
+        "0",
+        "0"
+       ],
+       "direction": [
+        "4",
+        "4",
+        "0"
+       ],
+       "computational_depends": [
+        "A",
+        "C"
+       ],
+       "visible_prerequisites": [
+        "A",
+        "C"
+       ],
+       "construction_lineage": {
+        "mode": "direct_euclidean_primitive",
+        "producer": "construct_line"
+       },
+       "occludes_edges": false,
+       "visual_role": "construction_helper",
+       "visibility_lifecycle": {
+        "first_step": 9,
+        "hide_after_step": null,
+        "active_steps": [
+         9
+        ],
+        "active_windows": [
+         [
+          9,
+          18
+         ]
+        ],
+        "reappear_steps": [],
+        "goal_group_ids": [
+         "q1"
+        ],
+        "pedagogical_role": "scaffolding_helper",
         "lifecycle_reason": "persistent_active"
        }
       },
@@ -19514,20 +19427,25 @@
         "producer": "construct_line"
        },
        "occludes_edges": false,
-       "visual_role": "superseded_math_helper",
+       "visual_role": "construction_helper",
        "visibility_lifecycle": {
-        "first_step": 9,
-        "hide_after_step": -1,
+        "first_step": 10,
+        "hide_after_step": null,
         "active_steps": [
-         9
+         10
         ],
-        "active_windows": [],
+        "active_windows": [
+         [
+          10,
+          18
+         ]
+        ],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
-        "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "superseded_measurement_only_line"
+        "pedagogical_role": "scaffolding_helper",
+        "lifecycle_reason": "persistent_active"
        }
       },
       {
@@ -19599,10 +19517,10 @@
        "occludes_edges": false,
        "visual_role": "superseded_math_helper",
        "visibility_lifecycle": {
-        "first_step": 14,
+        "first_step": 15,
         "hide_after_step": -1,
         "active_steps": [
-         14
+         15
         ],
         "active_windows": [],
         "reappear_steps": [],
@@ -19706,7 +19624,7 @@
         "active_windows": [
          [
           6,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -19810,7 +19728,7 @@
         "active_windows": [
          [
           7,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -19937,15 +19855,15 @@
        "occludes_edges": false,
        "visual_role": "goal_witness",
        "visibility_lifecycle": {
-        "first_step": 13,
+        "first_step": 14,
         "hide_after_step": null,
         "active_steps": [
-         13
+         14
         ],
         "active_windows": [
          [
-          13,
-          17
+          14,
+          18
          ]
         ],
         "reappear_steps": [],
@@ -20412,7 +20330,7 @@
         "active_windows": [
          [
           1,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -20573,7 +20491,7 @@
         "active_windows": [
          [
           2,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -20680,7 +20598,7 @@
         "active_windows": [
          [
           3,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -20787,7 +20705,7 @@
         "active_windows": [
          [
           3,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -20894,7 +20812,7 @@
         "active_windows": [
          [
           3,
-          17
+          18
          ]
         ],
         "reappear_steps": [],
@@ -21167,6 +21085,30 @@
       {
        "step_index": 9,
        "action": "CREATE",
+       "object": "ac",
+       "depends": [
+        "A",
+        "C"
+       ],
+       "explanation": "Dựng đường thẳng AC qua hai điểm đã có.",
+       "display_label": "AC",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "details": {
+        "label": "AC",
+        "qua": [
+         "A",
+         "C"
+        ]
+       },
+       "learner_text": "Dựng AC.",
+       "visible_prerequisites": [
+        "A",
+        "C"
+       ]
+      },
+      {
+       "step_index": 10,
+       "action": "CREATE",
        "object": "bd",
        "depends": [
         "B",
@@ -21189,12 +21131,12 @@
        ]
       },
       {
-       "step_index": 10,
+       "step_index": 11,
        "action": "CREATE",
        "object": "Q",
        "depends": [
-        "B",
-        "D"
+        "ac",
+        "bd"
        ],
        "explanation": "Dựng điểm Q = (2, 2, 0).",
        "display_label": "Q",
@@ -21209,12 +21151,12 @@
        },
        "learner_text": "Dựng Q.",
        "visible_prerequisites": [
-        "B",
-        "D"
+        "ac",
+        "bd"
        ]
       },
       {
-       "step_index": 11,
+       "step_index": 12,
        "action": "CREATE",
        "object": "sac",
        "depends": [
@@ -21241,7 +21183,7 @@
        ]
       },
       {
-       "step_index": 12,
+       "step_index": 13,
        "action": "CREATE",
        "object": "P",
        "depends": [
@@ -21266,7 +21208,7 @@
        ]
       },
       {
-       "step_index": 13,
+       "step_index": 14,
        "action": "CREATE",
        "object": "doan_PQ",
        "depends": [
@@ -21296,7 +21238,7 @@
        ]
       },
       {
-       "step_index": 14,
+       "step_index": 15,
        "action": "CREATE",
        "object": "pq",
        "depends": [
@@ -21320,7 +21262,7 @@
        ]
       },
       {
-       "step_index": 15,
+       "step_index": 16,
        "action": "MEASURE",
        "object": "goc_PQ_SC",
        "depends": [
@@ -21355,7 +21297,7 @@
        }
       },
       {
-       "step_index": 16,
+       "step_index": 17,
        "action": "MEASURE",
        "object": "goc_PQ_BD",
        "depends": [
@@ -21390,7 +21332,7 @@
        }
       },
       {
-       "step_index": 17,
+       "step_index": 18,
        "action": "MEASURE",
        "object": "kc_SC_BD",
        "depends": [
@@ -21707,6 +21649,43 @@
          "C",
          "D",
          "S",
+         "ac",
+         "canh_ben_S_B",
+         "canh_ben_S_C",
+         "canh_ben_S_D",
+         "chieu_cao_SA",
+         "chop",
+         "day",
+         "day_ABCD",
+         "doan_AC",
+         "doan_BD",
+         "sc"
+        ],
+        "focus_ids": [
+         "ac"
+        ],
+        "readout_ids": [],
+        "learner_text": "Dựng AC.",
+        "semantic_kind": "GEOMETRY_CONSTRUCTION",
+        "geometry_progress": [],
+        "formation_roles": [
+         "CONSTRUCT_AUXILIARY_GEOMETRY"
+        ],
+        "visible_prerequisites": [
+         "A",
+         "C"
+        ],
+        "retired_ids": []
+       },
+       {
+        "step_index": 10,
+        "visible_ids": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -21736,7 +21715,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 10,
+        "step_index": 11,
         "visible_ids": [
          "A",
          "B",
@@ -21744,6 +21723,7 @@
          "D",
          "Q",
          "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -21767,13 +21747,13 @@
          "CONSTRUCT_AUXILIARY_GEOMETRY"
         ],
         "visible_prerequisites": [
-         "B",
-         "D"
+         "ac",
+         "bd"
         ],
         "retired_ids": []
        },
        {
-        "step_index": 11,
+        "step_index": 12,
         "visible_ids": [
          "A",
          "B",
@@ -21781,6 +21761,7 @@
          "D",
          "Q",
          "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -21812,7 +21793,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 12,
+        "step_index": 13,
         "visible_ids": [
          "A",
          "B",
@@ -21821,6 +21802,7 @@
          "P",
          "Q",
          "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -21851,7 +21833,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 13,
+        "step_index": 14,
         "visible_ids": [
          "A",
          "B",
@@ -21860,6 +21842,7 @@
          "P",
          "Q",
          "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -21891,7 +21874,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 14,
+        "step_index": 15,
         "visible_ids": [
          "A",
          "B",
@@ -21900,6 +21883,7 @@
          "P",
          "Q",
          "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -21932,7 +21916,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 15,
+        "step_index": 16,
         "visible_ids": [
          "A",
          "B",
@@ -21941,6 +21925,7 @@
          "P",
          "Q",
          "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -21975,7 +21960,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 16,
+        "step_index": 17,
         "visible_ids": [
          "A",
          "B",
@@ -21984,6 +21969,7 @@
          "P",
          "Q",
          "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -22020,7 +22006,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 17,
+        "step_index": 18,
         "visible_ids": [
          "A",
          "B",
@@ -22029,6 +22015,7 @@
          "P",
          "Q",
          "S",
+         "ac",
          "bd",
          "canh_ben_S_B",
          "canh_ben_S_C",
@@ -22141,10 +22128,15 @@
         "origin": "derived",
         "visual_role": "goal_witness"
        },
+       "ac": {
+        "type": "line3",
+        "origin": "derived",
+        "visual_role": "construction_helper"
+       },
        "bd": {
         "type": "line3",
         "origin": "derived",
-        "visual_role": "superseded_math_helper"
+        "visual_role": "construction_helper"
        },
        "pq": {
         "type": "line3",
@@ -26921,13 +26913,13 @@
       },
       {
        "step_index": 4,
-       "narration": "Dựng đường tròn C.",
+       "narration": "Dựng đoạn thẳng IH nối I và H.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 5,
-       "narration": "Dựng đoạn thẳng IH nối I và H.",
+       "narration": "Dựng đường tròn C.",
        "objects": [],
        "highlighted_object_ids": []
       },
@@ -27009,13 +27001,13 @@
        "view_index": 4,
        "frame_lo": 4,
        "frame_hi": 4,
-       "narration": "Dựng đường tròn C."
+       "narration": "Dựng đoạn thẳng IH nối I và H."
       },
       {
        "view_index": 5,
        "frame_lo": 5,
        "frame_hi": 5,
-       "narration": "Dựng đoạn thẳng IH nối I và H."
+       "narration": "Dựng đường tròn C."
       },
       {
        "view_index": 6,
@@ -27689,10 +27681,10 @@
        "occludes_edges": false,
        "visual_role": "section",
        "visibility_lifecycle": {
-        "first_step": 4,
+        "first_step": 5,
         "hide_after_step": null,
         "active_steps": [
-         4,
+         5,
          10,
          11,
          12,
@@ -27700,7 +27692,7 @@
         ],
         "active_windows": [
          [
-          4,
+          5,
           13
          ]
         ],
@@ -28015,14 +28007,14 @@
        "occludes_edges": false,
        "visual_role": "goal_witness",
        "visibility_lifecycle": {
-        "first_step": 5,
+        "first_step": 4,
         "hide_after_step": null,
         "active_steps": [
-         5
+         4
         ],
         "active_windows": [
          [
-          5,
+          4,
           13
          ]
         ],
@@ -28641,6 +28633,36 @@
       {
        "step_index": 4,
        "action": "CREATE",
+       "object": "doan_IH",
+       "depends": [
+        "I",
+        "H"
+       ],
+       "explanation": "Dựng đoạn thẳng IH nối I và H.",
+       "display_label": "IH",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "details": {
+        "label": "IH",
+        "objects": [
+         "doan_IH"
+        ],
+        "qua": [
+         "I",
+         "H"
+        ]
+       },
+       "learner_text": "Dựng IH.",
+       "objects": [
+        "doan_IH"
+       ],
+       "visible_prerequisites": [
+        "H",
+        "I"
+       ]
+      },
+      {
+       "step_index": 5,
+       "action": "CREATE",
        "object": "C",
        "depends": [
         "cau",
@@ -28669,36 +28691,6 @@
        "visible_prerequisites": [
         "cau",
         "mp_P"
-       ]
-      },
-      {
-       "step_index": 5,
-       "action": "CREATE",
-       "object": "doan_IH",
-       "depends": [
-        "I",
-        "H"
-       ],
-       "explanation": "Dựng đoạn thẳng IH nối I và H.",
-       "display_label": "IH",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "IH",
-        "objects": [
-         "doan_IH"
-        ],
-        "qua": [
-         "I",
-         "H"
-        ]
-       },
-       "learner_text": "Dựng IH.",
-       "objects": [
-        "doan_IH"
-       ],
-       "visible_prerequisites": [
-        "H",
-        "I"
        ]
       },
       {
@@ -29053,38 +29045,6 @@
        {
         "step_index": 4,
         "visible_ids": [
-         "C",
-         "H",
-         "I",
-         "K",
-         "M",
-         "N",
-         "R",
-         "cau",
-         "mp_P"
-        ],
-        "focus_ids": [
-         "C"
-        ],
-        "readout_ids": [
-         "R"
-        ],
-        "learner_text": "Dựng đường tròn giao của (S) và (P).",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "cau",
-         "mp_P"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 5,
-        "visible_ids": [
-         "C",
          "H",
          "I",
          "K",
@@ -29110,6 +29070,38 @@
         "visible_prerequisites": [
          "H",
          "I"
+        ],
+        "retired_ids": []
+       },
+       {
+        "step_index": 5,
+        "visible_ids": [
+         "C",
+         "H",
+         "I",
+         "K",
+         "M",
+         "N",
+         "R",
+         "cau",
+         "doan_IH",
+         "mp_P"
+        ],
+        "focus_ids": [
+         "C"
+        ],
+        "readout_ids": [
+         "R"
+        ],
+        "learner_text": "Dựng đường tròn giao của (S) và (P).",
+        "semantic_kind": "GEOMETRY_CONSTRUCTION",
+        "geometry_progress": [],
+        "formation_roles": [
+         "CONSTRUCT_AUXILIARY_GEOMETRY"
+        ],
+        "visible_prerequisites": [
+         "cau",
+         "mp_P"
         ],
         "retired_ids": []
        },
@@ -30069,7 +30061,7 @@
        "label": "M",
        "notation": "M",
        "reference": "M",
-       "role": "Giao điểm của DE và (P)",
+       "role": "Giao điểm của d và (P)",
        "display_label": "M",
        "type": "point3",
        "render": "point_marker",
@@ -30441,8 +30433,8 @@
       {
        "id": "duong_d",
        "label": "d",
-       "notation": "DE",
-       "reference": "DE",
+       "notation": "d",
+       "reference": "d",
        "role": "Đường thẳng qua D và E",
        "display_label": "d",
        "type": "line3",
@@ -38952,108 +38944,48 @@
       },
       {
        "step_index": 8,
-       "narration": "Dựng điểm M = (0, 0, 2).",
+       "narration": "Dựng đường thẳng truc.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 9,
-       "narration": "Dựng điểm = (2, 0, 0).",
+       "narration": "Dựng điểm M = (0, 0, 2).",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
        "step_index": 10,
-       "narration": "Dựng điểm = (0, 2, 0).",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 11,
-       "narration": "Dựng đường thẳng AB qua hai điểm đã có.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 12,
-       "narration": "Dựng đường thẳng AD qua hai điểm đã có.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 13,
        "narration": "Dựng đường thẳng SA qua hai điểm đã có.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 14,
+       "step_index": 11,
        "narration": "Dựng mặt phẳng cần dùng.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 15,
-       "narration": "Dựng mặt phẳng cần dùng.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 16,
-       "narration": "Dựng mặt phẳng cần dùng.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 17,
-       "narration": "Dựng đường thẳng cần dùng.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 18,
+       "step_index": 12,
        "narration": "Dựng điểm I = (2, 2, 2).",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 19,
-       "narration": "Dựng đoạn thẳng OI nối O và I.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 20,
-       "narration": "Dựng đoạn thẳng MI nối M và I.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 21,
-       "narration": "Dựng đoạn thẳng IS nối I và S.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 22,
-       "narration": "Dựng đoạn thẳng IA nối I và A.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 23,
+       "step_index": 13,
        "narration": "Dựng khối cầu (S): tâm I, đi qua S.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 24,
+       "step_index": 14,
        "narration": "Quan sát Bán kính (S) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 25,
+       "step_index": 15,
        "narration": "Quan sát Thể tích (S) trên mô hình 3D.",
        "objects": [],
        "highlighted_object_ids": []
@@ -39112,108 +39044,48 @@
        "view_index": 8,
        "frame_lo": 8,
        "frame_hi": 8,
-       "narration": "Dựng điểm M = (0, 0, 2)."
+       "narration": "Dựng đường thẳng truc."
       },
       {
        "view_index": 9,
        "frame_lo": 9,
        "frame_hi": 9,
-       "narration": "Dựng điểm = (2, 0, 0)."
+       "narration": "Dựng điểm M = (0, 0, 2)."
       },
       {
        "view_index": 10,
        "frame_lo": 10,
        "frame_hi": 10,
-       "narration": "Dựng điểm = (0, 2, 0)."
+       "narration": "Dựng đường thẳng SA qua hai điểm đã có."
       },
       {
        "view_index": 11,
        "frame_lo": 11,
        "frame_hi": 11,
-       "narration": "Dựng đường thẳng AB qua hai điểm đã có."
+       "narration": "Dựng mặt phẳng cần dùng."
       },
       {
        "view_index": 12,
        "frame_lo": 12,
        "frame_hi": 12,
-       "narration": "Dựng đường thẳng AD qua hai điểm đã có."
+       "narration": "Dựng điểm I = (2, 2, 2)."
       },
       {
        "view_index": 13,
        "frame_lo": 13,
        "frame_hi": 13,
-       "narration": "Dựng đường thẳng SA qua hai điểm đã có."
+       "narration": "Dựng khối cầu (S): tâm I, đi qua S."
       },
       {
        "view_index": 14,
        "frame_lo": 14,
        "frame_hi": 14,
-       "narration": "Dựng mặt phẳng cần dùng."
+       "narration": "Quan sát Bán kính (S) trên mô hình 3D."
       },
       {
        "view_index": 15,
        "frame_lo": 15,
        "frame_hi": 15,
-       "narration": "Dựng mặt phẳng cần dùng."
-      },
-      {
-       "view_index": 16,
-       "frame_lo": 16,
-       "frame_hi": 16,
-       "narration": "Dựng mặt phẳng cần dùng."
-      },
-      {
-       "view_index": 17,
-       "frame_lo": 17,
-       "frame_hi": 17,
-       "narration": "Dựng đường thẳng cần dùng."
-      },
-      {
-       "view_index": 18,
-       "frame_lo": 18,
-       "frame_hi": 18,
-       "narration": "Dựng điểm I = (2, 2, 2)."
-      },
-      {
-       "view_index": 19,
-       "frame_lo": 19,
-       "frame_hi": 19,
-       "narration": "Dựng đoạn thẳng OI nối O và I."
-      },
-      {
-       "view_index": 20,
-       "frame_lo": 20,
-       "frame_hi": 20,
-       "narration": "Dựng đoạn thẳng MI nối M và I."
-      },
-      {
-       "view_index": 21,
-       "frame_lo": 21,
-       "frame_hi": 21,
-       "narration": "Dựng đoạn thẳng IS nối I và S."
-      },
-      {
-       "view_index": 22,
-       "frame_lo": 22,
-       "frame_hi": 22,
-       "narration": "Dựng đoạn thẳng IA nối I và A."
-      },
-      {
-       "view_index": 23,
-       "frame_lo": 23,
-       "frame_hi": 23,
-       "narration": "Dựng khối cầu (S): tâm I, đi qua S."
-      },
-      {
-       "view_index": 24,
-       "frame_lo": 24,
-       "frame_hi": 24,
-       "narration": "Quan sát Bán kính (S) trên mô hình 3D."
-      },
-      {
-       "view_index": 25,
-       "frame_lo": 25,
-       "frame_hi": 25,
        "narration": "Quan sát Thể tích (S) trên mô hình 3D."
       }
      ],
@@ -39270,7 +39142,7 @@
         "active_windows": [
          [
           0,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -39327,7 +39199,7 @@
         "active_windows": [
          [
           0,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -39384,7 +39256,7 @@
         "active_windows": [
          [
           0,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -39441,7 +39313,7 @@
         "active_windows": [
          [
           0,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -39498,7 +39370,7 @@
         "active_windows": [
          [
           0,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -39581,7 +39453,7 @@
         "active_windows": [
          [
           7,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -39656,90 +39528,6 @@
        "occludes_edges": false,
        "visual_role": "goal_witness",
        "visibility_lifecycle": {
-        "first_step": 8,
-        "hide_after_step": null,
-        "active_steps": [
-         8
-        ],
-        "active_windows": [
-         [
-          8,
-          25
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
-       }
-      },
-      {
-       "id": "M_AB",
-       "label": "Trung điểm của A và B",
-       "notation": null,
-       "reference": "Trung điểm của A và B",
-       "role": "Điểm",
-       "display_label": "Trung điểm của A và B",
-       "type": "point3",
-       "render": "point_marker",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_point.midpoint",
-       "depends": [
-        "A",
-        "B"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "A",
-         "relation": "topological"
-        },
-        {
-         "source_id": "B",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_point.midpoint",
-        "binding": "AUXILIARY"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "xyz": [
-        "2",
-        "0",
-        "0"
-       ],
-       "computational_depends": [
-        "A",
-        "B"
-       ],
-       "visible_prerequisites": [
-        "A",
-        "B"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_point.midpoint"
-       },
-       "occludes_edges": false,
-       "visual_role": "goal_witness",
-       "visibility_lifecycle": {
         "first_step": 9,
         "hide_after_step": null,
         "active_steps": [
@@ -39748,91 +39536,7 @@
         "active_windows": [
          [
           9,
-          25
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
-       }
-      },
-      {
-       "id": "M_AD",
-       "label": "Trung điểm của A và D",
-       "notation": null,
-       "reference": "Trung điểm của A và D",
-       "role": "Điểm",
-       "display_label": "Trung điểm của A và D",
-       "type": "point3",
-       "render": "point_marker",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_point.midpoint",
-       "depends": [
-        "A",
-        "D"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "A",
-         "relation": "topological"
-        },
-        {
-         "source_id": "D",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_point.midpoint",
-        "binding": "AUXILIARY"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "xyz": [
-        "0",
-        "2",
-        "0"
-       ],
-       "computational_depends": [
-        "A",
-        "D"
-       ],
-       "visible_prerequisites": [
-        "A",
-        "D"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_point.midpoint"
-       },
-       "occludes_edges": false,
-       "visual_role": "goal_witness",
-       "visibility_lifecycle": {
-        "first_step": 10,
-        "hide_after_step": null,
-        "active_steps": [
-         10
-        ],
-        "active_windows": [
-         [
-          10,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -39848,7 +39552,7 @@
        "label": "I",
        "notation": "I",
        "reference": "I",
-       "role": "Giao điểm của giao tuyến (α) ∩ (β) và (γ)",
+       "role": "Giao điểm của Δ và (α)",
        "display_label": "I",
        "type": "point3",
        "render": "point_marker",
@@ -39857,7 +39561,7 @@
        "producer": "construct_point.intersect_line_plane",
        "depends": [
         "mp_tt_SA",
-        "truc_day"
+        "truc"
        ],
        "dependency_edges": [
         {
@@ -39865,7 +39569,7 @@
          "relation": "topological"
         },
         {
-         "source_id": "truc_day",
+         "source_id": "truc",
          "relation": "topological"
         }
        ],
@@ -39894,30 +39598,30 @@
        ],
        "computational_depends": [
         "mp_tt_SA",
-        "truc_day"
+        "truc"
        ],
        "visible_prerequisites": [
         "mp_tt_SA",
-        "truc_day"
+        "truc"
        ],
        "construction_lineage": {
         "mode": "algebraic_line_plane_intersection",
-        "line_id": "truc_day",
+        "line_id": "truc",
         "plane_id": "mp_tt_SA",
         "pedagogical_limitation": "Giao điểm được tính trực tiếp từ phương trình đường thẳng và mặt phẳng (chưa tách bước dựng đường phụ đồng phẳng trung gian)."
        },
        "occludes_edges": false,
        "visual_role": "goal_witness",
        "visibility_lifecycle": {
-        "first_step": 18,
+        "first_step": 12,
         "hide_after_step": null,
         "active_steps": [
-         18
+         12
         ],
         "active_windows": [
          [
-          18,
-          25
+          12,
+          15
          ]
         ],
         "reappear_steps": [],
@@ -40250,13 +39954,13 @@
         "hide_after_step": null,
         "active_steps": [
          4,
-         24,
-         25
+         14,
+         15
         ],
         "active_windows": [
          [
           4,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -40346,193 +40050,22 @@
        "visual_role": "solid_face_plane",
        "visibility_lifecycle": {
         "first_step": 5,
-        "hide_after_step": -1,
+        "hide_after_step": 5,
         "active_steps": [
          5
         ],
-        "active_windows": [],
+        "active_windows": [
+         [
+          5,
+          5
+         ]
+        ],
         "reappear_steps": [],
         "goal_group_ids": [
          "q1"
         ],
         "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "superseded_base_face_plane"
-       }
-      },
-      {
-       "id": "ab",
-       "label": "AB",
-       "notation": "AB",
-       "reference": "AB",
-       "role": "Đường thẳng qua A và B",
-       "display_label": "AB",
-       "type": "line3",
-       "render": "line",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_line",
-       "depends": [
-        "A",
-        "B"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "A",
-         "relation": "topological"
-        },
-        {
-         "source_id": "B",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_line"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point": [
-        "0",
-        "0",
-        "0"
-       ],
-       "direction": [
-        "4",
-        "0",
-        "0"
-       ],
-       "computational_depends": [
-        "A",
-        "B"
-       ],
-       "visible_prerequisites": [
-        "A",
-        "B"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_line"
-       },
-       "occludes_edges": false,
-       "visual_role": "construction_helper",
-       "visibility_lifecycle": {
-        "first_step": 11,
-        "hide_after_step": null,
-        "active_steps": [
-         11
-        ],
-        "active_windows": [
-         [
-          11,
-          25
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "scaffolding_helper",
-        "lifecycle_reason": "persistent_active"
-       }
-      },
-      {
-       "id": "ad",
-       "label": "AD",
-       "notation": "AD",
-       "reference": "AD",
-       "role": "Đường thẳng qua A và D",
-       "display_label": "AD",
-       "type": "line3",
-       "render": "line",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_line",
-       "depends": [
-        "A",
-        "D"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "A",
-         "relation": "topological"
-        },
-        {
-         "source_id": "D",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_line"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point": [
-        "0",
-        "0",
-        "0"
-       ],
-       "direction": [
-        "0",
-        "4",
-        "0"
-       ],
-       "computational_depends": [
-        "A",
-        "D"
-       ],
-       "visible_prerequisites": [
-        "A",
-        "D"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_line"
-       },
-       "occludes_edges": false,
-       "visual_role": "construction_helper",
-       "visibility_lifecycle": {
-        "first_step": 12,
-        "hide_after_step": null,
-        "active_steps": [
-         12
-        ],
-        "active_windows": [
-         [
-          12,
-          25
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "scaffolding_helper",
-        "lifecycle_reason": "persistent_active"
+        "lifecycle_reason": "retired_after_solid_face_reference"
        }
       },
       {
@@ -40604,15 +40137,15 @@
        "occludes_edges": false,
        "visual_role": "construction_helper",
        "visibility_lifecycle": {
-        "first_step": 13,
+        "first_step": 10,
         "hide_after_step": null,
         "active_steps": [
-         13
+         10
         ],
         "active_windows": [
          [
-          13,
-          25
+          10,
+          15
          ]
         ],
         "reappear_steps": [],
@@ -40624,192 +40157,10 @@
        }
       },
       {
-       "id": "mp_tt_AB",
-       "label": "Mặt phẳng trung trực của đoạn AB",
-       "notation": "(α)",
-       "reference": "(α)",
-       "role": "Mặt phẳng",
-       "display_label": "Mặt phẳng trung trực của đoạn AB",
-       "type": "plane3",
-       "render": "surface",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "plane_perpendicular_to_line",
-       "depends": [
-        "M_AB",
-        "ab"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "M_AB",
-         "relation": "topological"
-        },
-        {
-         "source_id": "ab",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "plane_perpendicular_to_line"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point": [
-        "2",
-        "0",
-        "0"
-       ],
-       "normal": [
-        "4",
-        "0",
-        "0"
-       ],
-       "computational_depends": [
-        "M_AB",
-        "ab"
-       ],
-       "visible_prerequisites": [
-        "M_AB",
-        "ab"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "plane_perpendicular_to_line"
-       },
-       "notation_assigned": true,
-       "occludes_edges": false,
-       "coincides_with_solid_face": false,
-       "surface_role": "AUXILIARY_PLANE",
-       "visual_role": "construction_helper",
-       "visibility_lifecycle": {
-        "first_step": 14,
-        "hide_after_step": 22,
-        "active_steps": [
-         14
-        ],
-        "active_windows": [
-         [
-          14,
-          22
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "scaffolding_helper",
-        "lifecycle_reason": "retired_after_circumsphere_built"
-       }
-      },
-      {
-       "id": "mp_tt_AD",
-       "label": "Mặt phẳng trung trực của đoạn AD",
-       "notation": "(β)",
-       "reference": "(β)",
-       "role": "Mặt phẳng",
-       "display_label": "Mặt phẳng trung trực của đoạn AD",
-       "type": "plane3",
-       "render": "surface",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "plane_perpendicular_to_line",
-       "depends": [
-        "M_AD",
-        "ad"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "M_AD",
-         "relation": "topological"
-        },
-        {
-         "source_id": "ad",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "plane_perpendicular_to_line"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point": [
-        "0",
-        "2",
-        "0"
-       ],
-       "normal": [
-        "0",
-        "4",
-        "0"
-       ],
-       "computational_depends": [
-        "M_AD",
-        "ad"
-       ],
-       "visible_prerequisites": [
-        "M_AD",
-        "ad"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "plane_perpendicular_to_line"
-       },
-       "notation_assigned": true,
-       "occludes_edges": false,
-       "coincides_with_solid_face": false,
-       "surface_role": "AUXILIARY_PLANE",
-       "visual_role": "construction_helper",
-       "visibility_lifecycle": {
-        "first_step": 15,
-        "hide_after_step": 22,
-        "active_steps": [
-         15
-        ],
-        "active_windows": [
-         [
-          15,
-          22
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "scaffolding_helper",
-        "lifecycle_reason": "retired_after_circumsphere_built"
-       }
-      },
-      {
        "id": "mp_tt_SA",
        "label": "Mặt phẳng qua M và vuông góc với SA",
-       "notation": "(γ)",
-       "reference": "(γ)",
+       "notation": "(α)",
+       "reference": "(α)",
        "role": "Mặt phẳng",
        "display_label": "Mặt phẳng qua M và vuông góc với SA",
        "type": "plane3",
@@ -40877,15 +40228,15 @@
        "surface_role": "AUXILIARY_PLANE",
        "visual_role": "construction_helper",
        "visibility_lifecycle": {
-        "first_step": 16,
-        "hide_after_step": 22,
+        "first_step": 11,
+        "hide_after_step": 12,
         "active_steps": [
-         16
+         11
         ],
         "active_windows": [
          [
-          16,
-          22
+          11,
+          12
          ]
         ],
         "reappear_steps": [],
@@ -40897,28 +40248,28 @@
        }
       },
       {
-       "id": "truc_day",
-       "label": "Giao tuyến của (α) và (β)",
-       "notation": null,
-       "reference": "giao tuyến (α) ∩ (β)",
+       "id": "truc",
+       "label": "Đường thẳng qua O và vuông góc với (ABCD)",
+       "notation": "Δ",
+       "reference": "Δ",
        "role": "Đường thẳng",
-       "display_label": "Giao tuyến của (α) và (β)",
+       "display_label": "Đường thẳng qua O và vuông góc với (ABCD)",
        "type": "line3",
        "render": "line",
        "display_role": "visual_owner",
        "origin": "derived",
-       "producer": "intersect_plane_plane",
+       "producer": "line_perpendicular_to_plane",
        "depends": [
-        "mp_tt_AB",
-        "mp_tt_AD"
+        "O",
+        "day"
        ],
        "dependency_edges": [
         {
-         "source_id": "mp_tt_AB",
+         "source_id": "O",
          "relation": "topological"
         },
         {
-         "source_id": "mp_tt_AD",
+         "source_id": "day",
          "relation": "topological"
         }
        ],
@@ -40935,7 +40286,7 @@
         "scale": 1
        },
        "source": {
-        "instruction": "intersect_plane_plane"
+        "instruction": "line_perpendicular_to_plane"
        },
        "formation_roles": [
         "CONSTRUCT_AUXILIARY_GEOMETRY"
@@ -40951,29 +40302,30 @@
         "16"
        ],
        "computational_depends": [
-        "mp_tt_AB",
-        "mp_tt_AD"
+        "O",
+        "day"
        ],
        "visible_prerequisites": [
-        "mp_tt_AB",
-        "mp_tt_AD"
+        "O",
+        "day"
        ],
        "construction_lineage": {
         "mode": "direct_euclidean_primitive",
-        "producer": "intersect_plane_plane"
+        "producer": "line_perpendicular_to_plane"
        },
+       "notation_assigned": true,
        "occludes_edges": false,
        "visual_role": "goal_witness",
        "visibility_lifecycle": {
-        "first_step": 17,
+        "first_step": 8,
         "hide_after_step": null,
         "active_steps": [
-         17
+         8
         ],
         "active_windows": [
          [
-          17,
-          25
+          8,
+          15
          ]
         ],
         "reappear_steps": [],
@@ -41077,431 +40429,7 @@
         "active_windows": [
          [
           6,
-          25
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
-       }
-      },
-      {
-       "id": "doan_OI",
-       "label": "OI",
-       "notation": "OI",
-       "reference": "OI",
-       "role": "Đoạn thẳng nối O và I",
-       "display_label": "OI",
-       "type": "segment3",
-       "render": "segment",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_segment",
-       "depends": [
-        "I",
-        "O"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "I",
-         "relation": "topological"
-        },
-        {
-         "source_id": "O",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_segment"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point_a": [
-        "2",
-        "2",
-        "0"
-       ],
-       "point_b": [
-        "2",
-        "2",
-        "2"
-       ],
-       "endpoints": [
-        [
-         "2",
-         "2",
-         "0"
-        ],
-        [
-         "2",
-         "2",
-         "2"
-        ]
-       ],
-       "endpoint_ids": [
-        "O",
-        "I"
-       ],
-       "computational_depends": [
-        "I",
-        "O"
-       ],
-       "visible_prerequisites": [
-        "I",
-        "O"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_segment"
-       },
-       "occludes_edges": false,
-       "visual_role": "goal_witness",
-       "visibility_lifecycle": {
-        "first_step": 19,
-        "hide_after_step": null,
-        "active_steps": [
-         19
-        ],
-        "active_windows": [
-         [
-          19,
-          25
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
-       }
-      },
-      {
-       "id": "doan_MI",
-       "label": "MI",
-       "notation": "MI",
-       "reference": "MI",
-       "role": "Đoạn thẳng nối M và I",
-       "display_label": "MI",
-       "type": "segment3",
-       "render": "segment",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_segment",
-       "depends": [
-        "I",
-        "M"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "I",
-         "relation": "topological"
-        },
-        {
-         "source_id": "M",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_segment"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point_a": [
-        "0",
-        "0",
-        "2"
-       ],
-       "point_b": [
-        "2",
-        "2",
-        "2"
-       ],
-       "endpoints": [
-        [
-         "0",
-         "0",
-         "2"
-        ],
-        [
-         "2",
-         "2",
-         "2"
-        ]
-       ],
-       "endpoint_ids": [
-        "M",
-        "I"
-       ],
-       "computational_depends": [
-        "I",
-        "M"
-       ],
-       "visible_prerequisites": [
-        "I",
-        "M"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_segment"
-       },
-       "occludes_edges": false,
-       "visual_role": "goal_witness",
-       "visibility_lifecycle": {
-        "first_step": 20,
-        "hide_after_step": null,
-        "active_steps": [
-         20
-        ],
-        "active_windows": [
-         [
-          20,
-          25
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
-       }
-      },
-      {
-       "id": "doan_IS",
-       "label": "IS",
-       "notation": "IS",
-       "reference": "IS",
-       "role": "Đoạn thẳng nối I và S",
-       "display_label": "IS",
-       "type": "segment3",
-       "render": "segment",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_segment",
-       "depends": [
-        "I",
-        "S"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "I",
-         "relation": "topological"
-        },
-        {
-         "source_id": "S",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_segment"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point_a": [
-        "2",
-        "2",
-        "2"
-       ],
-       "point_b": [
-        "0",
-        "0",
-        "4"
-       ],
-       "endpoints": [
-        [
-         "2",
-         "2",
-         "2"
-        ],
-        [
-         "0",
-         "0",
-         "4"
-        ]
-       ],
-       "endpoint_ids": [
-        "I",
-        "S"
-       ],
-       "computational_depends": [
-        "I",
-        "S"
-       ],
-       "visible_prerequisites": [
-        "I",
-        "S"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_segment"
-       },
-       "occludes_edges": false,
-       "boundary_edge_ids": [
-        "chop::edge:C-S"
-       ],
-       "edge_span": {
-        "edge_id": "chop::edge:C-S",
-        "t0": 0.5,
-        "t1": 1.0
-       },
-       "visual_role": "goal_witness",
-       "visibility_lifecycle": {
-        "first_step": 21,
-        "hide_after_step": null,
-        "active_steps": [
-         21
-        ],
-        "active_windows": [
-         [
-          21,
-          25
-         ]
-        ],
-        "reappear_steps": [],
-        "goal_group_ids": [
-         "q1"
-        ],
-        "pedagogical_role": "direct_goal_witness",
-        "lifecycle_reason": "persistent_active"
-       }
-      },
-      {
-       "id": "doan_IA",
-       "label": "IA",
-       "notation": "IA",
-       "reference": "IA",
-       "role": "Đoạn thẳng nối I và A",
-       "display_label": "IA",
-       "type": "segment3",
-       "render": "segment",
-       "display_role": "visual_owner",
-       "origin": "derived",
-       "producer": "construct_segment",
-       "depends": [
-        "A",
-        "I"
-       ],
-       "dependency_edges": [
-        {
-         "source_id": "A",
-         "relation": "topological"
-        },
-        {
-         "source_id": "I",
-         "relation": "topological"
-        }
-       ],
-       "parent": null,
-       "display_group": [
-        "construction"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "instruction": "construct_segment"
-       },
-       "formation_roles": [
-        "CONSTRUCT_AUXILIARY_GEOMETRY"
-       ],
-       "point_a": [
-        "2",
-        "2",
-        "2"
-       ],
-       "point_b": [
-        "0",
-        "0",
-        "0"
-       ],
-       "endpoints": [
-        [
-         "2",
-         "2",
-         "2"
-        ],
-        [
-         "0",
-         "0",
-         "0"
-        ]
-       ],
-       "endpoint_ids": [
-        "I",
-        "A"
-       ],
-       "computational_depends": [
-        "A",
-        "I"
-       ],
-       "visible_prerequisites": [
-        "A",
-        "I"
-       ],
-       "construction_lineage": {
-        "mode": "direct_euclidean_primitive",
-        "producer": "construct_segment"
-       },
-       "occludes_edges": false,
-       "visual_role": "goal_witness",
-       "visibility_lifecycle": {
-        "first_step": 22,
-        "hide_after_step": null,
-        "active_steps": [
-         22
-        ],
-        "active_windows": [
-         [
-          22,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -41586,17 +40514,17 @@
        "occludes_edges": false,
        "visual_role": "primary_solid",
        "visibility_lifecycle": {
-        "first_step": 23,
+        "first_step": 13,
         "hide_after_step": null,
         "active_steps": [
-         23,
-         24,
-         25
+         13,
+         14,
+         15
         ],
         "active_windows": [
          [
-          23,
-          25
+          13,
+          15
          ]
         ],
         "reappear_steps": [],
@@ -41846,7 +40774,7 @@
         "active_windows": [
          [
           1,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -42007,7 +40935,7 @@
         "active_windows": [
          [
           2,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -42114,7 +41042,7 @@
         "active_windows": [
          [
           3,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -42221,7 +41149,7 @@
         "active_windows": [
          [
           3,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -42328,7 +41256,7 @@
         "active_windows": [
          [
           3,
-          25
+          15
          ]
         ],
         "reappear_steps": [],
@@ -42572,6 +41500,38 @@
       {
        "step_index": 8,
        "action": "CREATE",
+       "object": "truc",
+       "depends": [
+        "O",
+        "day"
+       ],
+       "explanation": "Gọi Δ là đường thẳng qua O và vuông góc với (ABCD).",
+       "display_label": "Đường thẳng qua O và vuông góc với (ABCD)",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "details": {
+        "value": {
+         "kind": "line3",
+         "point": [
+          "2",
+          "2",
+          "0"
+         ],
+         "direction": [
+          "0",
+          "0",
+          "16"
+         ]
+        }
+       },
+       "learner_text": "Gọi Δ là đường thẳng qua O và vuông góc với (ABCD).",
+       "visible_prerequisites": [
+        "O",
+        "day"
+       ]
+      },
+      {
+       "step_index": 9,
+       "action": "CREATE",
        "object": "M",
        "depends": [
         "S",
@@ -42595,105 +41555,7 @@
        ]
       },
       {
-       "step_index": 9,
-       "action": "CREATE",
-       "object": "M_AB",
-       "depends": [
-        "A",
-        "B"
-       ],
-       "explanation": "Dựng điểm = (2, 0, 0).",
-       "display_label": "Trung điểm của A và B",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "M_AB",
-        "toa_do": [
-         "2",
-         "0",
-         "0"
-        ]
-       },
-       "learner_text": "Dựng trung điểm của A và B.",
-       "visible_prerequisites": [
-        "A",
-        "B"
-       ]
-      },
-      {
        "step_index": 10,
-       "action": "CREATE",
-       "object": "M_AD",
-       "depends": [
-        "A",
-        "D"
-       ],
-       "explanation": "Dựng điểm = (0, 2, 0).",
-       "display_label": "Trung điểm của A và D",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "M_AD",
-        "toa_do": [
-         "0",
-         "2",
-         "0"
-        ]
-       },
-       "learner_text": "Dựng trung điểm của A và D.",
-       "visible_prerequisites": [
-        "A",
-        "D"
-       ]
-      },
-      {
-       "step_index": 11,
-       "action": "CREATE",
-       "object": "ab",
-       "depends": [
-        "A",
-        "B"
-       ],
-       "explanation": "Dựng đường thẳng AB qua hai điểm đã có.",
-       "display_label": "AB",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "AB",
-        "qua": [
-         "A",
-         "B"
-        ]
-       },
-       "learner_text": "Dựng AB.",
-       "visible_prerequisites": [
-        "A",
-        "B"
-       ]
-      },
-      {
-       "step_index": 12,
-       "action": "CREATE",
-       "object": "ad",
-       "depends": [
-        "A",
-        "D"
-       ],
-       "explanation": "Dựng đường thẳng AD qua hai điểm đã có.",
-       "display_label": "AD",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "AD",
-        "qua": [
-         "A",
-         "D"
-        ]
-       },
-       "learner_text": "Dựng AD.",
-       "visible_prerequisites": [
-        "A",
-        "D"
-       ]
-      },
-      {
-       "step_index": 13,
        "action": "CREATE",
        "object": "sa",
        "depends": [
@@ -42717,78 +41579,14 @@
        ]
       },
       {
-       "step_index": 14,
-       "action": "CREATE",
-       "object": "mp_tt_AB",
-       "depends": [
-        "M_AB",
-        "ab"
-       ],
-       "explanation": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
-       "display_label": "Mặt phẳng trung trực của đoạn AB",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "value": {
-         "kind": "plane3",
-         "point": [
-          "2",
-          "0",
-          "0"
-         ],
-         "normal": [
-          "4",
-          "0",
-          "0"
-         ]
-        }
-       },
-       "learner_text": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
-       "visible_prerequisites": [
-        "M_AB",
-        "ab"
-       ]
-      },
-      {
-       "step_index": 15,
-       "action": "CREATE",
-       "object": "mp_tt_AD",
-       "depends": [
-        "M_AD",
-        "ad"
-       ],
-       "explanation": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
-       "display_label": "Mặt phẳng trung trực của đoạn AD",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "value": {
-         "kind": "plane3",
-         "point": [
-          "0",
-          "2",
-          "0"
-         ],
-         "normal": [
-          "0",
-          "4",
-          "0"
-         ]
-        }
-       },
-       "learner_text": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
-       "visible_prerequisites": [
-        "M_AD",
-        "ad"
-       ]
-      },
-      {
-       "step_index": 16,
+       "step_index": 11,
        "action": "CREATE",
        "object": "mp_tt_SA",
        "depends": [
         "M",
         "sa"
        ],
-       "explanation": "Gọi (γ) là mặt phẳng qua M và vuông góc với SA.",
+       "explanation": "Gọi (α) là mặt phẳng qua M và vuông góc với SA.",
        "display_label": "Mặt phẳng qua M và vuông góc với SA",
        "semantic_kind": "GEOMETRY_CONSTRUCTION",
        "details": {
@@ -42806,50 +41604,18 @@
          ]
         }
        },
-       "learner_text": "Gọi (γ) là mặt phẳng qua M và vuông góc với SA.",
+       "learner_text": "Gọi (α) là mặt phẳng qua M và vuông góc với SA.",
        "visible_prerequisites": [
         "M",
         "sa"
        ]
       },
       {
-       "step_index": 17,
-       "action": "CREATE",
-       "object": "truc_day",
-       "depends": [
-        "mp_tt_AB",
-        "mp_tt_AD"
-       ],
-       "explanation": "Dựng giao tuyến của (α) và (β).",
-       "display_label": "Giao tuyến của (α) và (β)",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "value": {
-         "kind": "line3",
-         "point": [
-          "2",
-          "2",
-          "0"
-         ],
-         "direction": [
-          "0",
-          "0",
-          "16"
-         ]
-        }
-       },
-       "learner_text": "Dựng giao tuyến của (α) và (β).",
-       "visible_prerequisites": [
-        "mp_tt_AB",
-        "mp_tt_AD"
-       ]
-      },
-      {
-       "step_index": 18,
+       "step_index": 12,
        "action": "CREATE",
        "object": "I",
        "depends": [
-        "truc_day",
+        "truc",
         "mp_tt_SA"
        ],
        "explanation": "Dựng điểm I = (2, 2, 2).",
@@ -42866,131 +41632,11 @@
        "learner_text": "Dựng I.",
        "visible_prerequisites": [
         "mp_tt_SA",
-        "truc_day"
+        "truc"
        ]
       },
       {
-       "step_index": 19,
-       "action": "CREATE",
-       "object": "doan_OI",
-       "depends": [
-        "O",
-        "I"
-       ],
-       "explanation": "Dựng đoạn thẳng OI nối O và I.",
-       "display_label": "OI",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "OI",
-        "objects": [
-         "doan_OI"
-        ],
-        "qua": [
-         "O",
-         "I"
-        ]
-       },
-       "learner_text": "Dựng OI.",
-       "objects": [
-        "doan_OI"
-       ],
-       "visible_prerequisites": [
-        "I",
-        "O"
-       ]
-      },
-      {
-       "step_index": 20,
-       "action": "CREATE",
-       "object": "doan_MI",
-       "depends": [
-        "M",
-        "I"
-       ],
-       "explanation": "Dựng đoạn thẳng MI nối M và I.",
-       "display_label": "MI",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "MI",
-        "objects": [
-         "doan_MI"
-        ],
-        "qua": [
-         "M",
-         "I"
-        ]
-       },
-       "learner_text": "Dựng MI.",
-       "objects": [
-        "doan_MI"
-       ],
-       "visible_prerequisites": [
-        "I",
-        "M"
-       ]
-      },
-      {
-       "step_index": 21,
-       "action": "CREATE",
-       "object": "doan_IS",
-       "depends": [
-        "I",
-        "S"
-       ],
-       "explanation": "Dựng đoạn thẳng IS nối I và S.",
-       "display_label": "IS",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "IS",
-        "objects": [
-         "doan_IS"
-        ],
-        "qua": [
-         "I",
-         "S"
-        ]
-       },
-       "learner_text": "Dựng IS.",
-       "objects": [
-        "doan_IS"
-       ],
-       "visible_prerequisites": [
-        "I",
-        "S"
-       ]
-      },
-      {
-       "step_index": 22,
-       "action": "CREATE",
-       "object": "doan_IA",
-       "depends": [
-        "I",
-        "A"
-       ],
-       "explanation": "Dựng đoạn thẳng IA nối I và A.",
-       "display_label": "IA",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "IA",
-        "objects": [
-         "doan_IA"
-        ],
-        "qua": [
-         "I",
-         "A"
-        ]
-       },
-       "learner_text": "Dựng IA.",
-       "objects": [
-        "doan_IA"
-       ],
-       "visible_prerequisites": [
-        "A",
-        "I"
-       ]
-      },
-      {
-       "step_index": 23,
+       "step_index": 13,
        "action": "CREATE",
        "object": "cau_ngoai_tiep",
        "depends": [
@@ -43015,7 +41661,7 @@
        ]
       },
       {
-       "step_index": 24,
+       "step_index": 14,
        "action": "MEASURE",
        "object": "R",
        "depends": [
@@ -43045,7 +41691,7 @@
        }
       },
       {
-       "step_index": 25,
+       "step_index": 15,
        "action": "MEASURE",
        "object": "V_cau",
        "depends": [
@@ -43278,7 +41924,9 @@
          "A",
          "C"
         ],
-        "retired_ids": []
+        "retired_ids": [
+         "day"
+        ]
        },
        {
         "step_index": 7,
@@ -43321,6 +41969,41 @@
          "B",
          "C",
          "D",
+         "O",
+         "S",
+         "canh_ben_S_B",
+         "canh_ben_S_C",
+         "canh_ben_S_D",
+         "chieu_cao_SA",
+         "chop",
+         "day",
+         "day_ABCD",
+         "doan_AC",
+         "truc"
+        ],
+        "focus_ids": [
+         "truc"
+        ],
+        "readout_ids": [],
+        "learner_text": "Gọi Δ là đường thẳng qua O và vuông góc với (ABCD).",
+        "semantic_kind": "GEOMETRY_CONSTRUCTION",
+        "geometry_progress": [],
+        "formation_roles": [
+         "CONSTRUCT_AUXILIARY_GEOMETRY"
+        ],
+        "visible_prerequisites": [
+         "O",
+         "day"
+        ],
+        "retired_ids": []
+       },
+       {
+        "step_index": 9,
+        "visible_ids": [
+         "A",
+         "B",
+         "C",
+         "D",
          "M",
          "O",
          "S",
@@ -43331,7 +42014,8 @@
          "chop",
          "day",
          "day_ABCD",
-         "doan_AC"
+         "doan_AC",
+         "truc"
         ],
         "focus_ids": [
          "M"
@@ -43350,42 +42034,6 @@
         "retired_ids": []
        },
        {
-        "step_index": 9,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "M",
-         "M_AB",
-         "O",
-         "S",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC"
-        ],
-        "focus_ids": [
-         "M_AB"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng trung điểm của A và B.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "A",
-         "B"
-        ],
-        "retired_ids": []
-       },
-       {
         "step_index": 10,
         "visible_ids": [
          "A",
@@ -43393,126 +42041,8 @@
          "C",
          "D",
          "M",
-         "M_AB",
-         "M_AD",
          "O",
          "S",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC"
-        ],
-        "focus_ids": [
-         "M_AD"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng trung điểm của A và D.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "A",
-         "D"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 11,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC"
-        ],
-        "focus_ids": [
-         "ab"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng AB.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "A",
-         "B"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 12,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC"
-        ],
-        "focus_ids": [
-         "ad"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng AD.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "A",
-         "D"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 13,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
          "canh_ben_S_B",
          "canh_ben_S_C",
          "canh_ben_S_D",
@@ -43521,7 +42051,8 @@
          "day",
          "day_ABCD",
          "doan_AC",
-         "sa"
+         "sa",
+         "truc"
         ],
         "focus_ids": [
          "sa"
@@ -43540,19 +42071,15 @@
         "retired_ids": []
        },
        {
-        "step_index": 14,
+        "step_index": 11,
         "visible_ids": [
          "A",
          "B",
          "C",
          "D",
          "M",
-         "M_AB",
-         "M_AD",
          "O",
          "S",
-         "ab",
-         "ad",
          "canh_ben_S_B",
          "canh_ben_S_C",
          "canh_ben_S_D",
@@ -43561,99 +42088,15 @@
          "day",
          "day_ABCD",
          "doan_AC",
-         "mp_tt_AB",
-         "sa"
-        ],
-        "focus_ids": [
-         "mp_tt_AB"
-        ],
-        "readout_ids": [],
-        "learner_text": "Gọi (α) là mặt phẳng trung trực của đoạn AB.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "M_AB",
-         "ab"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 15,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC",
-         "mp_tt_AB",
-         "mp_tt_AD",
-         "sa"
-        ],
-        "focus_ids": [
-         "mp_tt_AD"
-        ],
-        "readout_ids": [],
-        "learner_text": "Gọi (β) là mặt phẳng trung trực của đoạn AD.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "M_AD",
-         "ad"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 16,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC",
-         "mp_tt_AB",
-         "mp_tt_AD",
          "mp_tt_SA",
-         "sa"
+         "sa",
+         "truc"
         ],
         "focus_ids": [
          "mp_tt_SA"
         ],
         "readout_ids": [],
-        "learner_text": "Gọi (γ) là mặt phẳng qua M và vuông góc với SA.",
+        "learner_text": "Gọi (α) là mặt phẳng qua M và vuông góc với SA.",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
@@ -43666,51 +42109,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 17,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC",
-         "mp_tt_AB",
-         "mp_tt_AD",
-         "mp_tt_SA",
-         "sa",
-         "truc_day"
-        ],
-        "focus_ids": [
-         "truc_day"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng giao tuyến của (α) và (β).",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "mp_tt_AB",
-         "mp_tt_AD"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 18,
+        "step_index": 12,
         "visible_ids": [
          "A",
          "B",
@@ -43718,12 +42117,8 @@
          "D",
          "I",
          "M",
-         "M_AB",
-         "M_AD",
          "O",
          "S",
-         "ab",
-         "ad",
          "canh_ben_S_B",
          "canh_ben_S_C",
          "canh_ben_S_D",
@@ -43732,11 +42127,9 @@
          "day",
          "day_ABCD",
          "doan_AC",
-         "mp_tt_AB",
-         "mp_tt_AD",
          "mp_tt_SA",
          "sa",
-         "truc_day"
+         "truc"
         ],
         "focus_ids": [
          "I"
@@ -43750,12 +42143,12 @@
         ],
         "visible_prerequisites": [
          "mp_tt_SA",
-         "truc_day"
+         "truc"
         ],
         "retired_ids": []
        },
        {
-        "step_index": 19,
+        "step_index": 13,
         "visible_ids": [
          "A",
          "B",
@@ -43763,202 +42156,8 @@
          "D",
          "I",
          "M",
-         "M_AB",
-         "M_AD",
          "O",
          "S",
-         "ab",
-         "ad",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC",
-         "doan_OI",
-         "mp_tt_AB",
-         "mp_tt_AD",
-         "mp_tt_SA",
-         "sa",
-         "truc_day"
-        ],
-        "focus_ids": [
-         "doan_OI"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng OI.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "I",
-         "O"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 20,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "I",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC",
-         "doan_MI",
-         "doan_OI",
-         "mp_tt_AB",
-         "mp_tt_AD",
-         "mp_tt_SA",
-         "sa",
-         "truc_day"
-        ],
-        "focus_ids": [
-         "doan_MI"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng MI.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "I",
-         "M"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 21,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "I",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC",
-         "doan_IS",
-         "doan_MI",
-         "doan_OI",
-         "mp_tt_AB",
-         "mp_tt_AD",
-         "mp_tt_SA",
-         "sa",
-         "truc_day"
-        ],
-        "focus_ids": [
-         "doan_IS"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng IS.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "I",
-         "S"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 22,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "I",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
-         "canh_ben_S_B",
-         "canh_ben_S_C",
-         "canh_ben_S_D",
-         "chieu_cao_SA",
-         "chop",
-         "day",
-         "day_ABCD",
-         "doan_AC",
-         "doan_IA",
-         "doan_IS",
-         "doan_MI",
-         "doan_OI",
-         "mp_tt_AB",
-         "mp_tt_AD",
-         "mp_tt_SA",
-         "sa",
-         "truc_day"
-        ],
-        "focus_ids": [
-         "doan_IA"
-        ],
-        "readout_ids": [],
-        "learner_text": "Dựng IA.",
-        "semantic_kind": "GEOMETRY_CONSTRUCTION",
-        "geometry_progress": [],
-        "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
-        ],
-        "visible_prerequisites": [
-         "A",
-         "I"
-        ],
-        "retired_ids": []
-       },
-       {
-        "step_index": 23,
-        "visible_ids": [
-         "A",
-         "B",
-         "C",
-         "D",
-         "I",
-         "M",
-         "M_AB",
-         "M_AD",
-         "O",
-         "S",
-         "ab",
-         "ad",
          "canh_ben_S_B",
          "canh_ben_S_C",
          "canh_ben_S_D",
@@ -43968,15 +42167,9 @@
          "day",
          "day_ABCD",
          "doan_AC",
-         "doan_IA",
-         "doan_IS",
-         "doan_MI",
-         "doan_OI",
-         "mp_tt_AB",
-         "mp_tt_AD",
          "mp_tt_SA",
          "sa",
-         "truc_day"
+         "truc"
         ],
         "focus_ids": [
          "cau_ngoai_tiep"
@@ -43993,13 +42186,11 @@
          "S"
         ],
         "retired_ids": [
-         "mp_tt_AB",
-         "mp_tt_AD",
          "mp_tt_SA"
         ]
        },
        {
-        "step_index": 24,
+        "step_index": 14,
         "visible_ids": [
          "A",
          "B",
@@ -44007,13 +42198,9 @@
          "D",
          "I",
          "M",
-         "M_AB",
-         "M_AD",
          "O",
          "R",
          "S",
-         "ab",
-         "ad",
          "canh_ben_S_B",
          "canh_ben_S_C",
          "canh_ben_S_D",
@@ -44023,15 +42210,9 @@
          "day",
          "day_ABCD",
          "doan_AC",
-         "doan_IA",
-         "doan_IS",
-         "doan_MI",
-         "doan_OI",
-         "mp_tt_AB",
-         "mp_tt_AD",
          "mp_tt_SA",
          "sa",
-         "truc_day"
+         "truc"
         ],
         "focus_ids": [
          "cau_ngoai_tiep",
@@ -44050,7 +42231,7 @@
         "retired_ids": []
        },
        {
-        "step_index": 25,
+        "step_index": 15,
         "visible_ids": [
          "A",
          "B",
@@ -44058,14 +42239,10 @@
          "D",
          "I",
          "M",
-         "M_AB",
-         "M_AD",
          "O",
          "R",
          "S",
          "V_cau",
-         "ab",
-         "ad",
          "canh_ben_S_B",
          "canh_ben_S_C",
          "canh_ben_S_D",
@@ -44075,15 +42252,9 @@
          "day",
          "day_ABCD",
          "doan_AC",
-         "doan_IA",
-         "doan_IS",
-         "doan_MI",
-         "doan_OI",
-         "mp_tt_AB",
-         "mp_tt_AD",
          "mp_tt_SA",
          "sa",
-         "truc_day"
+         "truc"
         ],
         "focus_ids": [
          "cau_ngoai_tiep",
@@ -44160,16 +42331,6 @@
         "origin": "derived",
         "visual_role": "goal_witness"
        },
-       "M_AB": {
-        "type": "point3",
-        "origin": "derived",
-        "visual_role": "goal_witness"
-       },
-       "M_AD": {
-        "type": "point3",
-        "origin": "derived",
-        "visual_role": "goal_witness"
-       },
        "I": {
         "type": "point3",
         "origin": "derived",
@@ -44185,28 +42346,8 @@
         "origin": "derived",
         "visual_role": "solid_face_plane"
        },
-       "ab": {
-        "type": "line3",
-        "origin": "derived",
-        "visual_role": "construction_helper"
-       },
-       "ad": {
-        "type": "line3",
-        "origin": "derived",
-        "visual_role": "construction_helper"
-       },
        "sa": {
         "type": "line3",
-        "origin": "derived",
-        "visual_role": "construction_helper"
-       },
-       "mp_tt_AB": {
-        "type": "plane3",
-        "origin": "derived",
-        "visual_role": "construction_helper"
-       },
-       "mp_tt_AD": {
-        "type": "plane3",
         "origin": "derived",
         "visual_role": "construction_helper"
        },
@@ -44215,32 +42356,12 @@
         "origin": "derived",
         "visual_role": "construction_helper"
        },
-       "truc_day": {
+       "truc": {
         "type": "line3",
         "origin": "derived",
         "visual_role": "goal_witness"
        },
        "doan_AC": {
-        "type": "segment3",
-        "origin": "derived",
-        "visual_role": "goal_witness"
-       },
-       "doan_OI": {
-        "type": "segment3",
-        "origin": "derived",
-        "visual_role": "goal_witness"
-       },
-       "doan_MI": {
-        "type": "segment3",
-        "origin": "derived",
-        "visual_role": "goal_witness"
-       },
-       "doan_IS": {
-        "type": "segment3",
-        "origin": "derived",
-        "visual_role": "goal_witness"
-       },
-       "doan_IA": {
         "type": "segment3",
         "origin": "derived",
         "visual_role": "goal_witness"

@@ -546,7 +546,8 @@ def test_final_readiness_defects_2_3_4_presentation_and_projection(monkeypatch) 
 
     # Defect #2: PYR_VOL preserves meaningful qualitative title (not generic filler) & drops dangling kq_goal focus
     pyr_vol_steps = results["pyr_vol"]["envelope"]["alternative_plans"][0]["scene3d"]["formation"]["steps"]
-    assert "Khối hình chóp S.ABCD" in pyr_vol_steps[-1]["learner_text"]
+    # The volume is read off the completed solid, so it folds onto the completion step — no closing step restating it.
+    assert "hoàn thiện hình chóp S.ABCD" in pyr_vol_steps[-1]["learner_text"]
     assert "Quan sát đối tượng mục tiêu" not in pyr_vol_steps[-1]["learner_text"]
     assert "kq_goal" not in pyr_vol_steps[-1].get("focus_ids", [])
 

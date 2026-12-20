@@ -426,8 +426,17 @@ def test_causal_symbols_no_doubled_nouns_no_generic_fallbacks_and_method_labels(
             assert validate_construction_continuity(sc) == []
             fsteps = sc["formation"]["steps"]
             psg_steps = pl["presentation_step_graph"]["steps"]
-            assert len(fsteps) >= len(psg_steps)
+            assert len(fsteps) >= 3
+            assert len(fsteps) == len(sc["events"])
             assert pl["step_count"] == len(fsteps)
+            all_created = {oid for st in fsteps for oid in (st.get("created_ids") or ())}
+            all_readouts = {oid for st in fsteps for oid in (st.get("readout_ids") or ())}
+            all_materialized = all_created | all_readouts
+            for pst in psg_steps:
+                if pst.get("step_index", 0) > 0:
+                    for oid in pst.get("object_ids") or ():
+                        if not str(oid).startswith("kq_") and oid in {o["id"] for o in sc["objects"]}:
+                            assert oid in all_materialized, (oid, pst)
 
             # Check derived label uniqueness and no machine IDs / doubled nouns
             d_labels = [
@@ -468,12 +477,15 @@ def test_section_and_circumsphere_composite_decomposition_and_given_plane_P_lock
     sec_objs = [o for o in sec_pl["scene3d"]["objects"] if o["type"] == "section"]
     assert sec_objs and len(sec_objs[0]["steps"]) == 4 and len(sec_objs[0]["vertex_sources"]) == 4
 
-    # 2. Circumsphere decomposition (`equidistant_check` -> `sphere_construct`)
+    # 2. Circumsphere: one `sphere_construct` step carries the equidistance as its subtitle (no separate check step)
     cs_text = "Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, AB = a, AD = 2a, SA vuông góc với đáy, SA = 3a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD."
     cs_resp = route_text_input(cs_text, allow_live_ai=False).response
     cs_pl = cs_resp["envelope"]["alternative_plans"][0]
     cs_phases = [s["explanation_evidence"].get("composite_phase") for s in cs_pl["presentation_step_graph"]["steps"] if "composite_phase" in s.get("explanation_evidence", {})]
-    assert cs_phases == ["equidistant_check", "sphere_construct"]
+    assert cs_phases == ["sphere_construct"]
+    cs_step = next(s for s in cs_pl["presentation_step_graph"]["steps"] if s.get("explanation_evidence", {}).get("composite_phase") == "sphere_construct")
+    assert "=" in cs_step["explanation_evidence"].get("equidistance_terms", "")
+    assert not any("Kiểm chứng" in (s.get("learner_text") or "") for s in cs_pl["presentation_step_graph"]["steps"])
 
     # 3. Given plane `(P)` locked -> derived auxiliary plane gets `(α)` instead of colliding `(P)`
     a, b, c = E.Point3.of(0, 0, 0), E.Point3.of(2, 0, 0), E.Point3.of(0, 2, 0)
@@ -654,21 +666,20 @@ def test_derived_spheres_emit_and_retire_great_circle_step_with_pedagogy() -> No
         assert proj_aud.get("valid") is True, (cid, proj_aud)
 
         by_id = {o["id"]: o for o in sc["objects"]}
-        assert gc_id in by_id and sph_id in by_id, cid
-        assert by_id[gc_id]["producer"] == "sphere_foundation_great_circle"
-        assert by_id[gc_id]["visual_role"] == "construction_helper"
-        assert by_id[gc_id]["sphere_owner_id"] == sph_id
+        assert sph_id in by_id, cid
+        # Great-circle renderer helpers must NOT become standalone construction steps
+        assert gc_id not in by_id, cid
+        assert not any(o.get("producer") == "sphere_foundation_great_circle" for o in sc["objects"]), cid
 
         steps = sc["formation"]["steps"]
-        gc_idx = next(i for i, s in enumerate(steps) if gc_id in (s.get("created_ids") or ()))
         sph_idx = next(i for i, s in enumerate(steps) if sph_id in (s.get("created_ids") or ()))
-        assert gc_idx < sph_idx, (cid, gc_idx, sph_idx)
-        assert gc_id in (steps[sph_idx].get("retired_ids") or ()), (cid, steps[sph_idx])
-        assert by_id[gc_id].get("visibility_lifecycle", {}).get("lifecycle_reason") == "retired_after_sphere_formed"
-        assert (steps[gc_idx].get("pedagogical_subtitle") or "").strip()
-        assert (steps[gc_idx].get("justification_text") or "").strip()
+        assert sph_idx > 0, (cid, sph_idx)
         assert (steps[sph_idx].get("justification_text") or "").strip()
-        assert "trong mặt phẳng" in steps[sph_idx]["justification_text"].lower()
+        if cid == "tetra_inscr":
+            # Regular tetrahedron insphere shows exact rational geometric basis (midpoint M reused from base median or synthesized, OM ⊥ edge, SM ⊥ edge, bisector MI, contact H, IH ⊥ SM)
+            assert any(str(o.get("id") or "").startswith(("ins_mid_", "base_mid_")) for o in sc["objects"]), cid
+            assert any(str(o.get("id") or "").startswith("ins_tan_") for o in sc["objects"]), cid
+            assert any(o.get("producer") == "inscribed_sphere_radius_witness" for o in sc["objects"]), cid
 
 
 def test_standalone_sphere_reuses_surface_point_and_builds_three_step_foundation() -> None:
@@ -700,15 +711,12 @@ def test_standalone_sphere_reuses_surface_point_and_builds_three_step_foundation
     sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
     assert validate_construction_continuity(sc) == []
     by_id = {o["id"]: o for o in sc["objects"]}
-    assert "sph_main__ref_pt" in by_id
+    assert "sph_main" in by_id
     assert "sph_main__radius" in by_id
-    assert "sph_main__great_circle" in by_id
-    assert by_id["sph_main__great_circle"]["visual_role"] == "construction_helper"
+    assert "sph_main__great_circle" not in by_id
     steps = sc["formation"]["steps"]
+    assert "sph_main" in steps[0]["created_ids"]
     assert "sph_main__radius" in steps[0]["created_ids"]
-    assert "sph_main__great_circle" in steps[1]["created_ids"]
-    assert "sph_main" in steps[2]["created_ids"]
-    assert "sph_main__great_circle" in steps[2]["retired_ids"]
 
     # When an existing point A (non-orphan) satisfies |OA|^2 == R^2, reuse A instead of synthesizing sph_main__ref_pt.
     pt_a = br.frame.points["O"] + E.Vec3(Fraction(3), Fraction(0), Fraction(0))
@@ -772,8 +780,7 @@ def test_standalone_sphere_reuses_surface_point_and_builds_three_step_foundation
     assert "A" in reused_by_id
     assert "sph_main__ref_pt" not in reused_by_id
     assert reused_by_id["sph_main__radius"]["endpoint_ids"] == ["O", "A"]
-    assert "sph_main__great_circle" in reused_by_id
-    assert "sph_main__great_circle" in sc_reused["formation"]["steps"][2]["retired_ids"]
+    assert "sph_main__great_circle" not in reused_by_id
 
 
 def test_sphere_volume_display_names_distinguish_khoi_cau_from_mat_cau() -> None:
@@ -1517,8 +1524,9 @@ def test_svpr_finalization_vertex_renamed_and_multimethod_variants() -> None:
 
 
 def test_svpr_aux_plane_on_solid_face_and_edge_line_ref_lifecycle() -> None:
-    """SVPR Step 1b: AUXILIARY_PLANE coinciding with a solid face stays active (not solid_face_plane),
-    and newly constructed goal witnesses precede background face_plane_ref entries in step focus_ids."""
+    """SVPR Step 1b (revised under RULES §5.11): the auxiliary plane of the perpendicular-face method coincides with the
+    solid face (SAD), so the face itself is named ("Xét mặt …") and no extra AUXILIARY_PLANE sheet is drawn over it;
+    newly constructed goal witnesses still precede background face_plane_ref entries in step focus_ids."""
     from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle
 
     br, res = _solve(
@@ -1529,12 +1537,11 @@ def test_svpr_aux_plane_on_solid_face_and_edge_line_ref_lifecycle() -> None:
     )
     assert res.status == "GOAL_VERIFIED" and res.plans
     sc = compile_multiplan_scene3d_bundle(br.frame, res.plans)["plans"][0]["scene3d"]
-    aux_planes = [o for o in sc["objects"] if o.get("surface_role") == "AUXILIARY_PLANE"]
-    assert aux_planes, "expected an AUXILIARY_PLANE for (SAD)"
-    for ap in aux_planes:
-        assert ap.get("visual_role") != "solid_face_plane"
-        vlc = ap.get("visibility_lifecycle") or {}
-        assert vlc.get("lifecycle_reason") != "retired_after_solid_face_reference"
+    assert not [o for o in sc["objects"] if o.get("surface_role") == "AUXILIARY_PLANE"], "face (SAD) re-drawn as a sheet"
+    steps = (sc.get("formation") or {}).get("steps") or ()
+    face_step = next(st for st in steps if str(st.get("learner_text") or "").startswith("Xét mặt (S"))
+    assert set(str(face_step["learner_text"])[9:12]) == {"S", "A", "D"}
+    assert "DC ⊥ (" in str(face_step.get("pedagogical_subtitle") or "") or "CD ⊥ (" in str(face_step.get("pedagogical_subtitle") or "")
     face_refs = [o["id"] for o in sc["objects"] if "face_plane_ref" in (o.get("display_group") or ())]
     assert face_refs
     for st in (sc.get("formation") or {}).get("steps") or ():
@@ -1961,13 +1968,14 @@ def test_axis_and_mediator_plane_show_their_right_angle_at_the_foot(prompt: str)
     br, res = _solve(prompt, "AXIS_MEDIATOR_WITNESS", max_plans=3)
     assert res.status == "GOAL_VERIFIED" and res.plans
     g = br.frame.chart_metric
-    seen = 0
+    seen_per_plan: list[int] = []
     for i, plan in enumerate(res.plans):
         sc = compile_proof_graph_to_scene3d(br.frame, plan.proof_graph, plan.presentation_graph)
+        seen_per_plan.append(0)
         for o in sc["objects"]:
             if o.get("producer") not in ("op.line_perp_plane_through_point", "op.plane_through_point_perp_line"):
                 continue
-            seen += 1
+            seen_per_plan[-1] += 1
             w = o.get("perpendicular_witness") or {}
             node = plan.proof_graph.node_map()[o["source"]["proof_node_id"]]
             assert w.get("foot_id") == node.geometry_context["inputs"]["point"], (i, o["id"], w)
@@ -1975,7 +1983,8 @@ def test_axis_and_mediator_plane_show_their_right_angle_at_the_foot(prompt: str)
             v = [Fraction(x) for x in w["marker"]["v"]]
             dot = sum(a * b for a, b in zip(u, v)) if g is None else sum(u[r] * g.g[r][c] * v[c] for r in range(3) for c in range(3))
             assert dot == 0 and any(u) and any(v), (i, o["id"], w)
-    assert seen >= 2 * len(res.plans)
+    # Every plan draws its axis; a mediator plane appears only where the centre is not the on-axis edge midpoint.
+    assert all(n >= 1 for n in seen_per_plan), seen_per_plan
 
 
 _INCIDENCE_AXIOM_RE = re.compile(
@@ -2076,3 +2085,501 @@ def test_oblique_prism_volume_is_served_by_the_dynamic_construction(prompt: str)
     assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None
     out = _hook_work(raw_facts_payload=parsed.payload, problem_text=prompt, case_id="OBLIQUE_PRISM_VOLUME", max_plans=3)
     assert out["status"] == "VERIFIED", out.get("reason_code")
+
+
+# ---------------------------------------------------------------------------
+# Construction-sequence rules: reuse what is drawn, no goal-restating close, faces are faces.
+# Vertex names are varied so no rule can key on a particular problem's labels.
+# ---------------------------------------------------------------------------
+def _live_scenes(text: str, cid: str) -> list[dict]:
+    """Scene of every served plan on the real /api/analyze route (dynamic plans, else the static scene)."""
+    from app.ai.adaptive_input_router import route_text_input
+
+    resp = route_text_input(text, allow_live_ai=False).response
+    assert resp["route_d"]["status"] == "SERVED", (cid, resp["route_d"])
+    env = resp["envelope"]
+    scenes = [pl["scene3d"] for pl in env.get("alternative_plans") or ()] or [env["scene3d"]]
+    return scenes
+
+
+def _live_steps(text: str, cid: str) -> list[list[dict]]:
+    return [sc["formation"]["steps"] for sc in _live_scenes(text, cid)]
+
+
+@pytest.mark.parametrize("apex,base", [("S", "ABCD"), ("K", "MNPQ")])
+def test_regular_pyramid_circumsphere_reuses_altitude_as_axis(apex: str, base: str) -> None:
+    text = (
+        f"Cho hình chóp tứ giác đều {apex}.{base} có cạnh đáy bằng 2a và cạnh bên bằng 3a. "
+        f"Tính bán kính mặt cầu ngoại tiếp hình chóp {apex}.{base}."
+    )
+    for steps in _live_steps(text, f"REG_PYR_AXIS_{apex}"):
+        titles = [s.get("learner_text") or "" for s in steps]
+        # The altitude already lies on the base axis: no second line is drawn for it.
+        assert not any("trục Δ" in t for t in titles), titles
+        assert not any("Kiểm chứng" in t for t in titles), titles
+
+
+@pytest.mark.parametrize("apex,base", [("S", "ABCD"), ("H", "MNPQ")])
+def test_multi_goal_readouts_fold_without_a_restating_final_step(apex: str, base: str) -> None:
+    text = (
+        f"Cho hình chóp {apex}.{base} có đáy {base} là hình vuông cạnh 4a, cạnh bên {apex}{base[0]} vuông góc với ({base}) "
+        f"và {apex}{base[0]} = 3a. Tính thể tích khối chóp {apex}.{base} và bán kính mặt cầu ngoại tiếp hình chóp {apex}.{base}."
+    )
+    for steps in _live_steps(text, f"MG_FOLD_{apex}"):
+        assert not any(s.get("presentation_role") == "OBSERVATION" and s.get("readout_ids") for s in steps), [
+            (s.get("learner_text"), s.get("readout_ids")) for s in steps
+        ]
+        assert {"q1", "q2"} <= {g for s in steps for g in (s.get("active_goal_groups") or ())}
+
+
+@pytest.mark.parametrize("center,plane", [("K", "Q"), ("O", "P")])
+def test_sphere_plane_section_takes_radius_from_the_section_not_an_extra_point(center: str, plane: str) -> None:
+    text = (
+        f"Cho mặt cầu tâm {center} bán kính 10a và mặt phẳng ({plane}) cách {center} một khoảng 6a. "
+        f"Tính bán kính của đường tròn giao tuyến."
+    )
+    for sc in _live_scenes(text, f"SPH_PLANE_{center}"):
+        steps = sc["formation"]["steps"]
+        assert not [o["id"] for o in sc["objects"] if o.get("producer") == "sphere_foundation_ref"]
+        plane_step = next(s for s in steps if f"({plane})" in (s.get("learner_text") or ""))
+        assert "6a" in (plane_step.get("pedagogical_subtitle") or ""), plane_step
+
+
+@pytest.mark.parametrize("names", [("A", "B", "C"), ("M", "N", "P")])
+def test_skew_distance_considers_existing_faces_in_order(names: tuple[str, str, str]) -> None:
+    a, b, c = names
+    text = (
+        f"Cho hình lăng trụ đứng {a}{b}{c}.{a}'{b}'{c}' có đáy {a}{b}{c} là tam giác đều cạnh a, cạnh bên {a}{a}' = 2a. "
+        f"Tính khoảng cách giữa hai đường thẳng chéo nhau {a}{a}' và {b}{c}'."
+    )
+    face_method = None
+    for steps in _live_steps(text, f"SKEW_FACE_{a}"):
+        titles = [s.get("learner_text") or "" for s in steps]
+        par = next((i for i, t in enumerate(titles) if t.startswith("Xét mặt") and "song song" in t), None)
+        if par is not None:
+            face_method = titles
+            proj = next(i for i, t in enumerate(titles) if " ⊥ " in t and t.startswith("Trong ("))
+            assert par < proj, titles  # the parallel face justifies the projection, so it comes first
+            # The base is considered as the drawn face, never re-built as an auxiliary plane sheet.
+            assert f"Xét mặt ({a}{b}{c})." in titles, titles
+            assert not any("mặt phẳng phụ" in t for t in titles), titles
+    assert face_method is not None
+
+
+@pytest.mark.parametrize("apex,base,edge", [("Q", "EFGH", "FG"), ("S", "ABCD", "BC")])
+def test_angle_measure_question_gets_the_same_output_policy_on_both_routes(apex: str, base: str, edge: str) -> None:
+    # "Tính số đo góc …" asks degrees: the construction bridge must read the Hybrid output policy, not refuse the unit.
+    text = (
+        f"Cho hình chóp tứ giác đều {apex}.{base} có cạnh đáy bằng 6a và chiều cao {apex}O = 3a√3. "
+        f"Tính số đo góc nhị diện [{apex}, {edge}, O]."
+    )
+    scenes = _live_scenes(text, f"ANGLE_MEASURE_{apex}")
+    from app.ai.adaptive_input_router import route_text_input
+
+    env = route_text_input(text, allow_live_ai=False).response["envelope"]
+    assert env.get("alternative_plans"), (env.get("dynamic_construction") or {}).get("reason_code")
+    assert all(any("∠" in (s.get("learner_text") or "") for s in sc["formation"]["steps"]) for sc in scenes)
+
+
+def test_section_operation_grouping_and_no_premature_face_traces() -> None:
+    """Section steps bundle newly found edge intersections with their newly-ready incident face traces,
+    never emit a face trace before both endpoints exist, tag traces with semantic contract fields,
+    and retire the cutting plane once the section closes."""
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    section_prompts = [
+        (
+            "SEC_PYR_TMNOP",
+            "Cho hình chóp T.MNOP có đáy MNOP là hình thoi cạnh 4a, góc MNO = 60°, cạnh bên TM vuông góc với (MNOP) và TM = 4a. "
+            "Gọi I1 là trung điểm TN và J1 là trung điểm TP. Tính diện tích thiết diện của hình chóp cắt bởi mặt phẳng (MI1J1).",
+        ),
+        (
+            "SEC_PYR_KEFGH",
+            "Cho hình chóp K.EFGH có đáy EFGH là hình vuông tâm O cạnh bằng 4a, cạnh bên KE vuông góc với mặt phẳng đáy (EFGH) và KE = 6a. "
+            "Gọi U, V, W lần lượt là trung điểm của các cạnh KE, FG và GH. Xác định thiết diện của hình chóp cắt bởi mặt phẳng (UVW) và tính diện tích thiết diện.",
+        ),
+        (
+            "SEC_CUBE_HEX",
+            "Cho hình lập phương EFGH.E′F′G′H′ cạnh a. Gọi U, V, W lần lượt là trung điểm của EF, FG và GG′. "
+            "Dựng thiết diện của hình lập phương với mặt phẳng (UVW).",
+        ),
+    ]
+    for cid, text in section_prompts:
+        scenes = _live_scenes(text, cid)
+        assert scenes, cid
+        sc = scenes[0]
+        assert validate_construction_continuity(sc) == [], cid
+        by_id = {o["id"]: o for o in sc["objects"]}
+        steps = sc["formation"]["steps"]
+        first_created: dict[str, int] = {}
+        for st in steps:
+            si = int(st["step_index"])
+            for oid in st.get("created_ids") or ():
+                first_created.setdefault(oid, si)
+
+        traces = [o for o in sc["objects"] if o.get("producer") == "section.face_trace"]
+        assert traces, cid
+        for tr in traces:
+            assert "section_trace" in (tr.get("display_group") or ()), (cid, tr)
+            assert "CONSTRUCT_INTERSECTION" in (tr.get("formation_roles") or ()), (cid, tr)
+            assert tr.get("semantic_role") == "RESULT_SECTION", (cid, tr)
+            tr_step = first_created[tr["id"]]
+            for ep in tr.get("endpoint_ids") or ():
+                assert first_created[ep] <= tr_step, f"{cid}: premature trace {tr['id']} at {tr_step} before {ep} at {first_created[ep]}"
+
+        # Every newly found edge intersection with ready incident traces must bundle at least one incident trace in the same step
+        edge_pts = [o for o in sc["objects"] if o.get("producer") == "section.edge_intersection"]
+        assert edge_pts, cid
+        for ep in edge_pts:
+            ep_step = first_created[ep["id"]]
+            ready_incident = [
+                tr for tr in traces
+                if ep["id"] in (tr.get("endpoint_ids") or ())
+                and all(first_created[other] <= ep_step for other in (tr.get("endpoint_ids") or ()))
+            ]
+            for tr in ready_incident:
+                assert first_created[tr["id"]] == ep_step, (
+                    f"{cid}: trace {tr['id']} ready when {ep['id']} is found at step {ep_step}, "
+                    f"but deferred to step {first_created[tr['id']]}"
+                )
+
+        # Cutting plane retires when section closes
+        sec_obj = next(o for o in sc["objects"] if o.get("type") == "section")
+        sec_step = first_created[sec_obj["id"]]
+        cut_planes = [o for o in sc["objects"] if o.get("surface_role") == "CUTTING_PLANE"]
+        assert cut_planes, cid
+        for cp in cut_planes:
+            assert cp["id"] in (steps[sec_step].get("retired_ids") or ()), (cid, cp["id"], steps[sec_step])
+
+
+def test_step_coalescing_causal_order_and_cone_cylinder_cleanup() -> None:
+    """Coalesced distance/dihedral/cone steps keep strict causal ordering, avoid zero-geometry steps,
+    avoid false midpoint wording, and suppress redundant solid-face cap plane steps."""
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    # 1. Rhombus pyramid distance (exterior foot M on BC extension): BC ⊥ (SAM) precedes/joins (SAM), AK ⊥ SM + AK ⊥ (SBC) unified
+    rhomb_text = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình thoi cạnh 2a, góc BAD bằng 60°, "
+        "SA vuông góc với đáy và SA = 2a. Tính khoảng cách từ A đến mặt phẳng (SBC)."
+    )
+    rhomb_scenes = _live_scenes(rhomb_text, "COALESCE_RHOMB_DIST")
+    assert rhomb_scenes
+    sc_r = rhomb_scenes[0]
+    assert validate_construction_continuity(sc_r) == []
+    r_steps = sc_r["formation"]["steps"]
+    assert len(r_steps) <= 6, [s["learner_text"] for s in r_steps]
+    assert all(s.get("created_ids") for s in r_steps), [s["learner_text"] for s in r_steps]
+    assert any("⊥ (SBC)" in (s.get("learner_text") or "") and "⊥ SM" in (s.get("learner_text") or "") for s in r_steps), [
+        s["learner_text"] for s in r_steps
+    ]
+
+    # 2. Cuboid non-midpoint dihedral foot uses natural perpendicular wording (no bogus midpoint claim)
+    cub_text = (
+        "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 3a, AD = 4a, AA' = 5a. "
+        "Tính góc giữa hai mặt phẳng (A'BD) và (ABCD)."
+    )
+    cub_scenes = _live_scenes(cub_text, "COALESCE_CUBOID_DIHEDRAL")
+    assert cub_scenes
+    sc_c = cub_scenes[0]
+    assert validate_construction_continuity(sc_c) == []
+    c_texts = [s["learner_text"] for s in sc_c["formation"]["steps"]]
+    assert not any("trung điểm" in t.lower() for t in c_texts), c_texts
+    assert any("⊥ BD" in t and "hạ" in t for t in c_texts), c_texts
+
+    # 3. Cone parallel section does not emit a spurious base-plane step
+    cone_text = (
+        "Cho hình nón có bán kính đáy R = 6a, chiều cao h = 9a. "
+        "Mặt phẳng (P) song song với mặt đáy và cách đỉnh 3a cắt hình nón theo thiết diện hình tròn. "
+        "Tính diện tích thiết diện."
+    )
+    cone_scenes = _live_scenes(cone_text, "COALESCE_CONE_PAR")
+    assert cone_scenes
+    sc_n = cone_scenes[0]
+    assert validate_construction_continuity(sc_n) == []
+    n_texts = [s["learner_text"] for s in sc_n["formation"]["steps"]]
+    assert not any("mặt phẳng đáy (α)" in t.lower() for t in n_texts), n_texts
+
+
+def test_unified_construction_grounding_and_generalization_invariants() -> None:
+    """Independent §9 generalization & §4 validator checks across renamed solids, varied scales/angles,
+    rational inspheres, section strategies (parallel/coplanar-ext/diagonal-plane), non-circular rationales,
+    and fail-closed invalid/contradictory cases."""
+    import copy
+    from app.simulation.construction.integration import analyze_text_with_dynamic_construction
+    from app.simulation.construction.presentation_adapter import validate_student_presentation_output
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    # 1. Renamed regular tetrahedron insphere (P.XYZ, edge 6a): centroid median M reused, apex condition stated, contact H active at completion
+    tet_text = "Cho tứ diện đều P.XYZ có tất cả các cạnh bằng 6a. Tính bán kính mặt cầu nội tiếp hình chóp P.XYZ."
+    tet_resp = analyze_text_with_dynamic_construction(problem_text=tet_text, case_id="GEN_TETRA_PXYZ", max_plans=1)
+    assert tet_resp["status"] == "SERVED"
+    tet_sc = tet_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert validate_construction_continuity(tet_sc) == []
+    tet_val = (tet_sc.get("diagnostics") or {}).get("student_presentation_validation") or {}
+    assert tet_val.get("valid") is True, tet_val
+    assert all((tet_val.get("sequence_quality_checks") or {}).values()), tet_val
+    tet_steps = tet_sc["formation"]["steps"]
+    assert any("trung tuyến" in s["learner_text"] and "trọng tâm" in s["learner_text"] for s in tet_steps), tet_steps
+    assert any("PX = PY = PZ = 6a" in s["learner_text"] for s in tet_steps), tet_steps
+    # Base median midpoint reused without minting a duplicate ins_mid_*, and contact point H remains active on sphere completion step
+    assert any(str(o.get("id") or "").startswith("base_mid_") for o in tet_sc["objects"])
+    assert not any(str(o.get("id") or "").startswith("ins_mid_") for o in tet_sc["objects"])
+    tan_pts = [o for o in tet_sc["objects"] if str(o.get("id") or "").startswith("ins_tan_")]
+    assert len(tan_pts) == 1
+    assert tan_pts[0]["visual_role"] == "goal_witness"
+    assert tan_pts[0]["visibility_lifecycle"]["hide_after_step"] is None
+
+    # 2. Rational regular square pyramid insphere (V.PQRS, base 12a, height 8a => r = 3a)
+    sq_text = "Cho hình chóp tứ giác đều V.PQRS có cạnh đáy bằng 12a và chiều cao VO = 8a. Tính bán kính mặt cầu nội tiếp hình chóp V.PQRS."
+    sq_resp = analyze_text_with_dynamic_construction(problem_text=sq_text, case_id="GEN_SQ_PYR_INSPHERE", max_plans=1)
+    assert sq_resp["status"] == "SERVED", sq_resp.get("failure_code")
+    sq_sc = sq_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert sq_resp["envelope"]["alternative_plans"][0]["answers"].get("q1") == "3a"
+    assert validate_construction_continuity(sq_sc) == []
+    sq_val = (sq_sc.get("diagnostics") or {}).get("student_presentation_validation") or {}
+    assert sq_val.get("valid") is True, sq_val
+    assert any(str(o.get("id") or "").startswith("ins_tan_") and o.get("visual_role") == "goal_witness" for o in sq_sc["objects"])
+
+    # 3. Renamed pyramid quadrilateral section -> Strategy B diagonal-plane intersection + clean retirement at CLOSE_SECTION
+    quad_text = (
+        "Cho hình chóp P.ABCD có đáy ABCD là hình thoi cạnh 6a, góc ABC = 60°, cạnh bên PA vuông góc với (ABCD) và PA = 6a. "
+        "Gọi U là trung điểm PB và V là trung điểm PD. Tính diện tích thiết diện của hình chóp cắt bởi mặt phẳng (AUV)."
+    )
+    quad_resp = analyze_text_with_dynamic_construction(problem_text=quad_text, case_id="GEN_QUAD_SEC_PABCD", max_plans=1)
+    assert quad_resp["status"] == "SERVED"
+    quad_sc = quad_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert validate_construction_continuity(quad_sc) == []
+    quad_val = (quad_sc.get("diagnostics") or {}).get("student_presentation_validation") or {}
+    assert quad_val.get("valid") is True, quad_val
+    quad_steps = quad_sc["formation"]["steps"]
+    assert any("∩" in s["learner_text"] for s in quad_steps), [s["learner_text"] for s in quad_steps]
+    aux_quad = [o["id"] for o in quad_sc["objects"] if o.get("producer") == "section_aux_construction"]
+    assert aux_quad
+    close_idx_q = next(i for i, s in enumerate(quad_steps) if "CLOSE_SECTION" in (s.get("formation_roles") or ()))
+    aux_quad_non_planes = [o["id"] for o in quad_sc["objects"] if o.get("producer") == "section_aux_construction" and o.get("type") != "plane3"]
+    aux_quad_planes = [o["id"] for o in quad_sc["objects"] if o.get("producer") == "section_aux_construction" and o.get("type") == "plane3"]
+    assert len(aux_quad_planes) >= 2, f"Expected Strategy B diagonal helper planes, got {aux_quad_planes}"
+    assert set(aux_quad_non_planes).issubset(set(quad_steps[close_idx_q].get("retired_ids") or ()))
+    cum_retired_q = {rid for s in quad_steps[: close_idx_q + 1] for rid in (s.get("retired_ids") or ())}
+    assert set(aux_quad).issubset(cum_retired_q)
+    for o_aq in quad_sc["objects"]:
+        if o_aq.get("producer") == "section_aux_construction":
+            ha_aq = (o_aq.get("visibility_lifecycle") or {}).get("hide_after_step")
+            assert isinstance(ha_aq, int) and ha_aq < close_idx_q, (o_aq["id"], ha_aq, close_idx_q)
+
+    # 4. Renamed cube hexagonal section -> Strategy A3 parallel opposite faces + Strategy C coplanar face extension
+    cube_text = (
+        "Cho hình lập phương MNPQ.M′N′P′Q′ có cạnh bằng 4a. "
+        "Gọi E, F, G lần lượt là trung điểm của MN, NP và P′Q′. "
+        "Tính diện tích thiết diện của hình lập phương cắt bởi mặt phẳng (EFG)."
+    )
+    cube_resp = analyze_text_with_dynamic_construction(problem_text=cube_text, case_id="GEN_CUBE_HEX_MNPQ", max_plans=1)
+    assert cube_resp["status"] == "SERVED"
+    cube_sc = cube_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert validate_construction_continuity(cube_sc) == []
+    cube_val = (cube_sc.get("diagnostics") or {}).get("student_presentation_validation") or {}
+    assert cube_val.get("valid") is True, cube_val
+    cube_steps = cube_sc["formation"]["steps"]
+    assert any("song song" in s["learner_text"] for s in cube_steps), [s["learner_text"] for s in cube_steps]
+    assert any("kéo dài" in s["learner_text"] for s in cube_steps), [s["learner_text"] for s in cube_steps]
+
+    # 5. Renamed cuboid dihedral -> three-perpendiculars rationale & free-corner base right angles avoiding altitude foot
+    dih_text = "Cho hình hộp chữ nhật MNPQ.M'N'P'Q' có MN = 3a, MQ = 4a, MM' = 6a. Tính góc giữa hai mặt phẳng (M'NQ) và (MNPQ)."
+    dih_resp = analyze_text_with_dynamic_construction(problem_text=dih_text, case_id="GEN_CUBOID_DIH_MNPQ", max_plans=1)
+    assert dih_resp["status"] == "SERVED"
+    dih_sc = dih_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert validate_construction_continuity(dih_sc) == []
+    dih_val = (dih_sc.get("diagnostics") or {}).get("student_presentation_validation") or {}
+    assert dih_val.get("valid") is True, dih_val
+    assert any("định lý ba đường vuông góc" in str(s.get("justification_text") or "").lower() for s in dih_sc["formation"]["steps"])
+
+    # 6. Varied cylinder parallel-to-axis section (R = 10a, h = 12a, d = 6a => 192a²)
+    from app.ai.local_curved_sphere_lowering import try_lower_curved_or_hosted_sphere_locally
+    cyl_text = "Cho hình trụ có bán kính đáy R = 10a và chiều cao h = 12a. Một mặt phẳng song song với trục và cách trục một khoảng bằng 6a cắt hình trụ theo thiết diện. Tính diện tích thiết diện đó."
+    cyl_low = try_lower_curved_or_hosted_sphere_locally(cyl_text, parse_geometry_problem_locally(cyl_text))
+    assert cyl_low is not None and cyl_low.status == LOCAL_PARSE_COMPLETE and cyl_low.payload is not None
+    cyl_br = bridge_verified_facts_to_construction_input(case_id="GEN_CYL_PAR_10_12_6", problem_text=cyl_text, raw_facts_payload=cyl_low.payload)
+    assert cyl_br.accepted and cyl_br.frame is not None and cyl_br.goal_specs, cyl_br.source_gate_reason
+    cyl_plan_res = DynamicConstructionPlanner(mode="v2").plan(
+        frame=cyl_br.frame,
+        goal_specs=cyl_br.goal_specs,
+        budget=SearchBudget(max_plans=1, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert cyl_plan_res.status == "GOAL_VERIFIED" and cyl_plan_res.plans
+    assert str(cyl_plan_res.plans[0].answers.get("q1") or "").replace(" ", "") in ("192a²", "192a^2", "192")
+    cyl_sc = compile_proof_graph_to_scene3d(cyl_br.frame, cyl_plan_res.plans[0].proof_graph, cyl_plan_res.plans[0].presentation_graph)
+    assert validate_construction_continuity(cyl_sc) == []
+    cyl_val = validate_student_presentation_output(cyl_sc, cyl_br.frame, cyl_plan_res.plans[0].proof_graph)
+    assert cyl_val["valid"] is True, cyl_val
+    assert all((cyl_val.get("sequence_quality_checks") or {}).values()), cyl_val
+
+    # Authoritative dependency boundary across all 6 generalized scenes:
+    # no authoritative object may depend on an authoritative=False presentation helper
+    for _lbl, _sc in (
+        ("tet", tet_sc), ("sq", sq_sc), ("quad", quad_sc),
+        ("cube", cube_sc), ("dih", dih_sc), ("cyl", cyl_sc),
+    ):
+        _by_id = {str(o.get("id")): o for o in (_sc.get("objects") or ())}
+        for _o in (_sc.get("objects") or ()):
+            if _o.get("authoritative") is False:
+                continue
+            for _dep in (_o.get("depends") or ()):
+                _dobj = _by_id.get(str(_dep))
+                assert not (_dobj and _dobj.get("authoritative") is False), (
+                    f"{_lbl}: authoritative {_o.get('id')} depends on non-authoritative {_dep}"
+                )
+
+    # 7. Fail-closed controls: contradictory sphere-plane (d > R) and irrational exact-domain insphere
+    bad_sph_text = "Cho mặt cầu tâm I bán kính 5a. Mặt phẳng (P) cách tâm I một khoảng bằng 7a cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện."
+    bad_sph_low = try_lower_curved_or_hosted_sphere_locally(bad_sph_text, parse_geometry_problem_locally(bad_sph_text))
+    if bad_sph_low is not None and bad_sph_low.payload is not None:
+        bad_sph_br = bridge_verified_facts_to_construction_input(case_id="GEN_BAD_SPH_D_GT_R", problem_text=bad_sph_text, raw_facts_payload=bad_sph_low.payload)
+        if bad_sph_br.accepted and bad_sph_br.frame is not None:
+            bad_sph_res = DynamicConstructionPlanner(mode="v2").plan(
+                frame=bad_sph_br.frame, goal_specs=bad_sph_br.goal_specs, budget=SearchBudget(max_plans=1, **OPTIMIZED_S2_SEARCH_FLAGS),
+            )
+            assert bad_sph_res.status != "GOAL_VERIFIED"
+    irr_ins = analyze_text_with_dynamic_construction(
+        problem_text="Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và chiều cao SO = 2a. Tính bán kính mặt cầu nội tiếp hình chóp S.ABCD.",
+        case_id="GEN_IRR_SQ_INSPHERE",
+        max_plans=1,
+    )
+    assert irr_ins["status"] != "SERVED"
+
+    # 8. Direct mutation verification for the 4 new §4 sequence quality validator checks
+    br_t, res_t = _solve(tet_text, "GEN_MUT_TETRA", max_plans=1)
+    assert res_t.status == "GOAL_VERIFIED" and res_t.plans
+    base_sc = compile_proof_graph_to_scene3d(br_t.frame, res_t.plans[0].proof_graph, res_t.plans[0].presentation_graph)
+    assert validate_student_presentation_output(base_sc, br_t.frame, res_t.plans[0].proof_graph)["valid"] is True
+
+    # 8a. Retiring contact point H before sphere completion must fail BOTH active_segment_endpoints_active & mentioned_symbols_active_at_step
+    mut_h = copy.deepcopy(base_sc)
+    for o in mut_h["objects"]:
+        if str(o.get("id") or "").startswith("ins_tan_"):
+            o["visibility_lifecycle"]["hide_after_step"] = 5
+            o["visibility_lifecycle"]["active_windows"] = [[5, 5]]
+    rep_h = validate_student_presentation_output(mut_h, br_t.frame, res_t.plans[0].proof_graph)
+    assert rep_h["valid"] is False
+    codes_h = {i["code"] for i in rep_h["issues"]}
+    assert "ACTIVE_SEGMENT_WITH_INACTIVE_ENDPOINT" in codes_h
+    assert "STEP_MENTIONS_INACTIVE_SYMBOL" in codes_h
+
+    # 8b. Unreferenced construction_helper fails no_unused_presentation_auxiliaries
+    mut_aux = copy.deepcopy(base_sc)
+    mut_aux["objects"].append({
+        "id": "orphan_helper_seg", "label": "Đoạn phụ thừa", "notation": "XY", "type": "segment3",
+        "origin": "derived", "producer": "test_orphan", "visual_role": "construction_helper",
+        "depends": [], "endpoint_ids": [],
+        "visibility_lifecycle": {"first_step": 0, "hide_after_step": 1, "active_steps": [0], "reappear_steps": [], "goal_group_ids": ["q1"], "lifecycle_reason": "test"},
+    })
+    rep_aux = validate_student_presentation_output(mut_aux, br_t.frame, res_t.plans[0].proof_graph)
+    assert any(i["code"] == "UNUSED_PRESENTATION_AUXILIARY" for i in rep_aux["issues"])
+
+    # 8c. Misstating 3-perpendiculars theorem for d ⊥ (P) ⇒ d ⊥ a fails perpendicular_claim_non_circular_grounding
+    mut_thm = copy.deepcopy(base_sc)
+    mut_thm["formation"]["steps"][2]["justification_text"] = (
+        "Do PO vuông góc với toàn bộ mặt phẳng (XYZ) nên nó vuông góc với mọi đường thẳng nằm trong (XYZ) (định lý ba đường vuông góc)."
+    )
+    rep_thm = validate_student_presentation_output(mut_thm, br_t.frame, res_t.plans[0].proof_graph)
+    assert any(i["code"] == "MISSTATED_PERPENDICULAR_THEOREM" for i in rep_thm["issues"])
+
+
+def test_pedagogical_finalization_planes_colors_and_spheres_invariants() -> None:
+    """Verifies §III–§VI general backend contracts:
+    1. Supporting auxiliary plane stays active through later steps working inside it (e.g. (DOM) at OK ⊥ DM).
+    2. Solid-face carrier activates on 'Xét mặt (...)' without emitting an AUXILIARY_PLANE sheet.
+    3. Section auxiliary segments emit semantic_role='AUXILIARY_CONSTRUCTION' + contextual continuity display_group.
+    4. Strategy B diagonal planes appear on their defining step and retire cleanly by CLOSE_SECTION.
+    5. Inscribed/circumscribed spheres emit explicit semantic_role for deterministic 3D classification.
+    """
+    from app.simulation.construction.integration import analyze_text_with_dynamic_construction
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    # 1. Supporting auxiliary plane retained through later step working inside it (renamed regular tetrahedron P.XYZ)
+    dist_resp = analyze_text_with_dynamic_construction(
+        problem_text=(
+            "Cho tứ diện đều P.XYZ có tất cả các cạnh bằng 6a. "
+            "Gọi O là trọng tâm tam giác XYZ. Tính khoảng cách từ O đến mặt phẳng (PYZ)."
+        ),
+        case_id="FINAL_SUPP_PLANE_RETENTION",
+        max_plans=2,
+    )
+    assert dist_resp["status"] == "SERVED"
+    dist_plans = dist_resp["envelope"]["alternative_plans"]
+    dist_sc = next(
+        (
+            p["scene3d"]
+            for p in dist_plans
+            if any(o.get("type") == "plane3" and o.get("visual_role") == "construction_helper" for o in p["scene3d"]["objects"])
+        ),
+        dist_plans[0]["scene3d"],
+    )
+    assert validate_construction_continuity(dist_sc) == []
+    aux_planes = [o for o in dist_sc["objects"] if o.get("type") == "plane3" and o.get("visual_role") == "construction_helper"]
+    assert aux_planes, "Expected auxiliary perpendicular plane in distance construction"
+    last_step_d = len(dist_sc["formation"]["steps"]) - 1
+    assert any(
+        (p.get("visibility_lifecycle") or {}).get("hide_after_step") is None
+        or int((p.get("visibility_lifecycle") or {}).get("hide_after_step")) >= last_step_d
+        for p in aux_planes
+    ), [(p["id"], p.get("visibility_lifecycle")) for p in aux_planes]
+
+    # 2. Solid face plane activates right at 'Xét mặt (...)' without drawing an AUXILIARY_PLANE sheet
+    skew_resp = analyze_text_with_dynamic_construction(
+        problem_text=(
+            "Cho lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác đều cạnh a, AA' = a√2. "
+            "Tính khoảng cách giữa hai đường thẳng AA' và BC'."
+        ),
+        case_id="FINAL_SOLID_FACE_CARRIER",
+        max_plans=2,
+    )
+    assert skew_resp["status"] == "SERVED"
+    skew_sc = next(
+        p["scene3d"]
+        for p in skew_resp["envelope"]["alternative_plans"]
+        if any(o.get("visual_role") == "solid_face_plane" for o in p["scene3d"]["objects"])
+    )
+    assert validate_construction_continuity(skew_sc) == []
+    assert not [o for o in skew_sc["objects"] if o.get("surface_role") == "AUXILIARY_PLANE"]
+    face_step_idx = next(
+        s["step_index"] for s in skew_sc["formation"]["steps"]
+        if str(s.get("learner_text") or "").startswith("Xét mặt (") and "song song" in str(s.get("learner_text") or "")
+    )
+    solid_face_objs = [o for o in skew_sc["objects"] if o.get("visual_role") == "solid_face_plane"]
+    assert solid_face_objs
+    assert any((o.get("visibility_lifecycle") or {}).get("first_step") == face_step_idx for o in solid_face_objs), [
+        (o["id"], o.get("visibility_lifecycle"), face_step_idx) for o in solid_face_objs
+    ]
+
+    # 3. Cube coplanar-extension section emits contextual continuity tags (section_ray_extension + edge_extension)
+    cube_resp = analyze_text_with_dynamic_construction(
+        problem_text=(
+            "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 4a. "
+            "Gọi M, N, P lần lượt là trung điểm của AB, BC và C'D'. "
+            "Tính diện tích thiết diện của hình lập phương cắt bởi mặt phẳng (MNP)."
+        ),
+        case_id="FINAL_CUBE_CONTEXT_COLORS",
+        max_plans=1,
+    )
+    assert cube_resp["status"] == "SERVED"
+    cube_sc = cube_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert validate_construction_continuity(cube_sc) == []
+    sec_aux_segs = [o for o in cube_sc["objects"] if o.get("producer") == "section_aux_construction" and o.get("type") == "segment3"]
+    assert sec_aux_segs
+    assert all(o.get("semantic_role") == "AUXILIARY_CONSTRUCTION" for o in sec_aux_segs)
+    all_groups = {g for o in sec_aux_segs for g in (o.get("display_group") or ())}
+    assert "section_ray_extension" in all_groups and "edge_extension" in all_groups, all_groups
+
+    # 4. Inscribed sphere emits explicit semantic_role='INSCRIBED_SPHERE'
+    ins_resp = analyze_text_with_dynamic_construction(
+        problem_text="Cho tứ diện đều S.ABC có tất cả các cạnh bằng 6a. Tính bán kính mặt cầu nội tiếp hình chóp S.ABC.",
+        case_id="FINAL_INSPHERE_ROLE",
+        max_plans=1,
+    )
+    assert ins_resp["status"] == "SERVED"
+    ins_sc = ins_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    balls = [o for o in ins_sc["objects"] if o.get("type") == "curved_solid" and o.get("curved_kind") == "ball"]
+    assert balls and balls[0].get("semantic_role") == "INSCRIBED_SPHERE"
+
+
+

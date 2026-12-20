@@ -77,6 +77,24 @@ def _compile_case(prefix: str) -> tuple[Any, Any, dict[str, Any]]:
     return fr, pr, mb
 
 
+def _bisector_plan(fr: Any, pr: Any, mb: dict[str, Any]) -> tuple[dict[str, Any], Any, str, str]:
+    """First plan built with the axis + mediator-plane method (plan 1 may take an on-axis midpoint as the centre and so
+    has no scaffolding). Returns its scene, proof graph, mediator plane id and edge line id; the unmutated plan must
+    validate clean so a mutation can only be rejected for the mutation itself."""
+    for idx, pl in enumerate(mb["plans"]):
+        sc = pl["scene3d"]
+        bis = next((o["id"] for o in sc["objects"] if str(o["id"]).startswith("bis_")), None)
+        if bis is None:
+            continue
+        ln = "ln_" + bis[len("bis_"):]
+        assert any(o["id"] == ln for o in sc["objects"]), f"{ln} missing beside {bis}"
+        pg = pr.plans[idx].proof_graph
+        base = validate_student_presentation_output(copy.deepcopy(sc), fr, proof_graph=pg)
+        assert base["valid"] is True, base["issues"]
+        return sc, pg, bis, ln
+    raise AssertionError("no plan with a mediator plane")
+
+
 def _find_obj(sc: dict[str, Any], oid: str) -> dict[str, Any]:
     for obj in sc.get("objects") or ():
         if obj.get("id") == oid:
@@ -171,33 +189,36 @@ def _mutate_scene(kind: str) -> tuple[Any, Any, dict[str, Any]]:
 
     if kind == "unretired_circumsphere_scaffolding":
         fr, pr, mb = _compile_case("CPPFV_IH_04")
-        sc = mb["plans"][0]["scene3d"]
+        sc, pg, bis_id, _ln = _bisector_plan(fr, pr, mb)
         steps = sc["formation"]["steps"]
         last_idx = len(steps) - 1
-        _strip_id_from_retired(sc, "bis_P_S")
-        bis = _find_obj(sc, "bis_P_S")
+        _strip_id_from_retired(sc, bis_id)
+        bis = _find_obj(sc, bis_id)
         lc = bis["visibility_lifecycle"]
         lc["hide_after_step"] = None
         lc["active_windows"] = [[lc["first_step"], last_idx]]
-        if "bis_P_S" not in steps[last_idx]["visible_ids"]:
-            steps[last_idx]["visible_ids"].append("bis_P_S")
-        return fr, pr.plans[0].proof_graph, sc
+        if bis_id not in steps[last_idx]["visible_ids"]:
+            steps[last_idx]["visible_ids"].append(bis_id)
+        return fr, pg, sc
 
     if kind == "missing_reused_reactivation":
         fr, pr, mb = _compile_case("CPPFV_IH_04")
         sc = mb["plans"][0]["scene3d"]
         steps = sc["formation"]["steps"]
         m_obj = _find_obj(sc, "M_P_S")
-        m_obj["visibility_lifecycle"]["hide_after_step"] = 5
-        m_obj["visibility_lifecycle"]["active_windows"] = [[5, 5]]
+        m_first = int(m_obj["visibility_lifecycle"]["first_step"])
+        retire_idx = min(m_first + 1, len(steps) - 2)
+        reuse_idx = len(steps) - 1
+        m_obj["visibility_lifecycle"]["hide_after_step"] = m_first
+        m_obj["visibility_lifecycle"]["active_windows"] = [[m_first, m_first]]
         m_obj["visibility_lifecycle"]["reappear_steps"] = []
-        steps[6].setdefault("retired_ids", [])
-        if "M_P_S" not in steps[6]["retired_ids"]:
-            steps[6]["retired_ids"].append("M_P_S")
-        steps[6]["visible_ids"] = [x for x in steps[6]["visible_ids"] if x != "M_P_S"]
-        steps[7].setdefault("focus_ids", [])
-        if "M_P_S" not in steps[7]["focus_ids"]:
-            steps[7]["focus_ids"].append("M_P_S")
+        steps[retire_idx].setdefault("retired_ids", [])
+        if "M_P_S" not in steps[retire_idx]["retired_ids"]:
+            steps[retire_idx]["retired_ids"].append("M_P_S")
+        steps[retire_idx]["visible_ids"] = [x for x in steps[retire_idx]["visible_ids"] if x != "M_P_S"]
+        steps[reuse_idx].setdefault("focus_ids", [])
+        if "M_P_S" not in steps[reuse_idx]["focus_ids"]:
+            steps[reuse_idx]["focus_ids"].append("M_P_S")
         return fr, pr.plans[0].proof_graph, sc
 
     if kind == "premature_goal_witness_retirement":
@@ -267,10 +288,10 @@ def _mutate_scene(kind: str) -> tuple[Any, Any, dict[str, Any]]:
 
     if kind == "orphan_label_on_hidden":
         fr, pr, mb = _compile_case("CPPFV_IH_04")
-        sc = mb["plans"][0]["scene3d"]
+        sc, pg, bis_id, _ln = _bisector_plan(fr, pr, mb)
         steps = sc["formation"]["steps"]
-        steps[-1].setdefault("focus_ids", []).append("bis_P_S")
-        return fr, pr.plans[0].proof_graph, sc
+        steps[-1].setdefault("focus_ids", []).append(bis_id)
+        return fr, pg, sc
 
     if kind == "student_answer_leak":
         fr, pr, mb = _compile_case("GACLQ_LE_04")
@@ -364,9 +385,9 @@ def test_spiq_key_holdout_and_gaclq_counterexamples_zero_false_positives(case_pr
 def test_spiq_multi_interval_reactivation_and_counterexamples_accepted() -> None:
     # Counterexample 1: Multi-interval reactivation [[2, 2], [6, 7]] with retired gap at steps 3-5
     fr, pr, mb = _compile_case("CPPFV_IH_04")
-    sc = mb["plans"][0]["scene3d"]
+    sc, pg, _bis, ln_id = _bisector_plan(fr, pr, mb)
     steps = sc["formation"]["steps"]
-    ln_obj = _find_obj(sc, "ln_P_S")
+    ln_obj = _find_obj(sc, ln_id)
     ln_obj["visibility_lifecycle"]["first_step"] = 2
     ln_obj["visibility_lifecycle"]["hide_after_step"] = 2
     ln_obj["visibility_lifecycle"]["active_steps"] = [2, 6, 7]
@@ -374,18 +395,18 @@ def test_spiq_multi_interval_reactivation_and_counterexamples_accepted() -> None
     ln_obj["visibility_lifecycle"]["reappear_steps"] = [6, 7]
     ln_obj["visibility_lifecycle"]["lifecycle_reason"] = "multi_window_reactivated"
     steps[3].setdefault("retired_ids", [])
-    if "ln_P_S" not in steps[3]["retired_ids"]:
-        steps[3]["retired_ids"].append("ln_P_S")
+    if ln_id not in steps[3]["retired_ids"]:
+        steps[3]["retired_ids"].append(ln_id)
     steps[6].setdefault("reappear_ids", [])
-    if "ln_P_S" not in steps[6]["reappear_ids"]:
-        steps[6]["reappear_ids"].append("ln_P_S")
+    if ln_id not in steps[6]["reappear_ids"]:
+        steps[6]["reappear_ids"].append(ln_id)
     steps[6].setdefault("focus_ids", [])
-    if "ln_P_S" not in steps[6]["focus_ids"]:
-        steps[6]["focus_ids"].append("ln_P_S")
+    if ln_id not in steps[6]["focus_ids"]:
+        steps[6]["focus_ids"].append(ln_id)
     steps[8].setdefault("retired_ids", [])
-    if "ln_P_S" not in steps[8]["retired_ids"]:
-        steps[8]["retired_ids"].append("ln_P_S")
-    rep = validate_student_presentation_output(sc, fr, proof_graph=pr.plans[0].proof_graph)
+    if ln_id not in steps[8]["retired_ids"]:
+        steps[8]["retired_ids"].append(ln_id)
+    rep = validate_student_presentation_output(sc, fr, proof_graph=pg)
     assert rep["spiq_layer_checks"]["L2_reused_object_reactivated"] is True
     assert rep["spiq_layer_checks"]["L5_lifecycle_fields_consistent"] is True
     assert rep["blocking_valid"] is True, f"Valid multi-interval reactivation rejected: {rep['issues']}"

@@ -24,6 +24,7 @@
               "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
               "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
               "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+              "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
               "literal": "#/$defs/LiteralExpr",
               "measure": "#/$defs/MeasureExpr",
               "midpoint": "#/$defs/MidpointExpr",
@@ -66,6 +67,9 @@
             },
             {
               "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+            },
+            {
+              "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
             },
             {
               "$ref": "#/$defs/IntersectPlaneCurvedExpr"
@@ -127,6 +131,7 @@
               "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
               "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
               "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+              "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
               "literal": "#/$defs/LiteralExpr",
               "measure": "#/$defs/MeasureExpr",
               "midpoint": "#/$defs/MidpointExpr",
@@ -169,6 +174,9 @@
             },
             {
               "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+            },
+            {
+              "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
             },
             {
               "$ref": "#/$defs/IntersectPlaneCurvedExpr"
@@ -202,6 +210,7 @@
               "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
               "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
               "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+              "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
               "literal": "#/$defs/LiteralExpr",
               "measure": "#/$defs/MeasureExpr",
               "midpoint": "#/$defs/MidpointExpr",
@@ -244,6 +253,9 @@
             },
             {
               "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+            },
+            {
+              "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
             },
             {
               "$ref": "#/$defs/IntersectPlaneCurvedExpr"
@@ -319,6 +331,7 @@
               "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
               "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
               "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+              "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
               "literal": "#/$defs/LiteralExpr",
               "measure": "#/$defs/MeasureExpr",
               "midpoint": "#/$defs/MidpointExpr",
@@ -361,6 +374,9 @@
             },
             {
               "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+            },
+            {
+              "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
             },
             {
               "$ref": "#/$defs/IntersectPlaneCurvedExpr"
@@ -394,6 +410,7 @@
               "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
               "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
               "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+              "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
               "literal": "#/$defs/LiteralExpr",
               "measure": "#/$defs/MeasureExpr",
               "midpoint": "#/$defs/MidpointExpr",
@@ -436,6 +453,9 @@
             },
             {
               "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+            },
+            {
+              "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
             },
             {
               "$ref": "#/$defs/IntersectPlaneCurvedExpr"
@@ -1185,6 +1205,7 @@
               "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
               "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
               "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+              "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
               "literal": "#/$defs/LiteralExpr",
               "measure": "#/$defs/MeasureExpr",
               "midpoint": "#/$defs/MidpointExpr",
@@ -1227,6 +1248,9 @@
             },
             {
               "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+            },
+            {
+              "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
             },
             {
               "$ref": "#/$defs/IntersectPlaneCurvedExpr"
@@ -1260,6 +1284,7 @@
               "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
               "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
               "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+              "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
               "literal": "#/$defs/LiteralExpr",
               "measure": "#/$defs/MeasureExpr",
               "midpoint": "#/$defs/MidpointExpr",
@@ -1302,6 +1327,9 @@
             },
             {
               "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+            },
+            {
+              "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
             },
             {
               "$ref": "#/$defs/IntersectPlaneCurvedExpr"
@@ -1745,6 +1773,33 @@
       "title": "IntersectPlanePlaneExpr",
       "type": "object"
     },
+    "LinePerpendicularToPlaneExpr": {
+      "description": "Đường thẳng qua một điểm và vuông góc với một mặt phẳng.\n\n─── VÌ SAO ĐƯỜNG VÒNG `project_onto` KHÔNG ĐỦ ────────────────────────────\n\nĐường vòng ghi ở `PlanePerpendicularToLineExpr` (`H = project_onto(M, P)`\nrồi `construct_line(M, H)`) chỉ đúng khi M **ngoài** (P). Trục đường tròn\nngoại tiếp đáy đi qua tâm O **nằm trên** mặt đáy: hình chiếu của O là chính\nO, và `construct_line(O, O)` suy biến. Lấy một điểm khác trên trục cần một\nvectơ pháp tuyến của đáy — đề chỉ có nó khi tình cờ cho một cạnh vuông góc\nvới đáy; dựng trục bằng cạnh ấy là nói \"song song với SA\", không phải\n\"vuông góc với đáy\". Khoảng trống vì thế là THẬT, và học sinh dựng trục\ntrước khi có tâm mặt cầu.\n\n─── XÁC ĐỊNH DUY NHẤT ───────────────────────────────────────────────────\n\n`(điểm, mặt phẳng)` xác định **đúng một** đường: phương chính là pháp\ntuyến của mặt. R0 nguyên vẹn: hai trường đều là **TÊN**.",
+      "properties": {
+        "kind": {
+          "const": "line_perpendicular_to_plane",
+          "default": "line_perpendicular_to_plane",
+          "title": "Kind",
+          "type": "string"
+        },
+        "point": {
+          "description": "tên điểm đường thẳng đi qua",
+          "title": "Point",
+          "type": "string"
+        },
+        "plane": {
+          "description": "tên mặt phẳng vuông góc với đường thẳng",
+          "title": "Plane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "point",
+        "plane"
+      ],
+      "title": "LinePerpendicularToPlaneExpr",
+      "type": "object"
+    },
     "LiteralExpr": {
       "properties": {
         "kind": {
@@ -1988,6 +2043,19 @@
           "default": null,
           "description": "XUẤT XỨ cấu trúc của giá trị: `GIVEN` (đề cho), `MODEL_ASSUMPTION` (giả định của mô hình), `LAYOUT_DERIVED` (bố cục tất định tính toán).",
           "title": "Provenance"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "nhãn hiển thị của điểm khai (chở từ `declare_point`), vd I",
+          "title": "Label"
         }
       },
       "required": [
@@ -2135,6 +2203,7 @@
                   "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
                   "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
                   "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+                  "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
                   "literal": "#/$defs/LiteralExpr",
                   "measure": "#/$defs/MeasureExpr",
                   "midpoint": "#/$defs/MidpointExpr",
@@ -2177,6 +2246,9 @@
                 },
                 {
                   "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+                },
+                {
+                  "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
                 },
                 {
                   "$ref": "#/$defs/IntersectPlaneCurvedExpr"
@@ -2262,6 +2334,7 @@
               "intersect_plane_curved": "#/$defs/IntersectPlaneCurvedExpr",
               "intersect_plane_curved_ellipse": "#/$defs/IntersectPlaneCurvedEllipseExpr",
               "intersect_plane_plane": "#/$defs/IntersectPlanePlaneExpr",
+              "line_perpendicular_to_plane": "#/$defs/LinePerpendicularToPlaneExpr",
               "literal": "#/$defs/LiteralExpr",
               "measure": "#/$defs/MeasureExpr",
               "midpoint": "#/$defs/MidpointExpr",
@@ -2304,6 +2377,9 @@
             },
             {
               "$ref": "#/$defs/PlanePerpendicularToLineExpr"
+            },
+            {
+              "$ref": "#/$defs/LinePerpendicularToPlaneExpr"
             },
             {
               "$ref": "#/$defs/IntersectPlaneCurvedExpr"

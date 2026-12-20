@@ -199,7 +199,8 @@ def enrich_construction_continuity(
 
         created_ids = sorted(curr_state - prev_state, key=lambda x: order_key.get(x, 10**6))
         created_set = set(created_ids)
-        retired_ids = sorted(prev_visible - curr_visible)
+        existing_retired = [str(x) for x in (st.get("retired_ids") or ()) if isinstance(x, str)]
+        retired_ids = sorted(set(existing_retired) | (prev_visible - curr_visible))
 
         step_evs = events_by_step.get(idx, [])
         raw_deps: list[str] = []

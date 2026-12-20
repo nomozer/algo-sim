@@ -33,6 +33,7 @@ from tests.test_database_safety_closure import (
 )
 from tests.test_postgres_integration import pg_container  # noqa: F401
 from tests.test_pre_merge_release_acceptance import _load_sample
+from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
 from tests.test_pre_merge_risk_closure import (
     _assert_scene_identity_invariants,
     _run_alembic,
@@ -169,7 +170,7 @@ def test_step_editor_end_to_end_pipeline_persistence_and_conflicts(tmp_path: Pat
     from scripts.build_advanced_geometry_samples import build_all_advanced_samples
 
     test_eng, TestSess = _mount_isolated_step_edit_db(tmp_path, monkeypatch)
-    internal_samples = {x["id"]: copy.deepcopy(x["envelope"]["scene3d"]) for x in build_all_advanced_samples()}
+    internal_samples = {x["id"]: copy.deepcopy(x["envelope"]["scene3d"]) for x in with_frozen_circumsphere(build_all_advanced_samples(), internal=True)}
     s11 = internal_samples["chop-mat-cau-ngoai-tiep"]
     ev11 = next(e for e in s11["events"] if e.get("object") == "mp_tt_AB")
 

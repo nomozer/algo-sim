@@ -333,10 +333,13 @@ def bridge_verified_facts_to_construction_input(
     # Strictly run Source Gate (`registry.kiem_nguon`) FIRST
     try:
         ke_hoach = registry.doc_ke_hoach({"calls": kh.calls})
+        # Same output policy as the Hybrid route reads (e.g. "số đo góc" asks degrees), so both gate one question alike.
+        out_pols = (tf2.get("bridge") or {}).get("output_policies") if isinstance(tf2, dict) else None
         registry.kiem_nguon(
             ke_hoach,
             source_text,
             auxiliary=tuple(kh.auxiliary),
+            output_policies=out_pols,
         )
     except registry.TuChoi as exc:
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", exc.code, exc.reason, None, None, (), tuple(kh.calls))
@@ -386,6 +389,18 @@ def bridge_verified_facts_to_construction_input(
             and c.get("fn") == "curved_solid"
             and isinstance(c.get("args"), dict)
             and c["args"].get("circumscribes")
+            and c["args"].get("center")
+        ),
+        None,
+    )
+    inscribed_center_label = next(
+        (
+            str(c["args"]["center"])
+            for c in kh.calls
+            if isinstance(c, dict)
+            and c.get("fn") == "curved_solid"
+            and isinstance(c.get("args"), dict)
+            and c["args"].get("inscribed_in")
             and c["args"].get("center")
         ),
         None,
@@ -680,9 +695,21 @@ def bridge_verified_facts_to_construction_input(
             q_str = str((f.get("quotes") or [""])[0])
             if curved_kc is not None and curved_kc.co_truc:
                 center_lbl = str((primary_curved or {}).get("center") or "O")
-                apex_lbl = str((primary_curved or {}).get("top") or ("S_ax" if center_lbl != "S_ax" else "T_ax"))
+                apex_lbl = str(
+                    (primary_curved or {}).get("top")
+                    or (f"{center_lbl}'" if curved_kc.kind == "cylinder" else ("S_ax" if center_lbl != "S_ax" else "T_ax"))
+                )
                 if ck == "axial_section":
                     curved_planes.append({"plane_id": sec_pl_id, "kind": "axial_section", "plane": pl_raw})
+                elif ck == "parallel_to_axis_at_distance":
+                    if curved_kc.kind != "cylinder":
+                        return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "SOURCE_OBJECT_MISMATCH", "Parallel-to-axis section at distance applies to cylinders.", None, None, (), tuple(kh.calls))
+                    curved_planes.append({
+                        "plane_id": sec_pl_id,
+                        "kind": "parallel_to_axis_at_distance",
+                        "distance": cp.get("distance"),
+                        "plane": pl_raw,
+                    })
                 elif ck == "parallel_to_base_at_ratio":
                     from fractions import Fraction
 
@@ -855,7 +882,10 @@ def bridge_verified_facts_to_construction_input(
                         "ask_surface_area": "inscribed_sphere_surface_area",
                         "ask_curved_volume": "inscribed_sphere_volume",
                     }
-                    goal_specs.append(GoalSpec(gk_ins_map[ask_fn], {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}, goal_lu))
+                    ops_ins: dict[str, Any] = {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}
+                    if inscribed_center_label:
+                        ops_ins["center_label"] = inscribed_center_label
+                    goal_specs.append(GoalSpec(gk_ins_map[ask_fn], ops_ins, goal_lu))
                     continue
                 if primary_is_curved and ask_fn in ("ask_curved_volume", "ask_lateral_area", "ask_surface_area"):
                     gk_c_map = {

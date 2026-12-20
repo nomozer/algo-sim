@@ -737,7 +737,8 @@ def bridge(raw: dict[str, Any] | TypedFactNextPayload) -> dict[str, Any]:
 
 
 #: Curved sections the planner executes (bridge /2, registry /24); every other plane kind of a curved solid is refused.
-_MAT_CAT_CONG = ("parallel_to_base_at_distance", "parallel_to_base_at_apex_distance", "parallel_to_base_at_ratio", "axial_section")
+_MAT_CAT_CONG = ("parallel_to_base_at_distance", "parallel_to_base_at_apex_distance", "parallel_to_base_at_ratio", "axial_section",
+                 "parallel_to_axis_at_distance")
 #: A solid WITHOUT an axis (a sphere) is cut by a plane placed from its centre (seventh continuation).
 _MAT_CAT_TAM = ("at_distance_from_center", "through_center")
 
@@ -762,12 +763,13 @@ def _phan_cong(p: TypedFactNextPayload, solids: dict[str, Any]) -> list[dict[str
                          "có trên planner", (x.section_id,))
         if (x.distance_from_center is not None) != (x.plane_kind == "at_distance_from_center") or (
                 getattr(x, "distance_from_apex", None) is not None) != (x.plane_kind == "parallel_to_base_at_apex_distance") or (
+                getattr(x, "distance_from_axis", None) is not None) != (x.plane_kind == "parallel_to_axis_at_distance") or (
                 not kc.co_truc and (x.distance_from_base or getattr(x, "distance_from_apex", None) or x.ratio_from_apex or x.through_point)):
             raise TuChoi("SOURCE_OBJECT_MISMATCH", f"{x.section_id}: trường của thiết diện mâu thuẫn với loại mặt phẳng "
                          f"{x.plane_kind}", (x.section_id,))     # review 7: contradicting fields are refused, not dropped
         if x.plane_kind == "parallel_to_base_at_distance" and getattr(x, "distance_from_apex", None) is not None:
             raise TuChoi("SOURCE_OBJECT_MISMATCH", f"{x.section_id}: parallel_to_base_at_distance không nhận distance_from_apex", (x.section_id,))
-        if x.section_shape not in (None, "polygon" if x.plane_kind == "axial_section" else "circle"):
+        if x.section_shape not in (None, "polygon" if x.plane_kind in ("axial_section", "parallel_to_axis_at_distance") else "circle"):
             raise TuChoi("SOURCE_OBJECT_MISMATCH", f"{x.section_id}: hình dạng {x.section_shape} mâu thuẫn với loại thiết diện "
                          f"{x.plane_kind}", (x.section_id,))     # review M2: the payload's own fields must agree
         if x.through_point and is_described_ref(x.through_point):
@@ -779,7 +781,9 @@ def _phan_cong(p: TypedFactNextPayload, solids: dict[str, Any]) -> list[dict[str
                                     "distance": (
                                         x.distance_from_center
                                         if kc.co_truc is False
-                                        else (getattr(x, "distance_from_apex", None) if x.plane_kind == "parallel_to_base_at_apex_distance" else x.distance_from_base)
+                                        else getattr(x, "distance_from_apex", None) if x.plane_kind == "parallel_to_base_at_apex_distance"
+                                        else getattr(x, "distance_from_axis", None) if x.plane_kind == "parallel_to_axis_at_distance"
+                                        else x.distance_from_base
                                     ),
                                     "ratio": x.ratio_from_apex,
                                     "point": _ref(x.through_point) if x.through_point else None}})
@@ -788,7 +792,7 @@ def _phan_cong(p: TypedFactNextPayload, solids: dict[str, Any]) -> list[dict[str
         if g.kind != "construct_derived_solid":
             continue
         sec = secs.get(g.target_section_id or "")
-        if sec is None or sec.plane_kind == "axial_section" or (g.parent_solid_id or s.solid_id) != s.solid_id:
+        if sec is None or sec.plane_kind in ("axial_section", "parallel_to_axis_at_distance") or (g.parent_solid_id or s.solid_id) != s.solid_id:
             raise TuChoi("BRIDGE_UNSUPPORTED_DERIVED_SOLID", f"{g.goal_id}: khối con chỉ là khối nón nhỏ cắt bởi mặt phẳng song "
                          "song đáy", (g.goal_id,))
         nho.add(g.derived_solid_id)

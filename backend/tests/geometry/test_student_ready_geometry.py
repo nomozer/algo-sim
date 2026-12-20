@@ -489,7 +489,9 @@ def test_c172_systemic_dihedral_quad_labels_provenance_and_common_perp_invariant
     )
     assert mix_res["status"] == "SERVED"
     mix_steps = mix_res["multiplan_bundle"]["plans"][0]["scene3d"]["formation"]["steps"]
-    assert any("đã xác định" in (st.get("learner_text") or "") for st in mix_steps)
+    # The altitude SO is already drawn, so the distance step states the relation instead of re-drawing SO.
+    assert any("O là hình chiếu vuông góc của S" in (st.get("learner_text") or "") for st in mix_steps)
+    assert not any(str(st.get("learner_text") or "").startswith(("Nối SO", "Hạ SO")) for st in mix_steps)
 
     # 1E: right prism skew distance reusing given edge seg_A_B attaches proven dual common_perpendicular witness
     skew_res = analyze_text_with_dynamic_construction(

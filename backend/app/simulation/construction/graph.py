@@ -32,7 +32,6 @@ ERR_UNVERIFIED = "UNVERIFIED_CONSTRUCTION"
 ERR_CONTRADICTORY = "CONTRADICTORY_CONSTRAINTS"
 ERR_DUPLICATE_GEOM = "DUPLICATE_GEOMETRIC_CONSTRUCTION"
 ERR_INVALID_REF = "INVALID_REFERENCE"
-ERR_UNSUPPORTED_OP = "UNSUPPORTED_OPERATOR"
 
 
 def classify_polyhedron_shape(poly: Any) -> tuple[str, str]:
@@ -279,6 +278,24 @@ def topological_order(graph: ConstructionProofGraph) -> tuple[str, ...]:
                 )
             adj[dep].append(node.node_id)
             in_deg[node.node_id] += 1
+
+    # A relation that identifies an existing plane as the one it needs (e.g. a face is the plane ∥ the skew line) is
+    # what justifies working inside that plane afterwards: later nodes consuming it come after the relation. Only
+    # planes: a relation that reuses given points must not be hoisted ahead of unrelated steps.
+    for node in graph.nodes:
+        reused = (node.geometry_context or {}).get("reused_outputs") if node.node_type == "DERIVED_RELATION" else None
+        if not isinstance(reused, dict) or not reused:
+            continue
+        reused_ids = {
+            str(v) for v in reused.values()
+            if getattr(graph.objects.get(str(v)), "object_kind", None) == "plane3"
+        }
+        if not reused_ids:
+            continue
+        for later in graph.nodes[index_of[node.node_id] + 1 :]:
+            if reused_ids & set(later.input_object_ids) and later.node_id not in adj[node.node_id]:
+                adj[node.node_id].append(later.node_id)
+                in_deg[later.node_id] += 1
 
     heap: list[tuple[int, int, str]] = [
         (priority_rank.get(by_id[nid].node_type, 9), index_of[nid], nid)
@@ -701,7 +718,11 @@ def learner_display_names(
             )
             pool = _AXIS_INTER_POOL if is_axis_or_inter else _LINE_FREE_POOL
             label: str | None = None
-            if len(on_line) >= 2 and not (is_axis_or_inter and oid.startswith("ax_")):
+            # An axis is "Δ" unless two given points already span it (the altitude SO of a regular pyramid IS the axis).
+            given_on_line = [p for p in on_line if objs[p].origin == "GIVEN_OBJECT"]
+            if oid.startswith("ax_") and len(given_on_line) >= 2:
+                on_line = given_on_line
+            if len(on_line) >= 2 and not (is_axis_or_inter and oid.startswith("ax_") and len(given_on_line) < 2):
                 two = ordered(oid, on_line, 2)
                 cand = "".join(disp(p) for p in two)
                 if cand and cand not in used_derived_labels and cand not in taken_pts:
@@ -1379,23 +1400,6 @@ def _friendly_learner_text(
             if dih_nd is not None:
                 v_s, rays, ang_s = _resolve_dihedral_ray_rays_and_angle(dih_nd, dih_nd.output_objects or dih_nd.object_refs, proof_graph, n_map)
                 if v_s and len(rays) == 2 and ang_s:
-                    # Check exact rational orientation when frame metric is present on proof_graph
-                    is_obtuse_g = False
-                    if proof_graph is not None and proof_graph.objects.get("solid_main") is not None:
-                        r1_id, r2_id = None, None
-                        ctx_d = dih_nd.geometry_context or {}
-                        so_d = ctx_d.get("slot_objects") if isinstance(ctx_d.get("slot_objects"), dict) else {}
-                        ru_d = ctx_d.get("reused_outputs") if isinstance(ctx_d.get("reused_outputs"), dict) else {}
-                        r1_id = so_d.get("ray1") or ru_d.get("ray1")
-                        r2_id = so_d.get("ray2") or ru_d.get("ray2")
-                        v_id = (ctx_d.get("params") or {}).get("vertex") or (ctx_d.get("inputs") or {}).get("vertex")
-                        if v_id and r1_id and r2_id:
-                            vo = proof_graph.objects.get(v_id)
-                            r1o = proof_graph.objects.get(r1_id)
-                            r2o = proof_graph.objects.get(r2_id)
-                            if vo and r1o and r2o and hasattr(vo.exact_value, "x") and hasattr(r1o.exact_value, "direction") and hasattr(r2o.exact_value, "direction"):
-                                # Note: exact sign uses metric if available or Euclidean dot when orthonormal; authoritative obtuse prose lives in witness builder
-                                pass
                     return _normalize_vi_math_prose(
                         f"Góc phẳng nhị diện được xác định là {ang_s} ({rays[0]} và {rays[1]} tại {v_s})."
                     )
@@ -1493,7 +1497,7 @@ def _friendly_learner_text(
             )
         if foot_id:
             return _normalize_vi_math_prose(
-                f"Xác định điểm {sym(foot_id)} là hình chiếu vuông góc của {sym(pt_id)} lên {fn(tgt_id)}, cho đoạn vuông góc {sym(pt_id)}{sym(foot_id)}."
+                f"Hình chiếu vuông góc của {sym(pt_id)} lên {sym(tgt_id)} là {sym(foot_id)}."
             )
     if node.node_type == "DERIVED_RELATION" and ctx.get("reused_objects"):
         hinted = _safe_hint()
@@ -1566,7 +1570,10 @@ def _friendly_learner_text(
         a = inputs_dict.get("a") or (in_ids[0] if len(in_ids) > 0 else "")
         b = inputs_dict.get("b") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
-        return _normalize_vi_math_prose(f"Dựng đường thẳng {sym(out)} đi qua hai điểm phân biệt {sym(a)} và {sym(b)}.")
+        # The name already says which two points determine the line; the incidence axiom is not news.
+        if sorted(sym(out)) == sorted(f"{sym(a)}{sym(b)}"):
+            return _normalize_vi_math_prose(f"Dựng đường thẳng {sym(out)}.")
+        return _normalize_vi_math_prose(f"Dựng đường thẳng {sym(out)} qua {sym(a)} và {sym(b)}.")
 
     if op_id == "op.line_parallel_through_point":
         p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
@@ -1583,7 +1590,9 @@ def _friendly_learner_text(
     if op_id == "op.plane_through_three_points":
         pts3 = [sym(x) for x in in_ids[:3]]
         out = out_objs[0] if out_objs else ""
-        return _normalize_vi_math_prose(f"Xác định mặt phẳng {sym(out)} đi qua ba điểm không thẳng hàng {', '.join(pts3)}.")
+        if sorted(sym(out).strip("()")) == sorted("".join(pts3)):
+            return _normalize_vi_math_prose(f"Xác định mặt phẳng {sym(out)}.")
+        return _normalize_vi_math_prose(f"Xác định mặt phẳng {sym(out)} qua {', '.join(pts3)}.")
 
     if op_id == "op.plane_through_point_perp_line":
         p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
@@ -1597,13 +1606,37 @@ def _friendly_learner_text(
         hl = inputs_dict.get("host_line") or (in_ids[0] if len(in_ids) > 0 else "")
         pl = inputs_dict.get("parallel_line") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
-        return _normalize_vi_math_prose(f"Dựng mặt phẳng phụ {sym(out)} chứa {fn(hl)} và song song với {fn(pl)}.")
+        # A plane that IS a face of the solid is already drawn: the student uses that face, nothing is built.
+        from app.simulation.geometry import exact as E
+
+        pl_val_f = getattr(proof_graph.objects.get(out), "exact_value", None) if proof_graph else None
+        solid_f = getattr(proof_graph.objects.get("solid_main"), "exact_value", None) if proof_graph else None
+        if isinstance(pl_val_f, E.Plane3) and getattr(solid_f, "faces", None) and any(
+            len(fc) >= 3 and all(pl_val_f.signed_eval(solid_f.vertices[k]) == 0 for k in fc) for fc in solid_f.faces
+        ):
+            return _normalize_vi_math_prose(f"Xét mặt {sym(out)} chứa {sym(hl)} và song song với {sym(pl)}.")
+        return _normalize_vi_math_prose(f"Dựng mặt phẳng phụ {sym(out)} chứa {sym(hl)} và song song với {sym(pl)}.")
 
     if op_id == "op.plane_through_point_parallel_plane":
         p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
-        return _normalize_vi_math_prose(f"Qua {sym(p)} dựng mặt phẳng {sym(out)} song song với {fn(pl)}.")
+        pl_label = fn(pl)
+        if str(pl).startswith(("pl_base", "mp_day")):
+            pl_label = "mặt phẳng đáy"
+        elif proof_graph is not None and pl in proof_graph.objects:
+            cs_pg = proof_graph.objects.get("csolid_main")
+            pl_pg = proof_graph.objects.get(pl)
+            if (
+                cs_pg is not None
+                and pl_pg is not None
+                and getattr(cs_pg.exact_value, "kind", None) in ("cone", "cylinder")
+                and hasattr(pl_pg.exact_value, "signed_eval")
+                and getattr(cs_pg.exact_value, "anchor", None) is not None
+                and pl_pg.exact_value.signed_eval(cs_pg.exact_value.anchor) == 0
+            ):
+                pl_label = "mặt phẳng đáy"
+        return _normalize_vi_math_prose(f"Qua {sym(p)} dựng mặt phẳng {sym(out)} song song với {pl_label}.")
 
     if op_id == "op.plane_through_point_parallel_two_lines":
         from app.simulation.geometry import exact as E
@@ -1642,7 +1675,7 @@ def _friendly_learner_text(
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
         if out == "I_sph" or str(ln).startswith("ax_"):
-            return _normalize_vi_math_prose(f"Tìm giao điểm {sym(out)} của trục {sym(ln)} và mặt phẳng trung trực {sym(pl)}.")
+            return _normalize_vi_math_prose(f"Xác định giao điểm {sym(out)} của trục {sym(ln)} và mặt phẳng trung trực {sym(pl)}.")
         return _normalize_vi_math_prose(f"Xác định giao điểm {sym(out)} của {fn(ln)} và {fn(pl)}.")
 
     if op_id == "op.intersect_planes":
@@ -1670,20 +1703,14 @@ def _friendly_learner_text(
                     f"{'lên' if op_id == 'op.project_point_to_plane' else 'trên'} {fn(tgt)}."
                 )
             if foot_pt not in out_objs:
-                return _normalize_vi_math_prose(
-                    f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)} tại hình chiếu {sym(foot_pt)} đã xác định, thu được đoạn vuông góc {sym(p)}{sym(foot_pt)}."
-                )
-            return _normalize_vi_math_prose(
-                f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}, xác định hình chiếu {sym(foot_pt)} và đoạn vuông góc {sym(p)}{sym(foot_pt)}."
-            )
+                return _normalize_vi_math_prose(f"Nối {sym(p)}{sym(foot_pt)} ⊥ {sym(tgt)}.")
+            return _normalize_vi_math_prose(f"Hạ {sym(p)}{sym(foot_pt)} ⊥ {sym(tgt)}.")
         seg_out = next(
             (o for o in out_objs if proof_graph and proof_graph.objects.get(o) and proof_graph.objects[o].object_kind == "segment3"),
             out_objs[0] if out_objs else "",
         )
         if seg_out:
-            return _normalize_vi_math_prose(
-                f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}, xác định đoạn vuông góc {sym(seg_out)}."
-            )
+            return _normalize_vi_math_prose(f"Hạ {sym(seg_out)} ⊥ {sym(tgt)}.")
         return _normalize_vi_math_prose(f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}.")
 
     if op_id == "op.project_line_to_plane":
@@ -1732,9 +1759,6 @@ def _friendly_learner_text(
     if op_id == "op.deduce_planar_perp_from_perp_plane":
         pl_ln = inputs_dict.get("perp_line") or (in_ids[0] if len(in_ids) > 0 else "")
         in_pl = inputs_dict.get("line_in_plane") or (in_ids[1] if len(in_ids) > 1 else "")
-        hp = inputs_dict.get("host_plane") or (in_ids[2] if len(in_ids) > 2 else "")
-        if hp:
-            return _normalize_vi_math_prose(f"Suy ra {sym(in_pl)} ⊥ {sym(pl_ln)}.")
         return _normalize_vi_math_prose(f"Suy ra {sym(in_pl)} ⊥ {sym(pl_ln)}.")
 
     if op_id == "op.polyhedron_plane_section":
@@ -1793,104 +1817,6 @@ def _friendly_learner_text(
     if node.node_type == "DERIVED_RELATION":
         return _normalize_vi_math_prose(f"Kiểm chứng và ghi nhận quan hệ hình học trên {listed}.")
     return _normalize_vi_math_prose(f"Xác định {listed} từ các đối tượng đã dựng trước đó.")
-
-
-def _downstream_purpose_clause(
-    node: ConstructionNode,
-    downstream_map: dict[str, list[ConstructionNode]],
-    names: dict[str, str],
-    proof_graph: ConstructionProofGraph,
-    *,
-    allowed_ids: set[str] | None = None,
-) -> str:
-    """Derive a concise Vietnamese geometric purpose clause strictly from verified DAG consumers."""
-    sym = lambda oid: _obj_sym(oid, names)  # noqa: E731
-    children = downstream_map.get(node.node_id) or []
-    if not children:
-        return ""
-
-    # Inspect direct consumers first, then one hop further if a derived relation feeds a goal/construction.
-    candidates: list[ConstructionNode] = list(children)
-    for ch in children:
-        if ch.node_type == "DERIVED_RELATION":
-            candidates.extend(downstream_map.get(ch.node_id) or [])
-
-    for ch in candidates:
-        if ch.node_type == "VERIFICATION":
-            continue
-        cop = ch.producing_operation_id
-        c_ctx = ch.geometry_context or {}
-        if ch.node_type == "GOAL":
-            gk = str(c_ctx.get("goal_kind") or "")
-            if gk in ("distance_point_plane", "distance_line_plane", "distance_planes"):
-                return "để xác định khoảng cách tới mặt phẳng."
-            if gk == "distance_point_line":
-                return "để xác định khoảng cách tới đường thẳng."
-            if gk == "distance_skew_lines" and (ch.verification_evidence or {}).get("line_relation") == "parallel_distinct":
-                return "để xác định khoảng cách giữa hai đường thẳng song song."
-            if gk == "distance_skew_lines":
-                return "để xác định khoảng cách giữa hai đường thẳng chéo nhau."
-            if gk == "angle_plane_plane":
-                return "để xác định góc giữa hai mặt phẳng."
-            if gk == "angle_line_plane":
-                return "để xác định góc giữa đường thẳng và mặt phẳng."
-            if gk == "angle_lines":
-                return "để xác định góc giữa hai đường thẳng."
-            if gk in ("section_area", "construct_section"):
-                return "để dựng đa giác thiết diện."
-            if gk in ("segment_length", "point_distance"):
-                return "để tính độ dài đoạn thẳng."
-            if gk == "solid_volume":
-                return "để xác định chiều cao của khối đa diện."
-            if gk in ("curved_section_radius", "curved_section_area", "construct_curved_section"):
-                return "để xác định thiết diện của khối tròn xoay."
-            if gk in ("curved_volume_ratio", "curved_residual_volume"):
-                return "để so sánh tỉ số thể tích khối nón đồng dạng."
-            if gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
-                return "để xác định mặt cầu ngoại tiếp hình nón."
-            if gk == "length_ratio":
-                return "để so sánh tỉ số độ dài."
-        if cop == "op.plane_through_point_perp_line":
-            return "để dựng mặt phẳng trung trực tìm tâm mặt cầu ngoại tiếp."
-        if cop == "op.line_perp_plane_through_point":
-            return "để dựng trục ngoại tiếp vuông góc với mặt đáy."
-        if cop == "op.intersect_line_plane" and any(
-            (grand.producing_operation_id == "op.circumscribed_sphere_polyhedron")
-            for grand in (downstream_map.get(ch.node_id) or [])
-        ):
-            return "để tìm giao điểm làm tâm mặt cầu ngoại tiếp."
-        if cop == "op.construct_dihedral_linear_angle":
-            return "làm cơ sở dựng góc phẳng nhị diện tại giao tuyến."
-        if cop == "op.deduce_line_perp_plane_two_lines":
-            return "để chứng minh quan hệ đường thẳng vuông góc mặt phẳng."
-        if cop == "op.deduce_planar_perp_from_perp_plane":
-            return "để suy ra quan hệ vuông góc bằng định lý ba đường vuông góc."
-        if cop == "op.deduce_parallel_line_plane_transfer":
-            return "để chứng minh song song và chuyển điểm đo khoảng cách."
-        if cop in ("op.project_point_to_plane", "op.project_point_to_line"):
-            return "làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo."
-        if cop == "op.polyhedron_plane_section":
-            pl_id = (c_ctx.get("inputs") or {}).get("plane") or ""
-            if pl_id and (allowed_ids is None or pl_id in allowed_ids):
-                return f"làm mặt phẳng cắt {sym(pl_id)} xác định thiết diện."
-            return "làm cơ sở xác định thiết diện khối đa diện."
-        if cop == "op.intersect_planes":
-            return "để xác định giao tuyến giữa hai mặt phẳng."
-        if cop == "op.plane_through_three_points":
-            return "để xác định mặt phẳng phụ phục vụ phép dựng tiếp theo."
-    return ""
-
-
-def _attach_purpose_clause(text: str, clause: str) -> str:
-    if not clause:
-        return text
-    low = text.lower()
-    if any(tok in low for tok in ("để ", "nhằm ", "vì ", "do ", "làm tâm", "làm chân", "làm cơ sở", "cùng vuông góc", "(mọi điểm trên")):
-        stripped = text.rstrip()
-        return stripped if stripped.endswith(".") else f"{stripped}."
-    stripped = text.rstrip().rstrip(".")
-    sep = ", " if clause.startswith("làm ") else " "
-    return _normalize_vi_math_prose(f"{stripped}{sep}{clause}")
 
 
 def classify_auxiliary_objects(proof_graph: ConstructionProofGraph) -> dict[str, dict[str, Any]]:
@@ -2261,36 +2187,27 @@ def project_to_presentation_graph(
             if len(v_ids) > 5:
                 eq_terms += " = …"
 
-            s1_idx = len(steps)
-            s1_id = f"pstep_{s1_idx}"
-            hi_ids = tuple(dict.fromkeys(x for x in (center_id, *v_ids) if x and x in proof_graph.objects))
-            basis = f" (nằm trên trục {_obj_sym(axis_id, full_names)} và {_obj_sym(bis_id, full_names)})" if axis_id and bis_id else ""
-            t1 = _normalize_vi_math_prose(
-                f"Kiểm chứng tâm {center_sym}{basis} cách đều mọi đỉnh ({v_desc}): {eq_terms} = R."
-                if eq_terms
-                else f"Kiểm chứng tâm {center_sym}{basis} cách đều tất cả các đỉnh."
-            )
-            steps.append(
-                PresentationStep(
-                    step_id=s1_id,
-                    step_index=s1_idx,
-                    construction_graph_refs=(node.node_id,),
-                    object_ids=(),
-                    action_type="ESTABLISH_RELATION",
-                    prerequisite_steps=prereq_steps,
-                    visual_emphasis=hi_ids,
-                    camera_target={"focus_object_ids": list(hi_ids)},
-                    explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="equidistant_check"),
-                    completion_condition={"required_objects_visible": list(hi_ids)},
-                    learner_text=t1,
+            # One step: the centre's equidistance is the reasoning OF this step (its explanation), not a step that adds
+            # nothing to the figure.
+            mid_id = ctx_in.get("midpoint") or ""
+            if axis_id and bis_id:
+                eq_basis = (
+                    f"{center_sym} thuộc trục {_obj_sym(axis_id, full_names)} nên cách đều các đỉnh đáy; "
+                    f"{center_sym} thuộc mặt phẳng trung trực {_obj_sym(bis_id, full_names)} nên cách đều hai đầu mút cạnh bên."
                 )
-            )
-
+            elif axis_id and mid_id and mid_id == center_id:
+                ea_s = _obj_sym(ctx_in.get("edge_a") or "", full_names)
+                eb_s = _obj_sym(ctx_in.get("edge_b") or "", full_names)
+                eq_basis = (
+                    f"Trung điểm {center_sym} của {ea_s}{eb_s} nằm trên trục {_obj_sym(axis_id, full_names)} nên cách đều các đỉnh đáy, "
+                    f"đồng thời cách đều {ea_s} và {eb_s}."
+                )
+            else:
+                eq_basis = ""
+            eq_line = f"{eq_terms} = R." if eq_terms else ""
             s2_idx = len(steps)
             s2_id = f"pstep_{s2_idx}"
-            t2 = _normalize_vi_math_prose(
-                f"Dựng mặt cầu ngoại tiếp {sph_sym} tâm {center_sym}, đi qua mọi đỉnh ({v_desc})."
-            )
+            t2 = _normalize_vi_math_prose(f"Dựng mặt cầu ngoại tiếp {sph_sym} tâm {center_sym}.")
             steps.append(
                 PresentationStep(
                     step_id=s2_id,
@@ -2298,10 +2215,17 @@ def project_to_presentation_graph(
                     construction_graph_refs=(node.node_id,),
                     object_ids=out_objs,
                     action_type=action_type,
-                    prerequisite_steps=(s1_id,),
+                    prerequisite_steps=prereq_steps,
                     visual_emphasis=out_objs,
                     camera_target={"focus_object_ids": list(out_objs)},
-                    explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="sphere_construct"),
+                    explanation_evidence=_base_evidence(
+                        node,
+                        composite_parent=node.node_id,
+                        composite_phase="sphere_construct",
+                        equidistance_terms=eq_line,
+                        equidistance_basis=_normalize_vi_math_prose(eq_basis) if eq_basis else "",
+                        vertex_description=v_desc,
+                    ),
                     completion_condition={"required_objects_visible": list(out_objs)},
                     learner_text=t2,
                 )
@@ -2375,44 +2299,46 @@ def project_to_presentation_graph(
                 f1_reused = f1_id not in new_foot_pts
                 f2_reused = f2_id not in new_foot_pts
                 if f1_reused and f2_reused:
-                    t2 = _normalize_vi_math_prose(
-                        f"Trên hai đường thẳng chéo nhau {l1_sym} và {l2_sym}, xác định hai điểm sẵn có {f1_sym} ∈ {l1_sym} và {f2_sym} ∈ {l2_sym} sao cho {seg_sym} ⊥ {l1_sym} và {seg_sym} ⊥ {l2_sym}."
-                    )
+                    t2 = ""  # both feet already drawn: the segment step alone identifies the common perpendicular
                 elif f1_reused or f2_reused:
-                    r_sym, r_ln = (f1_sym, l1_sym) if f1_reused else (f2_sym, l2_sym)
+                    r_sym = f1_sym if f1_reused else f2_sym
                     n_sym, n_ln = (f2_sym, l2_sym) if f1_reused else (f1_sym, l1_sym)
-                    t2 = _normalize_vi_math_prose(
-                        f"Hai đường thẳng {l1_sym} và {l2_sym} chéo nhau; từ điểm {r_sym} ∈ {r_ln}, xác định chân vuông góc chung {n_sym} ∈ {n_ln} sao cho {seg_sym} ⊥ {l1_sym} và {seg_sym} ⊥ {l2_sym}."
-                    )
+                    t2 = _normalize_vi_math_prose(f"Từ {r_sym} xác định chân vuông góc chung {n_sym} trên {n_ln}.")
                 else:
                     t2 = _normalize_vi_math_prose(
-                        f"Hai đường thẳng {l1_sym} và {l2_sym} chéo nhau; xác định hai chân đường vuông góc chung {f1_sym} ∈ {l1_sym} và {f2_sym} ∈ {l2_sym} sao cho {seg_sym} ⊥ {l1_sym} và {seg_sym} ⊥ {l2_sym}."
+                        f"Xác định hai chân {f1_sym} ∈ {l1_sym}, {f2_sym} ∈ {l2_sym} của đường vuông góc chung."
                     )
             else:
                 t2 = _normalize_vi_math_prose(
                     f"Xác định hai chân đường vuông góc chung thuộc hai đường chéo nhau {l1_sym} và {l2_sym}."
                 )
             foot_hi = tuple(dict.fromkeys([*new_foot_pts, *(x for x in (f1_id, f2_id) if x), *hi_lines]))
-            steps.append(
-                PresentationStep(
-                    step_id=s2_id,
-                    step_index=s2_idx,
-                    construction_graph_refs=(node.node_id,),
-                    object_ids=new_foot_pts,
-                    action_type="CONSTRUCT_AUXILIARY" if new_foot_pts else "ESTABLISH_RELATION",
-                    prerequisite_steps=(s1_id,),
-                    visual_emphasis=foot_hi,
-                    camera_target={"focus_object_ids": list(foot_hi)},
-                    explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="common_perp_feet"),
-                    completion_condition={"required_objects_visible": list(foot_hi)},
-                    learner_text=t2,
+            perp_rel = f"{seg_sym} ⊥ {l1_sym} và {seg_sym} ⊥ {l2_sym}." if seg_sym else ""
+            if not t2:
+                s2_id = s1_id
+            else:
+                steps.append(
+                    PresentationStep(
+                        step_id=s2_id,
+                        step_index=s2_idx,
+                        construction_graph_refs=(node.node_id,),
+                        object_ids=new_foot_pts,
+                        action_type="CONSTRUCT_AUXILIARY" if new_foot_pts else "ESTABLISH_RELATION",
+                        prerequisite_steps=(s1_id,),
+                        visual_emphasis=foot_hi,
+                        camera_target={"focus_object_ids": list(foot_hi)},
+                        explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="common_perp_feet", perpendicular_relation=perp_rel),
+                        completion_condition={"required_objects_visible": list(foot_hi)},
+                        learner_text=t2,
+                    )
                 )
-            )
 
             s3_idx = len(steps)
             s3_id = f"pstep_{s3_idx}"
             t3 = _normalize_vi_math_prose(
-                f"Nối đoạn vuông góc chung {seg_sym} ({seg_sym} ⊥ {l1_sym} và {seg_sym} ⊥ {l2_sym}) biểu diễn khoảng cách giữa {l1_sym} và {l2_sym}."
+                f"Xác định đoạn vuông góc chung {seg_sym} của {l1_sym} và {l2_sym}."
+                if s2_id == s1_id
+                else f"Nối đoạn vuông góc chung {seg_sym}."
             )
             steps.append(
                 PresentationStep(
@@ -2424,7 +2350,13 @@ def project_to_presentation_graph(
                     prerequisite_steps=(s2_id,),
                     visual_emphasis=seg_and_line_objs or foot_hi,
                     camera_target={"focus_object_ids": list(seg_and_line_objs or foot_hi)},
-                    explanation_evidence=_base_evidence(node, composite_parent=node.node_id, composite_phase="common_perp_segment"),
+                    explanation_evidence=_base_evidence(
+                        node,
+                        composite_parent=node.node_id,
+                        composite_phase="common_perp_segment",
+                        perpendicular_relation=perp_rel,
+                        identify_text=_normalize_vi_math_prose(f"Xác định đoạn vuông góc chung {seg_sym} của {l1_sym} và {l2_sym}."),
+                    ),
                     completion_condition={"required_objects_visible": list(seg_and_line_objs or foot_hi)},
                     learner_text=t3,
                 )
@@ -2463,7 +2395,7 @@ def project_to_presentation_graph(
             if reused_in_pl:
                 r_pt_sym = _obj_sym(reused_in_pl[0], full_names)
                 t1 = _normalize_vi_math_prose(
-                    f"Xác định điểm {r_pt_sym} ∈ {ln_fn} nằm sẵn trong {pl_sym} (giữ nguyên làm hình chiếu) và chiếu vuông góc phương còn lại của {ln_fn} xuống {pl_sym}."
+                    f"{r_pt_sym} ∈ {pl_sym} nên giữ nguyên làm hình chiếu; chiếu thêm một điểm khác của {ln_fn} xuống {pl_sym}."
                 )
             elif on_ln_pts:
                 pt_desc = ", ".join(_obj_sym(pid, full_names) for pid in on_ln_pts[:2])
@@ -2494,7 +2426,7 @@ def project_to_presentation_graph(
             s2_idx = len(steps)
             s2_id = f"pstep_{s2_idx}"
             t2 = _normalize_vi_math_prose(
-                f"Xác định hình chiếu vuông góc {out_sym} của {ln_fn} nằm hoàn toàn trong mặt phẳng {pl_sym}."
+                f"Hình chiếu vuông góc của {ln_fn} lên {pl_sym} là {out_sym}."
             )
             steps.append(
                 PresentationStep(

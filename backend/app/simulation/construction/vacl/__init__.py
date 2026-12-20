@@ -10,7 +10,7 @@ Isolated continual learning package owned by Session 2:
 - Isolated versioned model registry, request pinning & automatic rollback (`registry`)
 - Policy-driven durable autonomous scheduler & crash recovery (`orchestrator`)
 
-Production defaults remain untouched (`AXO_VACL_MODE` defaults to `"off"`).
+Production defaults remain untouched (`VACL_MODE` defaults to `"off"`).
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ VALID_VACL_MODES = frozenset({"off", "isolated_test"})
 
 def resolve_vacl_mode(explicit_mode: str | None = None) -> str:
     """Resolve VACL runtime mode (fail-closed to `"off"` in production)."""
-    raw = (os.environ.get("AXO_VACL_MODE") if explicit_mode is None else explicit_mode) or DEFAULT_VACL_MODE
+    raw = (os.environ.get("VACL_MODE") if explicit_mode is None else explicit_mode) or DEFAULT_VACL_MODE
     mode = raw.strip().lower()
     return mode if mode in VALID_VACL_MODES else DEFAULT_VACL_MODE
 

@@ -88,8 +88,11 @@ def test_product_defaults_and_frozen_engine_unchanged() -> None:
 
 
 def test_stage_a_trajectory_identical_and_stage_b_bounded_on_p75_47() -> None:
-    a = _run("P75_47_mg_rtri", FROZEN, _rel98_guide())
-    b = _run("P75_47_mg_rtri", CAND, _rel98_guide())
+    # Run on P75_46: since the circumsphere takes an on-axis midpoint as its centre without a mediator plane, P75_47
+    # reaches three plans before Stage B matters (MAX_PLANS_REACHED); P75_46 still drives the frozen engine to the
+    # global budget and the candidate to the progress limit, which is what this test guards. (Name kept for history.)
+    a = _run("P75_46_mg_cuboid", FROZEN, _rel98_guide())
+    b = _run("P75_46_mg_cuboid", CAND, _rel98_guide())
     ta, tb = a.telemetry, b.telemetry
     assert a.status == b.status == "GOAL_VERIFIED"
     assert (ta["first_plan_expanded_states"], ta["first_plan_candidate_operators_evaluated"]) == (tb["first_plan_expanded_states"], tb["first_plan_candidate_operators_evaluated"])

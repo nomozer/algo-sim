@@ -212,8 +212,8 @@ def test_typed_fact_next_and_bridge_dihedral_boundary_behaviors() -> None:
         )
     assert exc_info.value.code == "INVALID_MATH_GOAL"
 
-    # (B) SPCSC_IQ_05 exact prose ("Tính số đo góc nhị diện [E, PU, V].") refuses at construction/bridge.py
-    # with QUESTION_CONTEXT_UNSUPPORTED because "số đo góc" requires output_policies not forwarded at bridge.py:331.
+    # (B) SPCSC_IQ_05 exact prose ("Tính số đo góc nhị diện [E, PU, V]."): "số đo góc" needs the output policy, which
+    # construction/bridge.py now forwards to the Source Gate like the Hybrid route does.
     for extra in ({}, {"requested_unit": "deg"}):
         p_iq05 = parse_typed_fact_next_v2(
             {
@@ -236,9 +236,19 @@ def test_typed_fact_next_and_bridge_dihedral_boundary_behaviors() -> None:
             problem_text=t_so_do,
             raw_facts_payload=p_iq05,
         )
-        assert bo_so_do.accepted is False
-        assert bo_so_do.source_gate_status == "REFUSED"
-        assert bo_so_do.source_gate_code == "QUESTION_CONTEXT_UNSUPPORTED"
+        if not extra:
+            # No unit requested: the Source Gate refuses the measure wording, exactly as on the Hybrid route.
+            assert bo_so_do.accepted is False
+            assert bo_so_do.source_gate_status == "REFUSED"
+            assert bo_so_do.source_gate_code == "QUESTION_CONTEXT_UNSUPPORTED"
+            continue
+        # With the unit requested the bridge now applies the same output policy as Hybrid (it used to drop it and
+        # refuse): the source is accepted, the obtuse dihedral stays `dihedral_angle` (never coerced to the acute
+        # plane-plane 60°) and the frozen planner fails closed — no wrong answer can be served.
+        assert bo_so_do.accepted is True and bo_so_do.source_gate_status == "VERIFIED"
+        assert [g.goal_kind for g in bo_so_do.goal_specs] == ["dihedral_angle"]
+        res_so_do = DynamicConstructionPlanner(mode="v2").plan(frame=bo_so_do.frame, goal_specs=bo_so_do.goal_specs)
+        assert res_so_do.status == "UNSUPPORTED_OPERATOR" and res_so_do.plans == ()
 
     # (C) Bare bracketed obtuse dihedral ("Tính góc nhị diện [E, PU, V]." without "số đo", 120°):
     # Exact rational Gram determinant N_AB < 0 prevents bridge.py from coercing [E, PU, V] to acute angle_plane_plane (60°),

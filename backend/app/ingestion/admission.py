@@ -88,7 +88,7 @@ def _get_executor() -> ThreadPoolExecutor:
         if _EXECUTOR is None:
             _EXECUTOR = ThreadPoolExecutor(
                 max_workers=_MAX_EXECUTOR_WORKERS,
-                thread_name_prefix="axo-ingest",
+                thread_name_prefix="input-ingestion",
             )
         return _EXECUTOR
 

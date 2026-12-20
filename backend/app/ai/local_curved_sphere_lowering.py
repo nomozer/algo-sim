@@ -164,6 +164,16 @@ _CURVED_PAR_DIST_SECTION_RE = re.compile(
     re.IGNORECASE,
 )
 
+# a cylinder's plane parallel to its axis (mirrors `registry._CAU_MAT_CAT` "parallel_axis" + "axis_distance" + "cuts")
+_CYL_AXIS_LABEL = r"(?:\s+(?:của\s+)?(?:hình|khối)\s+trụ)?(?:\s+(?-i:(?P<{x}>[A-Z][0-9]*'*)(?P<{y}>[A-Z][0-9]*'*)))?"
+_CYL_PAR_AXIS_SECTION_RE = re.compile(
+    rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+"
+    rf"song\s+song\s+với\s+(?:trục{_CYL_AXIS_LABEL.format(x='x', y='y')}|(?-i:(?P<x3>[A-Z][0-9]*'*)(?P<y3>[A-Z][0-9]*'*)))(?![\w'])\s*(?:,\s*)?(?:và\s+)?"
+    rf"cách\s+trục{_CYL_AXIS_LABEL.format(x='x2', y='y2')}(?![\w'])\s+(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?(?P<dist>{_DIM_TOKEN_RE})\s+"
+    rf"cắt\s+(?:hình|khối)\s+trụ\s+theo\s+(?:một\s+)?(?:thiết\s+diện|hình\s+chữ\s+nhật)\s*[.?!]?\s*$",
+    re.IGNORECASE,
+)
+
 _SPHERE_DIST_SECTION_RE = re.compile(
     rf"^\s*(?:bị\s+cắt\s+bởi\s+|(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+"
     rf"cách\s+(?:tâm\s+)?(?P<cpt>[A-Z][0-9]*'*)\s+(?:một\s+)?khoảng(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})"
@@ -661,7 +671,26 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
         m_sd = _SPHERE_DIST_SECTION_RE.match(sq) if stype == _CURVED_KIND_SPHERE else None
         m_sc2 = _SPHERE_CENTER_SECTION_RE.match(sq) if stype == _CURVED_KIND_SPHERE else None
         m_sp = _CONE_SPLIT_SUBSOLID_RE.match(sq) if (stype == _CURVED_KIND_CONE and derived_sections and not has_subsolid) else None
-        if m_ax:
+        m_pa = _CYL_PAR_AXIS_SECTION_RE.match(sq) if stype == _CURVED_KIND_CYLINDER else None
+        if m_pa:
+            for ax_x, ax_y in (("x", "y"), ("x2", "y2"), ("x3", "y3")):
+                if m_pa.group(ax_x) and {m_pa.group(ax_x), m_pa.group(ax_y)} != {center_pt, apex_or_top}:
+                    return None             # an axis written by labels must be THIS cylinder's (centre, top)
+            d_val = _compact_dim(m_pa.group("dist"))
+            dim_tokens.append(d_val)
+            sec_pa: dict[str, Any] = {
+                "section_id": "td",
+                "target_solid_id": "s1",
+                "plane_kind": "parallel_to_axis_at_distance",
+                "distance_from_axis": d_val,
+                "section_shape": "polygon",
+                "quote": sq,
+            }
+            if m_pa.group("pname"):
+                sec_pa["plane_name"] = m_pa.group("pname").strip()
+            derived_sections.append(sec_pa)
+            sim_goals.append({"goal_id": f"sg{len(sim_goals) + 1}", "kind": "construct_plane_section", "target_section_id": "td", "quote": sq})
+        elif m_ax:
             derived_sections.append(
                 {
                     "section_id": "td",

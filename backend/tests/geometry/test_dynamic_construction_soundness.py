@@ -161,7 +161,12 @@ def test_s6_primitive_circumsphere_and_dihedral_traces() -> None:
     assert res_sph is not None and res_sph.status == "GOAL_VERIFIED"
     assert len(res_sph.plans) >= 2
     ops_best = {n.producing_operation_id for n in res_sph.best_plan.proof_graph.nodes if n.producing_operation_id}
-    assert {"op.triangle_circumcenter", "op.line_perp_plane_through_point", "op.midpoint_segment", "op.plane_through_point_perp_line", "op.circumscribed_sphere_polyhedron"}.issubset(ops_best)
+    assert {"op.triangle_circumcenter", "op.line_perp_plane_through_point", "op.midpoint_segment", "op.circumscribed_sphere_polyhedron"}.issubset(ops_best)
+    # The on-axis midpoint is already equidistant from S and C: no mediator plane is built for it.
+    assert "op.plane_through_point_perp_line" not in ops_best
+    sph_nd = next(n for n in res_sph.best_plan.proof_graph.nodes if n.producing_operation_id == "op.circumscribed_sphere_polyhedron")
+    sph_in = sph_nd.geometry_context["inputs"]
+    assert "bisector_plane" not in sph_in and sph_in["center"] == sph_in["midpoint"]
     # Alternative branch or general SA != AB uses op.intersect_line_plane explicitly:
     t_sph4 = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với đáy và SA = 4a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD."
     _, _, res_sph4 = _plan_vietnamese(t_sph4, case_id="PRIM_SPH4", max_plans=2)

@@ -1377,7 +1377,10 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       back to the static presentation); rows `178:route-d*` MISS.
 # 180 — 2026-12-18 (system-integrity-consolidation, Candidate 177 re-freeze): that fold applies only to a goal resting
 #       on a construction; a goal read off the given solid alone keeps its own observation step; rows `179:route-d*` MISS.
-CACHE_VERSION = "180"
+# 181 — 2026-12-18 (system-closure-c178, not frozen): a section's intersection point appears with the first trace that
+#       uses it (one trace per step), a dihedral's foot and rays ⊥ edge get their own steps, stated base angles carry a
+#       Gram-verified arc, and the Source Gate reads three more servable wordings; rows `180:route-d*` MISS.
+CACHE_VERSION = "181"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.
@@ -2094,7 +2097,13 @@ async def _analyze_hybrid_route(
         }
     return JSONResponse(
         content=out_response,
-        headers={"Cache-Control": "no-store, private", "Vary": "Cookie", "X-Algosim-Cache": state},
+        headers={
+            "Cache-Control": "no-store, private",
+            "Vary": "Cookie",
+            "X-Algosim-Cache": state,
+            "X-Algosim-Cache-Version": CACHE_VERSION,
+            "X-Algosim-Policy-Version": eff_cache_policy,
+        },
     )
 
 

@@ -19,6 +19,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 import pytest
+from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
 from sqlalchemy import func, select
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -57,7 +58,7 @@ from app.simulation.geometry_functions.step_editor import (
 @pytest.fixture(scope="module")
 def advanced_samples_by_id() -> dict[str, dict]:
     ensure_step_edit_tables()
-    rows = adv_samples.build_all_advanced_samples()
+    rows = with_frozen_circumsphere(adv_samples.build_all_advanced_samples(), internal=True)
     return {item["id"]: item for item in rows}
 
 
@@ -733,3 +734,42 @@ def test_v22_plane_notation_rename_propagates_to_downstream_steps(advanced_sampl
     assert "(α)" not in (ev_truc.get("learner_text") or "")
 
 
+
+
+def test_live_circumsphere_sample_step_edit_roles_valid_change_and_rejected_edit_keep_state():
+    """The sample learners actually see (axis Δ, one mediator plane (α) of SA) — not the frozen three-plane copy.
+
+    Student → 403. A teacher's valid edit really changes the scene (mediator plane of SB instead of SA: (α) moves, the
+    centre I = Δ ∩ (α) stays the exact circumcentre). A wrong edit is refused and the committed scene is kept."""
+    ensure_step_edit_tables()
+    item = next(i for i in adv_samples.build_all_advanced_samples() if i["id"] == "chop-mat-cau-ngoai-tiep")
+    base = copy.deepcopy(item["envelope"]["scene3d"])
+    client = TestClient(app)
+    sid = f"live-circum-{uuid.uuid4().hex[:10]}"
+    to_sb = "Xác định trung điểm N của SB, dựng mặt phẳng (α) đi qua N và vuông góc với SB."
+
+    def edit(role: str, edited: str, scene: dict):
+        return client.post("/api/simulation/steps/edit", headers=step_editor_auth_headers(role=role, tag=f"live-{role}"), json={
+            "session_id": sid, "problem_key": "chop-mat-cau-ngoai-tiep", "step_id": "mp_tt_SA", "step_index": 8,
+            "previous_instruction": "Dựng mặt phẳng trung trực (α) của cạnh SA", "edited_instruction": edited,
+            "target_ids": ["mp_tt_SA"], "absorbed_ids": ["M"], "scene3d": scene,
+        })
+
+    assert edit("student", to_sb, base).status_code == 403
+
+    ok = edit("teacher", to_sb, base)
+    assert ok.status_code == 200, ok.text
+    body = ok.json()
+    assert body["status"] == "committed" and body["llm_calls"] == 0
+    new_scene = body["scene3d"]
+    old_alpha, new_alpha = _find_obj(base, "mp_tt_SA"), _find_obj(new_scene, "mp_tt_SA")
+    assert new_alpha is not None and new_alpha.get("normal") != old_alpha.get("normal")  # not a NO_OP
+    centre = _find_obj(new_scene, "I")
+    assert _exact_xyz_equal(centre["xyz"], ["2", "2", "2"])
+    assert sorted(centre["depends"]) == ["mp_tt_SA", "truc"]
+
+    bad = edit("teacher", "Dựng mặt phẳng (α) đi qua Q và vuông góc với SA.", new_scene)
+    assert bad.status_code == 422
+    bad_body = bad.json()
+    assert bad_body["status"] == "rolled_back" and bad_body["draft_preserved"] is True
+    assert bad_body["preserved_scene_digest"] == body["after_scene_digest"]

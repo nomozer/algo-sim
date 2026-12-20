@@ -135,6 +135,10 @@ _CHU_KY: dict[str, tuple[tuple[tuple[str, tuple[str, ...]], ...], str]] = {
     # ngoài bao ấy. Xem `contract.PlanePerpendicularToLineExpr`.
     "plane_perpendicular_to_line": (
         (("point", (DIEM,)), ("line", (DUONG,))), MAT),
+    # ĐIỂM + MẶT PHẲNG → ĐƯỜNG. Đối ngẫu của hàng trên; xem
+    # `contract.LinePerpendicularToPlaneExpr` (trục qua tâm đáy nằm TRÊN đáy).
+    "line_perpendicular_to_plane": (
+        (("point", (DIEM,)), ("plane", (MAT,))), DUONG),
     # MẶT PHẲNG + KHỐI CONG → ĐƯỜNG TRÒN. Thêm 2026-09-03 (Phase 2).
     #
     # Khai ĐÚNG MỘT kiểu trả về, và runtime giữ đúng lời khai: mọi ca suy biến
