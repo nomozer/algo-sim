@@ -7521,7 +7521,22 @@ def compile_proof_graph_to_scene3d(
             and oid not in circumsphere_center_ids
             and o.get("type") in ("plane3", "line3", "segment3", "point3")
         ):
-            if first_step < sph_built_step:
+            if (
+                first_step == sph_built_step
+                and o.get("type") == "line3"
+                and (oid in edge_line_ref_ids or "edge_line_ref" in (o.get("display_group") or ()))
+                and bool(_find_visible_edge_segment_for_line(oid, set(obj_map)))
+            ):
+                v_role = "superseded_math_helper"
+                o["visual_role"] = v_role
+                hide_after = -1
+                lifecycle_reason = "superseded_by_finite_witness"
+                for st_cl in formation_steps:
+                    if oid in (st_cl.get("focus_ids") or ()):
+                        st_cl["focus_ids"] = [x for x in st_cl["focus_ids"] if x != oid]
+                    if oid in (st_cl.get("highlighted_ids") or ()):
+                        st_cl["highlighted_ids"] = [x for x in st_cl["highlighted_ids"] if x != oid]
+            elif first_step < sph_built_step:
                 hide_after = sph_built_step - 1
                 lifecycle_reason = "retired_after_circumsphere_built"
             elif sph_built_step < last_step_idx and o.get("type") in ("plane3", "line3", "segment3", "point3"):
@@ -7575,10 +7590,18 @@ def compile_proof_graph_to_scene3d(
                         hide_after = sec_close_s
                         lifecycle_reason = "retired_after_section_formed"
                 elif first_step < sec_close_s:
-                    hide_after = sec_close_s - 1
+                    last_aux_use = max(
+                        max(active_steps) if active_steps else first_step,
+                        obj_max_dep_consumer_step.get(oid, first_step),
+                    )
+                    hide_after = min(last_aux_use, sec_close_s - 1)
                     lifecycle_reason = "retired_after_section_formed"
                 elif sec_close_s < last_step_idx:
-                    hide_after = sec_close_s
+                    last_aux_use = max(
+                        max(active_steps) if active_steps else first_step,
+                        obj_max_dep_consumer_step.get(oid, first_step),
+                    )
+                    hide_after = min(last_aux_use, sec_close_s)
                     lifecycle_reason = "retired_after_section_formed"
             elif active_steps:
                 hide_after = max(active_steps)

@@ -2984,6 +2984,42 @@ export function resolvePlaneSectionVisibility(
       }),
     );
 
+    const isPostCurvedSectionFocusStep = (() => {
+      if (directlySelected || isNewlyCreatedPlane || presentCuts.length === 0) return false;
+      if (!presentCuts.every((c) => c.type === "circle3" || c.type === "ellipse3")) return false;
+      if (presentCuts.some((c) => hl.newIds.has(c.id))) return false;
+      const stepSnapCur = scene.formation?.steps?.[k];
+      if (
+        (stepSnapCur?.focus_ids ?? []).includes(planeObj.id)
+        || (stepSnapCur?.highlighted_ids ?? []).includes(planeObj.id)
+      ) {
+        return false;
+      }
+      const cutIdSet = new Set(presentCuts.map((c) => c.id));
+      let cutCreateStep = -1;
+      for (const ev of scene.events) {
+        if (ev.step_index > k || ev.action === "INIT" || ev.action === "MEASURE") continue;
+        const evIds = [...(ev.object ? [ev.object] : []), ...(Array.isArray(ev.objects) ? ev.objects : [])];
+        if (evIds.some((id) => cutIdSet.has(id))) {
+          cutCreateStep = Math.max(cutCreateStep, ev.step_index);
+        }
+      }
+      if (cutCreateStep < 0 || k <= cutCreateStep) return false;
+      const byIdLocal = new Map(scene.objects.map((x) => [x.id, x]));
+      return scene.events.some((ev) => {
+        if (ev.step_index <= cutCreateStep || ev.step_index > k) return false;
+        if (ev.action === "INIT" || ev.action === "MEASURE") return false;
+        const evIds = [...(ev.object ? [ev.object] : []), ...(Array.isArray(ev.objects) ? ev.objects : [])];
+        return evIds.some((id) => {
+          const obj = byIdLocal.get(id);
+          if (!obj || obj.id === planeObj.id || cutIdSet.has(obj.id)) return false;
+          if (obj.type === "quantity" || obj.render === "readout" || obj.render === "non_visual") return false;
+          if (obj.type === "line3" && measurementOnlyLines(scene).has(obj.id)) return false;
+          return !(obj.depends ?? []).includes(planeObj.id);
+        });
+      });
+    })();
+
     if (cutsSphere) {
       if (directlySelected || isNewlyCreatedPlane) {
         return {
@@ -3003,6 +3039,15 @@ export function resolvePlaneSectionVisibility(
           showPlaneLabel: true,
         };
       }
+      if (isPostCurvedSectionFocusStep) {
+        return {
+          visible: auxiliaryShown,
+          subRole: "SPATIAL_RELATION_PLANE",
+          opacityScale: auxiliaryShown ? 0.45 : 0,
+          lifecycleStage: "retired_scaffold",
+          showPlaneLabel: auxiliaryShown,
+        };
+      }
       return {
         visible: true,
         subRole: "SPATIAL_RELATION_PLANE",
@@ -3019,6 +3064,16 @@ export function resolvePlaneSectionVisibility(
         opacityScale: 1,
         lifecycleStage: "primary_focus",
         showPlaneLabel: true,
+      };
+    }
+
+    if (isPostCurvedSectionFocusStep) {
+      return {
+        visible: auxiliaryShown,
+        subRole: "CONSTRUCTION_TOOL_PLANE",
+        opacityScale: auxiliaryShown ? 0.45 : 0,
+        lifecycleStage: "retired_scaffold",
+        showPlaneLabel: auxiliaryShown,
       };
     }
 

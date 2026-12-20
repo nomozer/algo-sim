@@ -2353,7 +2353,19 @@ export function buildObject3D(
       if (!targetObj) return false;
       if (targetObj.type !== "plane3" && targetObj.type !== "line3" && targetObj.type !== "segment3") return false;
       if (targetObj.type === "plane3" && isDuplicateOfSolidFace(sceneContext as Scene3D, targetObj)) return false;
-      return !visibleStepObjects.some((v) => v.id === targetId);
+      if (visibleStepObjects.some((v) => v.id === targetId)) return false;
+      // When a cutting plane has cleanly retired after producing its section circle/polygon or an in-plane
+      // radius segment anchored at the perpendicular foot, keep the foot's certified right-angle marker grounded
+      // on that visible in-plane geometry (e.g., KH ⊥ HM on a sphere/cone/cylinder circular section).
+      if (targetObj.type === "plane3") {
+        const hasVisibleSectionFromPlane = visibleStepObjects.some(
+          (v) =>
+            (v.type === "circle3" || v.type === "ellipse3" || v.type === "section" || v.type === "polygon3")
+            && (v.depends ?? []).includes(targetId),
+        );
+        if (hasVisibleSectionFromPlane) return false;
+      }
+      return true;
     })();
     const chungChiVisible = !chungChiTargetHidden && !(
       chungChi

@@ -13,6 +13,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
   anchorOfGeometryStep,
   certifiedHybridGivenDimensions,
+  diemHuuHan,
   geometryStepCount,
   geometryTimeline,
   isObjectActiveAtStepByContract,
@@ -2175,5 +2176,82 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     };
     const overlaysAt2 = resolveSolidFaceDuplicateCarrierPolygons(faceScene, 2, null);
     expect(overlaysAt2.some((ov) => ov.planeId === "plane_aux_S_A_B")).toBe(true);
+  });
+
+  it("retires extended cutting planes on post-section curved-solid radius/triangle steps while preserving tangent planes and perpendicular markers at the foot", () => {
+    const advSamples = (advancedSamplesData as unknown as { samples: SampleItem[] }).samples;
+    const sceneAny = (id: string): Scene3D => {
+      const found = advSamples.find((s) => s.id === id);
+      if (!found) throw new Error(`Missing advanced geometry sample: ${id}`);
+      return veKhongGian(found.envelope.scene3d);
+    };
+
+    // 1. Sphere secant sample (`mat-cau-cat-mat-phang`): (P) visible while cutting & forming (C), retires on IM/HM radius steps, restores on backward scrub / aux / select
+    const sphereSec = sceneAny("mat-cau-cat-mat-phang");
+    const mpSphere = sphereSec.objects.find((o) => o.id === "mp_P")!;
+    const circleStep = sphereSec.events.find((e) => e.object === "C")!.step_index;
+    const finalStep = sphereSec.events[sphereSec.events.length - 1]!.step_index;
+
+    const atCircle = resolvePlaneSectionVisibility(sphereSec, mpSphere, circleStep, false, null);
+    expect(atCircle.visible).toBe(true);
+    expect(atCircle.lifecycleStage).toBe("attenuated_support");
+
+    const atFinal = resolvePlaneSectionVisibility(sphereSec, mpSphere, finalStep, false, null);
+    expect(atFinal.visible).toBe(false);
+    expect(atFinal.lifecycleStage).toBe("retired_scaffold");
+    expect(atFinal.showPlaneLabel).toBe(false);
+
+    // Restorable via auxiliary toggle, direct selection, or scrubbing back to circle creation step
+    expect(resolvePlaneSectionVisibility(sphereSec, mpSphere, finalStep, true, null).visible).toBe(true);
+    expect(resolvePlaneSectionVisibility(sphereSec, mpSphere, finalStep, false, "mp_P").visible).toBe(true);
+    expect(resolvePlaneSectionVisibility(sphereSec, mpSphere, circleStep, false, null).visible).toBe(true);
+
+    // Perpendicular witness on IH ⊥ (P) stays rendered when (P) retires because section circle (C) grounds the foot H
+    const ihObj = sphereSec.objects.find((o) => o.id === "doan_IH")!;
+    const visibleWithoutPlane = objectsAt(sphereSec, finalStep).filter((o) => o.id !== "mp_P");
+    const builtIH = buildObject3D(
+      ihObj,
+      false,
+      undefined,
+      diemHuuHan(visibleWithoutPlane),
+      undefined,
+      undefined,
+      undefined,
+      false,
+      "primary",
+      true,
+      true,
+      false,
+      sphereSec,
+      new Map(),
+      new Set(),
+      undefined,
+      visibleWithoutPlane,
+      finalStep,
+    )!;
+    expect(builtIH).toBeTruthy();
+    let hasPerpMarker = false;
+    builtIH.traverse((node) => {
+      if (node.name === "perp_marker:doan_IH") hasPerpMarker = true;
+    });
+    expect(hasPerpMarker).toBe(true);
+
+    // 2. Cone parallel cut (`hinh-non-cat-song-song-day`): (P) visible up to circle (C), retires on post-section IM/IN steps
+    const coneSec = sceneAny("hinh-non-cat-song-song-day");
+    const mpCone = coneSec.objects.find((o) => o.id === "mp_P")!;
+    const coneCircleStep = coneSec.events.find((e) => e.object === "C")!.step_index;
+    const coneFinalStep = coneSec.events[coneSec.events.length - 1]!.step_index;
+    expect(resolvePlaneSectionVisibility(coneSec, mpCone, coneCircleStep, false, null).visible).toBe(true);
+    const coneFinalVis = resolvePlaneSectionVisibility(coneSec, mpCone, coneFinalStep, false, null);
+    expect(coneFinalVis.visible).toBe(false);
+    expect(coneFinalVis.lifecycleStage).toBe("retired_scaffold");
+    expect(resolvePlaneSectionVisibility(coneSec, mpCone, coneFinalStep, true, null).visible).toBe(true);
+
+    // 3. Negative control: sphere tangent plane (`mat-phang-tiep-xuc-mat-cau`) stays visible at final step (no section circle!)
+    const sphereTan = sceneAny("mat-phang-tiep-xuc-mat-cau");
+    const mpTan = sphereTan.objects.find((o) => o.id === "mp_tiep_dien")!;
+    const tanFinalStep = sphereTan.events[sphereTan.events.length - 1]!.step_index;
+    const tanFinalVis = resolvePlaneSectionVisibility(sphereTan, mpTan, tanFinalStep, false, null);
+    expect(tanFinalVis.visible).toBe(true);
   });
 });

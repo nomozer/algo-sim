@@ -2362,8 +2362,9 @@ def test_unified_construction_grounding_and_generalization_invariants() -> None:
     aux_quad_non_planes = [o["id"] for o in quad_sc["objects"] if o.get("producer") == "section_aux_construction" and o.get("type") != "plane3"]
     aux_quad_planes = [o["id"] for o in quad_sc["objects"] if o.get("producer") == "section_aux_construction" and o.get("type") == "plane3"]
     assert len(aux_quad_planes) >= 2, f"Expected Strategy B diagonal helper planes, got {aux_quad_planes}"
-    assert set(aux_quad_non_planes).issubset(set(quad_steps[close_idx_q].get("retired_ids") or ()))
+    assert aux_quad_non_planes, "Expected Strategy B non-plane auxiliary helpers"
     cum_retired_q = {rid for s in quad_steps[: close_idx_q + 1] for rid in (s.get("retired_ids") or ())}
+    assert set(aux_quad_non_planes).issubset(cum_retired_q)
     assert set(aux_quad).issubset(cum_retired_q)
     for o_aq in quad_sc["objects"]:
         if o_aq.get("producer") == "section_aux_construction":
@@ -2385,6 +2386,35 @@ def test_unified_construction_grounding_and_generalization_invariants() -> None:
     cube_steps = cube_sc["formation"]["steps"]
     assert any("song song" in s["learner_text"] for s in cube_steps), [s["learner_text"] for s in cube_steps]
     assert any("kéo dài" in s["learner_text"] for s in cube_steps), [s["learner_text"] for s in cube_steps]
+    # Wave-scoped retirement: Strategy C extension point & rays retire on the next step when no later wave reuses them
+    close_idx_c = next(i for i, s in enumerate(cube_steps) if "CLOSE_SECTION" in (s.get("formation_roles") or ()))
+    cube_ext_aux = [
+        o for o in cube_sc["objects"]
+        if o.get("producer") == "section_aux_construction" and o.get("type") in ("point3", "segment3")
+    ]
+    assert cube_ext_aux, "Expected Strategy C extension auxiliaries on renamed cube hexagonal section"
+    for o_ext in cube_ext_aux:
+        vl_ext = o_ext.get("visibility_lifecycle") or {}
+        fs_ext = vl_ext.get("first_step")
+        ha_ext = vl_ext.get("hide_after_step")
+        assert isinstance(fs_ext, int) and isinstance(ha_ext, int)
+        assert ha_ext < close_idx_c, (o_ext["id"], fs_ext, ha_ext, close_idx_c)
+        if fs_ext <= close_idx_c - 2:
+            assert ha_ext == max(vl_ext.get("active_steps") or [fs_ext]), (o_ext["id"], vl_ext)
+
+    # 4b. Regular square pyramid with all edges equal (circumcenter = base center O):
+    # redundant infinite axis line coinciding with finite SO on sphere-completion step must be superseded
+    eq_pyr_text = "Cho hình chóp tứ giác đều S.ABCD có tất cả các cạnh đều bằng a. Tính bán kính mặt cầu ngoại tiếp hình chóp."
+    eq_pyr_resp = analyze_text_with_dynamic_construction(problem_text=eq_pyr_text, case_id="GEN_EQ_PYR_CIRCUM_AXIS", max_plans=1)
+    assert eq_pyr_resp["status"] == "SERVED"
+    eq_pyr_sc = eq_pyr_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert validate_construction_continuity(eq_pyr_sc) == []
+    eq_pyr_val = (eq_pyr_sc.get("diagnostics") or {}).get("student_presentation_validation") or {}
+    assert eq_pyr_val.get("valid") is True, eq_pyr_val
+    ax_circ_eq = next((o for o in eq_pyr_sc["objects"] if o.get("id") == "ax_circ"), None)
+    if ax_circ_eq is not None:
+        assert ax_circ_eq.get("visual_role") == "superseded_math_helper"
+        assert (ax_circ_eq.get("visibility_lifecycle") or {}).get("hide_after_step") == -1
 
     # 5. Renamed cuboid dihedral -> three-perpendiculars rationale & free-corner base right angles avoiding altitude foot
     dih_text = "Cho hình hộp chữ nhật MNPQ.M'N'P'Q' có MN = 3a, MQ = 4a, MM' = 6a. Tính góc giữa hai mặt phẳng (M'NQ) và (MNPQ)."
