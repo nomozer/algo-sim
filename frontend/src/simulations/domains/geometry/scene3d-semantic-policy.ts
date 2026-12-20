@@ -13193,14 +13193,14 @@ function buildPedagogicalNarrationForRange(
           subtitle: centerSym && hostVertexSyms.length >= 4
             ? `${hostVertexSyms.map((v) => `${centerSym}${v}`).join(" = ")} = R.`
             : rimSym && centerSym
-            ? `Đặt tâm ${centerSym}, nối bán kính R = ${centerSym}${rimSym} rồi quay đường tròn lớn quanh đường kính chứa bán kính để dựng mặt cầu (phân biệt mặt cầu và khối cầu)`
-            : refSym && centerSym
-              ? `Đặt tâm ${centerSym}, mở bán kính R = ${centerSym}${refSym} và quay đường tròn lớn quanh đường kính trong mặt phẳng chứa bán kính để dựng mặt cầu`
-              : rimSym
-                ? `Xác định mặt cầu đi qua ${rimSym} từ tâm vừa dựng bằng phép quay đường tròn lớn quanh đường kính chứa bán kính`
-                : centerSym
-                  ? `Mặt cầu gồm các điểm cách ${centerSym} một khoảng bằng bán kính R.`
-                  : `Xác định mặt cầu${parenSym ? ` ${parenSym}` : ""} từ tâm và bán kính (phân biệt lớp vỏ mặt cầu với phần khối bên trong)`,
+              ? `Mặt cầu tâm ${centerSym}, bán kính R = ${centerSym}${rimSym} gồm mọi điểm cách tâm ${centerSym} một khoảng bằng bán kính (phân biệt lớp vỏ mặt cầu với khối cầu).`
+              : refSym && centerSym
+                ? `Mặt cầu tâm ${centerSym}, bán kính R = ${centerSym}${refSym} gồm mọi điểm cách tâm ${centerSym} một khoảng bằng bán kính.`
+                : rimSym
+                  ? `Mặt cầu đi qua ${rimSym} với bán kính bằng khoảng cách từ tâm vừa dựng tới ${rimSym}.`
+                  : centerSym
+                    ? `Mặt cầu gồm các điểm cách ${centerSym} một khoảng bằng bán kính R.`
+                    : `Xác định mặt cầu${parenSym ? ` ${parenSym}` : ""} từ tâm và bán kính (phân biệt lớp vỏ mặt cầu với phần khối bên trong)`,
           label: title,
         };
       }
@@ -13221,7 +13221,7 @@ function buildPedagogicalNarrationForRange(
             : "";
           return {
             title,
-            subtitle: `Quét các đường sinh song song với đường nối tâm hai đáy${segSym ? ` ${segSym}` : ""} (nghiêng với mặt đáy, không phải chiều cao vuông góc h)${illusNote}`,
+            subtitle: `Các đường sinh song song với đường nối tâm hai đáy${segSym ? ` ${segSym}` : ""} (nghiêng với mặt đáy, không phải chiều cao vuông góc h)${illusNote}`,
             label: title,
           };
         }
@@ -13235,7 +13235,7 @@ function buildPedagogicalNarrationForRange(
         return {
           title,
           subtitle: hasPriorFoundation
-            ? `Quét các đường sinh song song với trục${segSym ? ` ${segSym}` : ""} nối hai đường tròn đáy của hình trụ${tiltedRightNote}`
+            ? `Các đường sinh song song với trục${segSym ? ` ${segSym}` : ""} nối hai đường tròn đáy của hình trụ${tiltedRightNote}`
             : `Xác định hai đáy tròn song song và mặt xung quanh của hình trụ${tiltedRightNote}`,
           label: title,
         };
@@ -13266,7 +13266,7 @@ function buildPedagogicalNarrationForRange(
         return {
           title,
           subtitle: hasPriorFoundation
-            ? `Quét các đường sinh nối đỉnh${apex ? ` ${shortSym(apex)}` : ""} với đường tròn đáy${center ? ` tâm ${shortSym(center)}` : ""}`
+            ? `Các đường sinh nối đỉnh${apex ? ` ${shortSym(apex)}` : ""} với đường tròn đáy${center ? ` tâm ${shortSym(center)}` : ""} tạo thành mặt xung quanh hình nón`
             : `Xác định đáy đường tròn và mặt xung quanh của hình nón`,
           label: title,
         };
@@ -25745,7 +25745,6 @@ export function buildPedagogicalStepNarration(
       step.epistemicCategory !== "given"
       && exTarget.type === "curved_solid"
       && exTarget.curved_kind === "ball"
-      && !normalizedJusts.some((j) => /đường\s+tròn\s+lớn|elip\s+phối\s+cảnh|đường\s+kính\s+nằm\s+trong/iu.test(j))
     ) {
       const cPt = exTarget.anchor
         ? exactOrigin.objects.find(
@@ -25764,9 +25763,6 @@ export function buildPedagogicalStepNarration(
           `Vì tâm${cSym ? ` ${cSym}` : ""} cách đều toàn bộ các đỉnh của khối đa diện nên mọi đỉnh đều thuộc mặt cầu ngoại tiếp.`,
         );
       }
-      pushSafeEvidence(
-        `Vì quay đường tròn lớn${cSym ? ` tâm ${cSym}` : ""} quanh một đường kính nằm TRONG mặt phẳng của nó (không quay quanh trục vuông góc với mặt phẳng đường tròn) quét qua mọi điểm cách tâm một khoảng bằng bán kính nên tạo thành mặt cầu; phân biệt mặt cầu (lớp vỏ) với khối cầu (gồm cả phần bên trong). Trên giấy, vẽ đường bao tròn, tâm và elip phối cảnh gồm nửa nét liền–nét khuất.`,
-      );
     }
   }
 

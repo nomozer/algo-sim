@@ -840,8 +840,9 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
         expect(circumPlan.scene.objects.some((o) => o.id === redundant), redundant).toBe(false);
       }
       const circumNarr = buildPedagogicalStepNarration(circumPlan.scene, circumPlan.steps[idxCircumBall]);
-      expect(circumNarr.detailedEvidence.length).toBeGreaterThanOrEqual(2);
-      expect(circumNarr.detailedEvidence.join(" ")).toMatch(/nằm\s+trong\s+mặt\s+phẳng\s+của\s+(?:nó|đường\s+tròn)/iu);
+      expect(circumNarr.detailedEvidence.length).toBeGreaterThanOrEqual(1);
+      expect(circumNarr.detailedEvidence.join(" ")).toMatch(/cách đều|mặt cầu ngoại tiếp/iu);
+      expect(circumNarr.detailedEvidence.join(" ")).not.toMatch(/quay\s+đường\s+tròn\s+lớn/iu);
 
       // 4. cau-the-tich & cau-cat-mat-phang omit boilerplate detailedEvidence on given sphere setup while keeping clean conciseRationale
       for (const sid of ["cau-the-tich", "cau-cat-mat-phang"] as const) {
@@ -854,30 +855,15 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
       }
     });
 
-    it("rotates sphere_revolve_ring around an IN-PLANE diameter (|e1 · circleNormal| < 1e-6), never perpendicular", () => {
+    it("keeps default 3D curved-solid simulation free of decorative revolve/spin effects and aligned in prose (§3)", () => {
       const scene3dViewSrc = readFileSync(resolve(__dirname, "./scene3d-view.tsx"), "utf8");
-      expect(scene3dViewSrc).toMatch(/ring\.quaternion\.setFromAxisAngle\(e1,\s*sweepAngleRad\)/);
-      expect(scene3dViewSrc).toMatch(/sphere_revolve_ring:\$\{spec\.ballId\}/);
-
-      // Verify exact mathematical orthogonality across arbitrary non-degenerate radDir inputs & sweep angles
-      const sampleDirs: [number, number, number][] = [
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-        [3, -4, 5],
-        [-2, 7, -1],
-      ];
-      for (const d of sampleDirs) {
-        const e1 = new THREE.Vector3(d[0], d[1], d[2]).normalize();
-        const refUp = Math.abs(e1.y) > 0.94 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
-        const circleNormal = new THREE.Vector3().crossVectors(e1, refUp).normalize();
-        expect(Math.abs(e1.dot(circleNormal))).toBeLessThan(1e-6);
-        for (const tSpin of [0, 0.25, 0.5, 0.75, 1.0]) {
-          const q = new THREE.Quaternion().setFromAxisAngle(e1, tSpin * Math.PI);
-          const rotatedNormal = circleNormal.clone().applyQuaternion(q).normalize();
-          expect(Math.abs(e1.dot(rotatedNormal))).toBeLessThan(1e-6);
-        }
-      }
+      const policySrc = readFileSync(resolve(__dirname, "./scene3d-semantic-policy.ts"), "utf8");
+      expect(scene3dViewSrc).not.toMatch(/sphere_revolve_ring/);
+      expect(scene3dViewSrc).not.toMatch(/sphere_revolve_trail/);
+      expect(scene3dViewSrc).not.toMatch(/sphere_radius_guide/);
+      expect(scene3dViewSrc).not.toMatch(/SPHERE_FORMATION_DURATION_MS/);
+      expect(scene3dViewSrc).toMatch(/capNhatVongThamChieuMatCau/);
+      expect(policySrc).not.toMatch(/quay đường tròn lớn|Quét các đường sinh/u);
     });
   });
 });

@@ -255,30 +255,6 @@ def _is_segment_length_explicitly_given(
     return False
 
 
-def compute_sphere_great_circle_normal(rad_vec: E.Vec3) -> E.Vec3 | None:
-    """Plane COVECTOR of a great circle containing the radius `rad_vec` (frame coordinates).
-
-    `circle3.normal` follows the plane contract (`metric.plane_covector`; the renderer maps it by T⁻ᵀ): the circle's
-    plane is `{x : n·(x − c) = 0}` with the plain dot product, which no chart changes. So `n = rad_vec × axis` contains
-    the radius under every chart (a G-orthogonal vector only coincides when G = I). Prefers the plane through `rad_vec`
-    and the frame's y axis.
-    """
-    if rad_vec.is_zero():
-        return None
-    for ref_axis in (
-        E.Vec3(Fraction(0), Fraction(1), Fraction(0)),
-        E.Vec3(Fraction(0), Fraction(0), Fraction(1)),
-        E.Vec3(Fraction(1), Fraction(0), Fraction(0)),
-    ):
-        cand = rad_vec.cross(ref_axis)
-        if not cand.is_zero():
-            # Reduce denominators/scale cleanly while preserving orientation
-            nz = [abs(c) for c in (cand.x, cand.y, cand.z) if c != 0]
-            scale = nz[0]
-            return E.Vec3(cand.x / scale, cand.y / scale, cand.z / scale)
-    return None
-
-
 def circle3_membership_issues(objs: list[dict[str, Any]], chart: M.Metric | None) -> list[dict[str, str]]:
     """Exact check that every `circle3` passes through the points it is built from.
 

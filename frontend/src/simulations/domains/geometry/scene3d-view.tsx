@@ -3826,10 +3826,8 @@ interface Props {
    * đồ kiến trúc cấm.
    */
   fitToken?: number;
-  /** Tăng giá trị này để phát lại quá trình hình thành mặt cầu ở bước đang mở. */
+  /** Tăng giá trị này để phát lại nhịp nhấn mạnh bước hiện tại trên khung 3D. */
   replayNonce?: number;
-  /** Trạng thái đang phát tự động của thanh điều khiển bước (dùng để dừng ổn định hoạt ảnh hình thành khi bấm Tạm dừng). */
-  isPlaying?: boolean;
   /** W18 §16.5: chế độ nhãn số đo trên hình. Vắng ⇒ gọn (dữ kiện + lựa chọn). */
   annotationView?: AnnotationView;
   /** W2 · D: công tắc «Hình phụ» — vắng/false ⇒ hình phụ xong nhiệm vụ và mặt phẳng chỉ để đo ẩn (`scene3d-auxiliary`). */
@@ -5142,8 +5140,6 @@ function hopLeCameraPose(pose: SceneCameraPose | null | undefined): pose is Scen
   const dist = Math.hypot(p[0] - t[0], p[1] - t[1], p[2] - t[2]);
   return Number.isFinite(dist) && dist > 1e-3 && dist <= 500;
 }
-
-export const SPHERE_FORMATION_DURATION_MS = 1350;
 
 const COMPACT_MATH_ATOM_SRC = String.raw`(?<![\p{L}\p{N}²³])(?:(?:[A-Za-z][A-Za-z0-9′'_²³]*|√)\((?:[^()\n]|\([^()\n]*\))*\)|[A-Za-z][A-Za-z0-9′'_]*_[A-Za-z0-9′']+|S(?:xq|tp|td)|\((?:[^()\n]|\([^()\n]*\))+\)|(?:\d+(?:\.\d+)?|[√π])[A-Za-z0-9′'_√π^°²³]*|[a-z][√π][A-Za-z0-9′'_√π^°²³]*|[A-ZĐ][A-ZĐ0-9′'°²³]*|[a-z])(?![\p{L}\p{N}²³])`;
 const COMPACT_MATH_SIDE_SRC = String.raw`${COMPACT_MATH_ATOM_SRC}(?:\s*(?:\/|\*|·|\^|\+|-)\s*${COMPACT_MATH_ATOM_SRC})*`;
@@ -6681,7 +6677,7 @@ function applySelectionStylingInPlace(params: {
 }
 
 export function Scene3DWorkspace({
-  scene, step, interaction, onSelect, fitToken = 0, replayNonce = 0, isPlaying = false, annotationView = DEFAULT_ANNOTATION_VIEW,
+  scene, step, interaction, onSelect, fitToken = 0, replayNonce = 0, annotationView = DEFAULT_ANNOTATION_VIEW,
   auxiliaryShown = false, gridShown = false, xray = false,
   shellShown = true, planeShown = true, sectionShown = true, axesShown = false,
   shellOpacityPct, planeOpacityPct,
@@ -7031,140 +7027,7 @@ export function Scene3DWorkspace({
     newIds: [...stepHighlightTargets.newIds].sort(),
     depIds: [...stepHighlightTargets.depIds].sort(),
   });
-  const sphereFormationSpecs = useMemo(() => {
-    const activePedIndex = activePedStep ? pedSteps.indexOf(activePedStep) : -1;
-    const prevAnchor = activePedIndex > 0 ? pedSteps[activePedIndex - 1]?.anchor ?? -1 : -1;
-    const prevPresentIds =
-      prevAnchor >= 0
-        ? new Set(objectsAt(scene, prevAnchor).map((o) => o.id))
-        : new Set<string>();
-    const presentIds = new Set(objectsAt(scene, buoc).map((o) => o.id));
-    const byId = new Map(scene.objects.map((o) => [o.id, o]));
-    const specs: {
-      ballId: string;
-      radiusSegId: string | null;
-      origin: Vec3;
-      refPtId: string | null;
-      segKey: string | null;
-      radius: number;
-      radDir: Vec3;
-      ringColor: number;
-    }[] = [];
-    for (const o of scene.objects) {
-      if (o.type !== "curved_solid" || o.curved_kind !== "ball" || !o.anchor) continue;
-      if (!presentIds.has(o.id) || prevPresentIds.has(o.id)) continue;
-      const radCandId = `${o.id}__radius`;
-      const circRadCandId = `seg_circ_radius_${o.id}`;
-      const radSeg = presentIds.has(radCandId)
-        ? byId.get(radCandId)
-        : presentIds.has(circRadCandId)
-          ? byId.get(circRadCandId)
-          : scene.objects.find((cand) => {
-              if (cand.type !== "segment3" || !presentIds.has(cand.id)) return false;
-              if ((cand.display_group ?? []).includes("sphere_radius")) return true;
-              return classifyCurvedSegmentRole(scene, cand)?.kind === "radius";
-            });
-      const origin = toVec3(o.anchor);
-      let refPtId: string | null = null;
-      let segKey: string | null = null;
-      let segEndVec: Vec3 | null = null;
-      if (radSeg) {
-        const epIds = radSeg.endpoint_ids?.length ? radSeg.endpoint_ids : (radSeg.depends ?? []);
-        if (epIds.length === 2 && epIds[0] && epIds[1]) {
-          segKey = epIds[0] < epIds[1] ? `${epIds[0]}|${epIds[1]}` : `${epIds[1]}|${epIds[0]}`;
-        }
-        for (const epId of epIds) {
-          const pt = byId.get(epId);
-          if (!pt || pt.type !== "point3" || !pt.xyz) continue;
-          const pv = toVec3(pt.xyz);
-          if (Math.hypot(pv[0] - origin[0], pv[1] - origin[1], pv[2] - origin[2]) > 1e-4) {
-            segEndVec = pv;
-            break;
-          }
-        }
-        for (const epId of epIds) {
-          const pt = byId.get(epId);
-          if (!pt || pt.type !== "point3" || !pt.xyz) continue;
-          if (prevPresentIds.has(pt.id)) continue;
-          const pv = toVec3(pt.xyz);
-          if (Math.hypot(pv[0] - origin[0], pv[1] - origin[1], pv[2] - origin[2]) > 1e-4) {
-            refPtId = pt.id;
-            break;
-          }
-        }
-        if (!segEndVec && radSeg.point_a && radSeg.point_b) {
-          const pa = toVec3(radSeg.point_a);
-          const pb = toVec3(radSeg.point_b);
-          const dA = Math.hypot(pa[0] - origin[0], pa[1] - origin[1], pa[2] - origin[2]);
-          const dB = Math.hypot(pb[0] - origin[0], pb[1] - origin[1], pb[2] - origin[2]);
-          segEndVec = dA >= dB ? pa : pb;
-        }
-      } else if (o.rim_point) {
-        segEndVec = toVec3(o.rim_point);
-      }
-      const rSqNum = o.radius_sq ? toNumber(o.radius_sq) : 0;
-      const distEnd = segEndVec ? Math.hypot(segEndVec[0] - origin[0], segEndVec[1] - origin[1], segEndVec[2] - origin[2]) : 0;
-      const radius = rSqNum > 0 ? Math.sqrt(rSqNum) : distEnd;
-      const radDir: Vec3 =
-        segEndVec && distEnd > 1e-5
-          ? [(segEndVec[0] - origin[0]) / distEnd, (segEndVec[1] - origin[1]) / distEnd, (segEndVec[2] - origin[2]) / distEnd]
-          : [1, 0, 0];
-      const sphRoleSpec = classifySphereSemanticRole(scene, o);
-      const ringColor = sphRoleSpec === "INSCRIBED_SPHERE"
-        ? MAU.inscribed
-        : sphRoleSpec === "CIRCUMSCRIBED_SPHERE"
-          ? MAU.circumscribedSphere
-          : MAU.line;
-      specs.push({
-        ballId: o.id,
-        radiusSegId: radSeg?.id ?? null,
-        origin,
-        refPtId,
-        segKey,
-        radius,
-        radDir,
-        ringColor,
-      });
-    }
-    return specs;
-  }, [scene, buoc, pedSteps, activePedStep]);
-  const initialReducedMotion =
-    typeof window !== "undefined"
-    && typeof window.matchMedia === "function"
-    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const sphereFormationRef = useRef<{
-    startMs: number;
-    durationMs: number;
-    reducedMotion: boolean;
-    specs: {
-      ballId: string;
-      radiusSegId: string | null;
-      origin: Vec3;
-      refPtId: string | null;
-      segKey: string | null;
-      radius: number;
-      radDir: Vec3;
-      ringColor: number;
-    }[];
-    overrideProgress: number | null;
-  }>({
-    startMs: typeof performance !== "undefined" ? performance.now() : Date.now(),
-    durationMs: 0,
-    reducedMotion: initialReducedMotion,
-    specs: sphereFormationSpecs,
-    overrideProgress: null,
-  });
-  sphereFormationRef.current.specs = sphereFormationSpecs;
   const prevReplayNonceRef = useRef(replayNonce);
-  const prevIsPlayingRef = useRef(isPlaying);
-  useEffect(() => {
-    const wasPlaying = prevIsPlayingRef.current;
-    prevIsPlayingRef.current = isPlaying;
-    if (wasPlaying && !isPlaying && sphereFormationRef.current.durationMs > 0) {
-      sphereFormationRef.current.durationMs = 0;
-      scheduleCommitRender();
-    }
-  }, [isPlaying]);
   useEffect(() => {
     const prev = prevStepSceneRef.current;
     const replayRequested = prevReplayNonceRef.current !== replayNonce;
@@ -7179,30 +7042,17 @@ export function Scene3DWorkspace({
     if (prev.scene !== scene) {
       prevStepSceneRef.current = { scene, buoc, pedIndex: curPedIndex };
       stepEntranceRef.current = {
-        startMs: 0,
-        durationMs: 0,
+        startMs: now,
+        durationMs: !replayRequested || reduced || newIdsSorted.length === 0 ? 0 : 650,
         reducedMotion: reduced,
         step: buoc,
         newIds: newIdsSorted,
         depIds: depIdsSorted,
       };
-      sphereFormationRef.current = {
-        startMs: now,
-        durationMs: (!replayRequested && buoc !== 0) || reduced || sphereFormationSpecs.length === 0 ? 0 : SPHERE_FORMATION_DURATION_MS,
-        reducedMotion: reduced,
-        specs: sphereFormationSpecs,
-        overrideProgress: null,
-      };
       scheduleCommitRender();
       return;
     }
     if (prev.buoc !== buoc || replayRequested) {
-      const forwardStep = buoc > prev.buoc;
-      const singleForwardPedStep =
-        curPedIndex >= 0 && prev.pedIndex >= 0
-          ? curPedIndex === prev.pedIndex + 1
-          : buoc === prev.buoc + 1;
-      const animateSphereStep = isPlaying || replayRequested || (forwardStep && singleForwardPedStep);
       prevStepSceneRef.current = { scene, buoc, pedIndex: curPedIndex };
       huongNhanRef.current.clear();
       lechNhanRef.current.clear();
@@ -7214,26 +7064,14 @@ export function Scene3DWorkspace({
         newIds: newIdsSorted,
         depIds: depIdsSorted,
       };
-      sphereFormationRef.current = {
-        startMs: now,
-        durationMs:
-          (!forwardStep && !isPlaying && !replayRequested) || reduced || sphereFormationSpecs.length === 0 || !animateSphereStep
-            ? 0
-            : SPHERE_FORMATION_DURATION_MS,
-        reducedMotion: reduced,
-        specs: sphereFormationSpecs,
-        overrideProgress: null,
-      };
       scheduleCommitRender();
     } else {
       prevStepSceneRef.current.pedIndex = curPedIndex;
       stepEntranceRef.current.newIds = newIdsSorted;
       stepEntranceRef.current.depIds = depIdsSorted;
       stepEntranceRef.current.reducedMotion = reduced;
-      sphereFormationRef.current.specs = sphereFormationSpecs;
-      sphereFormationRef.current.reducedMotion = reduced;
     }
-  }, [scene, buoc, curPedIndex, replayNonce, isPlaying, stepHighlightTargets, sphereFormationSpecs]);
+  }, [scene, buoc, curPedIndex, replayNonce, stepHighlightTargets]);
   // Chỉ khi NGƯỜI DÙNG chọn: phân tầng chuỗi nhân quả; null = trung tính.
   const tang = useMemo(() => {
     if (!tuongTac.selected_id) return null;
@@ -9301,19 +9139,7 @@ export function Scene3DWorkspace({
       return (1 - u) * (1 - u);
     };
 
-    const currentSphereFormationProgress = (): number => {
-      const sf = sphereFormationRef.current;
-      if (typeof sf.overrideProgress === "number" && Number.isFinite(sf.overrideProgress)) {
-        return Math.max(0, Math.min(1, sf.overrideProgress));
-      }
-      if (sf.durationMs <= 0 || sf.specs.length === 0) return 1;
-      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-      const elapsed = now - sf.startMs;
-      if (elapsed >= sf.durationMs) return 1;
-      return Math.max(0, Math.min(1, elapsed / sf.durationMs));
-    };
-
-    const capNhatVongThamChieuVaHinhThanhMatCau = (
+    const capNhatVongThamChieuMatCau = (
       rootGroup: THREE.Group,
       camera: THREE.PerspectiveCamera,
       wCss: number,
@@ -9324,267 +9150,6 @@ export function Scene3DWorkspace({
         .multiplyMatrices(camera.matrixWorldInverse, rootGroup.matrixWorld)
         .elements;
       const projElements = camera.projectionMatrix.elements;
-      const formProg = currentSphereFormationProgress();
-      const showRadiusBeat = formProg >= 0.22;
-      const uRadFadeRaw = Math.max(0, Math.min(1, (formProg - 0.22) / 0.34));
-      const uRadFade = formProg >= 1 ? 1 : 1 - (1 - uRadFadeRaw) * (1 - uRadFadeRaw);
-      const uShellRaw = Math.max(0, Math.min(1, formProg / 0.85));
-      const uShell = formProg >= 1 ? 1 : 0.30 + 0.70 * (1 - (1 - uShellRaw) * (1 - uShellRaw));
-
-      for (const rootDom of [nhanRef.current, soDoRef.current]) {
-        if (!rootDom) continue;
-        for (const prevEl of rootDom.querySelectorAll<HTMLElement>('[data-sf-hidden="1"]')) {
-          prevEl.style.visibility = "";
-          delete prevEl.dataset.sfHidden;
-        }
-      }
-
-      const sfSpecs = sphereFormationRef.current.specs;
-      const formingBallIds = new Set(sfSpecs.map((s) => s.ballId));
-
-      for (const ch of rootGroup.children) {
-        if (
-          ch.name.startsWith("sphere_radius_guide:")
-          || ch.name.startsWith("sphere_revolve_ring:")
-          || ch.name.startsWith("sphere_revolve_trail:")
-        ) {
-          ch.visible = false;
-        }
-      }
-
-      let anyRevolveVisible = false;
-      let latestRevolveDiag: {
-        ballId: string;
-        rotAxis: [number, number, number];
-        circleNormal: [number, number, number];
-        axisInCirclePlaneDot: number;
-        sweepAngleRad: number;
-        formProg: number;
-      } | null = null;
-
-      for (const spec of sfSpecs) {
-        if (spec.radiusSegId) {
-          const segNode = rootGroup.getObjectByName(`segment:${spec.radiusSegId}`);
-          if (segNode) {
-            if (!showRadiusBeat) {
-              segNode.visible = false;
-            } else {
-              segNode.visible = true;
-              segNode.scale.set(1, 1, 1);
-              segNode.traverse((ch) => {
-                const lineObj = ch as THREE.Line;
-                const mat = lineObj.material as THREE.Material | undefined;
-                if (!mat || !("opacity" in mat)) return;
-                if (typeof lineObj.userData.steadyRadOpacity !== "number") {
-                  lineObj.userData.steadyRadOpacity = (mat as THREE.LineBasicMaterial).opacity;
-                }
-                (mat as THREE.LineBasicMaterial).opacity =
-                  (lineObj.userData.steadyRadOpacity as number) * (0.45 + 0.55 * uRadFade);
-              });
-              const ncMeta = segNode.userData?.nonCanonicalSegment as { a: THREE.Vector3; b: THREE.Vector3 } | undefined;
-              if (ncMeta && formProg < 0.999) {
-                const origV = new THREE.Vector3(...spec.origin);
-                const sqLenA = (ncMeta.a.x - origV.x) ** 2 + (ncMeta.a.y - origV.y) ** 2 + (ncMeta.a.z - origV.z) ** 2;
-                const sqLenB = (ncMeta.b.x - origV.x) ** 2 + (ncMeta.b.y - origV.y) ** 2 + (ncMeta.b.z - origV.z) ** 2;
-                const endV = sqLenA >= sqLenB ? ncMeta.a : ncMeta.b;
-                const radGrow = Math.max(0.08, Math.min(1, uRadFade));
-                const tipV = origV.clone().lerp(endV, radGrow);
-                const guideName = `sphere_radius_guide:${spec.ballId}`;
-                let guide = rootGroup.getObjectByName(guideName) as THREE.Line | undefined;
-                if (!guide) {
-                  const gGeo = new THREE.BufferGeometry().setFromPoints([origV, tipV]);
-                  const gMat = new THREE.LineBasicMaterial({
-                    color: spec.ringColor,
-                    transparent: true,
-                    opacity: 0.98,
-                    depthTest: false,
-                    depthWrite: false,
-                  });
-                  guide = new THREE.Line(gGeo, gMat);
-                  guide.name = guideName;
-                  guide.renderOrder = 30;
-                  guide.raycast = () => {};
-                  rootGroup.add(guide);
-                } else {
-                  const posAttr = guide.geometry.getAttribute("position") as THREE.BufferAttribute;
-                  posAttr.setXYZ(0, origV.x, origV.y, origV.z);
-                  posAttr.setXYZ(1, tipV.x, tipV.y, tipV.z);
-                  posAttr.needsUpdate = true;
-                }
-                guide.visible = true;
-              }
-            }
-            segNode.updateMatrixWorld(true);
-          }
-        }
-        if (spec.refPtId) {
-          const ptNode =
-            rootGroup.getObjectByName(`point:${spec.refPtId}`)
-            ?? rootGroup.getObjectByName(`point_marker:${spec.refPtId}`);
-          if (ptNode) {
-            ptNode.visible = showRadiusBeat;
-          }
-          const lblEl = nhanRef.current?.querySelector<HTMLElement>(`[data-id="${spec.refPtId}"]`);
-          if (lblEl && !showRadiusBeat) {
-            lblEl.style.visibility = "hidden";
-            lblEl.dataset.sfHidden = "1";
-          }
-        }
-        if (spec.segKey && !showRadiusBeat && soDoRef.current) {
-          for (const annEl of soDoRef.current.querySelectorAll<HTMLElement>(
-            `[data-ann-seg-key="${spec.segKey}"]`,
-          )) {
-            annEl.style.visibility = "hidden";
-            annEl.dataset.sfHidden = "1";
-          }
-        }
-        const ballNode =
-          rootGroup.getObjectByName(`curved:${spec.ballId}:ball`)
-          ?? rootGroup.getObjectByName(`curved_solid:${spec.ballId}`);
-        if (ballNode) {
-          ballNode.traverse((child) => {
-            const mesh = child as THREE.Mesh;
-            if (!mesh.isMesh || !mesh.userData?.voKhoi) return;
-            const mat = mesh.material as THREE.MeshBasicMaterial | undefined;
-            if (!mat || mat.colorWrite === false) return;
-            if (typeof mesh.userData.steadyShellOpacity !== "number") {
-              mesh.userData.steadyShellOpacity = mat.opacity;
-              mesh.userData.steadyShellVisible = mesh.visible;
-            }
-            const steadyVis = mesh.userData.steadyShellVisible !== false;
-            const steadyOp = mesh.userData.steadyShellOpacity as number;
-            if (!steadyVis || uShell <= 0.01) {
-              mesh.visible = false;
-            } else {
-              mesh.visible = true;
-              mat.opacity = uShell >= 0.999 ? steadyOp : Math.max(0.01, steadyOp * uShell);
-            }
-          });
-        }
-
-        // Transient great-circle revolution sweep around an IN-PLANE diameter (`rotAxis = e1`, perpendicular to `circleNormal`).
-        // Colored by the sphere's own Design System role (amber inscribed / teal circumscribed) and tagged `sphere_reference`
-        // so it stays thin and never replaces the translucent 3D sphere shell.
-        if (!sphereFormationRef.current.reducedMotion && formProg >= 0.25 && formProg < 0.88 && spec.radius > 1e-5) {
-          const e1 = new THREE.Vector3(spec.radDir[0], spec.radDir[1], spec.radDir[2]).normalize();
-          if (e1.lengthSq() < 0.5) e1.set(1, 0, 0);
-          const refUp = Math.abs(e1.y) > 0.94 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
-          const circleNormal = new THREE.Vector3().crossVectors(e1, refUp).normalize();
-          const e2 = new THREE.Vector3().crossVectors(circleNormal, e1).normalize();
-          const tSpin = Math.max(0, Math.min(1, (formProg - 0.46) / 0.53));
-          const sweepAngleRad = tSpin * Math.PI;
-          const axisInCirclePlaneDot = Math.abs(e1.x * circleNormal.x + e1.y * circleNormal.y + e1.z * circleNormal.z);
-
-          const makeGreatCirclePoints = (R: number, count = 64): THREE.Vector3[] => {
-            const pts: THREE.Vector3[] = [];
-            for (let s = 0; s < count; s += 1) {
-              const u = (s / count) * Math.PI * 2;
-              const cu = Math.cos(u) * R;
-              const su = Math.sin(u) * R;
-              pts.push(new THREE.Vector3(
-                e1.x * cu + e2.x * su,
-                e1.y * cu + e2.y * su,
-                e1.z * cu + e2.z * su,
-              ));
-            }
-            return pts;
-          };
-
-          const ringName = `sphere_revolve_ring:${spec.ballId}`;
-          let ring = rootGroup.getObjectByName(ringName) as THREE.LineLoop | undefined;
-          if (!ring || ring.userData.radius !== spec.radius || ring.userData.e1Key !== e1.toArray().map((v) => v.toFixed(4)).join(",")) {
-            const pts = makeGreatCirclePoints(spec.radius, 64);
-            if (ring) {
-              ring.geometry.setFromPoints(pts);
-            } else {
-              const rGeo = new THREE.BufferGeometry().setFromPoints(pts);
-              const rMat = new THREE.LineBasicMaterial({
-                color: spec.ringColor,
-                transparent: true,
-                opacity: 0.72,
-                depthTest: false,
-                depthWrite: false,
-              });
-              ring = new THREE.LineLoop(rGeo, rMat);
-              ring.name = ringName;
-              ring.userData.semanticLineRole = "sphere_reference";
-              ring.renderOrder = 29;
-              ring.raycast = () => {};
-              rootGroup.add(ring);
-            }
-            ring.userData.radius = spec.radius;
-            ring.userData.e1Key = e1.toArray().map((v) => v.toFixed(4)).join(",");
-          }
-          ring.position.set(spec.origin[0], spec.origin[1], spec.origin[2]);
-          ring.quaternion.setFromAxisAngle(e1, sweepAngleRad);
-          (ring.material as THREE.LineBasicMaterial).color.setHex(spec.ringColor);
-          (ring.material as THREE.LineBasicMaterial).opacity = Math.max(0.18, 0.72 * (1 - 0.65 * tSpin));
-          ring.visible = true;
-          const rotatedNormal = circleNormal.clone().applyQuaternion(ring.quaternion).normalize();
-          const liveAxisDot = Math.abs(e1.x * rotatedNormal.x + e1.y * rotatedNormal.y + e1.z * rotatedNormal.z);
-          const diag = {
-            ballId: spec.ballId,
-            rotAxis: [e1.x, e1.y, e1.z] as [number, number, number],
-            circleNormal: [rotatedNormal.x, rotatedNormal.y, rotatedNormal.z] as [number, number, number],
-            axisInCirclePlaneDot: Math.max(axisInCirclePlaneDot, liveAxisDot),
-            sweepAngleRad,
-            formProg,
-          };
-          ring.userData.sphereRevolveMeta = diag;
-          latestRevolveDiag = diag;
-          anyRevolveVisible = true;
-
-          const trailName = `sphere_revolve_trail:${spec.ballId}`;
-          let trail = rootGroup.getObjectByName(trailName) as THREE.Group | undefined;
-          if (!trail) {
-            trail = new THREE.Group();
-            trail.name = trailName;
-            const basePts = makeGreatCirclePoints(spec.radius, 64);
-            for (let k = 0; k < 2; k += 1) {
-              const tGeo = new THREE.BufferGeometry().setFromPoints(basePts);
-              const tMat = new THREE.LineBasicMaterial({
-                color: spec.ringColor,
-                transparent: true,
-                opacity: 0.28,
-                depthTest: false,
-                depthWrite: false,
-              });
-              const tLoop = new THREE.LineLoop(tGeo, tMat);
-              tLoop.userData.semanticLineRole = "sphere_reference";
-              tLoop.renderOrder = 28;
-              tLoop.raycast = () => {};
-              trail.add(tLoop);
-            }
-            rootGroup.add(trail);
-          }
-          trail.position.set(spec.origin[0], spec.origin[1], spec.origin[2]);
-          trail.visible = tSpin > 0.12;
-          if (trail.visible) {
-            const fracAngles = [0, sweepAngleRad * 0.5];
-            trail.children.forEach((childLoop, idx) => {
-              childLoop.quaternion.setFromAxisAngle(e1, fracAngles[idx] ?? 0);
-              const lMat = (childLoop as THREE.LineLoop).material as THREE.LineBasicMaterial;
-              lMat.opacity = Math.max(0.14, 0.42 * (1 - tSpin));
-            });
-          }
-        }
-      }
-
-      const hostEl = containerRef.current;
-      if (hostEl) {
-        hostEl.dataset.sphereFormationProgress = formProg.toFixed(4);
-        hostEl.dataset.sphereRevolveVisible = anyRevolveVisible ? "true" : "false";
-        if (latestRevolveDiag) {
-          hostEl.dataset.sphereRevolveAxisDot = latestRevolveDiag.axisInCirclePlaneDot.toExponential(3);
-          hostEl.dataset.sphereRevolveSweepDeg = ((latestRevolveDiag.sweepAngleRad * 180) / Math.PI).toFixed(1);
-        } else {
-          delete hostEl.dataset.sphereRevolveAxisDot;
-          delete hostEl.dataset.sphereRevolveSweepDeg;
-        }
-      }
-      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
-        (window as any).__geo3d_last_sphere_revolve = latestRevolveDiag;
-      }
 
       const activeSectionCircles: {
         id: string;
@@ -9658,13 +9223,12 @@ export function Scene3DWorkspace({
         }
         const prevSmoothed = node.userData.smoothedProjScale as number | undefined;
         const smoothedProjScale =
-          typeof prevSmoothed === "number" && sphereFormationRef.current.overrideProgress === null
+          typeof prevSmoothed === "number"
             ? prevSmoothed + 0.35 * (projScale - prevSmoothed)
             : projScale;
         node.userData.smoothedProjScale = smoothedProjScale;
         const maxOverlap = Number((1 - smoothedProjScale).toFixed(4));
-        const shellScale = formingBallIds.has(ballId) ? uShell : 1;
-        const effectiveScale = smoothedProjScale * shellScale;
+        const effectiveScale = smoothedProjScale;
         eqRim.thayMesh.visible = effectiveScale > 0.01;
         eqRim.khuatMesh.visible = effectiveScale > 0.01;
         thayMat.opacity = effectiveScale <= 0.01 ? 0 : steadyFront * effectiveScale;
@@ -9676,13 +9240,6 @@ export function Scene3DWorkspace({
       });
 
       if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
-        (window as any).__geo3d_sphere_formation_state = {
-          progress: Number(formProg.toFixed(3)),
-          uRad: Number((showRadiusBeat ? uRadFade : 0).toFixed(3)),
-          showRefPt: showRadiusBeat,
-          uShell: Number(uShell.toFixed(3)),
-          ballIds: [...formingBallIds],
-        };
         (window as any).__geo3d_sphere_ref_projection_state = refProjectionDiag;
       }
     };
@@ -9694,10 +9251,6 @@ export function Scene3DWorkspace({
       const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
       if (nowMs - lastInteractionWakeMs < 260) return true;
       if (currentStepPulse() > 0) return true;
-      const sf = sphereFormationRef.current;
-      if (sf.overrideProgress === null && sf.durationMs > 0 && nowMs - sf.startMs < sf.durationMs + 40) {
-        return true;
-      }
       return false;
     };
     const renderSingleFrame = (updateControls: boolean): boolean => {
@@ -9757,7 +9310,7 @@ export function Scene3DWorkspace({
       const wCss = renderer.domElement.clientWidth || 1;
       const hCss = renderer.domElement.clientHeight || 1;
       const stepPulse = currentStepPulse();
-      capNhatVongThamChieuVaHinhThanhMatCau(goc, cam, wCss, hCss);
+      capNhatVongThamChieuMatCau(goc, cam, wCss, hCss);
       datCoDauDinh(goc, cam, wCss, hCss, stepPulse);
       datCoDauDinh(nhanChung, cam, wCss, hCss, stepPulse);
       const edgeAudit = updateCanonicalEdgeVisibility(
@@ -10237,12 +9790,6 @@ export function Scene3DWorkspace({
       exportHandleRefRef.current.current = captureHandle;
     }
     if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
-      (window as any).__geo3d_set_sphere_formation_progress = (p: number | null) => {
-        sphereFormationRef.current.overrideProgress =
-          typeof p === "number" && Number.isFinite(p) ? Math.max(0, Math.min(1, p)) : null;
-        veRef.current?.();
-        chieuNhan();
-      };
       // Móc ĐO của cổng ảnh `SECTION_FILL_DISTINGUISHABLE` — chỉ harness gọi, người học không
       // thấy (mặc định bật). Tắt/bật phần tô rồi vẽ lại ĐÚNG khung hình này; trả tên các vật
       // đã chạm — rỗng thì không có gì để đo, cổng phải tự đỏ.
@@ -11063,8 +10610,6 @@ export function Scene3DWorkspace({
       if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         for (const k of [
           "__geo3d_set_section_fill_visible",
-          "__geo3d_set_sphere_formation_progress",
-          "__geo3d_sphere_formation_state",
           "__geo3d_sphere_ref_projection_state",
           "__geo3d_annotation_boxes",
           "__geo3d_annotation_unplaced",

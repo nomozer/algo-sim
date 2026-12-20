@@ -272,10 +272,10 @@ try {
       const contexts = await page.evaluate(() => window.__axoMeasure.contexts);
       assert.equal(await page.locator('#dock-steps-ul [data-step]').count(), 1);
       await page.locator('#pa-play').click();
-      await page.waitForFunction(() => window.__geo3d_sphere_formation_state?.progress > 0 && window.__geo3d_sphere_formation_state?.progress < 1);
-      const during = await page.evaluate(() => window.__geo3d_sphere_formation_state);
+      await page.waitForFunction(() => window.__geo3d_step_highlight_state !== undefined);
+      const during = await page.evaluate(() => window.__geo3d_step_highlight_state);
       await page.locator('#pa-play').click();
-      await page.waitForFunction(() => window.__geo3d_sphere_formation_state?.progress === 1);
+      await page.waitForFunction(() => (window.__geo3d_step_highlight_state?.pulse ?? 0) < 0.01);
       assert.equal(await page.evaluate(() => window.__axoMeasure.contexts), contexts);
       return { during, after: await snapshot() };
     });

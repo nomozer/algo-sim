@@ -27,7 +27,6 @@ import {
 import {
   COMPACT_MATH_TOKEN_RE,
   MathDisplay,
-  SPHERE_FORMATION_DURATION_MS,
   computeClampedCanvasTooltipPosition,
 } from "./scene3d-view";
 
@@ -651,12 +650,8 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
     }
   });
 
-  it("§8.8, §8.9 — Preserves object IDs, coordinates, and prerequisites, avoids X identifier collision, prevents future-step leakage, and provides observable Step-1 sphere formation duration", () => {
-    // 1. Observable sphere formation duration (~1.2s–1.6s, not 480ms flash)
-    expect(SPHERE_FORMATION_DURATION_MS).toBeGreaterThanOrEqual(1200);
-    expect(SPHERE_FORMATION_DURATION_MS).toBeLessThanOrEqual(1800);
-
-    // 2. External X collision check (C178): the synthesized radius end takes no name at all, so it can never collide
+  it("§8.8, §8.9 — Preserves object IDs, coordinates, and prerequisites, avoids X identifier collision, and prevents future-step leakage", () => {
+    // 1. External X collision check (C178): the synthesized radius end takes no name at all, so it can never collide
     //    with the problem's own X — exactly one object is still called X.
     const extPlan = prepareScene(SPHERE_EXTERNAL_X_SCENE);
     const refPt = extPlan.scene.objects.find((o) => o.id === "ball_x__ref_pt");
@@ -890,14 +885,9 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
     }
   });
 
-  it("Workstream G2 — Sphere single-step 4-beat formation timeline guards pre-existing vertices, triggers on Step-0 & forward step, and keeps 3D translucent shell visible from Beat 0", () => {
-    expect(SCENE3D_VIEW_SRC).toMatch(/if\s*\(prevPresentIds\.has\(pt\.id\)\)\s*continue;/);
-    expect(SCENE3D_VIEW_SRC).toMatch(/\(!replayRequested\s*&&\s*buoc\s*!==\s*0\)\s*\|\|\s*reduced/);
-    expect(SCENE3D_VIEW_SRC).toMatch(/const\s+forwardStep\s*=\s*buoc\s*>\s*prev\.buoc;/);
-    expect(SCENE3D_VIEW_SRC).toMatch(/singleForwardPedStep/);
-    expect(SCENE3D_VIEW_SRC).toMatch(/\(!forwardStep\s*&&\s*!isPlaying\s*&&\s*!replayRequested\)\s*\|\|\s*reduced/);
-    expect(SCENE3D_VIEW_SRC).toMatch(/const\s+showRadiusBeat\s*=\s*formProg\s*>=\s*0\.22;/);
-    expect(SCENE3D_VIEW_SRC).toMatch(/0\.30\s*\+\s*0\.70\s*\*/);
+  it("§3 — Unified step-entrance highlight pulse replaces decorative sphere spin while keeping static sphere_reference projection attenuation", () => {
+    expect(SCENE3D_VIEW_SRC).not.toMatch(/sphere_revolve_ring|sphere_revolve_trail|sphere_radius_guide|sphereFormationRef/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/stepEntranceRef/);
     expect(SCENE3D_VIEW_SRC).toMatch(/eqRim\.thayMesh\.visible\s*=\s*effectiveScale\s*>\s*0\.01;/);
     expect(SCENE3D_VIEW_SRC).toMatch(/eqRim\.khuatMesh\.visible\s*=\s*effectiveScale\s*>\s*0\.01;/);
   });

@@ -1724,10 +1724,9 @@ export function AxoWorkspaceV62({
       return undefined;
     }
     if (tong <= 1) {
-      const hasBall = day.objects.some((o) => o.type === "curved_solid" && o.curved_kind === "ball");
       const singleStepTimer = setTimeout(() => {
         setDangPhat(false);
-      }, hasBall ? 1180 : 720);
+      }, 720);
       return () => clearTimeout(singleStepTimer);
     }
     if (cuoi) {
@@ -2853,7 +2852,6 @@ export function AxoWorkspaceV62({
                   onSelect={chon}
                   fitToken={fitToken}
                   replayNonce={replayNonce}
-                  isPlaying={dangPhat}
                   annotationView={annotationView}
                   auxiliaryShown={hinhPhu}
                   gridShown={false}

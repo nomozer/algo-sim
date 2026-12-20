@@ -566,31 +566,6 @@ _OBLIQUE_METRIC = (
 )
 
 
-def test_sphere_great_circle_plane_contains_its_radius_in_world_space() -> None:
-    """`circle3.normal` is a plane covector (renderer maps it by T⁻ᵀ): the great circle drawn for a radius must contain the
-    radius endpoint once realised in world space, under any chart (regression: a G-orthogonal VECTOR missed it)."""
-    from app.simulation.construction.educational_presentation import compute_sphere_great_circle_normal
-
-    for g in (tuple(tuple(Fraction(int(i == j)) for j in range(3)) for i in range(3)), _OBLIQUE_METRIC):
-        t, t_inv_t = _world_chart(g)
-        for rv in (
-            E.Vec3(Fraction(3), Fraction(0), Fraction(0)),
-            E.Vec3(Fraction(0), Fraction(4), Fraction(0)),
-            E.Vec3(Fraction(0), Fraction(0), Fraction(5)),
-            E.Vec3(Fraction(1), Fraction(-2), Fraction(3)),
-            E.Vec3(Fraction(-7, 2), Fraction(1, 3), Fraction(0)),
-        ):
-            n = compute_sphere_great_circle_normal(rv)
-            assert n is not None and not n.is_zero()
-            import math
-
-            r_w, n_w = _apply(t, rv), _apply(t_inv_t, n)
-            cos = abs(sum(a * b for a, b in zip(r_w, n_w))) / (
-                math.sqrt(sum(a * a for a in r_w)) * math.sqrt(sum(b * b for b in n_w))
-            )
-            assert cos < 1e-12, (g, rv, n, cos)
-
-
 def test_circle_membership_check_flags_a_circle_missing_its_defining_point() -> None:
     """Fault injection for the shared validator helper: a defining point off the circle's plane or radius is reported."""
     from app.simulation.construction.educational_presentation import circle3_membership_issues
