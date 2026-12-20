@@ -20,7 +20,7 @@ Kiến trúc xử lý chính thức trên `POST /api/analyze` là **Hybrid `/4`*
    → FactGraph & Planner /26 (tất định tự chọn và phối hợp hàm từ Registry /33)
    → Exact Kernel /24 (khung affine + metric Gram chính xác Fraction / Radical + chứng chỉ hình học)
    → Adapter /4 (kiểm định Scene3D + bước dựng tích lũy liên tục + ký hiệu hình học + kết quả chính xác)
-   → Scene3D (mô phỏng dựng hình 3D chính) + Minh họa 2D + Construction Steps + Results
+   → Scene3D (mô phỏng dựng hình 3D duy nhất trong workspace; 2D chỉ minh họa thẻ thư viện) + Construction Steps + Results
 ```
 
 Chi tiết kiến trúc xem tại [`docs/architecture/overview.md`](docs/architecture/overview.md) và [`docs/reference/data-contracts.md`](docs/reference/data-contracts.md).

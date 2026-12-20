@@ -30,8 +30,8 @@ Vietnamese Problem (text or learner-verified extracted text from .docx/.pdf)
         Exact `Fraction`, `Radical`, and Gram metric tensor (0 floating-point math)
   └─▶ Presentation Adapter & Continuity (`adapter4_route.py` `/4`, `presentation_adapter.py`, `educational_presentation.py`, `construction_continuity.py`, `route.py::verify_and_compile`)
         Emits `ProofGraph`, `PresentationStepGraph`, `Scene3D`, verified symbols, lifecycles & exact results
-  └─▶ Interactive Workspace (`SimulationWorkspace.tsx`, `scene3d-view.tsx`, `illustration-renderer.ts`)
-        Primary 3D simulation (`Scene3D`) + secondary 2D illustration across Samples, Live, Saved, and Shared (`/s/<share_id>`)
+  └─▶ Interactive Workspace (`SimulationWorkspace.tsx`, `scene3d-view.tsx`) & Library Illustration (`LibraryView.tsx`, `illustration-renderer.ts`)
+        3D-only spatial construction simulation (`Scene3D`) across Samples, Live, Saved, and Shared (`/s/<share_id>`); 2D serves static library illustrations/thumbnails only
 ```
 
 ---
@@ -42,7 +42,7 @@ Vietnamese Problem (text or learner-verified extracted text from .docx/.pdf)
 2. **Planning & Operators (`construction/planner.py`, `registry.py`, `policy.py`, `operators.py`):** Goal-directed search (`optimized`, `max_plans=3`, `v5_shipped`, `VACL_MODE="off"`).
 3. **Exact Kernel & Presentation Backend (`geometry_functions/engine.py`, `construction/presentation_adapter.py`, `educational_presentation.py`, `construction_continuity.py`):** Owns exact coordinates, `solid_main` topology (`edge_ownership`/`surfaces`), step-gated witnesses, bounded auxiliary planes, midpoint/base marks, and causal step visibility lifecycles (`hide_after_step`, `reappear_steps`, `active_goal_groups`).
 4. **Security & Student Projection (`app/ai/response_projection.py`, `accounts/`, `sharing/`):** Strips certified numeric answers from Student Mode A & `/s/<share_id>` shares; enforces RBAC (`student`/`teacher`/`admin`), CSRF, and `0` live AI in default tests.
-5. **Renderer Frontend (`scene3d-semantic-policy.ts`, `scene3d-auxiliary.ts`, `scene3d-view.tsx`, `illustration-renderer.ts`):** Pure consumer of backend `Scene3D`; `Scene3D` is the primary 3D spatial construction simulator (camera framing, interactive selection/isolation, Single-Stroke Priority deduplication, `SOLID_FACE` visibility classification, step playback), while `illustration-renderer.ts` provides secondary read-only 2D illustration/thumbnails (never a parallel simulation pipeline).
+5. **Renderer Frontend (`scene3d-semantic-policy.ts`, `scene3d-auxiliary.ts`, `scene3d-view.tsx`, `illustration-renderer.ts`):** Pure consumer of backend `Scene3D`; `Scene3D` is the exclusive interactive 3D spatial construction simulator in `SimulationWorkspace.tsx` (no 2D/3D simulation toggle on the workspace toolbar; camera framing, interactive selection/isolation, Single-Stroke Priority deduplication, `SOLID_FACE` visibility classification, step playback), while `illustration-renderer.ts` / `IllustrationSurface` serves read-only 2D illustrations/thumbnails in the library (`LibraryView` / `SamplePreview`).
 
 ```text
 # Strict One-Way Dependency Flow:
