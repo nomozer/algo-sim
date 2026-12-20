@@ -4710,6 +4710,144 @@
      ],
      "diagnostics": [],
      "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "base_right_angles": [
+      {
+       "vertex_id": "B",
+       "arm1_id": "A",
+       "arm2_id": "C",
+       "at": [
+        "4",
+        "0",
+        "0"
+       ],
+       "u": [
+        "-4",
+        "0",
+        "0"
+       ],
+       "v": [
+        "0",
+        "4",
+        "0"
+       ],
+       "step_index": 0
+      },
+      {
+       "vertex_id": "C",
+       "arm1_id": "B",
+       "arm2_id": "D",
+       "at": [
+        "4",
+        "4",
+        "0"
+       ],
+       "u": [
+        "0",
+        "-4",
+        "0"
+       ],
+       "v": [
+        "-4",
+        "0",
+        "0"
+       ],
+       "step_index": 0
+      }
+     ],
+     "equal_segment_marks": [
+      {
+       "midpoint_id": "M",
+       "endpoint_a_id": "A",
+       "endpoint_b_id": "S",
+       "point_a": [
+        "0",
+        "0",
+        "0"
+       ],
+       "midpoint": [
+        "0",
+        "0",
+        "3"
+       ],
+       "point_b": [
+        "0",
+        "0",
+        "6"
+       ],
+       "tick_count": 1,
+       "step_index": 7
+      },
+      {
+       "midpoint_id": "N",
+       "endpoint_a_id": "B",
+       "endpoint_b_id": "C",
+       "point_a": [
+        "4",
+        "0",
+        "0"
+       ],
+       "midpoint": [
+        "4",
+        "2",
+        "0"
+       ],
+       "point_b": [
+        "4",
+        "4",
+        "0"
+       ],
+       "tick_count": 2,
+       "step_index": 8
+      },
+      {
+       "midpoint_id": "P",
+       "endpoint_a_id": "C",
+       "endpoint_b_id": "D",
+       "point_a": [
+        "4",
+        "4",
+        "0"
+       ],
+       "midpoint": [
+        "2",
+        "4",
+        "0"
+       ],
+       "point_b": [
+        "0",
+        "4",
+        "0"
+       ],
+       "tick_count": 3,
+       "step_index": 9
+      }
+     ],
+     "certified_given_dimensions": [
+      {
+       "id": "sample_given:0:A-B",
+       "subjectIds": [
+        "A",
+        "B"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AB",
+       "label": "Cạnh đáy AB",
+       "valueDisplay": "4"
+      },
+      {
+       "id": "sample_given:1:S-A",
+       "subjectIds": [
+        "S",
+        "A"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "SA",
+       "label": "Cạnh bên SA",
+       "valueDisplay": "6"
+      }
+     ],
      "semantic_presentation_contract": {
       "schema_version": "semantic-presentation-contract/1",
       "lifecycle_schema": "active-windows/2",
@@ -10641,6 +10779,132 @@
      "unused_auxiliary_ids": [],
      "diagnostics": [],
      "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "base_right_angles": [
+      {
+       "vertex_id": "A",
+       "arm1_id": "D",
+       "arm2_id": "B",
+       "at": [
+        "0",
+        "0",
+        "0"
+       ],
+       "u": [
+        "0",
+        "4",
+        "0"
+       ],
+       "v": [
+        "4",
+        "0",
+        "0"
+       ],
+       "step_index": 0
+      },
+      {
+       "vertex_id": "B",
+       "arm1_id": "A",
+       "arm2_id": "C",
+       "at": [
+        "4",
+        "0",
+        "0"
+       ],
+       "u": [
+        "-4",
+        "0",
+        "0"
+       ],
+       "v": [
+        "0",
+        "4",
+        "0"
+       ],
+       "step_index": 0
+      }
+     ],
+     "equal_segment_marks": [
+      {
+       "midpoint_id": "M",
+       "endpoint_a_id": "A",
+       "endpoint_b_id": "D",
+       "point_a": [
+        "0",
+        "0",
+        "0"
+       ],
+       "midpoint": [
+        "0",
+        "2",
+        "0"
+       ],
+       "point_b": [
+        "0",
+        "4",
+        "0"
+       ],
+       "tick_count": 1,
+       "step_index": 5
+      },
+      {
+       "midpoint_id": "N",
+       "endpoint_a_id": "C",
+       "endpoint_b_id": "D",
+       "point_a": [
+        "4",
+        "4",
+        "0"
+       ],
+       "midpoint": [
+        "2",
+        "4",
+        "0"
+       ],
+       "point_b": [
+        "0",
+        "4",
+        "0"
+       ],
+       "tick_count": 2,
+       "step_index": 6
+      },
+      {
+       "midpoint_id": "P",
+       "endpoint_a_id": "B_prime",
+       "endpoint_b_id": "C_prime",
+       "point_a": [
+        "4",
+        "0",
+        "4"
+       ],
+       "midpoint": [
+        "4",
+        "2",
+        "4"
+       ],
+       "point_b": [
+        "4",
+        "4",
+        "4"
+       ],
+       "tick_count": 3,
+       "step_index": 7
+      }
+     ],
+     "certified_given_dimensions": [
+      {
+       "id": "sample_given:0:A-B",
+       "subjectIds": [
+        "A",
+        "B"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AB",
+       "label": "Cạnh lập phương AB",
+       "valueDisplay": "4"
+      }
+     ],
      "semantic_presentation_contract": {
       "schema_version": "semantic-presentation-contract/1",
       "lifecycle_schema": "active-windows/2",
@@ -13900,6 +14164,67 @@
       "ANNOTATION_UNBOUND goc_AH_BC: perpendicular lines do not meet — no point to anchor the mark"
      ],
      "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "base_right_angles": [
+      {
+       "vertex_id": "B",
+       "arm1_id": "A",
+       "arm2_id": "C",
+       "at": [
+        "3",
+        "0",
+        "0"
+       ],
+       "u": [
+        "-3",
+        "0",
+        "0"
+       ],
+       "v": [
+        "0",
+        "4",
+        "0"
+       ],
+       "step_index": 0
+      }
+     ],
+     "certified_given_dimensions": [
+      {
+       "id": "sample_given:0:A-B",
+       "subjectIds": [
+        "A",
+        "B"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AB",
+       "label": "Cạnh đáy AB",
+       "valueDisplay": "3"
+      },
+      {
+       "id": "sample_given:1:B-C",
+       "subjectIds": [
+        "B",
+        "C"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "BC",
+       "label": "Cạnh đáy BC",
+       "valueDisplay": "4"
+      },
+      {
+       "id": "sample_given:2:S-A",
+       "subjectIds": [
+        "S",
+        "A"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "SA",
+       "label": "Cạnh bên SA",
+       "valueDisplay": "6"
+      }
+     ],
      "semantic_presentation_contract": {
       "schema_version": "semantic-presentation-contract/1",
       "lifecycle_schema": "active-windows/2",
@@ -17836,6 +18161,80 @@
       "ANNOTATION_UNBOUND cos_nhi_dien: measure angle_cos_sq has no registered anchor"
      ],
      "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "equal_segment_marks": [
+      {
+       "midpoint_id": "H",
+       "endpoint_a_id": "B",
+       "endpoint_b_id": "C",
+       "point_a": [
+        "4",
+        "-3",
+        "0"
+       ],
+       "midpoint": [
+        "4",
+        "0",
+        "0"
+       ],
+       "point_b": [
+        "4",
+        "3",
+        "0"
+       ],
+       "tick_count": 1,
+       "step_index": 8
+      }
+     ],
+     "certified_given_dimensions": [
+      {
+       "id": "sample_given:0:A-B",
+       "subjectIds": [
+        "A",
+        "B"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AB",
+       "label": "Cạnh đáy AB",
+       "valueDisplay": "5"
+      },
+      {
+       "id": "sample_given:1:A-C",
+       "subjectIds": [
+        "A",
+        "C"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AC",
+       "label": "Cạnh đáy AC",
+       "valueDisplay": "5"
+      },
+      {
+       "id": "sample_given:2:B-C",
+       "subjectIds": [
+        "B",
+        "C"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "BC",
+       "label": "Cạnh đáy BC",
+       "valueDisplay": "6"
+      },
+      {
+       "id": "sample_given:3:S-A",
+       "subjectIds": [
+        "S",
+        "A"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "SA",
+       "label": "Cạnh bên SA",
+       "valueDisplay": "4"
+      }
+     ],
      "semantic_presentation_contract": {
       "schema_version": "semantic-presentation-contract/1",
       "lifecycle_schema": "active-windows/2",
@@ -22065,6 +22464,76 @@
      "unused_auxiliary_ids": [],
      "diagnostics": [],
      "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "base_right_angles": [
+      {
+       "vertex_id": "B",
+       "arm1_id": "A",
+       "arm2_id": "C",
+       "at": [
+        "4",
+        "0",
+        "0"
+       ],
+       "u": [
+        "-4",
+        "0",
+        "0"
+       ],
+       "v": [
+        "0",
+        "4",
+        "0"
+       ],
+       "step_index": 0
+      },
+      {
+       "vertex_id": "C",
+       "arm1_id": "B",
+       "arm2_id": "D",
+       "at": [
+        "4",
+        "4",
+        "0"
+       ],
+       "u": [
+        "0",
+        "-4",
+        "0"
+       ],
+       "v": [
+        "-4",
+        "0",
+        "0"
+       ],
+       "step_index": 0
+      }
+     ],
+     "certified_given_dimensions": [
+      {
+       "id": "sample_given:0:A-B",
+       "subjectIds": [
+        "A",
+        "B"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AB",
+       "label": "Cạnh đáy AB",
+       "valueDisplay": "4"
+      },
+      {
+       "id": "sample_given:1:S-A",
+       "subjectIds": [
+        "S",
+        "A"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "SA",
+       "label": "Cạnh bên SA",
+       "valueDisplay": "4"
+      }
+     ],
      "semantic_presentation_contract": {
       "schema_version": "semantic-presentation-contract/1",
       "lifecycle_schema": "active-windows/2",
@@ -26750,6 +27219,135 @@
      "unused_auxiliary_ids": [],
      "diagnostics": [],
      "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "base_right_angles": [
+      {
+       "vertex_id": "A",
+       "arm1_id": "C",
+       "arm2_id": "B",
+       "at": [
+        "0",
+        "0",
+        "0"
+       ],
+       "u": [
+        "0",
+        "4",
+        "0"
+       ],
+       "v": [
+        "4",
+        "0",
+        "0"
+       ],
+       "step_index": 0
+      }
+     ],
+     "equal_segment_marks": [
+      {
+       "midpoint_id": "N",
+       "endpoint_a_id": "B",
+       "endpoint_b_id": "C",
+       "point_a": [
+        "4",
+        "0",
+        "0"
+       ],
+       "midpoint": [
+        "2",
+        "2",
+        "0"
+       ],
+       "point_b": [
+        "0",
+        "4",
+        "0"
+       ],
+       "tick_count": 1,
+       "step_index": 5
+      },
+      {
+       "midpoint_id": "P",
+       "endpoint_a_id": "C",
+       "endpoint_b_id": "C_prime",
+       "point_a": [
+        "0",
+        "4",
+        "0"
+       ],
+       "midpoint": [
+        "0",
+        "4",
+        "2"
+       ],
+       "point_b": [
+        "0",
+        "4",
+        "4"
+       ],
+       "tick_count": 2,
+       "step_index": 6
+      },
+      {
+       "midpoint_id": "Q",
+       "endpoint_a_id": "A_prime",
+       "endpoint_b_id": "C_prime",
+       "point_a": [
+        "0",
+        "0",
+        "4"
+       ],
+       "midpoint": [
+        "0",
+        "2",
+        "4"
+       ],
+       "point_b": [
+        "0",
+        "4",
+        "4"
+       ],
+       "tick_count": 3,
+       "step_index": 7
+      }
+     ],
+     "certified_given_dimensions": [
+      {
+       "id": "sample_given:0:A-B",
+       "subjectIds": [
+        "A",
+        "B"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AB",
+       "label": "Cạnh đáy AB",
+       "valueDisplay": "4"
+      },
+      {
+       "id": "sample_given:1:A-C",
+       "subjectIds": [
+        "A",
+        "C"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AC",
+       "label": "Cạnh đáy AC",
+       "valueDisplay": "4"
+      },
+      {
+       "id": "sample_given:2:A-A_prime",
+       "subjectIds": [
+        "A",
+        "A_prime"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AA′",
+       "label": "Cạnh bên AA′",
+       "valueDisplay": "4"
+      }
+     ],
      "semantic_presentation_contract": {
       "schema_version": "semantic-presentation-contract/1",
       "lifecycle_schema": "active-windows/2",
@@ -38762,6 +39360,56 @@
       "ANNOTATION_UNBOUND V_non: volume of a curved_solid has no registered anchor"
      ],
      "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "equal_segment_marks": [
+      {
+       "midpoint_id": "I",
+       "endpoint_a_id": "O",
+       "endpoint_b_id": "S",
+       "point_a": [
+        "0",
+        "0",
+        "0"
+       ],
+       "midpoint": [
+        "0",
+        "0",
+        "4"
+       ],
+       "point_b": [
+        "0",
+        "0",
+        "8"
+       ],
+       "tick_count": 1,
+       "step_index": 9
+      }
+     ],
+     "certified_given_dimensions": [
+      {
+       "id": "sample_given:0:O-A",
+       "subjectIds": [
+        "O",
+        "A"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "OA",
+       "label": "Bán kính đáy OA",
+       "valueDisplay": "6"
+      },
+      {
+       "id": "sample_given:1:S-O",
+       "subjectIds": [
+        "S",
+        "O"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "SO",
+       "label": "Chiều cao SO",
+       "valueDisplay": "8"
+      }
+     ],
      "semantic_presentation_contract": {
       "schema_version": "semantic-presentation-contract/1",
       "lifecycle_schema": "active-windows/2",
@@ -42288,6 +42936,122 @@
       "ANNOTATION_UNBOUND V_cau: volume of a curved_solid has no registered anchor"
      ],
      "khai": "Dữ liệu CẢNH cho renderer. Mọi số là chuỗi phân số CHÍNH XÁC; hoá float là việc của renderer, ở bước cuối trước GPU. Mặt phẳng và đường thẳng KHÔNG có biên — renderer tự quyết kích thước dựa trên `depends`.",
+     "base_right_angles": [
+      {
+       "vertex_id": "B",
+       "arm1_id": "A",
+       "arm2_id": "C",
+       "at": [
+        "4",
+        "0",
+        "0"
+       ],
+       "u": [
+        "-4",
+        "0",
+        "0"
+       ],
+       "v": [
+        "0",
+        "4",
+        "0"
+       ],
+       "step_index": 0
+      },
+      {
+       "vertex_id": "C",
+       "arm1_id": "B",
+       "arm2_id": "D",
+       "at": [
+        "4",
+        "4",
+        "0"
+       ],
+       "u": [
+        "0",
+        "-4",
+        "0"
+       ],
+       "v": [
+        "-4",
+        "0",
+        "0"
+       ],
+       "step_index": 0
+      }
+     ],
+     "equal_segment_marks": [
+      {
+       "midpoint_id": "O",
+       "endpoint_a_id": "A",
+       "endpoint_b_id": "C",
+       "point_a": [
+        "0",
+        "0",
+        "0"
+       ],
+       "midpoint": [
+        "2",
+        "2",
+        "0"
+       ],
+       "point_b": [
+        "4",
+        "4",
+        "0"
+       ],
+       "tick_count": 1,
+       "step_index": 7
+      },
+      {
+       "midpoint_id": "M",
+       "endpoint_a_id": "A",
+       "endpoint_b_id": "S",
+       "point_a": [
+        "0",
+        "0",
+        "0"
+       ],
+       "midpoint": [
+        "0",
+        "0",
+        "2"
+       ],
+       "point_b": [
+        "0",
+        "0",
+        "4"
+       ],
+       "tick_count": 2,
+       "step_index": 9
+      }
+     ],
+     "certified_given_dimensions": [
+      {
+       "id": "sample_given:0:A-B",
+       "subjectIds": [
+        "A",
+        "B"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "AB",
+       "label": "Cạnh đáy AB",
+       "valueDisplay": "4"
+      },
+      {
+       "id": "sample_given:1:S-A",
+       "subjectIds": [
+        "S",
+        "A"
+       ],
+       "kind": "length",
+       "anchor": "segment",
+       "notation": "SA",
+       "label": "Cạnh bên SA",
+       "valueDisplay": "4"
+      }
+     ],
      "semantic_presentation_contract": {
       "schema_version": "semantic-presentation-contract/1",
       "lifecycle_schema": "active-windows/2",

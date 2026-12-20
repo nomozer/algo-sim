@@ -2593,7 +2593,10 @@ AUXILIARY_RULES = {DINH_NGHIA_DIEM: ("midpoint", "orthogonal_projection_line", "
                    MAT_RANG_BUOC: ("orthogonal_projection", "translate_point", "section")}
 #: "khoảng cách từ S đến (đường thẳng) BD": điểm và đường gắn vai trong CÙNG một cụm; cách nói khác ⇒ từ chối, không đoán.
 _KHOANG_CACH_DIEM_DUONG = re.compile(
-    _KC + r"\s+từ\s+(?:điểm\s+)?([A-Z][0-9]*'?)\s+(?:đến|tới)\s+(?:(?:đường thẳng|đt)\s+)?([A-Z][0-9]*'?)([A-Z][0-9]*'?)(?![\w'])",
+    r"(?:"
+    + _KC + r"\s+từ\s+(?:điểm\s+)?([A-Z][0-9]*'?)\s+(?:đến|tới)\s+(?:(?:đường thẳng|đt)\s+)?([A-Z][0-9]*'?)([A-Z][0-9]*'?)"
+    + r"|(?:(?:" + _KC + r")\s+)?(?-i:d)\s*\(\s*([A-Z][0-9]*'?)\s*[,;]\s*(?:(?:đường thẳng|đt)\s+)?([A-Z][0-9]*'?)([A-Z][0-9]*'?)\s*\)"
+    + r")(?![\w'])",
     re.IGNORECASE)
 #: Câu hỏi khoảng cách điểm–đường: không gán giá trị ngay sau đường thẳng ("bằng 4", "không bằng 3", "khác 3"; "bằng bao nhiêu" vẫn là câu hỏi).
 _GAN_GIA_TRI = re.compile(r"\s*(?:(?:\w+\s+)?(?:(?:bằng|là|khác)(?!\w)|[=≠])\s*(?!bao\s+nhiêu|\?)\S|(?:đổi|thay|cộng|trừ|nhân|chia|[+\-*/])\b)", re.IGNORECASE)
@@ -3628,7 +3631,7 @@ def _kiem_result_binding(phu, calls, de, nhan, don_vi_de: set[str] = frozenset()
                 if span is None:
                     raise TuChoi('QUOTE_NOT_IN_SOURCE','quote mục tiêu không có trong đề',(ask.id,))
                 matches=[m for m in _KHOANG_CACH_DIEM_DUONG.finditer(de) if span[0]<=m.start() and m.end()<=span[1]
-                         and m[1]==p and [m[2],m[3]] in (line,line[::-1])]
+                         and (m[1] or m[4])==p and [m[2] or m[5],m[3] or m[6]] in (line,line[::-1])]
                 if not matches:
                     raise TuChoi('SOURCE_OBJECT_MISMATCH','mục tiêu điểm/đường không khớp',(ask.id,))
                 for m in matches:
@@ -6079,10 +6082,14 @@ _CUM_HOI = {
     "ask_distance_point_plane": [
         (_cum(rf"{_KC}\s+(?:từ\s+)?(?:(?:điểm|đỉnh)\s+)?(?<![\w'.])(?P<p>{_P1})(?![\w'])\s+(?:đến|tới)\s+{_mat_cum('m')}"),
          lambda m, a, k: m["p"] == a.point and _cung_mat(_mat_cua(m, "m", k), a.plane)),
+        (_cum(rf"(?:{_KC}\s+)?(?-i:d)\s*\(\s*(?P<p>{_P1})\s*[,;]\s*{_mat_cum('m')}\s*\)"),
+         lambda m, a, k: m["p"] == a.point and _cung_mat(_mat_cua(m, "m", k), a.plane)),
         (_cum(rf"(?:độ dài\s+)?(?:chiều cao|đường cao)(?:\s+(?:hạ\s+)?từ\s+(?:đỉnh\s+)?(?<![\w'.])(?P<hp>{_P1})(?![\w']))?(?:\s+của)?{_khoi_cum('hk')}"),
          _chieu_cao_khoi_khop)],
     "ask_distance_lines": [
         (_cum(rf"{_KC}\s+giữa\s+(?:hai\s+đường thẳng(?:\s+chéo nhau)?\s+)?{_doan_cum('a')}\s+(?:và|với)\s+{_doan_cum('b')}"),
+         lambda m, a, k: {frozenset(_doan_nhan(m, "a")), frozenset(_doan_nhan(m, "b"))} == {frozenset(a.line1), frozenset(a.line2)}),
+        (_cum(rf"(?:{_KC}\s+)?(?-i:d)\s*\(\s*{_doan_cum('a')}\s*[,;]\s*{_doan_cum('b')}\s*\)"),
          lambda m, a, k: {frozenset(_doan_nhan(m, "a")), frozenset(_doan_nhan(m, "b"))} == {frozenset(a.line1), frozenset(a.line2)})],
     # a line (exactly two labels) and a plane group, or two plane groups: disjoint from `ask_distance_lines` (two labels each)
     # and `ask_distance_point_plane` (one label before "đến")
@@ -6090,9 +6097,14 @@ _CUM_HOI = {
         (_cum(rf"{_KC}\s+(?:giữa|từ)\s+{_doan_cum('l')}\s+(?:và|với|đến|tới)\s+{_mat_cum('m')}"),
          lambda m, a, k: set(_doan_nhan(m, "l")) == set(a.line) and _cung_mat(_mat_cua(m, "m", k), a.plane)),
         (_cum(rf"{_KC}\s+giữa\s+{_mat_cum('m')}\s+(?:và|với)\s+{_doan_cum('l')}"),
+         lambda m, a, k: set(_doan_nhan(m, "l")) == set(a.line) and _cung_mat(_mat_cua(m, "m", k), a.plane)),
+        (_cum(rf"(?:{_KC}\s+)?(?-i:d)\s*\(\s*{_doan_cum('l')}\s*[,;]\s*{_mat_cum('m')}\s*\)"),
+         lambda m, a, k: set(_doan_nhan(m, "l")) == set(a.line) and _cung_mat(_mat_cua(m, "m", k), a.plane)),
+        (_cum(rf"(?:{_KC}\s+)?(?-i:d)\s*\(\s*{_mat_cum('m')}\s*[,;]\s*{_doan_cum('l')}\s*\)"),
          lambda m, a, k: set(_doan_nhan(m, "l")) == set(a.line) and _cung_mat(_mat_cua(m, "m", k), a.plane))],
     "ask_distance_planes": [
-        (_cum(rf"{_KC}\s+(?:giữa|từ)\s+(?:hai\s+mặt phẳng\s+)?{_mat_cum('a')}\s+(?:và|với|đến|tới)\s+{_mat_cum('b')}"), _hai_mat)],
+        (_cum(rf"{_KC}\s+(?:giữa|từ)\s+(?:hai\s+mặt phẳng\s+)?{_mat_cum('a')}\s+(?:và|với|đến|tới)\s+{_mat_cum('b')}"), _hai_mat),
+        (_cum(rf"(?:{_KC}\s+)?(?-i:d)\s*\(\s*{_mat_cum('a')}\s*[,;]\s*{_mat_cum('b')}\s*\)"), _hai_mat)],
     "ask_angle_line_plane": [
         (_cum(rf"(?:số đo\s+(?:của\s+)?)?góc\s+(?:giữa|tạo bởi|hợp bởi)\s+{_doan_cum('l')}\s+(?:và|với)\s+{_mat_cum('m')}"),
          lambda m, a, k: set(_doan_nhan(m, "l")) == set(a.line) and _cung_mat(_mat_cua(m, "m", k), a.plane)),
@@ -7019,7 +7031,8 @@ _CUM_DINH_NGHIA_DIEM = re.compile(
     rf"|(?:một\s+)?điểm\s+(?:thuộc|nằm\s+trên|trên)\s+(?:(?:cạnh|đoạn\s+thẳng|đoạn)\s+)?{_P1}{_P1}\s*,?\s*{_NOI_TY_SO}\s+"
     rf"{_P1}{_P1}\s*=\s*(?:\d+(?:/\d+)?)?\s*{_P1}{_P1})"
     rf"|{_TOAN_HANG_GIAO}\s+(?:(?:và|với)\s+{_TOAN_HANG_GIAO}\s+cắt\s+nhau|cắt\s+{_TOAN_HANG_GIAO})\s+(?:tại|ở)\s+(?:(?:điểm|giao\s+điểm)\s+)?{_P1}"
-    rf"|hình chiếu(?:\s+vuông góc)?\s+của\s+(?:điểm\s+|đỉnh\s+)?{_P1}\s+(?:lên|trên)\s+(?:{_MAT_TOAN_HANG}|(?:đường thẳng\s+|cạnh\s+)?{_P1}{_P1})\s+(?:là|trùng\s+với)\s+(?:(?:điểm|đỉnh|trọng tâm|trung điểm|điểm chính giữa)\s+)?{_P1}(?:\s+của\s+(?:(?:cạnh(?:\s+bên|\s+đáy)?|đoạn(?:\s+thẳng)?|tam\s+giác|đáy)\s+)?(?:{_NHOM_NHAN}|{_P1}{_P1}))?)[.\s]*",
+    rf"|hình chiếu(?:\s+vuông góc)?\s+của\s+(?:điểm\s+|đỉnh\s+)?{_P1}\s+(?:lên|trên)\s+(?:{_MAT_TOAN_HANG}|(?:đường thẳng\s+|cạnh\s+)?{_P1}{_P1})\s+(?:là|trùng\s+với)\s+(?:(?:điểm|đỉnh|trọng tâm|trung điểm|điểm chính giữa)\s+)?{_P1}(?:\s+của\s+(?:(?:cạnh(?:\s+bên|\s+đáy)?|đoạn(?:\s+thẳng)?|tam\s+giác|đáy)\s+)?(?:{_NHOM_NHAN}|{_P1}{_P1}))?"
+    rf"|(?:(?:xác định|tìm|dựng|vẽ)\s+)?hình chiếu(?:\s+vuông góc)?\s+{_P1}\s+của\s+(?:điểm\s+|đỉnh\s+)?{_P1}\s+(?:lên|trên|xuống)\s+(?:{_MAT_TOAN_HANG}|(?:đường thẳng\s+|cạnh\s+)?{_P1}{_P1}))[.\s]*",
     re.IGNORECASE,
 )
 _CUM_DUNG_THIET_DIEN = re.compile(
@@ -8994,22 +9007,35 @@ def _chan_duong_cao_dung_nguon(c: LoiGoi, q: str) -> bool:
     """An explicit plane altitude binds all three roles; a triangle/line or an unread tail binds nothing."""
     point = rf"(?P<src>{_DIEM})(?![\w'])"
     foot = rf"(?P<foot>{_DIEM})(?![\w'])"
-    plane = rf"(?i:mặt\s+phẳng)\s*\((?P<plane>(?:{_DIEM}){{3,}})\)"
+    plane = rf"(?:(?i:mặt\s+phẳng(?:\s+nghiêng)?|mp)\s*)?\((?P<plane>(?:{_DIEM}){{3,}})\)"
     source = rf"(?i:từ)\s+(?:(?i:điểm|đỉnh)\s+)?{point}\s+(?i:xuống|đến)\s+{plane}"
     altitude = rf"(?i:chân\s+đường\s+cao)\s+(?:(?i:hạ|kẻ)\s+)?{source}"
+    lead_from = rf"(?:(?i:từ|tại)\s+(?:(?i:chân\s+đường\s+cao|điểm|đỉnh)\s+)?(?P<lead>{_DIEM})\s*,?\s*)?"
+    drop_perp = (
+        rf"{lead_from}(?i:hạ|kẻ)\s+(?:(?i:đoạn(?:\s+thẳng)?|đường(?:\s+cao|\s+thẳng)?)\s+)?"
+        rf"(?P<seg1>{_DIEM})(?P<seg2>{_DIEM})\s*(?:(?i:vuông\s+góc\s+với)|⊥)\s*{plane}\s*(?i:tại|ở)\s+(?:(?i:điểm|chân)\s+)?{foot}"
+    )
     forms = (rf"{foot}\s+(?i:là|trùng\s+với)\s+{altitude}",
              rf"{altitude}\s+(?i:là|trùng\s+với)\s+(?:(?P<noun>(?i:điểm|đỉnh))\s+)?{foot}",
-             rf"(?i:hạ|kẻ)\s+(?i:đường\s+cao)\s+{source}\s+(?i:tại)\s+{foot}")
+             rf"(?i:hạ|kẻ)\s+(?i:đường\s+cao)\s+{source}\s+(?i:tại)\s+{foot}",
+             drop_perp)
     for form in forms:
         m = re.fullmatch(rf"\s*(?:(?i:gọi|cho|biết|có)\s+)?{form}[.\s]*", chuan_hoa(q))
         if not m:
             continue
         vertices = re.findall(_DIEM, m['plane'])
         a = c.args
-        if (m['src'] != a.point or m['foot'] != a.image or len(set(vertices)) != len(vertices)
-                or set(vertices) != set(a.plane)):
+        gd = m.groupdict()
+        if gd.get("seg1") and gd.get("seg2"):
+            if {gd["seg1"], gd["seg2"]} != {a.point, a.image} or m["foot"] != a.image:
+                continue
+            if gd.get("lead") and gd["lead"] != a.point:
+                continue
+        elif m['src'] != a.point or m['foot'] != a.image:
             continue
-        if (m.groupdict().get('noun') or '').lower() == 'đỉnh':
+        if len(set(vertices)) != len(vertices) or set(vertices) != set(a.plane):
+            continue
+        if (gd.get('noun') or '').lower() == 'đỉnh':
             owners = [_nhan_khoi(k) for k in _GOI_NGUON.get()
                       if k.fn in _KHOI_FN and {a.point, *vertices} <= _nhan_khoi(k)]
             if len(owners) != 1 or a.image not in owners[0]:
@@ -9704,8 +9730,8 @@ def construction_source_bound(c: LoiGoi, de: str = "") -> bool:
         )
     if c.fn == "divide_segment":
         return any(_ty_so_dung_nguon(c, q) for q in c.quotes)
-    if c.fn == "orthogonal_projection" and _co_tu(c.quotes, ("chân đường cao", "hạ đường cao", "kẻ đường cao")):
-        return any(_chan_duong_cao_dung_nguon(c, q) for q in c.quotes)
+    if c.fn == "orthogonal_projection" and any(_chan_duong_cao_dung_nguon(c, q) for q in c.quotes):
+        return True
     for q in c.quotes:
         if c.fn.startswith("intersect_line_"):
             pattern = rf"(?<![\w'])({point})\s+là\s+giao điểm\s+(?:của\s+)?{operand}\s+(?:và|với)\s+{operand}(?![\w'])"
@@ -9743,11 +9769,12 @@ def construction_source_bound(c: LoiGoi, de: str = "") -> bool:
                     if len(names) == len(lines) and m[2] == a.point and any(
                             n == a.image and labels(d) in (target, target[::-1]) for n, d in zip(names, lines)):
                         return True
-            patterns = [rf"(?<![\w'])({point})\s+(?:là|trùng\s+với)\s+hình chiếu\s+(?:vuông góc\s+)?của\s+(?:(?:điểm|đỉnh)\s+)?({point})\s+(?:lên|trên)\s+{operand}(?![\w'])",
-                        rf"[Hh]ình chiếu\s+(?:vuông góc\s+)?của\s+(?:(?:điểm|đỉnh)\s+)?({point})\s+(?:lên|trên)\s+{operand}\s+(?:là|trùng\s+với)\s+(?:(?P<noun>điểm|đỉnh|trọng tâm|trung điểm|điểm chính giữa)\s+)?({point})(?![\w'])"]
+            patterns = [rf"(?<![\w'])({point})\s+(?:là|trùng\s+với)\s+hình chiếu\s+(?:vuông góc\s+)?của\s+(?:(?:điểm|đỉnh)\s+)?({point})\s+(?:lên|trên|xuống)\s+{operand}(?![\w'])",
+                        rf"[Hh]ình chiếu\s+(?:vuông góc\s+)?của\s+(?:(?:điểm|đỉnh)\s+)?({point})\s+(?:lên|trên|xuống)\s+{operand}\s+(?:là|trùng\s+với)\s+(?:(?P<noun>điểm|đỉnh|trọng tâm|trung điểm|điểm chính giữa)\s+)?({point})(?![\w'])",
+                        rf"[Hh]ình chiếu\s+(?:vuông góc\s+)?({point})\s+của\s+(?:(?:điểm|đỉnh)\s+)?({point})\s+(?:lên|trên|xuống)\s+{operand}(?![\w'])"]
             for i, pattern in enumerate(patterns):
                 for m in re.finditer(pattern, q):
-                    out, src, dst = m.groups() if i == 0 else (m[4], m[1], m[2])
+                    out, src, dst = m.groups() if i in (0, 2) else (m[4], m[1], m[2])
                     pts = labels(dst)
                     if dst == "đáy" and len(target) >= 3:
                         bases = {tuple(p[1]) for dau, _cuoi, p in _tu_nhan(de) if len(p) == 2 and

@@ -3003,10 +3003,11 @@ def _apply_v4_p13_surface_closure(
     # Compact distance goals: d(XY; ZT) segment–segment, d(P; (XYZ)) point–plane, d(P; XY) point–line.
     pt = r"[A-Z][0-9]*'*"
     seg = rf"(?:{pt}){{2}}"
+    opt_kc = r"(?:(?i:khoảng\s+cách|k/c)\s+)?"
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN19_COMPACT_DISTANCE",
-        pattern=re.compile(rf"(?<![\w'])d\s*\(\s*({seg})\s*[;,]\s*({seg})\s*\)", re.UNICODE),
+        pattern=re.compile(rf"(?<![\w']){opt_kc}d\s*\(\s*({seg})\s*[;,]\s*({seg})\s*\)", re.UNICODE),
         repl=r"khoảng cách giữa \1 và \2",
         steps=steps,
         skip_if_cond_or_neg=True,
@@ -3016,7 +3017,7 @@ def _apply_v4_p13_surface_closure(
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN19_COMPACT_DISTANCE",
-        pattern=re.compile(rf"(?<![\w'])d\s*\(\s*({pt})\s*[;,]\s*\(\s*((?:{pt}){{3,6}})\s*\)\s*\)", re.UNICODE),
+        pattern=re.compile(rf"(?<![\w']){opt_kc}d\s*\(\s*({pt})\s*[;,]\s*\(\s*((?:{pt}){{3,6}})\s*\)\s*\)", re.UNICODE),
         repl=r"khoảng cách từ \1 đến (\2)",
         steps=steps,
         skip_if_cond_or_neg=True,
@@ -3026,7 +3027,7 @@ def _apply_v4_p13_surface_closure(
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN19_COMPACT_DISTANCE",
-        pattern=re.compile(rf"(?<![\w'])d\s*\(\s*({pt})\s*[;,]\s*({seg})\s*\)", re.UNICODE),
+        pattern=re.compile(rf"(?<![\w']){opt_kc}d\s*\(\s*({pt})\s*[;,]\s*({seg})\s*\)", re.UNICODE),
         repl=r"khoảng cách từ \1 đến đường thẳng \2",
         steps=steps,
         skip_if_cond_or_neg=True,

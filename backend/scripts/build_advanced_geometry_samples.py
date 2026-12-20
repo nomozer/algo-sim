@@ -46,7 +46,10 @@ from app.simulation.semantic_program.request_contract import (  # noqa: E402
     PyramidTopologySpec,
     RequestContract,
 )
-from app.simulation.semantic_program.scene3d import build_scene3d  # noqa: E402
+from app.simulation.semantic_program.scene3d import (  # noqa: E402
+    build_scene3d,
+    enrich_scene3d_symbols_and_givens,
+)
 from app.simulation.semantic_program.simulation_state import build_simulation_state  # noqa: E402
 from app.simulation.semantic_program.structured_relations import GeometricRelation  # noqa: E402
 
@@ -1267,6 +1270,60 @@ def _verify_independent_math(sample_id: str, mem: dict[str, Any], scene3d: dict[
             assert _dist_sq(mem["I"], v) == Fraction(12, 1)
 
 
+def _given_len(a: str, b: str, value: str, dist_sq: int, *, notation: str | None = None, label: str | None = None) -> dict[str, Any]:
+    sym = notation or f"{a}{b}"
+    return {
+        "subjectIds": [a, b],
+        "kind": "length",
+        "anchor": "segment",
+        "notation": sym,
+        "label": label or f"Độ dài {sym}",
+        "valueDisplay": value,
+        "verify_dist_sq": dist_sq,
+    }
+
+
+# Verified given scalar dimensions stated verbatim in each sample's problemText
+# (independent exact-kernel verification runs in `enrich_scene3d_symbols_and_givens`).
+_VERIFIED_SAMPLE_GIVEN_DIMENSIONS: dict[str, list[dict[str, Any]]] = {
+    "chop-thiet-dien-ba-diem": [
+        _given_len("A", "B", "4", 16, label="Cạnh đáy AB"),
+        _given_len("S", "A", "6", 36, label="Cạnh bên SA"),
+    ],
+    "lap-phuong-thiet-dien-bat-ky": [
+        _given_len("A", "B", "4", 16, label="Cạnh lập phương AB"),
+    ],
+    "khoang-cach-diem-mat-phang-nghieng": [
+        _given_len("A", "B", "3", 9, label="Cạnh đáy AB"),
+        _given_len("B", "C", "4", 16, label="Cạnh đáy BC"),
+        _given_len("S", "A", "6", 36, label="Cạnh bên SA"),
+    ],
+    "goc-nhi-dien-hai-mat-phang": [
+        _given_len("A", "B", "5", 25, label="Cạnh đáy AB"),
+        _given_len("A", "C", "5", 25, label="Cạnh đáy AC"),
+        _given_len("B", "C", "6", 36, label="Cạnh đáy BC"),
+        _given_len("S", "A", "4", 16, label="Cạnh bên SA"),
+    ],
+    "khoang-cach-hai-duong-cheo-nhau": [
+        _given_len("A", "B", "4", 16, label="Cạnh đáy AB"),
+        _given_len("S", "A", "4", 16, label="Cạnh bên SA"),
+    ],
+    "lang-tru-tam-giac-thiet-dien": [
+        _given_len("A", "B", "4", 16, label="Cạnh đáy AB"),
+        _given_len("A", "C", "4", 16, label="Cạnh đáy AC"),
+        _given_len("A", "A_prime", "4", 16, notation="AA′", label="Cạnh bên AA′"),
+    ],
+    "hinh-non-cat-song-song-day": [
+        _given_len("O", "A", "6", 36, notation="OA", label="Bán kính đáy OA"),
+        _given_len("S", "O", "8", 64, notation="SO", label="Chiều cao SO"),
+    ],
+    "chop-mat-cau-ngoai-tiep": [
+        _given_len("A", "B", "4", 16, label="Cạnh đáy AB"),
+        _given_len("S", "A", "4", 16, label="Cạnh bên SA"),
+    ],
+}
+
+
 def build_all_advanced_samples() -> list[dict[str, Any]]:
     ra: list[dict[str, Any]] = []
     for ma, nhom, dung in BAI_MAU_NANG_CAO:
@@ -1287,6 +1344,12 @@ def build_all_advanced_samples() -> list[dict[str, Any]]:
         canh = build_scene3d(sim)
         if not canh["objects"]:
             raise RuntimeError(f"DỪNG: {ma} không dựng ra cảnh 3D nào")
+        base_cycle = getattr(hop_dong.solid_topology, "base_cycle", None) if hop_dong.solid_topology else None
+        enrich_scene3d_symbols_and_givens(
+            canh,
+            base_cycle=base_cycle,
+            given_dimensions=_VERIFIED_SAMPLE_GIVEN_DIMENSIONS.get(ma),
+        )
         _verify_independent_math(ma, ket.final_memory, canh)
         env["scene3d"] = canh
         env["domain"] = "geometry"

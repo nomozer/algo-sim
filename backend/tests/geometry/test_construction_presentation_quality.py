@@ -1772,9 +1772,12 @@ _HEX_CHART = M.Metric((
         ("Cho hình chóp K.UVWT có đáy UVWT là hình thoi cạnh 2a, góc UVW bằng 60°, cạnh bên KU vuông góc với đáy và KU = 3a.",
          "UVWT", None, "a", "Dựng hình thoi UVWT cạnh 2a, ∠UVW = 60°."),
         ("Cho hình chóp T.ABC có đáy ABC là tam giác vuông cân tại B, AB = 2a, cạnh bên TA vuông góc với đáy và TA = 2a√2.",
-         "ABC", [_v(0, 0, 0), _v(2, 0, 0), _v(2, 2, 0)], "a", "Dựng tam giác ABC vuông tại B, AB = 2a."),
+         "ABC", [_v(0, 0, 0), _v(2, 0, 0), _v(2, 2, 0)], "a", "Dựng tam giác ABC vuông cân tại B, AB = 2a."),
         ("Cho hình chóp S.ABC có đáy ABC là tam giác vuông cân tại B với BA = BC = a, SA vuông góc với (ABC) và SA = a√3.",
-         "ABC", [_v(0, 0, 0), _v(1, 0, 0), _v(1, 1, 0)], "a", "Dựng tam giác ABC vuông tại B, BA = a và BC = a."),
+         "ABC", [_v(0, 0, 0), _v(1, 0, 0), _v(1, 1, 0)], "a", "Dựng tam giác ABC vuông cân tại B, BA = a và BC = a."),
+        # Illustrative equal leg must NOT fabricate 'vuông cân' when the source only states 'tam giác vuông tại B, AB = 2a'.
+        ("Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 2a, SA vuông góc với (ABC) và SA = 3a.",
+         "ABC", [_v(0, 0, 0), _v(2, 0, 0), _v(2, 2, 0)], "a", "Dựng tam giác ABC vuông tại B, AB = 2a."),
         ("Cho hình chóp tứ giác đều Q.EFGH có cạnh đáy bằng 6a và chiều cao QO = 3a√3.",
          "EFGH", [_v(0, 0, 0), _v(6, 0, 0), _v(6, 6, 0), _v(0, 6, 0)], "a", "Dựng hình vuông EFGH cạnh 6a."),
         # "cạnh bên" is a lateral edge: it never states the side of the base.
@@ -2580,6 +2583,66 @@ def test_pedagogical_finalization_planes_colors_and_spheres_invariants() -> None
     ins_sc = ins_resp["envelope"]["alternative_plans"][0]["scene3d"]
     balls = [o for o in ins_sc["objects"] if o.get("type") == "curved_solid" and o.get("curved_kind") == "ball"]
     assert balls and balls[0].get("semantic_role") == "INSCRIBED_SPHERE"
+
+
+def test_unified_givens_right_isosceles_textbook_distance_and_solid_face_carrier() -> None:
+    """§6 general regression guard across renamed/unseen geometries:
+    1. Right-isosceles oblique prism preserves 'vuông cân tại' narration, midpoint equal ticks, and altitude witness.
+    2. Textbook shorthand `d(P, (ABC))`, drop-perp premise, and compound projection+distance parse deterministically
+       with zero SLM fallback across renamed vertices (P.XYZ).
+    3. 'Xét mặt (...)' emits a bounded `solid_face_plane` carrier (`surface_role='SOLID_FACE'`, never `AUXILIARY_PLANE`)
+       that stays in `reused_ids` of the following face-altitude step.
+    """
+    from app.simulation.construction.integration import analyze_text_with_dynamic_construction
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    # 1. Right-isosceles oblique prism (renamed KLM.K'L'M')
+    obl_resp = analyze_text_with_dynamic_construction(
+        problem_text=(
+            "Cho hình lăng trụ xiên KLM.K'L'M' có đáy KLM là tam giác vuông cân tại K, KL = 2a. "
+            "Gọi N là trung điểm của LM, biết K'N vuông góc với mặt phẳng (KLM) và K'N = 2a. "
+            "Tính thể tích khối lăng trụ KLM.K'L'M'."
+        ),
+        case_id="STAB_OBL_ISO_RENAMED",
+        max_plans=1,
+    )
+    assert obl_resp["status"] == "SERVED", obl_resp.get("failure_detail")
+    obl_sc = obl_resp["envelope"]["alternative_plans"][0]["scene3d"]
+    assert validate_construction_continuity(obl_sc) == []
+    assert "vuông cân tại K" in str(obl_sc["formation"]["steps"][0].get("learner_text") or "")
+    assert len(obl_sc.get("base_right_angles") or ()) == 1
+    assert len(obl_sc.get("equal_segment_marks") or ()) == 1
+
+    # 2. Textbook d(X, (PYZ)) + drop-perp + compound projection-distance on renamed pyramid P.XYZ
+    for cid, prompt in (
+        (
+            "STAB_TEXTBOOK_DROP_PERP",
+            "Cho hình chóp P.XYZ có đáy XYZ là tam giác vuông tại Y, XY = 3, YZ = 4, cạnh bên PX vuông góc với mặt phẳng đáy (XYZ) và PX = 6. "
+            "Từ chân đường cao X, hạ XH vuông góc với mặt phẳng nghiêng (PYZ) tại H. Tính khoảng cách d(X, (PYZ)).",
+        ),
+        (
+            "STAB_TEXTBOOK_COMPOUND_PROJ",
+            "Cho hình chóp P.XYZ có đáy XYZ là tam giác vuông tại Y, XY = 3, YZ = 4, PX vuông góc với mặt phẳng đáy (XYZ) và PX = 6. "
+            "Xác định hình chiếu vuông góc H của X lên mặt phẳng (PYZ) và tính khoảng cách d(X, (PYZ)).",
+        ),
+    ):
+        resp = analyze_text_with_dynamic_construction(problem_text=prompt, case_id=cid, max_plans=1)
+        assert resp["status"] == "SERVED", (cid, resp.get("failure_code"), resp.get("failure_detail"))
+        sc = resp["envelope"]["alternative_plans"][0]["scene3d"]
+        assert validate_construction_continuity(sc) == []
+        assert len(sc.get("base_right_angles") or ()) == 1
+        assert not [o for o in sc["objects"] if o.get("surface_role") == "AUXILIARY_PLANE"]
+        face_carriers = [
+            o for o in sc["objects"]
+            if o.get("type") == "plane3" and o.get("surface_role") == "SOLID_FACE" and o.get("visual_role") == "solid_face_plane"
+        ]
+        assert face_carriers, (cid, "Expected bounded SOLID_FACE carrier for 'Xét mặt (PXY).'")
+        carrier_id = face_carriers[0]["id"]
+        steps = sc["formation"]["steps"]
+        st_face = next(st for st in steps if str(st.get("learner_text") or "").startswith("Xét mặt ("))
+        assert carrier_id in (st_face.get("created_ids") or ())
+        next_step = steps[st_face["step_index"] + 1]
+        assert carrier_id in (next_step.get("reused_ids") or ())
 
 
 

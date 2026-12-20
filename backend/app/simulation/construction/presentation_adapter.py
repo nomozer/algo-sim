@@ -3082,25 +3082,28 @@ def _synthesize_aux_plane_obj(
     all_names: dict[str, str],
     proof_node_id: str | None,
 ) -> dict[str, Any]:
-    """Build a bounded auxiliary `plane3` (`AUXILIARY_PLANE`) from Exact Kernel witness geometry."""
+    """Build a bounded auxiliary `plane3` (`AUXILIARY_PLANE`) or solid-face carrier (`SOLID_FACE`) from Exact Kernel witness geometry."""
     pl_id = str(spec["id"])
     lbl = str(spec["label"])
     vids = [str(x) for x in spec["vertex_ids"]]
+    is_solid_face = bool(spec.get("is_solid_face"))
     all_names[pl_id] = lbl
+    role_prefix = "Mặt bên" if is_solid_face else "Mặt phẳng phụ"
     return {
         "id": pl_id,
-        "label": f"Mặt phẳng phụ {lbl}",
+        "label": f"{role_prefix} {lbl}",
         "notation": lbl,
         "reference": pl_id,
-        "role": f"Mặt phẳng phụ {lbl}",
+        "role": f"{role_prefix} {lbl}",
         "display_label": lbl,
         "type": "plane3",
         "render": "surface",
         "origin": "derived",
         "authoritative": False,
         "occludes_edges": False,
-        "surface_role": "AUXILIARY_PLANE",
-        "visual_role": "construction_helper",
+        "surface_role": "SOLID_FACE" if is_solid_face else "AUXILIARY_PLANE",
+        "visual_role": "solid_face_plane" if is_solid_face else "construction_helper",
+        **({"coincides_with_solid_face": True} if is_solid_face else {}),
         "producer": "perp_face_altitude_witness",
         "depends": list(vids),
         "vertex_ids": list(vids),
@@ -3110,7 +3113,7 @@ def _synthesize_aux_plane_obj(
         "normal": list(spec["normal"]),
         "visible_prerequisites": list(vids),
         "dependency_edges": [{"source_id": vid, "relation": "construction"} for vid in vids],
-        "display_group": ["construction", "auxiliary_perpendicular_witness"],
+        "display_group": ["derived", "solid_face_carrier"] if is_solid_face else ["construction", "auxiliary_perpendicular_witness"],
         "formation_roles": ["DERIVE_WITNESS"],
         "visual_transform": {"translate": [0, 0, 0], "scale": 1},
         "source": {
@@ -6226,6 +6229,7 @@ def compile_proof_graph_to_scene3d(
                             "learner_text": s1_title,
                         }
                     )
+                    is_solid_face_a = bool((pf_wit.get("aux_plane_spec") or {}).get("is_solid_face"))
                     formation_steps.append(
                         {
                             "step_index": pstep_idx,
@@ -6244,7 +6248,7 @@ def compile_proof_graph_to_scene3d(
                             "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
                             "semantic_kind": "GEOMETRY_CONSTRUCTION",
                             "presentation_role": "CONSTRUCTION",
-                            "pedagogical_category": "auxiliary" if created_aux_a else "derived",
+                            "pedagogical_category": "auxiliary" if (created_aux_a and not is_solid_face_a) else "derived",
                             **({"pedagogical_subtitle": s1_sub} if s1_sub else {}),
                             **({"justification_text": s1_just} if s1_just else {}),
                             "learner_text": s1_title,

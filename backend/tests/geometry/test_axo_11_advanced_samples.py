@@ -208,3 +208,34 @@ def test_oxyz_line_plane_intersection_and_parallel_fail_closed() -> None:
     with pytest.raises(GeometryError) as exc_par:
         K.intersect_line_plane(line_par, plane)
     assert exc_par.value.code == ERR_SONG_SONG
+
+
+def test_11_advanced_samples_expose_verified_symbols_and_certified_given_dimensions() -> None:
+    payload = json.loads((SAMPLE_DATA / "advanced-geometry-samples.json").read_text(encoding="utf-8"))
+    by_id = {s["id"]: s["envelope"]["scene3d"] for s in payload["samples"]}
+
+    # Right-angled base samples carry exact-kernel base_right_angles
+    assert len(by_id["khoang-cach-diem-mat-phang-nghieng"].get("base_right_angles") or ()) == 1
+    assert by_id["khoang-cach-diem-mat-phang-nghieng"]["base_right_angles"][0]["vertex_id"] == "B"
+    assert len(by_id["lang-tru-tam-giac-thiet-dien"].get("base_right_angles") or ()) == 1
+    assert by_id["lang-tru-tam-giac-thiet-dien"]["base_right_angles"][0]["vertex_id"] == "A"
+    assert len(by_id["chop-thiet-dien-ba-diem"].get("base_right_angles") or ()) == 2
+    assert len(by_id["lap-phuong-thiet-dien-bat-ky"].get("base_right_angles") or ()) == 2
+
+    # Midpoint / bisected edge samples carry exact-kernel equal_segment_marks
+    assert len(by_id["chop-thiet-dien-ba-diem"].get("equal_segment_marks") or ()) == 3
+    assert len(by_id["lang-tru-tam-giac-thiet-dien"].get("equal_segment_marks") or ()) == 3
+    assert len(by_id["goc-nhi-dien-hai-mat-phang"].get("equal_segment_marks") or ()) == 1
+    assert len(by_id["hinh-non-cat-song-song-day"].get("equal_segment_marks") or ()) == 1
+
+    # Given dimensions stated in problemText are certified for unified Live↔Library display
+    s3_givens = {
+        (g["notation"], g["valueDisplay"])
+        for g in (by_id["khoang-cach-diem-mat-phang-nghieng"].get("certified_given_dimensions") or ())
+    }
+    assert s3_givens == {("AB", "3"), ("BC", "4"), ("SA", "6")}
+    s10_givens = {
+        (g["notation"], g["valueDisplay"])
+        for g in (by_id["hinh-non-cat-song-song-day"].get("certified_given_dimensions") or ())
+    }
+    assert s10_givens == {("OA", "6"), ("SO", "8")}

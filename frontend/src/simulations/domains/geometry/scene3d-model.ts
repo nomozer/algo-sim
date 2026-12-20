@@ -1391,6 +1391,8 @@ export interface Scene3D {
   base_right_angles?: BaseRightAngleMark[];
   base_given_angles?: BaseGivenAngleMark[];
   equal_segment_marks?: EqualSegmentMark[];
+  /** Exact-kernel verified given problem dimensions for canonical/semantic scenes without attached `hybrid_view`. */
+  certified_given_dimensions?: CertifiedHybridGivenDimension[];
   /** W17: chẩn đoán cho người phát triển (`ANNOTATION_UNBOUND …`) hoặc metadata dynamic planner. */
   diagnostics?: string[] | Scene3DDiagnostics;
   /** exact-dimensions: metric KHUNG G (3×3 phân số) khi bố cục là khung affine — vắng ⇒ Euclid. `scene3d-chart`. */
@@ -3797,11 +3799,30 @@ const chuanKyHieuDiem = (s: string): string => s.replace(/″/g, "''").replace(/
  * chứng thực trong `HybridPreviewView.source_provenance` (Adapter /4) mà KHÔNG sửa đổi `scene.objects`.
  */
 export function certifiedHybridGivenDimensions(
-  scene: Pick<Scene3D, "objects">,
+  scene: Pick<Scene3D, "objects"> & Partial<Pick<Scene3D, "certified_given_dimensions">>,
 ): CertifiedHybridGivenDimension[] {
   const hv = hybridViewOfScene(scene);
   const provList = hv?.source_provenance;
-  if (!Array.isArray(provList) || provList.length === 0) return [];
+  if (!Array.isArray(provList) || provList.length === 0) {
+    const exact = exactSceneOriginOf(scene) as Partial<Pick<Scene3D, "certified_given_dimensions">> | undefined;
+    const direct = Array.isArray(scene.certified_given_dimensions)
+      ? scene.certified_given_dimensions
+      : Array.isArray(exact?.certified_given_dimensions)
+        ? exact.certified_given_dimensions
+        : null;
+    if (!direct || direct.length === 0) return [];
+    const ids = new Set(scene.objects.map((o) => o.id));
+    return direct.filter(
+      (d) =>
+        Boolean(d)
+        && typeof d.id === "string"
+        && typeof d.notation === "string"
+        && typeof d.valueDisplay === "string"
+        && Array.isArray(d.subjectIds)
+        && d.subjectIds.length > 0
+        && d.subjectIds.every((sid) => ids.has(sid)),
+    );
+  }
 
   const timDiem = (rawName: unknown): SceneObject | null => {
     if (typeof rawName !== "string" || !rawName.trim()) return null;

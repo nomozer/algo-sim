@@ -3656,6 +3656,28 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         )
         mapped_fact = True
 
+    # 5f-drop: "Từ (chân đường cao | điểm)? A, hạ AH vuông góc với (mặt phẳng (nghiêng)?) (SBC) tại H"
+    for m_drop in _RX_DROP_PERP_PLANE.finditer(ctext_norm):
+        seg_pts = _split_pts(m_drop.group("seg"))
+        img_d = m_drop.group("img")
+        lead_d = m_drop.group("lead")
+        pl_d = _split_pts(m_drop.group("plane"))
+        if len(seg_pts) != 2 or img_d not in seg_pts or len(set(pl_d)) < 3:
+            continue
+        src_d = seg_pts[1] if seg_pts[0] == img_d else seg_pts[0]
+        if not src_d[0].isupper() or not img_d[0].isupper() or src_d in pl_d or (lead_d and lead_d != src_d):
+            continue
+        q_drop = _clean_quote(raw, ca + m_drop.start("full"), ca + m_drop.end("full"))
+        builder.premises.append(
+            {
+                "kind": "orthogonal_projection",
+                "args": {"point": src_d, "image": img_d, "plane": pl_d},
+                "quote": q_drop,
+                "solid_id": builder._primary_solid_id,
+            }
+        )
+        mapped_fact = True
+
     # 5f-bis (semantic-to-scene3d). The projection's IMAGE is a named point defined in place by a descriptor:
     # "hình chiếu vuông góc của S lên (mặt phẳng) (ABC)/đáy trùng với trọng tâm G của tam giác ABC" (or "trung điểm H
     # của (cạnh) AB"). Two facts, each with its own quote: the descriptor (centroid / midpoint) and the projection.
@@ -4929,6 +4951,100 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                 break
             builder._restore(snap_db)
 
+    # 7i-1a. Textbook shorthand distance goals: "Tính (khoảng cách) d(A, (SBC))", "tính d(SC, BD)", "tính d(A, SB)"
+    for m_dsh in _RX_DIST_SHORTHAND.finditer(ctext_norm):
+        if any(a <= m_dsh.start("full") < b for a, b in df_spans):
+            continue
+        if _RX_S157.match(ctext_norm[m_dsh.end("full") :]):
+            continue
+        has_ask_dsh = bool(_RX_S168.match(m_dsh.group("full"))) or bool(_RX_S156.search(ctext_norm[: m_dsh.start("full")]))
+        if not has_ask_dsh:
+            continue
+        op1_raw = m_dsh.group("op1").strip()
+        op2_raw = m_dsh.group("op2").strip()
+        o1_off = ca + m_dsh.start("op1")
+        o2_off = ca + m_dsh.start("op2")
+        snap_dsh = builder._snapshot()
+        pl1_sh = builder.parse_plane_or_base(op1_raw)
+        pl2_sh = builder.parse_plane_or_base(op2_raw)
+        dsh_target: dict[str, Any] | None = None
+        if pl1_sh and pl2_sh:
+            dsh_target = {"plane1": pl1_sh, "plane2": pl2_sh}
+        elif pl2_sh:
+            pt1_sh = builder.parse_point_or_described(op1_raw, o1_off)
+            if pt1_sh:
+                dsh_target = {"point": pt1_sh, "plane": pl2_sh}
+            else:
+                builder._restore(snap_dsh)
+                ln1_sh = builder.parse_line_or_described(op1_raw, o1_off)
+                if ln1_sh:
+                    dsh_target = {"line": ln1_sh, "plane": pl2_sh}
+        elif pl1_sh:
+            pt2_sh = builder.parse_point_or_described(op2_raw, o2_off)
+            if pt2_sh:
+                dsh_target = {"point": pt2_sh, "plane": pl1_sh}
+            else:
+                builder._restore(snap_dsh)
+                ln2_sh = builder.parse_line_or_described(op2_raw, o2_off)
+                if ln2_sh:
+                    dsh_target = {"line": ln2_sh, "plane": pl1_sh}
+        else:
+            ln2_sh = builder.parse_line_or_described(op2_raw, o2_off)
+            pt1_sh = builder.parse_point_or_described(op1_raw, o1_off) if ln2_sh else None
+            if pt1_sh and ln2_sh:
+                dsh_target = {"point": pt1_sh, "line": ln2_sh}
+            else:
+                builder._restore(snap_dsh)
+                ln1_sh = builder.parse_line_or_described(op1_raw, o1_off)
+                ln2_sh = builder.parse_line_or_described(op2_raw, o2_off) if ln1_sh else None
+                if ln1_sh and ln2_sh:
+                    dsh_target = {"line1": ln1_sh, "line2": ln2_sh}
+        if dsh_target is not None:
+            df_spans.append((m_dsh.start("full"), m_dsh.end("full")))
+            q_dsh = _clean_quote(raw, ca + m_dsh.start("full"), ca + m_dsh.end("full"))
+            if not _RX_S168.match(q_dsh):
+                q_dsh = _clean_quote(raw, ca, cb)
+            builder.math_goals.append(
+                {
+                    "goal_id": f"q{len(builder.math_goals) + 1}",
+                    "kind": "measurement",
+                    "goal_type": "distance",
+                    "target": dsh_target,
+                    "solid_id": builder._primary_solid_id,
+                    "quote": q_dsh,
+                }
+            )
+            mapped_goal = True
+        else:
+            builder._restore(snap_dsh)
+
+    # 7i-1a-proj: Compound "Xác định hình chiếu vuông góc H của A lên (SBC) và tính khoảng cách d(A, (SBC))"
+    # Respects Source Gate PE-1: only binds the named projection foot when accompanied by an ask in the same clause.
+    if mapped_goal:
+        for m_pg in _RX_PROJ_PLANE_GOAL_NAMED.finditer(ctext_norm):
+            img_pg = m_pg.group("img")
+            src_pg = m_pg.group("src")
+            pl_pg = _split_pts(m_pg.group("plane")) if m_pg.group("plane") else list(builder._base_vertices)
+            if not img_pg or not src_pg or not img_pg[0].isupper() or not src_pg[0].isupper() or len(pl_pg) < 3 or src_pg in pl_pg:
+                continue
+            already_proj = any(
+                p.get("kind") == "orthogonal_projection"
+                and (p.get("args") or {}).get("image") == img_pg
+                and (p.get("args") or {}).get("point") == src_pg
+                for p in builder.premises
+            )
+            if not already_proj:
+                q_pg = _clean_quote(raw, ca + m_pg.start("full"), ca + m_pg.end("full"))
+                builder.premises.append(
+                    {
+                        "kind": "orthogonal_projection",
+                        "args": {"point": src_pg, "image": img_pg, "plane": pl_pg},
+                        "quote": q_pg,
+                        "solid_id": builder._primary_solid_id,
+                    }
+                )
+                mapped_fact = True
+
     # 7i-1b. Solid height goal: "tính chiều cao của hình chóp / khối chóp / tứ diện / lăng trụ"
     for m_hgoal in _RX_S170.finditer(ctext_norm):
         if builder._primary_solid_type == "pyramid" and "." in builder._primary_notation and len(builder._base_vertices) >= 3:
@@ -5255,7 +5371,14 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
             has_perp_item = (
                 any(
                     p["kind"]
-                    in ("perpendicular_line_plane", "perpendicular_lines", "face_perpendicular_base", "right_angle")
+                    in (
+                        "perpendicular_line_plane",
+                        "perpendicular_lines",
+                        "face_perpendicular_base",
+                        "right_angle",
+                        "orthogonal_projection",
+                        "orthogonal_projection_line",
+                    )
                     for p in clause_premises
                 )
                 or bool(clause_sections)
@@ -6087,6 +6210,18 @@ _RX_S110 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<img>{_PT})\s+là\s+
 _RX_S111 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<img>{_PT})\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?:điểm\s+|đỉnh\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|(?P<day>(?:mặt\s+phẳng\s+|mặt\s+)?đáy))"
         rf"|hình\s+chiếu\s+vuông\s+góc\s+của\s+(?:điểm\s+|đỉnh\s+)?(?P<src2>{_PT})\s+(?:lên|trên|xuống)\s+(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane2>{_PTS3_6})\)|(?P<day2>(?:mặt\s+phẳng\s+|mặt\s+)?đáy))\s+(?:là|trùng\s+với)\s+(?:(?:tâm|điểm)\s+)?(?P<img2>{_PT})(?!\s+(?:thuộc|nằm\s+trên)\b)"
         rf"|(?:Đỉnh|Điểm)\s+(?P<src3>{_PT})\s+có\s+hình\s+chiếu\s+vuông\s+góc\s+(?:lên|trên|xuống)\s+(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane3>{_PTS3_6})\)|(?P<day3>(?:mặt\s+phẳng\s+|mặt\s+)?đáy))\s+(?:là|trùng\s+với)\s+(?:(?:tâm|điểm)\s+)?(?P<img3>{_PT})(?!\s+(?:thuộc|nằm\s+trên)\b))(?![\w'])", _RE_IU)
+_RX_DROP_PERP_PLANE = re.compile(
+    rf"(?P<full>(?:(?:Từ|Tại)\s+(?:(?:chân\s+đường\s+cao|điểm|đỉnh)\s+)?(?P<lead>{_PT})\s*,?\s*)?"
+    rf"(?:hạ|kẻ)\s+(?:đoạn(?:\s+thẳng)?\s+|đường(?:\s+cao|\s+thẳng)?\s+)?(?P<seg>{_PTS2})\s*(?:vuông\s+góc\s+với|⊥)\s*"
+    rf"(?:(?:mặt\s+phẳng(?:\s+nghiêng)?|mp)\s*)?\((?P<plane>{_PTS3_6})\)\s*(?:tại|ở)\s+(?:(?:điểm|chân)\s+)?(?P<img>{_PT}))(?![\w'])",
+    _RE_IU,
+)
+_RX_PROJ_PLANE_GOAL_NAMED = re.compile(
+    rf"(?P<full>(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+hình\s+chiếu(?:\s+vuông\s+góc)?\s+(?P<img>{_PT})\s+của\s+"
+    rf"(?:điểm\s+|đỉnh\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+"
+    rf"(?:(?:mặt\s+phẳng(?:\s+nghiêng)?|mp)\s*)?(?:\((?P<plane>{_PTS3_6})\)|(?P<day>(?:mặt\s+phẳng\s+|mặt\s+)?đáy)))(?![\w'])",
+    _RE_IU,
+)
 _RX_S112 = re.compile(rf"(?P<full>hình\s+chiếu\s+(?:vuông\s+góc\s+)?của\s+(?:điểm\s+)?(?P<src>{_PT})\s+(?:lên|trên|xuống)\s+"
         rf"(?:(?:mặt\s+phẳng\s+|mp\s*)?\((?P<plane>{_PTS3_6})\)|(?:mặt\s+phẳng\s+)?(?P<day>đáy))\s+(?:là|trùng\s+với)\s+"
         rf"(?P<desc>(?:điểm\s+)?(?P<dk>trọng\s+tâm|trung\s+điểm)\s+(?P<img>{_PT})\s+(?:của\s+)?"
@@ -6201,6 +6336,10 @@ _RX_S166 = re.compile(rf"(?P<full>(?:(?:tính|tìm|xác\s+định)\s+)?(?:khoả
 _RX_S167 = re.compile(r"\s+(?:đến|tới|xuống)\s+", _RE_IU)
 _RX_S168 = re.compile(r"(?:tính|tìm|xác\s+định)\b", re.IGNORECASE)
 _RX_S169 = re.compile(rf"(?P<full>(?:(?:tính|tìm|xác\s+định)\s+)?(?:khoảng\s+cách|k/c)\s+giữa\s+(?:hai\s+đường\s+thẳng(?:\s+chéo\s+nhau)?\s+|hai\s+mặt\s+phẳng\s+)?(?P<body>.+?)){_NEXT_GOAL_LOOKAHEAD}", _RE_IU)
+_RX_DIST_SHORTHAND = re.compile(
+    rf"(?P<full>(?:(?:tính|tìm|xác\s+định)\s+)?(?:(?:khoảng\s+cách|k/c)\s+)?(?-i:d)\s*\(\s*(?P<op1>[^,;()]+|\([^)]+\))\s*[,;]\s*(?P<op2>[^,;()]+|\([^)]+\))\s*\))",
+    _RE_IU,
+)
 _RX_S170 = re.compile(rf"(?:hãy\s+)?(?P<full>(?:tính|tìm|xác\s+định)\s+(?:độ\s+dài\s+)?(?:chiều|đường)\s+cao(?:\s+của\s+(?:(?:hình|khối)\s+)?(?:chóp|tứ\s+diện|lăng\s+trụ)(?:\s+[A-Z0-9'.]+)?)?)(?![\w']){_NEXT_GOAL_LOOKAHEAD}", _RE_IU)
 _RX_S171 = re.compile(rf"(?P<full>(?:Khi\s+đó\s+|Từ\s+đó\s+)?(?:(?:tính|tìm|xác\s+định)\s+)?(?:tỉ|tỷ)\s+số(?:\s+độ\s+dài)?\s+(?P<n>{_PTS2})\s*/\s*(?P<d>{_PTS2}))(?![\w'])", _RE_IU)
 _RX_S172 = re.compile(rf"(?P<full>(?:Khi\s+đó\s+|Từ\s+đó\s+)?(?:(?:tính|tìm|xác\s+định)\s+)(?:(?:(?P<tiso>(?:tỉ|tỷ)\s+số(?:\s+diện\s+tích)?)\s+)?(?P<sn>S\d+)\s*/\s*(?P<sd>S\d+)|(?:(?:tỉ|tỷ)\s+số(?:\s+diện\s+tích)?(?:\s+(?:của|giữa))?\s+)?S\s*(?:_|\()?\s*(?P<n1>{_PTS3_6})\s*\)?\s*/\s*S\s*(?:_|\()?\s*(?P<d1>{_PTS3_6})\s*\)?|(?:tỉ|tỷ)\s+số\s+diện\s+tích(?:\s+(?:của|giữa))?\s+(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<n2>{_PTS3_6})\s+(?:và|với|trên|so\s+với)\s+(?:diện\s+tích(?:\s+của)?\s+)?(?:(?:tam\s+giác|tứ\s+giác|đa\s+giác|hình\s+\w+)\s+)?(?P<d2>{_PTS3_6})))(?![\w'])", _RE_IU)

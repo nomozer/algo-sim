@@ -2369,6 +2369,7 @@ export function resolveSolidFaceDuplicateCarrierPolygons(
       (curFStepFace?.created_ids ?? []).includes(mp.id)
       || (curFStepFace?.focus_ids ?? []).includes(mp.id)
       || (curFStepFace?.highlighted_ids ?? []).includes(mp.id)
+      || (curFStepFace?.reused_ids ?? []).includes(mp.id)
       || scene.objects.some(
         (x) =>
           presentIds.has(x.id)

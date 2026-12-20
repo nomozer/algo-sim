@@ -12,6 +12,7 @@ import supplementalArchetypes from "./scene3d-regression-archetypes-fixtures.jso
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
   anchorOfGeometryStep,
+  certifiedHybridGivenDimensions,
   geometryStepCount,
   geometryTimeline,
   isObjectActiveAtStepByContract,
@@ -67,6 +68,7 @@ import {
   resolveEffectiveHiddenAux,
   resolveLineDisplaySpan,
   resolvePlaneSectionVisibility,
+  resolveSolidFaceDuplicateCarrierPolygons,
   resolveSphereReferenceGreatCirclePolicy,
   resolveStepVisualRoles,
   resolveVerifiedAngleArcs,
@@ -2093,5 +2095,85 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     const hiddenAt3 = auxiliaryHiddenAt(scene, 3, false, null);
     const rolesAt3 = resolveStepVisualRoles(scene, 3, { auxiliaryShown: false, selectedId: null });
     expect(resolveEffectiveHiddenAux(scene, 3, hiddenAt3, rolesAt3).has("aux_reappear")).toBe(false);
+  });
+
+  it("reads certified_given_dimensions on canonical library samples through the unified given pipeline and keeps active solid-face carriers tinted via reused_ids", () => {
+    const sample3 = (advancedSamplesData as unknown as { samples: { id: string; envelope: { scene3d: Scene3D } }[] })
+      .samples.find((s) => s.id === "khoang-cach-diem-mat-phang-nghieng")!;
+    const sc3 = sample3.envelope.scene3d;
+    const givenDims = certifiedHybridGivenDimensions(sc3);
+    expect(givenDims.map((d) => `${d.notation}=${d.valueDisplay}`)).toEqual(["AB=3", "BC=4", "SA=6"]);
+    expect(sc3.base_right_angles?.length).toBe(1);
+    expect(sc3.base_right_angles?.[0]?.vertex_id).toBe("B");
+
+    const sample6 = (advancedSamplesData as unknown as { samples: { id: string; envelope: { scene3d: Scene3D } }[] })
+      .samples.find((s) => s.id === "lang-tru-tam-giac-thiet-dien")!;
+    expect(sample6.envelope.scene3d.base_right_angles?.length).toBe(1);
+    expect(sample6.envelope.scene3d.equal_segment_marks?.length).toBeGreaterThanOrEqual(3);
+
+    // Bounded solid-face carrier stays tinted during the following step that reuses it ("Trong (SAB), kẻ AH ⊥ SB")
+    const faceScene: Scene3D = {
+      free_objects: ["A", "B", "C", "S"],
+      objects: [
+        { id: "A", type: "point3", render: "point_marker", label: "A", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "B", type: "point3", render: "point_marker", label: "B", origin: "given", producer: null, depends: [], xyz: ["3", "0", "0"] },
+        { id: "C", type: "point3", render: "point_marker", label: "C", origin: "given", producer: null, depends: [], xyz: ["3", "4", "0"] },
+        { id: "S", type: "point3", render: "point_marker", label: "S", origin: "given", producer: null, depends: [], xyz: ["0", "0", "6"] },
+        {
+          id: "solid_main",
+          type: "solid",
+          render: "mesh",
+          label: "S.ABC",
+          origin: "given",
+          producer: null,
+          depends: ["A", "B", "C", "S"],
+          vertex_ids: ["A", "B", "C", "S"],
+          vertices: [["0", "0", "0"], ["3", "0", "0"], ["3", "4", "0"], ["0", "0", "6"]],
+          faces: [[0, 1, 2], [0, 1, 3], [1, 2, 3], [2, 0, 3]],
+        },
+        {
+          id: "base_poly_ABC",
+          type: "polygon3",
+          render: "polygon",
+          label: "(ABC)",
+          origin: "given",
+          producer: null,
+          depends: ["A", "B", "C"],
+          surface_role: "BASE_REGION",
+          vertex_ids: ["A", "B", "C"],
+          vertices: [["0", "0", "0"], ["3", "0", "0"], ["3", "4", "0"]],
+        },
+        {
+          id: "plane_aux_S_A_B",
+          type: "plane3",
+          render: "surface",
+          label: "Mặt bên (SAB)",
+          notation: "(SAB)",
+          origin: "derived",
+          producer: "perp_face_altitude_witness",
+          depends: ["S", "A", "B"],
+          surface_role: "SOLID_FACE",
+          visual_role: "solid_face_plane",
+          coincides_with_solid_face: true,
+          point: ["0", "0", "0"],
+          normal: ["0", "1", "0"],
+          visibility_lifecycle: { first_step: 1, hide_after_step: null, active_steps: [1, 2], active_windows: [[1, 2]] },
+        },
+      ],
+      events: [
+        { step_index: 0, action: "CREATE", object: "solid_main", objects: ["A", "B", "C", "S", "base_poly_ABC", "solid_main"], depends: [], explanation: "Dựng S.ABC." },
+        { step_index: 1, action: "CREATE", object: "plane_aux_S_A_B", objects: ["plane_aux_S_A_B"], depends: ["S", "A", "B"], explanation: "Xét mặt (SAB)." },
+        { step_index: 2, action: "STEP", object: "A", objects: ["A"], depends: ["plane_aux_S_A_B"], explanation: "Trong (SAB), kẻ AH ⊥ SB." },
+      ],
+      formation: {
+        steps: [
+          { step_index: 0, visible_ids: ["A", "B", "C", "S", "base_poly_ABC", "solid_main"], focus_ids: ["solid_main"], created_ids: ["A", "B", "C", "S", "base_poly_ABC", "solid_main"], readout_ids: [], learner_text: "Dựng S.ABC." },
+          { step_index: 1, visible_ids: ["A", "B", "C", "S", "base_poly_ABC", "solid_main", "plane_aux_S_A_B"], focus_ids: ["plane_aux_S_A_B"], created_ids: ["plane_aux_S_A_B"], readout_ids: [], learner_text: "Xét mặt (SAB)." },
+          { step_index: 2, visible_ids: ["A", "B", "C", "S", "base_poly_ABC", "solid_main", "plane_aux_S_A_B"], focus_ids: ["A"], created_ids: [], reused_ids: ["plane_aux_S_A_B"], readout_ids: [], learner_text: "Trong (SAB), kẻ AH ⊥ SB." },
+        ],
+      },
+    };
+    const overlaysAt2 = resolveSolidFaceDuplicateCarrierPolygons(faceScene, 2, null);
+    expect(overlaysAt2.some((ov) => ov.planeId === "plane_aux_S_A_B")).toBe(true);
   });
 });

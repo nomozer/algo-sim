@@ -834,8 +834,17 @@ def _format_base_given_phrase(
                     s2 = _edge_symbol_in_problem_text(problem_text, vk, v2) or f"{vk}{v2}"
                     if 0 <= problem_text.find(s2) < problem_text.find(s1):
                         s1, s2 = s2, s1
+                    is_src_right_iso = (
+                        shape_vi == "tam giác vuông cân"
+                        and (
+                            not problem_text
+                            or bool(re.search(r"\bvuông\s+cân\b|\bcân\s+(?:tại|ở)\b", problem_text, re.IGNORECASE))
+                            or len(given_parts) >= 2
+                        )
+                    )
+                    rt_phrase = "vuông cân tại" if is_src_right_iso else "vuông tại"
                     return (
-                        f"Dựng tam giác {base_sym} vuông tại {vk}{_with([' và '.join(given_parts)] if given_parts else [], ', ')}.",
+                        f"Dựng tam giác {base_sym} {rt_phrase} {vk}{_with([' và '.join(given_parts)] if given_parts else [], ', ')}.",
                         "",
                     )
         data = ", ".join([*given_parts, *([angle_clause] if angle_clause else [])])
@@ -3506,7 +3515,12 @@ def detect_perp_face_altitude_witness(
                                 f_ids = [next((pid for pid, pv in frame.points.items() if pv == v), None) for v in fv]
                                 if all(f_ids):
                                     face_lbl = "(" + "".join(_norm_disp(str(x), names) for x in f_ids) + ")"
-                                    aux_plane_spec = None  # the solid face is already drawn: no extra plane sheet
+                                    # Keep bounded solid-face carrier spec so renderer tints the existing solid face
+                                    # (SOLID_FACE / solid_face_plane) without emitting a detached AUXILIARY_PLANE sheet.
+                                    aux_plane_spec["is_solid_face"] = True
+                                    aux_plane_spec["label"] = face_lbl
+                                    aux_plane_spec["vertex_ids"] = [str(x) for x in f_ids]
+                                    aux_plane_spec["vertices_xyz"] = [vec3_to_rational_list(v) for v in fv]
                                 break
                         step1_text = f"Xác định mặt phẳng phụ {aux_lbl}."
                         step1_sub = f"Mặt phẳng phụ {aux_lbl}: {orth_edge_s} ⊥ {aux_lbl} tại {anc_s}."
