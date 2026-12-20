@@ -61,7 +61,7 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 
 ### 4.3. Chính sách Kiểm thử & Tài nguyên Tạm
 - Định nghĩa bốn tầng `IMPACT_GATE_PASS` (T0), `DOMAIN_GATE_PASS` (T1), `WAVE_GATE_PASS` (T2), `FULL_PRODUCT_GATE_PASS` (T3) và quy tắc **không bao giờ được chọn 0 test** xem tại [`development/testing.md`](development/testing.md).
-- Bổ sung regression test vào suite miền hiện có thay vì tạo file test theo tên session; không nới lỏng assertion; tách biệt ranh giới nghiên cứu `H-1` và ứng viên đã đóng băng. Fixture chạy test nằm ở `tests/fixtures/geometry/` (`preview/`, `runs/`, `probes/`), tiện ích đánh giá ở `backend/scripts/eval_tools/`, còn đầu ra script ghi về `<storage_root>/evidence/script-runs/`.
+- Bổ sung regression test vào suite miền hiện có thay vì tạo file test theo tên session; không nới lỏng assertion; tách biệt ranh giới nghiên cứu `H-1` và ứng viên đã đóng băng. Fixture chạy test được tổ chức theo miền chức năng dưới `tests/fixtures/geometry/` (`solids/`, `parsing/`, `planning/`, `presentation/`, `rendering/`, `integration/`, `research/`, `preview/`, `probes/`), tiện ích đánh giá theo miền chức năng dưới `backend/scripts/eval_tools/` (`geometry/`, `parsing/`, `planning/`, `presentation/`, `integration/`, `research/` — không duy trì cây `runs/` lịch sử), còn đầu ra script ghi về `<storage_root>/evidence/script-runs/`.
 
 ---
 

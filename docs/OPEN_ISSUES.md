@@ -37,7 +37,7 @@
 
 ### ISSUE-RESEARCH-LEARNING-EFFECTIVENESS — Xác nhận hiệu quả học tập trên lớp
 - Nghiệm thu kỹ thuật (hình học, phụ thuộc, hiển thị 3D, lịch sử, hồi quy) không đồng nghĩa xác nhận hiệu quả học tập; đánh giá hiệu quả sư phạm cần thực nghiệm độc lập với giáo viên và học sinh.
-- `VACL_MODE = "off"` (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`); `3` template C21 trong `tests/fixtures/geometry/runs/hybrid-master-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
+- `VACL_MODE = "off"` (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`); `3` template C21 trong `tests/fixtures/geometry/integration/hybrid-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
 
 ### ISSUE-OPS-DOCKER-GATE-E — Cổng Docker Linux `4c/4G` (`Gate E`)
 - **PostgreSQL 16 thực (`Gate C`) đã đóng đạt `22/22 PASS`** trên máy cục bộ qua nhị phân PostgreSQL 16 cô lập (`.superpowers/pgsql16`, `alembic upgrade head` tới `d3f8b2a1c6e4`, `alembic check` sạch, restart durability và concurrency).

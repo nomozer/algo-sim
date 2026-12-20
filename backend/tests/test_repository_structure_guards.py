@@ -17,8 +17,6 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 BACKEND = REPO / "backend"
-# Frozen per-run tools: they are evidence of the run that used them and keep their names and code.
-FROZEN_RUN_TOOLS = "backend/scripts/eval_tools/runs/"
 
 
 def _working_files(*prefixes: str) -> list[str]:
@@ -28,7 +26,7 @@ def _working_files(*prefixes: str) -> list[str]:
     ).stdout
     return [
         p for p in out.decode("utf-8").split("\0")
-        if p and not p.startswith(FROZEN_RUN_TOOLS) and (REPO / p).is_file()
+        if p and (REPO / p).is_file()
     ]
 
 
@@ -296,6 +294,10 @@ _RETIRED_OBSOLETE_PATHS = (
     "docs/evaluation/semantic-benchmark/pilot-results-3/sealed_summary.json",
     "backend/scripts/eval_tools/runs/geometry-construction-soundness-maturation/tools/evaluate_soundness_maturation.py",
     "tests/fixtures/geometry/probes/geometry-demo/envelope.json",
+    # Technical debt closure §3: dismantled legacy campaign `runs/` trees & verified zero-caller artifacts
+    "backend/scripts/audit_geometry_capability.py",
+    "tests/fixtures/geometry/probes/clean-baseline-v1/SEAL.json",
+    "tests/fixtures/geometry/runs/hybrid-v2-after-main-integration/full-t3/receipt.json",
 )
 
 
@@ -334,6 +336,17 @@ def test_removed_import_detector_sees_both_import_forms():
 def test_retired_obsolete_paths_do_not_reappear():
     reappeared = [rel for rel in _RETIRED_OBSOLETE_PATHS if (REPO / rel).exists()]
     assert reappeared == [], f"Retired obsolete paths reappeared: {reappeared}"
+
+
+def test_legacy_runs_trees_are_dismantled_and_do_not_reappear():
+    """Campaign-based `runs/` directory trees must stay dismantled in active `main` (`docs/evaluation/RUN_NAMING.md`)."""
+    forbidden_dirs = (
+        "tests/fixtures/geometry/runs",
+        "backend/scripts/eval_tools/runs",
+        "tests/fixtures/geometry/probes/clean-baseline-v1",
+    )
+    present = [rel for rel in forbidden_dirs if (REPO / rel).exists()]
+    assert present == [], f"Legacy campaign runs/obsolete trees reappeared: {present}"
 
 
 # A campaign code in an active file name: candidate/session/phase/wave/cycle/version numbers, `w07`, `c176`, `v943`, `phase-b-`.

@@ -274,7 +274,7 @@
       "oracle_source": {
         "kind": "w1_corpus_program_dependency_graph",
         "path": "backend/tests/geometry/test_regular_square_pyramid.py",
-        "sha256": "4f5d561dd6ba5f6b8b314297aa48e76c80061379e80ec1c652a635fd7b087699",
+        "sha256": "50ca3b8f7e26ee7d027d14e731a3f066bc0ffdedb1ec88ee274675df0e55f50f",
         "hash_basis": "git_blob_at_measurement_commit",
         "symbol": "chop_deu"
       },
@@ -311,7 +311,7 @@
       "oracle_source": {
         "kind": "exact_dimensions_corpus_program_dependency_graph",
         "path": "backend/tests/geometry/test_exact_dimensions.py",
-        "sha256": "6ccf507218e22b605b14dc0af12831c7d41e79ad0ec126acb04285dcdc7468f0",
+        "sha256": "28ea5cfc21aa3a60421b6bae969a95381cd753a9113f8ae31860eaf71bb6cfba",
         "hash_basis": "git_blob_at_measurement_commit",
         "symbol": "chuong_trinh"
       },

@@ -22,7 +22,7 @@
 - **Làm việc đồng thời.** Kiểm tra working tree và diff trước khi sửa. Với file đang có người phụ trách, chờ bàn giao trước khi sửa hoặc đổi tên, đồng thời tiếp tục phần độc lập.
 - **Staging Allowlist:** Luôn dùng `git add <file>` cụ thể (cấm `git add .` / `-A`); kiểm `git diff --cached --name-only` trước khi commit.
 - **Nhánh & Lịch sử:** Làm việc trên nhánh được chỉ định; không merge `main`, không push và không sửa lịch sử (`commit --amend`, `rebase`, force-push) khi chưa được Owner cho phép rõ ràng.
-- **Run & Branch Naming:** Đặt tên run/branch theo chức năng/vấn đề, không tạo nhánh/báo cáo theo từng lần thử (`W1`/`W2`) trừ tài liệu lịch sử cần giữ nguyên theo [`docs/evaluation/RUN_NAMING.md`](docs/evaluation/RUN_NAMING.md).
+- **Run & Branch Naming:** Đặt tên run/branch theo chức năng/vấn đề, không tạo nhánh/báo cáo hay cây thư mục mã/fixture hoạt động theo chiến dịch (`W1`/`W2`, `runs/`, `cycleN`, `candidate_NNN`); danh tính bằng chứng nghiên cứu đóng băng được bảo toàn qua commit bất biến và [`docs/evaluation/RUN_NAMING.md`](docs/evaluation/RUN_NAMING.md).
 
 ---
 

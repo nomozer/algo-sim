@@ -37,18 +37,21 @@ def schema_code(payload):
     return None
 
 
-def _registered_file(name):
-    """Data stayed under tests/fixtures; the run's .py tools moved to backend/scripts/eval_tools (C176 decoupling)."""
+def _registered_bytes(name: str) -> bytes:
+    """Data lives under tests/fixtures; retired pre-cutover generator scripts are verified from frozen git history."""
     p = D1 / name
     if p.exists():
-        return p
-    rel = D1.relative_to(F.RUN.parents[1]).as_posix()  # runs/<run>/...
-    return F.RUN.parents[4] / 'backend' / 'scripts' / 'eval_tools' / rel / name
+        return p.read_bytes()
+    from scripts.eval_tools.legacy_paths import git_show_at
+    root = F.RUN.parents[4]
+    rel = D1.relative_to(F.RUN.parents[1]).as_posix()
+    tool_rel = f"backend/scripts/eval_tools/{rel}/{name}"
+    return git_show_at(root, "7eae776c8", tool_rel.replace("backend/scripts/eval_tools/parsing/ratio-projection-language-grounding/", "backend/scripts/eval_tools/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/"))
 
 
 def test_cases_are_registered():
     for name, sha in REG['sha256_lf'].items():
-        assert hashlib.sha256(_registered_file(name).read_bytes().replace(b'\r\n', b'\n')).hexdigest() == sha, name
+        assert hashlib.sha256(_registered_bytes(name).replace(b'\r\n', b'\n')).hexdigest() == sha, name
 
 
 # ── CIC-D1-A/B: scope keys inside a geometric target are refused at the schema, on /1 and /2 ────────────────────────
