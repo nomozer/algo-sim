@@ -1,12 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { createServer } from "vite";
+
+// No AXO_TEST_URL: serve the source on an ephemeral port, so the test owns its server and never collides with :3000.
+async function appUrl() {
+  if (process.env.AXO_TEST_URL) return { url: process.env.AXO_TEST_URL, close: async () => {} };
+  const server = await createServer({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    server: { host: "127.0.0.1", port: 0 },
+    logLevel: "silent",
+  });
+  await server.listen();
+  return { url: `${server.resolvedUrls.local[0].replace(/\/$/, "")}/app`, close: () => server.close() };
+}
 
 test("attachment draft survives viewport resize and scrollbar thumb tracks content", async () => {
+  const app = await appUrl();
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(process.env.AXO_TEST_URL ?? "http://localhost:3001/app");
+    await page.goto(app.url);
     const file = (i) => ({ name: `test-${i}.docx`, mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: Buffer.from(`file-${i}`) });
     const measure = () => page.evaluate(() => ({
       count: document.querySelectorAll(".file-preview-card").length,
@@ -27,5 +42,6 @@ test("attachment draft survives viewport resize and scrollbar thumb tracks conte
     assert.ok(resized.thumb > 0 && resized.thumb < added.thumb && added.thumb < initial.thumb);
   } finally {
     await browser.close();
+    await app.close();
   }
 });

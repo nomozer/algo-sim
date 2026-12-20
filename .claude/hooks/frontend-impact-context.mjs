@@ -1,5 +1,5 @@
 /**
- * code-index-guard.mjs — SO ĐỒ SỞ HỮU & BÁN KÍNH ẢNH HƯỞNG TRƯỚC KHI SỬA `frontend/src`.
+ * frontend-impact-context.mjs — SO ĐỒ SỞ HỮU & BÁN KÍNH ẢNH HƯỞNG TRƯỚC KHI SỬA `frontend/src`.
  *
  * Khi sửa module dưới `frontend/src/**` (`.ts` · `.tsx` · `.css`), guard không chặn luồng
  * làm việc (luôn exit 0) mà cung cấp ngữ cảnh sở hữu từ các tài liệu sống chuẩn tắc

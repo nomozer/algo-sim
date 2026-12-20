@@ -2,7 +2,7 @@
 // library, history and a 3D simulation route, in a FRESH context at desktop and phone width: tab title, the icon link and
 // what it serves (status, content type, SHA-256), the header logo, any visible "AlgoSim", failed requests and console
 // errors; then a reload and an in-app navigation (title follows the view). Screenshots of each page and of the icon.
-// Usage: node scripts/axo-branding-browser-check.mjs --dist <dir> --out <fresh dir> [--expect-axo]
+// Usage: node scripts/check-browser-branding.mjs --dist <dir> --out <fresh dir> [--expect-axo]
 // Without --expect-axo it only records (used for the "before" build). 0 model calls.
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';

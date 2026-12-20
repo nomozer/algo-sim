@@ -23,11 +23,12 @@
  * số lần gọi camera-fit và số lần guard kích hoạt là hàm trong closure. Chúng
  * chỉ được SUY từ bước nhảy của ma trận, và phải đọc đúng như một suy luận.
  */
-import { createServer } from "node:http";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, resolve, extname } from "node:path";
 import { BrowserSession, sleep } from "./browser-runner.mjs";
+import { phucVu } from "./scene3d-orbit-gate.mjs";
+import { assertDistHasTestHooks } from "./test-hooks-dist.mjs";
 
 const CO = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, ds) => {
   if (x.startsWith("--")) a.push([x.slice(2), ds[i + 1]?.startsWith("--") ? true : ds[i + 1] ?? true]);
@@ -46,37 +47,6 @@ const NHAN = CO.nhan ?? "candidate";
 const LAP = Number(CO.lap ?? 5);
 const RA = resolve(CO.ra ?? join(GOC, "tests", "fixtures", "geometry", "probes", "scene3d-interaction-smoothness"));
 const TAGS = (CO.ca ?? "p1,p6,p7").split(",");
-
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
-  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
-  ".woff2": "font/woff2", ".ico": "image/x-icon" };
-
-function phucVu(thuMuc) {
-  return new Promise((res) => {
-    const sv = createServer((rq, rp) => {
-      let p = decodeURIComponent(rq.url.split("?")[0]);
-      if (p === "/") p = "/index.html";
-      let f = join(thuMuc, p);
-      if (!existsSync(f) || statSync(f).isDirectory()) {
-        if (extname(p) !== "") { rp.writeHead(404); rp.end("khong co"); return; }
-        f = join(thuMuc, "index.html");
-      }
-      rp.writeHead(200, { "Content-Type": MIME[extname(f)] ?? "application/octet-stream" });
-      rp.end(readFileSync(f));
-    });
-    /* ⚠️ Cổng 0 (hệ tự chọn) thỉnh thoảng ném EACCES trên Windows sau nhiều
-     * phiên Chrome — dải cổng tạm bị chiếm hoặc rơi vào vùng loại trừ của hệ.
-     * Thử tuần tự một dải tường minh thay vì để cả lượt đo chết. */
-    let i = 0;
-    const congs = [0, 8231, 8232, 8233, 8234, 8235, 8236, 8237];
-    const thu = () => {
-      sv.removeAllListeners("error");
-      sv.once("error", () => { i += 1; if (i < congs.length) thu(); });
-      sv.listen(congs[i], "127.0.0.1", () => res({ sv, cong: sv.address().port }));
-    };
-    thu();
-  });
-}
 
 /* ─────────── móc đo, tiêm TRƯỚC mọi script của trang ───────────
    ⚠️ Không dùng backtick trong chuỗi này. */
@@ -333,7 +303,8 @@ async function motCa(sess, fx, { rong, cao }) {
 
 export async function chay() {
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: GOC }).toString().trim();
-  execFileSync("npm", ["run", "build"], { cwd: FE, stdio: "pipe", shell: true, timeout: 600000 });
+  execFileSync("npm", ["run", "build"], { cwd: FE, stdio: "pipe", shell: true, timeout: 600000, env: { ...process.env, VITE_ENABLE_TEST_HOOKS: "1" } });
+  assertDistHasTestHooks(DIST);
   const { sv, cong } = await phucVu(DIST);
   const kq = { nhan: NHAN, commit, chay_luc: new Date().toISOString(), lap: LAP, luot: [] };
   try {

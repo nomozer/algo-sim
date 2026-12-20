@@ -2,8 +2,9 @@
 // presentation and (2) statement / title / Scene3D / steps on screen always belong to the open record
 // across sample routes, history, same-title problems, reload, A→B→A, rapid switching, playback and
 // Back/Forward; plus responsive widths and REAL Chrome page zoom 110% (browser zoom preference, no DPR emulation).
-// Usage: node scripts/axo-scene-consistency-browser-check.mjs --dist <dir> --out <fresh dir> [--headed]
+// Usage: node scripts/scene-consistency-browser-check.mjs --dist <dir> --out <fresh dir> [--headed]
 import { chromium } from 'playwright';
+import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';
@@ -12,6 +13,7 @@ import assert from 'node:assert/strict';
 
 const arg = (key, fallback) => process.argv.includes(key) ? process.argv[process.argv.indexOf(key) + 1] : fallback;
 const dist = resolve(arg('--dist', 'dist'));
+assertDistHasTestHooks(dist);
 const out = resolve(arg('--out'));
 const headless = !process.argv.includes('--headed');
 if (existsSync(out)) throw Error('Fresh output directory required');

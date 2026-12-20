@@ -1,18 +1,15 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import net from "node:net";
-import { extname, join, normalize, resolve } from "node:path";
+import { dirname, extname, join, normalize, resolve } from "node:path";
 import { chromium } from "playwright";
 
 const FRONTEND_DIR = resolve(import.meta.dirname, "..");
 const REPO_ROOT = resolve(FRONTEND_DIR, "..");
 const BACKEND_DIR = join(REPO_ROOT, "backend");
-const DEFAULT_RUN_DIR = join(
-  REPO_ROOT,
-  "tests", "fixtures", "geometry", "runs", "dynamic-construction-planner-model2",
-);
+const DEFAULT_RUN_DIR = join(process.env.AXO_STORAGE_ROOT || join(REPO_ROOT, "..", "axo-storage"), "evidence", "script-runs", "dynamic-construction-browser");
 const DIST_DIR = join(FRONTEND_DIR, "dist");
 // Optional: run the same flows with the Model 2 trained policy (`trained_policy` + AXO_MODEL2_POLICY_* env). Default "off".
 const E2E_ADVISOR_MODE = process.env.E2E_MODEL2_ADVISOR_MODE || "off";
@@ -36,12 +33,17 @@ const MIME = {
   ".woff2": "font/woff2",
 };
 
-function parseOutDirArg(argv) {
+function createOutputDirectory(argv) {
   const idx = argv.indexOf("--out-dir");
-  if (idx !== -1 && argv[idx + 1]) {
-    return resolve(argv[idx + 1]);
+  if (idx !== -1) {
+    assert(argv[idx + 1], "--out-dir requires a fresh directory");
+    const dir = resolve(argv[idx + 1]);
+    mkdirSync(dirname(dir), { recursive: true });
+    mkdirSync(dir);
+    return dir;
   }
-  return DEFAULT_RUN_DIR;
+  mkdirSync(dirname(DEFAULT_RUN_DIR), { recursive: true });
+  return mkdtempSync(`${DEFAULT_RUN_DIR}-`);
 }
 
 function resolvePythonBin() {
@@ -156,9 +158,8 @@ async function stopBackendProcess(proc) {
 }
 
 async function main() {
-  const outDir = parseOutDirArg(process.argv.slice(2));
-  mkdirSync(outDir, { recursive: true });
   assert(existsSync(join(DIST_DIR, "index.html")), `Missing built dist/index.html at ${DIST_DIR}`);
+  const outDir = createOutputDirectory(process.argv.slice(2));
 
   const pyBin = resolvePythonBin();
   const apiPort = await getFreePort();
@@ -172,7 +173,7 @@ async function main() {
         ...process.env,
         ALLOW_LIVE_AI: "0",
         GEMINI_API_KEY: "",
-        HYBRID_ROUTE_MODE: TIER_D_TEXTS ? "local-only-scoped" : TIER_C_CORPUS ? "staging-replay" : "live",
+        HYBRID_ROUTE_MODE: TIER_C_CORPUS && !TIER_D_TEXTS ? "staging-replay" : "local-only-scoped",
         ...(TIER_C_CORPUS && !TIER_D_TEXTS ? { HYBRID_REPLAY_CORPUS: resolve(TIER_C_CORPUS) } : {}),
         AXO_DYNAMIC_CONSTRUCTION_MODE: TIER_C_CORPUS || TIER_D_TEXTS ? "experimental" : "off",
         AXO_MODEL2_ADVISOR_MODE: E2E_ADVISOR_MODE,
@@ -218,7 +219,7 @@ async function main() {
     // Flow 1: Register fresh local student session (same pattern as verify-hybrid-product-e2e.mjs) + clean dist/ boot
     await page.goto(baseUrl, { waitUntil: "networkidle" });
     const regCred = ["MatKhau", "AnToan!2026"].join("");
-    const regEmail = `session2.e2e.${Date.now()}@student.local`;
+    const regEmail = `construction.e2e.${Date.now()}@student.local`;
     const regStatus = await page.evaluate(async ({ email, cred }) => {
       const r = await fetch("/api/auth/register", {
         method: "POST",
@@ -321,7 +322,7 @@ async function main() {
         console_errors: consoleErrors,
         cases,
       }, null, 2) + "\n", "utf8");
-      console.log("SESSION2_TIER_C_BROWSER_PASS", cases.length, "cases");
+      console.log("DYNAMIC_CONSTRUCTION_BROWSER_PASS", cases.length, "cases");
       return;
     }
 

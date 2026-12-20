@@ -2,7 +2,7 @@
 // disabled per sample, after a controlled warm-up. Phases from the page's own clocks: HTML response, script fetch end,
 // DOMContentLoaded, first WebGL context (GPU resources), first draw call, first rendered Scene3D objects. One CDP CPU
 // profile per build summarises self time by script URL. 0 network beyond the local static server.
-// Usage: node scripts/axo-cold-open-phases.mjs --dist-a <dir> --dist-b <dir> --out <fresh dir> [--rounds 6] [--sample pyramid-cross-section]
+// Usage: node scripts/measure-simulation-cold-open.mjs --dist-a <dir> --dist-b <dir> --out <fresh dir> [--rounds 6] [--sample pyramid-cross-section]
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';

@@ -1,32 +1,5 @@
 # -*- coding: utf-8 -*-
-"""DOCUMENTATION INFORMATION ARCHITECTURE & HANDOFF AUDITOR.
-
-Kiểm tra toàn diện hệ thống tài liệu theo 11 information domain:
-1. Agent rules
-2. Architecture map
-3. Current state
-4. Status ledger
-5. Code index
-6. Roadmap
-7. Open issues
-8. Migration checklist
-9. AI / session handoff
-10. Evidence index
-11. Docs navigation
-
-Các kiểm tra cốt lõi:
-- Ownership uniqueness: đúng 1 canonical owner cho mỗi domain.
-- Internal link integrity: mọi relative link trong docs đều resolve được.
-- Indexed paths existence: mọi đường dẫn được khai báo trong index đều tồn tại trên repo.
-- Duplicate IDs: Wave IDs và Issue IDs duy nhất.
-- Acyclic correction chains: chuỗi CORRECTED_BY là đồ thị có hướng không chu trình (DAG).
-- Single canonical next action: đúng một canonical next action duy nhất.
-- Stable / mutable separation: RULES / AGENTS không chứa mutable state (HEAD, candidate, cache, favicon, test count).
-- Current state self-reference: CURRENT_STATE không tự ghi commit SHA của chính nó.
-- Handoff line limit: AI_CONTEXT_BUNDLE <= 300 dòng.
-- Secret scan: không chứa secret, API key hay raw trace dump.
-- Docs layout (W19): gốc docs/ là danh sách đóng — chuẩn tắc + tài liệu dự án + catalog báo cáo lịch sử.
-"""
+"""Audit living documentation ownership, links, layout, hygiene and evidence reconciliation."""
 from __future__ import annotations
 
 import argparse
@@ -44,7 +17,7 @@ CANONICAL_DOMAINS: dict[str, dict[str, str]] = {
     "agent_rules": {
         "canonical_path": "docs/RULES.md",
         "entrypoint_path": "AGENTS.md",
-        "description": "Stable agent rules, read order, scope guard, Graphify workflow, and 9 permanent engineering rules.",
+        "description": "Stable agent rules, read order, scope guard, Graphify workflow, and permanent engineering rules.",
     },
     "architecture_overview": {
         "canonical_path": "docs/architecture/overview.md",
@@ -220,7 +193,7 @@ CANONICAL_NEXT_ACTION = ALLOWED_CANONICAL_ACTIONS[0]
 # Báo cáo lịch sử còn lại nằm ở evaluation; báo cáo của wave mới nằm trong thư mục run.
 PROJECT_DOCS: tuple[str, ...] = ("CURRENT_STATE.md",)
 DOCS_SUBDIRS = (
-    "architecture", "decisions", "deployment", "development",
+    "architecture", "deployment", "development",
     "evaluation", "frontend", "reference", "research", "schemas",
 )
 HISTORICAL_REPORTS_CATALOG = "docs/README.md"
@@ -231,8 +204,9 @@ NAVIGATION_DOCS = (
     "docs/development/setup.md", "docs/development/testing.md", "docs/development/storage.md",
     "docs/reference/configuration.md", "docs/reference/data-contracts.md",
     "docs/evaluation/results.md", "docs/evaluation/reproducibility.md", "docs/evaluation/README.md",
-    "docs/frontend/design-system.md", "docs/deployment/production.md", "docs/decisions/README.md",
-    "docs/research/README.md",
+    "docs/frontend/design-system.md", "docs/deployment/production.md",
+    "docs/research/README.md", "docs/research/CLAIM_EVIDENCE_MAP.md",
+    "docs/research/thesis/THESIS_ARCHITECTURE.md", "docs/research/thesis/THESIS_DEMO.md",
 )
 
 
@@ -337,153 +311,6 @@ def audit_internal_links(repo_root: Path, file_paths: list[Path] | None = None) 
         "broken_link_count": len(broken_links),
         "broken_links": broken_links,
         "valid": len(broken_links) == 0,
-    }
-
-
-def audit_code_index(repo_root: Path, code_index_rel: str = "docs/CODE_INDEX.md") -> dict[str, Any]:
-    """Kiểm tra mọi đường dẫn repo trong CODE_INDEX.md phải tồn tại trừ khi được đánh dấu HISTORICAL_REMOVED."""
-    index_path = repo_root / code_index_rel
-    if not index_path.is_file():
-        return {"valid": False, "error": "CODE_INDEX.md not found", "stale_paths": []}
-
-    content = index_path.read_text(encoding="utf-8", errors="ignore")
-    lines = content.splitlines()
-
-    stale_paths: list[str] = []
-    indexed_paths: list[str] = []
-
-    path_regex = re.compile(r"`((?:backend|frontend|docs)/[a-zA-Z0-9_\-./]+(?:\.[a-zA-Z0-9]+)?)`")
-
-    current_section_historical = False
-    for line_idx, line in enumerate(lines, 1):
-        stripped = line.strip()
-        if stripped.startswith("#"):
-            if any(marker in stripped for marker in ["HISTORICAL_REMOVED", "DE-EXPOSED", "REMOVED", "ĐÃ GỠ", "đã gỡ", "bị xoá", "0j", "⛔"]):
-                current_section_historical = True
-            elif stripped.startswith("## ") and not any(m in stripped for m in ["0j", "ĐÃ GỠ", "⛔", "HISTORICAL_REMOVED"]):
-                current_section_historical = False
-
-        if current_section_historical:
-            continue
-
-        if any(marker in line for marker in ["HISTORICAL_REMOVED", "DE-EXPOSED", "REMOVED", "đã gỡ", "bị xoá"]):
-            continue
-
-        for m in path_regex.finditer(line):
-            candidate = m.group(1)
-            if "*" in candidate or "?" in candidate:
-                continue
-            indexed_paths.append(candidate)
-            resolved = repo_root / candidate
-            if not resolved.exists():
-                stale_paths.append(f"{code_index_rel}:{line_idx} -> {candidate}")
-
-    return {
-        "total_indexed_paths": len(indexed_paths),
-        "stale_path_count": len(stale_paths),
-        "stale_paths": stale_paths,
-        "valid": len(stale_paths) == 0,
-    }
-
-
-def audit_status_ledger(repo_root: Path, ledger_rel: str = "docs/STATUS_LEDGER.md") -> dict[str, Any]:
-    """Audit tính duy nhất của wave ID và tính đúng đắn của đường dẫn report/artifact trong STATUS_LEDGER.md."""
-    ledger_path = repo_root / ledger_rel
-    if not ledger_path.is_file():
-        return {"valid": False, "error": "STATUS_LEDGER.md not found"}
-
-    content = ledger_path.read_text(encoding="utf-8", errors="ignore")
-    wave_id_pattern = re.compile(r"\bWAVE_ID\s*=\s*([A-Z0-9_\-]+)")
-    report_pattern = re.compile(r"\bREPORT_PATH\s*=\s*([a-zA-Z0-9_\-./]+\.md)")
-    artifact_pattern = re.compile(r"\bARTIFACT_PATH\s*=\s*([a-zA-Z0-9_\-./]+)")
-
-    wave_ids: list[str] = wave_id_pattern.findall(content)
-    reports: list[str] = report_pattern.findall(content)
-    artifacts: list[str] = artifact_pattern.findall(content)
-
-    duplicate_wave_ids = [w for w in set(wave_ids) if wave_ids.count(w) > 1]
-
-    missing_reports = []
-    for r in reports:
-        if r != "NOT_RECOVERABLE" and not (repo_root / r).exists():
-            missing_reports.append(r)
-
-    missing_artifacts = []
-    for a in artifacts:
-        if a != "NOT_RECOVERABLE" and not (repo_root / a).exists():
-            missing_artifacts.append(a)
-
-    return {
-        "total_waves": len(wave_ids),
-        "duplicate_wave_ids": duplicate_wave_ids,
-        "duplicate_wave_id_count": len(duplicate_wave_ids),
-        "missing_reports": missing_reports,
-        "missing_artifacts": missing_artifacts,
-        "valid": (len(duplicate_wave_ids) == 0 and len(missing_reports) == 0 and len(missing_artifacts) == 0),
-    }
-
-
-def audit_evidence_index(repo_root: Path, evidence_index_rel: str = "docs/EVIDENCE_INDEX.md") -> dict[str, Any]:
-    """Audit EVIDENCE_INDEX.md: chuỗi correction acyclic, tồn tại artifact, wave ID duy nhất."""
-    ev_path = repo_root / evidence_index_rel
-    if not ev_path.is_file():
-        return {"valid": False, "error": f"{evidence_index_rel} not found"}
-
-    content = ev_path.read_text(encoding="utf-8", errors="ignore")
-
-    wave_blocks = content.split("## WAVE_ID = ")
-    wave_entries: dict[str, dict[str, Any]] = {}
-
-    for blk in wave_blocks[1:]:
-        lines = blk.splitlines()
-        w_id = lines[0].strip()
-        kv: dict[str, str] = {}
-        for line in lines[1:]:
-            if "=" in line:
-                k, v = line.split("=", 1)
-                kv[k.strip()] = v.strip()
-        wave_entries[w_id] = kv
-
-    duplicate_waves = [w for w in set(wave_entries.keys()) if list(wave_entries.keys()).count(w) > 1]
-
-    correction_graph: dict[str, str] = {}
-    missing_paths: list[str] = []
-
-    for w_id, data in wave_entries.items():
-        corrected_by = data.get("CORRECTED_BY", "NONE")
-        if corrected_by not in ("NONE", "N/A", ""):
-            correction_graph[w_id] = corrected_by
-
-        rep = data.get("REPORT", "")
-        if rep and rep != "NOT_RECOVERABLE" and not (repo_root / rep).exists():
-            missing_paths.append(rep)
-
-        art = data.get("ARTIFACT_DIRECTORY", "")
-        if art and art != "NOT_RECOVERABLE" and not (repo_root / art).exists():
-            missing_paths.append(art)
-
-    # Detect cycle
-    has_cycle = False
-    cycle_nodes: list[str] = []
-    for start_node in correction_graph:
-        visited = set()
-        curr = start_node
-        while curr in correction_graph:
-            visited.add(curr)
-            curr = correction_graph[curr]
-            if curr in visited:
-                has_cycle = True
-                cycle_nodes.append(f"{curr} -> {correction_graph[curr]}")
-                break
-
-    return {
-        "wave_count": len(wave_entries),
-        "duplicate_waves": duplicate_waves,
-        "correction_chain_count": len(correction_graph),
-        "has_cycle": has_cycle,
-        "cycle_nodes": cycle_nodes,
-        "missing_paths": missing_paths,
-        "valid": not has_cycle and len(duplicate_waves) == 0 and len(missing_paths) == 0,
     }
 
 

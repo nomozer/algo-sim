@@ -17,7 +17,7 @@
  *   2. SỔ CHỦ SỞ HỮU DÙNG CHUNG   store.ts → nhiều miền
  *   3. LEO THANG BẢO THỦ          không tra ra ⇒ tầng rộng hơn
  *
- * Guard kiến trúc (`code-index-sync`, `tokens`, `ui-hygiene`) KHÔNG import file
+ * Guard kiến trúc (`graphify-navigation`, `tokens`, `ui-hygiene`) KHÔNG import file
  * bị đổi nên đồ thị import không bao giờ chọn được chúng — chúng phải khai theo
  * sở hữu. Đó là lý do bộ chọn này không dùng `vitest --related` một mình.
  *
@@ -65,7 +65,7 @@ const DOMAIN_OF = [
   [/^backend\/app\/persistence\/classroom/, () => "classroom"],
   [/^frontend\/src\/state\/classroom/, () => "classroom"],
   /* `frontend/scripts/**` là HẠ TẦNG ĐO, không phải mã chạy cho học sinh —
-     nhưng nó vẫn là mã sản phẩm theo nghĩa `code-index-sync` quản nó, nên nó
+     nhưng nó vẫn là mã sản phẩm theo nghĩa `graphify-navigation` quản nó, nên nó
      phải có chủ thay vì rơi vào nhánh leo thang mỗi lần sửa một harness. */
   [/^frontend\/scripts\//, () => "harness"],
 ];
@@ -77,7 +77,7 @@ const DOMAIN_TESTS = {
   semantic: ["src/simulations/domains/semantic/"],
   "shared-ui": ["src/components/"],
   classroom: ["src/state/"],
-  harness: ["src/code-index-sync.test.ts"],
+  harness: ["src/graphify-navigation.test.ts"],
 };
 
 /**
@@ -130,8 +130,8 @@ let docsOnly = changed.length > 0;
 
 for (const f of changed) {
   if (NON_PRODUCTION.test(f)) {
-    plan.reasons.push({ file: f, why: "TÀI LIỆU — chạy guard chỉ mục, bỏ suite hiện thực", tests: ["src/code-index-sync.test.ts"] });
-    plan.patterns.add("src/code-index-sync.test.ts");
+    plan.reasons.push({ file: f, why: "TÀI LIỆU — chạy guard chỉ mục, bỏ suite hiện thực", tests: ["src/graphify-navigation.test.ts"] });
+    plan.patterns.add("src/graphify-navigation.test.ts");
     continue;
   }
   docsOnly = false;
@@ -176,8 +176,8 @@ const tracked = new Set(git("ls-files").split(String.fromCharCode(10)).filter(Bo
 const newProd = changed.filter((f) => !NON_PRODUCTION.test(f) && !tracked.has(f)
   && (f.startsWith("frontend/src/") || f.startsWith("frontend/scripts/")));
 if (newProd.length) {
-  plan.patterns.add("src/code-index-sync.test.ts");
-  plan.reasons.push({ files: newProd, why: "MODULE_HYGIENE_REQUIRED — file sản phẩm mới phải được kiểm sở hữu/Graphify ignore", tests: ["src/code-index-sync.test.ts"] });
+  plan.patterns.add("src/graphify-navigation.test.ts");
+  plan.reasons.push({ files: newProd, why: "MODULE_HYGIENE_REQUIRED — file sản phẩm mới phải được kiểm sở hữu/Graphify ignore", tests: ["src/graphify-navigation.test.ts"] });
 }
 
 console.log("T0 IMPACT GATE\n");

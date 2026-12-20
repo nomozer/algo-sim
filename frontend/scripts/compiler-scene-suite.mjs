@@ -8,6 +8,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { BrowserSession } from "./browser-runner.mjs";
 import { canChup, demAnh, phanLoaiLoi, tomTatAnh } from "./capture-policy.mjs";
 import { kiemDistMoi, phucVu } from "./scene3d-orbit-gate.mjs";
+import { assertDistHasTestHooks } from "./test-hooks-dist.mjs";
 // Token chấm đỉnh của CHÍNH sản phẩm (module không import gì ⇒ Node nạp thẳng).
 import { DAU_DINH_PX, KHUNG_HEP_PX } from "../src/simulations/domains/geometry/pick-target.ts";
 import {
@@ -1814,7 +1815,7 @@ export async function runSuite({
   }).trim();
   if (!skipBuild) {
     execFileSync("npm", ["run", "build"], {
-      cwd: FRONTEND, stdio: "inherit", shell: true, timeout: 600_000,
+      cwd: FRONTEND, stdio: "inherit", shell: true, timeout: 600_000, env: { ...process.env, VITE_ENABLE_TEST_HOOKS: "1" },
     });
     kiemDistMoi();
   }
@@ -1823,6 +1824,7 @@ export async function runSuite({
   mkdirSync(output, { recursive: true });
   mkdirSync(screenshots, { recursive: true });
   const root = resolve(fixtureRoot);
+  assertDistHasTestHooks(DIST);
   const { sv, cong } = await phucVu(DIST);
   const report = {
     schema_version: "generic-tier-a-browser-evidence/1",

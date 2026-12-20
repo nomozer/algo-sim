@@ -3,8 +3,9 @@
 // `session_required` + an httponly `Set-Cookie`, running nothing; with the cookie it serves a recorded Hybrid /4 response.
 // Asserted: exactly two /api/analyze requests, the same Idempotency-Key, the second one carries the issued cookie, the
 // scene renders, and a page whose cookies are always dropped gets one refusal per send (no loop). 0 model calls.
-// Usage: node scripts/axo-session-required-browser-check.mjs --dist <dir> --out <fresh dir> [--headed]
+// Usage: node scripts/session-required-browser-check.mjs --dist <dir> --out <fresh dir> [--headed]
 import { chromium } from 'playwright';
+import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';
@@ -12,6 +13,7 @@ import assert from 'node:assert/strict';
 
 const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
 const dist = resolve(arg('--dist', 'dist'));
+assertDistHasTestHooks(dist);
 const out = resolve(arg('--out'));
 if (existsSync(out)) throw Error('Fresh output directory required');
 mkdirSync(out, { recursive: true });

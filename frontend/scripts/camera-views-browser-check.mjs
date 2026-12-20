@@ -6,8 +6,9 @@
 // step change, dock collapse/reopen, reset view — with a capture of each and these invariants: the orbit target never
 // moves, a step change and a dock toggle leave the camera where it was, zoom stays inside its limits with the figure still
 // rendered, reset returns to the default pose, one WebGL canvas, no duplicate visual owners, no page error.
-// Usage: node scripts/axo-camera-views-browser-check.mjs --dist <dir> --fixtures <dir> --out <fresh dir>
+// Usage: node scripts/camera-views-browser-check.mjs --dist <dir> --fixtures <dir> --out <fresh dir>
 import { chromium } from 'playwright';
+import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';
@@ -15,6 +16,7 @@ import assert from 'node:assert/strict';
 
 const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
 const dist = resolve(arg('--dist', 'dist'));
+assertDistHasTestHooks(dist);
 const fixturesDir = resolve(arg('--fixtures'));
 const out = resolve(arg('--out'));
 if (existsSync(out)) throw Error('Fresh output directory required');

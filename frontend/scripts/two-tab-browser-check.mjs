@@ -4,8 +4,9 @@
 // `Idempotency-Key` is recorded. Invariants checked after every scenario: no new record lost, statement and scene of
 // each tab belong to its own record, no UI state leaks between attempts, one attempt per send (retry included),
 // stored envelopes equal the served ones (no mutation), and a tab never shows a record that storage no longer holds.
-// Usage: node scripts/axo-two-tab-browser-check.mjs --dist <dir> --out <fresh dir> [--headed] [--race-rounds N]
+// Usage: node scripts/two-tab-browser-check.mjs --dist <dir> --out <fresh dir> [--headed] [--race-rounds N]
 import { chromium } from 'playwright';
+import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';
@@ -13,6 +14,7 @@ import assert from 'node:assert/strict';
 
 const arg = (key, fallback) => process.argv.includes(key) ? process.argv[process.argv.indexOf(key) + 1] : fallback;
 const dist = resolve(arg('--dist', 'dist'));
+assertDistHasTestHooks(dist);
 const out = resolve(arg('--out'));
 const headless = !process.argv.includes('--headed');
 const raceRounds = Number(arg('--race-rounds', '8'));   // keep the run under HISTORY_MAX_ITEMS (30): no eviction

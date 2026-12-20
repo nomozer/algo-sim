@@ -30,6 +30,9 @@ jobs:
           backend/tests/test_finalization_hygiene.py
           backend/tests/test_cache_identity.py
           backend/tests/test_current_state_identity.py
+          backend/tests/test_repository_structure_guards.py
+          backend/tests/test_cleanup_safety_and_pytest_hygiene.py
+          backend/tests/geometry/test_gemini_runtime_decommissioning.py
           backend/tests/geometry/test_docs_information_architecture.py
           backend/tests/geometry/test_slm_finetuned_runtime.py
           backend/tests/geometry/test_needle3_model2_advisor.py

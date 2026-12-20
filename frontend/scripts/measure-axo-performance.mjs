@@ -1,5 +1,6 @@
 // Production-only, offline, symmetric browser measurement. Never writes into an earlier run.
 import { chromium } from 'playwright';
+import { assertDistHasTestHooks } from './test-hooks-dist.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';
@@ -10,6 +11,7 @@ import assert from 'node:assert/strict';
 
 const arg = (key, fallback) => process.argv.includes(key) ? process.argv[process.argv.indexOf(key) + 1] : fallback;
 const dist = resolve(arg('--dist', 'dist'));
+assertDistHasTestHooks(dist);
 const out = resolve(arg('--out'));
 const seconds = Number(arg('--seconds', '15'));
 const headed = process.argv.includes('--headed');
@@ -24,7 +26,7 @@ mkdirSync(out, { recursive: true });
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const samples = json('src/data/geometry-samples.json').samples;
 const audit = json('../tests/fixtures/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json');
-const source = readFileSync('src/simulations/domains/geometry/axo-cross-family-scene3d-acceptance.test.tsx', 'utf8');
+const source = readFileSync('src/simulations/domains/geometry/cross-family-scene3d-acceptance.test.tsx', 'utf8');
 const fixture = (name, text = source) => {
   const file = ts.createSourceFile('fixture.tsx', text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
   let expression;

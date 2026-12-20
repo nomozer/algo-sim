@@ -155,7 +155,7 @@ function buildSitemapXml(siteOrigin: string, publicSlugs: readonly string[]): st
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-const FALLBACK_CACHE_VERSION = "180";
+const FALLBACK_CACHE_VERSION = "181";
 
 function readGitValue(args: readonly string[], envFallback: string | undefined): string {
   const fromEnv = (envFallback ?? "").trim();
@@ -209,7 +209,7 @@ function resolveAppVersion(): string {
   }
 }
 
-function buildBuildProvenanceJson(): string {
+function buildBuildProvenanceJson(testHooks: boolean): string {
   const payload = {
     schema_version: "frontend-build-provenance/1",
     git_sha: readGitValue(["rev-parse", "HEAD"], process.env.VERCEL_GIT_COMMIT_SHA),
@@ -217,6 +217,8 @@ function buildBuildProvenanceJson(): string {
     cache_version: resolveCacheVersion(),
     app_version: resolveAppVersion(),
     built_at_utc: new Date().toISOString(),
+    // Whether `window.__ALGO_SIM_STORE__` is exposed; browser scripts check it (`scripts/test-hooks-dist.mjs`).
+    test_hooks: testHooks,
   };
   return `${JSON.stringify(payload, null, 2)}\n`;
 }
@@ -228,6 +230,7 @@ function publicSeoAssetsPlugin(
     readonly brandPath: string;
     readonly enforceOgSync: boolean;
     readonly allowPreviewDomain: boolean;
+    readonly testHooks: boolean;
   },
 ): Plugin {
   const publicSlugs = extractPublicSampleSlugs();
@@ -260,7 +263,7 @@ function publicSeoAssetsPlugin(
       this.emitFile({
         type: "asset",
         fileName: "build-provenance.json",
-        source: buildBuildProvenanceJson(),
+        source: buildBuildProvenanceJson(options.testHooks),
       });
     },
     configureServer(server) {
@@ -281,7 +284,7 @@ function publicSeoAssetsPlugin(
         if (urlPath === "/build-provenance.json") {
           res.statusCode = 200;
           res.setHeader("Content-Type", "application/json; charset=utf-8");
-          res.end(buildBuildProvenanceJson());
+          res.end(buildBuildProvenanceJson(options.testHooks));
           return;
         }
         next();
@@ -294,12 +297,11 @@ export default defineConfig(({ command, mode }) => {
   const { siteOrigin: publicSiteOrigin, disallowPreviewHosts } = resolveViteSiteOrigin(command, mode);
   const { brandPath, config: brandConfig } = resolveBrandBuildConfig();
   const enforceOgSync = command === "build" && mode !== "development";
+  const testHooks = mode !== "production" || process.env.VITE_ENABLE_TEST_HOOKS === "1";
 
   return {
     define: {
-      __AXO_DEV_DIAGNOSTICS__: JSON.stringify(
-        mode !== "production" || process.env.VITE_ENABLE_TEST_HOOKS === "1",
-      ),
+      __AXO_DEV_DIAGNOSTICS__: JSON.stringify(testHooks),
       __PUBLIC_SITE_ORIGIN__: JSON.stringify(publicSiteOrigin),
       __BRAND_CONFIG__: JSON.stringify(brandConfig),
     },
@@ -309,6 +311,7 @@ export default defineConfig(({ command, mode }) => {
         brandPath,
         enforceOgSync,
         allowPreviewDomain: !disallowPreviewHosts,
+        testHooks,
       }),
     ],
     /* Cache tối ưu dependency (và kết quả vitest) của RIÊNG checkout này, không phải `node_modules/.vite` mặc định.

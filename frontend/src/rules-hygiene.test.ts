@@ -43,9 +43,18 @@ describe("docs/RULES.md — con trỏ hiện hành & 9 quy tắc kỹ thuật b�
       "Reuse First",
       "Active Cleanup",
       "Live Evidence",
+      "Accepted Content Preservation",
       "Graphify",
     ]) {
       expect(rules).toContain(rule);
+    }
+  });
+
+  it("luật bảo toàn bài mẫu trỏ tới đúng hai guard đang tồn tại", () => {
+    expect(rules).toContain("sample-catalog-meta.test.ts");
+    expect(rules).toContain("sample-thumbnail-assets.test.ts");
+    for (const f of ["data/sample-catalog-meta.test.ts", "simulations/domains/geometry/thumbnail/sample-thumbnail-assets.test.ts"]) {
+      expect(() => readFileSync(join(__dirname, f))).not.toThrow();
     }
   });
 });

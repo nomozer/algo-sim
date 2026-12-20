@@ -13,7 +13,7 @@ NGUYÊN TẮC: test này KHÔNG viết số nào. Mọi giá trị DẪN XUẤT 
 nguồn sự thật thứ hai — nó chỉ bắt tài liệu đi theo mã.
 
 Cùng khuôn với các sync-lock đã có (`test_manifest_providers.py`,
-`test_capability_descriptors.py`, `code-index-sync.test.ts`): nhắc thì trôi,
+`test_capability_descriptors.py`, `graphify-navigation.test.ts`): nhắc thì trôi,
 đỏ thì không.
 """
 

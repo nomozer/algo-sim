@@ -1,11 +1,13 @@
 // Offline observations of the existing OrbitControls, labels and synchronous rAF callback CPU.
 // Timings include instrument overhead and SwiftShader; they are observations, not device performance certification.
 import {chromium} from 'playwright';
+import {assertUrlHasTestHooks} from './test-hooks-dist.mjs';
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 const arg=(k,d)=>process.argv.includes(k)?process.argv[process.argv.indexOf(k)+1]:d;
 const url=arg('--url','http://127.0.0.1:3156'),out=arg('--out');
+await assertUrlHasTestHooks(url);
 const controlsOnly=process.argv.includes('--controls-only');
 if(!out||existsSync(out)) throw Error('Fresh output directory required');
 mkdirSync(out,{recursive:true});

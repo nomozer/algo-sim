@@ -94,6 +94,7 @@ def test_no_personal_home_paths_in_product_and_active_scripts() -> None:
         BACKEND_ROOT / "scripts",
         BACKEND_ROOT / "tests",
         REPO_ROOT / "frontend" / "src",
+        REPO_ROOT / "frontend" / "scripts",
     )
     scan_files = [
         p

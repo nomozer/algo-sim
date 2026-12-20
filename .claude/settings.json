@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/code-index-guard.mjs\"",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/frontend-impact-context.mjs\"",
             "timeout": 15,
             "statusMessage": "Living docs / CSS guard: tra chu so huu + ban kinh anh huong"
           }
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "printf \"%s\n\" \"── AGENT BOOTSTRAP (nguon: AGENTS.md & docs/RULES.md §1) ──\" \"Doc theo dung thu tu NAY truoc khi sua code:\" \"  1. AGENTS.md & docs/RULES.md          — entry point, git safety, scope guard, 9 nguyen tac ky thuat\" \"  2. docs/CURRENT_STATE.md              — trang thai hien hanh & ban giao ngu canh duy nhat\" \"  3. docs/README.md & docs/architecture/overview.md — muc luc tai lieu song & kien truc he thong\" \"  4. docs/OPEN_ISSUES.md & docs/evaluation/{results,reproducibility}.md — han che, ket qua, tai lap\" \"  5. Graphify (graphify-out/graph.json) & docs/frontend/design-system.md — dinh vi module, so huu & hop dong 3D/2D\" \"\" \"SAU khi xong: cap nhat tai cho tai lieu song (Update in Place, khong tao report/handoff moi) -> rebuild graphify-out -> kiem tra audit_docs_information_architecture.py & check_publication_safety.py.\"",
+            "command": "printf \"%s\n\" \"── AGENT BOOTSTRAP (nguon: AGENTS.md & docs/RULES.md §1) ──\" \"Doc theo dung thu tu NAY truoc khi sua code:\" \"  1. AGENTS.md & docs/RULES.md          — entry point, git safety, scope guard, cac nguyen tac ky thuat\" \"  2. docs/CURRENT_STATE.md              — trang thai hien hanh & ban giao ngu canh duy nhat\" \"  3. docs/README.md & docs/architecture/overview.md — muc luc tai lieu song & kien truc he thong\" \"  4. docs/OPEN_ISSUES.md & docs/evaluation/{results,reproducibility}.md — han che, ket qua, tai lap\" \"  5. Graphify (graphify-out/graph.json) & docs/frontend/design-system.md — dinh vi module, so huu & hop dong 3D/2D\" \"\" \"SAU khi xong: cap nhat tai cho tai lieu song (Update in Place, khong tao report/handoff moi) -> rebuild graphify-out -> kiem tra audit_docs_information_architecture.py & check_publication_safety.py.\"",
             "timeout": 5,
             "statusMessage": "Agent bootstrap: thu tu doc tai lieu song"
           }

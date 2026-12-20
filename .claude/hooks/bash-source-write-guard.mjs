@@ -3,7 +3,7 @@
  * bash-source-write-guard — BUỘC MỌI SỬA MÃ NGUỒN ĐI QUA Edit/Write.
  *
  * VÌ SAO TỒN TẠI:
- * `code-index-guard.mjs` chỉ khớp `Edit|Write`. Dùng `sed -i` hay redirection qua Bash
+ * `frontend-impact-context.mjs` chỉ khớp `Edit|Write`. Dùng `sed -i` hay redirection qua Bash
  * sẽ bỏ qua guard sở hữu kiến trúc và bán kính ảnh hưởng CSS trên `frontend/src/`.
  *
  * Luật: lệnh Bash nào GHI vào mã nguồn thì bị chặn — không phải để làm khó, mà
@@ -76,7 +76,7 @@ process.stdin.on("end", () => {
   if (!v) process.exit(0);
 
   const reason =
-    `${v.why}. Guard Edit|Write (code-index-guard) cần chạy trên thao tác sửa mã để tra chủ sở hữu và bán kính ảnh hưởng.\n` +
+    `${v.why}. Guard Edit|Write (frontend-impact-context) cần chạy trên thao tác sửa mã để tra chủ sở hữu và bán kính ảnh hưởng.\n` +
     (v.decision === "deny"
       ? `Dùng Edit (hoặc Write) cho file này. Xoá cả khối thì Edit với old_string là nguyên khối.`
       : `Không có tool thay thế cho thao tác này — xác nhận với người dùng trước.`);

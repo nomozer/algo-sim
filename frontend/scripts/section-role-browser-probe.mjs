@@ -12,6 +12,7 @@
  * Usage: node scripts/section-role-browser-probe.mjs --url http://127.0.0.1:3142 --cases cases.json --out <dir>
  */
 import { chromium } from "playwright";
+import { assertUrlHasTestHooks } from "./test-hooks-dist.mjs";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -22,6 +23,7 @@ import { assessSectionRoleV2, sectionBoundaryWorldV2, otherSectionBoundariesWorl
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const URL_ = arg("--url", "http://127.0.0.1:3142");
+await assertUrlHasTestHooks(URL_);
 const OUT = arg("--out");
 const CASES = JSON.parse(readFileSync(arg("--cases"), "utf8"));
 const FAULTS = (arg("--faults", "none,boundary_terracotta,boundary_magenta,fill_grey,fill_hidden,wrong_object")).split(",");

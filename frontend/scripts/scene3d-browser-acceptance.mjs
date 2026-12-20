@@ -29,12 +29,13 @@
  *   node scripts/scene3d-browser-acceptance.mjs --tiem      # phép tiêm
  */
 import { spawn, execFileSync } from "node:child_process";
-import { createServer } from "node:http";
 import {
   existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync,
 } from "node:fs";
 import { join, resolve, extname } from "node:path";
 import { BrowserSession, sleep } from "./browser-runner.mjs";
+import { phucVu } from "./scene3d-orbit-gate.mjs";
+import { assertDistHasTestHooks } from "./test-hooks-dist.mjs";
 import { docPNG, doBeDayCucBo, anhPhang } from "./png-pixels.mjs";
 
 const CO = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, ds) => {
@@ -97,7 +98,7 @@ export function dungVaDongDau({ boQuaDung = false } = {}) {
   const commit = sha();
   if (!boQuaDung) {
     try {
-      execFileSync("npm", ["run", "build"], { cwd: FE, stdio: "pipe", shell: true, timeout: 600000 });
+      execFileSync("npm", ["run", "build"], { cwd: FE, stdio: "pipe", shell: true, timeout: 600000, env: { ...process.env, VITE_ENABLE_TEST_HOOKS: "1" } });
     } catch (e) {
       return { ok: false, trangThai: "BUILD_FAILED", chiTiet: String(e.stdout ?? e).slice(-1200) };
     }
@@ -118,36 +119,6 @@ export function dungVaDongDau({ boQuaDung = false } = {}) {
 }
 
 // ─────────────────────────── ② phục vụ tĩnh ───────────────────────────
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
-  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
-  ".woff2": "font/woff2", ".ico": "image/x-icon" };
-
-export function phucVu(thuMuc) {
-  return new Promise((res) => {
-    const sv = createServer((rq, rp) => {
-      let p = decodeURIComponent(rq.url.split("?")[0]);
-      if (p === "/") p = "/index.html";
-      let f = join(thuMuc, p);
-      /* ⚠️ Fallback SPA chỉ áp cho đường ĐIỀU HƯỚNG (không có phần mở rộng).
-       *
-       * Bản đầu fallback cho MỌI đường, nên một chunk `.js` bị mất vẫn trả về
-       * `index.html` kèm HTTP 200 — và phép tiêm "entry chunk mất" LỌT: cổng
-       * báo PASS trên một bản dựng không tải nổi mã. Đúng loại lỗi mà chính
-       * cổng này sinh ra để bắt, nằm ngay trong cổng. */
-      const coDuoi = extname(p) !== "";
-      if (!existsSync(f) || statSync(f).isDirectory()) {
-        if (coDuoi) { rp.writeHead(404); rp.end("khong co"); return; }
-        f = join(thuMuc, "index.html");
-      }
-      try {
-        rp.writeHead(200, { "Content-Type": MIME[extname(f)] ?? "application/octet-stream" });
-        rp.end(readFileSync(f));
-      } catch { rp.writeHead(500); rp.end("loi"); }
-    });
-    sv.listen(0, "127.0.0.1", () => res({ sv, cong: sv.address().port }));
-  });
-}
-
 /** Probe tài liệu + MỌI entry chunk TRƯỚC khi mở Chrome. */
 export async function doDuong(base, thuMuc) {
   let html;
@@ -292,6 +263,7 @@ export async function motLuot({ nhan, lanThu, rong = 1440, cao = 900, xoay = fal
   if (!dung.ok) return { ...kq, trangThai: dung.trangThai, chiTiet: dung.chiTiet };
   kq.commit = dung.commit;
 
+  assertDistHasTestHooks(DIST);
   const { sv, cong } = await phucVu(DIST);
   const base = `http://127.0.0.1:${cong}`;
   kq.base = base;

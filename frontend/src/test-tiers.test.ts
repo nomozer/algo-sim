@@ -86,7 +86,7 @@ describe("bộ chọn chọn đúng theo chủ sở hữu", () => {
   it("chỉ tài liệu ⇒ gate nhẹ, và NÓI RÕ vì sao bỏ suite hiện thực", () => {
     const out = planFor(["docs/OPEN_ISSUES.md"]);
     expect(out).toContain("TÀI LIỆU");
-    expect(out).toContain("code-index-sync");
+    expect(out).toContain("graphify-navigation");
     expect(out).not.toContain("+ pytest");
   });
 

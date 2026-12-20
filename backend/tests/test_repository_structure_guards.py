@@ -21,9 +21,15 @@ BACKEND = REPO / "backend"
 FROZEN_RUN_TOOLS = "backend/scripts/eval_tools/runs/"
 
 
-def _tracked(*prefixes: str) -> list[str]:
-    out = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z", *prefixes], capture_output=True, check=True).stdout
-    return [p for p in out.decode("utf-8").split("\0") if p and not p.startswith(FROZEN_RUN_TOOLS)]
+def _working_files(*prefixes: str) -> list[str]:
+    out = subprocess.run(
+        ["git", "-C", str(REPO), "ls-files", "-z", "--cached", "--others", "--exclude-standard", *prefixes],
+        capture_output=True, check=True,
+    ).stdout
+    return [
+        p for p in out.decode("utf-8").split("\0")
+        if p and not p.startswith(FROZEN_RUN_TOOLS) and (REPO / p).is_file()
+    ]
 
 
 def _shadowed(tree: ast.Module) -> list[str]:
@@ -44,7 +50,7 @@ def _shadowed(tree: ast.Module) -> list[str]:
 
 def test_no_test_definition_is_shadowed_by_a_later_one():
     bad = {}
-    for rel in _tracked("backend/tests"):
+    for rel in _working_files("backend/tests"):
         if rel.endswith(".py") and Path(rel).name.startswith("test_"):
             hits = _shadowed(ast.parse((REPO / rel).read_text(encoding="utf-8")))
             if hits:
@@ -60,7 +66,7 @@ def test_shadow_detector_sees_a_duplicate():
 
 def _script_run_names() -> dict[str, list[str]]:
     names = {}
-    for rel in _tracked("backend/scripts"):
+    for rel in _working_files("backend/scripts"):
         if not rel.endswith(".py"):
             continue
         for node in ast.walk(ast.parse((REPO / rel).read_text(encoding="utf-8"))):
@@ -90,6 +96,41 @@ _REMOVED_MODULES = (
     "app.simulation.geometry_compiler",
     "app.ai.pipeline",
     "app.ai.adapter3_simulation",
+    "app.ai.gemini",
+    "google.genai",
+    "google.generativeai",
+)
+
+# Decommissioned cloud/Gemini/legacy scripts & dead helpers verified zero-caller and deleted;
+# must never be re-introduced into the active repository.
+_RETIRED_OBSOLETE_PATHS = (
+    "backend/scripts/measure_model2_p2_linux_l.py",
+    "backend/scripts/profile_http_latency_stages.py",
+    "backend/scripts/verify_dynamic_construction_default_acceptance.py",
+    "backend/scripts/audit_gemini_dependencies_v9.py",
+    "backend/scripts/verify_local_first_routing_acceptance.py",
+    "backend/scripts/provider_health_gate.py",
+    "backend/scripts/build_targeted_live_acceptance_manifest.py",
+    "backend/scripts/run_targeted_live_product_acceptance.py",
+    "backend/scripts/run_slm_v9_regressions.py",
+    "backend/scripts/verify_offline_network_isolation_v9.py",
+    "backend/scripts/analyze_ip3_results.py",
+    "backend/scripts/audit_c60_root_cause_and_gold_intervention_v9.py",
+    "backend/scripts/audit_dynamic_construction_coverage.py",
+    "backend/scripts/audit_planner_generalization.py",
+    "backend/scripts/benchmark_model1_inference_optimization.py",
+    "backend/scripts/build_ip3_corpus.py",
+    "backend/scripts/build_slm_v6_holdout.py",
+    "backend/scripts/evaluate_slm_v7_campaign.py",
+    "backend/scripts/measure_geometry_capability_expansion.py",
+    "backend/scripts/reconcile_slm_v8_historical_evaluations.py",
+    "backend/scripts/run_ip3_evaluation.py",
+    "backend/scripts/run_slm_v6_regressions.py",
+    "backend/tests/grammar_card_identity.py",
+    "backend/tests/fixtures/synthesis_repair_trace_v1_c02_redacted.json",
+    "frontend/scripts/geometry-library-expansion-visual.html",
+    "frontend/scripts/geometry-library-expansion-visual.tsx",
+    "frontend/scripts/verify-offline-browser-acceptance.mjs",
 )
 
 
@@ -110,7 +151,7 @@ def _imports_removed(mods: set[str]) -> list[str]:
 
 def test_removed_modules_are_not_imported_again():
     bad = {}
-    for rel in _tracked("backend/app", "backend/tests", "backend/scripts"):
+    for rel in _working_files("backend/app", "backend/tests", "backend/scripts"):
         if rel.endswith(".py"):
             hits = _imports_removed(_imported_modules(ast.parse((REPO / rel).read_text(encoding="utf-8"))))
             if hits:
@@ -120,9 +161,14 @@ def test_removed_modules_are_not_imported_again():
 
 
 def test_removed_import_detector_sees_both_import_forms():
-    assert _imports_removed(_imported_modules(ast.parse("from app.ai import pipeline\nimport app.catalog\n"))) == [
-        "app.ai.pipeline", "app.catalog"
+    assert _imports_removed(_imported_modules(ast.parse("from app.ai import pipeline\nimport app.catalog\nimport google.genai\n"))) == [
+        "app.ai.pipeline", "app.catalog", "google.genai"
     ]
+
+
+def test_retired_obsolete_paths_do_not_reappear():
+    reappeared = [rel for rel in _RETIRED_OBSOLETE_PATHS if (REPO / rel).exists()]
+    assert reappeared == [], f"Retired obsolete paths reappeared: {reappeared}"
 
 
 # A campaign code in an active file name: candidate/session/phase/wave/cycle numbers, `w07`, `c176`.
@@ -159,18 +205,17 @@ _GRANDFATHERED = frozenset(
             "run_phase_d_model1_ablation", "run_session2_acceptance", "run_sgcci_cycle0_reconciliation_and_setup",
             "run_sgcci_cycle1_representation_and_confidence", "run_sgcci_cycle2_structural_and_diversity_learning",
             "run_sgcci_cycle3_m0_reuse_and_runtime", "run_sgcci_cycle4_final_eval_and_consolidate",
-            "run_sgcci_phase_b_rel98_confirmatory", "verify_phase_n_integrated_acceptance",
+            "run_sgcci_phase_b_rel98_confirmatory",
         )
     }
-    | {"frontend/scripts/verify-phase10-integrated-e2e.mjs", "frontend/scripts/verify-session2-dynamic-construction-e2e.mjs"}
 )
 
 
 def test_active_files_are_named_by_function_not_campaign():
-    tracked = _tracked("backend/tests", "backend/scripts", "frontend/src", "frontend/scripts")
-    coded = {rel for rel in tracked if _CAMPAIGN_CODE.search(Path(rel).name)}
+    active_files = _working_files("backend/tests", "backend/scripts", "frontend/src", "frontend/scripts")
+    coded = {rel for rel in active_files if _CAMPAIGN_CODE.search(Path(rel).name)}
     assert coded - _GRANDFATHERED == set(), "name new files by what they do (docs/evaluation/RUN_NAMING.md)"
-    assert _GRANDFATHERED - set(tracked) == set(), "a grandfathered file was renamed or deleted: drop it from the list"
+    assert _GRANDFATHERED - set(active_files) == set(), "a grandfathered file was renamed or deleted: drop it from the list"
 
 
 def test_campaign_code_pattern_matches_the_shapes_it_names():
