@@ -381,6 +381,15 @@ def bridge_verified_facts_to_construction_input(
         and c["args"].get("circumscribes")
         for c in kh.calls
     )
+    circum_sphere_solids: set[str] = {
+        str(c["args"]["solid"])
+        for c in kh.calls
+        if isinstance(c, dict)
+        and c.get("fn") == "curved_solid"
+        and isinstance(c.get("args"), dict)
+        and c["args"].get("circumscribes")
+        and c["args"].get("solid")
+    }
     circum_center_label = next(
         (
             str(c["args"]["center"])
@@ -412,6 +421,15 @@ def bridge_verified_facts_to_construction_input(
         and c["args"].get("inscribed_in")
         for c in kh.calls
     )
+    inscribed_sphere_solids: set[str] = {
+        str(c["args"]["solid"])
+        for c in kh.calls
+        if isinstance(c, dict)
+        and c.get("fn") == "curved_solid"
+        and isinstance(c.get("args"), dict)
+        and c["args"].get("inscribed_in")
+        and c["args"].get("solid")
+    }
 
     def _build_poly_or_curved_solid_spec(sf: dict[str, Any]) -> dict[str, Any]:
         st = str(sf.get("solid_type") or (sf.get("curved") or {}).get("kind") or "pyramid")
@@ -856,7 +874,10 @@ def bridge_verified_facts_to_construction_input(
                     if len(seg1) == 2 and len(seg2) == 2:
                         goal_specs.append(GoalSpec("length_ratio", {"segment1": seg1, "segment2": seg2}, "1"))
                         continue
-                if has_circumscribed_sphere and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume"):
+                ask_solid = str(((matched_ask.get("args") or {}).get("solid")) or "") if isinstance(matched_ask, dict) else ""
+                targets_circum_sph = has_circumscribed_sphere and (not ask_solid or not circum_sphere_solids or ask_solid in circum_sphere_solids)
+                targets_inscribed_sph = has_inscribed_sphere and (not ask_solid or not inscribed_sphere_solids or ask_solid in inscribed_sphere_solids)
+                if targets_circum_sph and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume"):
                     if len(solid_spec.get("base_vertices") or ()) >= 3:
                         gk_sph_map = {
                             "ask_radius": "circumscribed_sphere_radius",
@@ -865,7 +886,7 @@ def bridge_verified_facts_to_construction_input(
                         }
                         goal_specs.append(GoalSpec(gk_sph_map[ask_fn], {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}, goal_lu))
                         continue
-                    if primary_is_curved and curved_kc is not None and curved_kc.vai_dinh == "đỉnh":
+                    if primary_is_curved and curved_kc is not None and curved_kc.co_truc:
                         gk_cc_map = {
                             "ask_radius": "curved_circumscribed_sphere_radius",
                             "ask_surface_area": "curved_circumscribed_sphere_surface_area",
@@ -876,17 +897,29 @@ def bridge_verified_facts_to_construction_input(
                             ops_cc["center_label"] = circum_center_label
                         goal_specs.append(GoalSpec(gk_cc_map[ask_fn], ops_cc, goal_lu))
                         continue
-                if has_inscribed_sphere and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume") and len(solid_spec.get("base_vertices") or ()) >= 3:
-                    gk_ins_map = {
-                        "ask_radius": "inscribed_sphere_radius",
-                        "ask_surface_area": "inscribed_sphere_surface_area",
-                        "ask_curved_volume": "inscribed_sphere_volume",
-                    }
-                    ops_ins: dict[str, Any] = {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}
-                    if inscribed_center_label:
-                        ops_ins["center_label"] = inscribed_center_label
-                    goal_specs.append(GoalSpec(gk_ins_map[ask_fn], ops_ins, goal_lu))
-                    continue
+                if targets_inscribed_sph and ask_fn in ("ask_radius", "ask_surface_area", "ask_curved_volume"):
+                    if len(solid_spec.get("base_vertices") or ()) >= 3:
+                        gk_ins_map = {
+                            "ask_radius": "inscribed_sphere_radius",
+                            "ask_surface_area": "inscribed_sphere_surface_area",
+                            "ask_curved_volume": "inscribed_sphere_volume",
+                        }
+                        ops_ins: dict[str, Any] = {"solid": solid_spec["solid_name"], "base": list(solid_spec["base_vertices"])}
+                        if inscribed_center_label:
+                            ops_ins["center_label"] = inscribed_center_label
+                        goal_specs.append(GoalSpec(gk_ins_map[ask_fn], ops_ins, goal_lu))
+                        continue
+                    if primary_is_curved and curved_kc is not None and curved_kc.co_truc:
+                        gk_ci_map = {
+                            "ask_radius": "curved_inscribed_sphere_radius",
+                            "ask_surface_area": "curved_inscribed_sphere_surface_area",
+                            "ask_curved_volume": "curved_inscribed_sphere_volume",
+                        }
+                        ops_ci: dict[str, Any] = {"curved_solid": "csolid_main", "solid_ref": solid_spec["solid_name"]}
+                        if inscribed_center_label:
+                            ops_ci["center_label"] = inscribed_center_label
+                        goal_specs.append(GoalSpec(gk_ci_map[ask_fn], ops_ci, goal_lu))
+                        continue
                 if primary_is_curved and ask_fn in ("ask_curved_volume", "ask_lateral_area", "ask_surface_area"):
                     gk_c_map = {
                         "ask_curved_volume": "curved_solid_volume",

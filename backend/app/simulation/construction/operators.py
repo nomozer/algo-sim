@@ -100,6 +100,9 @@ RESEARCH_V3_GOAL_KINDS = frozenset({
     "curved_circumscribed_sphere_radius",
     "curved_circumscribed_sphere_surface_area",
     "curved_circumscribed_sphere_volume",
+    "curved_inscribed_sphere_radius",
+    "curved_inscribed_sphere_surface_area",
+    "curved_inscribed_sphere_volume",
 })
 
 ALL_GOAL_KINDS = SUPPORTED_GOAL_KINDS | RESEARCH_V3_GOAL_KINDS
@@ -1505,6 +1508,151 @@ def _exec_circumscribed_sphere_cone(inputs: dict[str, Any], params: dict[str, An
     }
 
 
+def _exact_frac_sqrt_op(q: Fraction) -> Fraction | None:
+    from math import isqrt
+
+    if q < 0:
+        return None
+    rn = isqrt(q.numerator)
+    rd = isqrt(q.denominator)
+    if rn * rn == q.numerator and rd * rd == q.denominator:
+        return Fraction(rn, rd)
+    return None
+
+
+def _exec_circumscribed_sphere_cylinder(inputs: dict[str, Any], params: dict[str, Any], m: M.Metric | None) -> dict[str, Any]:
+    cs_w = inputs.get("curved_solid")
+    if not isinstance(cs_w, CurvedSolidWitness) or cs_w.apex_or_top is None:
+        raise VerificationError("MISSING_PRECONDITION", "L2", "circumscribed_sphere_cylinder requires an axial curved_solid3 with both base centers.")
+    kc = CV.KHOI_CONG.get(cs_w.kind)
+    if kc is None or not kc.co_truc or kc.vai_dinh == "đỉnh":
+        raise VerificationError("MISSING_PRECONDITION", "L2", "circumscribed_sphere_cylinder requires a right circular cylinder.")
+    if not _is_euclidean_metric_or_none(m):
+        raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L2", "circumscribed_sphere_cylinder requires orthonormal Euclidean metric.")
+    axis = cs_w.apex_or_top - cs_w.anchor
+    with M.using(m):
+        h_sq = M.norm_sq(axis)
+        r_sq = cs_w.radius_sq
+        if h_sq <= 0 or r_sq <= 0:
+            raise VerificationError("NON_POSITIVE_DIMENSION", "L2", "Cylinder radius^2 and height^2 must be positive.")
+        center = cs_w.anchor + axis.scale(Fraction(1, 2))
+        r_sph_sq = r_sq + h_sq / Fraction(4)
+        d_bot = MS.distance_sq(center, cs_w.anchor) + r_sq
+        d_top = MS.distance_sq(center, cs_w.apex_or_top) + r_sq
+        if r_sph_sq <= 0 or d_bot != r_sph_sq or d_top != r_sph_sq:
+            raise VerificationError("NO_CIRCUMSCRIBED_SPHERE", "L2", "Equidistance check failed on cylinder circumscribed sphere.")
+    sph = SphereWitness(center=center, radius_sq=r_sph_sq, rim_point=None, vertex_count=0, sphere_kind="circumscribed")
+    csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq)
+    ck = canonical_point_key(center)
+    sk = canonical_sphere_key(center, r_sph_sq)
+    rels = [("circumscribed_sphere_cylinder_witness", (csk, ck, sk), False)]
+    return {
+        "outputs": {"center": center, "sphere": sph},
+        "canonical_keys": {"center": ck, "sphere": sk},
+        "relations": rels,
+        "derived_constraints": [f"circumscribed_sphere_cylinder_witness({csk},{ck},{sk})"],
+        "verification_evidence": {
+            "circumscribed_sphere_cylinder_verified": True,
+            "h_sq": _fmt_frac(h_sq),
+            "r_sq": _fmt_frac(r_sq),
+            "sphere_radius_sq": _fmt_frac(r_sph_sq),
+        },
+        "exact_computation_ref": "axis midpoint center: R_sph^2 = r^2 + h^2 / 4",
+    }
+
+
+def _exec_inscribed_sphere_cone(inputs: dict[str, Any], params: dict[str, Any], m: M.Metric | None) -> dict[str, Any]:
+    cs_w = inputs.get("curved_solid")
+    if not isinstance(cs_w, CurvedSolidWitness) or cs_w.apex_or_top is None:
+        raise VerificationError("MISSING_PRECONDITION", "L2", "inscribed_sphere_cone requires an axial curved_solid3 with apex.")
+    kc = CV.KHOI_CONG.get(cs_w.kind)
+    if kc is None or kc.vai_dinh != "đỉnh":
+        raise VerificationError("MISSING_PRECONDITION", "L2", "inscribed_sphere_cone requires a right circular cone.")
+    if not _is_euclidean_metric_or_none(m):
+        raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L2", "inscribed_sphere_cone requires orthonormal Euclidean metric.")
+    axis = cs_w.apex_or_top - cs_w.anchor
+    with M.using(m):
+        h_sq = M.norm_sq(axis)
+        r_sq = cs_w.radius_sq
+        if h_sq <= 0 or r_sq <= 0:
+            raise VerificationError("NON_POSITIVE_DIMENSION", "L2", "Cone radius^2 and height^2 must be positive.")
+        r_q = _exact_frac_sqrt_op(r_sq)
+        h_q = _exact_frac_sqrt_op(h_sq)
+        l_q = _exact_frac_sqrt_op(r_sq + h_sq)
+        if r_q is None or h_q is None or l_q is None:
+            raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L2", "Cone inscribed sphere center/radius requires rational (r, h, l).")
+        r_in = (r_q * h_q) / (r_q + l_q)
+        if r_in <= 0:
+            raise VerificationError("NO_INSCRIBED_SPHERE", "L2", "Cone inscribed sphere radius must be positive.")
+        t = r_in / h_q
+        center = cs_w.anchor + axis.scale(t)
+        r_sph_sq = r_in * r_in
+        d_base = MS.distance_sq(center, cs_w.anchor)
+        if d_base != r_sph_sq or r_sq * (h_q - r_in) ** 2 != r_sph_sq * (r_sq + h_sq):
+            raise VerificationError("NO_INSCRIBED_SPHERE", "L2", "Tangency check failed on cone inscribed sphere.")
+    sph = SphereWitness(center=center, radius_sq=r_sph_sq, rim_point=cs_w.anchor, vertex_count=0, sphere_kind="inscribed")
+    csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq)
+    ck = canonical_point_key(center)
+    sk = canonical_sphere_key(center, r_sph_sq)
+    rels = [("inscribed_sphere_cone_witness", (csk, ck, sk), False)]
+    return {
+        "outputs": {"center": center, "sphere": sph},
+        "canonical_keys": {"center": ck, "sphere": sk},
+        "relations": rels,
+        "derived_constraints": [f"inscribed_sphere_cone_witness({csk},{ck},{sk})"],
+        "verification_evidence": {
+            "inscribed_sphere_cone_verified": True,
+            "h_sq": _fmt_frac(h_sq),
+            "r_sq": _fmt_frac(r_sq),
+            "slant_sq": _fmt_frac(r_sq + h_sq),
+            "sphere_radius_sq": _fmt_frac(r_sph_sq),
+            "axis_param_t": _fmt_frac(t),
+        },
+        "exact_computation_ref": "axial triangle incircle: r_in = r*h / (r + l), tangency verified",
+    }
+
+
+def _exec_inscribed_sphere_cylinder(inputs: dict[str, Any], params: dict[str, Any], m: M.Metric | None) -> dict[str, Any]:
+    cs_w = inputs.get("curved_solid")
+    if not isinstance(cs_w, CurvedSolidWitness) or cs_w.apex_or_top is None:
+        raise VerificationError("MISSING_PRECONDITION", "L2", "inscribed_sphere_cylinder requires an axial curved_solid3 with both base centers.")
+    kc = CV.KHOI_CONG.get(cs_w.kind)
+    if kc is None or not kc.co_truc or kc.vai_dinh == "đỉnh":
+        raise VerificationError("MISSING_PRECONDITION", "L2", "inscribed_sphere_cylinder requires a right circular cylinder.")
+    if not _is_euclidean_metric_or_none(m):
+        raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L2", "inscribed_sphere_cylinder requires orthonormal Euclidean metric.")
+    axis = cs_w.apex_or_top - cs_w.anchor
+    with M.using(m):
+        h_sq = M.norm_sq(axis)
+        r_sq = cs_w.radius_sq
+        if h_sq <= 0 or r_sq <= 0:
+            raise VerificationError("NON_POSITIVE_DIMENSION", "L2", "Cylinder radius^2 and height^2 must be positive.")
+        if h_sq != Fraction(4) * r_sq:
+            raise VerificationError("NO_INSCRIBED_SPHERE", "L2", f"Cylinder inscribed sphere requires h = 2r (h^2={h_sq} != 4r^2={4 * r_sq}).")
+        center = cs_w.anchor + axis.scale(Fraction(1, 2))
+        r_sph_sq = r_sq
+        if MS.distance_sq(center, cs_w.anchor) != r_sph_sq or MS.distance_sq(center, cs_w.apex_or_top) != r_sph_sq:
+            raise VerificationError("NO_INSCRIBED_SPHERE", "L2", "Tangency check failed on cylinder inscribed sphere.")
+    sph = SphereWitness(center=center, radius_sq=r_sph_sq, rim_point=cs_w.anchor, vertex_count=0, sphere_kind="inscribed")
+    csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq)
+    ck = canonical_point_key(center)
+    sk = canonical_sphere_key(center, r_sph_sq)
+    rels = [("inscribed_sphere_cylinder_witness", (csk, ck, sk), False)]
+    return {
+        "outputs": {"center": center, "sphere": sph},
+        "canonical_keys": {"center": ck, "sphere": sk},
+        "relations": rels,
+        "derived_constraints": [f"inscribed_sphere_cylinder_witness({csk},{ck},{sk})"],
+        "verification_evidence": {
+            "inscribed_sphere_cylinder_verified": True,
+            "h_sq": _fmt_frac(h_sq),
+            "r_sq": _fmt_frac(r_sq),
+            "sphere_radius_sq": _fmt_frac(r_sph_sq),
+        },
+        "exact_computation_ref": "axis midpoint with h = 2r: R_sph = r tangent to both bases and lateral surface",
+    }
+
+
 def _exec_derive_cone_subsolid_from_section(inputs: dict[str, Any], params: dict[str, Any], m: M.Metric | None) -> dict[str, Any]:
     cs_w = inputs.get("curved_solid")
     sec_w = inputs.get("section")
@@ -2202,6 +2350,63 @@ RESEARCH_V3_OPERATOR_SPECS: dict[str, OperatorSpec] = {
         unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
         exact_kernel_backing="axis perpendicular bisector: R_sph^2 = (h^2 + r^2)^2 / (4h^2)",
         executor=_exec_circumscribed_sphere_cone,
+    ),
+    "op.circumscribed_sphere_cylinder": OperatorSpec(
+        operator_id="op.circumscribed_sphere_cylinder",
+        category="sphere",
+        input_types=("curved_solid3",),
+        preconditions=("orthonormal_chart", "right_circular_cylinder", "r_sq > 0", "h_sq > 0"),
+        applicable_object_types=("curved_solid3",),
+        output_types=("point3", "sphere3"),
+        derived_relationships=("circumscribed_sphere_cylinder_witness",),
+        exact_verifier="center == (O + O')/2 and R_sph^2 == r^2 + h^2 / 4",
+        degeneracy_checks=("NON_POSITIVE_DIMENSION", "NO_CIRCUMSCRIBED_SPHERE"),
+        estimated_cost=0.8,
+        visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "sphere"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="cylinder axis midpoint: R_sph^2 = r^2 + h^2 / 4",
+        executor=_exec_circumscribed_sphere_cylinder,
+    ),
+    "op.inscribed_sphere_cone": OperatorSpec(
+        operator_id="op.inscribed_sphere_cone",
+        category="sphere",
+        input_types=("curved_solid3",),
+        preconditions=("orthonormal_chart", "apex_bearing_cone", "r_sq > 0", "h_sq > 0", "rational_slant"),
+        applicable_object_types=("curved_solid3",),
+        output_types=("point3", "sphere3"),
+        derived_relationships=("inscribed_sphere_cone_witness",),
+        exact_verifier="axial section incenter: r_in = r*h / (r + l), tangent to base and generatrix",
+        degeneracy_checks=("NON_POSITIVE_DIMENSION", "EXACT_DOMAIN_EXCEEDED", "NO_INSCRIBED_SPHERE"),
+        estimated_cost=0.85,
+        visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "sphere"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="axial triangle incircle: r_in = r*h / (r + l)",
+        executor=_exec_inscribed_sphere_cone,
+    ),
+    "op.inscribed_sphere_cylinder": OperatorSpec(
+        operator_id="op.inscribed_sphere_cylinder",
+        category="sphere",
+        input_types=("curved_solid3",),
+        preconditions=("orthonormal_chart", "right_circular_cylinder", "h_sq == 4 * r_sq"),
+        applicable_object_types=("curved_solid3",),
+        output_types=("point3", "sphere3"),
+        derived_relationships=("inscribed_sphere_cylinder_witness",),
+        exact_verifier="h == 2r and center == (O + O')/2, R_sph == r",
+        degeneracy_checks=("NON_POSITIVE_DIMENSION", "NO_INSCRIBED_SPHERE"),
+        estimated_cost=0.8,
+        visualization_semantics={"action_hint": "CONSTRUCT_DERIVED", "render": "sphere"},
+        registry_backing="KERNEL_PRIMITIVE_MISSING_CONTRACT",
+        registry_function_id=None,
+        verification_authority_kind="DEDUCTIVE_THEOREM_CERTIFICATE",
+        unification_decision="DEFER_PROPOSE_REGISTRY_ADDITION",
+        exact_kernel_backing="cylinder axis midpoint with h = 2r: R_sph = r",
+        executor=_exec_inscribed_sphere_cylinder,
     ),
     "op.derive_cone_subsolid_from_section": OperatorSpec(
         operator_id="op.derive_cone_subsolid_from_section",
@@ -3340,14 +3545,27 @@ def evaluate_goal_if_witnessed(
                     raise VerificationError("EXACT_DOMAIN_EXCEEDED", "L3", str(exc)) from exc
             return None
 
-        if gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+        if gk in (
+            "curved_circumscribed_sphere_radius",
+            "curved_circumscribed_sphere_surface_area",
+            "curved_circumscribed_sphere_volume",
+            "curved_inscribed_sphere_radius",
+            "curved_inscribed_sphere_surface_area",
+            "curved_inscribed_sphere_volume",
+        ):
+            is_inscribed_curved_gk = gk.startswith("curved_inscribed_sphere_")
+            accepted_rels = (
+                ("inscribed_sphere_cone_witness", "inscribed_sphere_cylinder_witness")
+                if is_inscribed_curved_gk
+                else ("circumscribed_sphere_cone_witness", "circumscribed_sphere_cylinder_witness")
+            )
             sph_map = spheres_by_id or {}
             c_map = curved_solids_by_id or {}
             cs_ref = _alias(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else None
             target_cs = c_map.get(cs_ref) if cs_ref else None
             target_csk = canonical_curved_solid_key(target_cs.kind, target_cs.anchor, target_cs.apex_or_top, target_cs.radius_sq, height_sq=target_cs.height_sq) if target_cs else None
             for rel in relations:
-                if rel[0] != "circumscribed_sphere_cone_witness":
+                if rel[0] not in accepted_rels:
                     continue
                 r_csk, r_ck, r_sk = rel[1]
                 if target_csk is not None and r_csk != target_csk:
@@ -3359,10 +3577,10 @@ def evaluate_goal_if_witnessed(
                     return _witness_only_result([r_csk, r_ck, r_sk])
                 try:
                     cv_sph = CV.CurvedSolid(kind=CV.LOAI_TU_NGUON["sphere"], anchor=sw.center, apex_or_top=None, radius_sq_khai=sw.radius_sq)
-                    if gk == "curved_circumscribed_sphere_radius":
+                    if gk.endswith("_radius"):
                         val_ex = CV.ban_kinh(cv_sph)
                         dim = 1
-                    elif gk == "curved_circumscribed_sphere_surface_area":
+                    elif gk.endswith("_surface_area"):
                         val_ex = CV.dien_tich_mat_cong(cv_sph)
                         dim = 2
                     else:

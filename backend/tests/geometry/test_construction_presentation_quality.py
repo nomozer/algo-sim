@@ -2769,5 +2769,133 @@ def test_composite_curved_and_parser_generalization_invariants() -> None:
         assert (neg_rd.get("code") or neg_res.receipt.get("code")) == expected_code, (neg_id, neg_rd, neg_res.receipt)
 
 
+def test_curved_solid_composite_dynamic_constructions_and_lifecycle(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Curved-solid circumsphere & insphere composites must use dynamic multi-step constructions with exact geometric witnesses,
+    auxiliary lifecycle retirement, non-polyhedron terminology, multi-goal parity, fail-closed checks, and frozen V2 hash."""
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+    from app.simulation.construction.policy import operator_contract_hash_v2
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    assert operator_contract_hash_v2() == "be5d09cbf387319c"
+
+    cases = [
+        (
+            "cone_circum_k",
+            "Cho hình nón đỉnh K có chiều cao h = 8a và bán kính đáy r = 4a. Tính bán kính mặt cầu ngoại tiếp hình nón đó.",
+            {"q1": "5a"},
+            5,
+            "cone_circumsphere_bisector_witness",
+            ("K",),
+        ),
+        (
+            "cone_circum_p_area",
+            "Cho hình nón đỉnh P có bán kính đáy r = 6a và chiều cao h = 8a. Tính diện tích mặt cầu ngoại tiếp hình nón đó.",
+            {"q1": "625πa²/4"},
+            5,
+            "cone_circumsphere_bisector_witness",
+            ("P",),
+        ),
+        (
+            "cone_insphere_k",
+            "Cho hình nón đỉnh K có bán kính đáy r = 3a và chiều cao h = 4a. Tính bán kính mặt cầu nội tiếp hình nón đó.",
+            {"q1": "3a/2"},
+            6,
+            "cone_insphere_basis_witness",
+            ("K",),
+        ),
+        (
+            "cone_insphere_p_pyth",
+            "Cho hình nón đỉnh P có bán kính đáy r = 5a và chiều cao h = 12a. Tính bán kính mặt cầu nội tiếp hình nón đó.",
+            {"q1": "10a/3"},
+            6,
+            "cone_insphere_basis_witness",
+            ("P",),
+        ),
+        (
+            "cyl_circum_r3_h8",
+            "Cho hình trụ có bán kính đáy r = 3a và chiều cao h = 8a. Tính bán kính mặt cầu ngoại tiếp hình trụ đó.",
+            {"q1": "5a"},
+            5,
+            "cylinder_circumsphere_witness",
+            (),
+        ),
+        (
+            "cyl_insphere_r4_h8",
+            "Cho hình trụ có bán kính đáy r = 4a và chiều cao h = 8a. Tính bán kính mặt cầu nội tiếp hình trụ đó.",
+            {"q1": "4a"},
+            5,
+            "cylinder_insphere_basis_witness",
+            (),
+        ),
+        (
+            "cyl_insphere_r5_h10_vol",
+            "Cho hình trụ có bán kính đáy r = 5a và chiều cao h = 10a. Tính thể tích khối cầu nội tiếp hình trụ đó.",
+            {"q1": "500πa³/3"},
+            5,
+            "cylinder_insphere_basis_witness",
+            (),
+        ),
+        (
+            "multi_goal_cone_vol_circum",
+            "Cho hình nón có bán kính đáy r = 3a và chiều cao h = 4a. Tính thể tích khối nón và bán kính mặt cầu ngoại tiếp hình nón.",
+            {"q1": "12πa³", "q2": "25a/8"},
+            5,
+            "cone_circumsphere_bisector_witness",
+            (),
+        ),
+    ]
+
+    for cid, prompt, expected_answers, min_steps, expected_aux_prod, required_pts in cases:
+        res = prepare_local_slm_v9_hybrid(prompt, mode_tag="local-only-scoped").run()
+        body = res.response if isinstance(res.response, dict) else {}
+        rd = body.get("route_d") or {}
+        assert rd.get("status") == "SERVED", (cid, rd)
+        assert rd.get("answers") == expected_answers, (cid, rd.get("answers"))
+        env = body.get("envelope") or {}
+        dc = env.get("dynamic_construction") or {}
+        alts = env.get("alternative_plans") or []
+        assert dc.get("answer_agreement") == "EQUIVALENT", (cid, dc)
+        assert len(alts) >= 1, (cid, dc)
+        sc = alts[0]["scene3d"]
+        assert validate_construction_continuity(sc) == [], cid
+        fsteps = (sc.get("formation") or {}).get("steps") or []
+        assert len(fsteps) >= min_steps, (cid, len(fsteps))
+        objs = sc.get("objects") or []
+        objs_by_id = {str(o.get("id")): o for o in objs}
+        for req_pt in required_pts:
+            assert req_pt in objs_by_id and objs_by_id[req_pt].get("notation") == req_pt, (cid, req_pt)
+        aux_objs = [o for o in objs if o.get("producer") == expected_aux_prod]
+        assert aux_objs, (cid, expected_aux_prod, [(o.get("id"), o.get("producer")) for o in objs])
+        last_step = len(fsteps) - 1
+        for ao in aux_objs:
+            vl = ao.get("visibility_lifecycle") or {}
+            assert vl.get("hide_after_step") is not None and int(vl["hide_after_step"]) < last_step, (cid, ao.get("id"), vl)
+        all_prose = " ".join(
+            f"{st.get('learner_text') or ''} {st.get('pedagogical_subtitle') or ''} {st.get('justification_text') or ''}"
+            for st in fsteps
+        ).lower()
+        assert "cách đều các đỉnh" not in all_prose and "cách đều mọi đỉnh" not in all_prose, (cid, all_prose)
+        assert "mặt phẳng trung trực" not in all_prose, (cid, all_prose)
+        if "insphere" in cid:
+            assert any(o.get("producer") == "inscribed_sphere_tangent_witness" for o in objs), cid
+            assert any(
+                o.get("producer") == "inscribed_sphere_radius_witness" and o.get("perpendicular_witness") is not None
+                for o in objs
+            ), cid
+        if "cyl_" in cid:
+            assert any(m.get("midpoint_id") for m in (sc.get("equal_segment_marks") or ())), cid
+
+    # Fail-closed check: cylinder with h != 2r has no inscribed sphere
+    bad_res = prepare_local_slm_v9_hybrid(
+        "Cho hình trụ có bán kính đáy r = 3a và chiều cao h = 8a. Tính bán kính mặt cầu nội tiếp hình trụ đó.",
+        mode_tag="local-only-scoped",
+    ).run()
+    bad_body = bad_res.response if isinstance(bad_res.response, dict) else {}
+    bad_rd = bad_body.get("route_d") or {}
+    assert (bad_rd.get("status") or bad_body.get("status")) != "SERVED", bad_rd
+
+
+
 
 

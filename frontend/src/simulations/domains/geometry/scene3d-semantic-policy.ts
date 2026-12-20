@@ -12992,6 +12992,25 @@ function buildPedagogicalNarrationForRange(
         const parenSym = primaryObj.notation?.trim() || "";
         const sphereRole = classifySphereSemanticRole(scene, primaryObj);
         if (!centerSym && sphereRole === "CIRCUMSCRIBED_SPHERE") {
+          const hostCurved = scene.objects.find(
+            (o) => o.type === "curved_solid" && o.id !== primaryObj.id && (o.curved_kind === "cylinder" || o.curved_kind === "cone"),
+          );
+          if (hostCurved?.curved_kind === "cylinder") {
+            const title = "Xác định tâm là trung điểm trục hình trụ và dựng mặt cầu ngoại tiếp";
+            return {
+              title,
+              subtitle: `Tâm mặt cầu ngoại tiếp hình trụ là trung điểm trục, cách đều hai đường tròn đáy${rimSym ? ` (bán kính đi qua ${rimSym})` : ""}`,
+              label: title,
+            };
+          }
+          if (hostCurved?.curved_kind === "cone") {
+            const title = "Xác định tâm trên trục hình nón và dựng mặt cầu ngoại tiếp";
+            return {
+              title,
+              subtitle: `Tâm mặt cầu ngoại tiếp hình nón nằm trên trục và cách đều đỉnh cùng đường tròn đáy${rimSym ? ` (đi qua ${rimSym})` : ""}`,
+              label: title,
+            };
+          }
           const title = "Xác định tâm cách đều các đỉnh và dựng mặt cầu ngoại tiếp";
           return {
             title,
@@ -25477,15 +25496,28 @@ export function buildPedagogicalStepNarration(
           : undefined;
         const cSym = shortSym(cPt);
         const c = cSym ? ` ${cSym}` : "";
-        // Only claim "intersection of the bisector planes" when at least two are actually drawn.
-        const bisectorPlanes = exactOrigin.objects.filter(
-          (p) => p.type === "plane3" && presentIdsAtAnchor.has(p.id) && /trung trực/iu.test(`${p.label ?? ""} ${p.role ?? ""}`),
-        ).length;
-        pushSafeEvidence(
-          bisectorPlanes >= 2
-            ? `Vì tâm${c} thuộc giao của các mặt phẳng trung trực nên cách đều toàn bộ các đỉnh của khối đa diện; mặt cầu tâm${c} đi qua các đỉnh là mặt cầu ngoại tiếp duy nhất.`
-            : `Vì tâm${c} cách đều toàn bộ các đỉnh của khối đa diện nên mặt cầu tâm${c} đi qua các đỉnh là mặt cầu ngoại tiếp duy nhất.`,
+        const hostCurvedExact = exactOrigin.objects.find(
+          (o) => o.type === "curved_solid" && o.id !== exTarget.id && (o.curved_kind === "cylinder" || o.curved_kind === "cone"),
         );
+        if (hostCurvedExact?.curved_kind === "cylinder") {
+          pushSafeEvidence(
+            `Vì tâm${c} là trung điểm trục hình trụ nên cách đều mọi điểm trên hai đường tròn đáy; mặt cầu tâm${c} chứa hai đường tròn đáy là mặt cầu ngoại tiếp hình trụ.`,
+          );
+        } else if (hostCurvedExact?.curved_kind === "cone") {
+          pushSafeEvidence(
+            `Vì tâm${c} nằm trên trục hình nón và cách đều đỉnh cùng đường tròn đáy nên mặt cầu tâm${c} là mặt cầu ngoại tiếp hình nón.`,
+          );
+        } else {
+          // Only claim "intersection of the bisector planes" when at least two are actually drawn.
+          const bisectorPlanes = exactOrigin.objects.filter(
+            (p) => p.type === "plane3" && presentIdsAtAnchor.has(p.id) && /trung trực/iu.test(`${p.label ?? ""} ${p.role ?? ""}`),
+          ).length;
+          pushSafeEvidence(
+            bisectorPlanes >= 2
+              ? `Vì tâm${c} thuộc giao của các mặt phẳng trung trực nên cách đều toàn bộ các đỉnh của khối đa diện; mặt cầu tâm${c} đi qua các đỉnh là mặt cầu ngoại tiếp duy nhất.`
+              : `Vì tâm${c} cách đều toàn bộ các đỉnh của khối đa diện nên mặt cầu tâm${c} đi qua các đỉnh là mặt cầu ngoại tiếp duy nhất.`,
+          );
+        }
       } else if (exTarget.type === "point3") {
         const pSym = shortSym(exTarget);
         // Tâm = trục Δ ∩ mặt trung trực của một cạnh bên: nói "cách đều" chỉ khi khoảng cách (Gram) tới mọi đỉnh bằng nhau.

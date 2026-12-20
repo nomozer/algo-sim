@@ -408,6 +408,9 @@ def _identity(family: str, operands: Any, *, hyb_ctx: dict[str, Any] | None = No
         "curved_circumscribed_sphere_radius",
         "curved_circumscribed_sphere_surface_area",
         "curved_circumscribed_sphere_volume",
+        "curved_inscribed_sphere_radius",
+        "curved_inscribed_sphere_surface_area",
+        "curved_inscribed_sphere_volume",
     ):
         cs_map = (hyb_ctx or {}).get("curved_solids") or {}
         s_tok = str(operands.get("solid_ref") or operands.get("solid") or operands.get("curved_solid") or operands.get("sphere") or "").strip()
@@ -582,8 +585,13 @@ def compare_answers(
         if fam and fam.startswith("circumscribed_sphere_") and isinstance(c_args, dict):
             sol_tok = c_args.get("solid")
             if sol_tok is not None and str(sol_tok) in inscribed_hosts:
-                fam = fam.replace("circumscribed_sphere_", "inscribed_sphere_", 1)
-                c_args = {"solid": inscribed_hosts[str(sol_tok)]}
+                host_tok = inscribed_hosts[str(sol_tok)]
+                if str(host_tok) in hyb_ctx.get("curved_solids", {}):
+                    fam = fam.replace("circumscribed_sphere_", "curved_inscribed_sphere_", 1)
+                    c_args = {"curved_solid": host_tok, "solid_ref": host_tok}
+                else:
+                    fam = fam.replace("circumscribed_sphere_", "inscribed_sphere_", 1)
+                    c_args = {"solid": host_tok}
             elif sol_tok is not None and str(sol_tok) in sphere_hosts:
                 host_tok = sphere_hosts[str(sol_tok)]
                 if str(host_tok) in hyb_ctx.get("curved_solids", {}):

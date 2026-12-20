@@ -1242,6 +1242,9 @@ def _certify_depth0_algebraic_impossibility(
                 "curved_circumscribed_sphere_radius",
                 "curved_circumscribed_sphere_surface_area",
                 "curved_circumscribed_sphere_volume",
+                "curved_inscribed_sphere_radius",
+                "curved_inscribed_sphere_surface_area",
+                "curved_inscribed_sphere_volume",
             ):
                 gops = g.operands or {}
                 cs_obj = None
@@ -1255,17 +1258,24 @@ def _certify_depth0_algebraic_impossibility(
                 if cs_obj is None and len(curved_objs) == 1:
                     cs_obj = next(iter(curved_objs.values()))
                 if cs_obj is not None:
+                    is_in_g = str(g.goal_kind).startswith("curved_inscribed_sphere_")
+                    cs_kind = getattr(cs_obj.exact_value, "kind", "")
+                    op_check = (
+                        ("op.inscribed_sphere_cone" if cs_kind == "cone" else "op.inscribed_sphere_cylinder")
+                        if is_in_g
+                        else ("op.circumscribed_sphere_cone" if cs_kind == "cone" else "op.circumscribed_sphere_cylinder")
+                    )
                     try:
                         with M.using(frame.chart_metric):
                             execute_operator(
-                                "op.circumscribed_sphere_cone",
+                                op_check,
                                 {"curved_solid": cs_obj.exact_value},
                                 {},
                                 frame.chart_metric,
                             )
                     except (VerificationError, E.GeometryError) as exc:
                         ecode = getattr(exc, "code", None)
-                        if ecode in ("NO_CIRCUMSCRIBED_SPHERE", "NON_POSITIVE_DIMENSION", "DEGENERATE_SOLID", "MISSING_PRECONDITION"):
+                        if ecode in ("NO_CIRCUMSCRIBED_SPHERE", "NO_INSCRIBED_SPHERE", "NON_POSITIVE_DIMENSION", "DEGENERATE_SOLID", "MISSING_PRECONDITION", "EXACT_DOMAIN_EXCEEDED"):
                             return False, str(ecode), str(exc)
                     except Exception:
                         pass
@@ -2494,23 +2504,61 @@ def _generate_candidates(
                         }
                     )
 
-    if gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
+    if gk in (
+        "curved_circumscribed_sphere_radius",
+        "curved_circumscribed_sphere_surface_area",
+        "curved_circumscribed_sphere_volume",
+        "curved_inscribed_sphere_radius",
+        "curved_inscribed_sphere_surface_area",
+        "curved_inscribed_sphere_volume",
+    ):
+        is_in_c = gk.startswith("curved_inscribed_sphere_")
         c_solids = {oid: o.exact_value for oid, o in state.objects.items() if o.object_kind == "curved_solid3"}
         cs_id = _al(ops.get("curved_solid")) if isinstance(ops.get("curved_solid"), str) else (next(iter(sorted(c_solids)), None))
         if cs_id in c_solids:
             cs_val = c_solids[cs_id]
             csk = canonical_curved_solid_key(cs_val.kind, cs_val.anchor, cs_val.apex_or_top, cs_val.radius_sq, height_sq=cs_val.height_sq)
-            if not any(r[0] == "circumscribed_sphere_cone_witness" and r[1][0] == csk for r in state.relations):
-                pref_ctr = ops.get("center_label") if isinstance(ops.get("center_label"), str) and ops.get("center_label") not in pts else ("I_sph" if "I_sph" not in pts else None)
+            if is_in_c:
+                if cs_val.kind == "cone":
+                    rel_w, op_w, sph_id_pref, hint_w = (
+                        "inscribed_sphere_cone_witness",
+                        "op.inscribed_sphere_cone",
+                        "sph_in",
+                        "Xác định tâm trên trục hình nón từ thiết diện qua trục và dựng mặt cầu nội tiếp",
+                    )
+                else:
+                    rel_w, op_w, sph_id_pref, hint_w = (
+                        "inscribed_sphere_cylinder_witness",
+                        "op.inscribed_sphere_cylinder",
+                        "sph_in",
+                        "Xác định trung điểm trục hình trụ và dựng mặt cầu nội tiếp",
+                    )
+            else:
+                if cs_val.kind == "cone":
+                    rel_w, op_w, sph_id_pref, hint_w = (
+                        "circumscribed_sphere_cone_witness",
+                        "op.circumscribed_sphere_cone",
+                        "sph_circum",
+                        "Xác định tâm trên trục và mặt cầu ngoại tiếp hình nón",
+                    )
+                else:
+                    rel_w, op_w, sph_id_pref, hint_w = (
+                        "circumscribed_sphere_cylinder_witness",
+                        "op.circumscribed_sphere_cylinder",
+                        "sph_circum",
+                        "Xác định trung điểm trục hình trụ và dựng mặt cầu ngoại tiếp",
+                    )
+            if not any(r[0] == rel_w and r[1][0] == csk for r in state.relations):
+                pref_ctr = ops.get("center_label") if isinstance(ops.get("center_label"), str) and ops.get("center_label") not in pts else ("I_in" if is_in_c and "I_in" not in pts else ("I_sph" if "I_sph" not in pts else None))
                 candidates.append(
                     {
-                        "operator_id": "op.circumscribed_sphere_cone",
+                        "operator_id": op_w,
                         "inputs": {"curved_solid": cs_id},
                         "params": {},
-                        "overrides": {"center": pref_ctr, "sphere": "sph_circum" if "sph_circum" not in state.objects else None},
+                        "overrides": {"center": pref_ctr, "sphere": sph_id_pref if sph_id_pref not in state.objects else None},
                         "pending_id": None,
                         "origin": "DERIVED_OBJECT",
-                        "hint": "Xác định tâm trên trục và mặt cầu ngoại tiếp hình nón",
+                        "hint": hint_w,
                     }
                 )
 
@@ -2649,7 +2697,9 @@ def _compute_goal_heuristic(state: PlannerSearchState, goal_spec: GoalSpec) -> f
             return 0.0
         return 0.5 if any(r[0] == "curved_section_witness" for r in state.relations) else 1.5
     if gk in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
-        return 0.0 if any(r[0] == "circumscribed_sphere_cone_witness" for r in state.relations) else 1.0
+        return 0.0 if any(r[0] in ("circumscribed_sphere_cone_witness", "circumscribed_sphere_cylinder_witness") for r in state.relations) else 1.0
+    if gk in ("curved_inscribed_sphere_radius", "curved_inscribed_sphere_surface_area", "curved_inscribed_sphere_volume"):
+        return 0.0 if any(r[0] in ("inscribed_sphere_cone_witness", "inscribed_sphere_cylinder_witness") for r in state.relations) else 1.0
     if gk in ("curved_solid_volume", "curved_solid_lateral_area", "curved_solid_surface_area", "length_ratio"):
         return 0.0
     if gk in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume"):

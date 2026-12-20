@@ -2401,4 +2401,59 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     const openTKO = Math.abs(nTKO[0] * dirAng[0] + nTKO[1] * dirAng[1] + nTKO[2] * dirAng[2]);
     expect(openTKO).toBeGreaterThanOrEqual(0.55);
   });
+
+  it("uses curved-solid axial wording instead of polyhedron vertex/bisector prose for cylinder and cone circumspheres", () => {
+    for (const hostKind of ["cylinder", "cone"] as const) {
+      const sc: Scene3D = {
+        free_objects: [],
+        objects: [
+          {
+            id: "khoi_host",
+            type: "curved_solid",
+            curved_kind: hostKind,
+            render: "curved_solid",
+            label: hostKind === "cylinder" ? "Hình trụ" : "Hình nón",
+            origin: "derived",
+            producer: `construct_curved_solid.${hostKind}`,
+            depends: [],
+            anchor: ["0", "0", "0"],
+            apex_or_top: ["0", "0", "8"],
+            radius_sq: "9",
+            height_sq: "64",
+          },
+          {
+            id: "khoi_cong_sph",
+            type: "curved_solid",
+            curved_kind: "ball",
+            render: "curved_solid",
+            label: hostKind === "cylinder" ? "Mặt cầu ngoại tiếp hình trụ" : "Mặt cầu ngoại tiếp hình nón",
+            semantic_role: "CIRCUMSCRIBED_SPHERE",
+            origin: "derived",
+            producer: "construct_curved_solid.ball",
+            depends: ["khoi_host"],
+            anchor: ["0", "0", "4"],
+            apex_or_top: null,
+            radius_sq: "25",
+            height_sq: "0",
+          },
+        ],
+        events: [
+          { step_index: 0, action: "CREATE", object: "khoi_host", objects: ["khoi_host"], depends: [], explanation: "" },
+          { step_index: 1, action: "CREATE", object: "khoi_cong_sph", objects: ["khoi_cong_sph"], depends: ["khoi_host"], explanation: "" },
+        ],
+        formation: {
+          steps: [
+            { step_index: 0, visible_ids: ["khoi_host"], focus_ids: ["khoi_host"], created_ids: ["khoi_host"], readout_ids: [], learner_text: "" },
+            { step_index: 1, visible_ids: ["khoi_host", "khoi_cong_sph"], focus_ids: ["khoi_cong_sph"], created_ids: ["khoi_cong_sph"], readout_ids: [], learner_text: "" },
+          ],
+        },
+      };
+      const steps = buildPedagogicalConstructionPlan(sc).steps;
+      const allText = steps.map((s) => `${s.title} ${s.subtitle ?? ""} ${s.explanation ?? ""}`).join(" ").toLowerCase();
+      expect(allText).not.toContain("cách đều các đỉnh");
+      expect(allText).not.toContain("cách đều mọi đỉnh");
+      expect(allText).not.toContain("mặt phẳng trung trực");
+      expect(allText).toContain(hostKind === "cylinder" ? "trung điểm trục" : "trục hình nón");
+    }
+  });
 });

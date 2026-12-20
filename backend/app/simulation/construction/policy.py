@@ -519,6 +519,9 @@ V2_GOAL_REL_CONTRACTS: dict[str, frozenset[str]] = {
 # Research V3 semantic-role adapters (preserve V2 pins/hashes untouched while avoiding zero vectors on V3 ops/goals).
 _V3_SEMANTIC_ROLE_OP_MAP: dict[str, str] = {
     "op.circumscribed_sphere_cone": "op.circumscribed_sphere_polyhedron",
+    "op.circumscribed_sphere_cylinder": "op.circumscribed_sphere_polyhedron",
+    "op.inscribed_sphere_cone": "op.inscribed_sphere_polyhedron",
+    "op.inscribed_sphere_cylinder": "op.inscribed_sphere_polyhedron",
     "op.derive_cone_subsolid_from_section": "op.curved_solid_plane_section",
 }
 _V3_SEMANTIC_ROLE_GOAL_MAP: dict[str, str] = {
@@ -532,6 +535,9 @@ _V3_SEMANTIC_ROLE_GOAL_MAP: dict[str, str] = {
     "curved_circumscribed_sphere_radius": "circumscribed_sphere_radius",
     "curved_circumscribed_sphere_surface_area": "circumscribed_sphere_surface_area",
     "curved_circumscribed_sphere_volume": "circumscribed_sphere_volume",
+    "curved_inscribed_sphere_radius": "inscribed_sphere_radius",
+    "curved_inscribed_sphere_surface_area": "inscribed_sphere_surface_area",
+    "curved_inscribed_sphere_volume": "inscribed_sphere_volume",
 }
 _ALL_GOAL_REL_CONTRACTS: dict[str, frozenset[str]] = {
     **V2_GOAL_REL_CONTRACTS,
@@ -542,9 +548,12 @@ _ALL_GOAL_REL_CONTRACTS: dict[str, frozenset[str]] = {
     "curved_section_radius": frozenset({"curved_section_witness"}),
     "curved_volume_ratio": frozenset({"curved_section_witness", "derived_cone_subsolid_witness"}),
     "curved_residual_volume": frozenset({"curved_section_witness", "derived_cone_subsolid_witness"}),
-    "curved_circumscribed_sphere_radius": frozenset({"circumscribed_sphere_cone_witness"}),
-    "curved_circumscribed_sphere_surface_area": frozenset({"circumscribed_sphere_cone_witness"}),
-    "curved_circumscribed_sphere_volume": frozenset({"circumscribed_sphere_cone_witness"}),
+    "curved_circumscribed_sphere_radius": frozenset({"circumscribed_sphere_cone_witness", "circumscribed_sphere_cylinder_witness"}),
+    "curved_circumscribed_sphere_surface_area": frozenset({"circumscribed_sphere_cone_witness", "circumscribed_sphere_cylinder_witness"}),
+    "curved_circumscribed_sphere_volume": frozenset({"circumscribed_sphere_cone_witness", "circumscribed_sphere_cylinder_witness"}),
+    "curved_inscribed_sphere_radius": frozenset({"inscribed_sphere_cone_witness", "inscribed_sphere_cylinder_witness"}),
+    "curved_inscribed_sphere_surface_area": frozenset({"inscribed_sphere_cone_witness", "inscribed_sphere_cylinder_witness"}),
+    "curved_inscribed_sphere_volume": frozenset({"inscribed_sphere_cone_witness", "inscribed_sphere_cylinder_witness"}),
 }
 
 
@@ -1336,6 +1345,12 @@ def _candidate_method_family_proxy(op_id: str, goal_kind: Any) -> str:
         return "circumscribed_sphere_axis_bisector"
     if op_id == "op.circumscribed_sphere_cone":
         return "circumscribed_sphere_cone_axis"
+    if op_id == "op.circumscribed_sphere_cylinder":
+        return "circumscribed_sphere_cylinder_axis"
+    if op_id == "op.inscribed_sphere_cone":
+        return "inscribed_sphere_cone_axial_section"
+    if op_id == "op.inscribed_sphere_cylinder":
+        return "inscribed_sphere_cylinder_axis"
     if op_id == "op.inscribed_sphere_polyhedron":
         return "inscribed_sphere_incenter"
     if op_id == "op.derive_cone_subsolid_from_section":

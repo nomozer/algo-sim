@@ -4362,6 +4362,266 @@ def detect_cone_circumsphere_bisector_witness(
     }
 
 
+def _find_or_synthesize_base_rim_point(
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    c_wit: CurvedSolidWitness,
+    anchor_id: str,
+    top_id: str,
+    center_pid: str,
+    names: dict[str, str],
+    points_rat_map: dict[str, list[Any]],
+    prefix: str,
+) -> tuple[str, str, E.Vec3, bool] | None:
+    """Resolve an existing or exact-rational synthesized point `A` on the base circle `(anchor; r)`."""
+    anchor_vec = c_wit.anchor
+    top_vec = c_wit.apex_or_top
+    if top_vec is None:
+        return None
+    axis_dir = top_vec - anchor_vec
+    if axis_dir.is_zero():
+        return None
+    top_sym = _norm_disp(top_id, names)
+    anchor_sym = _norm_disp(anchor_id, names)
+    center_sym = _norm_disp(center_pid, names)
+    for pid, coords in sorted(points_rat_map.items()):
+        if pid in (top_id, anchor_id, center_pid):
+            continue
+        pv = E.Vec3(*coords)
+        if _metric_dot(pv - anchor_vec, axis_dir, frame.chart_metric) == 0 and _metric_norm_sq(pv - anchor_vec, frame.chart_metric) == c_wit.radius_sq:
+            return pid, _norm_disp(pid, names), pv, False
+    ax_cov = M.plane_covector(axis_dir)
+    for cand in (E.Vec3(1, 0, 0), E.Vec3(0, 1, 0), E.Vec3(0, 0, 1)):
+        u_cand = ax_cov.cross(cand)
+        if not u_cand.is_zero():
+            u_nsq = _metric_norm_sq(u_cand, frame.chart_metric)
+            k_rat = _exact_frac_sqrt(c_wit.radius_sq / u_nsq) if u_nsq > 0 else None
+            if k_rat is not None and k_rat > 0:
+                rim_vec = anchor_vec + u_cand.scale(k_rat)
+                used_syms = (
+                    set(frame.points.keys())
+                    | set(points_rat_map.keys())
+                    | set(proof_graph.objects.keys())
+                    | set(names.keys())
+                    | set(names.values())
+                    | {top_sym, anchor_sym, center_sym}
+                )
+                r_sym = next((ch for ch in "ABCDEFGHMNKPQRUVW" if ch not in used_syms), "A₁")
+                rim_id = f"{prefix}_{r_sym}"
+                names[rim_id] = r_sym
+                return rim_id, r_sym, rim_vec, True
+    return None
+
+
+def detect_cylinder_circumsphere_witness(
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    center_pid: str,
+    center_vec: E.Vec3,
+    names: dict[str, str],
+    points_rat_map: dict[str, list[Any]],
+) -> dict[str, Any] | None:
+    """Compute exact axis midpoint + base rim witness `A` (`OA ⊥ OO'`, `IA = R`) for cylinder circumsphere."""
+    c_obj = proof_graph.objects.get("csolid_main")
+    c_wit = c_obj.exact_value if (c_obj and isinstance(c_obj.exact_value, CurvedSolidWitness)) else None
+    if c_wit is None or c_wit.kind != "cylinder" or c_wit.apex_or_top is None:
+        return None
+    top_vec = c_wit.apex_or_top
+    anchor_vec = c_wit.anchor
+    axis_dir = top_vec - anchor_vec
+    if axis_dir.is_zero() or (center_vec + center_vec) != (anchor_vec + top_vec):
+        return None
+    top_id = next((pid for pid, pv in sorted(frame.points.items()) if pv == top_vec), None)
+    anchor_id = next((pid for pid, pv in sorted(frame.points.items()) if pv == anchor_vec), None)
+    if top_id is None or anchor_id is None:
+        return None
+    top_sym = _norm_disp(top_id, names)
+    anchor_sym = _norm_disp(anchor_id, names)
+    center_sym = _norm_disp(center_pid, names)
+    rim_res = _find_or_synthesize_base_rim_point(
+        frame, proof_graph, c_wit, anchor_id, top_id, center_pid, names, points_rat_map, "cyl_rim",
+    )
+    if rim_res is None:
+        return None
+    rim_id, rim_sym, rim_vec, rim_is_synthetic = rim_res
+    if _metric_dot(center_vec - anchor_vec, rim_vec - anchor_vec, frame.chart_metric) != 0:
+        return None
+    return {
+        "top_id": top_id,
+        "top_sym": top_sym,
+        "top_vec": top_vec,
+        "anchor_id": anchor_id,
+        "anchor_sym": anchor_sym,
+        "anchor_vec": anchor_vec,
+        "rim_id": rim_id,
+        "rim_sym": rim_sym,
+        "rim_vec": rim_vec,
+        "rim_is_synthetic": rim_is_synthetic,
+        "center_id": center_pid,
+        "center_sym": center_sym,
+        "center_vec": center_vec,
+    }
+
+
+def detect_cone_insphere_witness(
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    center_pid: str,
+    center_vec: E.Vec3,
+    radius_sq: Fraction,
+    names: dict[str, str],
+    points_rat_map: dict[str, list[Any]],
+) -> dict[str, Any] | None:
+    """Compute exact axial section (`OA`, `KA`), angle bisector `AI`, and tangent foot `H` (`IH ⊥ KA`) for cone insphere."""
+    c_obj = proof_graph.objects.get("csolid_main")
+    c_wit = c_obj.exact_value if (c_obj and isinstance(c_obj.exact_value, CurvedSolidWitness)) else None
+    if c_wit is None or c_wit.kind != "cone" or c_wit.apex_or_top is None:
+        return None
+    top_vec = c_wit.apex_or_top
+    anchor_vec = c_wit.anchor
+    axis_dir = top_vec - anchor_vec
+    if axis_dir.is_zero():
+        return None
+    top_id = next((pid for pid, pv in sorted(frame.points.items()) if pv == top_vec), None)
+    anchor_id = next((pid for pid, pv in sorted(frame.points.items()) if pv == anchor_vec), None)
+    if top_id is None or anchor_id is None:
+        return None
+    top_sym = _norm_disp(top_id, names)
+    anchor_sym = _norm_disp(anchor_id, names)
+    center_sym = _norm_disp(center_pid, names)
+    rim_res = _find_or_synthesize_base_rim_point(
+        frame, proof_graph, c_wit, anchor_id, top_id, center_pid, names, points_rat_map, "cone_ins_rim",
+    )
+    if rim_res is None:
+        return None
+    rim_id, rim_sym, rim_vec, rim_is_synthetic = rim_res
+    gen_vec = top_vec - rim_vec
+    gen_nsq = _metric_norm_sq(gen_vec, frame.chart_metric)
+    if gen_nsq <= 0:
+        return None
+    t_h = _metric_dot(center_vec - rim_vec, gen_vec, frame.chart_metric) / gen_nsq
+    if not (0 < t_h < 1):
+        return None
+    tan_vec = rim_vec + gen_vec.scale(t_h)
+    if _metric_dot(center_vec - tan_vec, gen_vec, frame.chart_metric) != 0:
+        return None
+    if _metric_norm_sq(center_vec - tan_vec, frame.chart_metric) != radius_sq:
+        return None
+    if _metric_norm_sq(center_vec - anchor_vec, frame.chart_metric) != radius_sq:
+        return None
+    used_syms = (
+        set(frame.points.keys())
+        | set(points_rat_map.keys())
+        | set(proof_graph.objects.keys())
+        | set(names.keys())
+        | set(names.values())
+        | {top_sym, anchor_sym, center_sym, rim_sym}
+    )
+    tan_sym = next((ch for ch in "HTEFMNPQRUVWXYZ" if ch not in used_syms), "H₁")
+    tan_id = f"cone_ins_tan_{tan_sym}"
+    names[tan_id] = tan_sym
+    return {
+        "top_id": top_id,
+        "top_sym": top_sym,
+        "top_vec": top_vec,
+        "anchor_id": anchor_id,
+        "anchor_sym": anchor_sym,
+        "anchor_vec": anchor_vec,
+        "rim_id": rim_id,
+        "rim_sym": rim_sym,
+        "rim_vec": rim_vec,
+        "rim_is_synthetic": rim_is_synthetic,
+        "tan_id": tan_id,
+        "tan_sym": tan_sym,
+        "tan_vec": tan_vec,
+        "center_id": center_pid,
+        "center_sym": center_sym,
+        "center_vec": center_vec,
+    }
+
+
+def detect_cylinder_insphere_witness(
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    center_pid: str,
+    center_vec: E.Vec3,
+    radius_sq: Fraction,
+    names: dict[str, str],
+    points_rat_map: dict[str, list[Any]],
+) -> dict[str, Any] | None:
+    """Compute exact generatrix `AB` and tangent midpoint `H` (`IH ⊥ AB`, `IO = IO' = IH = r`) for cylinder insphere."""
+    c_obj = proof_graph.objects.get("csolid_main")
+    c_wit = c_obj.exact_value if (c_obj and isinstance(c_obj.exact_value, CurvedSolidWitness)) else None
+    if c_wit is None or c_wit.kind != "cylinder" or c_wit.apex_or_top is None:
+        return None
+    top_vec = c_wit.apex_or_top
+    anchor_vec = c_wit.anchor
+    axis_dir = top_vec - anchor_vec
+    if axis_dir.is_zero() or (center_vec + center_vec) != (anchor_vec + top_vec):
+        return None
+    top_id = next((pid for pid, pv in sorted(frame.points.items()) if pv == top_vec), None)
+    anchor_id = next((pid for pid, pv in sorted(frame.points.items()) if pv == anchor_vec), None)
+    if top_id is None or anchor_id is None:
+        return None
+    top_sym = _norm_disp(top_id, names)
+    anchor_sym = _norm_disp(anchor_id, names)
+    center_sym = _norm_disp(center_pid, names)
+    rim_res = _find_or_synthesize_base_rim_point(
+        frame, proof_graph, c_wit, anchor_id, top_id, center_pid, names, points_rat_map, "cyl_ins_rim",
+    )
+    if rim_res is None:
+        return None
+    rim_id, rim_sym, rim_vec, rim_is_synthetic = rim_res
+    top_rim_vec = rim_vec + axis_dir
+    tan_vec = E.Vec3(
+        (rim_vec.x + top_rim_vec.x) * Fraction(1, 2),
+        (rim_vec.y + top_rim_vec.y) * Fraction(1, 2),
+        (rim_vec.z + top_rim_vec.z) * Fraction(1, 2),
+    )
+    if _metric_dot(center_vec - tan_vec, axis_dir, frame.chart_metric) != 0:
+        return None
+    if _metric_norm_sq(center_vec - tan_vec, frame.chart_metric) != radius_sq:
+        return None
+    if _metric_norm_sq(center_vec - anchor_vec, frame.chart_metric) != radius_sq:
+        return None
+    used_syms = (
+        set(frame.points.keys())
+        | set(points_rat_map.keys())
+        | set(proof_graph.objects.keys())
+        | set(names.keys())
+        | set(names.values())
+        | {top_sym, anchor_sym, center_sym, rim_sym}
+    )
+    top_rim_sym = next((ch for ch in "BCDEFGHMNPQRUVWXYZ" if ch not in used_syms), "B₁")
+    top_rim_id = f"cyl_ins_top_{top_rim_sym}"
+    names[top_rim_id] = top_rim_sym
+    used_syms.add(top_rim_sym)
+    tan_sym = next((ch for ch in "HTEFMNPQRUVWXYZ" if ch not in used_syms), "H₁")
+    tan_id = f"cyl_ins_tan_{tan_sym}"
+    names[tan_id] = tan_sym
+    return {
+        "top_id": top_id,
+        "top_sym": top_sym,
+        "top_vec": top_vec,
+        "anchor_id": anchor_id,
+        "anchor_sym": anchor_sym,
+        "anchor_vec": anchor_vec,
+        "rim_id": rim_id,
+        "rim_sym": rim_sym,
+        "rim_vec": rim_vec,
+        "rim_is_synthetic": rim_is_synthetic,
+        "top_rim_id": top_rim_id,
+        "top_rim_sym": top_rim_sym,
+        "top_rim_vec": top_rim_vec,
+        "tan_id": tan_id,
+        "tan_sym": tan_sym,
+        "tan_vec": tan_vec,
+        "center_id": center_pid,
+        "center_sym": center_sym,
+        "center_vec": center_vec,
+    }
+
+
 def detect_dihedral_linear_angle_witness(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,

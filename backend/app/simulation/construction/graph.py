@@ -1807,6 +1807,27 @@ def _friendly_learner_text(
             f"Trên trục hình nón, xác định tâm {sym(ctr)} và dựng mặt cầu ngoại tiếp {sym(sph)}."
         )
 
+    if op_id == "op.circumscribed_sphere_cylinder":
+        ctr = out_objs[0] if out_objs else ""
+        sph = out_objs[1] if len(out_objs) > 1 else ""
+        return _normalize_vi_math_prose(
+            f"Lấy trung điểm {sym(ctr)} của trục hình trụ làm tâm và dựng mặt cầu ngoại tiếp {sym(sph)}."
+        )
+
+    if op_id == "op.inscribed_sphere_cone":
+        ctr = out_objs[0] if out_objs else ""
+        sph = out_objs[1] if len(out_objs) > 1 else ""
+        return _normalize_vi_math_prose(
+            f"Xác định tâm {sym(ctr)} trên trục từ thiết diện qua trục và dựng mặt cầu nội tiếp hình nón {sym(sph)}."
+        )
+
+    if op_id == "op.inscribed_sphere_cylinder":
+        ctr = out_objs[0] if out_objs else ""
+        sph = out_objs[1] if len(out_objs) > 1 else ""
+        return _normalize_vi_math_prose(
+            f"Lấy trung điểm {sym(ctr)} của trục hình trụ và dựng mặt cầu nội tiếp {sym(sph)}."
+        )
+
     if op_id == "op.derive_cone_subsolid_from_section":
         return _normalize_vi_math_prose(
             "Xác định khối nón nhỏ đồng dạng giới hạn bởi thiết diện song song đáy."

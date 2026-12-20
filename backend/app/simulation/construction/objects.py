@@ -256,7 +256,7 @@ def serialize_exact_value(val: Any) -> dict[str, Any]:
             "kind": "sphere3",
             "center": vec3_to_rational_list(val.center),
             "radius_sq": _fmt_frac(val.radius_sq),
-            "rim_point": vec3_to_rational_list(val.rim_point),
+            "rim_point": vec3_to_rational_list(val.rim_point) if val.rim_point is not None else None,
             "vertex_count": val.vertex_count,
             "sphere_kind": val.sphere_kind,
         }
