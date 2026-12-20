@@ -1975,6 +1975,8 @@ def project_to_presentation_graph(
     proof_graph: ConstructionProofGraph,
     *,
     reserved_points: Iterable[str] = (),
+    problem_text: str = "",
+    shared_point_labels_by_coord: dict[tuple[str, ...], str] | None = None,
 ) -> PresentationStepGraph:
     """Deterministically project a validated `ConstructionProofGraph` into `PresentationStepGraph`.
 
@@ -1995,7 +1997,12 @@ def project_to_presentation_graph(
 
     aux_classification = classify_auxiliary_objects(proof_graph)
     suppressed_ids = set(compute_suppressed_redundant_presentation_ids(proof_graph))
-    display_names = learner_display_names(proof_graph, reserved_points=reserved_points)
+    display_names = learner_display_names(
+        proof_graph,
+        reserved_points=reserved_points,
+        problem_text=problem_text,
+        shared_point_labels_by_coord=shared_point_labels_by_coord,
+    )
     constituents = derive_section_constituents(proof_graph, display_names)
     full_names = {**display_names, **constituents["extra_names"]}
     birth_rank, _ = _compute_birth_ranks(proof_graph)

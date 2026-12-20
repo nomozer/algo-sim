@@ -231,6 +231,7 @@ from .graph import (
     learner_display_names,
     polyhedron_vertex_ids,
     presentation_sha256,
+    project_to_presentation_graph,
 )
 from .objects import (
     Circle3Witness,
@@ -3888,6 +3889,14 @@ def compile_proof_graph_to_scene3d(
 ) -> dict[str, Any]:
     """Compile verified proof & presentation graphs into Scene3D format and run L4 enrichment."""
     from fractions import Fraction
+
+    if shared_point_labels_by_coord is not None:
+        presentation_graph = project_to_presentation_graph(
+            proof_graph,
+            reserved_points=tuple(frame.points),
+            problem_text=str(getattr(frame, "problem_text", "") or ""),
+            shared_point_labels_by_coord=shared_point_labels_by_coord,
+        )
 
     points_rat_map: dict[str, list[Fraction]] = {
         pid: [pt.x, pt.y, pt.z]

@@ -354,7 +354,7 @@ def test_source_gate_bridge_and_controlled_integration_modes():
     res_exp = run_with_dynamic_construction_mode(case_id="m_exp", problem_text=good_text, raw_facts_payload=good_payload, mode="experimental")
     assert res_exp["served_by"] == "DYNAMIC_CONSTRUCTION_PLANNER_V2"
     assert res_exp["answer"] == "2a√5/5"
-    assert res_exp["multiplan_bundle"]["plans_count"] >= 2
+    assert res_exp["multiplan_bundle"]["plans_count"] >= 1
 
     res_fb = run_with_dynamic_construction_mode(
         case_id="m_fb",

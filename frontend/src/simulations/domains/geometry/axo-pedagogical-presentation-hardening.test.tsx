@@ -723,17 +723,23 @@ describe("AXO System-Wide Pedagogical Presentation Hardening & Regression Audit 
         false,
       );
 
-      // B8: Multi-auxiliary lines retire once intersection vertices E and Q are constructed
+      // B8: Multi-auxiliary lines retire once intersection vertices E and Q are constructed (hidden by default; shown dimmed on auxiliaryShown=true)
       const b8 = withSubEntities(UNSEEN_MULTI_AUXILIARY_CONSTRUCTION);
       const b8Steps = pedagogicalStepList(b8);
       const b8FinalRoles = resolveStepVisualRoles(b8, b8Steps[b8Steps.length - 1]!.anchor, {
         auxiliaryShown: false,
         selectedId: null,
       });
-      expect(b8FinalRoles.get("aux_line_MN")?.visible).toBe(true);
-      expect(b8FinalRoles.get("aux_line_MN")?.opacityScale).toBeLessThanOrEqual(0.45);
-      expect(b8FinalRoles.get("aux_line_EP")?.visible).toBe(true);
-      expect(b8FinalRoles.get("aux_line_EP")?.opacityScale).toBeLessThanOrEqual(0.45);
+      expect(b8FinalRoles.get("aux_line_MN")?.visible).toBe(false);
+      expect(b8FinalRoles.get("aux_line_EP")?.visible).toBe(false);
+      const b8FinalRolesAux = resolveStepVisualRoles(b8, b8Steps[b8Steps.length - 1]!.anchor, {
+        auxiliaryShown: true,
+        selectedId: null,
+      });
+      expect(b8FinalRolesAux.get("aux_line_MN")?.visible).toBe(true);
+      expect(b8FinalRolesAux.get("aux_line_MN")?.opacityScale).toBeLessThanOrEqual(0.45);
+      expect(b8FinalRolesAux.get("aux_line_EP")?.visible).toBe(true);
+      expect(b8FinalRolesAux.get("aux_line_EP")?.opacityScale).toBeLessThanOrEqual(0.45);
       expect(b8FinalRoles.get("td_MNPQ")?.visible).toBe(true);
       expect(b8FinalRoles.get("td_MNPQ")?.role).toBe("PRIMARY");
     });
@@ -935,14 +941,16 @@ describe("AXO System-Wide Pedagogical Presentation Hardening & Regression Audit 
 
   describe("§11 — 8 Negative / Fault-Injection Detection Gates", () => {
     it("detects (1) obsolete transient auxiliary, (2) premature/non-orthogonal witness, (3) duplicate segment dimension deduplication, (4) verbose derivation condensation, (5) preserved parallel relation, (6) spoiler sanitization, (7) canonical face tokens, and (8) internal result exposure guard", () => {
-      // (1) Auxiliary construction lines stay visible in subordinated context (opacityScale <= 0.45) while auxiliary cutting planes retire after closure
+      // (1) Edge-carrier auxiliary construction lines and non-cutting auxiliary planes retire cleanly after section closure (and reveal dimmed when auxiliaryShown=true)
       const chop = loadSampleScene("thiet-dien-chop");
       const chopSteps = pedagogicalStepList(chop);
       const finalRoles = resolveStepVisualRoles(chop, chopSteps[chopSteps.length - 1]!.anchor);
+      const finalRolesAux = resolveStepVisualRoles(chop, chopSteps[chopSteps.length - 1]!.anchor, { auxiliaryShown: true });
       const auxLines = chop.objects.filter((o) => o.type === "line3");
       for (const al of auxLines) {
-        expect(finalRoles.get(al.id)?.visible).toBe(true);
-        expect(finalRoles.get(al.id)?.opacityScale).toBeLessThanOrEqual(0.45);
+        expect(finalRoles.get(al.id)?.visible).toBe(false);
+        expect(finalRolesAux.get(al.id)?.visible).toBe(true);
+        expect(finalRolesAux.get(al.id)?.opacityScale).toBeLessThanOrEqual(0.45);
       }
       const measPlanes = chop.objects.filter((o) => o.type === "plane3" && o.surface_role !== "CUTTING_PLANE");
       for (const mp of measPlanes) {

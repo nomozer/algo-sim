@@ -3044,6 +3044,29 @@ def test_multiplan_symmetric_dedup_cross_plan_labels_and_reused_edge_witnesses(
                 assert coord_to_label[xyz] == lbl, (xyz, coord_to_label[xyz], lbl)
             else:
                 coord_to_label[xyz] = lbl
+    # Plan 2 step prose (`learner_text`) must use the EXACT same reconciled point labels as its 3D point objects
+    p2_scene = rect_alts[1]["scene3d"]
+    p2_derived_labels = {
+        str(o.get("notation") or o.get("display_label") or "").strip()
+        for o in (p2_scene.get("objects") or ())
+        if o.get("type") == "point3" and o.get("origin") != "given"
+    }
+    p2_titles = [
+        str(st.get("learner_text") or st.get("pedagogical_title") or "")
+        for st in ((p2_scene.get("formation") or {}).get("steps") or ())
+    ]
+    for pt_obj in (p2_scene.get("objects") or ()):
+        if pt_obj.get("type") != "point3" or pt_obj.get("origin") == "given":
+            continue
+        pid = pt_obj.get("id")
+        lbl = str(pt_obj.get("notation") or pt_obj.get("display_label") or "").strip()
+        focus_steps = [
+            str(st.get("learner_text") or "")
+            for st in ((p2_scene.get("formation") or {}).get("steps") or ())
+            if pid in (st.get("focus_ids") or ())
+        ]
+        if focus_steps and lbl:
+            assert any(lbl in t for t in focus_steps), (pid, lbl, focus_steps, p2_derived_labels, p2_titles)
 
     # 3. Reused given solid edge in Plan 2 (`op.project_point_to_plane`) gets step-gated perpendicular_witness
     skew_res = prepare_local_slm_v9_hybrid(
