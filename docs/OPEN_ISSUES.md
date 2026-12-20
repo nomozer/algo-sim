@@ -12,9 +12,9 @@
 ### ISSUE-EVAL-FROZEN-CANDIDATE-IDENTITY — Kiểm thử danh tính Candidate `177` đóng băng
 - Các kiểm thử khóa danh tính nghiên cứu Candidate `177` (`test_schema_khong_troi`, kiểm tra `tree_hash` / `product_commit_sha` cũ) phản ánh ranh giới đóng băng nghiên cứu `C177` và giữ nguyên không chỉnh sửa; chỉ cập nhật khi Owner phê duyệt đợt đóng băng Candidate mới.
 
-### ISSUE-EVAL-VACL-STEP-EDITOR — Ràng buộc cổng VACL & tính lại mặt phẳng trung trực khi giáo viên sửa bước
+### ISSUE-EVAL-VACL-STEP-EDITOR — Ràng buộc cổng VACL & kiểm tra phụ thuộc khi giáo viên sửa bước
 - Bộ đánh giá VACL ngoại tuyến (`VACL_MODE = off`) giữ champion `v5_shipped` (`Rel98`); cổng đánh giá đa cách chưa khử trùng đẳng cấu như tuyến live (`S2_14_regsq44_angle_SA_ABCD` — sửa tiêu chí cổng cần quyết định Owner).
-- Trình sửa bước giáo viên (`step_editor`) từ chối an toàn `UNSUPPORTED_DOWNSTREAM_RECOMPUTE` khi sửa mặt phẳng trung trực có bước phụ thuộc mặt cầu ngoại tiếp phía sau (`sphere_foundation_great_circle`), và từ chối đúng `MISSING_DEPENDENCY` khi xóa/sửa bước sinh điểm cần chiếu.
+- Trình sửa bước giáo viên (`step_editor`) đã tính lại thành công khi sửa bước mặt phẳng trung trực sau khi gỡ đối tượng đường tròn lớn phụ (`test_gaclq_s11_five_edit_categories_end_to_end` PASS, `VERIFIED_EQUIVALENT_ALTERNATIVE`), và tiếp tục từ chối đúng `MISSING_DEPENDENCY` khi xóa/sửa bước sinh điểm cần chiếu.
 
 ### ISSUE-EVAL-READER-CAPABILITY-BOUNDARY — Biên năng lực đọc đề & tập nghiệm chính xác (`10` ca `FAIL_CLOSED_ON_SERVABLE`)
 - Từ chối đúng: `FRESH_C172_01` (đề không định nghĩa điểm `O` trong `[M, GH, O]`), `FRESH_C176_HO_03` (`EXACT_DOMAIN_EXCEEDED`: `arctan 3` không chính xác theo độ).
