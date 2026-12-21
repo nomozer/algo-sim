@@ -3756,6 +3756,8 @@ export function hybridViewOfScene<T extends AttachedHybridSceneMetadata = Attach
  * với cảnh hữu tỉ gốc trên khung affine `Q^3` + `chart_metric`, đảm bảo mọi phép kiểm chứng
  * đại số và suy dẫn kết luận toán học luôn chạy trên tọa độ phân số chính xác tuyệt đối.
  */
+const _explorationOriginByScene = new WeakMap<object, Scene3D>();
+
 export function registerExactSceneOrigin(displayScene: Scene3D, exactScene: Scene3D): Scene3D {
   if (displayScene !== exactScene) {
     const rootExact = exactSceneOriginOf(exactScene);
@@ -3769,13 +3771,11 @@ export function registerExactSceneOrigin(displayScene: Scene3D, exactScene: Scen
     }
     const expOrig = _explorationOriginByScene.get(exactScene as object) ?? _explorationOriginByScene.get(rootExact as object);
     if (expOrig) {
-      _explorationOriginByScene.set(displayScene as object, expOrig);
+      registerExplorationOriginScene(displayScene, expOrig);
     }
   }
   return displayScene;
 }
-
-const _explorationOriginByScene = new WeakMap<object, Scene3D>();
 
 export function registerExplorationOriginScene(exploredScene: Scene3D, originalScene: Scene3D): Scene3D {
   if (exploredScene !== originalScene) {
@@ -3838,9 +3838,9 @@ export function propagateSceneLineage(nextScene: Scene3D, prevScene: Scene3D, ex
   }
   const prevExpOrig = explorationOriginSceneOf(prevScene);
   if (prevExpOrig) {
-    _explorationOriginByScene.set(nextScene as object, prevExpOrig);
+    registerExplorationOriginScene(nextScene, prevExpOrig);
     if (exactNextOverride) {
-      _explorationOriginByScene.set(exactNextOverride as object, prevExpOrig);
+      registerExplorationOriginScene(exactNextOverride, prevExpOrig);
     }
   }
   if (exactNextOverride) {

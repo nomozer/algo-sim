@@ -9,7 +9,8 @@ import { describe, expect, it } from "vitest";
 import advancedSamplesRaw from "../../../data/advanced-geometry-samples.json";
 import {
   attachHybridViewToScene, certifiedCuttingPlaneDistanceGivens, formatValueWithSymbolicUnit,
-  ghiChuGiaTriDung, phanTichToanHocCuaCanh, registerExactSceneOrigin, resolveSceneLengthUnit, type Scene3D,
+  ghiChuGiaTriDung, phanTichToanHocCuaCanh, registerExactSceneOrigin, registerExplorationOriginScene,
+  resolveSceneLengthUnit, type Scene3D,
 } from "./scene3d-model";
 import { canonicalizeExplorationOverrides, evaluateExplorationScene, updateSubEntitiesIncremental } from "./scene3d-exploration";
 import { withSubEntities } from "./scene3d-subentities";
@@ -807,5 +808,24 @@ describe("nhân chứng hình chiếu (review I1)", () => {
     const afterDragApexTexts = annotationsAt(rebuiltApex, lastStep, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text);
     expect(afterDragApexTexts).toContain("AB = 4");
     expect(afterDragApexTexts).not.toContain("SA = 4");
+
+    // Reset / non-pollution: original unmodified scene still restores both AB = 4 and SA = 4 cleanly
+    const restoredTexts = annotationsAt(origDisp, lastStep, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text);
+    expect(restoredTexts).toContain("AB = 4");
+    expect(restoredTexts).toContain("SA = 4");
+
+    // Fail-closed on corrupted/negative non-Euclidean chart_metric (must NOT mask NaN/negative sq as finite 0)
+    const badMetricScene = structuredClone(dragBase.scene!);
+    badMetricScene.chart_metric = [
+      ["-1", "0", "0"],
+      ["0", "-1", "0"],
+      ["0", "0", "-1"],
+    ];
+    const badMetricDisp = registerExactSceneOrigin(withSubEntities(badMetricScene), badMetricScene);
+    attachHybridViewToScene(badMetricDisp, hybridMeta as Parameters<typeof attachHybridViewToScene>[1]);
+    registerExplorationOriginScene(badMetricDisp, baseRaw);
+    const badMetricTexts = annotationsAt(badMetricDisp, lastStep, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text);
+    expect(badMetricTexts).not.toContain("AB = 4");
+    expect(badMetricTexts).not.toContain("SA = 4");
   });
 });

@@ -1053,10 +1053,13 @@ export function annotationsAt(
       if (!explorationOrig) return true;
       const curExact = exactSceneOriginOf(scene);
       const origExact = exactSceneOriginOf(explorationOrig);
-      const cu = curExact.objects.find((o) => o.id === uId)?.xyz;
-      const cv = curExact.objects.find((o) => o.id === vId)?.xyz;
-      const ou = origExact.objects.find((o) => o.id === uId)?.xyz;
-      const ov = origExact.objects.find((o) => o.id === vId)?.xyz;
+      const findXyz = (primary: Scene3D, fallback: Scene3D, id: string): ExactVec3 | undefined =>
+        primary.objects.find((o) => o.id === id)?.xyz
+        ?? fallback.objects.find((o) => o.id === id)?.xyz;
+      const cu = findXyz(curExact, scene, uId);
+      const cv = findXyz(curExact, scene, vId);
+      const ou = findXyz(origExact, explorationOrig, uId);
+      const ov = findXyz(origExact, explorationOrig, vId);
       if (!cu || !cv || !ou || !ov) return true;
       const metricDist = (a: ExactVec3, b: ExactVec3, cm: Scene3D["chart_metric"]): number => {
         const va = toVec3(a);
@@ -1070,6 +1073,7 @@ export function annotationsAt(
           const sq =
             g00 * dx * dx + g11 * dy * dy + g22 * dz * dz
             + 2 * (g01 * dx * dy + g02 * dx * dz + g12 * dy * dz);
+          if (!Number.isFinite(sq) || sq < -1e-9) return Number.NaN;
           return sq > 0 ? Math.sqrt(sq) : 0;
         }
         return Math.hypot(dx, dy, dz);
