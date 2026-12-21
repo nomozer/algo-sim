@@ -330,6 +330,25 @@ _RETIRED_OBSOLETE_PATHS = (
     "tests/fixtures/geometry/integration/system-finalization/fixtures-hybrid-preview-v175/manifest.json",
     "tests/fixtures/geometry/integration/hybrid-preview-contract/fixtures-adapter-2/manifest.json",
     "tests/fixtures/geometry/integration/system-finalization/fixtures-hybrid-preview-v174/manifest.json",
+    # Root-cause consolidation §6 cleanup: verified zero-caller obsolete scripts, fixture dumps & consolidated cache bumps
+    "backend/scripts/verify_linux_model_provisioning.py",
+    "backend/scripts/build_release_manifest.py",
+    "frontend/scripts/photo-problem-browser-check.mjs",
+    "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-d.json",
+    "tests/fixtures/geometry/parsing/hybrid-contract/verification/evaluation/session1-family-replay.json",
+    "tests/fixtures/geometry/rendering/standalone-visual-acceptance/raw/svaf_cycle2_step_editor_backend.json",
+    "tests/fixtures/geometry/solids/regular-square-pyramid-base/diagnostics/cache_proof_corpus_w01.json",
+    "backend/tests/test_cache_angle_construction_invalidation.py",
+    "backend/tests/test_cache_causal_pedagogical_invalidation.py",
+    "backend/tests/test_cache_dihedral_altitude_invalidation.py",
+    "backend/tests/test_cache_grounded_understanding_invalidation.py",
+    "backend/tests/test_cache_local_first_cutover_invalidation.py",
+    "backend/tests/test_cache_proof_soundness_invalidation.py",
+    "backend/tests/test_cache_section_justification_invalidation.py",
+    "backend/tests/test_cache_semantic_grounding_v4_invalidation.py",
+    "backend/tests/test_cache_semantic_guard_invalidation.py",
+    "backend/tests/test_cache_simulation_intent_invalidation.py",
+    "backend/tests/test_cache_target_invariance_invalidation.py",
 )
 
 
@@ -435,45 +454,26 @@ def test_no_duplicate_preview_fixture_bundles_under_integration():
 _FROZEN_CAMPAIGN_CODED_FIXTURES = frozenset(
     {
         "tests/fixtures/geometry/integration/coordinated-integration-reliability/cycle4/fixtures/ss1_phase7_compatibility_fixtures.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-d.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-e.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-f.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-g.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-h.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-i.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-j.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-k.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-l.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-l2.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-m.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-n.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-n2.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-n3.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-n4.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-o.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-p.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-p2.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-q.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-r.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-s.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-phase-s2.json",
-        "tests/fixtures/geometry/integration/hybrid-backend-replacement/wave3-task2.json",
-        "tests/fixtures/geometry/parsing/hybrid-contract/verification/evaluation/session1-family-replay.json",
-        "tests/fixtures/geometry/parsing/hybrid-contract/verification/evaluation/session3-evaluation-full.json",
-        "tests/fixtures/geometry/parsing/hybrid-contract/verification/evaluation/session3-evaluation-summary.json",
         "tests/fixtures/geometry/parsing/model1-capability-closure/inputs/model1_phase4_internal_holdout.json",
         "tests/fixtures/geometry/parsing/model1-capability-closure/inputs/model1_phase4_internal_holdout.lock.json",
-        "tests/fixtures/geometry/parsing/ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/f7-narrow-recovery/final-review/wave3-replay.json",
         "tests/fixtures/geometry/parsing/ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/f7-narrow-recovery/wave3-post-feedback-regression.json",
         "tests/fixtures/geometry/presentation/educational-simulation-qualification/fixtures/ss1_phase6_62_served_payloads.json",
         "tests/fixtures/geometry/presentation/educational-simulation-qualification/runtime_receipts/cycle3_12milestone_profiling_and_replay_cache_audit.json",
-        "tests/fixtures/geometry/rendering/standalone-visual-acceptance/raw/svaf_cycle2_step_editor_backend.json",
-        "tests/fixtures/geometry/rendering/standalone-visual-acceptance/raw/svaf_cycle2_step_editor_browser.json",
         "tests/fixtures/geometry/research/independent-vietnamese-geometry-holdout/inputs/holdout-wave3.json",
-        "tests/fixtures/geometry/solids/regular-square-pyramid-base/diagnostics/cache_proof_corpus_w01.json",
-        "tests/fixtures/geometry/solids/regular-square-pyramid-base/diagnostics/cache_proof_corpus_w01_r2.json",
     }
 )
+
+
+def test_no_duplicate_prior_owner_approval_templates_outside_canonical_logs():
+    """Only the canonical `integrated-security-release/logs/prior-k1-owner-approval.template.json` prior template may exist."""
+    prior_templates = [
+        rel
+        for rel in _working_files("tests/fixtures/geometry")
+        if rel.endswith("-owner-approval.template.json") and "/logs/prior-" in rel
+    ]
+    assert prior_templates == [
+        "tests/fixtures/geometry/integration/integrated-security-release/logs/prior-k1-owner-approval.template.json"
+    ], f"Duplicate prior owner-approval templates detected: {prior_templates}"
 
 
 def test_fixtures_do_not_introduce_new_campaign_coded_filenames():

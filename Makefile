@@ -32,9 +32,9 @@ rebuild-backend:
 ## LEGACY_INFORMATICS_REMOVAL, nên bốn script đã CHẾT KHI IMPORT từ trước —
 ## `make catalog-matrix` trả ModuleNotFoundError chứ không phải một ma trận.
 ## Artifact Tin học không còn consumer đã gỡ và ghi ledger ở run `docs-cleanup`.
-## Đừng viết lại chúng sang hình học: bộ đo hình học
-## là `scripts/run_geometry_dev_evaluation.py`, `run_sealed_evaluation.py`,
-## `replay_demo_cases.py` — xem CLAUDE.md §4.
+## Đừng viết lại chúng sang hình học: bộ đo hình học nằm trong `backend/scripts/`
+## (`audit_pooled_nondev_l4_and_negatives.py`, `benchmark_planner_latency.py`,
+## `run_historical_freeze_verification.py`) — xem `docs/evaluation/reproducibility.md`.
 
 ## Tier 1 — deterministic, không gọi LLM, không tốn HTTP budget.
 rc1-tier1:
