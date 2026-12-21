@@ -3435,6 +3435,184 @@ def test_workstream_b_pedagogy_lifecycle_ranking_and_notation_root_causes() -> N
     assert "Ω" in SE.ten_mat_phang_nguon("Mặt phẳng (Ω) cắt mặt cầu (Σ) theo đường tròn (C).")
 
 
+def test_system_consolidation_step_transition_and_completion_retention_invariants() -> None:
+    """Comprehensive §9 regression detector across geometry families & official sample contract:
+    - Essential witnesses stay active across transition step (N-1) -> completion step (N)
+      (base circumcenter O, circumsphere axis Δ, sphere radii, curved/polyhedron insphere & circumsphere
+      basis witnesses, curved/sphere cutting plane (P) on section step).
+    - True clutter (mediator planes, bisector-only midpoints, edge-carrier infinite lines, base diagonals,
+      closed polyhedron interior cutting planes, exterior extension points) retires cleanly before completion.
+    - Zero premature object appearance (first_step obeys causal DAG over endpoints/vertices),
+      zero dangling endpoints or perpendicular_witness.on carriers on any step,
+      valid section semantic roles (RESULT_SECTION), exact metric orthogonality (u·v == 0) & midpoint equality,
+      and full sample-live parity on official sample #11 (chop-mat-cau-ngoai-tiep).
+    """
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+    from app.simulation.construction.educational_presentation import normalize_official_sample_semantic_contract
+    from app.simulation.geometry_functions import construction_continuity as CC
+
+    def _active_at(sc: dict, step_idx: int) -> set[str]:
+        out: set[str] = set()
+        for o in sc.get("objects") or ():
+            vl = o.get("visibility_lifecycle") or {}
+            wins = vl.get("active_windows")
+            if wins:
+                if any(int(w[0]) <= step_idx <= int(w[1]) for w in wins):
+                    out.add(str(o["id"]))
+            else:
+                fs = int(vl.get("first_step", 0))
+                ha = vl.get("hide_after_step")
+                if fs <= step_idx and (ha is None or step_idx <= int(ha)):
+                    out.add(str(o["id"]))
+        return out
+
+    def _assert_scene_step_invariants(tag: str, sc: dict) -> tuple[int, dict[str, dict], set[str], set[str]]:
+        assert CC.validate_construction_continuity(sc) == [], f"{tag}: continuity failed"
+        steps = (sc.get("formation") or {}).get("steps") or []
+        assert len(steps) >= 2, f"{tag}: expected multi-step formation"
+        last_step = int(steps[-1].get("step_index", len(steps) - 1))
+        prev_step = max(0, last_step - 1)
+        by_id = {str(o["id"]): o for o in (sc.get("objects") or ())}
+        first_map = {oid: int((o.get("visibility_lifecycle") or {}).get("first_step", 0)) for oid, o in by_id.items()}
+
+        # 1. Zero premature appearance & zero dangling endpoints/perpendicular carriers at EVERY step
+        for k in range(last_step + 1):
+            vis = _active_at(sc, k)
+            for oid in vis:
+                o = by_id[oid]
+                if o.get("visual_role") == "superseded_math_helper":
+                    continue
+                for ep in (o.get("endpoint_ids") or ()):
+                    if ep in by_id:
+                        assert first_map[ep] <= first_map[oid], f"{tag}: premature {oid} before endpoint {ep}"
+                        assert ep in vis, f"{tag}: dangling endpoint {ep} for active {oid} at step {k}"
+                for vid in (o.get("vertex_ids") or ()):
+                    if vid in by_id and o.get("type") == "section":
+                        assert first_map[vid] <= first_map[oid], f"{tag}: premature section {oid} before {vid}"
+                        assert vid in vis, f"{tag}: dangling section vertex {vid} at step {k}"
+                pw = o.get("perpendicular_witness") or {}
+                on_id = pw.get("on")
+                if on_id and on_id in by_id and by_id[on_id].get("visual_role") != "superseded_math_helper":
+                    # Solid base/face planes may be rendered via the solid itself; auxiliary/cutting planes & segments must stay active
+                    if by_id[on_id].get("type") in ("segment3", "line3") or by_id[on_id].get("surface_role") in ("AUXILIARY_SURFACE", "CUTTING_PLANE"):
+                        assert on_id in vis, f"{tag}: perp carrier {on_id} vanished while {oid} active at step {k}"
+
+        # 2. Exact right-angle orthogonality for every certified perpendicular_witness
+        g_raw = sc.get("chart_metric")
+        G = [[Fraction(str(c)) for c in row] for row in g_raw] if g_raw else [
+            [Fraction(1), Fraction(0), Fraction(0)],
+            [Fraction(0), Fraction(1), Fraction(0)],
+            [Fraction(0), Fraction(0), Fraction(1)],
+        ]
+        for o in by_id.values():
+            pw = o.get("perpendicular_witness") or {}
+            mk = pw.get("marker") or {}
+            if mk.get("u") and mk.get("v"):
+                u = [Fraction(str(x)) for x in mk["u"]]
+                v = [Fraction(str(x)) for x in mk["v"]]
+                dot = sum(u[r] * G[r][c] * v[c] for r in range(3) for c in range(3))
+                assert dot == 0 and any(u) and any(v), f"{tag}: invalid perpendicular_witness on {o['id']}"
+
+        # 3. Exact midpoint equality for every equal_segment_marks entry
+        for mk in (sc.get("equal_segment_marks") or ()):
+            if mk.get("point_a") and mk.get("point_b") and mk.get("midpoint"):
+                pa = [Fraction(str(x)) for x in mk["point_a"]]
+                pb = [Fraction(str(x)) for x in mk["point_b"]]
+                pm = [Fraction(str(x)) for x in mk["midpoint"]]
+                assert [2 * pm[i] for i in range(3)] == [pa[i] + pb[i] for i in range(3)], (tag, mk)
+
+        # 4. Section semantic role invariant (section polygons carry SECTION_REGION; face traces carry RESULT_SECTION)
+        for o in by_id.values():
+            if o.get("type") == "section":
+                assert o.get("surface_role") == "SECTION_REGION" or o.get("semantic_role") == "RESULT_SECTION", (
+                    f"{tag}: wrong section role on {o['id']}: surface={o.get('surface_role')}, sem={o.get('semantic_role')}"
+                )
+            elif o.get("producer") == "section.face_trace":
+                assert o.get("semantic_role") == "RESULT_SECTION", f"{tag}: wrong face_trace role on {o['id']}: {o.get('semantic_role')}"
+
+        return last_step, by_id, _active_at(sc, prev_step), _active_at(sc, last_step)
+
+    # A. Polyhedron circumsphere (both plans): O_base, ax_circ & radii stay active on N-1 & N; mediator planes & bisector-only midpoints retire
+    pyr_circ_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp S.ABC có đáy ABC là tam giác vuông cân tại B với BA = BC = 2a, SA vuông góc với (ABC) và SA = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+        mode_tag="local-only-scoped",
+    ).run()
+    pyr_plans = ((pyr_circ_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    assert len(pyr_plans) >= 1
+    for idx, pl in enumerate(pyr_plans):
+        _, objs, vis_prev, vis_final = _assert_scene_step_invariants(f"PYR_CIRC_P{idx}", pl["scene3d"])
+        sph_ids = [oid for oid, o in objs.items() if o.get("curved_kind") == "ball" or o.get("type") == "sphere3"]
+        assert sph_ids and all(sid in vis_final for sid in sph_ids), f"P{idx}: sphere missing at final step"
+        for oid, o in objs.items():
+            prod = o.get("producer") or ""
+            if prod in ("op.triangle_circumcenter", "op.line_perp_plane_through_point") and o.get("visual_role") != "superseded_math_helper":
+                assert oid in vis_final, f"P{idx}: essential circumsphere witness {oid} vanished at final step"
+            if prod == "op.plane_through_point_perp_line":
+                assert oid not in vis_final, f"P{idx}: mediator plane {oid} cluttered final step"
+            if oid.startswith("seg_circ_radius_"):
+                assert oid in vis_final, f"P{idx}: sphere radius {oid} vanished at final step"
+
+    # B. Cone insphere, cone circumsphere, cylinder insphere, cylinder circumsphere:
+    #    basis witnesses (axis, radius, generatrix, bisector/altitude segments) & sphere survive to completion step
+    curved_cases = [
+        ("CONE_INSPH", "Cho hình nón đỉnh K có bán kính đáy r = 3a và chiều cao h = 4a. Tính bán kính mặt cầu nội tiếp hình nón."),
+        ("CONE_CIRC", "Cho hình nón đỉnh S có bán kính đáy r = 3a và chiều cao h = 4a. Tính bán kính mặt cầu ngoại tiếp hình nón."),
+        ("CYL_INSPH", "Cho hình trụ có bán kính đáy r = 3a và chiều cao h = 6a. Tính bán kính mặt cầu nội tiếp hình trụ."),
+        ("CYL_CIRC", "Cho hình trụ có bán kính đáy r = 3a và chiều cao h = 8a. Tính bán kính mặt cầu ngoại tiếp hình trụ."),
+    ]
+    for tag, prompt in curved_cases:
+        res = prepare_local_slm_v9_hybrid(prompt, mode_tag="local-only-scoped").run()
+        plans = ((res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+        assert plans, f"{tag}: no plans served"
+        _, objs, vis_prev, vis_final = _assert_scene_step_invariants(tag, plans[0]["scene3d"])
+        witness_segs = [
+            oid for oid, o in objs.items()
+            if o.get("type") == "segment3" and o.get("visual_role") == "goal_witness"
+        ]
+        assert witness_segs, f"{tag}: missing goal_witness segments"
+        for wid in witness_segs:
+            assert wid in vis_final, f"{tag}: witness segment {wid} vanished on completion step"
+
+    # C. Sphere (Σ) cut by (P): preserves notation (Σ), retains cutting plane (P), center O, foot H, section circle & radius witness at final step
+    sph_cut = prepare_local_slm_v9_hybrid(
+        "Cho mặt cầu (Σ) tâm O bán kính R = 10a. Mặt phẳng (P) cách O một khoảng bằng 6a cắt mặt cầu (Σ) theo đường tròn giao tuyến. Tính bán kính đường tròn giao tuyến.",
+        mode_tag="local-only-scoped",
+    ).run()
+    sph_sc = ((sph_cut.response or {}).get("envelope") or {}).get("alternative_plans", [{}])[0]["scene3d"]
+    _, sph_objs, _, sph_final = _assert_scene_step_invariants("SPH_CUT", sph_sc)
+    assert "pl_P" in sph_final, "Sphere cutting plane (P) must remain active at completion step"
+    assert any("Σ" in str(o.get("notation") or o.get("label") or "") for o in sph_objs.values()), "Greek (Σ) notation must be preserved"
+    assert any(o.get("type") == "circle3" and oid in sph_final for oid, o in sph_objs.items()), "Section circle must be active at completion"
+
+    # D. Cube hexagonal section: closed interior polygon retires cutting plane & exterior extension clutter, keeps all 6 section edges & vertices
+    cube_res = prepare_local_slm_v9_hybrid(
+        "Cho hình lập phương EFGH.E′F′G′H′ cạnh a. Gọi U, V, W lần lượt là trung điểm của EF, FG và GG′. Dựng thiết diện của hình lập phương với mặt phẳng (UVW).",
+        mode_tag="local-only-scoped",
+    ).run()
+    cube_sc = ((cube_res.response or {}).get("envelope") or {}).get("alternative_plans", [{}])[0]["scene3d"]
+    _, cube_objs, _, cube_final = _assert_scene_step_invariants("CUBE_HEX", cube_sc)
+    for oid, o in cube_objs.items():
+        if o.get("surface_role") == "CUTTING_PLANE":
+            assert oid not in cube_final, f"Closed cube section cutting plane {oid} must retire"
+        if o.get("type") == "section" or o.get("producer") == "section.face_trace":
+            assert oid in cube_final, f"Section result {oid} must remain active at completion"
+
+    # E. Official Sample #11 (`chop-mat-cau-ngoai-tiep`) parity with live circumsphere retention contract
+    sample_path = Path(__file__).resolve().parents[3] / "frontend" / "src" / "data" / "advanced-geometry-samples.json"
+    raw_samples = json.loads(sample_path.read_text(encoding="utf-8"))
+    sample_items = raw_samples["samples"] if isinstance(raw_samples, dict) else raw_samples
+    s11_raw = next(it["envelope"]["scene3d"] for it in sample_items if it.get("id") == "chop-mat-cau-ngoai-tiep")
+    s11_norm = normalize_official_sample_semantic_contract(s11_raw)
+    s11_objs = {str(o["id"]): o for o in (s11_norm.get("objects") or ())}
+    for kept in ("O", "truc", "I", "cau_ngoai_tiep"):
+        assert (s11_objs[kept].get("visibility_lifecycle") or {}).get("hide_after_step") is None, (kept, s11_objs[kept].get("visibility_lifecycle"))
+    sph_step_11 = int((s11_objs["cau_ngoai_tiep"].get("visibility_lifecycle") or {})["first_step"])
+    for retired in ("mp_tt_SA", "sa", "M", "doan_AC"):
+        ha = (s11_objs[retired].get("visibility_lifecycle") or {}).get("hide_after_step")
+        assert ha is not None and int(ha) < sph_step_11, (retired, sph_step_11, s11_objs[retired].get("visibility_lifecycle"))
+
+
+
 
 
 

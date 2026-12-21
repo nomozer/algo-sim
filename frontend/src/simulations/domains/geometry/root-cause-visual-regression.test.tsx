@@ -1103,4 +1103,119 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
       expect(annRetired.some((a) => a.id === "q_HM")).toBe(false);
     });
   });
+
+  describe("9. System Consolidation Regression Matrix (§9 — Step Transitions, Forward/Backward Restoration & Sample-Live Parity)", () => {
+    it("enforces deterministic forward (0 -> N) and backward (N -> 0) visibility, label, and marker restoration on official sample #11 and live multi-step scenes without premature appearance or completion loss", () => {
+      // 1. Official sample #11 (chop-mat-cau-ngoai-tiep): walk forward 0..N and backward N..0
+      const sc11 = normalizeOfficialSampleSemanticContract(loadAdvancedSample("chop-mat-cau-ngoai-tiep").scene);
+      const steps11 = sc11.formation?.steps ?? [];
+      const last11 = steps11.length - 1;
+      expect(last11).toBeGreaterThanOrEqual(4);
+
+      const snapshotAt = (scene: Scene3D, stepIdx: number) => {
+        const roles = resolveStepVisualRoles(scene, stepIdx, { auxiliaryShown: false });
+        const present = objectsAt(scene, stepIdx);
+        const visibleIds = present.filter((o) => roles.get(o.id)?.visible !== false).map((o) => o.id).sort();
+        const hiddenIds = new Set(present.filter((o) => roles.get(o.id)?.visible === false).map((o) => o.id));
+        const visObjs = present.filter((o) => !hiddenIds.has(o.id));
+        const eqMarks = resolveVisibleEqualSegmentMarks(scene, visObjs, stepIdx).map((m) => m.midpoint_id).sort();
+        const anns = annotationsAt(scene, stepIdx, DEFAULT_ANNOTATION_VIEW, null, hiddenIds).map((a) => a.id).sort();
+        return { visibleIds, eqMarks, anns, roles };
+      };
+
+      const forward11 = Array.from({ length: last11 + 1 }, (_, k) => snapshotAt(sc11, k));
+      // Backward walk N..0 must produce bit-for-bit identical visible objects, equal-segment marks, and annotations
+      for (let k = last11; k >= 0; k--) {
+        const back = snapshotAt(sc11, k);
+        expect(back.visibleIds, `sample#11 backward step ${k} visibleIds`).toEqual(forward11[k]!.visibleIds);
+        expect(back.eqMarks, `sample#11 backward step ${k} eqMarks`).toEqual(forward11[k]!.eqMarks);
+        expect(back.anns, `sample#11 backward step ${k} anns`).toEqual(forward11[k]!.anns);
+      }
+
+      // No premature appearance: final circumsphere cannot appear before its creation step
+      const sphFirst11 = sc11.objects.find((o) => o.id === "cau_ngoai_tiep")?.visibility_lifecycle?.first_step ?? last11;
+      for (let k = 0; k < sphFirst11; k++) {
+        expect(forward11[k]!.visibleIds, `premature sphere at step ${k}`).not.toContain("cau_ngoai_tiep");
+      }
+
+      // Transition step (N-1) -> completion step (N): O, truc (Δ), I stay alive; mediator clutter (mp_tt_SA, M, sa, doan_AC) retires cleanly
+      for (const essential of ["O", "truc", "I"]) {
+        expect(forward11[last11 - 1]!.visibleIds, `transition step missing ${essential}`).toContain(essential);
+        expect(forward11[last11]!.visibleIds, `completion step missing ${essential}`).toContain(essential);
+      }
+      expect(forward11[last11]!.visibleIds).toContain("cau_ngoai_tiep");
+      for (const clutter of ["mp_tt_SA", "M", "sa", "doan_AC"]) {
+        expect(forward11[last11]!.visibleIds, `clutter ${clutter} leaked into completion`).not.toContain(clutter);
+      }
+
+      // 2. Sample-vs-live parity on sphere cut by plane (`mat-cau-cat-mat-phang` vs live equivalent):
+      //    Both classify the given sphere as STANDALONE_SPHERE (#7C8B9E, NOT #0F766E) and the section ring as RESULT_SECTION (#C85A32),
+      //    keep the cutting plane active at completion, and restore identically on backward step transitions.
+      const scCutSample = normalizeOfficialSampleSemanticContract(loadAdvancedSample("mat-cau-cat-mat-phang").scene);
+      const sampleSph = scCutSample.objects.find((o) => o.type === "curved_solid" && o.curved_kind === "ball")!;
+      const sampleRing = scCutSample.objects.find((o) => o.type === "circle3")!;
+      const sampleCutPlane = scCutSample.objects.find((o) => o.type === "plane3")!;
+      expect(classifySceneObjectSemantics(scCutSample, sampleSph).role).toBe("STANDALONE_SPHERE");
+      expect(classifySceneObjectSemantics(scCutSample, sampleSph).fillColor).toBe(PHONG_CACH_SCENE3D.colors.mesh);
+      expect(classifySceneObjectSemantics(scCutSample, sampleRing).role).toBe("RESULT_SECTION");
+      expect(classifySceneObjectSemantics(scCutSample, sampleRing).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.sectionOutline);
+
+      const cutSteps = scCutSample.formation?.steps ?? [];
+      const cutLast = cutSteps.length - 1;
+      const cutForward = Array.from({ length: cutLast + 1 }, (_, k) => snapshotAt(scCutSample, k));
+      // Cutting plane (P) is visible during cutting & circle formation (step 5), retires cleanly on post-section IM/HM radius steps,
+      // while sphere, circle (C), center I, foot H, and radii remain active at completion, and restores identically on backward scrub.
+      expect(cutForward[5]!.visibleIds).toContain(sampleCutPlane.id);
+      expect(cutForward[5]!.visibleIds).toContain(sampleRing.id);
+      expect(cutForward[cutLast]!.visibleIds).toContain(sampleSph.id);
+      expect(cutForward[cutLast]!.visibleIds).toContain(sampleRing.id);
+      expect(cutForward[cutLast]!.visibleIds).not.toContain(sampleCutPlane.id);
+      for (let k = cutLast; k >= 0; k--) {
+        expect(snapshotAt(scCutSample, k).visibleIds, `sample cut backward step ${k}`).toEqual(cutForward[k]!.visibleIds);
+      }
+
+      // Live sphere-cut scene uses the exact same semantic roles & colors as the official sample
+      const liveCutScene: Scene3D = {
+        free_objects: ["O"],
+        chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
+        objects: [
+          { id: "O", type: "point3", label: "O", notation: "O", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "0"], visibility_lifecycle: { first_step: 0, hide_after_step: null, active_windows: [[0, 2]] } },
+          { id: "sph_main", type: "curved_solid", curved_kind: "ball", sphere_kind: "given", semantic_role: "STANDALONE_SPHERE", label: "(Σ)", notation: "(Σ)", origin: "given", producer: null, render: "curved_solid", depends: ["O"], anchor: ["0", "0", "0"], radius_sq: "100", visibility_lifecycle: { first_step: 0, hide_after_step: null, active_windows: [[0, 2]] } },
+          { id: "pl_P", type: "plane3", surface_role: "CUTTING_PLANE", visual_role: "goal_witness", label: "(P)", notation: "(P)", origin: "given", producer: null, render: "plane", depends: [], point: ["0", "0", "6"], normal: ["0", "0", "1"], visibility_lifecycle: { first_step: 1, hide_after_step: null, active_windows: [[1, 2]] } },
+          { id: "H", type: "point3", label: "H", notation: "H", origin: "derived", producer: "op.project_point_to_plane", visual_role: "goal_witness", render: "point_marker", depends: ["O", "pl_P"], xyz: ["0", "0", "6"], visibility_lifecycle: { first_step: 1, hide_after_step: null, active_windows: [[1, 2]] } },
+          { id: "seg_OH", type: "segment3", label: "OH", notation: "OH", origin: "derived", producer: "op.project_point_to_plane", visual_role: "goal_witness", render: "segment", depends: ["O", "H", "pl_P"], endpoint_ids: ["O", "H"], endpoints: [["0", "0", "0"], ["0", "0", "6"]], visibility_lifecycle: { first_step: 1, hide_after_step: null, active_windows: [[1, 2]] } },
+          { id: "circ_sec", type: "circle3", semantic_role: "RESULT_SECTION", surface_role: "SECTION_REGION", label: "(C)", notation: "(C)", origin: "derived", producer: "op.intersect_plane_sphere", render: "circle", depends: ["sph_main", "pl_P", "H"], center: ["0", "0", "6"], normal: ["0", "0", "1"], radius_sq: "64", visibility_lifecycle: { first_step: 2, hide_after_step: null, active_windows: [[2, 2]] } },
+        ] as unknown as SceneObject[],
+        events: [
+          { step_index: 0, action: "CREATE", object: "sph_main", objects: ["O", "sph_main"], depends: [], explanation: "" },
+          { step_index: 1, action: "CREATE", object: "seg_OH", objects: ["pl_P", "H", "seg_OH"], depends: ["O", "sph_main"], explanation: "" },
+          { step_index: 2, action: "CREATE", object: "circ_sec", objects: ["circ_sec"], depends: ["sph_main", "pl_P", "H"], explanation: "" },
+        ],
+        formation: {
+          steps: [
+            { step_index: 0, created_ids: ["O", "sph_main"], retired_ids: [], active_ids: ["O", "sph_main"], visible_ids: ["O", "sph_main"], learner_text: "Dựng mặt cầu (Σ)." },
+            { step_index: 1, created_ids: ["pl_P", "H", "seg_OH"], retired_ids: [], active_ids: ["O", "sph_main", "pl_P", "H", "seg_OH"], visible_ids: ["O", "sph_main", "pl_P", "H", "seg_OH"], learner_text: "Hạ OH ⊥ (P)." },
+            { step_index: 2, created_ids: ["circ_sec"], retired_ids: [], active_ids: ["O", "sph_main", "pl_P", "H", "seg_OH", "circ_sec"], visible_ids: ["O", "sph_main", "pl_P", "H", "seg_OH", "circ_sec"], learner_text: "Xác định đường tròn giao tuyến (C)." },
+          ],
+        },
+      } as unknown as Scene3D;
+
+      const liveSphSem = classifySceneObjectSemantics(liveCutScene, liveCutScene.objects[1]!);
+      const liveRingSem = classifySceneObjectSemantics(liveCutScene, liveCutScene.objects[5]!);
+      expect(liveSphSem.role).toBe(classifySceneObjectSemantics(scCutSample, sampleSph).role);
+      expect(liveSphSem.fillColor).toBe(classifySceneObjectSemantics(scCutSample, sampleSph).fillColor);
+      expect(liveRingSem.role).toBe(classifySceneObjectSemantics(scCutSample, sampleRing).role);
+      expect(liveRingSem.strokeColor).toBe(classifySceneObjectSemantics(scCutSample, sampleRing).strokeColor);
+
+      // Step 0 cannot show premature pl_P / H / circ_sec; Step 1 -> Step 2 retains pl_P, H, seg_OH; backward 2 -> 1 -> 0 restores cleanly
+      const liveSnap0 = snapshotAt(liveCutScene, 0);
+      const liveSnap1 = snapshotAt(liveCutScene, 1);
+      const liveSnap2 = snapshotAt(liveCutScene, 2);
+      expect(liveSnap0.visibleIds).toEqual(["O", "sph_main"]);
+      expect(liveSnap1.visibleIds).toEqual(["H", "O", "pl_P", "seg_OH", "sph_main"]);
+      expect(liveSnap2.visibleIds).toEqual(["H", "O", "circ_sec", "pl_P", "seg_OH", "sph_main"]);
+      expect(snapshotAt(liveCutScene, 1).visibleIds).toEqual(liveSnap1.visibleIds);
+      expect(snapshotAt(liveCutScene, 0).visibleIds).toEqual(liveSnap0.visibleIds);
+    });
+  });
 });
