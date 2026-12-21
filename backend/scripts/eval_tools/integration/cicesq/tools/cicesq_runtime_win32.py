@@ -21,7 +21,7 @@ os.environ["GEMINI_API_KEY"] = ""
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
 SCRIPT_PATH = Path(__file__).resolve()
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" / "geometry"
+_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
 RUN_DIR = _FIXTURES_RUNS_DIR / "presentation" / "educational-simulation-qualification"
 REPO_ROOT = SCRIPT_PATH.parents[6]
 BACKEND_DIR = REPO_ROOT / "backend"

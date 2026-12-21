@@ -2,7 +2,7 @@
 """W18 — phép dựng ĐIỂM phải gắn với quan hệ của đề bằng DANH TÍNH (amendment §16). 0 lượt gọi.
 
 Ca và kỳ vọng ghi TRƯỚC bản sửa ở
-`tests/fixtures/geometry/presentation/construction-binding-focus/diagnostics/construction_corpus_w18/LABELS.json`;
+`backend/tests/fixtures/presentation/construction-binding-focus/diagnostics/construction_corpus_w18/LABELS.json`;
 test đọc nhãn từ đó, không chép lại. Mỗi ca dựng trên đề gold p1 (toạ độ đề cho, khối chóp S.ABCD)
 hoặc họ hình hộp chữ nhật (đỉnh A′), và chạy qua đúng route sản phẩm (`route_cases.chay`).
 
@@ -20,11 +20,11 @@ import pytest
 
 from tests.geometry import route_cases as W
 
-NHAN = json.loads((Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/presentation/construction-binding-focus"
+NHAN = json.loads((Path(__file__).resolve().parents[3] / "backend/tests/fixtures/presentation/construction-binding-focus"
                    / "diagnostics/construction_corpus_w18/LABELS.json").read_text(encoding="utf-8"))["rows"]
 #: Lớp đính chính (regular-square-pyramid-w01): chỉ trạng thái binding của hàng mà giới hạn W18 đã khai nay được
 #: từ vựng mới đóng; kết cục route của mọi hàng W18 giữ nguyên. Nhãn W18 gốc không sửa.
-for _ca, _dc in json.loads((Path(__file__).resolve().parents[3] / "tests/fixtures/geometry"
+for _ca, _dc in json.loads((Path(__file__).resolve().parents[3] / "backend/tests/fixtures"
                             / "solids/regular-square-pyramid-base/diagnostics/corpus/W18_LABEL_CORRECTIONS.json")
                            .read_text(encoding="utf-8"))["rows"].items():
     NHAN[_ca] = {**NHAN[_ca], "binding": _dc["binding"]}

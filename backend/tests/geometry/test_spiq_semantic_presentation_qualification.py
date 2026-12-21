@@ -36,13 +36,13 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 
 GACLQ_FIXTURE = (
     REPO_ROOT
-    / "tests" / "fixtures" / "geometry" / "research" / "generalization-continual-learning"
+    / "backend" / "tests" / "fixtures" / "research" / "generalization-continual-learning"
     / "preregistered"
     / "gaclq_locked_evaluation_set.json"
 )
 CPPFV_FIXTURE = (
     REPO_ROOT
-    / "tests" / "fixtures" / "geometry" / "presentation" / "presentation-policy-validation"
+    / "backend" / "tests" / "fixtures" / "presentation" / "presentation-policy-validation"
     / "preregistered"
     / "internal_holdout_set.json"
 )

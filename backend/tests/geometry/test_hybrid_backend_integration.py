@@ -63,7 +63,7 @@ from tests.geometry.test_function_discovery_planning import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
-RUNS_DIR = ROOT / "tests" / "fixtures" / "geometry"
+RUNS_DIR = ROOT / "backend" / "tests" / "fixtures"
 GOAL_COMP_RUN = RUNS_DIR / "planning" / "contract-goal-composition"
 STEP_MATH_RUN = RUNS_DIR / "solids" / "step-math-validation"
 V3_REV_RUN = RUNS_DIR / "parsing" / "semantic-extraction-runtime-revision"

@@ -27,12 +27,12 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 MANIFEST_PATH = (
     REPO_ROOT
-    / "tests/fixtures/geometry/planning/cross-session-verified-learning"
+    / "backend/tests/fixtures/planning/cross-session-verified-learning"
     / "manifests/ss1_verified_payload_manifest.json"
 )
 LOCKED_CKPT_MANIFEST = (
     REPO_ROOT
-    / "tests/fixtures/geometry/planning/structural-generalization-confidence"
+    / "backend/tests/fixtures/planning/structural-generalization-confidence"
     / "manifests/locked_checkpoints_manifest.json"
 )
 

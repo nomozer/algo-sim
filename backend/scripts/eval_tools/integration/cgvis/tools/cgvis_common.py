@@ -11,7 +11,7 @@ import sys
 from typing import Any
 
 TOOLS_DIR = Path(__file__).resolve().parent
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" / "geometry"
+_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
 RUN_DIR = _FIXTURES_RUNS_DIR / "integration" / "cross-session-validation"
 _EVAL_TOOLS_DIR = Path(__file__).resolve().parents[6] / "backend" / "scripts" / "eval_tools"
 SRFRA_DIR = _FIXTURES_RUNS_DIR / "research" / "srfra"
@@ -33,7 +33,7 @@ BACKEND_DIR = S.BACKEND_DIR
 MAIN_ROOT = REPO_ROOT.parents[2]
 WT3_ROOT = REPO_ROOT.parent / "model1-development-optimization"
 STORAGE_ROOT = Path(os.environ.get("AXO_STORAGE_ROOT") or str(REPO_ROOT.parents[4] / "axo-storage"))
-SS1_P10_RUN_REL = "tests/fixtures/geometry/parsing/model1-semantic-learning-generalization"
+SS1_P10_RUN_REL = "backend/tests/fixtures/parsing/model1-semantic-learning-generalization"
 SS1_P10_STORAGE = STORAGE_ROOT / "research" / "SS1" / "semantic-learning-generalization-20261206"
 
 RUN_ID = "cross-session-geometry-validation-integration-support"

@@ -38,7 +38,7 @@ from scripts.run_hybrid_ab_pilot import (  # noqa: E402
     PilotBudget, PilotCaps, PilotStopped, _persist, _sha, _usage, canonical_json, redact, reserve_payload,
 )
 
-RUN = ROOT / "tests" / "fixtures" / "geometry" / "parsing" / "independent-nlu-evaluation"
+RUN = ROOT / "backend" / "tests" / "fixtures" / "parsing" / "independent-nlu-evaluation"
 INPUTS = RUN / "inputs"
 HELPERS = Path(__file__).resolve().with_name("run_hybrid_ab_pilot.py")
 MODEL = "gemini-2.5-flash"

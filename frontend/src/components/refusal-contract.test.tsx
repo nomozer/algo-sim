@@ -33,8 +33,7 @@ const FIXTURES = join(
   __dirname,
   "..",
   "..",
-  "..",
-  "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering",
+  "tests", "fixtures", "probes", "product-ui-result-rendering",
   "fixtures",
 );
 

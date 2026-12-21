@@ -17,14 +17,14 @@ import { chromium } from "playwright";
 import { repoRootOf, resolvePython } from "./full-gate.mjs";
 
 const REPO = repoRootOf(import.meta.url);
-const RUN_DIR = join(REPO, "tests/fixtures/geometry/integration/hybrid-backend-replacement");
+const RUN_DIR = join(REPO, "frontend/tests/fixtures/integration/hybrid-backend-replacement");
 const CORPUS_PATH = join(RUN_DIR, "product-integration-staging-corpus.json");
 const VERIFICATION_PATH = join(RUN_DIR, "product-integration-16-classes-verification.json");
 const DIST_DIR = join(REPO, "frontend/dist");
 // Receipts are frozen evidence (the 123e57da one included): `--out-dir <repo-relative dir>` names a NEW place and the
 // run refuses to overwrite a receipt that already exists there.
 const OUT_ARG = process.argv.indexOf("--out-dir");
-const OUT_DIR = join(REPO, OUT_ARG > 0 ? process.argv[OUT_ARG + 1] : "tests/fixtures/geometry/presentation/simulation-integration");
+const OUT_DIR = join(REPO, OUT_ARG > 0 ? process.argv[OUT_ARG + 1] : "frontend/tests/fixtures/presentation/simulation-integration");
 const RECEIPT_OUT = join(OUT_DIR, "pedagogical-e2e-browser-receipt.json");
 const SECRET_CANARY = "SECRET_DO_NOT_LEAK_E2E_999";
 

@@ -13,7 +13,7 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-SPCSC_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "presentation" / "semantic-presentation-contract"
+SPCSC_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "presentation" / "semantic-presentation-contract"
 CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "cppfv" / "tools"
 GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "gcrpq" / "tools"
 for _p in (str(BACKEND_DIR), str(CPPFV_TOOLS), str(GCRPQ_TOOLS)):

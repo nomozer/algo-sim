@@ -823,7 +823,7 @@ def main() -> int:
             "triggered": True,
             "trigger_reason": f"Curved/dev counterfactual accuracy={overall_pair_acc} (curved={curved_pair_acc}) < 0.90 threshold.",
             "training_meta": train_meta,
-            "artifact_logical_path": "tests/fixtures/geometry/planning/strategy-intelligence-validation/artifacts/csisv_rel98_bounded_candidate.json",
+            "artifact_logical_path": "backend/tests/fixtures/planning/strategy-intelligence-validation/artifacts/csisv_rel98_bounded_candidate.json",
             "artifact_sha256": cand_sha,
             "dev_validation_comparison": val_cmp,
             "promoted_over_frozen_rel98": promote,

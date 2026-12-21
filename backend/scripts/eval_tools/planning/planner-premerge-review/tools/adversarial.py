@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from app.ai.function_route import run_fact_route  # noqa: E402
 
-DEV = json.loads((ROOT / "tests/fixtures/geometry/planning/planner-generalization/inputs/development.json")
+DEV = json.loads((ROOT / "backend/tests/fixtures/planning/planner-generalization/inputs/development.json")
                  .read_text(encoding="utf-8"))["cases"]
 ROW = {r["id"]: r for r in DEV}
 

@@ -142,7 +142,6 @@ def test_no_local_worktree_or_drive_tmp_paths_in_active_code_and_eval_tools() ->
     exempt_rel = {
         "backend/tests/test_finalization_hygiene.py",
         "backend/tests/test_deployment_security.py",
-        "backend/tests/geometry/test_csisv_acceptance_gates.py",
         "backend/tests/geometry/test_model1_runtime_budget_and_bounded_recovery.py",
         "frontend/scripts/browser-runner.mjs",
         "frontend/scripts/browser-runner.node-test.mjs",

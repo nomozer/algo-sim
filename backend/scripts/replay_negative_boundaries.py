@@ -49,9 +49,9 @@ from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 
 RUN_THESIS_FINAL = (
     GOC
+    / "backend"
     / "tests"
     / "fixtures"
-    / "geometry"
     / "probes"
     / "thesis-final-acceptance"
     / "thesis-final-20260908T160224Z"
@@ -79,7 +79,7 @@ def doc_raw_theo_thu_tu(case_id: str) -> dict[str, list[str]]:
         hang[chang].append((int(f.stem.rsplit("_", 1)[1]), j["raw_text"]))
     return {k: [t for _, t in sorted(v)] for k, v in hang.items()}
 
-RUN = (GOC / "tests" / "fixtures" / "geometry" / "probes" / "thesis-final-acceptance"
+RUN = (GOC / "backend" / "tests" / "fixtures" / "probes" / "thesis-final-acceptance"
        / "thesis-final-20260908T160224Z")
 OUT_MAC_DINH = resolve_script_out_dir("product-response-contract-alignment", repo_root=GOC)
 

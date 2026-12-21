@@ -2,7 +2,7 @@
 """regular-square-pyramid-w01 — chóp tứ giác đều qua đúng route sản phẩm. 0 lượt gọi model.
 
 Ca và kỳ vọng ghi TRƯỚC bản sửa ở
-`tests/fixtures/geometry/solids/regular-square-pyramid-base/diagnostics/corpus/LABELS.json`; test đọc nhãn từ đó,
+`backend/tests/fixtures/solids/regular-square-pyramid-base/diagnostics/corpus/LABELS.json`; test đọc nhãn từ đó,
 không chép lại. Mỗi ca chạy một chương trình kiểu LLM (điểm khai bằng toạ độ bố cục `LAYOUT_DERIVED`, tâm đáy
 dựng bằng giao hai đường chéo, khối, phép đo) qua `verify_and_compile` (`route_cases.chay`). Builder ở đây cũng là
 nguồn fixture trình duyệt (`scripts/generate_generic_tier_a_fixtures.py`).
@@ -21,7 +21,7 @@ import pytest
 from app.simulation.semantic_program.shape_constraint import doc_rang_buoc, phan_chua_doc
 from tests.geometry import route_cases as W
 
-_CORPUS = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/regular-square-pyramid-base/diagnostics/corpus"
+_CORPUS = Path(__file__).resolve().parents[3] / "backend/tests/fixtures/solids/regular-square-pyramid-base/diagnostics/corpus"
 #: Lớp 1 (`LABELS.json`, trước sản phẩm) + lớp R2 (`LABELS_R2.json`, tự rà soát cuối — cạnh bên gọi bằng tên đoạn,
 #: ghi trước bản sửa). Hai lớp không trùng khoá; lớp 1 không đổi.
 #: Lớp W05 (`regular-square-pyramid-w05/.../LABELS_W05.json`, ghi trước bản sửa bộ đọc chuỗi bằng nhau) đè khoá trùng —

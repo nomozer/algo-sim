@@ -20,7 +20,7 @@ from app.simulation.semantic_program.shape_constraint import neu_khoi_da_dien
 from tests.geometry import test_regular_square_pyramid as SQ
 from tests.geometry import test_regular_triangular_pyramid as TR
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/unnamed-pyramid-vertex-binding"
+RUN = pathlib.Path(__file__).resolve().parents[3] / "backend/tests/fixtures/solids/unnamed-pyramid-vertex-binding"
 TOAN = json.loads((RUN / "labels.json").read_text(encoding="utf-8"))["rows"]
 CHINH_SACH = json.loads((RUN / "policy_a_labels.json").read_text(encoding="utf-8"))["rows"]
 MOD = {"square": SQ, "triangular": TR}

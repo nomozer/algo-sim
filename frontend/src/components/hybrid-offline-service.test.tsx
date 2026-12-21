@@ -6,7 +6,7 @@ import { useAppStore } from "../state/store";
 import { docPhanHoiHybrid, hybridViewCua } from "../simulations/domains/geometry/hybrid-preview-adapter";
 
 const rows = JSON.parse(readFileSync(resolve(__dirname,
-  "../../../tests/fixtures/geometry/integration/hybrid-primary-offline/results/offline/fixtures.json"), "utf8")).fixtures;
+  "../../tests/fixtures/integration/hybrid-primary-offline/results/offline/fixtures.json"), "utf8")).fixtures;
 
 describe("text-first offline service product wrappers", () => {
   it.each(rows as any[])("consumes current backend output $id", (row) => {

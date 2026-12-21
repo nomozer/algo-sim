@@ -42,7 +42,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 EUCLIDEAN = M.Metric(((Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(1), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1))))
 MANIFEST_PATH = (
     REPO_ROOT
-    / "tests/fixtures/geometry/planning/cross-session-verified-learning"
+    / "backend/tests/fixtures/planning/cross-session-verified-learning"
     / "manifests/ss1_verified_payload_manifest.json"
 )
 

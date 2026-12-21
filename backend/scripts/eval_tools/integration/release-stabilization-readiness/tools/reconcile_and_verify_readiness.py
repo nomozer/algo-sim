@@ -2,8 +2,8 @@
 """Release Stabilization, Evidence Integrity & Independent Validation Readiness verifier.
 
 Strictly offline (`ALLOW_LIVE_AI=0`, `0` network calls). Generates machine-readable receipts in
-`tests/fixtures/geometry/integration/release-stabilization-readiness/` without modifying
-any frozen historical raw receipt in `tests/fixtures/geometry/runs/independent-geometry-and-vision-evaluation/`.
+`backend/tests/fixtures/integration/release-stabilization-readiness/` without modifying
+any frozen historical raw receipt in `backend/tests/fixtures/runs/independent-geometry-and-vision-evaluation/`.
 """
 from __future__ import annotations
 
@@ -18,9 +18,9 @@ from PIL import Image, ImageDraw
 
 REPO_ROOT = Path(__file__).resolve().parents[6]
 BACKEND_DIR = REPO_ROOT / "backend"
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" / "geometry"
+_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
 RUN_DIR = _FIXTURES_RUNS_DIR / "integration" / "release-stabilization-readiness"
-PREV_RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "runs" / "independent-geometry-and-vision-evaluation"
+PREV_RUN_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "runs" / "independent-geometry-and-vision-evaluation"
 
 if str(REPO_ROOT / "docs" / "evaluation" / "geometry" / "custodian") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "docs" / "evaluation" / "geometry" / "custodian"))
@@ -418,7 +418,7 @@ def build_correctness_hardening_receipt() -> dict[str, Any]:
     det_faint = detect_problem_regions(normalize_image(buf.getvalue()))
 
     # 2. All 12 benchmark fixtures re-verified from photo-problem-to-scene corpus (c01..c12 across .png/.jpg/.webp)
-    fixture_dir = REPO_ROOT / "tests" / "fixtures" / "geometry" / "probes" / "photo-problem-to-scene" / "corpus"
+    fixture_dir = REPO_ROOT / "backend" / "tests" / "fixtures" / "probes" / "photo-problem-to-scene" / "corpus"
     fixture_paths = sorted(
         p for p in fixture_dir.glob("c*.*") if p.suffix.lower() in (".png", ".jpg", ".webp")
     )
@@ -491,7 +491,7 @@ def build_correctness_hardening_receipt() -> dict[str, Any]:
                 "force_needs_confirmation_on_conflicting_equality_assignments": True,
             },
             "benchmark_12_fixtures_reverification": {
-                "corpus_dir": "tests/fixtures/geometry/probes/photo-problem-to-scene/corpus",
+                "corpus_dir": "backend/tests/fixtures/probes/photo-problem-to-scene/corpus",
                 "total_fixtures": len(fixture_results),
                 "readable_non_blank_fixtures": sum(
                     1 for r in fixture_results if not r["is_blank_or_unreadable"]
@@ -525,7 +525,7 @@ def build_h1_readiness() -> dict[str, Any]:
 
     # Verify 6-layer anti-contamination against the actual repository (including C26 K-1 + Held-Out + H1 handoff)
     k1_rows = S._load_jsonl_rows([
-        REPO_ROOT / "tests" / "fixtures" / "geometry" / "parsing" / "live-extraction-retest" / "full" / "k1-live.jsonl"
+        REPO_ROOT / "backend" / "tests" / "fixtures" / "parsing" / "live-extraction-retest" / "full" / "k1-live.jsonl"
     ])
     sample_k1 = k1_rows[0]["raw_extraction"]["problem_text"]
     sample_handoff = (
@@ -761,7 +761,7 @@ def build_real_world_vision_readiness() -> tuple[dict[str, Any], dict[str, Any]]
             },
         },
         "real_world_corpus_specification": {
-            "template_file": "tests/fixtures/geometry/integration/release-stabilization-readiness/real_world_vision_corpus_template.json",
+            "template_file": "backend/tests/fixtures/integration/release-stabilization-readiness/real_world_vision_corpus_template.json",
             "required_categories_count": len(REAL_WORLD_VISION_CATEGORIES),
             "required_categories": list(REAL_WORLD_VISION_CATEGORIES),
             "math_symbol_inventory": list(MATH_SYMBOL_INVENTORY),

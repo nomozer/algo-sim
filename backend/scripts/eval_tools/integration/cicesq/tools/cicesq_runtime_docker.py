@@ -41,7 +41,7 @@ FORBIDDEN_PATH_TOKENS = tuple(f"{d}{s}{n}" for d in ("D:", "C:") for s in ("\\",
 CONTAINER_REPO = Path("/work") if Path("/work/backend/app").is_dir() else Path(__file__).resolve().parents[6]
 BACKEND_DIR = CONTAINER_REPO / "backend"
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
-RUN_DIR = CONTAINER_REPO / "tests/fixtures/geometry/presentation/educational-simulation-qualification"
+RUN_DIR = CONTAINER_REPO / "backend/tests/fixtures/presentation/educational-simulation-qualification"
 RECEIPTS_DIR = RUN_DIR / "runtime_receipts"
 
 
@@ -141,7 +141,7 @@ def _build_self_contained_185_and_24_workloads() -> tuple[list[dict[str, Any]], 
     from app.simulation.construction.operators import GoalSpec  # noqa: E402
     from app.simulation.construction.state import PendingConstruction, build_initial_frame  # noqa: E402
 
-    p75_raw = json.loads((CONTAINER_REPO / "tests/fixtures/geometry/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json").read_text(encoding="utf-8"))
+    p75_raw = json.loads((CONTAINER_REPO / "backend/tests/fixtures/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json").read_text(encoding="utf-8"))
     wl185: list[dict[str, Any]] = []
     for c in p75_raw["cases"]:
         pend = [PendingConstruction(p["req_id"], p["operator_id"], p["output_label"], p["input_refs"], p.get("params") or {}) for p in c["pending"]]

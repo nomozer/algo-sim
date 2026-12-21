@@ -13,7 +13,7 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-ROWS = json.loads(((Path(__file__).resolve().parents[5] / "tests/fixtures/geometry/solids/whole-solid-grounding/labels.json")).read_text(encoding="utf-8"))["rows"]
+ROWS = json.loads(((Path(__file__).resolve().parents[5] / "backend/tests/fixtures/solids/whole-solid-grounding/labels.json")).read_text(encoding="utf-8"))["rows"]
 sub = lambda a, b: tuple(x - y for x, y in zip(a, b))  # noqa: E731
 dot = lambda a, b: sum(x * y for x, y in zip(a, b))  # noqa: E731
 cross = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])  # noqa: E731

@@ -21,7 +21,7 @@ from app.simulation.geometry_functions.planner import TypedFact
 from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
 
 ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = ROOT / "tests/fixtures/geometry/solids/volume-reasoning"
+RUN_DIR = ROOT / "backend/tests/fixtures/solids/volume-reasoning"
 
 
 def _load_oracle():

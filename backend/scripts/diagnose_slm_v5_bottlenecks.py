@@ -1000,7 +1000,7 @@ def main() -> int:
             print(f"[DIAG] {item['case_id']:32s} A={r['test_a']['ok']} B={r['test_b']['ok']} C_raw={(r['test_c_gold_raw'] or {}).get('ok')} C_can={(r['test_c_gold_canon'] or {}).get('ok')}", flush=True)
             rows.append(r)
         # 3. S2-F-S07
-        s2_cases = json.loads((ROOT / "tests/fixtures/geometry/integration/hybrid-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
+        s2_cases = json.loads((ROOT / "backend/tests/fixtures/integration/hybrid-backend-replacement/s2-student-language-pilot-corpus.json").read_text(encoding="utf-8"))["cases"]
         s2_s07 = next(c for c in s2_cases if (c.get("id") or c.get("case_id")) == "S2-F-S07_typo_tone")
         r = _diagnose_case(
             "S2-F-S07",

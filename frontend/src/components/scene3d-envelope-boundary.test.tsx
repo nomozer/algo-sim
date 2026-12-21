@@ -12,7 +12,7 @@ import { ChartMetricError, veKhongGian } from "../simulations/domains/geometry/s
 import type { SimulationEnvelope } from "../simulations/types";
 
 const fixture = () => JSON.parse(readFileSync(join(__dirname,
-  "../../../tests/fixtures/geometry/rendering/scene3d-hybrid-replacement/fixtures-adapter-2-cache130/served-H01_CUBE.json"), "utf8")).response.envelope;
+  "../../tests/fixtures/rendering/scene3d-hybrid-replacement/fixtures-adapter-2-cache130/served-H01_CUBE.json"), "utf8")).response.envelope;
 const store = () => useAppStore.getState();
 const diagonal = (x: string) => [[x, "0", "0"], ["0", "1", "0"], ["0", "0", "1"]];
 const BAD: [string, unknown][] = [

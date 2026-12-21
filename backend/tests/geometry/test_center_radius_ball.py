@@ -295,7 +295,7 @@ def test_D4_chuong_trinh_LICH_SU_van_parse():
                 quet(v, ra)
 
     dem = 0
-    for f in (GOC / "tests/fixtures/geometry").rglob("*.json"):
+    for f in (GOC / "backend/tests/fixtures").rglob("*.json"):
         ra: list = []
         try:
             quet(json.loads(f.read_text(encoding="utf-8")), ra)

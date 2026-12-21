@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/parsing/ratio-projection-language-grounding'
+RUN = Path(__file__).resolve().parents[3] / 'backend/tests/fixtures/parsing/ratio-projection-language-grounding'
 spec = importlib.util.spec_from_file_location('ratio_projection_evaluation', (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/parsing/ratio-projection-language-grounding/tools/evaluate_development.py"))
 evaluation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evaluation)

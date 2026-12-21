@@ -30,8 +30,8 @@ from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.simulation_state import dependency_graph
 
 GOC = Path(__file__).resolve().parents[3]
-CA_CONG = GOC / "tests/fixtures/geometry/probes/probe-contract-waves-2/cases/circumsphere/final.json"
-CA_TRU = GOC / "tests/fixtures/geometry/probes/probe-contract-waves/cases/cylinder_2/final.json"
+CA_CONG = GOC / "backend/tests/fixtures/probes/probe-contract-waves-2/cases/circumsphere/final.json"
+CA_TRU = GOC / "backend/tests/fixtures/probes/probe-contract-waves/cases/cylinder_2/final.json"
 
 
 def _nap(duong: Path):

@@ -505,7 +505,7 @@ def test_solid_symbol_outranks_the_solid_word():
 
     m = RG._CUM_HOI["ask_volume"][0][0].search("Tính thể tích hình chóp ABCD.EFGH.")
     # Amended by OWNER DECISION `SOURCE_CONTRADICTION_MUST_FAIL_CLOSED` (run `hybrid-v2-source-kind-consistency`,
-    # `tests/fixtures/geometry/parsing/source-kind-consistency/decision-amendment.md`): a correct symbol identifies
+    # `backend/tests/fixtures/parsing/source-kind-consistency/decision-amendment.md`): a correct symbol identifies
     # the solid, and an explicit kind phrase must ALSO be true of that solid (`_loai_cum_dung`).
     assert m and not RG._khoi_khop(m, "k", "ABCD.EFGH", {"ABCD.EFGH": frozenset("ABCD")})
     m_ok = RG._CUM_HOI["ask_volume"][0][0].search("Tính thể tích khối lăng trụ ABCD.EFGH.")

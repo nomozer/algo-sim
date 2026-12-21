@@ -26,7 +26,7 @@ from app.simulation.semantic_program.purpose_analysis import (
 from app.simulation.semantic_program.request_contract import RequestContract
 
 _W4 = json.loads(
-    (Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "geometry" / "probes" / "dev-results-w4" / "geometry_dev_results.json").read_text(encoding="utf-8"))
+    (Path(__file__).resolve().parents[3] / "backend" / "tests" / "fixtures" / "probes" / "dev-results-w4" / "geometry_dev_results.json").read_text(encoding="utf-8"))
 
 
 def _hd(rc: dict) -> RequestContract:

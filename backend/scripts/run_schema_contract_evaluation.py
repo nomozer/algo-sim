@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from scripts import run_semantic_extraction_evaluation as E  # noqa: E402
 
 V1 = E.V1
-RUN = ROOT / "tests/fixtures/geometry/parsing/semantic-extraction-runtime-revision"
+RUN = ROOT / "backend/tests/fixtures/parsing/semantic-extraction-runtime-revision"
 ARMS = ("flat", "v3")
 
 

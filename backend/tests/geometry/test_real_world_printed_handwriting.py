@@ -52,7 +52,7 @@ from app.ingestion.image import normalize_image
 from app.ingestion.region_detector import BoundingBox, detect_problem_regions
 
 ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = ROOT / "tests" / "fixtures" / "geometry" / "parsing" / "printed-handwriting-acquisition"
+RUN_DIR = ROOT / "backend" / "tests" / "fixtures" / "parsing" / "printed-handwriting-acquisition"
 
 
 def _jpeg_bytes(img: Image.Image, quality: int = 92) -> bytes:
@@ -470,7 +470,7 @@ def test_c26_seven_section_cases_dihedral_equivalence_and_scene3d_polygon_valid(
     expected_ids = {"K-A01", "K-A02", "K-A03", "K-A04", "R1-B01", "R1-B02", "R1-C02"}
     assert {r["case_id"] for r in served_divergences} == expected_ids
 
-    retest_dir = ROOT / "tests" / "fixtures" / "geometry" / "parsing" / "live-extraction-retest" / "full"
+    retest_dir = ROOT / "backend" / "tests" / "fixtures" / "parsing" / "live-extraction-retest" / "full"
     rows_by_id: dict[str, dict] = {}
     for jf in ("k1-live.jsonl", "r1-live.jsonl"):
         for ln in (retest_dir / jf).read_text(encoding="utf-8").splitlines():

@@ -5,7 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 import pytest
 
-RUN = Path(__file__).resolve().parents[3]/"tests/fixtures/geometry/parsing/source-gate-language-generalization"
+RUN = Path(__file__).resolve().parents[3]/"backend/tests/fixtures/parsing/source-gate-language-generalization"
 spec = importlib.util.spec_from_file_location("source_language_evaluation",(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/parsing/source-gate-language-generalization/tools/evaluate_development.py"))
 evaluation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evaluation)

@@ -54,7 +54,7 @@ from app.persistence.db import SessionLocal, SimulationCache, init_db
 from tests.route_client import sign_in
 
 ROOT = Path(__file__).resolve().parents[2]
-CORPUS_DIR = ROOT / "tests" / "fixtures" / "geometry" / "probes" / "photo-problem-to-scene" / "corpus"
+CORPUS_DIR = ROOT / "backend" / "tests" / "fixtures" / "probes" / "photo-problem-to-scene" / "corpus"
 
 PROBLEM_SABCD_3 = (
     "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, "

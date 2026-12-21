@@ -18,7 +18,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path.cwd()))
-HERE = Path(__file__).resolve().parents[5] / "tests/fixtures/geometry/parsing" / Path(__file__).resolve().parent.name  # functional fixture domain
+HERE = Path(__file__).resolve().parents[5] / "backend/tests/fixtures/parsing" / Path(__file__).resolve().parent.name  # functional fixture domain
 LOCK_SHA = json.loads((HERE / "grammar-set.lock.json").read_text(encoding="utf-8"))["sha256_lf_normalised"]
 _GROUP = {"SOURCE_UNVERIFIED": "REFUSE_SOURCE", "MISSING_DATA": "REFUSE_SOURCE", "INVALID_DATA": "REFUSE_GEOMETRY",
           "CAPABILITY": "REFUSE_KERNEL"}

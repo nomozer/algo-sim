@@ -42,7 +42,7 @@ from app.simulation.semantic_program.validator import (  # noqa: E402
 
 from scripts.eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 
-AB = (GOC.parent / "tests" / "fixtures" / "geometry" / "probes" /
+AB = (GOC.parent / "backend" / "tests" / "fixtures" / "probes" /
       "operation-affordance-ab-v1" / "ab_ab-v1-20260905T164514Z.json")
 RA = resolve_script_out_dir("point-initialization-replay-v1", repo_root=GOC.parent)
 

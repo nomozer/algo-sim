@@ -56,7 +56,7 @@ if (CO.suite && import.meta.filename === process.argv[1]) {
 const GOC = resolve(import.meta.dirname, "..", "..");
 const FE = join(GOC, "frontend");
 const DIST = join(FE, "dist");
-const MAC_DINH = join(GOC, "tests", "fixtures", "geometry", "probes", "photo-problem-to-scene",
+const MAC_DINH = join(FE, "tests", "fixtures", "probes", "photo-problem-to-scene",
   "structured-relation-revalidation");
 const ENVELOPE_PATH = resolve(CO.envelope ?? join(MAC_DINH, "REPLAY_ENVELOPE.json"));
 const RA = resolve(CO.ra ?? join(MAC_DINH, "browser"));
@@ -67,7 +67,7 @@ const ENVELOPE = JSON.parse(readFileSync(ENVELOPE_PATH, "utf-8")).envelope;
 /* Đề, nhãn điểm và đáp số đi kèm envelope qua `--ca <tệp>` khi phát lại một ca
  * của benchmark nhiều ca; không có cờ ấy thì quay về ca kiểm soát R01. */
 const CA = CO.ca ? JSON.parse(readFileSync(resolve(CO.ca), "utf-8")) : null;
-const DE = CA ? CA.input_text : JSON.parse(readFileSync(join(GOC, "tests", "fixtures", "geometry", "probes", "photo-problem-to-scene", "structured-relation-analyze-live",
+const DE = CA ? CA.input_text : JSON.parse(readFileSync(join(FE, "tests", "fixtures", "probes", "photo-problem-to-scene", "structured-relation-analyze-live",
   "LIVE_CASE_MANIFEST.json"), "utf-8")).input_text;
 
 const NHAN_MONG = CA ? CA.labels : ["S", "A", "B", "C"];

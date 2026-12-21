@@ -226,7 +226,7 @@ def test_duong_CACHE_ghi_va_doc_lai_duoc():
 
 
 # ══ ④ REPLAY ARTIFACT MATRIX — chương trình THẬT mô hình đã sinh ════════
-_MATRIX = (Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "geometry" / "probes" / "generalization-matrix" / "matrix.json")
+_MATRIX = (Path(__file__).resolve().parents[3] / "backend" / "tests" / "fixtures" / "probes" / "generalization-matrix" / "matrix.json")
 
 
 def _chuong_trinh_chay_duoc() -> list[tuple[str, dict]]:

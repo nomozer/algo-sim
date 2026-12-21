@@ -27,7 +27,7 @@ from app.simulation.geometry_functions.engine import (
     PLANE_SECTION_CERTIFICATE_VERSION,
 )
 
-RUN = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/integration/adapter4-plane-section-certificate"
+RUN = Path(__file__).resolve().parents[3] / "backend/tests/fixtures/integration/adapter4-plane-section-certificate"
 DEV = json.loads((RUN / "inputs/development.json").read_text(encoding="utf-8"))["cases"]
 ORACLES = json.loads((RUN / "inputs/oracle.json").read_text(encoding="utf-8"))
 

@@ -16,7 +16,7 @@ import {
   measurementOnlyLinesAt,
 } from "./scene3d-auxiliary";
 
-const W1 = join(__dirname, "../../../../../tests/fixtures/geometry/solids/regular-square-pyramid-base/inputs/fixtures");
+const W1 = join(__dirname, "../../../../tests/fixtures/solids/regular-square-pyramid-base/inputs/fixtures");
 const canh = (ten: string): Scene3D =>
   JSON.parse(readFileSync(join(W1, `${ten}.json`), "utf8")).envelope.scene3d as Scene3D;
 const buocCuaVat = (s: Scene3D, id: string) =>
@@ -72,7 +72,7 @@ describe("hình phụ", () => {
 
   it("FINDING-B2: đường thẳng mang chân đường vuông góc (`gt_g`, `derived_H_line`) KHÔNG tự ẩn ở bước cuối khi `aux=0`, còn hai mặt phẳng dựng giao tuyến (`mp1_gt_g`, `mp2_gt_g`) ẩn sau khi có `gt_g`", () => {
     const rb = JSON.parse(readFileSync(
-      join(__dirname, "../../../../../tests/fixtures/geometry/planning/source-bound-result-planning/visual/scenes.json"),
+      join(__dirname, "../../../../tests/fixtures/planning/source-bound-result-planning/visual/scenes.json"),
       "utf8",
     )) as { id: string; scene: Scene3D }[];
     const dlp = rb.find((x) => x.id === "derived-line-pyramid")!.scene;
@@ -83,7 +83,7 @@ describe("hình phụ", () => {
     expect(anDlp.has("mp2_gt_g")).toBe(true);
 
     const gd = JSON.parse(readFileSync(
-      join(__dirname, "../../../../../tests/fixtures/geometry/planning/goal-section-planning/visual/scenes.json"),
+      join(__dirname, "../../../../tests/fixtures/planning/goal-section-planning/visual/scenes.json"),
       "utf8",
     )) as { id: string; scene: Scene3D }[];
     const foot = gd.find((x) => x.id === "aux-foot-S-to-BD")!.scene;
@@ -93,7 +93,7 @@ describe("hình phụ", () => {
 
   it("W2: điểm tịnh tiến phụ ngoài khối (`H`, `H1` trong `two-line-prism`) hiện tới khi dựng xong mặt cắt `(P)` rồi ẩn ở bước cuối khi `aux=0`", () => {
     const seq = JSON.parse(readFileSync(
-      join(__dirname, "../../../../../tests/fixtures/geometry/presentation/construction-sequencing/visual/scenes.json"),
+      join(__dirname, "../../../../tests/fixtures/presentation/construction-sequencing/visual/scenes.json"),
       "utf8",
     )) as { id: string; scene: Scene3D }[];
     const tlp = seq.find((x) => x.id === "two-line-prism")!.scene;
@@ -117,7 +117,7 @@ describe("hình phụ", () => {
 
 
 /** CONTRACT-BE-1 (run `scene3d-visual-correctness`): cảnh khoảng cách từ điểm tới mặt phẳng do backend tích hợp xuất. */
-const TICH_HOP = join(__dirname, "../../../../../tests/fixtures/geometry/rendering/scene3d-visual-correctness/visual/scenes.json");
+const TICH_HOP = join(__dirname, "../../../../tests/fixtures/rendering/scene3d-visual-correctness/visual/scenes.json");
 const canhTichHop = (id: string): Scene3D =>
   (JSON.parse(readFileSync(TICH_HOP, "utf8")) as { id: string; scene: Scene3D }[]).find((r) => r.id === id)!.scene;
 

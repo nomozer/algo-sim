@@ -27,13 +27,13 @@ os.environ["GEMINI_API_KEY"] = ""
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
 SCRIPT_PATH = Path(__file__).resolve()
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" / "geometry"
+_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
 RUN_DIR = _FIXTURES_RUNS_DIR / "presentation" / "educational-simulation-qualification"
 REPO_ROOT = SCRIPT_PATH.parents[6]
 BACKEND_DIR = REPO_ROOT / "backend"
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
-GCE_RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/planning/cross-session-verified-learning"
-SGCCI_MANIFESTS = REPO_ROOT / "tests/fixtures/geometry/planning/structural-generalization-confidence/manifests"
+GCE_RUN_DIR = REPO_ROOT / "backend/tests/fixtures/planning/cross-session-verified-learning"
+SGCCI_MANIFESTS = REPO_ROOT / "backend/tests/fixtures/planning/structural-generalization-confidence/manifests"
 SS1_WT = REPO_ROOT.parent / "model1-development-optimization"
 ARCHIVES_DIR = REPO_ROOT.parents[1] / "archives"
 GCE_ARCHIVE_DIR = ARCHIVES_DIR / "session2-geometry-capability-expansion-cross-session-verified-learning"
@@ -1038,7 +1038,7 @@ def _collect_all_10_historical_index() -> tuple[dict[str, set[str]], list[str]]:
                 if tfs:
                     hist_tf_sigs.add(tfs)
 
-    ss1_mat_p = SS1_WT / "tests/fixtures/geometry/parsing/model1-construction-semantics/GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json"
+    ss1_mat_p = SS1_WT / "backend/tests/fixtures/parsing/model1-construction-semantics/GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json"
     if ss1_mat_p.is_file():
         sources.append("ss1_p6_full_capability_matrix")
         for row in json.loads(ss1_mat_p.read_text(encoding="utf-8")).get("probes") or []:

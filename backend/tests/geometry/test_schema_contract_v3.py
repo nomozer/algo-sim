@@ -10,7 +10,7 @@ import pytest
 from app.ai import fact_extraction as fx
 from app.simulation.geometry_functions.planner import _CAN, TypedFact
 
-RUNS = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry"
+RUNS = Path(__file__).resolve().parents[3] / "backend/tests/fixtures"
 V3 = fx.facts_response_schema("v3")
 ITEM = V3["properties"]["facts"]["items"]
 GOLD_ONLY = ("required", "alternatives", "rid")

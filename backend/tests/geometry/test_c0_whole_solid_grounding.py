@@ -2,7 +2,7 @@
 """c0-whole-solid-grounding — C0 kiểm khẳng định TOÀN KHỐI của đề (lăng trụ đứng/xiên, hộp chữ nhật, lập phương, chóp
 đều, tứ diện đều, số đo, tâm đáy, chiều cao) trên toạ độ đề cho (amendment §22).
 
-Nhãn ghi trước: `tests/fixtures/geometry/solids/whole-solid-grounding/labels.json` (oracle `oracle.py`, chỉ từ đề).
+Nhãn ghi trước: `backend/tests/fixtures/solids/whole-solid-grounding/labels.json` (oracle `oracle.py`, chỉ từ đề).
 0 lượt gọi model.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from app.simulation.semantic_program.assumption_gate import _doc_de
 from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
 from app.simulation.semantic_program.route import verify_and_compile
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/whole-solid-grounding"
+RUN = pathlib.Path(__file__).resolve().parents[3] / "backend/tests/fixtures/solids/whole-solid-grounding"
 sys.path.insert(0, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/whole-solid-grounding/diagnostics")))
 from c0_whole_solid_cases import LABELS, hop_dong_va_chuong_trinh  # noqa: E402
 

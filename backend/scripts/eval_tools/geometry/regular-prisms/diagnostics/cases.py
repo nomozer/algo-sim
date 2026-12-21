@@ -10,7 +10,7 @@ import json
 import re
 from pathlib import Path
 
-LABELS = json.loads(((Path(__file__).resolve().parents[6] / "tests/fixtures/geometry/solids/regular-prisms/labels.json")).read_text(encoding="utf-8"))["rows"]
+LABELS = json.loads(((Path(__file__).resolve().parents[6] / "backend/tests/fixtures/solids/regular-prisms/labels.json")).read_text(encoding="utf-8"))["rows"]
 BASES = {
     6: [(2, 1), (1, 2), (0, 2), (0, 1), (1, 0), (2, 0)],
     3: [(0, 0), (1, 0), (0, 1)],

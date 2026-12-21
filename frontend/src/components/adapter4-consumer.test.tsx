@@ -6,7 +6,7 @@ import { useAppStore } from "../state/store";
 import { docPhanHoiHybrid, hybridViewCua, kiemHybridView } from "../simulations/domains/geometry/hybrid-preview-adapter";
 import { phanTichToanHocCuaCanh } from "../simulations/domains/geometry/scene3d-model";
 
-const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/integration/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
+const rows = JSON.parse(readFileSync(resolve(__dirname, "../../tests/fixtures/integration/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
 const response = (row = rows[0]) => structuredClone({ ...row, schema_version: row.route_d.schema_version });
 
 describe("Adapter /4 offline consumer", () => {
@@ -132,7 +132,7 @@ describe("Adapter /4 offline consumer", () => {
   });
 
   // The 25 real refusals of this run (`hybrid-offline-consumer/results/fixtures.json`).
-  const refusals = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/fixtures/geometry/integration/hybrid-offline-consumer/results/fixtures.json"), "utf8"))
+  const refusals = JSON.parse(readFileSync(resolve(__dirname, "../../tests/fixtures/integration/hybrid-offline-consumer/results/fixtures.json"), "utf8"))
     .fixtures.filter((r: any) => r.route_d.status === "REFUSED");
   it("covers every refusal fixture of the offline consumer run", () => expect(refusals).toHaveLength(25));
   it.each(refusals as any[])("keeps refusal $id without a scene", (row) => {

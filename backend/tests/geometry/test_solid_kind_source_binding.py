@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-SYM_RUN = ROOT / "tests/fixtures/geometry/parsing/source-kind-consistency"
+SYM_RUN = ROOT / "backend/tests/fixtures/parsing/source-kind-consistency"
 
 _spec = importlib.util.spec_from_file_location("premerge_adversarial", (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/planning/planner-premerge-review/tools/adversarial.py"))
 A = importlib.util.module_from_spec(_spec)

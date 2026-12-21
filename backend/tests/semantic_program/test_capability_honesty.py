@@ -220,7 +220,7 @@ def test_diem_NGUON_kem_fid_bia_van_QUA():
 
 
 # ══ ④ REPLAY gm_10 — chương trình THẬT (§10) ════════════════════════════
-_MATRIX = (Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "geometry" / "probes" / "generalization-matrix" / "matrix.json")
+_MATRIX = (Path(__file__).resolve().parents[3] / "backend" / "tests" / "fixtures" / "probes" / "generalization-matrix" / "matrix.json")
 DE_GM10 = ("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông "
            "góc với mặt phẳng đáy và SA = 2. Tính bán kính mặt cầu ngoại tiếp "
            "hình chóp S.ABCD.")

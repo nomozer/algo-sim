@@ -48,7 +48,7 @@ from app.simulation.semantic_program.request_contract import (
 from app.simulation.semantic_program.route import verify_and_compile
 
 V2 = (Path(__file__).resolve().parents[3]
-      / "tests/fixtures/geometry/probes/curved-acceptance-v2/stage_8a_one_shot.json")
+      / "backend/tests/fixtures/probes/curved-acceptance-v2/stage_8a_one_shot.json")
 
 
 def _v2(case_id: str) -> dict:
@@ -155,7 +155,7 @@ def test_R1b_radius_thuoc_nhom_DAI_LUONG_khong_phai_QUAN_HE():
 # `radius` của một khối cong dựng đúng — nên nó là bằng chứng THẬT cho bản sửa
 # này. Hai artifact đều bất biến; ta chỉ chọn cái nói được điều đang hỏi.
 V1 = (Path(__file__).resolve().parents[3]
-      / "tests/fixtures/geometry/probes/curved-acceptance-v1/stage_8a_one_shot.json")
+      / "backend/tests/fixtures/probes/curved-acceptance-v1/stage_8a_one_shot.json")
 
 
 def _v1(case_id: str) -> dict:

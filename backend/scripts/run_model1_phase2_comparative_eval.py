@@ -71,14 +71,14 @@ FRESH_HOLDOUT_PATH = resolve_script_input(f"model1-generalization-corrective-run
 FRESH_LOCK_PATH = resolve_script_input(f"model1-generalization-corrective-runtime-optimization", "inputs/model1_fresh_generalization_holdout.lock.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 EXPECTED_FRESH_SHA256 = "5a5f8c0a18570d1640db25214fcabcc2e6ec785ce486aca05e7f059ac2a832f5"
 
-D144_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
-LFA_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
+D144_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
+LFA_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
 PROSP28_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json"
-PROSP75_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+PROSP75_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 UNSEEN_150_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json"
-LFCA120_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-first-cutover-acceptance/inputs/prospective_manifest.json"
-LFCA80_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-first-cutover-acceptance/inputs/postfix_confirmation_manifest.json"
-IP3_188_PATH = REPO_ROOT / "tests/fixtures/geometry/planning/adaptive-construction/inputs/ip3_manifest.json"
+LFCA120_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-first-cutover-acceptance/inputs/prospective_manifest.json"
+LFCA80_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-first-cutover-acceptance/inputs/postfix_confirmation_manifest.json"
+IP3_188_PATH = REPO_ROOT / "backend/tests/fixtures/planning/adaptive-construction/inputs/ip3_manifest.json"
 M1GI_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/model1-intelligence-learning-runtime-optimization/inputs/model1_gen_invariance_holdout.json"
 
 

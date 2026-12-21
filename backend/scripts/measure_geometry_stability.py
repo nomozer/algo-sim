@@ -66,7 +66,7 @@ def _nap_anh_em(ten: str):
 #: đường ra, và nó bắt đầu ghi đè 15 artifact của Phase 6.7. Luật kho nói rõ
 #: "không sửa lại artifact của lượt cũ — baseline để so sánh", nhưng luật ấy chỉ
 #: nằm trong tài liệu. Nay script TỪ CHỐI ghi vào một thư mục đã có bản ghi.
-RA = ROOT / "tests" / "fixtures" / "geometry" / "probes" / "stability-6.7"
+RA = ROOT / "backend" / "tests" / "fixtures" / "probes" / "stability-6.7"
 #: Danh tính lượt đo, bộ chạy ngoài gán đè. Mặc định `None` để lượt 6.7 cũ
 #: không tự nhận một `run_id` mà nó chưa từng có.
 RUN_ID = None

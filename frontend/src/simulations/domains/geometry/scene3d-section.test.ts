@@ -347,7 +347,7 @@ const W15 = VIEW as unknown as {
 };
 
 const W14_CAT = JSON.parse(readFileSync(fileURLToPath(new URL(
-  "../../../../../tests/fixtures/geometry/solids/generic-formation-assumption/inputs/fixtures/"
+  "../../../../tests/fixtures/solids/generic-formation-assumption/inputs/fixtures/"
   + "cross_section_positive.json", import.meta.url)), "utf8")).envelope.scene3d as Scene3D;
 
 function vatTo(goc: THREE.Object3D): THREE.Mesh[] {

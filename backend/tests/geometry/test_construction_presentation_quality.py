@@ -665,7 +665,7 @@ def test_standalone_sphere_reuses_surface_point_and_builds_three_step_foundation
     from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 
     manifest = Path(__file__).resolve().parents[3] / (
-        "tests/fixtures/geometry/planning/"
+        "backend/tests/fixtures/planning/"
         "cross-session-verified-learning/"
         "manifests/ss1_verified_payload_manifest.json"
     )

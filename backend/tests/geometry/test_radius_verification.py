@@ -48,7 +48,7 @@ from app.simulation.semantic_program.route import verify_and_compile
 
 v = Vec3.of
 V1 = (Path(__file__).resolve().parents[3]
-      / "tests/fixtures/geometry/probes/curved-acceptance-v1/stage_8a_one_shot.json")
+      / "backend/tests/fixtures/probes/curved-acceptance-v1/stage_8a_one_shot.json")
 
 
 def _ob(container: str, witness: str, **params) -> Obligation:

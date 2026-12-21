@@ -24,7 +24,7 @@ from app.ingestion.image_extraction import ExtractionResult, ImageProblemExtract
 from app.ingestion.region_detector import detect_problem_regions
 from app.ingestion.unified_input import prepare_unified_input
 
-CORPUS = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "geometry" / "probes" / "photo-problem-to-scene" / "corpus"
+CORPUS = Path(__file__).resolve().parents[2] / "backend" / "tests" / "fixtures" / "probes" / "photo-problem-to-scene" / "corpus"
 PROBLEM = (
     "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng (ABCD) "
     "và SA = 3. Tính thể tích khối chóp S.ABCD."

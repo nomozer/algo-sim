@@ -17,8 +17,8 @@ from app.simulation.construction.state import PendingConstruction, build_initial
 from app.simulation.construction.verifier import verify_full_proof_and_scene
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-PROSP75_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
-D144_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
+PROSP75_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+D144_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
 
 
 def test_p75_three_cycle1_closures_verified_end_to_end() -> None:

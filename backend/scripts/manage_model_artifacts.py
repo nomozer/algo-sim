@@ -49,27 +49,27 @@ MODEL2_LEGACY_V3_S1_POLICY = (
 )
 MODEL2_V5_REG_PATH = (
     REPO_ROOT
+    / "backend"
     / "tests"
     / "fixtures"
-    / "geometry"
     / "planning"
     / "coordinated-learnable-policy"
     / "MODEL2_ADOPTION_DECISION.json"
 )
 MODEL2_VERSION_REG_PATH = (
     REPO_ROOT
+    / "backend"
     / "tests"
     / "fixtures"
-    / "geometry"
     / "planning"
     / "search-engine-model2"
     / "MODEL2_VERSION_REGISTRY.json"
 )
 MODEL2_V4_REG_PATH = (
     REPO_ROOT
+    / "backend"
     / "tests"
     / "fixtures"
-    / "geometry"
     / "planning"
     / "adaptive-construction"
     / "MODEL2_TRAINING_AND_ARTIFACT_REGISTRY.json"

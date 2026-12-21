@@ -41,7 +41,7 @@ from app.simulation.semantic_program.request_contract import (  # noqa: E402
 )
 from app.simulation.semantic_program.route import verify_and_compile  # noqa: E402
 
-V3 = GOC.parent / "tests" / "fixtures" / "geometry" / "probes" / "curved-acceptance-v3"
+V3 = GOC.parent / "backend" / "tests" / "fixtures" / "probes" / "curved-acceptance-v3"
 VB = {"containers": [], "pointers": [], "value_boxes": []}
 
 

@@ -17,7 +17,7 @@ import sys
 from typing import Any, Sequence
 
 TOOLS_DIR = Path(__file__).resolve().parent
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" / "geometry"
+_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
 RUN_DIR = _FIXTURES_RUNS_DIR / "planning" / "planning-efficiency-qualification"
 _EVAL_TOOLS_DIR = Path(__file__).resolve().parents[6] / "backend" / "scripts" / "eval_tools"
 CSISV_DIR = _FIXTURES_RUNS_DIR / "planning" / "strategy-intelligence-validation"

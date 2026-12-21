@@ -54,10 +54,7 @@ from tests._temp_resource_hygiene import (
 )
 
 # One root conftest authority: a child conftest would shadow imports of this
-# module in test_offline_guard. The plugin pins the locked, hash-verified A/B
-# provider surface for the two named A/B reproduction modules only — no
-# environment switch; every other test sees the current adapters.
-pytest_plugins = ("geometry_regression_fixtures",)
+# module in test_offline_guard.
 
 _SESSION_ALLOWED_TEMP_ROOT = Path(os.path.realpath(tempfile.gettempdir()))
 

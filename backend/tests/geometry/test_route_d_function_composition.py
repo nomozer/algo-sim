@@ -22,7 +22,7 @@ from app.ai.hybrid_offline import hybrid_offline_policy, run_hybrid_offline
 from app.ai.typed_fact_next_extraction import ReplayExtractor
 from app.simulation.geometry_functions import planner, registry
 
-RUN = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/integration/hybrid-backend-replacement"
+RUN = Path(__file__).resolve().parents[3] / "backend/tests/fixtures/integration/hybrid-backend-replacement"
 _spec = importlib.util.spec_from_file_location("c18_composition_oracle", (Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/solid-probes/tools") / "composition_oracle.py")
 O = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(O)

@@ -13,7 +13,7 @@ import type { Scene3D } from "./scene3d-model";
 import { geometryAnchor, geometryStepCount, anchorOfGeometryStep, quantityChoices } from "./scene3d-model";
 import { annotationsAt, DEFAULT_ANNOTATION_VIEW } from "./scene3d-annotations";
 
-const W1 = join(__dirname, "../../../../../tests/fixtures/geometry/solids/regular-square-pyramid-base/inputs/fixtures");
+const W1 = join(__dirname, "../../../../tests/fixtures/solids/regular-square-pyramid-base/inputs/fixtures");
 const canh = (ten: string): Scene3D =>
   JSON.parse(readFileSync(join(W1, `${ten}.json`), "utf8")).envelope.scene3d as Scene3D;
 

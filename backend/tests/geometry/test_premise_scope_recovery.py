@@ -11,7 +11,7 @@ from app.ai.adapter4_route import run_typed_fact_next_v2_route
 from app.simulation.geometry_functions import typed_fact_next_bridge as B
 from app.simulation.geometry_functions.registry import TuChoi
 
-RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/parsing/ratio-projection-language-grounding'
+RUN = Path(__file__).resolve().parents[3] / 'backend/tests/fixtures/parsing/ratio-projection-language-grounding'
 CASES = {c['id']:c for c in json.loads((RUN/'inputs/development.json').read_text(encoding='utf-8'))['cases']}
 spec=importlib.util.spec_from_file_location('recovery_development',(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/parsing/ratio-projection-language-grounding/tools/evaluate_development.py"))
 DEV=importlib.util.module_from_spec(spec);spec.loader.exec_module(DEV)

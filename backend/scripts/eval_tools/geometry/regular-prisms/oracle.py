@@ -14,7 +14,7 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-ROWS = json.loads(((Path(__file__).resolve().parents[5] / "tests/fixtures/geometry/solids/regular-prisms/labels.json")).read_text(encoding="utf-8"))["rows"]
+ROWS = json.loads(((Path(__file__).resolve().parents[5] / "backend/tests/fixtures/solids/regular-prisms/labels.json")).read_text(encoding="utf-8"))["rows"]
 
 
 def sq(v: str) -> F:

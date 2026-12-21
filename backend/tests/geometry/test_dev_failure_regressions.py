@@ -45,7 +45,7 @@ from app.simulation.semantic_program.request_contract import InputFact, RequestC
 from tests.nguon_fixture import check_grounding  # W14 5a: ISOLATED_UNIT_FIXTURE (hợp đồng không đề)
 
 _GOC = Path(__file__).resolve().parents[3]
-_DEV = _GOC / "tests" / "fixtures" / "geometry" / "probes" / "dev" / "cases.json"
+_DEV = _GOC / "backend" / "tests" / "fixtures" / "probes" / "dev" / "cases.json"
 
 #: Ba nghĩa vụ TIN HỌC mà mô hình đã khai nhầm cho bài hình học ở Phase 5.
 _NGHIA_VU_TIN_HOC_DA_LAN = ("derived_sequence", "structural_traversal",

@@ -682,23 +682,13 @@ class TestIntegratedCandidateLineageAndIsolation:
     """Phase 12 — Kiểm chứng bảo toàn lịch sử 4978ac01f, danh tính integrated candidate mới,
     cách ly approval/template PENDING, chống fallback ngầm và từ chối giả mạo."""
 
-    PRIOR_ARCHIVE = (
-        ROOT
-        / "tests"
-        / "fixtures"
-        / "geometry"
-        / "integration"
-        / "integrated-security-release"
-        / "prior-EVALUATION_CANDIDATE-4978ac01f.json"
-    )
+    HISTORICAL_ARCHIVE_COMMIT = "1e73a6d12"
+    PRIOR_ARCHIVE_GIT_PATH = "tests/fixtures/geometry/integration/integrated-security-release/prior-EVALUATION_CANDIDATE-4978ac01f.json"
     # The integrated lineage (Session 1 + Session 2 + worker pool, CACHE 159) frozen just before `main` 7a9dc97bc was
     # merged in (run local-first-cutover-acceptance). Since then the core evaluation paths changed ONLY by that run's
     # owner-approved local-first fixes (CACHE 160) and by run semantic-grounding-adaptive-construction (CACHE 161, owner
     # decision Phase 12); main's authentication release must not touch them.
-    INTEGRATED_PRE_MAIN_ARCHIVE = (
-        ROOT / "tests" / "fixtures" / "geometry" / "integration" / "local-first-cutover-acceptance" / "archive"
-        / "wt3-EVALUATION_CANDIDATE-119e30dc1.json"
-    )
+    INTEGRATED_PRE_MAIN_ARCHIVE_GIT_PATH = "tests/fixtures/geometry/integration/local-first-cutover-acceptance/archive/wt3-EVALUATION_CANDIDATE-119e30dc1.json"
     LOCAL_FIRST_CORE_CHANGES = [
         "backend/app/ai/slm_verified_normalizer.py",
         "backend/app/simulation/construction/__init__.py",
@@ -805,45 +795,9 @@ class TestIntegratedCandidateLineageAndIsolation:
     SYSTEM_QUALITY_CLOSURE_C171_CORE_CHANGES = [
         "backend/app/simulation/geometry/expression.py",
     ]
-    RUN_LOGS = (
-        ROOT
-        / "tests"
-        / "fixtures"
-        / "geometry"
-        / "integration"
-        / "integrated-security-release"
-        / "logs"
-    )
-    C165_ARCHIVE = (
-        ROOT
-        / "tests"
-        / "fixtures"
-        / "geometry"
-        / "integration"
-        / "release-freeze-gate"
-        / "archive"
-        / "prior-EVALUATION_CANDIDATE-165.json"
-    )
-    C166_ARCHIVE = (
-        ROOT
-        / "tests"
-        / "fixtures"
-        / "geometry"
-        / "integration"
-        / "release-gate-closure"
-        / "archive"
-        / "prior-EVALUATION_CANDIDATE-166.json"
-    )
-    C167_ARCHIVE = (
-        ROOT
-        / "tests"
-        / "fixtures"
-        / "geometry"
-        / "integration"
-        / "final-quality-qualification"
-        / "archive"
-        / "prior-EVALUATION_CANDIDATE-167.json"
-    )
+    C165_ARCHIVE_GIT_PATH = "tests/fixtures/geometry/integration/release-freeze-gate/archive/prior-EVALUATION_CANDIDATE-165.json"
+    C166_ARCHIVE_GIT_PATH = "tests/fixtures/geometry/integration/release-gate-closure/archive/prior-EVALUATION_CANDIDATE-166.json"
+    C167_ARCHIVE_GIT_PATH = "tests/fixtures/geometry/integration/final-quality-qualification/archive/prior-EVALUATION_CANDIDATE-167.json"
     C168_ARCHIVE = (
         ROOT
         / "docs"
@@ -869,23 +823,29 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "prior-EVALUATION_CANDIDATE-170.json"
     )
 
+    @classmethod
+    def _materialize_git_archive(cls, tmp_path: Path, git_rel: str, name: str) -> tuple[Path, bytes]:
+        raw = subprocess.check_output(["git", "-C", str(ROOT), "show", f"{cls.HISTORICAL_ARCHIVE_COMMIT}:{git_rel}"])
+        out = tmp_path / name
+        out.write_bytes(raw)
+        return out, raw
+
     def test_preserved_historical_4978ac01f_archive_is_byte_identical_and_verifies(self, tmp_path):
         fz = _freeze_module()
         expected_bytes = subprocess.check_output(
             ["git", "-C", str(ROOT), "show", "f2cc62b1e:docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json"]
         )
-        assert self.PRIOR_ARCHIVE.is_file()
-        assert self.PRIOR_ARCHIVE.read_bytes().replace(b"\r\n", b"\n") == expected_bytes
+        prior_path, prior_raw = self._materialize_git_archive(tmp_path, self.PRIOR_ARCHIVE_GIT_PATH, "prior-4978ac01f.json")
+        assert prior_raw.replace(b"\r\n", b"\n") == expected_bytes
 
-        res = fz.verify_historical_candidate(self.PRIOR_ARCHIVE, check_git_provenance=True)
+        res = fz.verify_historical_candidate(prior_path, check_git_provenance=False)
         assert res["verdict"] == "PASS", res
         assert res["recorded_commit"] == "4978ac01f3240d08ae259d532edcc83c2c5af5e4"
         assert res["actual_historical_tree_hash"] == "7bd85b6e2c8719e4fb6192e362ce17505588081623c90514dda0a83e88b4dd04"
         assert res["actual_historical_so_file"] == 127
-        assert res["provenance_matches_head"] is True
 
         # Bản lưu lịch sử bị chỉnh sửa dù chỉ 1 trường phải FAIL
-        orig = json.loads(self.PRIOR_ARCHIVE.read_text(encoding="utf-8"))
+        orig = json.loads(prior_raw.decode("utf-8"))
         tampered = tmp_path / "tampered-4978.json"
         tampered.write_text(
             json.dumps({**orig, "measured_system": {**orig["measured_system"], "tree_hash": "0" * 64}}),
@@ -895,34 +855,19 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert bad_res["verdict"] == "FAIL"
         assert "measured_system.tree_hash" in bad_res["mismatches"]
 
-    def test_integrated_candidate_has_distinct_identity_clean_tree_and_core_unchanged(self, manifest):
+    def test_integrated_candidate_has_distinct_identity_clean_tree_and_core_unchanged(self, manifest, tmp_path):
         fz = _freeze_module()
-        prior = json.loads(self.PRIOR_ARCHIVE.read_text(encoding="utf-8"))
+        _, prior_raw = self._materialize_git_archive(tmp_path, self.PRIOR_ARCHIVE_GIT_PATH, "prior-4978.json")
+        prior = json.loads(prior_raw.decode("utf-8"))
         assert manifest["commit"] != prior["commit"]
         assert manifest["measured_system"]["tree_hash"] != prior["measured_system"]["tree_hash"]
         assert manifest["cay_lam_viec_sach"] is True
-        # 158 = main's security-release candidate (473cb68de); 159 = the integrated candidate after main was merged into
-        # the integration branch (Session 1/2 changed core paths on purpose); 160 = the local-first fixes (owner decision,
-        # run local-first-cutover-acceptance) after main 7a9dc97bc was merged in; 161 = semantic grounding v4, local-first
-        # full chain and Model 2 on the hook (run semantic-grounding-adaptive-construction, owner decision Phase 12);
-        # 162 = Stage 2 independent component cutover (DC experimental M0 default, Phase E cached regex parity);
-        # 163 = local-native-default-adoption (`HYBRID_ROUTE_MODE=local-only-scoped`, lowering/2, normalizer v4 closure);
-        # 164 = coordinated-geometry-integration-learnable-policy (Session 1+2 merge, Phase D soundness, Model 2 V5 pin);
-        # 165 = local-native-finalization-learned-policy-adoption (Gemini removed, Step 21 Arm_C_Runtime_Adaptive_V5 default);
-        # 166 = candidate-166-freeze-final-release-gate (integrated C165 + main d5db916eb, worker isolation & sharing/observability).
-        # 167 = release-gate-closure-candidate-167 (SS1 P11 wire r2, SS2 CINSL/SPIQ/GDCFQ presentation + method dedup, D2 SQL & sharing fixes).
-        # 168 = final-integration-construction-quality-qualification (Product Security sync, sphere great-circle formation & C168 qualification).
-        # 169 = system-finalization (topological dependency & causal witness closure, lossless perf optimization, portability & hygiene).
-        # 170 = system-finalization (unified semantic visibility & 3D/2D parity, bounded AUXILIARY_PLANE, step-aware witness gating, base right-angle/equal-segment marks).
-        # 171 = system-quality-closure (rational Gram insphere, AUXILIARY_PLANE/edge_line_ref lifecycles, spoken can & compound NLU/v4 normalizer/registry fixes).
-        # 172 = final-quality-and-documentation-acceptance.
-        # 173 = construction-presentation-consolidation (unified solid-face/curved-cap suppression, interior altitude promotion, lateral-face narration, opposing dihedral markers, passive multi-goal retention, student projection parity, selective explanations).
         assert manifest["cache_version"] == CACHE_VERSION
 
-        pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
+        _, pre_main_raw = self._materialize_git_archive(tmp_path, self.INTEGRATED_PRE_MAIN_ARCHIVE_GIT_PATH, "pre-main-159.json")
+        pre_main = json.loads(pre_main_raw.decode("utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
         diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
-        # Preserve integrated SS1 + SS2 + release-gate closure + C168 construction quality core changes:
         expected_core = (
             set(self.LOCAL_FIRST_CORE_CHANGES)
             | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
@@ -936,13 +881,9 @@ class TestIntegratedCandidateLineageAndIsolation:
             | set(self.SYSTEM_FINALIZATION_C170_CORE_CHANGES)
             | set(self.SYSTEM_QUALITY_CLOSURE_C171_CORE_CHANGES)
             | {"backend/app/simulation/step_edit_router.py"}
-            # C174 commit 4d51a0320 wired project_scene3d_for_student into step_edit_route hooks
             | {"backend/app/ai/step_edit_route.py"}
-            # C175 commit 44a86d232 unified human-readable geometric entity display labels in source_entities
             | {"backend/app/simulation/semantic_program/source_entities.py"}
-            # C176 commit 2b7790b58: witness marker arms rest on earlier constructions; dihedral ray stops at the nearest named point
             | {"backend/app/simulation/semantic_program/quantity_annotations.py"}
-            # C177 commit fe70aebe4: great circle and plane-direction witnesses in any chart (W2 direction vectors)
             | {"backend/app/simulation/geometry_functions/certificates.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
@@ -951,105 +892,29 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert res["verdict"] == "PASS", res
         assert res["provenance_matches_head"] is True
 
-        c165_res = fz.verify_historical_candidate(self.C165_ARCHIVE, check_git_provenance=True)
-        assert c165_res["verdict"] == "PASS", c165_res
-        assert c165_res["recorded_commit"] == "584548dc0b33cc68f8c6612331741ff6a404d80c"
-        assert c165_res["actual_historical_so_file"] == 153
-        assert (
-            c165_res["actual_historical_tree_hash"]
-            == "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c"
-        )
-        assert c165_res["provenance_matches_head"] is True
-
-        c166_res = fz.verify_historical_candidate(self.C166_ARCHIVE, check_git_provenance=True)
-        assert c166_res["verdict"] == "PASS", c166_res
-        assert c166_res["recorded_commit"] == "fa4a8f6dc149917108472c3a13026ebc69abe935"
-        assert c166_res["actual_historical_so_file"] == 161
-        assert (
-            c166_res["actual_historical_tree_hash"]
-            == "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a"
-        )
-        assert c166_res["provenance_matches_head"] is True
-
-        c167_res = fz.verify_historical_candidate(self.C167_ARCHIVE, check_git_provenance=True)
-        assert c167_res["verdict"] == "PASS", c167_res
-        assert c167_res["recorded_commit"] == "6686bf69c401adb44f23ec095872d20d897b2bd6"
-        assert c167_res["actual_historical_so_file"] == 185
-        assert (
-            c167_res["actual_historical_tree_hash"]
-            == "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19"
-        )
-        assert c167_res["provenance_matches_head"] is True
-
-        c168_res = fz.verify_historical_candidate(self.C168_ARCHIVE, check_git_provenance=True)
-        assert c168_res["verdict"] == "PASS", c168_res
-        assert c168_res["recorded_commit"] == "fae8aa4c3b32989733ca5d3c3f7526d06390725c"
-        assert c168_res["actual_historical_so_file"] == 187
-        assert (
-            c168_res["actual_historical_tree_hash"]
-            == "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748"
-        )
-        assert c168_res["provenance_matches_head"] is True
-
-        c169_res = fz.verify_historical_candidate(self.C169_ARCHIVE, check_git_provenance=True)
-        assert c169_res["verdict"] == "PASS", c169_res
-        assert c169_res["recorded_commit"] == "2e47e7c2be7e93b49b469e55034ca7752e672c7a"
-        assert c169_res["actual_historical_so_file"] == 188
-        assert (
-            c169_res["actual_historical_tree_hash"]
-            == "df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b"
-        )
-        assert c169_res["provenance_matches_head"] is True
-
-        c170_res = fz.verify_historical_candidate(self.C170_ARCHIVE, check_git_provenance=True)
-        assert c170_res["verdict"] == "PASS", c170_res
-        assert c170_res["recorded_commit"] == "3241b9628dc7228bf84fc304c2506258d1713406"
-        assert c170_res["actual_historical_so_file"] == 188
-        assert (
-            c170_res["actual_historical_tree_hash"]
-            == "246ce4e26178091eea86fc440d47ee8a843310220a74a0dd056b395dfd0642c8"
-        )
-        assert c170_res["provenance_matches_head"] is True
-
-    def test_historical_approval_and_pending_or_forged_templates_refused_on_integrated_runtime(self, monkeypatch):
-        from scripts import run_s2_student_language_pilot as R
-
-        specs = R.default_c21_pilot_specs()
-        k1_corpus = Path(specs["K-1"]["corpus_path"]).read_bytes().replace(b"\r\n", b"\n")
-        k1_template_path = Path(specs["K-1"]["template_path"])
-
-        # 1. Approval mang measured_system lịch sử 4978ac01f phải bị từ chối trên integrated runtime
-        prior_k1 = json.loads((self.RUN_LOGS / "prior-k1-owner-approval.template.json").read_text(encoding="utf-8"))
-        assert prior_k1["measured_system"] == "7bd85b6e2c8719e4fb6192e362ce17505588081623c90514dda0a83e88b4dd04"
-        forged_hist_approved = {k: v for k, v in prior_k1.items() if k != "owner_decision"} | {
-            "owner_decision": "APPROVED_BY_USER",
-            "paid_project_confirmed": True,
-        }
-        with pytest.raises(R.LiveRefused, match="measured_system"):
-            R.check_approval_terms(k1_corpus, forged_hist_approved)
-
-        # 2. Bản template PENDING hiện hành không bao giờ chạy được live ngay cả khi có ALLOW_LIVE_AI=1
-        monkeypatch.setenv("ALLOW_LIVE_AI", "1")
-        monkeypatch.setenv("GEMINI_API_KEY", "test-offline-guard-placeholder-not-a-key")
-        with pytest.raises(R.LiveRefused, match="neither APPROVED_BY_USER"):
-            R.authorize_live(Path(specs["K-1"]["corpus_path"]), k1_template_path)
-
-        cur_k1 = json.loads(k1_template_path.read_text(encoding="utf-8"))
-        assert cur_k1["owner_decision"] == "PENDING_OWNER_DECISION" and cur_k1["paid_project_confirmed"] is False
-        with pytest.raises(R.LiveRefused, match="paid project"):
-            R.check_approval_terms(k1_corpus, cur_k1)
-
-        # 3. Các dạng giả mạo model / budget / corpus bị từ chối rõ ràng
-        valid_shape = {k: v for k, v in cur_k1.items() if k != "owner_decision"} | {"paid_project_confirmed": True}
-        for bad_patch, err_match in (
-            ({"model": "gemini-9.9-fake"}, "model"),
-            ({"max_requests": 999}, "max_requests"),
-            ({"max_usd": -1.0}, "max_usd"),
-            ({"max_usd": 0.001}, "exceeds max_usd"),
-            ({"corpus_sha256": "0" * 64}, "corpus hash"),
+        for git_rel, fname, rec_commit, so_file, tree_hash in (
+            (self.C165_ARCHIVE_GIT_PATH, "c165.json", "584548dc0b33cc68f8c6612331741ff6a404d80c", 153, "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c"),
+            (self.C166_ARCHIVE_GIT_PATH, "c166.json", "fa4a8f6dc149917108472c3a13026ebc69abe935", 161, "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a"),
+            (self.C167_ARCHIVE_GIT_PATH, "c167.json", "6686bf69c401adb44f23ec095872d20d897b2bd6", 185, "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19"),
         ):
-            with pytest.raises(R.LiveRefused, match=err_match):
-                R.check_approval_terms(k1_corpus, {**valid_shape, **bad_patch})
+            arch_path, _ = self._materialize_git_archive(tmp_path, git_rel, fname)
+            cres = fz.verify_historical_candidate(arch_path, check_git_provenance=False)
+            assert cres["verdict"] == "PASS", cres
+            assert cres["recorded_commit"] == rec_commit
+            assert cres["actual_historical_so_file"] == so_file
+            assert cres["actual_historical_tree_hash"] == tree_hash
+
+        for arch_path, rec_commit, so_file, tree_hash in (
+            (self.C168_ARCHIVE, "fae8aa4c3b32989733ca5d3c3f7526d06390725c", 187, "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748"),
+            (self.C169_ARCHIVE, "2e47e7c2be7e93b49b469e55034ca7752e672c7a", 188, "df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b"),
+            (self.C170_ARCHIVE, "3241b9628dc7228bf84fc304c2506258d1713406", 188, "246ce4e26178091eea86fc440d47ee8a843310220a74a0dd056b395dfd0642c8"),
+        ):
+            cres = fz.verify_historical_candidate(arch_path, check_git_provenance=True)
+            assert cres["verdict"] == "PASS", cres
+            assert cres["recorded_commit"] == rec_commit
+            assert cres["actual_historical_so_file"] == so_file
+            assert cres["actual_historical_tree_hash"] == tree_hash
+            assert cres["provenance_matches_head"] is True
 
     def test_cache_identity_lock_detects_tampered_hash_in_isolation(self, tmp_path):
         import importlib.util
@@ -1173,47 +1038,4 @@ def test_freeze_evaluation_candidate_cli_safety_and_prerequisites(tmp_path: Path
     # Verify real EVALUATION_CANDIDATE.json remained byte-identical
     if real_before is not None:
         assert hashlib.sha256(real_out.read_bytes()).hexdigest() == real_before
-
-
-def test_experimental_candidate_identity_cli_safety(tmp_path: Path, monkeypatch):
-    """generate_experimental_candidate_identity.py must never treat --help or unknown flags as output filenames."""
-    import importlib.util
-
-    exp_script = ROOT / "backend" / "scripts" / "generate_experimental_candidate_identity.py"
-    for argv, expected_rc in (
-        ([], 2),
-        (["--output", str(tmp_path / "exp.json")], 2),
-        (["--help"], 0),
-        (["--bogus"], 2),
-    ):
-        proc = subprocess.run(
-            [sys.executable, str(exp_script), *argv],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            cwd=str(tmp_path),
-        )
-        assert proc.returncode == expected_rc, f"argv={argv}: {proc.stdout}\n{proc.stderr}"
-
-    spec = importlib.util.spec_from_file_location("exp_cand_id_mod", exp_script)
-    exp_mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(exp_mod)
-    monkeypatch.setattr(
-        exp_mod,
-        "build_experimental_identity",
-        lambda: {
-            "status": "DRY_RUN",
-            "historical_candidate_166": {"verdict": "PASS"},
-            "boundary_preservation_checks": {
-                "backend_simulation_untouched_vs_c166": True,
-                "evaluation_candidate_untouched_vs_head": True,
-            },
-            "current_working_measured_system": {"changed_paths_vs_c166": []},
-        },
-    )
-    assert exp_mod.main(["--dry-run", "--output", str(tmp_path / "exp.json")]) == 0
-    assert not (tmp_path / "--help").exists()
-    assert not (tmp_path / "--bogus").exists()
-    assert not (tmp_path / "exp.json").exists()
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """G04 — lăng trụ xiên (run `oblique-prism`). 0 lượt gọi model.
 
-Nhãn ghi trước: `tests/fixtures/geometry/solids/oblique-prism/labels.json`, giá trị phục vụ kiểm bằng `oracle.py` (chỉ
+Nhãn ghi trước: `backend/tests/fixtures/solids/oblique-prism/labels.json`, giá trị phục vụ kiểm bằng `oracle.py` (chỉ
 từ kích thước của đề). Mỗi hàng chạy HAI tuyến:
   · compiler — `GEOMETRY_COMPILER_MODE=DETERMINISTIC_FIRST` qua `run_pipeline` (0 lượt gọi synthesis);
   · LLM_ONLY — chương trình kiểu mô hình viết tay (`chart`) qua `verify_and_compile`: năng lực HỆ, không phải bằng
@@ -24,7 +24,7 @@ from app.simulation.semantic_program.contract import SemanticProgramSpec
 from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
 from app.simulation.semantic_program.route import verify_and_compile
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/oblique-prism"
+RUN = pathlib.Path(__file__).resolve().parents[3] / "backend/tests/fixtures/solids/oblique-prism"
 ROWS = json.loads((RUN / "labels.json").read_text(encoding="utf-8"))["rows"]
 BAT = {"GEOMETRY_COMPILER_MODE": "DETERMINISTIC_FIRST"}
 

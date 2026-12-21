@@ -42,7 +42,7 @@ from scripts.evidence_identity_collector import get_git_revision_bytes
 from tests.nguon_fixture import verify_and_compile  # W14 5a: ISOLATED (artifact pilot không lưu đề)
 
 GOC = Path(__file__).resolve().parents[3]
-DO = GOC / "tests" / "fixtures" / "geometry" / "probes" / "stability-6.7"
+DO = GOC / "backend" / "tests" / "fixtures" / "probes" / "stability-6.7"
 RENAME_CORPUS_REVISION = "0146161916971395f4da4d39a453c5ef56c53fe6"
 
 

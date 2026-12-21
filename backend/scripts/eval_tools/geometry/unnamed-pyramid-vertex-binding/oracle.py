@@ -18,7 +18,7 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-ROWS = json.loads(((Path(__file__).resolve().parents[5] / "tests/fixtures/geometry/solids/unnamed-pyramid-vertex-binding/labels.json")).read_text(encoding="utf-8"))["rows"]
+ROWS = json.loads(((Path(__file__).resolve().parents[5] / "backend/tests/fixtures/solids/unnamed-pyramid-vertex-binding/labels.json")).read_text(encoding="utf-8"))["rows"]
 HALF = F(1, 2)
 # position → (x, y, y√3 part, z): b-scaled horizontal, h-scaled vertical
 POS = {

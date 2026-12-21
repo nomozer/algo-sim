@@ -52,7 +52,7 @@ from app.simulation.semantic_program.request_contract import (
 from app.simulation.semantic_program.route import verify_and_compile
 
 V1 = (Path(__file__).resolve().parents[3]
-      / "tests/fixtures/geometry/probes/curved-acceptance-v1/stage_8a_one_shot.json")
+      / "backend/tests/fixtures/probes/curved-acceptance-v1/stage_8a_one_shot.json")
 
 
 def _duong_san_pham(spec_raw: dict, nghia_vu: tuple[Obligation, ...], de: str):

@@ -192,7 +192,7 @@ def test_phase2_simulated_freeze_dry_run_in_tmp_path(
 
 def test_phase2_4tier_cube_entailment_and_hallucination_non_waiver() -> None:
     """Cube implicit equal-edge entailment earns 1.0 entailed F1, while fabricated facts are never waived."""
-    ip3_41_path = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/integration/production-runtime-cutover/inputs/ip3_gold_typed_facts_41.json"
+    ip3_41_path = Path(__file__).resolve().parents[3] / "backend/tests/fixtures/integration/production-runtime-cutover/inputs/ip3_gold_typed_facts_41.json"
     gold_41 = json.loads(ip3_41_path.read_text(encoding="utf-8"))["cases"]
     cube = next(c for c in gold_41 if c["case_id"] == "IP3E09")
     src = cube["original_input"]

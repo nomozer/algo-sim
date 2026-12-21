@@ -17,7 +17,7 @@ from tests.route_client import sign_in
 
 PNG_SAMPLE = (
     Path(__file__).resolve().parents[2]
-    / "tests/fixtures/geometry/probes/photo-problem-to-scene/corpus/c01_ro_chop_thiet_dien.png"
+    / "backend/tests/fixtures/probes/photo-problem-to-scene/corpus/c01_ro_chop_thiet_dien.png"
 )
 
 PROBLEM_TEXT_BASE = (

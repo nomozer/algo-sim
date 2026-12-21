@@ -23,13 +23,13 @@ os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
 os.environ["GEMINI_API_KEY"] = ""
 
 TOOLS_DIR = Path(__file__).resolve().parent
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" / "geometry"
+_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
 RUN_DIR = _FIXTURES_RUNS_DIR / "planning" / "search-budget-runtime"
 _IN_CONTAINER = Path("/work/backend/app").is_dir()
 REPO_ROOT = Path("/work") if _IN_CONTAINER else Path(__file__).resolve().parents[6]
 BACKEND_DIR = REPO_ROOT / "backend"
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
-CICESQ_DIR = REPO_ROOT / "tests/fixtures/geometry/presentation/educational-simulation-qualification"
+CICESQ_DIR = REPO_ROOT / "backend/tests/fixtures/presentation/educational-simulation-qualification"
 
 for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(BACKEND_DIR / "tests/geometry"), str(TOOLS_DIR)):
     if _p not in sys.path:

@@ -96,7 +96,7 @@ def baseline_receipt() -> dict[str, Any]:
             "main_and_ss1_modified_by_ss2": False,
         },
         "ownership_boundaries": {
-            "writable": ["backend/app/simulation/construction/**", "backend/tests/geometry/test_sbrc_*.py", "backend/scripts/verify_sbrc_archive.py", "tests/fixtures/geometry/planning/search-budget-runtime/**"],
+            "writable": ["backend/app/simulation/construction/**", "backend/tests/geometry/test_sbrc_*.py", "backend/scripts/verify_sbrc_archive.py", "backend/tests/fixtures/planning/search-budget-runtime/**"],
             "forbidden": ["MAIN", "SS1 worktree", "backend/app/ai/**", "backend/app/main.py", "backend/app/runtime_identity.py", "backend/cache_identity.lock.json", "registry.py", "typed_fact_next.py", "frontend/**", "active_model.json", "historical archives", "Rel98 artifact bytes"],
         },
     }

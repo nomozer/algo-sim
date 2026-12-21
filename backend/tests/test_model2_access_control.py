@@ -356,10 +356,13 @@ class TestModel2AccessControlMatrix:
             assert _db_counts() == counts_after_first
 
     def test_pure_policy_function_and_dynamic_construction_flag_default_off(self, monkeypatch):
-        from experimental.construction_planner.integration_adapter import resolve_dynamic_construction_mode
+        from app.simulation.construction.integration import resolve_dynamic_construction_mode
+        from app.simulation.construction.router import routes_mode
 
         monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
-        assert resolve_dynamic_construction_mode() == "off"
+        monkeypatch.delenv("AXO_CONSTRUCTION_ROUTES", raising=False)
+        assert resolve_dynamic_construction_mode() == "experimental"
+        assert routes_mode() == "off"
 
         assert accounts_policy.can_edit_construction_steps("admin", account_status="active") is True
         assert accounts_policy.can_edit_construction_steps("teacher", account_status="verified") is True

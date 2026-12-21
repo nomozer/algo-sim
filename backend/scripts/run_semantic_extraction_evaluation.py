@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 from scripts import run_nlu_extraction_evaluation as V1
 
-RUN = ROOT / "tests/fixtures/geometry/parsing/semantic-extraction-v2"
+RUN = ROOT / "backend/tests/fixtures/parsing/semantic-extraction-v2"
 SCORER_VERSION = "grounded-source-obligations/3"  # /3: point-point distance = segment length (I3), height owned by its apex (M2)
 from app.ai.fact_extraction import SYSTEM_PROMPT as _PRODUCT_PROMPT  # noqa: E402 — the v2 arm is the product prompt
 

@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 GOC = Path(__file__).resolve().parents[3]
-MT = (GOC / "tests" / "fixtures" / "geometry" / "probes" / "missing-family-roadmap-refresh" / "CAPABILITY_MATRIX.json")
+MT = (GOC / "backend" / "tests" / "fixtures" / "probes" / "missing-family-roadmap-refresh" / "CAPABILITY_MATRIX.json")
 
 
 @pytest.fixture(scope="module")
@@ -327,7 +327,7 @@ def test_17_moi_ho_OUT_OF_SCOPE_deu_neu_LY_DO_KIEN_TRUC(ho):
 
 
 def test_18_ho_da_DEVELOPMENT_CONFIRMED_deu_co_artifact_LIVE(ho):
-    ra = GOC / "tests" / "fixtures" / "geometry" / "probes"
+    ra = GOC / "backend" / "tests" / "fixtures" / "probes"
     for ten in ("nonconvex_polyhedron", "oblique_cylinder_ellipse"):
         h = ho[ten]
         assert h["MUC_BANG_CHUNG"] == "LIVE_MEASURED", ten

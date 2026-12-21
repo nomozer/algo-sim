@@ -20,9 +20,9 @@ def resolve_script_out_dir(run_name: str, *, repo_root: Path | None = None) -> P
 
 
 def resolve_script_input(run_name: str, rel: str, out_dir: Path, *, repo_root: Path) -> Path:
-    """A pre-registered input of `run_name`: the frozen copy under `tests/fixtures/geometry/<domain>/`
+    """A pre-registered input of `run_name`: the frozen copy under `backend/tests/fixtures/<domain>/`
     when the repo holds one, else the script's own output dir. Inputs are never read from an output dir
     while a frozen fixture exists."""
     mapped = LEGACY_FIXTURE_RUN_MAP.get(run_name, run_name)
-    frozen = repo_root / "tests" / "fixtures" / "geometry" / mapped / rel
+    frozen = repo_root / "backend" / "tests" / "fixtures" / mapped / rel
     return frozen if frozen.exists() else out_dir / rel

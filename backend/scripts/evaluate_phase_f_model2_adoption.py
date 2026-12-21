@@ -76,10 +76,10 @@ from app.simulation.construction.verifier import verify_full_proof_and_scene  # 
 import evaluate_session2_construction as S2  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"local-native-finalization-learned-policy-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-INPUT_RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-policy-adoption"
+INPUT_RUN_DIR = REPO_ROOT / "backend/tests/fixtures/integration/local-native-policy-adoption"
 PROSP75_PATH = INPUT_RUN_DIR / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
-D144_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
-LFA_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
+D144_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
+LFA_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
 
 V5_REL_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
 V5_ABS_PATH = BACKEND_DIR / V5_REL_PATH

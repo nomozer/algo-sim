@@ -45,7 +45,7 @@ from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.simulation_state import build_scene
 
 PROBE = (Path(__file__).resolve().parents[3]
-         / "tests/fixtures/geometry/probes/curved-ergonomics-v2-run2"
+         / "backend/tests/fixtures/probes/curved-ergonomics-v2-run2"
          / "cases/ball_1/final.json")
 
 _VB = {"containers": [], "pointers": [], "value_boxes": []}

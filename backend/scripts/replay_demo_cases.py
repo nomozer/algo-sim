@@ -49,7 +49,7 @@ from app.simulation.semantic_program.validator import (  # noqa: E402
 from app.simulation.semantic_program.route import verify_and_compile  # noqa: E402
 
 GOC = pathlib.Path(__file__).resolve().parents[2]
-DE = GOC / "tests" / "fixtures" / "geometry" / "probes"
+DE = GOC / "backend" / "tests" / "fixtures" / "probes"
 
 #: Tập demo — `(artifact, case_id, vai trò, kỳ vọng)`.
 #:

@@ -57,7 +57,7 @@ from typing import Any
 
 BACKEND = Path(__file__).resolve().parents[1]
 GOC = BACKEND.parent
-THU_MUC = GOC / "tests" / "fixtures" / "geometry" / "probes" / "expectations"
+THU_MUC = GOC / "backend" / "tests" / "fixtures" / "probes" / "expectations"
 
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))

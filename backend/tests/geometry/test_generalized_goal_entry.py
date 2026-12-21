@@ -14,7 +14,7 @@ from app.simulation.geometry_functions import planner, registry, engine
 from tests.geometry.test_function_discovery_planning import squared, experimental_centroid_contract
 
 ROOT=Path(__file__).resolve().parents[3]
-RUN=ROOT/'tests/fixtures/geometry/planning/generalized-goal-entry'
+RUN=ROOT/'backend/tests/fixtures/planning/generalized-goal-entry'
 C=json.loads((RUN/'corpus.json').read_text(encoding='utf-8'))
 
 

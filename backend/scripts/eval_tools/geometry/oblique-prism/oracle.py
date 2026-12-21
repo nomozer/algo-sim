@@ -15,7 +15,7 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[5] / "tests/fixtures/geometry/solids" / Path(__file__).resolve().parent.name  # functional fixture domain
+HERE = Path(__file__).resolve().parents[5] / "backend/tests/fixtures/solids" / Path(__file__).resolve().parent.name  # functional fixture domain
 
 
 def h_from_lateral(l: F, d2: F) -> F:

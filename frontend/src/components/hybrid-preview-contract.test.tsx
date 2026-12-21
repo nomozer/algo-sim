@@ -43,7 +43,7 @@ import { Scene3DExplorer } from "../simulations/domains/geometry/Scene3DExplorer
 import { buildObject3D } from "../simulations/domains/geometry/scene3d-view";
 import { displayBrand } from "../branding";
 
-const RUNS_DIR = join(__dirname, "..", "..", "..", "tests", "fixtures", "geometry");
+const RUNS_DIR = join(__dirname, "..", "..", "tests", "fixtures");
 // Run `hybrid-v2-backend-generalization`: H03 now names its base plane (ABCD); earlier bundles stay as evidence.
 // W4 (CACHE 131): bundle re-exported with certified section-edge justifications; the named-plane bundle is kept as evidence.
 const FIXTURES_DIR = join(RUNS_DIR, "presentation", "pedagogical-construction", "fixtures-adapter-2-section-justification");
@@ -663,8 +663,7 @@ describe("Hybrid Preview Contract v2 — 41 fixtures & F1–F6", () => {
             __dirname,
             "..",
             "..",
-            "..",
-            "tests", "fixtures", "geometry", "presentation", "pedagogical-polish",
+            "tests", "fixtures", "presentation", "pedagogical-polish",
             "inputs",
             "fixtures",
             "rectangular_pyramid_positive.json",

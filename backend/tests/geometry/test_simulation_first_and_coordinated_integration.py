@@ -476,7 +476,7 @@ def test_workstream_g_history_library_shares_and_diagnostics_rbac(api) -> None: 
 def test_cppfv_ih_09_step0_given_collision_and_negative_leak_controls() -> None:
     holdout_path = (
         ROOT
-        / "tests/fixtures/geometry/presentation/presentation-policy-validation/preregistered/internal_holdout_set.json"
+        / "backend/tests/fixtures/presentation/presentation-policy-validation/preregistered/internal_holdout_set.json"
     )
     data = json.loads(holdout_path.read_text(encoding="utf-8"))
     records = data["cases"] if isinstance(data, dict) and "cases" in data else data

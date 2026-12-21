@@ -25,7 +25,7 @@ if (existsSync(out)) throw Error('Fresh output directory required');
 mkdirSync(out, { recursive: true });
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const samples = json('src/data/geometry-samples.json').samples;
-const audit = json('../tests/fixtures/geometry/rendering/visual-correctness-framing/demos/audit_scenes.json');
+const audit = json('tests/fixtures/rendering/visual-correctness-framing/demos/audit_scenes.json');
 const source = readFileSync('src/simulations/domains/geometry/cross-family-scene3d-acceptance.test.tsx', 'utf8');
 const fixture = (name, text = source) => {
   const file = ts.createSourceFile('fixture.tsx', text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);

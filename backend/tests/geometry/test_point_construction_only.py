@@ -171,7 +171,7 @@ def test_30_chuong_trinh_da_sinh_van_PARSE_duoc():
     hình đã sinh ở hai vòng đo. Chỉ hai lượt `arith` được phép hỏng — và chúng
     vốn đã hỏng, chỉ hỏng muộn hơn."""
     hong, tong = [], 0
-    for f in glob.glob(str(GOC / "tests/fixtures/geometry/probes/stability-6.7*"
+    for f in glob.glob(str(GOC / "backend/tests/fixtures/probes/stability-6.7*"
                            / "[0-9]*-lan*.json")):
         g = json.loads(Path(f).read_text(encoding="utf-8")).get("generated_program")
         if not g:

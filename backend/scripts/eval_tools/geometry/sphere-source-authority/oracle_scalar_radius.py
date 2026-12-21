@@ -14,7 +14,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-_LOCKED = (Path(__file__).resolve().parents[5] / "tests/fixtures/geometry/solids/step-math-validation")
+_LOCKED = (Path(__file__).resolve().parents[5] / "backend/tests/fixtures/solids/step-math-validation")
 if str(_LOCKED) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "backend/scripts/eval_tools/geometry/step-math-validation"))
     sys.path.insert(0, str(_LOCKED))

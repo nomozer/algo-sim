@@ -56,7 +56,7 @@ from app.ingestion.region_detector import detect_problem_regions
 from app.simulation.geometry_functions import engine
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry" / "parsing" / "ocr-performance-optimization"
+RUN_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "parsing" / "ocr-performance-optimization"
 
 
 # 1. Mathematical oracle comparison

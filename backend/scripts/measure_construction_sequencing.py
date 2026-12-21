@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-CORPUS = ROOT / "tests/fixtures/geometry/presentation/construction-sequencing/inputs/corpus.json"
+CORPUS = ROOT / "backend/tests/fixtures/presentation/construction-sequencing/inputs/corpus.json"
 
 
 def _problem(row):

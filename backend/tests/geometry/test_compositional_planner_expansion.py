@@ -29,7 +29,7 @@ if str(_RM_TOOLS) not in sys.path:
     sys.path.insert(0, str(_RM_TOOLS))
 import reasoning_matrix as RM  # noqa: E402  (read-only dev benchmark payloads & oracles)
 
-_R1_PATH = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/integration/hybrid-backend-replacement/r1-described-point-probe.json"
+_R1_PATH = Path(__file__).resolve().parents[3] / "backend/tests/fixtures/integration/hybrid-backend-replacement/r1-described-point-probe.json"
 import json  # noqa: E402
 
 RM_CASES = {c["id"]: c for c in RM.build_cases()}

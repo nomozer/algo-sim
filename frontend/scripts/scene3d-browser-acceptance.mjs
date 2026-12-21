@@ -47,7 +47,7 @@ const FE = join(GOC, "frontend");
 const DIST = join(FE, "dist");
 const NHAN = CO.nhan ?? "candidate";
 const LAP = Number(CO.lap ?? 3);
-const RA = resolve(CO.ra ?? join(GOC, "tests", "fixtures", "geometry", "probes", "scene3d-visual-language-browser-acceptance"));
+const RA = resolve(CO.ra ?? join(FE, "tests", "fixtures", "probes", "scene3d-visual-language-browser-acceptance"));
 
 /** Mọi trạng thái cổng có thể kết luận. Thứ tự = thứ tự phân loại. */
 export const TRANG_THAI = [
@@ -252,7 +252,7 @@ async function keoChuot(sess, x0, y0, x1, y1) {
 
 // ─────────────────────────── ⑤ một lượt ───────────────────────────
 const FIXTURES = () => {
-  const d = join(GOC, "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering", "fixtures");
+  const d = join(FE, "tests", "fixtures", "probes", "product-ui-result-rendering", "fixtures");
   return readdirSync(d).filter((f) => /^p[1-7]_/.test(f)).sort()
     .map((f) => ({ tag: f.slice(0, 2), file: f, ...JSON.parse(readFileSync(join(d, f), "utf-8")) }));
 };

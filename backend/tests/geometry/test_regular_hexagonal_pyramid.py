@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """regular-hexagonal-pyramid (G05) — chóp lục giác đều qua đúng route sản phẩm (amendment §26, khuôn T11). 0 lượt gọi.
 
-Nhãn ghi trước: `tests/fixtures/geometry/solids/regular-hexagonal-pyramid/labels.json` (oracle `oracle.py`, từ kích thước
+Nhãn ghi trước: `backend/tests/fixtures/solids/regular-hexagonal-pyramid/labels.json` (oracle `oracle.py`, từ kích thước
 đề) + lớp đính chính `label_corrections.json`. Chương trình kiểu mô hình: đáy lục giác đều trong KHUNG AFFINE (cơ sở 60°),
 metric dẫn xuất từ đề (`do_luong_cua`), như T8.
 """
@@ -23,7 +23,7 @@ from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.shape_constraint import che_muc_tieu, doc_rang_buoc, phan_chua_doc
 
 _REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
-RUN = _REPO_ROOT / "tests/fixtures/geometry/solids/regular-hexagonal-pyramid"
+RUN = _REPO_ROOT / "backend/tests/fixtures/solids/regular-hexagonal-pyramid"
 
 
 def _load_diag_mod(name: str, rel_path: str):

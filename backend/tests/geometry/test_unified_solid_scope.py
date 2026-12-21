@@ -16,7 +16,7 @@ from app.ai.adapter4_route import run_typed_fact_next_v2_route
 from app.simulation.geometry_functions import typed_fact_next_bridge as B
 from app.simulation.geometry_functions.typed_fact_next import TypedFactNextValidationError, convert_v1_to_v2
 
-RUNS = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry'
+RUNS = Path(__file__).resolve().parents[3] / 'backend/tests/fixtures'
 RUN = RUNS / 'parsing' / 'ratio-projection-language-grounding'
 SUP = json.loads((RUN / 'inputs/recovery-supplementary.json').read_text(encoding='utf-8'))['control']
 A3DEV = {c['case_id']: c for c in json.loads(

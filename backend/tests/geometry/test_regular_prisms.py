@@ -2,7 +2,7 @@
 """regular-prisms (G05) — lăng trụ tam giác đều / lục giác đều qua đúng route sản phẩm (amendment §27, khuôn T12).
 0 lượt gọi.
 
-Nhãn ghi trước: `tests/fixtures/geometry/solids/regular-prisms/labels.json` (oracle `oracle.py`, từ kích thước đề).
+Nhãn ghi trước: `backend/tests/fixtures/solids/regular-prisms/labels.json` (oracle `oracle.py`, từ kích thước đề).
 Chương trình kiểu mô hình: đáy đều trong KHUNG AFFINE (lưới đơn vị), mặt trên z = 1, metric dẫn xuất từ đề
 (`do_luong_cua`), như T8/T11.
 """
@@ -25,7 +25,7 @@ from app.simulation.semantic_program.interpreter import SemanticProgramInterpret
 from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.shape_constraint import che_muc_tieu, doc_rang_buoc, phan_chua_doc
 
-RUNS = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry"
+RUNS = pathlib.Path(__file__).resolve().parents[3] / "backend/tests/fixtures"
 RUN = RUNS / "solids" / "regular-prisms"
 TOOLS_RUN = pathlib.Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/regular-prisms"
 # tên module riêng: mỗi run có `diagnostics/cases.py`; `import cases` sẽ lấy nhầm bản của run nạp trước

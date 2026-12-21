@@ -39,7 +39,7 @@ from app.simulation.geometry_functions.construction_continuity import validate_c
 ROOT = Path(__file__).resolve().parents[3]
 EXT_MANIFEST_PATH = (
     ROOT
-    / "tests" / "fixtures" / "geometry" / "parsing" / "printed-handwriting-acquisition"
+    / "backend" / "tests" / "fixtures" / "parsing" / "printed-handwriting-acquisition"
     / "external_image_corpus_manifest.json"
 )
 EXT_CACHE_DIR = ROOT / ".superpowers" / "external_image_cache"

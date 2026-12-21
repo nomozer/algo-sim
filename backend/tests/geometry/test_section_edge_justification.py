@@ -17,7 +17,7 @@ from app.ai.adapter4_route import run_typed_fact_next_v2_route
 from app.simulation.semantic_program import scene3d as S
 from app.simulation.semantic_program import simulation_state as G
 
-RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/presentation/pedagogical-construction'
+RUN = Path(__file__).resolve().parents[3] / 'backend/tests/fixtures/presentation/pedagogical-construction'
 CASES = json.loads((RUN / 'dev-corpus/cases.json').read_text(encoding='utf-8'))
 SERVED = sorted(k for k, c in CASES.items() if c['class'] in ('CANON', 'VARIANT') and k.endswith('.area'))
 

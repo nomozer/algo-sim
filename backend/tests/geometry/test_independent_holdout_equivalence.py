@@ -224,7 +224,7 @@ def test_three_tier_scorer_separates_compound_section_area_from_unasked_or_dropp
 
 def test_c26_recorded_rows_verify_read_only_across_all_three_tiers():
     """Verify the 70 recorded C26 live rows without modifying any historical K-1/S-2/R-1 gold file."""
-    c26_full = REPO / "tests" / "fixtures" / "geometry" / "parsing" / "live-extraction-retest" / "full"
+    c26_full = REPO / "backend" / "tests" / "fixtures" / "parsing" / "live-extraction-retest" / "full"
     rows = S._load_jsonl_rows([c26_full / "k1-live.jsonl", c26_full / "s2-live.jsonl", c26_full / "r1-live.jsonl"])
     assert len(rows) == 70
     scored = S.score_three_tier_rows(rows)

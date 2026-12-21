@@ -9,6 +9,8 @@ student-facing output safety and unchanged product defaults.
 from __future__ import annotations
 
 import copy
+from concurrent.futures import ThreadPoolExecutor
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
@@ -26,12 +28,13 @@ from app.simulation.construction.presentation_adapter import (
     project_student_facing_construction_bundle,
     validate_projected_student_bundle,
 )
-from app.simulation.construction.state import PendingConstruction, build_initial_frame
+from app.simulation.construction.state import InitialGeometryFrame, PendingConstruction, build_initial_frame
 from app.simulation.construction.verifier import verify_full_proof_and_scene
+from app.simulation.geometry import exact as E, metric as M, section as SEC
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-P75_JSON = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+P75_JSON = REPO_ROOT / "backend/tests/fixtures/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 FROZEN = "optimized-s2-deep-prereq-certified"
 CAND = "optimized-s2-deep-prereq-certified-stage-b-progress"
 _CASES: dict[str, tuple] = {}
@@ -209,3 +212,59 @@ def test_all_plans_replay_and_student_projection_safe() -> None:
     chk = validate_projected_student_bundle(sb, target_answers=list(r.plans[0].answers.values()), given_texts=[pt])
     assert chk["valid"], chk
     assert all("answer" not in pl and "answers" not in pl for pl in sb["plans"])
+
+
+def test_cancellation_timeout_recovery_and_concurrent_search_isolation() -> None:
+    m_id = M.Metric(((Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(1), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1))))
+    m_s = (("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"))
+    pts = {
+        "S": E.Vec3(Fraction(0), Fraction(0), Fraction(3)),
+        "A": E.Vec3(Fraction(0), Fraction(0), Fraction(0)),
+        "B": E.Vec3(Fraction(2), Fraction(0), Fraction(0)),
+        "C": E.Vec3(Fraction(2), Fraction(2), Fraction(0)),
+        "D": E.Vec3(Fraction(0), Fraction(2), Fraction(0)),
+    }
+    poly = SEC.Polyhedron((pts["S"], pts["A"], pts["B"], pts["C"], pts["D"]), ((1, 2, 3, 4), (0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1)))
+    fr = InitialGeometryFrame(
+        case_id="c3_conc",
+        problem_text="Cho chóp S.ABCD.",
+        length_unit="a",
+        chart_metric=m_id,
+        chart_metric_strs=m_s,
+        points=pts,
+        lines={},
+        segments={},
+        planes={},
+        polyhedron=poly,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(),
+    )
+    gs = (GoalSpec("distance_point_plane", {"point": "C", "plane": ["S", "A", "B"]}, "a"),)
+
+    planner = DynamicConstructionPlanner(mode="v2")
+    bd_to = SearchBudget(
+        max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=0.001,
+        **P.SEARCH_ENGINES["optimized-s2-deep-prereq-certified"],
+    )
+    assert planner.plan(frame=fr, goal_specs=gs, budget=bd_to).status != "GOAL_VERIFIED"
+
+    bd_ok = SearchBudget(
+        max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2500.0,
+        **P.SEARCH_ENGINES["optimized-s2-deep-prereq-certified"],
+    )
+    r_rec = planner.plan(frame=fr, goal_specs=gs, budget=bd_ok)
+    assert r_rec.status == "GOAL_VERIFIED" and len(r_rec.plans) >= 1
+
+    pol = P.load_policy_artifact(REPO_ROOT / "backend" / P.UNIFIED_REL98_MODEL2_POLICY_PATH, expected_sha256=P.UNIFIED_REL98_MODEL2_POLICY_SHA256)
+
+    def _job(_idx: int) -> tuple[str, str]:
+        lp = DynamicConstructionPlanner(mode="v2")
+        g = P.PolicyGuide(policy=pol, beta=0.75, first_plan_only=False, enforce_trained_domain_guard=False)
+        r = P.plan_with_policy_fallback(lp, policy_guide=g, frame=fr, goal_specs=gs, budget=bd_ok)
+        return r.status, str(r.plans[0].answer)
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        outs = list(ex.map(_job, range(4)))
+    assert all(st == "GOAL_VERIFIED" for st, _ in outs)
+    assert len({ans for _, ans in outs}) == 1

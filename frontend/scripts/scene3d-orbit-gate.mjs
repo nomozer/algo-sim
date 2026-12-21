@@ -66,7 +66,7 @@ const DIST = CO.dist ? resolve(String(CO.dist)) : join(FE, "dist");
 /** Đo bản dựng ngoài ⇒ `kiemDistMoi` vô nghĩa (nó so với `src/` của kho này). */
 const DIST_NGOAI = Boolean(CO.dist);
 /** v3 ghi vào `scene3d-orbit-gate/v3/` — kết quả v1 ở thư mục cha là lịch sử, không bị ghi đè. */
-const RA = resolve(CO.ra ?? join(GOC, "tests", "fixtures", "geometry", "probes", "scene3d-orbit-gate", "v3"));
+const RA = resolve(CO.ra ?? join(FE, "tests", "fixtures", "probes", "scene3d-orbit-gate", "v3"));
 const TAGS = (CO.ca ?? "p1,p6,p7").split(",");
 const TIEM = CO.tiem ? String(CO.tiem) : null;
 
@@ -754,7 +754,7 @@ export async function chay() {
       if (m !== n) { n = m; tLang = Date.now(); } else if (Date.now() - tLang >= 3000) break;
     }
     kq.api_khoi_dong = JSON.parse(await sess.eval("JSON.stringify(window.__QUAY__.apiUrl)"));
-    const thu = join(GOC, "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering", "fixtures");
+    const thu = join(FE, "tests", "fixtures", "probes", "product-ui-result-rendering", "fixtures");
     for (const tag of TAGS) {
       const { readdirSync } = await import("node:fs");
       const ten = readdirSync(thu).find((x) => x.startsWith(`${tag}_`));

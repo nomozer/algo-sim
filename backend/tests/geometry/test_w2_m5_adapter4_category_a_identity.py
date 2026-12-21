@@ -20,7 +20,7 @@ from app.simulation.geometry_functions.engine import _binh_phuong
 from app.simulation.geometry_functions.planner import DINH_CAT_CANH
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = REPO_ROOT / "tests/fixtures/geometry/integration/adapter4-category-a-identity"
+RUN_DIR = REPO_ROOT / "backend/tests/fixtures/integration/adapter4-category-a-identity"
 
 
 @pytest.fixture(scope="module")

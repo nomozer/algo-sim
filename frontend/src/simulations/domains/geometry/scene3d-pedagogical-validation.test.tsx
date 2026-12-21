@@ -553,10 +553,10 @@ describe("§4 — Tổng quát hóa trên toàn bộ mẫu, các họ fixture đ
 
   it("Các họ fixture đa dạng trong kho (chóp bất đối xứng, lăng trụ, nón cụt, cầu cắt mặt phẳng, trụ cắt elip, thiết diện hình thang) đều hợp lệ", () => {
     const auditScenes = loadRepoFixtureMap(
-      "tests/fixtures/geometry/rendering/visual-correctness-framing/demos/audit_scenes.json",
+      "frontend/tests/fixtures/rendering/visual-correctness-framing/demos/audit_scenes.json",
     );
     const sectionScenes = loadRepoFixtureMap(
-      "tests/fixtures/geometry/planning/goal-section-planning/visual/scenes.json",
+      "frontend/tests/fixtures/planning/goal-section-planning/visual/scenes.json",
     );
 
     const selectedFixtures: [string, Scene3D][] = [
@@ -762,7 +762,7 @@ describe("§3 (Mới) — Đồ thị phụ thuộc tôpô DAG & đầy đủ 7 
 
   it("Ví dụ tham chiếu B (`section-MAB-trapezoid`): tự động sắp lại tôpô để dựng ABCD -> S.ABCD (có cạnh SC) trước khi lấy trung điểm M của SC, không tự bịa SA ⊥ (ABCD)", () => {
     const sectionScenes = loadRepoFixtureMap(
-      "tests/fixtures/geometry/planning/goal-section-planning/visual/scenes.json",
+      "frontend/tests/fixtures/planning/goal-section-planning/visual/scenes.json",
     );
     const rawMab = structuredClone(sectionScenes["section-MAB-trapezoid"]);
     // Xác nhận dữ liệu gốc trước khi sửa có M ở sự kiện số 1 (trước cả đáy ABCD và khối S.ABCD)
@@ -808,10 +808,10 @@ describe("§3 (Mới) — Đồ thị phụ thuộc tôpô DAG & đầy đủ 7 
 
   it("Toàn bộ 11 mẫu & 10 họ hình học (lăng trụ, nón, trụ, mặt cầu, đường–mặt) đạt bất biến DAG tôpô + nhất quán toán học mà không bị ép vào khuôn hình chóp", () => {
     const auditScenes = loadRepoFixtureMap(
-      "tests/fixtures/geometry/rendering/visual-correctness-framing/demos/audit_scenes.json",
+      "frontend/tests/fixtures/rendering/visual-correctness-framing/demos/audit_scenes.json",
     );
     const sectionScenes = loadRepoFixtureMap(
-      "tests/fixtures/geometry/planning/goal-section-planning/visual/scenes.json",
+      "frontend/tests/fixtures/planning/goal-section-planning/visual/scenes.json",
     );
     const allCases: [string, Scene3D][] = [
       ...GEOMETRY_SAMPLES.map((s): [string, Scene3D] => [
@@ -901,7 +901,7 @@ describe("§3 (Mới) — Đồ thị phụ thuộc tôpô DAG & đầy đủ 7 
 describe("§4 Case 3, §5 & §8 — Phân biệt hình thang vs hình thang vuông theo tiền đề & kiểm thử nhiễu bảo toàn / vô hiệu hóa giả thiết", () => {
   it("Phân biệt 3 cấu hình thiết diện qua (MAB): (1) chỉ đáy hình vuông, (2) đáy hình vuông + SA ⊥ (ABCD), (3) hình chóp xiên", () => {
     const sectionScenes = loadRepoFixtureMap(
-      "tests/fixtures/geometry/planning/goal-section-planning/visual/scenes.json",
+      "frontend/tests/fixtures/planning/goal-section-planning/visual/scenes.json",
     );
 
     // Cấu hình (1): Chỉ cho đáy ABCD hình vuông, M trung điểm SC, KHÔNG có chứng chỉ SA ⊥ (ABCD)
@@ -1217,7 +1217,7 @@ describe("§6 — Nhấn mạnh đối tượng độc lập với bảng màu n
 
   it("AxoWorkspaceV62 kiểm chứng đại số chính xác trên cảnh khung Q^3 gốc trước khi nhúng Cholesky veKhongGian (không báo lỗi giả do làm tròn 1e-9)", () => {
     const sectionScenes = loadRepoFixtureMap(
-      "tests/fixtures/geometry/planning/goal-section-planning/visual/scenes.json",
+      "frontend/tests/fixtures/planning/goal-section-planning/visual/scenes.json",
     );
     const mabRaw = structuredClone(sectionScenes["section-MAB-trapezoid"]);
     const html = renderToStaticMarkup(<AxoWorkspaceV62 scene={mabRaw} de="Cho hình chóp S.ABCD đáy hình vuông, M trung điểm SC." tieuDe="Thiết diện (MAB)" />);

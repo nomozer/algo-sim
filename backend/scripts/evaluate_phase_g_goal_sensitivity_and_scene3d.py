@@ -58,7 +58,7 @@ import build_prospective_75_construction_benchmark as B75  # noqa: E402
 import evaluate_session2_construction as S2  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"local-native-finalization-learned-policy-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-PROSP75_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+PROSP75_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 OUT_PATH = RUN_DIR / "CONSTRUCTION_STEP_QUALITY_REPORT.json"
 
 

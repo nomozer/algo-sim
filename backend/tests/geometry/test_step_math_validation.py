@@ -29,7 +29,7 @@ os.environ["ALLOW_LIVE_AI"] = "0"
 import importlib.util
 
 WORKTREE_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = WORKTREE_ROOT / "tests" / "fixtures" / "geometry" / "solids" / "step-math-validation"
+RUN_DIR = WORKTREE_ROOT / "backend" / "tests" / "fixtures" / "solids" / "step-math-validation"
 
 
 def _load_tool_module(name: str, path: Path):
@@ -48,7 +48,7 @@ oracle = _load_tool_module(
 
 # Correction layer for the scalar-radius sphere form (run `sphere-sample-source-authority`); the locked oracle above
 # stays byte-identical and is still what every hash/receipt check uses.
-_LAYER = WORKTREE_ROOT / "tests" / "fixtures" / "geometry" / "solids" / "sphere-source-authority"
+_LAYER = WORKTREE_ROOT / "backend" / "tests" / "fixtures" / "solids" / "sphere-source-authority"
 oracle_scalar_radius = _load_tool_module(
     "step_math_validation_oracle_scalar_radius",
     WORKTREE_ROOT / "backend/scripts/eval_tools/geometry/sphere-source-authority/oracle_scalar_radius.py",

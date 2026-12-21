@@ -12,7 +12,7 @@ from app.ai.adaptive_input_router import route_text_input
 
 _HOLDOUT = (
     Path(__file__).resolve().parents[3]
-    / "tests/fixtures/geometry/parsing/model1-capability-closure"
+    / "backend/tests/fixtures/parsing/model1-capability-closure"
     / "inputs/model1_phase4_internal_holdout.json"
 )
 _STEM = (

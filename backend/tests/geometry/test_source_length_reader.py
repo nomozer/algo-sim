@@ -19,7 +19,7 @@ from app.simulation.semantic_program import grounding_gate as G
 from app.simulation.semantic_program.segment_relation import do_dai_trong_de
 
 ROOT = Path(__file__).resolve().parents[3]
-PROBE_W13 = (ROOT / "tests" / "fixtures" / "geometry" / "solids" / "geometry-preregistration" / "diagnostics" / "SOURCE_GROUNDING_PHRASING_PROBE.json")
+PROBE_W13 = (ROOT / "backend" / "tests" / "fixtures" / "solids" / "geometry-preregistration" / "diagnostics" / "SOURCE_GROUNDING_PHRASING_PROBE.json")
 #: Hai hàng W13 mà W14 ĐĂNG KÝ là sẽ đổi (Task 6 Step 4); mọi hàng khác giữ nguyên.
 #: regular-square-pyramid-w05: thêm hai hàng chuỗi bằng nhau — đúng hàng backlog §4 của tiền đăng ký (`AB = AC = 5`:
 #: "chuỗi bằng nhau = cùng một giá trị cho mọi đoạn"), `ISSUE-ARCH-SOURCE-LENGTH-CHAINED-EQUALITY`. Hành vi mới khoá ở

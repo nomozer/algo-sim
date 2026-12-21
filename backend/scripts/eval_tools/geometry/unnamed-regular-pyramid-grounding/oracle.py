@@ -18,7 +18,7 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-D = json.loads(((Path(__file__).resolve().parents[5] / "tests/fixtures/geometry/solids/unnamed-regular-pyramid-grounding/labels.json")).read_text(encoding="utf-8"))
+D = json.loads(((Path(__file__).resolve().parents[5] / "backend/tests/fixtures/solids/unnamed-regular-pyramid-grounding/labels.json")).read_text(encoding="utf-8"))
 NUM = r"(\d+(?:/\d+)?)?\s*(?:√(\d+))?"
 TOK = re.compile(r"(?<![a-zà-ỹA-Z])([A-Z]\d*'?)(?![a-zà-ỹ])")
 

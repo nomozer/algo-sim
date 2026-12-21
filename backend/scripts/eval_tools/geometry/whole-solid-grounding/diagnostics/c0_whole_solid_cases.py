@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-LABELS = json.loads(((Path(__file__).resolve().parents[6] / "tests/fixtures/geometry/solids/whole-solid-grounding/labels.json")).read_text(encoding="utf-8"))["rows"]
+LABELS = json.loads(((Path(__file__).resolve().parents[6] / "backend/tests/fixtures/solids/whole-solid-grounding/labels.json")).read_text(encoding="utf-8"))["rows"]
 
 
 def toa_do(P: dict) -> str:

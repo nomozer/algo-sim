@@ -13,7 +13,7 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-RUNS_DIR = REPO_ROOT / "tests" / "fixtures" / "geometry"
+RUNS_DIR = REPO_ROOT / "backend" / "tests" / "fixtures"
 for _sub in (
     str(BACKEND_DIR),
     str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/presentation/cppfv/tools")),

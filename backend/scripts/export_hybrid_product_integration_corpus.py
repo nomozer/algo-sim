@@ -27,7 +27,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_DIR = resolve_script_out_dir(f"hybrid-master-backend-replacement", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-INPUT_RUN_DIR = ROOT / "tests/fixtures/geometry/integration/hybrid-backend-replacement"
+INPUT_RUN_DIR = ROOT / "backend/tests/fixtures/integration/hybrid-backend-replacement"
 TOOLS_DIR = ROOT / "backend/scripts/eval_tools/geometry/solid-probes/tools"
 sys.path.insert(0, str(ROOT / "backend"))
 

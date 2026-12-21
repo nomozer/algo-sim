@@ -27,7 +27,7 @@ from app.simulation.semantic_program.domain_profile import (
 
 GOC = Path(__file__).resolve().parents[3]
 GEO = GOC / "docs" / "evaluation" / "geometry"
-PROBES = GOC / "tests" / "fixtures" / "geometry" / "probes"
+PROBES = GOC / "backend" / "tests" / "fixtures" / "probes"
 
 
 def _nap(ten: str):

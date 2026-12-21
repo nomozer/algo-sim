@@ -21,7 +21,7 @@ import { cauTrucSuPham } from "./scene3d-semantic-policy";
  * cách cạnh khác ít hơn một nhãn thì nhãn nằm lên cạnh.
  */
 const FIXTURES = fileURLToPath(new URL(
-  "../../../../../tests/fixtures/geometry/rendering/"
+  "../../../../tests/fixtures/rendering/"
   + "cross-family-hidden-line-occlusion/inputs/fixtures/",
   import.meta.url));
 const FAMILIES = ["triangular_pyramid", "triangular_prism", "rectangular_pyramid",

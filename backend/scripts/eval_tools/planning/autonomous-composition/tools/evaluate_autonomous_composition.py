@@ -21,7 +21,7 @@ import time
 import tracemalloc
 from typing import Any
 
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" / "geometry"
+_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
 RUN_DIR = _FIXTURES_RUNS_DIR / "planning" / "autonomous-composition"
 ROOT = Path(__file__).resolve().parents[6]
 BACKEND = ROOT / "backend"
@@ -177,7 +177,7 @@ def _evaluate_reasoning_matrix() -> dict[str, Any]:
 
 
 def _evaluate_r1_probe() -> dict[str, Any]:
-    r1_path = ROOT / "tests/fixtures/geometry/integration/hybrid-backend-replacement/r1-described-point-probe.json"
+    r1_path = ROOT / "backend/tests/fixtures/integration/hybrid-backend-replacement/r1-described-point-probe.json"
     cases = {c["id"]: c for c in json.loads(r1_path.read_text(encoding="utf-8"))["cases"]}
     rows = []
     false_served = 0

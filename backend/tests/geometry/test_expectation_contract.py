@@ -30,7 +30,7 @@ from app.simulation.semantic_program.obligations import OBLIGATION_KINDS
 GOC = Path(__file__).resolve().parents[3]
 SCRIPTS = GOC / "backend" / "scripts"
 GEO = GOC / "docs" / "evaluation" / "geometry"
-PROBES = GOC / "tests" / "fixtures" / "geometry" / "probes"
+PROBES = GOC / "backend" / "tests" / "fixtures" / "probes"
 KY_VONG = PROBES / "expectations"
 
 #: Tám nghĩa vụ hình học — cùng danh sách `test_geometry_dev_set` dùng.

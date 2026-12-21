@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EXCEPTIONS = ROOT / "tests/fixtures/geometry/integration/publication-safety-remediation/publication_exceptions.json"
+EXCEPTIONS = ROOT / "backend/scripts/publication_exceptions.json"
 OWNER_APPROVED = "APPROVED_BY_USER"
 PENDING = "PENDING_OWNER_DECISION"
 

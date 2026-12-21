@@ -28,7 +28,7 @@ import { BrowserSession, sleep } from "./browser-runner.mjs";
 import { provenance } from "./evidence.mjs";
 
 const GOC = resolve(new URL("../..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const THU_MUC = join(GOC, "tests", "fixtures", "geometry", "probes", "product-ui-result-rendering");
+const THU_MUC = join(FE, "tests", "fixtures", "probes", "product-ui-result-rendering");
 const FIXTURES = join(THU_MUC, "fixtures");
 const ANH = join(THU_MUC, "screenshots");
 

@@ -365,7 +365,7 @@ def test_d3_closed_grammar_paraphrases_and_negative_controls():
     cases = {
         c["id"]: c
         for c in json.loads(
-            (root / "tests/fixtures/geometry/parsing/hybrid-contract/grammar-set.json").read_text(encoding="utf-8")
+            (root / "backend/tests/fixtures/parsing/hybrid-contract/grammar-set.json").read_text(encoding="utf-8")
         )["cases"]
     }
     for cid in ("PARA-0", "PARA-1", "PARA-2", "PARA-3", "PARA-4", "PARA-5", "POS-per-edge-with-va-cat",

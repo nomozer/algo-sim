@@ -14,7 +14,7 @@ import {
 } from "./scene3d-model";
 
 const CANH: Scene3D = JSON.parse(readFileSync(fileURLToPath(new URL(
-  "../../../../../tests/fixtures/geometry/presentation/pedagogical-construction/dev-corpus/scene-TP1.canon.area.json",
+  "../../../../tests/fixtures/presentation/pedagogical-construction/dev-corpus/scene-TP1.canon.area.json",
   import.meta.url)), "utf8")).scene3d;
 const nguon = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const coLyDo = (s: Scene3D) => geometryTimeline(s).map((g) => geometryJustificationsAt(s, g.anchor));

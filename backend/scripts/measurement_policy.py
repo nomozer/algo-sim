@@ -398,7 +398,7 @@ def chinh_sach_da_tieu(nguong: dict, *, candidate_hash: str) -> bool:
         return False
     goc = _P(__file__).resolve().parents[2]
 
-    dau = goc / "tests" / "fixtures" / "geometry" / "probes" / "curved-v3" / "V3_SEAL.json"
+    dau = goc / "backend" / "tests" / "fixtures" / "probes" / "curved-v3" / "V3_SEAL.json"
     if dau.exists():
         try:
             d = json.loads(dau.read_text(encoding="utf-8"))

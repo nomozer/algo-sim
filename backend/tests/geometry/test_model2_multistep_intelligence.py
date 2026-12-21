@@ -39,7 +39,7 @@ V6_PATH = REPO_ROOT / "backend/app/simulation/construction/policy_artifacts/axo-
 MS_CAND_PATH = REPO_ROOT / "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json"
 
 
-PROSP75_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
+PROSP75_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-native-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"
 
 
 def _load_p75_frame(cid: str) -> tuple[InitialGeometryFrame, tuple[GoalSpec, ...]]:

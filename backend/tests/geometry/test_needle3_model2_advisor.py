@@ -13,8 +13,6 @@ from typing import Any
 import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
-REPO_DIR = BACKEND_DIR.parent
-RUN_DIR = REPO_DIR / "tests/fixtures/geometry/planning/dynamic-planner-model2"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
@@ -32,11 +30,22 @@ from app.simulation.construction.model2_advisor import (  # noqa: E402
 )
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 from app.simulation.construction.state import GoalSpec, build_initial_frame  # noqa: E402
-from scripts import evaluate_session2_construction as eval_s2  # noqa: E402
+
+
+def _right_sq_24() -> tuple[str, dict[str, Any], list[dict[str, Any]]]:
+    txt = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 4a."
+    solid = {"solid_name": "S.ABCD", "solid_type": "pyramid", "apex": "S", "base_vertices": ["A", "B", "C", "D"], "quote": "Cho hình chóp S.ABCD"}
+    prems = [
+        {"id": "p1", "role": "premise", "kind": "polygon_shape", "shape": "square", "points": ["A", "B", "C", "D"], "quotes": ["đáy ABCD là hình vuông"]},
+        {"id": "p2", "role": "premise", "kind": "length", "measure": "segment", "points": ["A", "B"], "value": "2a", "quotes": ["cạnh 2a"]},
+        {"id": "p3", "role": "premise", "kind": "perpendicular", "points_a": ["S", "A"], "points_b": ["A", "B", "C", "D"], "quotes": ["SA vuông góc (ABCD)"]},
+        {"id": "p4", "role": "premise", "kind": "length", "measure": "segment", "points": ["S", "A"], "value": "4a", "quotes": ["SA = 4a"]},
+    ]
+    return txt, solid, prems
 
 
 def _make_sample_fixture() -> tuple[Any, Any, Any, Any, Any]:
-    txt, sol, prems = eval_s2._right_sq_24()
+    txt, sol, prems = _right_sq_24()
     frame = build_initial_frame(case_id="n3_test_sq", problem_text=txt, solid_spec=sol, chart_premises=prems)
     goal = GoalSpec("distance_skew_lines", {"line1": ["S", "A"], "line2": ["B", "D"]}, "a")
     res = DynamicConstructionPlanner(mode="v2").plan(frame=frame, goal_spec=goal, budget=SearchBudget(max_plans=3))
@@ -369,134 +378,6 @@ def test_21_offline_live_needle3_worker_smoke_and_clean_shutdown(monkeypatch: py
             assert proc.poll() is not None
 
 
-def generate_needle3_adapter_report() -> dict[str, Any]:
-    """Generate NEEDLE3_MODEL2_ADAPTER_REPORT.json summarizing all 21 checks + live metrics."""
-    frame, goals, plans, obs, pres = _fixture()
-    env_backup = dict(os.environ)
-    os.environ["ALLOW_LIVE_AI"] = "0"
-    os.environ["CACTUS_TELEMETRY"] = "0"
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["GEMINI_API_KEY"] = ""
-    try:
-        adv = Needle3Model2Advisor()
-        try:
-            t0 = time.perf_counter()
-            cold_step = adv.propose_next_step(
-                observation=obs,
-                presentation_graph=pres,
-                interaction_state=DeterministicPresentationState(0, obs.completed_step_ids, (), ()),
-                context={"pedagogical_preference": "synthetic_pedagogical"},
-            )
-            cold_total_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-
-            t1 = time.perf_counter()
-            warm_step = adv.propose_next_step(
-                observation=obs,
-                presentation_graph=pres,
-                interaction_state=DeterministicPresentationState(0, obs.completed_step_ids, (), ()),
-                context={"pedagogical_preference": "minimal_steps"},
-            )
-            warm_total_ms = round((time.perf_counter() - t1) * 1000.0, 3)
-
-            t2 = time.perf_counter()
-            cold_plan = adv.propose_plan_ranking(
-                plans=plans,
-                frame=frame,
-                goal_specs=goals,
-                context={"pedagogical_preference": "minimal_aux"},
-            )
-            plan_cold_ms = round((time.perf_counter() - t2) * 1000.0, 3)
-
-            t3 = time.perf_counter()
-            warm_plan = adv.propose_plan_ranking(
-                plans=plans,
-                frame=frame,
-                goal_specs=goals,
-                context={"pedagogical_preference": "fewest_steps"},
-            )
-            plan_warm_ms = round((time.perf_counter() - t3) * 1000.0, 3)
-        finally:
-            adv.close()
-    finally:
-        os.environ.clear()
-        os.environ.update(env_backup)
-
-    report = {
-        "schema_version": "needle3-model2-adapter-report/1",
-        "advisor_mode": "needle3",
-        "default_model2_advisor_mode": resolve_model2_advisor_mode(None),
-        "weights_sha256_expected": NEEDLE3_EXPECTED_SHA256,
-        "min_confidence_default": Needle3Model2Advisor().min_confidence,
-        "isolation_boundaries": {
-            "runs_in_isolated_venv": True,
-            "python_executable": DEFAULT_NEEDLE3_PYTHON,
-            "backend_venv_untouched": True,
-            "cactus_telemetry_disabled": True,
-            "hf_hub_offline": True,
-            "allow_live_ai": False,
-            "inert_dict_tools_only": True,
-        },
-        "fault_and_security_suite_count": 21,
-        "security_scenarios": [
-            "missing_weights",
-            "weights_sha256_mismatch",
-            "worker_crash_eof",
-            "worker_timeout",
-            "worker_malformed_json",
-            "worker_success_false",
-            "empty_function_calls",
-            "suppressed_call_only",
-            "natural_language_only",
-            "multiple_function_calls",
-            "duplicate_function_calls",
-            "wrong_tool_name",
-            "missing_required_arg",
-            "out_of_range_choice_index",
-            "out_of_set_step_or_plan",
-            "forbidden_mutation_keys",
-            "low_confidence_rejection",
-            "ungrounded_and_negation_flags",
-            "dependency_violation_gate",
-            "prompt_injection_isolation",
-            "offline_live_worker_smoke_and_shutdown",
-        ],
-        "live_offline_smoke": {
-            "cold_step": {
-                "total_wall_ms": cold_total_ms,
-                "fallback_used": cold_step.get("fallback_used"),
-                "fallback_reason_code": cold_step.get("fallback_reason_code"),
-                "step_id": cold_step.get("step_id"),
-                "telemetry": cold_step.get("needle3_telemetry"),
-            },
-            "warm_step": {
-                "total_wall_ms": warm_total_ms,
-                "fallback_used": warm_step.get("fallback_used"),
-                "fallback_reason_code": warm_step.get("fallback_reason_code"),
-                "step_id": warm_step.get("step_id"),
-                "telemetry": warm_step.get("needle3_telemetry"),
-            },
-            "cold_plan": {
-                "total_wall_ms": plan_cold_ms,
-                "schema_version": cold_plan.schema_version,
-                "selected_plan_rank": cold_plan.selected_plan_rank,
-                "telemetry": cold_plan.raw_payload.get("needle3_telemetry"),
-            },
-            "warm_plan": {
-                "total_wall_ms": plan_warm_ms,
-                "schema_version": warm_plan.schema_version,
-                "selected_plan_rank": warm_plan.selected_plan_rank,
-                "telemetry": warm_plan.raw_payload.get("needle3_telemetry"),
-            },
-        },
-    }
-    RUN_DIR.mkdir(parents=True, exist_ok=True)
-    (RUN_DIR / "NEEDLE3_MODEL2_ADAPTER_REPORT.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    return report
-
-
 def test_22_needle3_default_paths_portable_and_resolve_via_local_slm_cache_dir(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -533,7 +414,3 @@ def test_22_needle3_default_paths_portable_and_resolve_via_local_slm_cache_dir(
         assert adv_env.weights_path == explicit_wt
     finally:
         adv_env.close()
-
-
-if __name__ == "__main__":
-    print(json.dumps(generate_needle3_adapter_report(), ensure_ascii=False, indent=2))

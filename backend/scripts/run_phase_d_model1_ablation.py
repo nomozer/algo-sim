@@ -52,8 +52,8 @@ from slm_math_evaluator_v2 import compare_math_expressions  # noqa: E402
 
 
 RUN_DIR = resolve_script_out_dir(f"local-native-finalization-learned-policy-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-D144_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
-LFA_PATH = REPO_ROOT / "tests/fixtures/geometry/integration/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
+D144_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json"
+LFA_PATH = REPO_ROOT / "backend/tests/fixtures/integration/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json"
 PROSP_PATH = resolve_script_input(f"local-native-finalization-learned-policy-adoption", "PROSPECTIVE_24_MODEL1_CASES.json", RUN_DIR, repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])  # pre-registered input
 UNSEEN_150_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json"
 HIST_ABLATION_PATH = REPO_ROOT / "docs/evaluation/geometry/runs/coordinated-geometry-integration-learnable-policy/MODEL2_LOCAL_ABLATION_REPORT.json"

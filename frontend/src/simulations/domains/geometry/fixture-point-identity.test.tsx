@@ -15,7 +15,7 @@ const DENSE_MULTI_SOLID_STATEMENT =
   "Cho hai hình chóp S.ABC và D1.ABC có chung mặt đáy ABC là tam giác vuông cân tại A với AB = AC = 2. Biết SA vuông góc với mặt phẳng (ABC) và SA = 6; đỉnh D1 của hình chóp thứ hai nằm cùng phía với S, D1A vuông góc với (ABC) và D1A = 2. Gọi D là trung điểm của SA. Dựng hai khối chóp.";
 
 type Row = { id: string; problem_text?: string; scene?: Scene3D };
-const rows: Row[] = JSON.parse(readFileSync(new URL("../../../../../tests/fixtures/geometry/rendering/visual-correctness-framing/demos/audit_scenes.json", import.meta.url), "utf8"));
+const rows: Row[] = JSON.parse(readFileSync(new URL("../../../../tests/fixtures/rendering/visual-correctness-framing/demos/audit_scenes.json", import.meta.url), "utf8"));
 const family07 = rows.find(r => r.id.startsWith("family07"))!.scene!;
 const pt = (s: Scene3D, id: string) => s.objects.find(o => o.id === id && o.type === "point3") as SceneObject & { xyz: string[] };
 const q = (v: string) => { const [n, d = "1"] = v.split("/"); return Number(n) / Number(d); };

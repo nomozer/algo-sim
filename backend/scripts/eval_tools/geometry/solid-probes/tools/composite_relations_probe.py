@@ -1436,7 +1436,7 @@ def run_probe() -> dict[str, Any]:
 
 if __name__ == "__main__":
     report = run_probe()
-    out_path = (Path(__file__).resolve().parents[6] / "tests/fixtures/geometry/integration/hybrid-backend-replacement/composite-relations-probe.json")
+    out_path = (Path(__file__).resolve().parents[6] / "backend/tests/fixtures/integration/hybrid-backend-replacement/composite-relations-probe.json")
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         f"Positives: {report['positive_passed']}/{report['positive_total']} | "

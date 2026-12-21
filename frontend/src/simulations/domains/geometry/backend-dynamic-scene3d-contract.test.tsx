@@ -32,11 +32,11 @@ const WORKTREE_ROOT = path.resolve(FRONTEND_DIR, "..");
 const BACKEND_DIR = path.join(WORKTREE_ROOT, "backend");
 const CORPUS_PATH = path.join(
   WORKTREE_ROOT,
-  "tests/fixtures/geometry/integration/hybrid-backend-replacement/product-integration-staging-corpus.json",
+  "frontend/tests/fixtures/integration/hybrid-backend-replacement/product-integration-staging-corpus.json",
 );
 const VERIFICATION_INDEX_PATH = path.join(
   WORKTREE_ROOT,
-  "tests/fixtures/geometry/integration/hybrid-backend-replacement/product-integration-16-classes-verification.json",
+  "frontend/tests/fixtures/integration/hybrid-backend-replacement/product-integration-16-classes-verification.json",
 );
 
 const requireFromFrontend = createRequire(path.join(FRONTEND_DIR, "package.json"));

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """G05 — chóp / lăng trụ đứng đáy đa giác xác định bởi chuỗi góc vuông (run `general-polygon-base`). 0 lượt gọi model.
 
-Nhãn ghi trước: `tests/fixtures/geometry/solids/general-polygon-base/labels.json`, giá trị phục vụ kiểm bằng `oracle.py`
+Nhãn ghi trước: `backend/tests/fixtures/solids/general-polygon-base/labels.json`, giá trị phục vụ kiểm bằng `oracle.py`
 (chỉ từ kích thước của đề). Mỗi hàng chạy HAI tuyến: compiler (`DETERMINISTIC_FIRST` qua `run_pipeline`, 0 lượt gọi
 synthesis) và LLM_ONLY với chương trình kiểu mô hình viết tay qua `verify_and_compile` — năng lực HỆ, không phải bằng
 chứng mô hình sinh được chương trình ấy.
@@ -24,7 +24,7 @@ from app.simulation.semantic_program.interpreter import SemanticProgramInterpret
 from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.shape_constraint import doc_rang_buoc, phan_chua_doc
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/general-polygon-base"
+RUN = pathlib.Path(__file__).resolve().parents[3] / "backend/tests/fixtures/solids/general-polygon-base"
 ROWS = json.loads((RUN / "labels.json").read_text(encoding="utf-8"))["rows"]
 BAT = {"GEOMETRY_COMPILER_MODE": "DETERMINISTIC_FIRST"}
 DUONG = sorted(r for r in ROWS if ROWS[r]["expect"]["compiler"].startswith("served"))

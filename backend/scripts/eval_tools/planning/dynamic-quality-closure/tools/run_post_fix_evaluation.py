@@ -26,7 +26,7 @@ os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
 os.environ["AXO_CONSTRUCTION_EXECUTION"] = "inline"
 
 TOOLS_DIR = Path(__file__).resolve().parent
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "tests" / "fixtures" / "geometry"
+_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
 RUN_DIR = _FIXTURES_RUNS_DIR / "planning" / "dynamic-quality-closure"
 WORKTREE = Path(__file__).resolve().parents[6]
 BACKEND_DIR = WORKTREE / "backend"

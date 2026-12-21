@@ -14,7 +14,7 @@ import pytest
 from app.ai.adapter4_route import build_adapter4_response, run_typed_fact_next_v2_route
 from app.ai.function_route import run_fact_route
 
-RUN = Path(__file__).resolve().parents[3] / 'tests/fixtures/geometry/planning/planner-generalization'
+RUN = Path(__file__).resolve().parents[3] / 'backend/tests/fixtures/planning/planner-generalization'
 
 
 def _module(name):

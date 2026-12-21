@@ -26,7 +26,7 @@ from app.ai.typed_fact_next_extraction import (
 from app.simulation.geometry.radical import parse_exact
 
 ROOT = Path(__file__).resolve().parents[3]
-LIVE_C26_DIR = ROOT / "tests/fixtures/geometry/parsing/live-extraction-retest"
+LIVE_C26_DIR = ROOT / "backend/tests/fixtures/parsing/live-extraction-retest"
 TOOLS_DIR = ROOT / "backend/scripts/eval_tools/geometry/solid-probes/tools"
 PREVIEW_POLICY = hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
 

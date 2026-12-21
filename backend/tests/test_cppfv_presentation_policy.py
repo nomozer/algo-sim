@@ -65,7 +65,7 @@ def cppfv_regression_and_diag_suite() -> dict[str, dict[str, Any]]:
     cases22 = {sp["case_id"]: sp for sp in CR.build_22_acceptance_cases()}
     iq_path = (
         REPO_ROOT
-        / "tests" / "fixtures" / "geometry" / "presentation" / "pedagogical-qualification"
+        / "backend" / "tests" / "fixtures" / "presentation" / "pedagogical-qualification"
         / "preregistered"
         / "independent_qualification_set.json"
     )

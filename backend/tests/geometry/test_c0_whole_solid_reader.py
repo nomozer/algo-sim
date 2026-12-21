@@ -2,7 +2,7 @@
 """c0-whole-solid-reader — bộ đọc nhận khẳng định chóp ĐỀU viết `có đỉnh S và đáy ABCD` và `chóp đều S.ABCD` như ký
 hiệu chuẩn `chóp tứ/tam giác đều S.ABCD`; phủ định không phải tiền đề.
 
-Nhãn ghi trước: `tests/fixtures/geometry/solids/whole-solid-reader/labels.json` (oracle `oracle.py`, `claims` viết
+Nhãn ghi trước: `backend/tests/fixtures/solids/whole-solid-reader/labels.json` (oracle `oracle.py`, `claims` viết
 tay). C1: luật tương đương `c1_rule` trên hai corpus chóp đều. 0 lượt gọi model.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from app.simulation.semantic_program.shape_constraint import doc_rang_buoc
 from tests.geometry import test_regular_square_pyramid as SQ
 from tests.geometry import test_regular_triangular_pyramid as TR
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/whole-solid-reader"
+RUN = pathlib.Path(__file__).resolve().parents[3] / "backend/tests/fixtures/solids/whole-solid-reader"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/whole-solid-grounding/diagnostics"))
 import c0_whole_solid_cases as M  # noqa: E402
 

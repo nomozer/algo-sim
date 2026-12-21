@@ -991,7 +991,7 @@ def test_major2_mat_vuong_duong_transitive_carrier_anchors_serve_two_hop_diagona
 
 
 def test_major3_recomposition_matrix_records_true_search_depth_without_zero_masking():
-    run_dir = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "geometry" / "integration" / "hybrid-backend-replacement"
+    run_dir = Path(__file__).resolve().parents[3] / "backend" / "tests" / "fixtures" / "integration" / "hybrid-backend-replacement"
     mat = json.loads((run_dir / "planner-recomposition-matrix.json").read_text(encoding="utf-8"))
     disc = [c for c in mat["cases"] if c["classification"] == "DISCOVERED_FUNCTION_COMPOSITION"]
     assert len(disc) >= 9

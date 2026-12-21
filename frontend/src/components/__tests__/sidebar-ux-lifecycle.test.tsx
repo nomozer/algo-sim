@@ -42,7 +42,7 @@ const fixtureBundle = JSON.parse(
   readFileSync(
     resolve(
       __dirname,
-      "../../../../tests/fixtures/geometry/integration/hybrid-backend-replacement/product-integration-frontend-fixtures.json",
+      "../../../tests/fixtures/integration/hybrid-backend-replacement/product-integration-frontend-fixtures.json",
     ),
     "utf8",
   ),

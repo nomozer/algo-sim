@@ -79,7 +79,7 @@ def test_path_a_and_square_pyramid_envelope_certify_segment3_altitude_witness():
 
     # 3. Rectangular pyramid replay envelope (square_pyramid_envelope.json)
     repo_root = Path(__file__).resolve().parents[3]
-    env_path = repo_root / "tests" / "fixtures" / "geometry" / "probes" / "rectangular-pyramid-replay" / "square_pyramid_envelope.json"
+    env_path = repo_root / "backend" / "tests" / "fixtures" / "probes" / "rectangular-pyramid-replay" / "square_pyramid_envelope.json"
     env_data = json.loads(env_path.read_text(encoding="utf-8"))
     scene = copy.deepcopy(env_data["scene3d"])
     _gan_nhan_chung_duong_cao_chinh_xac(scene)

@@ -55,7 +55,7 @@ from app.simulation.construction.verifier import verify_full_proof_and_scene  # 
 RUN_DIR = resolve_script_out_dir(f"learnable-multi-step-construction-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 SPLITS_PATH = Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json")
 # Pre-registered INPUTS (frozen manifests) live with the test fixtures; RUN_DIR is for this script's outputs only.
-FIXTURE_DIR = REPO_ROOT / "tests/fixtures/geometry/planning/multistep-construction-intelligence"
+FIXTURE_DIR = REPO_ROOT / "backend/tests/fixtures/planning/multistep-construction-intelligence"
 SPLIT_MANIFEST_PATH = FIXTURE_DIR / "manifests/ms_split_manifest.json"
 GATES_PATH = FIXTURE_DIR / "manifests/preregistered_acceptance_gates.json"
 V5_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"

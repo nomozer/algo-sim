@@ -28,7 +28,7 @@ import pytest
 
 from app.simulation.semantic_program.validator import validate_semantic_program
 
-_ARTIFACT = (Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "geometry" / "probes" / "dihedral-probe-after3" / "dihedral-probe.json")
+_ARTIFACT = (Path(__file__).resolve().parents[3] / "backend" / "tests" / "fixtures" / "probes" / "dihedral-probe-after3" / "dihedral-probe.json")
 
 
 def _loi_da_ghi() -> list[str]:

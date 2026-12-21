@@ -33,7 +33,7 @@ from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.scale_normalization import SourceInvariant
 
 GOC = Path(__file__).resolve().parents[3]
-AB = GOC / ("tests/fixtures/geometry/probes/divide-segment-ratio-ab/"
+AB = GOC / ("backend/tests/fixtures/probes/divide-segment-ratio-ab/"
             "ratio_ab_ratio-ab-20260906T115624Z.json")
 
 

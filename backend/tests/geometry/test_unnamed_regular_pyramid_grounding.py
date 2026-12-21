@@ -2,7 +2,7 @@
 """unnamed-regular-pyramid-grounding — chóp đều KHÔNG TÊN (§24): bộ đọc phát khẳng định `()` (không đoán tên); cổng gắn
 nó vào khối duy nhất của chương trình CHỈ KHI đề không gọi tên điểm nào thiếu toạ độ, rồi KIỂM như ký hiệu chuẩn.
 
-Nhãn ghi trước: `tests/fixtures/geometry/solids/unnamed-regular-pyramid-grounding/labels.json` (47 hàng C1 của hai corpus
+Nhãn ghi trước: `backend/tests/fixtures/solids/unnamed-regular-pyramid-grounding/labels.json` (47 hàng C1 của hai corpus
 chóp đều + hàng C0; oracle `oracle.py` dẫn xuất lại đáp số từ kích thước đề). 0 lượt gọi model.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from app.simulation.semantic_program.shape_constraint import doc_rang_buoc, ten_
 from tests.geometry import test_regular_square_pyramid as SQ
 from tests.geometry import test_regular_triangular_pyramid as TR
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/unnamed-regular-pyramid-grounding"
+RUN = pathlib.Path(__file__).resolve().parents[3] / "backend/tests/fixtures/solids/unnamed-regular-pyramid-grounding"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/whole-solid-grounding/diagnostics"))
 import c0_whole_solid_cases as M  # noqa: E402
 

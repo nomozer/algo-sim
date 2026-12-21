@@ -59,7 +59,7 @@ def bundle(out: Path) -> None:
                  else {"expected_code": c["expected_code"]})
             rows.append({"corpus": f"result_binding/{split}", "id": c["id"], "text": c["text"],
                          "facts": c["payload"]["facts"], "expect": e})
-    two = ROOT / "tests/fixtures/geometry/solids/two-line-plane-section/inputs"
+    two = ROOT / "backend/tests/fixtures/solids/two-line-plane-section/inputs"
     for split, name in (("development", "math-corpus.json"), ("heldout", "heldout.json")):
         for i, row in enumerate(json.loads((two / name).read_text(encoding="utf-8"))["cases"]):
             text, payload = problem(row["family"], row["mid"], row["lines"])

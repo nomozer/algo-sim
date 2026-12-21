@@ -81,7 +81,7 @@ def test_product_prompt_has_the_locked_schema_and_no_corpus_example():
     import json
     from pathlib import Path
     from app.ai import fact_extraction as fx
-    run = Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/parsing/semantic-extraction-v2/inputs"
+    run = Path(__file__).resolve().parents[3] / "backend/tests/fixtures/parsing/semantic-extraction-v2/inputs"
     assert fx.facts_response_schema() == json.loads((run / "baseline_schema.json").read_text(encoding="utf-8"))
     corpus = json.loads((run / "corpus.json").read_text(encoding="utf-8"))["cases"]
     labels = {c["id"]: c["source_text"] for c in corpus}

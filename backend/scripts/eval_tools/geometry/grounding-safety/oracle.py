@@ -12,7 +12,7 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[5] / "tests/fixtures/geometry/solids" / Path(__file__).resolve().parent.name  # functional fixture domain
+HERE = Path(__file__).resolve().parents[5] / "backend/tests/fixtures/solids" / Path(__file__).resolve().parent.name  # functional fixture domain
 dot = lambda u, v: sum(a * b for a, b in zip(u, v))  # noqa: E731
 sub = lambda p, q: tuple(a - b for a, b in zip(p, q))  # noqa: E731
 

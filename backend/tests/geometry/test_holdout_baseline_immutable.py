@@ -28,37 +28,66 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 GEO = ROOT / "docs" / "evaluation" / "geometry"
-PROBES = ROOT / "tests" / "fixtures" / "geometry" / "probes"
+PROBES = ROOT / "backend" / "tests" / "fixtures" / "probes"
 RA = PROBES / "phase7b-official"
 LOCK = RA / "BASELINE_LOCK.json"
+PHASE7B_FROZEN_COMMIT = "1e73a6d12"
+PHASE7B_GIT_PREFIX = "tests/fixtures/geometry/probes/phase7b-official"
+
+
+def _bam_bytes(raw: bytes) -> str:
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _bam(f: Path) -> str:
-    return hashlib.sha256(f.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    return _bam_bytes(f.read_bytes())
+
+
+def _git_show_bytes(spec: str) -> bytes:
+    return subprocess.check_output(["git", "-C", str(ROOT), "show", spec])
 
 
 @pytest.fixture(scope="module")
 def khoa() -> dict:
-    if not LOCK.exists():
-        pytest.skip("chưa có BASELINE_LOCK.json")
-    return json.loads(LOCK.read_text(encoding="utf-8"))
+    if LOCK.exists():
+        return json.loads(LOCK.read_text(encoding="utf-8"))
+    raw = _git_show_bytes(f"{PHASE7B_FROZEN_COMMIT}:{PHASE7B_GIT_PREFIX}/BASELINE_LOCK.json")
+    return json.loads(raw.decode("utf-8"))
 
 
 def test_moi_artifact_chinh_thuc_KHONG_DOI(khoa):
     lech = []
+    use_disk = LOCK.exists()
     for ten, b in khoa["bam_tung_file"].items():
-        f = RA / ten
-        if not f.exists():
-            lech.append(f"{ten}: BỊ XOÁ")
-        elif _bam(f) != b:
-            lech.append(f"{ten}: nội dung ĐỔI")
+        if use_disk:
+            f = RA / ten
+            if not f.exists():
+                lech.append(f"{ten}: BỊ XOÁ")
+            elif _bam(f) != b:
+                lech.append(f"{ten}: nội dung ĐỔI")
+        else:
+            try:
+                raw = _git_show_bytes(f"{PHASE7B_FROZEN_COMMIT}:{PHASE7B_GIT_PREFIX}/{ten}")
+            except subprocess.CalledProcessError:
+                lech.append(f"{ten}: BỊ XOÁ TRONG SNAPSHOT {PHASE7B_FROZEN_COMMIT}")
+            else:
+                if _bam_bytes(raw) != b:
+                    lech.append(f"{ten}: nội dung ĐỔI TRONG SNAPSHOT {PHASE7B_FROZEN_COMMIT}")
     assert not lech, lech
 
 
 def test_KHONG_them_bot_file_nao_trong_thu_muc_chinh_thuc(khoa):
     """Thêm file cũng là đổi bằng chứng: một `*-lan4.json` xuất hiện sau đó sẽ
     được bộ chấm đọc như một lượt của cùng lượt đo."""
-    co = {f.name for f in RA.glob("*.json")} - {LOCK.name}
+    if LOCK.exists():
+        co = {f.name for f in RA.glob("*.json")} - {LOCK.name}
+    else:
+        listing = subprocess.check_output(
+            ["git", "-C", str(ROOT), "ls-tree", "--name-only", f"{PHASE7B_FROZEN_COMMIT}:{PHASE7B_GIT_PREFIX}"],
+            text=True,
+            encoding="utf-8",
+        ).splitlines()
+        co = {name for name in listing if name.endswith(".json")} - {LOCK.name}
     assert co == set(khoa["bam_tung_file"]), {
         "thêm": sorted(co - set(khoa["bam_tung_file"])),
         "mất": sorted(set(khoa["bam_tung_file"]) - co)}

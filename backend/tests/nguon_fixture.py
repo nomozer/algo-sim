@@ -5,7 +5,7 @@ Chính sách sản phẩm mặc định là `NguonDe.CAN_DE`: hợp đồng khô
 `SOURCE_TEXT_MISSING`. Module test nào lấy `check_grounding` / `verify_and_compile` từ
 đây là đã KHAI mình thuộc lớp ISOLATED_UNIT_FIXTURE: nó đo một cổng khác, trên hợp đồng
 chưa bao giờ có đề; nó KHÔNG đo bằng chứng nguồn đề và cổng giả định. Phân loại và lý
-do của từng module: `tests/fixtures/geometry/solids/generic-formation-assumption/
+do của từng module: `backend/tests/fixtures/solids/generic-formation-assumption/
 diagnostics/TRUST_POLICY_CALLERS.json`. Không phải file test (không có tiền tố `test_`).
 """
 from __future__ import annotations

@@ -17,8 +17,8 @@ import sys
 
 RUN = Path(__file__).resolve().parents[1]
 ROOT = RUN.parents[4]
-HIST = ROOT / 'tests/fixtures/geometry/research/independent-vietnamese-geometry-holdout'
-F1 = ROOT / 'tests/fixtures/geometry/parsing/cross-sentence-plane-grounding'
+HIST = ROOT / 'backend/tests/fixtures/research/independent-vietnamese-geometry-holdout'
+F1 = ROOT / 'backend/tests/fixtures/parsing/cross-sentence-plane-grounding'
 sys.path.insert(0, str(ROOT / 'backend'))
 sys.path.insert(0, str((Path(__file__).resolve().parents[6] / "backend/scripts/eval_tools/research/independent-vietnamese-geometry-holdout/tools")))
 os.environ['ALLOW_LIVE_AI'] = '0'

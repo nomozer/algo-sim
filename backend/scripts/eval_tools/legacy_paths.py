@@ -240,6 +240,16 @@ _REV_EVAL_FILENAME_MAP: dict[str, str] = {v: k for k, v in LEGACY_EVAL_FILENAME_
 def legacy_docs_path(rel: str) -> str | None:
     """Return the historical `docs/evaluation/geometry/...` path for a moved fixture or tool."""
     rel = rel.replace("\\", "/")
+    if rel.startswith("backend/tests/fixtures/"):
+        rest = rel[len("backend/tests/fixtures/"):]
+        if rest.startswith("probes/"):
+            return "docs/evaluation/geometry/" + rest[len("probes/"):]
+        parts = rest.split("/", 2)
+        if len(parts) >= 2:
+            key = f"{parts[0]}/{parts[1]}"
+            if key in _REV_FIXTURE_MAP:
+                tail = "/" + parts[2] if len(parts) == 3 else ""
+                return f"docs/evaluation/geometry/runs/{_REV_FIXTURE_MAP[key]}{tail}"
     if rel.startswith("tests/fixtures/geometry/probes/"):
         return "docs/evaluation/geometry/" + rel[len("tests/fixtures/geometry/probes/"):]
     if rel.startswith("tests/fixtures/geometry/runs/"):
@@ -279,9 +289,10 @@ def current_path(repo_root: Path, rel: str) -> Path:
             run_slug = parts[0]
             tail = parts[1] if len(parts) == 2 else ""
             if run_slug in LEGACY_FIXTURE_RUN_MAP:
-                cand = repo_root / "tests" / "fixtures" / "geometry" / LEGACY_FIXTURE_RUN_MAP[run_slug] / tail
-                if cand.exists():
-                    return cand
+                for base in (repo_root / "backend" / "tests" / "fixtures", repo_root / "frontend" / "tests" / "fixtures"):
+                    cand = base / LEGACY_FIXTURE_RUN_MAP[run_slug] / tail
+                    if cand.exists():
+                        return cand
             if run_slug in LEGACY_EVAL_RUN_MAP:
                 tail_parts = tail.split("/") if tail else []
                 if tail_parts and tail_parts[-1] in LEGACY_EVAL_FILENAME_MAP:
@@ -291,9 +302,10 @@ def current_path(repo_root: Path, rel: str) -> Path:
                     return cand
             return p
     if rel.startswith("docs/evaluation/geometry/") and not rel.startswith("docs/evaluation/geometry/runs/"):
-        cand = repo_root / "tests" / "fixtures" / "geometry" / "probes" / rel[len("docs/evaluation/geometry/"):]
-        if cand.exists():
-            return cand
+        for base in (repo_root / "backend" / "tests" / "fixtures", repo_root / "frontend" / "tests" / "fixtures"):
+            cand = base / "probes" / rel[len("docs/evaluation/geometry/"):]
+            if cand.exists():
+                return cand
     return p
 
 

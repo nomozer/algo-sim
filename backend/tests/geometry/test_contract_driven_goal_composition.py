@@ -24,7 +24,7 @@ from app.simulation.geometry_functions import engine, planner, registry
 from tests.geometry.test_function_discovery_planning import experimental_centroid_contract, squared
 
 ROOT = Path(__file__).resolve().parents[3]
-RUN = ROOT / "tests/fixtures/geometry/planning/contract-goal-composition"
+RUN = ROOT / "backend/tests/fixtures/planning/contract-goal-composition"
 CORPUS = json.loads((RUN / "corpus.json").read_text(encoding="utf-8"))
 
 
@@ -283,7 +283,7 @@ def test_metamorphic_area_invariance(transform):
 def test_frozen_surfaces_unchanged():
     from app.ai import fact_extraction, function_calling
 
-    pin = json.loads((ROOT / "tests/fixtures/geometry/planning/generalized-goal-entry/baseline/transport.json").read_text(encoding="utf-8"))
+    pin = json.loads((ROOT / "backend/tests/fixtures/planning/generalized-goal-entry/baseline/transport.json").read_text(encoding="utf-8"))
     value = json.dumps(planner.TypedFact.model_json_schema(), sort_keys=True, ensure_ascii=False).encode()
     assert hashlib.sha256(value).hexdigest() == pin["typed_fact_schema_sha256"]
     assert function_calling.surface_fingerprint().startswith("7ea511a6e3828c9a")

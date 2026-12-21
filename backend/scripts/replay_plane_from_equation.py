@@ -51,7 +51,7 @@ from gold_oblique_ellipse_fresh import (  # noqa: E402
     CONTAINER, PROBLEM_TEXT, WITNESS,
 )
 
-ART = (BACKEND.parent / "tests" / "fixtures" / "geometry" / "probes"
+ART = (BACKEND.parent / "backend" / "tests" / "fixtures" / "probes"
        / "oblique-ellipse-fresh-confirmation"
        / "e2e_oblique-ellipse-after-scope-repair-20260907T050244Z.json")
 
