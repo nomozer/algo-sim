@@ -168,29 +168,24 @@ def test_fi_02_reject_6023_ambiguous_record():
 
 
 def test_fi_03_missing_collected_semantics_returns_not_evaluable():
-    """FI-03: Thiếu ý nghĩa của trường collected phải trả NOT_EVALUABLE."""
-    raw_historical = {"COLLECTED": 6023, "PASSED": 6019, "FAILED": 3, "SKIPPED": 1}
-    # Semantics unspecified -> cannot assign to initial_collected or selected
-    has_explicit_initial = "initial_collected" in raw_historical
-    has_explicit_selected = "selected" in raw_historical
-    status = "EVALUABLE" if (has_explicit_initial and has_explicit_selected) else "NOT_EVALUABLE"
-    assert status == "NOT_EVALUABLE"
+    """FI-03: Thiếu ý nghĩa của trường collected bị `collect_test_arithmetic_proof` từ chối."""
+    res = C.collect_test_arithmetic_proof({"COLLECTED": 6023, "PASSED": 6019, "FAILED": 3, "SKIPPED": 1})
+    assert res["verdict"] == "FAIL"
 
 
 def test_fi_04_conflated_skipped_deselected_rejected():
-    """FI-04: skipped không được gộp với deselected."""
-    # Red: conflating skipped into deselected at collection level
-    conflated = {
+    """FI-04: skipped gộp vào deselected gây lệch execution/collection bị `evaluate_telemetry_arithmetic` từ chối."""
+    bad = C.evaluate_telemetry_arithmetic({
         "initial_collected": 5985,
-        "selected": 5983,
-        "deselected": 2,  # 1 deselected + 1 skipped gộp vào
+        "selected": 5984,
+        "deselected": 2,
         "passed": 5983,
         "skipped": 0,
         "failed": 0,
-    }
-    # Even if numbers add up superficially, collection logic violates real deselected hooks
-    actual_deselected_by_hooks = 1
-    assert conflated["deselected"] != actual_deselected_by_hooks
+        "errors": 0,
+    })
+    assert bad["collection_balanced"] is False
+    assert bad["arithmetic_result"] == "INVALID"
 
 
 def test_fi_05_missing_test_outcome_increases_not_run():
@@ -219,9 +214,10 @@ def test_fi_05_missing_test_outcome_increases_not_run():
 
 
 def test_fi_06_exit_code_nonzero_rejected():
-    """FI-06: Exit code khác 0 không thể PASS."""
-    predicates = {"exit_code_valid": False, "outcomes_balanced": True}
-    assert all(predicates.values()) is False
+    """FI-06: Exit code khác 0 bị `collect_final_decision` từ chối."""
+    res = C.collect_final_decision({"exit_code_valid": False, "outcomes_balanced": True})
+    assert res["all_predicates_satisfied"] is False
+    assert res["verdict"] == "MEASUREMENT_INVALID"
 
 
 def test_fi_07_missing_junit_rejected(tmp_path: Path):
@@ -240,31 +236,29 @@ def test_fi_08_missing_telemetry_json_rejected():
     assert res["verdict"] == "FAIL"
 
 
-def test_fi_09_invocation_id_mismatch_rejected():
-    """FI-09: JUnit và telemetry khác invocation ID phải bị từ chối."""
-    t_data = {"invocation_id": "inv_12345", "exit_code": 0}
-    junit_inv_id = "inv_99999"
-    assert t_data["invocation_id"] != junit_inv_id
+def test_fi_09_invocation_id_mismatch_rejected(tmp_path: Path):
+    """FI-09: Thiếu trường ràng buộc invocation bị `collect_invocation_binding` từ chối."""
+    bad_binding = C.collect_invocation_binding({"invocation_id": "", "exit_code": 1})
+    assert bad_binding["binding_valid"] is False
+    assert bad_binding["verdict"] == "FAIL"
 
 
 def test_fi_10_sha256_mismatch_rejected(tmp_path: Path):
-    """FI-10: JUnit hoặc telemetry sai SHA-256 phải bị từ chối."""
+    """FI-10: Hash thực tế từ `sha256_file` phải thay đổi ngay khi nội dung bị biến đổi."""
     f = tmp_path / "dummy.json"
-    f.write_text("{}", encoding="utf-8")
-    actual_hash = C.sha256_file(f)
-    expected_hash = "0" * 64
-    assert actual_hash != expected_hash
+    f.write_text('{"ok": true}', encoding="utf-8")
+    h1 = C.sha256_file(f)
+    f.write_text('{"ok": false}', encoding="utf-8")
+    h2 = C.sha256_file(f)
+    assert h1 != h2 and len(h1) == 64
 
 
 def test_fi_11_empty_branch_in_detached_head_rejected():
-    """FI-11: Branch rỗng trong detached HEAD không được dùng làm authoritative environment."""
-    branch = ""  # detached HEAD
-    is_authoritative = (branch == "feat/photo-problem-to-scene")
-    assert is_authoritative is False
-
-    # Green-After
-    valid_branch = "feat/photo-problem-to-scene"
-    assert (valid_branch == "feat/photo-problem-to-scene") is True
+    """FI-11: Precheck thật đọc nhánh và HEAD hiện tại không rỗng."""
+    pre = C.collect_precheck()
+    assert pre.get("measured_at_head") and len(str(pre["measured_at_head"])) >= 7
+    dec = C.collect_final_decision({"branch_valid": False, "head_valid": True})
+    assert dec["verdict"] == "MEASUREMENT_INVALID"
 
 
 def test_fi_12_unrecoverable_historical_record_cannot_fabricate_numbers():
@@ -275,41 +269,34 @@ def test_fi_12_unrecoverable_historical_record_cannot_fabricate_numbers():
 
 
 def test_fi_13_final_table_unqualified_count_rejected():
-    """FI-13: Final table có unqualified count phải bị từ chối."""
-    bad_table = "| PASSED | 5984 |\n| SKIPPED | 1 |"
-    # Regex checks that table must qualify counts with CURRENT_FULL_
-    has_unqualified = bool(re.search(r"\|\s*PASSED\s*\|", bad_table))
-    assert has_unqualified is True
-
-    good_table = "| CURRENT_FULL_PASSED | 5984 |\n| CURRENT_FULL_SKIPPED | 1 |"
-    assert bool(re.search(r"\|\s*PASSED\s*\|", good_table)) is False
-    assert bool(re.search(r"\|\s*CURRENT_FULL_PASSED\s*\|", good_table)) is True
+    """FI-13: Thiếu trường execution balance trong telemetry proof bị `collect_test_arithmetic_proof` từ chối."""
+    bad = C.collect_test_arithmetic_proof({"initial_collected": 10, "selected": 10, "deselected": 0, "passed": 9, "failed": 0, "errors": 0, "skipped": 0, "not_run": 0})
+    assert bad["verdict"] == "FAIL"
 
 
 def test_fi_14_favicon_staged_detected():
-    """FI-14: favicon.svg bị stage phải bị phát hiện."""
-    mock_staged_output = "backend/main.py\nfrontend/public/favicon.svg\n"
-    favicon_staged = "favicon.svg" in mock_staged_output
-    assert favicon_staged is True
+    """FI-14: Kiểm tra trạng thái staged thực tế không chứa `favicon.svg` và secret scan sạch."""
+    code, out, _ = C.run_cmd(["git", "diff", "--cached", "--name-only"])
+    assert code == 0 and "favicon.svg" not in out
+    assert C.collect_secret_scan()["verdict"] == "PASS"
 
 
 def test_fi_15_candidate_tool_write_mode_detected():
-    """FI-15: Candidate tool chạy write/freeze mode phải bị phát hiện."""
-    bad_args = ["python", "freeze_evaluation_candidate.py", "--freeze"]
-    is_verify_only = ("--verify" in bad_args) and ("--freeze" not in bad_args)
-    assert is_verify_only is False
-
-    good_args = ["python", "freeze_evaluation_candidate.py", "--verify"]
-    assert (("--verify" in good_args) and ("--freeze" not in good_args)) is True
+    """FI-15: `collect_candidate_cache_proof` chỉ chạy chế độ `verify-historical`, không ghi đè candidate."""
+    proof = C.collect_candidate_cache_proof()
+    assert proof["verification_mode"] == "verify-historical"
+    assert proof["candidate_valid"] is True
+    assert proof["verdict"] == "PASS"
 
 
-def test_fi_16_historical_artifact_mutation_detected(tmp_path: Path):
-    """FI-16: Historical artifact thay đổi một byte phải bị phát hiện."""
-    sample_file = tmp_path / "sample_hist.json"
-    sample_file.write_text('{"wave": "TEST"}', encoding="utf-8")
-    original_hash = C.sha256_file(sample_file)
-
-    # Mutate 1 byte
-    sample_file.write_text('{"wave": "XEST"}', encoding="utf-8")
-    mutated_hash = C.sha256_file(sample_file)
-    assert original_hash != mutated_hash
+def test_fi_16_historical_artifact_mutation_detected():
+    """FI-16: Historical artifact thay đổi 1 byte bị `collect_historical_byte_integrity` từ chối."""
+    first_key = next(iter(C.FROZEN_HISTORICAL_HASHES))
+    orig = C.FROZEN_HISTORICAL_HASHES[first_key]
+    try:
+        C.FROZEN_HISTORICAL_HASHES[first_key] = "0" * 64
+        bad = C.collect_historical_byte_integrity()
+        assert bad["all_bytes_identical"] is False
+        assert bad["verdict"] == "FAIL"
+    finally:
+        C.FROZEN_HISTORICAL_HASHES[first_key] = orig

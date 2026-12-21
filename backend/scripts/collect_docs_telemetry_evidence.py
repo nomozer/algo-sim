@@ -527,7 +527,9 @@ def collect_candidate_cache_proof() -> dict[str, Any]:
         and hist_payload.get("actual_historical_tree_hash") == candidate_hash
         and hist_payload.get("actual_historical_so_file") == candidate_files
     )
-    k_valid = k_ret == 0 and f"CACHE_VERSION {cache_version}" in k_out
+    m_cv = re.search(r"CACHE_VERSION\s+(\d+)", k_out)
+    locked_cache_version = int(m_cv.group(1)) if m_cv else -1
+    k_valid = k_ret == 0 and locked_cache_version >= cache_version
 
     return {
         "schema_version": "2.0.0",

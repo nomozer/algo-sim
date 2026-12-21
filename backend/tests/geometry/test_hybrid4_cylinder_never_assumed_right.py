@@ -16,7 +16,7 @@ import pytest
 from app.ai.adapter4_route import run_typed_fact_next_v2_route
 
 _P = Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/solid-probes/tools/curved_probe.py"
-_spec = importlib.util.spec_from_file_location("curved_probe", _P)
+_spec = importlib.util.spec_from_file_location("curved_probe_cylinder_right", _P)
 C = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(C)
 

@@ -80,9 +80,14 @@ def test_intersection_circle_matches_r2_minus_d2():
 
 
 def _layer():
-    sys.path.insert(0, str(GOC / "tests/fixtures/geometry/solids/sphere-source-authority"))
-    import oracle_scalar_radius
-    return oracle_scalar_radius
+    import importlib.util
+
+    path = GOC / "backend/scripts/eval_tools/geometry/sphere-source-authority/oracle_scalar_radius.py"
+    spec = importlib.util.spec_from_file_location("oracle_scalar_radius_sphere_authority", path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _faulted(kind: str) -> dict:

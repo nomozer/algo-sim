@@ -7,6 +7,7 @@ metric dẫn xuất từ đề (`do_luong_cua`), như T8.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import pathlib
 from pathlib import Path
@@ -21,9 +22,25 @@ from app.simulation.semantic_program.assumption_gate import do_luong_cua
 from app.simulation.semantic_program.route import verify_and_compile
 from app.simulation.semantic_program.shape_constraint import che_muc_tieu, doc_rang_buoc, phan_chua_doc
 
-RUN = pathlib.Path(__file__).resolve().parents[3] / "tests/fixtures/geometry/solids/regular-hexagonal-pyramid"
-sys.path.insert(0, str((Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/regular-hexagonal-pyramid/diagnostics")))
-from cases import LABELS, hop_dong_va_chuong_trinh  # noqa: E402
+_REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+RUN = _REPO_ROOT / "tests/fixtures/geometry/solids/regular-hexagonal-pyramid"
+
+
+def _load_diag_mod(name: str, rel_path: str):
+    path = _REPO_ROOT / rel_path
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_hex_cases = _load_diag_mod(
+    "regular_hexagonal_pyramid_cases",
+    "backend/scripts/eval_tools/geometry/regular-hexagonal-pyramid/diagnostics/cases.py",
+)
+LABELS = _hex_cases.LABELS
+hop_dong_va_chuong_trinh = _hex_cases.hop_dong_va_chuong_trinh
 
 SUA = json.loads((RUN / "label_corrections.json").read_text(encoding="utf-8"))["rows"]
 MONG = {k: SUA[k]["now"] if k in SUA else r["expect"] for k, r in LABELS.items()}
@@ -76,12 +93,17 @@ _LUC_GIAC_HUU_TI = {"A": [1, -1, 0], "B": [1, 0, -1], "C": [0, 1, -1], "D": [-1,
 @pytest.mark.parametrize("S, mong", [([1, 1, 1], "served:3"), ([2, 1, 0], "refused")], ids=["nhat_quan", "dinh_lech"])
 def test_c0_luc_giac_deu_huu_ti(S, mong):
     """Lục giác đều CÓ toạ độ hữu tỉ (mặt x + y + z = 0, cạnh √2); đỉnh trên trục (1,1,1) cao √3 ⇒ V = (√3/2)·2·√3 = 3."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend/scripts/eval_tools/geometry/whole-solid-grounding/diagnostics"))
-    import c0_whole_solid_cases as M
+    M = _load_diag_mod(
+        "regular_hex_c0_whole_solid_cases",
+        "backend/scripts/eval_tools/geometry/whole-solid-grounding/diagnostics/c0_whole_solid_cases.py",
+    )
     M.LABELS["_hex"] = {"text": "Cho hình chóp lục giác đều S.ABCDEF với {coords}. Tính thể tích khối chóp S.ABCDEF.",
                         "points": {**_LUC_GIAC_HUU_TI, "S": S},
                         "solid": {"kind": "pyramid", "apex": "S", "base": list("ABCDEF")}}
-    _de, c, sp = M.hop_dong_va_chuong_trinh("_hex")
+    try:
+        _de, c, sp = M.hop_dong_va_chuong_trinh("_hex")
+    finally:
+        M.LABELS.pop("_hex", None)
     out = verify_and_compile(c, sp)
     if mong == "refused":
         assert (out.servable, out.reason_code) == (False, "SOURCE_SHAPE_CONTRADICTS_COORDINATES")

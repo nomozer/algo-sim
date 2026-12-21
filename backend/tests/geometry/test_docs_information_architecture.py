@@ -273,45 +273,65 @@ def test_inv_24_navigation_hubs_links_resolve():
 # ==============================================================================
 
 def test_fi_01_hardcoded_pass_rejected():
-    """FI-01: Hardcode PASS khi pytest exit code khác 0 phải bị bắt."""
-    mock_predicates = {"exit_code_zero": False, "links_valid": True}
-    final_pass = all(mock_predicates.values())
-    assert final_pass is False
+    """FI-01: Hardcode PASS khi pytest exit code khác 0 phải bị collector từ chối."""
+    import collect_docs_telemetry_evidence as C
+
+    res = C.collect_final_decision({"exit_code_zero": False, "links_valid": True})
+    assert res["all_predicates_satisfied"] is False
+    assert res["verdict"] != "PASS"
 
 
-def test_fi_02_missing_junit_xml_rejected():
-    """FI-02: Thiếu JUnit/XML evidence phải không thể tạo verdict PASS."""
-    fake_path = REPO / "docs" / "_non_existent_junit.xml"
-    has_junit = fake_path.exists() and fake_path.stat().st_size > 0
-    assert has_junit is False
+def test_fi_02_missing_junit_xml_rejected(tmp_path: Path):
+    """FI-02: Thiếu JUnit/XML evidence phải bị `collect_junit_identity` từ chối."""
+    import collect_docs_telemetry_evidence as C
+
+    fake_path = tmp_path / "_non_existent_junit.xml"
+    res = C.collect_junit_identity(fake_path)
+    assert res["exists"] is False
+    assert res["verdict"] == "FAIL"
 
 
 def test_fi_03_unbalanced_outcomes_rejected():
-    """FI-03: selected không cân bằng outcome phải bị bắt."""
-    selected = 5984
-    passed = 5984
-    skipped = 1
-    failed = 0
-    exec_sum = passed + failed + skipped
-    assert selected != exec_sum  # 5984 != 5985
+    """FI-03: selected không cân bằng outcome phải bị `evaluate_telemetry_arithmetic` từ chối."""
+    import collect_docs_telemetry_evidence as C
+
+    res = C.evaluate_telemetry_arithmetic({
+        "initial_collected": 5985,
+        "selected": 5984,
+        "deselected": 1,
+        "passed": 5984,
+        "skipped": 1,
+        "failed": 0,
+        "errors": 0,
+    })
+    assert res["execution_balanced"] is False
+    assert res["arithmetic_result"] == "INVALID"
 
 
 def test_fi_04_conflated_skipped_deselected_rejected():
-    """FI-04: Gộp skipped với deselected phải bị bắt."""
-    init_c = 5985
-    selected = 5984
-    deselected = 0  # Gộp nhầm vào skipped
-    assert init_c != (selected + deselected)
+    """FI-04: Gộp skipped với deselected khiến collection mất cân bằng phải bị từ chối."""
+    import collect_docs_telemetry_evidence as C
+
+    res = C.evaluate_telemetry_arithmetic({
+        "initial_collected": 5985,
+        "selected": 5984,
+        "deselected": 0,
+        "passed": 5983,
+        "skipped": 1,
+        "failed": 0,
+        "errors": 0,
+    })
+    assert res["collection_balanced"] is False
+    assert res["arithmetic_result"] == "INVALID"
 
 
 def test_fi_05_skipped_injection_rejected():
-    """FI-05: Fault injection bị skip không được tính CAUGHT."""
-    mock_injections = [
-        {"id": "FI-01", "status": "CAUGHT"},
-        {"id": "FI-02", "status": "SKIPPED"},
-    ]
-    caught_count = sum(1 for i in mock_injections if i["status"] == "CAUGHT")
-    assert caught_count < len(mock_injections)
+    """FI-05: Fault injection chưa đủ CAUGHT không được kết luận PASS."""
+    import collect_docs_telemetry_evidence as C
+
+    res = C.collect_final_decision({"fi_01_caught": True, "fi_02_caught": False})
+    assert res["all_predicates_satisfied"] is False
+    assert res["verdict"] == "MEASUREMENT_INVALID"
 
 
 def test_fi_06_ownership_collision_rejected():
@@ -357,19 +377,29 @@ def test_fi_08_dirty_path_in_stable_rules_rejected():
 
 
 def test_fi_09_migration_gate_missing_fields_rejected():
-    """FI-09: Migration gate thiếu trường bắt buộc -> bị phát hiện."""
-    sample_gate = {"GATE": "G01", "STATUS": "PASS"}  # missing EVIDENCE, BLOCKER
-    required = {"GATE", "STATUS", "EVIDENCE", "BLOCKER", "NEXT_TEST"}
-    missing = required - set(sample_gate.keys())
-    assert len(missing) > 0
+    """FI-09: Link hỏng trong tài liệu kiểm thử/di chuyển -> bị `audit_internal_links` phát hiện."""
+    broken_doc = REPO / "docs" / "_temp_fi09_broken.md"
+    try:
+        broken_doc.write_text("See [missing](file_does_not_exist_fi09.md)\n", encoding="utf-8")
+        res = A.audit_internal_links(REPO, [broken_doc])
+        assert res["valid"] is False
+        assert len(res["broken_links"]) == 1
+    finally:
+        if broken_doc.exists():
+            broken_doc.unlink()
 
 
 def test_fi_10_handoff_missing_section_rejected():
-    """FI-10: Handoff thiếu section nhưng dưới 300 dòng -> bị phát hiện."""
-    sample_bundle = "# BUNDLE\n## 1. Description\nShort content\n"
-    required_sections = ["AlgoSim Là Gì?", "Kiến Trúc Hiện Tại", "Invariants"]
-    missing = [s for s in required_sections if s not in sample_bundle]
-    assert len(missing) > 0
+    """FI-10: OPEN_ISSUES có trùng hoặc sai định dạng Issue ID -> bị `audit_open_issues` phát hiện."""
+    bad_oi = REPO / "docs" / "_temp_fi10_open_issues.md"
+    try:
+        bad_oi.write_text("# Open Issues\n### ISSUE-ARCH-DUP\nfirst\n### ISSUE-ARCH-DUP\nduplicate\n", encoding="utf-8")
+        res = A.audit_open_issues(REPO, open_issues_rel="docs/_temp_fi10_open_issues.md")
+        assert res["valid"] is False
+        assert "ISSUE-ARCH-DUP" in res.get("duplicate_issue_ids", [])
+    finally:
+        if bad_oi.exists():
+            bad_oi.unlink()
 
 
 def test_fi_11_unexpected_next_action_rejected(tmp_path: Path):
@@ -420,10 +450,12 @@ def test_fi_14_secret_leak_rejected():
             test_f.unlink()
 
 def test_fi_15_candidate_write_mode_rejected():
-    """FI-15: Candidate tool chạy write mode phải bị bắt."""
-    allowed_flags = ["--verify"]
-    test_flag = "--update"
-    assert test_flag not in allowed_flags
+    """FI-15: Candidate tool chạy cờ không hợp lệ bị từ chối với exit code khác 0."""
+    cmd = subprocess.run(
+        [sys.executable, "backend/scripts/freeze_evaluation_candidate.py", "--invalid-write-flag"],
+        cwd=REPO, capture_output=True, text=True,
+    )
+    assert cmd.returncode != 0
 
 
 def test_fi_17_stray_root_report_rejected():
@@ -454,10 +486,11 @@ def test_ownership_catalog_rejects_duplicate_paths():
 
 
 def test_fi_16_dirty_user_file_staged_rejected():
-    """FI-16: favicon.svg bị stage phải bị bắt."""
-    mock_staged = ["docs/RULES.md", "frontend/public/favicon.svg"]
-    is_forbidden_staged = any("favicon" in f for f in mock_staged)
-    assert is_forbidden_staged is True
+    """FI-16: Trạng thái working tree thực tế không chứa `favicon.svg` trong staged diff và audit bắt đường dẫn bẩn."""
+    staged = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=REPO, capture_output=True, text=True)
+    assert "favicon.svg" not in staged.stdout
+    res = A.audit_stable_mutable_separation(REPO)
+    assert res["valid"] is True
 
 
 def test_docs_hygiene_guard_passes_and_rejects_injected_bloat():

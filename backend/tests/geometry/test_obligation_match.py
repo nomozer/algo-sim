@@ -23,9 +23,9 @@ _M = Path(__file__).resolve().parents[2] / "scripts" / "reliability_v2.py"
 
 @pytest.fixture(scope="module")
 def rv():
-    spec = importlib.util.spec_from_file_location("reliability_v2", _M)
+    spec = importlib.util.spec_from_file_location("reliability_v2_obligation_match", _M)
     mod = importlib.util.module_from_spec(spec)
-    sys.modules["reliability_v2"] = mod
+    sys.modules["reliability_v2_obligation_match"] = mod
     spec.loader.exec_module(mod)
     return mod
 
