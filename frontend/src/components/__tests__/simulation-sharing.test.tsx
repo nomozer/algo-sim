@@ -519,4 +519,27 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
       globalThis.fetch = origFetch;
     }
   });
+
+  it("preserves alternativePlans in buildClientSnapshotPayload and forwards them in SharedSimulationView", async () => {
+    const { buildClientSnapshotPayload } = await import("../../state/sharing");
+    const sample = (await import("../../data/offline-catalog")).publicCatalog()[0]!;
+    const scene = (sample.envelope as unknown as { scene3d: any }).scene3d;
+    const altPlans = [
+      { id: "p1", label: "Cách 1", method: "diameter", scene3d: scene },
+      { id: "p2", label: "Cách 2", method: "bisector", scene3d: scene },
+    ] as any;
+    const payload = buildClientSnapshotPayload({
+      title: "Mặt cầu ngoại tiếp",
+      problemStatement: "Cho hình chóp S.ABCD...",
+      scene3d: scene,
+      alternativePlans: altPlans,
+    });
+    expect(payload.alternativePlans).toHaveLength(2);
+    expect(payload.alternativePlans?.[1]?.label).toBe("Cách 2");
+
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const viewerSrc = readFileSync(resolve(import.meta.dirname, "../SharedSimulationView.tsx"), "utf8");
+    expect(viewerSrc).toContain("alternativePlans={snap.alternativePlans ?? null}");
+  });
 });

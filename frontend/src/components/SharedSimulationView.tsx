@@ -112,6 +112,7 @@ export function SharedSimulationView() {
       )}
       hybrid={snap.hybridView ?? null}
       routeDSimulation={snap.routeDSimulation ?? null}
+      alternativePlans={snap.alternativePlans ?? null}
       initialPedagogicalStepIndex={initialPedStepIdx}
       readOnlyShared={true}
       sharedMeta={{

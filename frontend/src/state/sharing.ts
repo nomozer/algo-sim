@@ -1,4 +1,5 @@
 import { canonicalSlugForSampleId } from "../data/sample-catalog-meta";
+import type { VerifiedAlternativePlan } from "../simulations/domains/geometry/construction-plan-bundle";
 import type { HybridPreviewView } from "../simulations/domains/geometry/hybrid-preview-adapter";
 import {
   type RouteDSimulationSummary,
@@ -43,6 +44,7 @@ export interface SharedSimulationSnapshotPayload {
   readonly simulationId: string;
   readonly domain: string;
   readonly scene3d: Scene3D;
+  readonly alternativePlans?: VerifiedAlternativePlan[];
   readonly stepCount?: number;
   readonly hybridView?: HybridPreviewView;
   readonly routeDSimulation?: RouteDSimulationSummary;
@@ -134,6 +136,7 @@ export function buildClientSnapshotPayload(params: {
   readonly title: string;
   readonly problemStatement: string;
   readonly scene3d: Scene3D;
+  readonly alternativePlans?: VerifiedAlternativePlan[];
   readonly stepCount?: number;
   readonly hybridView?: HybridPreviewView | null;
   readonly routeDSimulation?: RouteDSimulationSummary | null;
@@ -167,6 +170,9 @@ export function buildClientSnapshotPayload(params: {
     simulationId: "geometry-3d",
     domain: "geometry",
     scene3d: params.scene3d,
+    ...(params.alternativePlans && params.alternativePlans.length > 0
+      ? { alternativePlans: params.alternativePlans }
+      : {}),
     ...(typeof params.stepCount === "number" && Number.isInteger(params.stepCount) && params.stepCount > 0
       ? { stepCount: params.stepCount }
       : {}),
