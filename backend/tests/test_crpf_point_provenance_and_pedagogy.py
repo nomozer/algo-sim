@@ -424,8 +424,8 @@ def test_crpf_22_ucpfsq_cases_provenance_and_pedagogical_fidelity() -> None:
         f"{st.get('learner_text', '')}\n{st.get('pedagogical_subtitle', '')}\n{st.get('justification_text', '')}"
         for st in cone_steps
     )
-    assert "cùng đường tròn đáy" in cone_text
-    assert any("Vẽ mặt cầu ngoại tiếp" in st["learner_text"] or "vẽ mặt cầu ngoại tiếp" in st["learner_text"] for st in cone_steps)
+    assert "đường tròn đáy" in cone_text and "cách đều các đỉnh" not in cone_text
+    assert any("mặt cầu ngoại tiếp" in st["learner_text"].lower() for st in cone_steps)
     for pt_id in ("A", "B", "C", "M", "N", "K"):
         p_obj = next(o for o in cone_sc["objects"] if o["id"] == pt_id)
         pp = p_obj.get("point_provenance") or {}
@@ -459,7 +459,7 @@ def test_crpf_22_ucpfsq_cases_provenance_and_pedagogical_fidelity() -> None:
     assert not any("mặt phẳng phụ (KEF)" in st["learner_text"] for st in p01_steps)
     _, p47_steps, _ = by_id["P75_47_mg_rtri"]
     p47_text = "\n".join(st["learner_text"] for st in p47_steps)
-    assert "trung điểm" in p47_text and "MK" in p47_text and "MS" not in p47_text
+    assert "trung điểm" in p47_text and "IK" in p47_text and "IS" not in p47_text and "MS" not in p47_text
 
     # 5. Outward dihedral ray orientation & clean S2_17 & honest P75_07 & exact ratio
     _, p17_steps, _ = by_id["P75_17_dih_sq_pyr"]
@@ -501,7 +501,7 @@ def test_crpf_12_generalization_cases() -> None:
         for st in g6_steps
     )
     assert "tâm P" in g6_text and "tâm O" not in g6_text
-    assert "cùng đường tròn đáy" in g6_full
+    assert "đường tròn đáy" in g6_full and "cách đều các đỉnh" not in g6_full
     g6_solid = next(i for i, st in enumerate(g6_steps) if "csolid_main" in st["created_ids"])
     g6_uvw = next(i for i, st in enumerate(g6_steps) if {"U", "V", "W"}.issubset(set(st["created_ids"])))
     g6_csec = next(i for i, st in enumerate(g6_steps) if "csec_1" in st["created_ids"])
