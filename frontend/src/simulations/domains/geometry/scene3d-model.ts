@@ -1284,7 +1284,7 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
     // 1. Seed with auxiliary mediator planes (plane3 feeding only the sphere / its center)
     //    AND mediator-plane intersection lines (line3 whose depends are >=2 non-solid-face planes, e.g. (α) ∩ (β) -> Δ_scaf),
     //    NEVER seeding a base circumcircle axis constructed through base circumcenter O ⊥ base plane!
-    const isMediatorPlane = (cand: SceneObject | undefined): boolean =>
+    const isMediatorSurface = (cand: SceneObject | undefined): boolean =>
       Boolean(
         cand
         && cand.type === "plane3"
@@ -1296,12 +1296,12 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       if (!oc.id || (firstStepById.get(oc.id) ?? 0) >= sphBuiltStep) continue;
       const cons = nonQtyConsumersById.get(oc.id);
       if (!cons || cons.size === 0 || ![...cons].every((cid) => sinkIds.has(cid))) continue;
-      if (isMediatorPlane(oc)) {
+      if (isMediatorSurface(oc)) {
         circumsphereScaffoldingIds.add(oc.id);
       } else if (
         oc.type === "line3"
         && !isGivenOrigin(oc)
-        && (oc.depends ?? []).filter((d) => isMediatorPlane(byId.get(d))).length >= 2
+        && (oc.depends ?? []).filter((d) => isMediatorSurface(byId.get(d))).length >= 2
       ) {
         circumsphereScaffoldingIds.add(oc.id);
       }

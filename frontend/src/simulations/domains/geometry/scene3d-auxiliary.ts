@@ -293,10 +293,8 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
       o.type === "line3"
       && !laDuongMangCanhKhoi(o)
       && !laGiaoTuyenHaiMatPhangPhu(o)
-      && (
-        o.producer === "op.line_perp_plane_through_point"
-        || (o.visual_role === "goal_witness" && o.visibility_lifecycle?.hide_after_step === null)
-      );
+      && o.visual_role === "goal_witness"
+      && o.visibility_lifecycle?.hide_after_step === null;
     if (
       o.origin === "derived"
       && (o.type === "plane3" || (o.type === "line3" && !isPersistentCircumsphereAxis))
