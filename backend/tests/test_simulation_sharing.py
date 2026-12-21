@@ -784,3 +784,94 @@ class TestSimulationSharingContract:
         assert read2.json()["snapshot"]["stepOverrides"]["sol_SABC"] == "Bước dựng bản 2"
         assert read2.json()["snapshot"]["scene3d"]["events"][1]["explain"] == "Bước dựng chóp bản 2 đã cập nhật"
         assert read2.json()["snapshot"]["presentation"]["stepIndex"] == 1
+
+    def test_share_and_library_preserve_dynamic_construction_plan_and_default_3d_mode(self, api):
+        """Sharing/saving a multi-plan Dynamic Construction history row must NOT downgrade to legacy Route D scene3d
+        when client_scene was student-projected, must preserve alternativePlans, and must default visualMode to '3d'."""
+        from app.ai.response_projection import project_scene3d_for_student
+        from app.accounts.history_refresh import count_scene_steps, scene3d_content_digest
+        from app.library.service import _extract_valid_geometry_scene3d
+
+        owner = api
+        guest = new_client(api)
+        assert register(owner, email="parity.share@example.test", name="Học sinh Parity").status_code in (200, 201)
+        _verify_user("parity.share@example.test")
+        assert login(owner, email="parity.share@example.test").status_code == 200
+
+        legacy_scene = _sample_scene()
+        legacy_scene["events"][0]["explain"] = "LEGACY_ROUTE_D_SCENE"
+
+        plan0_scene = _sample_scene()
+        plan0_scene["objects"].append(
+            {
+                "id": "q_secret",
+                "type": "quantity",
+                "label": "Đáp số ẩn",
+                "origin": "derived",
+                "producer": "measure.volume",
+                "value": "42",
+                "exact": "42",
+                "depends": ["sol_SABC"],
+                "measured_quantity": {"producer": "measure.volume", "subject_ids": ["sol_SABC"]},
+            }
+        )
+        plan0_scene["events"].append({"step": 2, "reveal": ["pt_S"], "explain": "DYNAMIC_PLAN_0_STEP"})
+        plan1_scene = _sample_scene()
+        plan1_scene["events"].append({"step": 2, "reveal": ["pt_A"], "explain": "DYNAMIC_PLAN_1_STEP"})
+
+        envelope = {
+            "simulation_id": "geometry-3d",
+            "domain": "geometry",
+            "title": "Chóp đa phương án",
+            "scene3d": legacy_scene,
+            "alternative_plans": [
+                {"plan_id": "p0", "method_label": "Phương án 1", "scene3d": plan0_scene},
+                {"plan_id": "p1", "method_label": "Phương án 2", "scene3d": plan1_scene},
+            ],
+        }
+        # Save history WITHOUT specifying visualMode="2d" (should default to "3d")
+        hist_resp = owner.post(
+            "/api/history",
+            json={
+                "id": "hist_multiplan_parity",
+                "title": "Chóp đa phương án",
+                "simulationId": "geometry-3d",
+                "domain": "geometry",
+                "envelope": envelope,
+                "originalInput": "Cho hình chóp S.ABC có đáy ABC đều cạnh a.",
+            },
+        )
+        assert hist_resp.status_code in (200, 201), hist_resp.text
+        hist_list = owner.get("/api/history").json()["items"]
+        saved_hist = next(x for x in hist_list if x["id"] == "hist_multiplan_parity")
+        assert saved_hist["visualMode"] == "3d", saved_hist
+
+        # Library & history_refresh helpers must read active alternative_plans[0].scene3d (3 steps), NOT stale legacy_scene (2 steps)
+        extracted = _extract_valid_geometry_scene3d(envelope, "geometry")
+        assert extracted is not None
+        assert len(extracted["events"]) == 3
+        assert count_scene_steps(envelope) == 3
+        assert scene3d_content_digest(envelope) == scene3d_content_digest({"scene3d": plan0_scene})
+
+        # Client shares the student-projected plan1_scene from history: backend must match plan1_scene (NOT downgrade to legacy_scene)
+        projected_plan1 = project_scene3d_for_student(plan1_scene)
+        share_res = owner.post(
+            "/api/shares",
+            json={
+                "sourceKey": "history:hist_multiplan_parity",
+                "sourceHistoryKey": "hist_multiplan_parity",
+                "snapshot": _sample_snapshot(
+                    title="Chóp đa phương án",
+                    scene3d=projected_plan1,
+                ),
+            },
+        )
+        assert share_res.status_code in (200, 201), share_res.text
+        share_id = share_res.json()["shareId"]
+        public_snap = guest.get(f"/api/shares/{share_id}").json()["snapshot"]
+        assert any(
+            ev.get("explain") == "DYNAMIC_PLAN_1_STEP"
+            for ev in (public_snap["scene3d"].get("events") or ())
+        ), public_snap["scene3d"]["events"]
+        assert isinstance(public_snap.get("alternativePlans"), list) and len(public_snap["alternativePlans"]) == 2
+

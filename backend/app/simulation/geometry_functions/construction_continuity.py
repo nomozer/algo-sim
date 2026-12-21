@@ -12,6 +12,7 @@ Validates cumulative geometric continuity fail-closed (`validate_construction_co
 from __future__ import annotations
 
 from fractions import Fraction
+import re
 from typing import Any
 
 from app.simulation.geometry.exact import GeometryError
@@ -22,16 +23,23 @@ CANONICAL_COORDINATE_FRAME_ID = "canonical_chart_v1"
 _PRIMARY_PERSISTENT_TYPES = frozenset({"solid", "curved_solid", "section"})
 
 
+_MATH_SUBSCRIPT_LABEL_RE = re.compile(r"^[A-Z]_[0-9]+['′]*$")
+
+
 def _clean_text(text: Any) -> str:
     s = str(text or "").strip()
-    return s.replace("_", " ") if "_" in s else s
+    if "_" not in s:
+        return s
+    return re.sub(r"(?<![A-Z])_(?![0-9])", " ", s)
 
 
 def _obj_ref_name(obj: dict[str, Any]) -> str:
     for key in ("notation", "display_label", "label", "reference"):
         val = obj.get(key)
-        if isinstance(val, str) and val.strip() and "_" not in val:
-            return val.strip()
+        if isinstance(val, str):
+            trimmed = val.strip()
+            if trimmed and ("_" not in trimmed or _MATH_SUBSCRIPT_LABEL_RE.fullmatch(trimmed)):
+                return trimmed
     return "đối tượng hình học"
 
 
@@ -182,7 +190,10 @@ def enrich_construction_continuity(
         if o.get("type") == "quantity"
         and o.get("origin") == "given"
         and o.get("value") is not None
-        and "_" not in str(o.get("notation") or o.get("label") or "")
+        and (
+            "_" not in str(o.get("notation") or o.get("label") or "")
+            or bool(_MATH_SUBSCRIPT_LABEL_RE.fullmatch(str(o.get("notation") or o.get("label") or "").strip()))
+        )
     ]
 
     prev_state: set[str] = set()

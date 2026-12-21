@@ -1344,9 +1344,16 @@ def _split_vertex_str(s: str) -> list[str]:
     while i < len(s):
         tok = s[i]
         i += 1
-        while i < len(s) and (s[i].isdigit() or s[i] == "'"):
-            tok += s[i]
-            i += 1
+        while i < len(s):
+            ch = s[i]
+            if ch.isdigit() or ch in ("'", "′", "’") or ("\u2080" <= ch <= "\u2089"):
+                tok += ch
+                i += 1
+            elif ch == "_" and i + 1 < len(s) and s[i + 1].isdigit():
+                tok += ch
+                i += 1
+            else:
+                break
         out.append(tok)
     return out
 

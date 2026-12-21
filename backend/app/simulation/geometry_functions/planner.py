@@ -68,7 +68,7 @@ PLANNER_VERSION = "geometry-fact-planner/26"
 PlaneName = Annotated[
     str,
     BeforeValidator(lambda v: chuan_hoa(v) if isinstance(v, str) else v),
-    Field(pattern=r"^(?:[A-Z][0-9]*'?|[α-ω]'?)$", description="nhãn một điểm của đề, vd S, A, A'"),
+    Field(pattern=r"^(?:[A-Z][0-9₀-₉]*'?|[α-ωΑ-Ω]'?)$", description="nhãn một điểm của đề, vd S, A, A'"),
 ]
 #: Nhãn điểm phụ: chuỗi H, H1, H2, …; nhãn đầu tiên không có trong đề lẫn dữ kiện (Label của Registry không cho namespace
 #: riêng mà không đổi bề mặt nhà cung cấp của A ⇒ "dành riêng" = chọn tươi + cổng kiểm `AUXILIARY_LABEL_COLLISION`).

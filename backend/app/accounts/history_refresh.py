@@ -65,11 +65,24 @@ def _strip_runtime_scene_keys(obj: Any) -> Any:
     return obj
 
 
-def scene3d_content_digest(envelope: dict[str, Any] | None) -> str | None:
-    """Deterministic 12-hex SHA-256 digest of `envelope.scene3d` (ignoring transient `_` renderer keys)."""
+def _active_scene3d_from_envelope(envelope: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Return the active geometry `scene3d` (`alternative_plans[0].scene3d` when present, else `envelope.scene3d`)."""
     if not isinstance(envelope, dict):
         return None
+    alt_plans = envelope.get("alternative_plans")
+    if isinstance(alt_plans, list) and alt_plans:
+        first_plan = alt_plans[0]
+        if isinstance(first_plan, dict):
+            alt_sc = first_plan.get("scene3d")
+            if isinstance(alt_sc, dict) and isinstance(alt_sc.get("objects"), list) and alt_sc["objects"]:
+                return alt_sc
     sc = envelope.get("scene3d")
+    return sc if isinstance(sc, dict) else None
+
+
+def scene3d_content_digest(envelope: dict[str, Any] | None) -> str | None:
+    """Deterministic 12-hex SHA-256 digest of the active `scene3d` (ignoring transient `_` renderer keys)."""
+    sc = _active_scene3d_from_envelope(envelope)
     if not isinstance(sc, dict):
         return None
     cleaned = _strip_runtime_scene_keys(sc)
@@ -399,8 +412,8 @@ def extract_prompt_for_refresh(row: LearningHistoryEntry) -> str:
 
 
 def count_scene_steps(envelope: dict[str, Any]) -> int:
-    """Count construction steps in a geometry envelope (`formation.steps` or `events`)."""
-    sc = envelope.get("scene3d") if isinstance(envelope, dict) else None
+    """Count construction steps in a geometry envelope's active scene (`formation.steps` or `events`)."""
+    sc = _active_scene3d_from_envelope(envelope)
     if isinstance(sc, dict):
         formation = sc.get("formation")
         if isinstance(formation, dict) and isinstance(formation.get("steps"), list) and formation["steps"]:
@@ -421,7 +434,7 @@ def validate_refreshed_geometry_envelope(payload: dict[str, Any]) -> tuple[bool,
     env = payload.get("envelope")
     if not isinstance(env, dict):
         return False, "MISSING_ENVELOPE"
-    sc = env.get("scene3d")
+    sc = _active_scene3d_from_envelope(env)
     if not isinstance(sc, dict) or not isinstance(sc.get("objects"), list) or not sc["objects"]:
         return False, "MISSING_SCENE3D"
     from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity

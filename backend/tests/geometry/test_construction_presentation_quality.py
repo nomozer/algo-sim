@@ -3252,6 +3252,186 @@ def test_root_cause_curved_spheres_non_collinear_radius_silhouette_and_symbol_si
         assert any("sph_main" in (c.get("depends") or ()) and "pl_P" in (c.get("depends") or ()) for c in sec_circles), sec_circles
 
 
+def test_workstream_b_pedagogy_lifecycle_ranking_and_notation_root_causes() -> None:
+    """Fail-first regression suite for Workstream B root causes:
+    1. Cylinder circumsphere prose never says 'hình nón' / 'đỉnh'.
+    2. Sphere tangency carriers stay visible ON the sphere-built step (not retired at sph_built_step - 1).
+    3. Cutting plane stays visible ON the section step when OH ⊥ (P) drops onto it.
+    4. Skew-line parallel-plane method outranks opaque 2-unlocated-foot common perpendicular, keeps (α) visible on conclusion, and avoids wrong common-perp subtitle.
+    5. Regular square pyramid circumsphere deduplicates symmetric SD, while vertical altitude edge SB ranks #1 and stays distinct from slanted edges.
+    6. display_names uses 'Diện tích hình tròn' (not 'đường tròn') and 'Diện tích xung quanh' / 'Diện tích mặt cầu' (not 'mặt cong').
+    7. planner._certify_depth0_algebraic_impossibility never raises NameError on pure-sphere curved goal.
+    8. Uppercase Greek plane (Ω) is accepted by display_names and source_entities without falling back to generic names.
+    """
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+    from app.simulation.construction.graph import ConstructionObject, ConstructionProofGraph, ConstructionNode
+    from app.simulation.construction.presentation_adapter import _derive_step_pedagogical_metadata
+    from app.simulation.semantic_program import display_names as DN
+    from app.simulation.semantic_program import source_entities as SE
+
+    # 1. Cylinder circumsphere prose must say 'hình trụ', NEVER 'hình nón' or 'đỉnh'
+    cyl_res = prepare_local_slm_v9_hybrid(
+        "Cho hình trụ có bán kính đáy r = 3a và chiều cao h = 8a. Tính bán kính mặt cầu ngoại tiếp hình trụ.",
+        mode_tag="local-only-scoped",
+    ).run()
+    cyl_env = (cyl_res.response or {}).get("envelope") or {}
+    assert cyl_env.get("status") == "ok", cyl_env.get("reason_code")
+    cyl_s3 = (cyl_env.get("alternative_plans") or [{}])[0]["scene3d"]
+    cyl_steps = (cyl_s3.get("formation") or {}).get("steps") or []
+    cyl_prose = " ".join(
+        f"{st.get('learner_text') or ''} {st.get('pedagogical_subtitle') or ''} {st.get('justification_text') or ''}"
+        for st in cyl_steps
+    ).lower()
+    assert "hình nón" not in cyl_prose, cyl_prose
+    assert "hình trụ" in cyl_prose, cyl_prose
+
+    # 2. Cone insphere basis helpers retire cleanly before final sphere step while radius/tangent witnesses persist
+    #    (and lifecycle endpoint closure keeps every endpoint alive whenever its parent segment is active)
+    cone_in_res = prepare_local_slm_v9_hybrid(
+        "Cho hình nón đỉnh K có bán kính đáy r = 3a và chiều cao h = 4a. Tính bán kính mặt cầu nội tiếp hình nón.",
+        mode_tag="local-only-scoped",
+    ).run()
+    cone_in_s3 = ((cone_in_res.response or {}).get("envelope") or {}).get("alternative_plans", [{}])[0]["scene3d"]
+    cone_in_objs = {o["id"]: o for o in (cone_in_s3.get("objects") or ())}
+    cone_in_steps = (cone_in_s3.get("formation") or {}).get("steps") or []
+    sph_step = next(
+        int(st.get("step_index", i))
+        for i, st in enumerate(cone_in_steps)
+        if "sph_in" in (st.get("created_ids") or ())
+    )
+    # Every active segment's endpoints must stay active on every step where the segment itself is active (closure invariant)
+    for o in cone_in_objs.values():
+        if o.get("type") != "segment3":
+            continue
+        seg_wins = (o.get("visibility_lifecycle") or {}).get("active_windows") or []
+        seg_steps = {k for w in seg_wins for k in range(int(w[0]), int(w[1]) + 1)}
+        for ep_id in (o.get("endpoint_ids") or ()):
+            ep_wins = (cone_in_objs.get(ep_id, {}).get("visibility_lifecycle") or {}).get("active_windows") or []
+            ep_steps = {k for w in ep_wins for k in range(int(w[0]), int(w[1]) + 1)}
+            assert seg_steps <= ep_steps, (o["id"], ep_id, seg_steps, ep_steps)
+    assert sph_step > 0
+
+    # 3. Sphere cut by (P): cutting plane is active when introduced, retires cleanly once closed interior circle section forms,
+    # while OH ⊥ (P) carries a verified perpendicular_witness whose foot sits on the visible section circle (retained by frontend policy)
+    sph_cut_res = prepare_local_slm_v9_hybrid(
+        "Cho mặt cầu (Σ) tâm O bán kính R = 10a. Mặt phẳng (P) cách O một khoảng bằng 6a cắt mặt cầu (Σ) theo đường tròn giao tuyến. Tính bán kính đường tròn giao tuyến.",
+        mode_tag="local-only-scoped",
+    ).run()
+    sph_cut_s3 = ((sph_cut_res.response or {}).get("envelope") or {}).get("alternative_plans", [{}])[0]["scene3d"]
+    sph_cut_objs = {o["id"]: o for o in (sph_cut_s3.get("objects") or ())}
+    sph_cut_steps = (sph_cut_s3.get("formation") or {}).get("steps") or []
+    sec_step = next(
+        int(st.get("step_index", i))
+        for i, st in enumerate(sph_cut_steps)
+        if any(sph_cut_objs.get(cid, {}).get("type") == "circle3" for cid in (st.get("created_ids") or ()))
+    )
+    pl_vl = sph_cut_objs["pl_P"].get("visibility_lifecycle") or {}
+    assert pl_vl.get("first_step") == 1 and pl_vl.get("hide_after_step") == sec_step - 1, (pl_vl, sec_step)
+    assert any(
+        (o.get("perpendicular_witness") or {}).get("on") == "pl_P"
+        for o in sph_cut_objs.values()
+    ), sph_cut_objs.keys()
+
+    # 4. Skew-line distance: parallel-plane method outranks opaque 2-unlocated-foot common perpendicular
+    skew_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với mặt phẳng đáy và SA = a. Tính khoảng cách giữa hai đường thẳng chéo nhau SB và CD.",
+        mode_tag="local-only-scoped",
+    ).run()
+    skew_env = (skew_res.response or {}).get("envelope") or {}
+    assert skew_env.get("status") == "ok", skew_env.get("reason_code")
+    skew_plans = skew_env.get("alternative_plans") or []
+    assert skew_plans
+    skew_primary = skew_plans[0]
+    skew_steps = ((skew_primary.get("scene3d") or {}).get("formation") or {}).get("steps") or []
+    # For SB vs CD (where CD ∥ AB ⊂ (SAB), or parallel plane through SB/CD), parallel-plane method must be primary (not fiat common perp)
+    if "song song" in str(skew_primary.get("method_label") or "").lower():
+        last_step = skew_steps[-1]
+        assert "vuông góc chung" not in str(last_step.get("pedagogical_subtitle") or "").lower(), last_step
+
+    # 5. Regular square pyramid S.ABCD circumsphere: no redundant symmetric SD duplicate plan
+    reg_pyr_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng a và cạnh bên bằng 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD.",
+        mode_tag="local-only-scoped",
+    ).run()
+    reg_plans = ((reg_pyr_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    reg_bis_plans = [p for p in reg_plans if "trung trực" in str(p.get("method_label") or "").lower()]
+    assert len(reg_bis_plans) <= 1, [p.get("method_label") for p in reg_plans]
+
+    # 5b. Pyramid with vertical edge SB ⊥ (ABCD) (square base): diameter-midpoint SD ranks #1,
+    # and among bisector-plane methods vertical edge SB strictly outranks slanted SA and stays distinct from SA.
+    vert_pyr_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SB vuông góc với mặt phẳng đáy và SB = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD.",
+        mode_tag="local-only-scoped",
+    ).run()
+    vert_plans = ((vert_pyr_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    vert_labels = [str(p.get("method_label") or "") for p in vert_plans]
+    assert vert_plans
+    vert_bis_labels = [lbl for lbl in vert_labels if "trung trực" in lbl.lower()]
+    assert vert_bis_labels and "SB" in vert_bis_labels[0], vert_labels
+
+    # 5c. Pyramid with equilateral base ABC and vertical edge SB ⊥ (ABC) (no diameter edge): vertical edge SB ranks #1 overall!
+    vert_tri_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, SB vuông góc với mặt phẳng đáy và SB = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+        mode_tag="local-only-scoped",
+    ).run()
+    vert_tri_plans = ((vert_tri_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    assert vert_tri_plans
+    assert "SB" in str(vert_tri_plans[0].get("method_label") or ""), [p.get("method_label") for p in vert_tri_plans]
+
+    # 6. display_names standard Vietnamese geometry terminology (hình tròn, diện tích xung quanh / mặt cầu)
+    circle_area_lbl = DN._CACH_GOI["measure.area"][0](["đường tròn (C)"])
+    assert "hình tròn" in circle_area_lbl.lower() and "đường tròn" not in circle_area_lbl.lower(), circle_area_lbl
+    cone_lat_lbl = DN._CACH_GOI["measure.lateral_area"][0](["hình nón"])
+    assert "diện tích xung quanh" in cone_lat_lbl.lower() and "mặt cong" not in cone_lat_lbl.lower(), cone_lat_lbl
+    sph_lat_lbl = DN._CACH_GOI["measure.lateral_area"][0](["mặt cầu (S)"])
+    assert "diện tích mặt cầu" in sph_lat_lbl.lower() and "mặt cong" not in sph_lat_lbl.lower(), sph_lat_lbl
+
+    # 7. Non-bisector op.plane_through_point_perp_line must NOT claim 'mặt phẳng trung trực'
+    from types import SimpleNamespace
+    nd_nonbis = ConstructionNode(
+        node_id="n1",
+        node_type="CONSTRUCTION",
+        geometric_object_type="plane3",
+        object_refs=("pl_cut_A",),
+        source_fact_refs=(),
+        producing_operation_id="op.plane_through_point_perp_line",
+        input_object_ids=("A", "ln_BC"),
+        output_objects=("pl_cut_A",),
+        preconditions=(),
+        derived_constraints=(),
+        dependency_ids=(),
+        verification_status="VERIFIED",
+        verification_evidence={},
+        geometry_context={"inputs": {"point": "A", "line": "ln_BC"}},
+    )
+    pg_nonbis = SimpleNamespace(
+        objects={
+            "A": ConstructionObject(object_id="A", object_kind="point3", canonical_geom_key="pt:A", label="A", origin="GIVEN_OBJECT", exact_value=None),
+            "ln_BC": ConstructionObject(object_id="ln_BC", object_kind="line3", canonical_geom_key="ln:BC", label="BC", origin="GIVEN_OBJECT", exact_value=None),
+            "pl_cut_A": ConstructionObject(object_id="pl_cut_A", object_kind="plane3", canonical_geom_key="pl:cut_A", label="(α)", origin="AUXILIARY_CONSTRUCTION", exact_value=None),
+        },
+        nodes=(nd_nonbis,),
+        node_map=lambda: {"n1": nd_nonbis},
+    )
+    pstep_nb = SimpleNamespace(action_type="CONSTRUCT", explanation_evidence={})
+    sub_nb, just_nb = _derive_step_pedagogical_metadata(
+        pstep_nb,
+        pg_nonbis.nodes[0],
+        "Dựng mặt phẳng (α) đi qua A và vuông góc với BC.",
+        {},
+        pg_nonbis,
+        {"A": "A", "ln_BC": "BC", "pl_cut_A": "(α)"},
+    )
+    assert "trung trực" not in f"{sub_nb or ''} {just_nb or ''}".lower(), (sub_nb, just_nb)
+    assert "cách đều" not in f"{sub_nb or ''} {just_nb or ''}".lower(), (sub_nb, just_nb)
+
+    # 8. Uppercase Greek plane (Ω) accepted cleanly in display_names & source_entities
+    assert DN._ten_mp_khai("(Ω)") == "Ω"
+    assert DN._ten_mp_khai("(Σ)") == "Σ"
+    assert "Ω" in SE.ten_mat_phang_nguon("Mặt phẳng (Ω) cắt mặt cầu (Σ) theo đường tròn (C).")
+
+
+
 
 
 

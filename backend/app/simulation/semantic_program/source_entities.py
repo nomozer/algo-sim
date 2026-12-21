@@ -211,7 +211,7 @@ def ky_hieu_toan(ten: str) -> str | None:
 
 
 #: Tên một chữ của mặt phẳng viết trong ngoặc: `(P)`, `(Q′)`, `(α)`. `(ABC)` là mặt gọi qua điểm, không phải tên.
-_TEN_MP_PAT = r"\(\s*((?:[A-Z][0-9₀-₉]*|[α-ω])['’′]?)\s*\)"
+_TEN_MP_PAT = r"\(\s*((?:[A-Z][0-9₀-₉]*|[α-ωΑ-Ω])['’′]?)\s*\)"
 _TEN_MP_NGOAC = re.compile(_TEN_MP_PAT)
 _NON_PLANE_NGOAC = re.compile(
     r"(?:mặt\s+cầu|khối\s+cầu|hình\s+cầu|đường\s+tròn(?:\s+(?:thiết\s+diện|giao\s+tuyến|lớn|đáy))?"

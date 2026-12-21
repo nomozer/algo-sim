@@ -150,17 +150,17 @@ _STANDALONE_GOAL_RE = re.compile(
 )
 
 _AXIAL_SECTION_RE = re.compile(
-    r"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+(?:đi\s+)?qua\s+trục(?:\s+của\s+(?:hình|khối)\s+(?:nón|trụ))?\s+cắt\s+(?:hình|khối)\s+(?:trụ|nón)(?:\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện\s+là\s+(?:một\s+)?)?(?:hình\s+chữ\s+nhật|hình\s+vuông|tam\s+giác[^.?!]*)|thiết\s+diện))?\s*[.?!]?\s*$",
+    r"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\))?\s+(?:đi\s+)?qua\s+trục(?:\s+của\s+(?:hình|khối)\s+(?:nón|trụ))?\s+cắt\s+(?:hình|khối)\s+(?:trụ|nón)(?:\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện\s+là\s+(?:một\s+)?)?(?:hình\s+chữ\s+nhật|hình\s+vuông|tam\s+giác[^.?!]*)|thiết\s+diện))?\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
 _CONE_RATIO_SECTION_RE = re.compile(
-    r"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+(?:đi\s+)?qua\s+trung\s+điểm(?:\s+của)?\s+đường\s+cao\s+[A-Z0-9']+\s+và\s+song\s+song\s+với\s+đáy\s+cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+(?:một\s+)?(?:thiết\s+diện\s+là\s+(?:một\s+)?)?đường\s+tròn\s*[.?!]?\s*$",
+    r"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\))?\s+(?:đi\s+)?qua\s+trung\s+điểm(?:\s+của)?\s+đường\s+cao\s+[A-Z0-9']+\s+và\s+song\s+song\s+với\s+đáy\s+cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+(?:một\s+)?(?:thiết\s+diện\s+là\s+(?:một\s+)?)?đường\s+tròn\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
 _CURVED_PAR_DIST_SECTION_RE = re.compile(
-    rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+"
+    rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\))?\s+"
     rf"song\s+song\s+với\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy\s+và\s+"
     rf"cách\s+(?P<ref>đáy|đỉnh(?:\s+(?P<ap>[A-Z][0-9]*'*))?)(?:\s+một\s+khoảng)?(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})\s+"
     rf"cắt\s+(?:hình|khối)\s+(?:nón|trụ)\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện\s+là\s+(?:một\s+)?)?đường\s+tròn(?:\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?)\s*[.?!]?\s*$",
@@ -168,7 +168,7 @@ _CURVED_PAR_DIST_SECTION_RE = re.compile(
 )
 
 _CURVED_PAR_DIST_SECTION_PASSIVE_RE = re.compile(
-    rf"^\s*Cắt\s+(?:hình|khối)\s+(?:nón|trụ)(?:\s+(?-i:[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))?\s+bởi\s+(?:một\s+)?mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+"
+    rf"^\s*Cắt\s+(?:hình|khối)\s+(?:nón|trụ)(?:\s+(?-i:[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))?\s+bởi\s+(?:một\s+)?mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\))?\s+"
     rf"song\s+song\s+với\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy\s+và\s+"
     rf"cách\s+(?P<ref>đáy|đỉnh(?:\s+(?P<ap>[A-Z][0-9]*'*))?)(?:\s+một\s+khoảng)?(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})\s*[.?!]?\s*$",
     re.IGNORECASE,
@@ -192,7 +192,7 @@ _CONE_DIAM_SECTION_GOAL_PLANE_RE = re.compile(
 # a cylinder's plane parallel to its axis (mirrors `registry._CAU_MAT_CAT` "parallel_axis" + "axis_distance" + "cuts")
 _CYL_AXIS_LABEL = r"(?:\s+(?:của\s+)?(?:hình|khối)\s+trụ)?(?:\s+(?-i:(?P<{x}>[A-Z][0-9]*'*)(?P<{y}>[A-Z][0-9]*'*)))?"
 _CYL_PAR_AXIS_SECTION_RE = re.compile(
-    rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?\s+"
+    rf"^\s*(?:(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\))?\s+"
     rf"song\s+song\s+với\s+(?:trục{_CYL_AXIS_LABEL.format(x='x', y='y')}|(?-i:(?P<x3>[A-Z][0-9]*'*)(?P<y3>[A-Z][0-9]*'*)))(?![\w'])\s*(?:,\s*)?(?:và\s+)?"
     rf"cách\s+trục{_CYL_AXIS_LABEL.format(x='x2', y='y2')}(?![\w'])\s+(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?(?P<dist>{_DIM_TOKEN_RE})\s+"
     rf"cắt\s+(?:hình|khối)\s+trụ\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện\s+là\s+(?:một\s+)?)?hình\s+chữ\s+nhật|thiết\s+diện)\s*[.?!]?\s*$",
@@ -208,18 +208,18 @@ _SPHERE_DIST_SECTION_RE = re.compile(
 )
 
 _INLINE_SPHERE_SEC_SPLIT_RE = re.compile(
-    r"(?:\s+và\s+(?P<sec_and>(?:một\s+)?mặt\s+phẳng\s+\([A-Z0-9'α-ω]+\).*)|"
-    r"\s+(?P<sec_bi>bị\s+cắt\s+bởi\s+(?:một\s+)?mặt\s+phẳng\s+\([A-Z0-9'α-ω]+\).*))$",
+    r"(?:\s+và\s+(?P<sec_and>(?:một\s+)?mặt\s+phẳng\s+\([A-Z0-9'α-ωΑ-Ω]+\).*)|"
+    r"\s+(?P<sec_bi>bị\s+cắt\s+bởi\s+(?:một\s+)?mặt\s+phẳng\s+\([A-Z0-9'α-ωΑ-Ω]+\).*))$",
     re.IGNORECASE,
 )
 
 _SPHERE_CENTER_SECTION_RE = re.compile(
-    r"^\s*Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+(?:đi\s+)?qua\s+tâm\s+(?P<cpt>[A-Z][0-9]*'*)\s+cắt\s+(?:mặt|khối)\s+cầu(?:\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?\s+theo\s+một\s+đường\s+tròn(?:\s+(?:giao\s+tuyến|thiết\s+diện))?\s*[.?!]?\s*$",
+    r"^\s*Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\)\s+(?:đi\s+)?qua\s+tâm\s+(?P<cpt>[A-Z][0-9]*'*)\s+cắt\s+(?:mặt|khối)\s+cầu(?:\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?\s+theo\s+một\s+đường\s+tròn(?:\s+(?:giao\s+tuyến|thiết\s+diện))?\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
 _CONE_SPLIT_SUBSOLID_RE = re.compile(
-    r"^\s*(?:(?:Một\s+)?[Mm]ặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+)?[Cc]hia\s+(?:hình|khối)\s+nón"
+    r"^\s*(?:(?:Một\s+)?[Mm]ặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\)\s+)?[Cc]hia\s+(?:hình|khối)\s+nón"
     r"(?:\s+(?P<sn>(?-i:[A-Z][0-9]*'?\.[A-Z][0-9]*'?|\([A-ZΑ-Ω][0-9]*'?\))))?\s+"
     r"thành\s+(?:hai\s+phần\s*:?\s*)?(?:một\s+)?khối\s+nón\s+nhỏ(?:\s+đỉnh\s+(?P<ap>[A-Z][0-9]*'*))?"
     r"\s+và\s+(?:một\s+)?(?:khối\s+nón\s+cụt|phần\s+còn\s+lại)\s*[.?!]?\s*$",
@@ -280,7 +280,7 @@ _AXIAL_SPH_INLINE_PHRASE_RE = re.compile(
 )
 
 _SECTION_RATIO_MO_RE = re.compile(
-    r"^\s*(?:(?:cho|gọi)\s+)?(?:một\s+)?mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ω]+)\))?",
+    r"^\s*(?:(?:cho|gọi)\s+)?(?:một\s+)?mặt\s+phẳng(?:\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\))?",
     re.IGNORECASE,
 )
 

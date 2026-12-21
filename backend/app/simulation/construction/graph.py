@@ -488,23 +488,30 @@ def validate_construction_graph(
 
 
 MACHINE_ID_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b")
-_TEXTBOOK_POINT = re.compile(r"^[A-Z][0-9]*['′]*$")
-_POINT_TOKEN = re.compile(r"[A-Z][0-9]*['′]*")
+_TEXTBOOK_POINT = re.compile(r"^[A-Z](?:_[0-9]+|[0-9₀-₉]*)['′]*$")
+_POINT_TOKEN = re.compile(r"[A-Z](?:_[0-9]+|[0-9₀-₉]*)['′]*")
 _FREE_POINT_LETTERS = "HKIMNEFGOJLPQRTUVXYZW"
 
 
 _GIVEN_PLANE_SYM_RE = re.compile(r"\(([A-Za-z0-9'′α-ωΑ-Ω]+)\)")
 _SINGLE_PLANE_SYM_RE = re.compile(r"\(([PQRSα-ωΑ-Ω][0-9'′]*)\)")
 _CONTEXT_PLANE_SYM_RE = re.compile(r"(?:mặt\s+phẳng|mp|cắt[^.]{0,30}bởi)\s*\(([A-Za-zα-ωΑ-Ω][0-9'′]*)\)", re.IGNORECASE | re.UNICODE)
-_GIVEN_PLANE_ID_RE = re.compile(r"^pl_([A-Zα-ωΑ-Ω][0-9'′]*|alpha|beta|gamma|delta|Alpha|Beta|Gamma|Delta)$")
-_SPHERE_EXPLICIT_SYM_RE = re.compile(r"\(([A-Za-zΑ-Ωα-ω][0-9'′]*)\)")
-_CONTEXT_SPHERE_SYM_RE = re.compile(r"(?:mặt|khối)\s+cầu\s*\(([A-Za-zΑ-Ωα-ω][0-9'′]*)\)", re.IGNORECASE | re.UNICODE)
+_GIVEN_PLANE_ID_RE = re.compile(
+    r"^pl_([A-Zα-ωΑ-Ω][0-9₀-₉'′]*|alpha|beta|gamma|delta|sigma|omega|pi|phi|lambda|Alpha|Beta|Gamma|Delta|Sigma|Omega|Pi|Phi|Lambda)$"
+)
+_SPHERE_EXPLICIT_SYM_RE = re.compile(r"\(([A-Za-zΑ-Ωα-ω][0-9₀-₉'′]*)\)")
+_CONTEXT_SPHERE_SYM_RE = re.compile(r"(?:mặt|khối)\s+cầu\s*\(([A-Za-zΑ-Ωα-ω][0-9₀-₉'′]*)\)", re.IGNORECASE | re.UNICODE)
 _SPHERE_CENTER_POOL = ("I", "J", "K", "O")
 _GREEK_PLANE_ID_MAP = {
     "alpha": "α",
     "beta": "β",
     "gamma": "γ",
     "delta": "δ",
+    "sigma": "Σ",
+    "omega": "Ω",
+    "pi": "Π",
+    "phi": "Φ",
+    "lambda": "Λ",
 }
 _POINT_POOL_EXTRA = ("H₁", "K₁", "I₁", "M₁", "N₁", "E₁", "F₁", "G₁", "O₁", "P₁", "Q₁", "R₁")
 _LINE_FREE_POOL = ("d", "d′", "d″", "Δ", "Δ′", "Δ″", "d₁", "d₂", "d₃", "Δ₁")
@@ -1157,6 +1164,7 @@ def _friendly_obj_name(oid: str, names: dict[str, str] | None = None) -> str:
         ("mp_", "mặt phẳng"),
         ("bis_", "mặt phẳng trung trực"),
         ("sph_main", "mặt cầu"),
+        ("sph_in", "mặt cầu nội tiếp"),
         ("sph_", "mặt cầu ngoại tiếp"),
         ("circ_", "đường tròn"),
         ("csolid_", "khối"),
@@ -1520,7 +1528,19 @@ def _friendly_learner_text(
         if goal_kind in ("curved_volume_ratio", "curved_residual_volume"):
             return "Khối nón nhỏ đồng dạng và phần thiết diện song song đáy đã được xác định để đối chiếu tỉ số thể tích."
         if goal_kind in ("curved_circumscribed_sphere_radius", "curved_circumscribed_sphere_surface_area", "curved_circumscribed_sphere_volume"):
-            return "Tâm và bán kính mặt cầu ngoại tiếp hình nón trên trục đối xứng đã được xác định."
+            cs_kind_g = ""
+            if proof_graph is not None:
+                cs_g = next((o for o in proof_graph.objects.values() if o.object_kind == "curved_solid3"), None)
+                cs_kind_g = str(getattr(getattr(cs_g, "exact_value", None), "kind", "") or "")
+            solid_noun_g = "hình trụ" if cs_kind_g == "cylinder" else ("hình nón" if cs_kind_g == "cone" else "khối tròn xoay")
+            return f"Tâm và bán kính mặt cầu ngoại tiếp {solid_noun_g} trên trục đối xứng đã được xác định."
+        if goal_kind in ("curved_inscribed_sphere_radius", "curved_inscribed_sphere_surface_area", "curved_inscribed_sphere_volume"):
+            cs_kind_g = ""
+            if proof_graph is not None:
+                cs_g = next((o for o in proof_graph.objects.values() if o.object_kind == "curved_solid3"), None)
+                cs_kind_g = str(getattr(getattr(cs_g, "exact_value", None), "kind", "") or "")
+            solid_noun_g = "hình trụ" if cs_kind_g == "cylinder" else ("hình nón" if cs_kind_g == "cone" else "khối tròn xoay")
+            return f"Tâm và bán kính mặt cầu nội tiếp {solid_noun_g} trên trục đối xứng đã được xác định."
         if goal_kind == "length_ratio":
             return "Hai đoạn thẳng cần đối chiếu tỉ số độ dài đã được xác định."
         return "Hoàn tất các đối tượng hình học cần khảo sát trên mô hình."
@@ -1661,7 +1681,7 @@ def _friendly_learner_text(
 
     if op_id == "op.plane_through_line_parallel_line":
         hl = inputs_dict.get("host_line") or (in_ids[0] if len(in_ids) > 0 else "")
-        pl = inputs_dict.get("parallel_line") or (in_ids[1] if len(in_ids) > 1 else "")
+        pl = inputs_dict.get("parallel_to_line") or inputs_dict.get("parallel_line") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
         # A plane that IS a face of the solid is already drawn: the student uses that face, nothing is built.
         from app.simulation.geometry import exact as E
@@ -1810,7 +1830,7 @@ def _friendly_learner_text(
     if op_id == "op.deduce_parallel_line_plane_transfer":
         ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
-        pt = inputs_dict.get("point") or (in_ids[2] if len(in_ids) > 2 else "")
+        pt = inputs_dict.get("sample_point") or inputs_dict.get("point") or (in_ids[2] if len(in_ids) > 2 else "")
         return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ∥ {sym(pl)} (điểm quy đổi {sym(pt)}).")
 
     if op_id == "op.deduce_planar_perp_from_perp_plane":
@@ -1850,8 +1870,10 @@ def _friendly_learner_text(
             return _normalize_vi_math_prose(f"{sym(pl)} ⊥ trục cắt {solid_noun} theo thiết diện hình tròn.")
         if sec_type_w == "RECTANGLE_PARALLEL_TO_AXIS":
             return _normalize_vi_math_prose(f"{sym(pl)} ∥ trục cắt {solid_noun} theo thiết diện hình chữ nhật.")
-        if sec_type_w == "TRIANGLE_THROUGH_AXIS":
+        if sec_type_w in ("TRIANGLE_THROUGH_AXIS", "ISOSCELES_TRIANGLE_AXIAL"):
             return _normalize_vi_math_prose(f"{sym(pl)} qua trục cắt {solid_noun} theo thiết diện tam giác cân.")
+        if sec_type_w in ("ISOSCELES_TRIANGLE_THROUGH_APEX", "TRIANGLE_THROUGH_APEX"):
+            return _normalize_vi_math_prose(f"{sym(pl)} qua đỉnh cắt {solid_noun} theo thiết diện tam giác cân tại đỉnh.")
         return _normalize_vi_math_prose(f"Xác định thiết diện khi mặt phẳng {sym(pl)} cắt {solid_noun}.")
 
     if op_id == "op.circumscribed_sphere_cone":

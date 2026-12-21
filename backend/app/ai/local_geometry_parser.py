@@ -252,7 +252,7 @@ _ANGLE_OBJ_PLANE_RE = (
     rf"|\({_PTS3_6}\)"
     rf"|(?:mặt\s+phẳng|mặt\s+bên|mặt|mp)\s+{_PTS3_6}(?![\w'])"
     rf"|(?:mặt\s+phẳng\s+đáy|mặt\s+đáy|đáy)(?:\s*\(?{_PTS3_6}\)?)?(?!\w)"
-    rf"|(?:(?:mặt\s+phẳng|mp)\s*)?\((?:[A-Z]|[α-ω])'?\))"
+    rf"|(?:(?:mặt\s+phẳng|mp)\s*)?\((?:[A-Z]|[α-ωΑ-Ω])'?\))"
 )
 _ANGLE_OBJ_LINE_RE = (
     rf"(?:(?:(?:đường\s+thẳng|cạnh(?:\s+bên|\s+đáy)?|đoạn(?:\s+thẳng)?|tia|đường\s+cao|đường\s+chéo|đường\s+sinh|trục)\s+)?{_PTS2}(?![\w'])"
@@ -285,7 +285,7 @@ def _canon_trig_unit(raw_fn: str) -> str:
 
 _TOKEN_RE = re.compile(
     rf"(?P<solid>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6})"
-    rf"|(?P<plane>\((?:{_PTS3_6}|{_PT}|[α-ω]'?)\))"
+    rf"|(?P<plane>\((?:{_PTS3_6}|{_PT}|[α-ωΑ-Ω]'?)\))"
     rf"|(?P<value>{_VAL})"
     rf"|(?P<op>[⊥∥=])"
     rf"|(?P<label>{_PT}(?:{_PT})*)"
@@ -5873,9 +5873,9 @@ def _parse_geometry_problem_locally_uncached(problem_text: str, t0: float) -> Lo
 
 
 _PLANE_NAME_DEF_RE = re.compile(
-    r"\((?P<n>[A-Z]|[α-ω])'?\)\s+(?:đi\s+qua|qua|chứa)(?!\w)|Gọi\s+\((?P<g>[A-Z]|[α-ω])'?\)\s+là\s+mặt\s+phẳng",
+    r"\((?P<n>[A-Z]|[α-ωΑ-Ω])'?\)\s+(?:đi\s+qua|qua|chứa)(?!\w)|Gọi\s+\((?P<g>[A-Z]|[α-ωΑ-Ω])'?\)\s+là\s+mặt\s+phẳng",
     re.IGNORECASE | re.UNICODE)
-_PLANE_NAME_USE_RE = re.compile(r"\((?P<n>[A-Z]|[α-ω])'?\)", re.UNICODE)
+_PLANE_NAME_USE_RE = re.compile(r"\((?P<n>[A-Z]|[α-ωΑ-Ω])'?\)", re.UNICODE)
 
 
 def _clause_order(clauses: list[ClauseSpan]) -> list[int]:

@@ -376,6 +376,8 @@ def build_and_validate_snapshot_for_user(
         except (ValueError, TypeError):
             scene_raw = None
     if scene_raw is None:
+        from app.ai.response_projection import project_scene3d_for_student
+
         alt_plans = base_env.get("alternative_plans")
         client_scene = client_data.get("scene3d")
         if isinstance(alt_plans, list) and isinstance(client_scene, dict) and client_scene.get("objects"):
@@ -389,15 +391,32 @@ def build_and_validate_snapshot_for_user(
             if client_canonical:
                 for plan in alt_plans:
                     if isinstance(plan, dict) and isinstance(plan.get("scene3d"), dict):
+                        candidates_raw = [plan["scene3d"]]
                         try:
-                            plan_canonical = json.dumps(
-                                plan["scene3d"], ensure_ascii=False, separators=(",", ":"), sort_keys=True
+                            candidates_raw.append(
+                                _scrub_and_validate_json_value(project_scene3d_for_student(plan["scene3d"]))
                             )
-                        except (TypeError, ValueError):
-                            continue
-                        if plan_canonical == client_canonical:
-                            scene_raw = plan["scene3d"]
+                        except Exception:
+                            pass
+                        matched_plan = False
+                        for cand_sc in candidates_raw:
+                            try:
+                                plan_canonical = json.dumps(
+                                    cand_sc, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+                                )
+                            except (TypeError, ValueError):
+                                continue
+                            if plan_canonical == client_canonical:
+                                scene_raw = plan["scene3d"]
+                                matched_plan = True
+                                break
+                        if matched_plan:
                             break
+        if scene_raw is None and isinstance(alt_plans, list):
+            for plan in alt_plans:
+                if isinstance(plan, dict) and isinstance(plan.get("scene3d"), dict) and plan["scene3d"].get("objects"):
+                    scene_raw = plan["scene3d"]
+                    break
         if scene_raw is None:
             scene_raw = base_env.get("scene3d")
     if scene_raw is None:
@@ -495,6 +514,19 @@ def build_and_validate_snapshot_for_user(
         canonical["hybridView"] = hybrid_view
     if route_d_sim:
         canonical["routeDSimulation"] = route_d_sim
+    raw_alt_plans = base_env.get("alternative_plans")
+    if not isinstance(raw_alt_plans, list):
+        raw_alt_plans = client_data.get("alternativePlans")
+    if isinstance(raw_alt_plans, list) and raw_alt_plans:
+        cleaned_alts: list[dict[str, Any]] = []
+        for plan in raw_alt_plans[:6]:
+            if isinstance(plan, dict) and isinstance(plan.get("scene3d"), dict) and plan["scene3d"].get("objects"):
+                try:
+                    cleaned_alts.append(_scrub_and_validate_json_value(plan))
+                except SnapshotValidationError:
+                    continue
+        if cleaned_alts:
+            canonical["alternativePlans"] = cleaned_alts
     if step_overrides:
         canonical["stepOverrides"] = step_overrides
     if presentation:

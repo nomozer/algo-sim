@@ -1374,7 +1374,7 @@ def build_grammar_for_source(problem_text: str) -> str:
     )
     # Dynamic r2 GBNF allocates up to 2 solids (s1..s2) and up to 2 derived sections (sec1..sec2).
     section_mentions = len(re.findall(r"(?:thiết\s+diện|mặt\s+cắt)", low))
-    distinct_plane_tokens = set(re.findall(r"\(([A-Zα-ω][A-Z0-9'α-ω]*)\)", norm_src))
+    distinct_plane_tokens = set(re.findall(r"\(([A-Zα-ωΑ-Ω][A-Z0-9'α-ωΑ-Ω]*)\)", norm_src))
     is_multi_section = (
         any(
             w in low

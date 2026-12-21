@@ -3333,14 +3333,45 @@ def _derive_step_pedagogical_metadata(
         )
         if is_pure_sphere_goal and gk in ("curved_solid_volume", "curved_solid_surface_area", "curved_solid_lateral_area"):
             return None, None
+        has_common_perp_op = bool(
+            proof_graph and any(n.producing_operation_id == "op.common_perpendicular_skew_lines" for n in proof_graph.nodes)
+        )
+        cs_sub_kind = ""
+        if proof_graph is not None:
+            cs_sub_obj = next((o for o in proof_graph.objects.values() if o.object_kind == "curved_solid3"), None)
+            cs_sub_kind = str(getattr(getattr(cs_sub_obj, "exact_value", None), "kind", "") or "")
+        curved_sub_noun = "hình trụ" if cs_sub_kind == "cylinder" else ("hình nón" if cs_sub_kind == "cone" else "khối tròn xoay")
         sub_by_goal = {
             "distance_point_plane": "Dùng đoạn vuông góc vừa dựng để xác định khoảng cách từ điểm tới mặt phẳng.",
             "distance_point_line": "Dùng đoạn vuông góc hạ tới đường thẳng để xác định khoảng cách.",
-            "distance_skew_lines": "Độ dài đoạn vuông góc chung là khoảng cách giữa hai đường thẳng chéo nhau.",
+            "distance_skew_lines": (
+                "Độ dài đoạn vuông góc chung là khoảng cách giữa hai đường thẳng chéo nhau."
+                if has_common_perp_op
+                else "Khoảng cách giữa hai đường thẳng chéo nhau bằng khoảng cách từ một điểm thuộc đường này tới mặt phẳng phụ song song chứa đường kia."
+            ),
             "angle_line_plane": "Góc giữa đường thẳng và mặt phẳng là góc giữa đường thẳng và hình chiếu vuông góc của nó.",
             "angle_plane_plane": "Góc giữa hai mặt phẳng bằng góc giữa hai tia cùng vuông góc giao tuyến tại một điểm (hoặc góc kề bù nếu góc nhị diện tù).",
             "circumscribed_sphere_radius": "Bán kính mặt cầu ngoại tiếp là khoảng cách từ tâm cách đều đến các đỉnh của khối.",
-            "curved_circumscribed_sphere_radius": "Bán kính mặt cầu ngoại tiếp hình nón bằng khoảng cách từ tâm trên trục tới đỉnh hoặc vành đáy.",
+            "curved_circumscribed_sphere_radius": (
+                "Bán kính mặt cầu ngoại tiếp hình trụ bằng khoảng cách từ trung điểm trục tới một điểm trên đường tròn đáy."
+                if cs_sub_kind == "cylinder"
+                else f"Bán kính mặt cầu ngoại tiếp {curved_sub_noun} bằng khoảng cách từ tâm trên trục tới đỉnh hoặc vành đáy."
+            ),
+            "curved_circumscribed_sphere_surface_area": (
+                f"Diện tích mặt cầu ngoại tiếp {curved_sub_noun} được xác định từ bán kính mặt cầu ngoại tiếp vừa dựng."
+            ),
+            "curved_circumscribed_sphere_volume": (
+                f"Thể tích khối cầu ngoại tiếp {curved_sub_noun} được xác định từ bán kính mặt cầu ngoại tiếp vừa dựng."
+            ),
+            "curved_inscribed_sphere_radius": (
+                f"Bán kính mặt cầu nội tiếp {curved_sub_noun} bằng khoảng cách từ tâm trên trục tới các mặt tiếp xúc."
+            ),
+            "curved_inscribed_sphere_surface_area": (
+                f"Diện tích mặt cầu nội tiếp {curved_sub_noun} được xác định từ bán kính mặt cầu nội tiếp vừa dựng."
+            ),
+            "curved_inscribed_sphere_volume": (
+                f"Thể tích khối cầu nội tiếp {curved_sub_noun} được xác định từ bán kính mặt cầu nội tiếp vừa dựng."
+            ),
             "sphere_plane_section_area": "Liên hệ R, khoảng cách d và bán kính đường tròn giao tuyến r qua định lý Pitago.",
             "solid_volume": "Thể tích được xác định từ diện tích đáy và chiều cao tương ứng của khối đa diện.",
             "section_area": "Tổng hợp hình dạng và kích thước các cạnh của đa giác thiết diện vừa khép kín.",
@@ -3420,10 +3451,22 @@ def _derive_step_pedagogical_metadata(
             "Trục đường tròn ngoại tiếp đi qua tâm đường tròn ngoại tiếp đáy và vuông góc mặt đáy nên mọi điểm trên trục đều có khoảng cách bằng nhau tới các đỉnh đáy.",
         )
     if op_id == "op.plane_through_point_perp_line":
-        pl_out = _sym(out_ids[0]) if out_ids else "(α)"
-        pt_mid = _sym(str(in_ctx.get("point") or (in_ids[0] if in_ids else "")))
+        out_pl_id = out_ids[0] if out_ids else ""
+        pl_out = _sym(out_pl_id) if out_pl_id else "(α)"
+        pt_oid = str(in_ctx.get("point") or (in_ids[0] if in_ids else ""))
+        pt_mid = _sym(pt_oid)
         ln_oid = str(in_ctx.get("line") or (in_ids[1] if len(in_ids) > 1 else ""))
         ln_sym = _sym(ln_oid)
+        is_bisector_plane = out_pl_id.startswith("bis_") or pt_oid.startswith("M_")
+        if not is_bisector_plane and proof_graph is not None and pt_oid in proof_graph.objects:
+            pt_sup = proof_graph.node_map().get(proof_graph.objects[pt_oid].supporting_node_id or "")
+            if pt_sup is not None and pt_sup.producing_operation_id == "op.midpoint_segment":
+                is_bisector_plane = True
+        if not is_bisector_plane:
+            return (
+                f"Mặt phẳng {pl_out} đi qua {pt_mid or 'điểm đã cho'} và vuông góc với {ln_sym or 'đường thẳng đã cho'}.",
+                f"Vì {pl_out} vuông góc với {ln_sym or 'đường thẳng đã cho'} tại {pt_mid or 'giao điểm'} nên mọi đường thẳng nằm trong {pl_out} đều vuông góc với {ln_sym or 'đường thẳng đó'}.",
+            )
         edge_pts = []
         if proof_graph is not None and ln_oid in proof_graph.objects:
             ln_nd = proof_graph.node_map().get(proof_graph.objects[ln_oid].supporting_node_id or "")
@@ -3457,8 +3500,26 @@ def _derive_step_pedagogical_metadata(
             "Vì mặt cầu nội tiếp tiếp xúc bên trong với mọi mặt của khối đa diện nên khoảng cách từ tâm tới từng mặt bằng nhau và bằng bán kính mặt cầu.",
         )
     if op_id == "op.plane_through_point_parallel_plane":
+        has_curved_only = bool(
+            proof_graph is not None
+            and any(o.object_kind == "curved_solid3" for o in proof_graph.objects.values())
+            and not any(o.object_kind == "solid3" for o in proof_graph.objects.values())
+        )
+        if has_curved_only:
+            return (
+                "Mặt phẳng song song mặt đáy (vuông góc trục) cắt khối tròn xoay theo thiết diện hình tròn.",
+                "Mặt phẳng song song mặt đáy vuông góc với trục đối xứng nên giao tuyến với mặt xung quanh là một đường tròn.",
+            )
+        ref_pl_id = str(in_ctx.get("plane") or (in_ids[1] if len(in_ids) > 1 else ""))
+        is_base_ref = ref_pl_id.startswith(("pl_base", "mp_day", "day_"))
+        if is_base_ref:
+            return (
+                "Mặt phẳng song song đáy cắt các mặt bên theo giao tuyến song song cạnh đáy.",
+                "Hai mặt phẳng song song bị cắt bởi một mặt phẳng thứ ba tạo thành các giao tuyến đôi một song song.",
+            )
+        ref_pl_sym = _sym(ref_pl_id)
         return (
-            "Mặt phẳng song song đáy cắt các mặt bên theo giao tuyến song song cạnh đáy.",
+            f"Mặt phẳng song song với {ref_pl_sym or 'mặt phẳng đã cho'} cắt các mặt liên quan theo các giao tuyến song song tương ứng.",
             "Hai mặt phẳng song song bị cắt bởi một mặt phẳng thứ ba tạo thành các giao tuyến đôi một song song.",
         )
     if op_id == "op.plane_through_line_parallel_line":
@@ -3506,7 +3567,7 @@ def _derive_step_pedagogical_metadata(
     if op_id == "op.deduce_parallel_line_plane_transfer":
         ln_s = _sym(in_ctx.get("line") or (in_ids[0] if len(in_ids) > 0 else ""))
         pl_s = _sym(in_ctx.get("plane") or (in_ids[1] if len(in_ids) > 1 else ""))
-        pt_s = _sym(in_ctx.get("point") or (in_ids[2] if len(in_ids) > 2 else ""))
+        pt_s = _sym(in_ctx.get("sample_point") or in_ctx.get("point") or (in_ids[2] if len(in_ids) > 2 else ""))
         return (
             f"Chuyển khoảng cách từ đường thẳng {ln_s} về khoảng cách từ điểm {pt_s} tới mặt phẳng {pl_s}.".strip(),
             f"Vì {ln_s or 'đường thẳng'} song song với mặt phẳng {pl_s} nên mọi điểm thuộc {ln_s or 'nó'} đều có khoảng cách tới {pl_s or 'mặt phẳng'} bằng nhau.",
@@ -3516,9 +3577,16 @@ def _derive_step_pedagogical_metadata(
             mp_nd = proof_graph.objects.get(in_ids[1])
             src_nd = proof_graph.node_map().get(mp_nd.supporting_node_id or "") if mp_nd else None
             if src_nd is not None and src_nd.producing_operation_id == "op.plane_through_point_parallel_plane":
+                par_ref_id = str(((src_nd.geometry_context or {}).get("inputs") or {}).get("plane") or (src_nd.input_object_ids[1] if len(src_nd.input_object_ids) > 1 else ""))
+                if par_ref_id.startswith(("pl_base", "mp_day", "day_")):
+                    return (
+                        "Giao tuyến trên từng mặt bên song song với cạnh đáy tương ứng.",
+                        "Do mặt phẳng cắt song song với đáy nên trên từng mặt bên, giao tuyến đi qua giao điểm đã biết và song song với cạnh đáy tương ứng.",
+                    )
+                par_ref_sym = _sym(par_ref_id)
                 return (
-                    "Giao tuyến trên từng mặt bên song song với cạnh đáy tương ứng.",
-                    "Do mặt phẳng cắt song song với đáy nên trên từng mặt bên, giao tuyến đi qua giao điểm đã biết và song song với cạnh đáy tương ứng.",
+                    f"Giao tuyến trên từng mặt song song với giao tuyến tương ứng trên {par_ref_sym or 'mặt phẳng song song'}.",
+                    "Do mặt phẳng cắt song song với mặt phẳng đã cho nên giao tuyến trên mỗi mặt cắt đồng thời hai mặt phẳng đó đôi một song song.",
                 )
         return (
             "Xác định giao điểm trên các cạnh liên quan rồi nối đoạn nằm cùng một mặt để khép kín đa giác thiết diện.",
@@ -3538,13 +3606,19 @@ def _derive_step_pedagogical_metadata(
                 "Mặt phẳng song song trục cắt hình trụ theo thiết diện hình chữ nhật có hai cạnh là đường sinh.",
                 "Vì mặt phẳng cắt song song với trục hình trụ nên giao tuyến với hai đáy là hai dây cung song song bằng nhau và với mặt xung quanh là hai đường sinh.",
             )
-        if sec_kind in ("ISOSCELES_TRIANGLE_AXIAL", "TRIANGLE_THROUGH_APEX"):
+        if sec_kind in ("ISOSCELES_TRIANGLE_AXIAL", "TRIANGLE_THROUGH_AXIS", "ISOSCELES_TRIANGLE_THROUGH_APEX", "TRIANGLE_THROUGH_APEX"):
             return (
                 "Mặt phẳng qua đỉnh cắt hình nón theo thiết diện tam giác cân có hai cạnh bên là đường sinh.",
                 "Vì mọi đường sinh của hình nón bằng nhau nên giao tuyến với mặt xung quanh là hai cạnh bên bằng nhau, tạo tam giác cân tại đỉnh.",
             )
+        solid_kind_s = str(getattr(csec_val, "solid_kind", "") or "")
+        if solid_kind_s == "cone":
+            return (
+                "Thiết diện là phần giao của mặt phẳng cắt với mặt xung quanh và mặt đáy của hình nón.",
+                None,
+            )
         return (
-            "Thiết diện là phần giao của mặt phẳng cắt với mặt xung quanh và các đáy của khối tròn xoay.",
+            "Thiết diện là phần giao của mặt phẳng cắt với mặt xung quanh và các mặt đáy của khối tròn xoay.",
             None,
         )
     if op_id == "op.midpoint_segment":
@@ -3650,8 +3724,9 @@ def _synthesize_aux_plane_obj(
     lbl = str(spec["label"])
     vids = [str(x) for x in spec["vertex_ids"]]
     is_solid_face = bool(spec.get("is_solid_face"))
+    is_base_face = bool(spec.get("is_base_face"))
     all_names[pl_id] = lbl
-    role_prefix = "Mặt bên" if is_solid_face else "Mặt phẳng phụ"
+    role_prefix = "Mặt đáy" if is_base_face else ("Mặt" if is_solid_face else "Mặt phẳng phụ")
     return {
         "id": pl_id,
         "label": f"{role_prefix} {lbl}",
@@ -5484,13 +5559,19 @@ def compile_proof_graph_to_scene3d(
                         vw_sym = f"{_norm_disp(v_h, all_names)}{_norm_disp(w_h, all_names)}"
                         sh_sym = f"{_norm_disp(sh_a, all_names)}{_norm_disp(sh_b, all_names)}"
                         u_sym_c = _norm_disp(u_k, all_names)
+                        vw_ext = (t_vw < 0 or t_vw > 1)
+                        sh_ext = (t_sh < 0 or t_sh > 1)
+                        uk_ext = (t_uk < 0 or t_uk > 1)
+                        vw_verb = f"kéo dài {vw_sym}" if vw_ext else f"nối {vw_sym}"
+                        sh_phrase = f"kéo dài {sh_sym}" if sh_ext else sh_sym
+                        up_phrase = f"nối {u_sym_c}{p_sym_c} kéo dài" if uk_ext else f"nối {u_sym_c}{p_sym_c}"
                         if p_is_new:
                             b_title = (
-                                f"Trong {f_host['label']}, kéo dài {vw_sym} cắt {sh_sym} tại {p_sym_c}; "
-                                f"trong {f_tgt['label']}, nối {u_sym_c}{p_sym_c} cắt {e_sym_c} tại {pt_sym}; nối {segs_str}."
+                                f"Trong {f_host['label']}, {vw_verb} cắt {sh_phrase} tại {p_sym_c}; "
+                                f"trong {f_tgt['label']}, {up_phrase} cắt {e_sym_c} tại {pt_sym}; nối {segs_str}."
                             )
                         else:
-                            b_title = f"Trong {f_tgt['label']}, nối {u_sym_c}{p_sym_c} cắt {e_sym_c} tại {pt_sym}; nối {segs_str}."
+                            b_title = f"Trong {f_tgt['label']}, {up_phrase} cắt {e_sym_c} tại {pt_sym}; nối {segs_str}."
                         b_sub = (
                             f"{p_sym_c} thuộc cả {cut_sym} và {f_tgt['label']} nên đường thẳng {u_sym_c}{p_sym_c} cắt cạnh {e_sym_c} tại {pt_sym}."
                         )
@@ -5570,8 +5651,25 @@ def compile_proof_graph_to_scene3d(
                         # Helper chord c_k -> cand_target passing through k_id_b in pi1, plus bounded diagonal plane pi1.
                         # Record causal dependency on auxiliary intersection K ONLY on the non-authoritative helper segment s_mh
                         # (never on authoritative cand_target, preserving the authoritative-object dependency boundary).
+                        ck_raw = points_rat_map.get(c_k_b)
+                        tgt_raw = points_rat_map.get(cand_target)
+                        diag_ext = True
+                        if ck_raw is not None and tgt_raw is not None and k_pt_v is not None:
+                            ck_v = E.Vec3(*ck_raw) if not isinstance(ck_raw, E.Vec3) else ck_raw
+                            tgt_v = E.Vec3(*tgt_raw) if not isinstance(tgt_raw, E.Vec3) else tgt_raw
+                            d_ck_k = k_pt_v - ck_v
+                            d_ck_t = tgt_v - ck_v
+                            den_dk = d_ck_k.dot(d_ck_k)
+                            if den_dk != 0:
+                                t_diag = Fraction(d_ck_t.dot(d_ck_k), den_dk)
+                                diag_ext = (t_diag < 0 or t_diag > 1)
+                        diag_seg_lbl = (
+                            f"Đường dựng phụ {ck_s_b}{k_sym_b} kéo dài tới {pt_sym}"
+                            if diag_ext
+                            else f"Đường dựng phụ {ck_s_b}{k_sym_b} tới {pt_sym}"
+                        )
                         s_mh, n_mh = _ensure_sec_aux_seg(
-                            c_k_b, cand_target, f"Đường dựng phụ {ck_s_b}{k_sym_b} kéo dài tới {pt_sym}",
+                            c_k_b, cand_target, diag_seg_lbl,
                             aux_kind="section_ray_extension",
                         )
                         if n_mh:
@@ -5583,7 +5681,8 @@ def compile_proof_graph_to_scene3d(
                         pl1_id, pl1_new = _ensure_sec_aux_plane([s_id_b, v1_b, v3_b], pi1_lbl, f"Mặt phẳng chéo phụ {pi1_lbl}")
                         if pl1_id and pl1_new:
                             batch_aux_planes.append(pl1_id)
-                        b_title = f"Trong {pi1_lbl}, nối {ck_s_b}{k_sym_b} kéo dài cắt cạnh {e_sym_b} tại {pt_sym}; nối các đoạn giao tuyến {segs_str}."
+                        diag_act = f"nối {ck_s_b}{k_sym_b} kéo dài" if diag_ext else f"nối {ck_s_b}{k_sym_b}"
+                        b_title = f"Trong {pi1_lbl}, {diag_act} cắt cạnh {e_sym_b} tại {pt_sym}; nối các đoạn giao tuyến {segs_str}."
                         b_sub = f"{pt_sym} là giao điểm của {ck_s_b}{k_sym_b} ⊂ {cut_sym} với cạnh {e_sym_b}."
                         b_just = (
                             f"Vì {ck_s_b} và {k_sym_b} cùng thuộc {cut_sym} và {pi1_lbl} nên {ck_s_b}{k_sym_b} cắt cạnh {e_sym_b} tại điểm chung {pt_sym}; "
@@ -8571,8 +8670,12 @@ def compile_proof_graph_to_scene3d(
                         st_p.get("presentation_role") == "OBSERVATION"
                         or st_p.get("semantic_kind") == "FINAL_RESULT"
                     )
+                    is_skew_par_plane = prod_op in (
+                        "op.plane_through_line_parallel_line",
+                        "op.plane_through_point_parallel_two_lines",
+                    )
                     mentions_pl = False
-                    if not is_passive_obs:
+                    if not is_passive_obs or is_skew_par_plane:
                         step_prose = " ".join(
                             str(st_p.get(k_p) or "")
                             for k_p in ("learner_text", "pedagogical_subtitle", "justification_text")
@@ -8701,7 +8804,11 @@ def compile_proof_graph_to_scene3d(
             # First contiguous active span from first_step through hide_after; a genuine disjoint reactivation must occur at >= hide_after + 2
             span0_end = max(first_step, hide_after)
             excluded_reactivation_steps: set[int] = set()
-            if lifecycle_reason in ("retired_after_circumsphere_built", "retired_after_insphere_built") and sph_built_step is not None:
+            if (
+                lifecycle_reason in ("retired_after_circumsphere_built", "retired_after_insphere_built")
+                and sph_built_step is not None
+                and hide_after < sph_built_step
+            ):
                 excluded_reactivation_steps.add(sph_built_step)
             if lifecycle_reason == "retired_after_sphere_formed":
                 owner_sph_id = str(o.get("sphere_owner_id") or "")
@@ -8713,7 +8820,7 @@ def compile_proof_graph_to_scene3d(
                 if owner_sph_step is not None:
                     excluded_reactivation_steps.add(owner_sph_step)
             if lifecycle_reason == "retired_after_section_formed" and not has_exterior_ext:
-                excluded_reactivation_steps.update(sec_s for _, sec_s, _ in section_obj_steps)
+                excluded_reactivation_steps.update(sec_s for _, sec_s, _ in section_obj_steps if hide_after < sec_s)
             if v_role == "solid_face_plane":
                 excluded_reactivation_steps.update(
                     int(st.get("step_index") or 0)
@@ -8820,6 +8927,68 @@ def compile_proof_graph_to_scene3d(
             "pedagogical_role": ped_role_name,
             "lifecycle_reason": lifecycle_reason,
         }
+
+    # Lifecycle endpoint closure: any point serving as an endpoint/vertex of an active segment/polygon/plane
+    # must remain active across every step where that parent segment/polygon is active (prevents retired endpoints
+    # on active tangency/witness segments like `seg_cone_ins_oa_sph_in` -> `cone_ins_rim_A`).
+    required_pt_steps: dict[str, set[int]] = {}
+    for o in scene_objs:
+        if o.get("type") not in ("segment3", "polygon3", "section"):
+            continue
+        vl = o.get("visibility_lifecycle")
+        if not isinstance(vl, dict):
+            continue
+        wins = vl.get("active_windows") or []
+        if not wins:
+            continue
+        parent_steps = {k for w in wins for k in range(int(w[0]), int(w[1]) + 1)}
+        ep_candidates = [*(o.get("endpoint_ids") or ()), *(o.get("vertex_ids") or ())]
+        for ep_id in ep_candidates:
+            ep_obj = obj_map.get(str(ep_id))
+            if ep_obj is not None and ep_obj.get("type") == "point3":
+                required_pt_steps.setdefault(str(ep_id), set()).update(parent_steps)
+    for ep_id, req_steps in required_pt_steps.items():
+        ep_obj = obj_map.get(ep_id)
+        if not ep_obj:
+            continue
+        vl = ep_obj.get("visibility_lifecycle")
+        if not isinstance(vl, dict):
+            continue
+        ep_first = int(vl.get("first_step") or 0)
+        cur_wins = vl.get("active_windows") or []
+        cur_steps = {k for w in cur_wins for k in range(int(w[0]), int(w[1]) + 1)}
+        merged_steps = sorted(s for s in (cur_steps | req_steps) if ep_first <= s <= last_step_idx)
+        if set(merged_steps) == cur_steps:
+            continue
+        new_wins = _coalesce_step_windows(merged_steps)
+        new_hide_after = (
+            None
+            if (new_wins and len(new_wins) == 1 and new_wins[0][1] >= last_step_idx)
+            else (new_wins[0][1] if new_wins else -1)
+        )
+        new_reappear = [k for w in new_wins[1:] for k in range(w[0], w[1] + 1)]
+        vl["active_windows"] = new_wins
+        vl["hide_after_step"] = new_hide_after
+        vl["reappear_steps"] = new_reappear
+        # Resync formation_steps retired_ids / reappear_ids for this point
+        for st_f in formation_steps:
+            if ep_id in (st_f.get("retired_ids") or ()):
+                st_f["retired_ids"] = [x for x in st_f["retired_ids"] if x != ep_id]
+            if ep_id in (st_f.get("reappear_ids") or ()):
+                st_f["reappear_ids"] = [x for x in st_f["reappear_ids"] if x != ep_id]
+        if new_wins:
+            ep_union = set(merged_steps)
+            for w_tail in new_wins[1:]:
+                if 0 <= w_tail[0] < len(formation_steps):
+                    rl = formation_steps[w_tail[0]].setdefault("reappear_ids", [])
+                    if ep_id not in rl:
+                        rl.append(ep_id)
+            for w in new_wins:
+                ret_s = w[1] + 1
+                if 0 <= ret_s <= last_step_idx and ret_s not in ep_union:
+                    ret_l = formation_steps[ret_s].setdefault("retired_ids", [])
+                    if ep_id not in ret_l:
+                        ret_l.append(ep_id)
 
     for pw_d, dn_vref in deferred_perp_min_step_targets:
         if dn_vref:
@@ -9390,6 +9559,8 @@ def _extract_method_dag_info(
         return [(f"arg{i}", str(oid)) for i, oid in enumerate(nd.input_object_ids or ())]
 
     # 3. 2-round structural role coloring for GIVEN objects (zero raw vertex names, zero coordinates)
+    # Exclude arbitrary 3-vertex subset selection in `op.triangle_circumcenter` from fragmenting symmetric
+    # co-circular base vertices (e.g. A, B, C vs D of regular square pyramid S.ABCD).
     colors: dict[str, Any] = {}
     for oid in given_oids:
         okind = getattr(objs.get(oid), "object_kind", "obj")
@@ -9400,6 +9571,9 @@ def _extract_method_dag_info(
             inc: list[tuple[str, str, tuple[str, ...]]] = []
             for nd in active_nodes:
                 op = str(nd.producing_operation_id or (nd.geometry_context or {}).get("relation_kind") or "")
+                # Arbitrary 3-point sample for a 4+ vertex co-circular base must not split symmetric base vertices.
+                if op == "op.triangle_circumcenter":
+                    continue
                 pairs = _norm_step_inputs(nd)
                 if any(v == oid for _, v in pairs):
                     slots = tuple(sorted(sk for sk, v in pairs if v == oid))
@@ -9589,14 +9763,14 @@ def _infer_plan_method_label(
         nd = op_nodes["op.plane_through_line_parallel_line"][0]
         ctx_in = (nd.geometry_context or {}).get("inputs") or {}
         hl = ctx_in.get("host_line") or (nd.input_object_ids[0] if nd.input_object_ids else "")
-        pl = ctx_in.get("parallel_line") or (nd.input_object_ids[1] if len(nd.input_object_ids) > 1 else "")
+        pl = ctx_in.get("parallel_to_line") or ctx_in.get("parallel_line") or (nd.input_object_ids[1] if len(nd.input_object_ids) > 1 else "")
         h_s, p_s = sym(hl), sym(pl)
         # "chứa SA ∥ CD" reads as "SA ∥ CD"; the relation is between the auxiliary plane and the second line.
         base_lbl = f"Mặt phẳng phụ chứa {h_s}, song song với {p_s}" if h_s and p_s else "Mặt phẳng phụ song song"
     elif "op.deduce_parallel_line_plane_transfer" in ops:
         nd = op_nodes["op.deduce_parallel_line_plane_transfer"][0]
         ctx_in = (nd.geometry_context or {}).get("inputs") or {}
-        pt = sym(ctx_in.get("point") or "")
+        pt = sym(ctx_in.get("sample_point") or ctx_in.get("point") or "")
         base_lbl = f"Chuyển khoảng cách qua đường song song tại {pt}" if pt else "Chuyển khoảng cách qua đường song song"
     elif "op.circumscribed_sphere_cone" in ops:
         base_lbl = "Trục hình nón & mặt cầu ngoại tiếp"
@@ -9616,7 +9790,7 @@ def _infer_plan_method_label(
         base_lbl = "Mặt phẳng song song phụ"
     elif "op.construct_dihedral_linear_angle" in ops:
         nd = op_nodes["op.construct_dihedral_linear_angle"][0]
-        vtx = ((nd.geometry_context or {}).get("params") or {}).get("vertex")
+        vtx = ((nd.geometry_context or {}).get("inputs") or {}).get("vertex") or ((nd.geometry_context or {}).get("params") or {}).get("vertex")
         if "op.project_point_to_line" in ops:
             base_lbl = f"Hạ đường cao tới giao tuyến & dựng góc nhị diện tại {sym(vtx)}" if vtx else "Hạ đường cao tới giao tuyến & dựng góc nhị diện"
         else:
@@ -10368,7 +10542,7 @@ def _extract_clause_subjects_and_roles(clause: str) -> tuple[frozenset[str], fro
     for m in re.finditer(r"d\(\s*[^()]+(?:\([^()]+\))?[^()]*\)", clause):
         symbols.add(_canon_math_token(m.group(0)).lower())
         roles.add("distance")
-    for m in re.finditer(r"\([A-Zαβγ][A-Za-z0-9'₀-₉()]*\)", clause):
+    for m in re.finditer(r"\([A-Zα-ωΑ-Ω][A-Za-z0-9'₀-₉()]*\)", clause):
         symbols.add(_canon_math_token(m.group(0)).lower())
     # Multi-character uppercase segment/polygon tokens (e.g. SA, AB, SH, ABCD, A'B')
     for m in re.finditer(r"(?<![0-9A-Za-zÀ-ỹ])[A-Z][A-Z0-9']{1,6}(?![0-9A-Za-zÀ-ỹ])", clause):

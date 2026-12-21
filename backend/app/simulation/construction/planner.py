@@ -671,7 +671,14 @@ def _append_circumscribed_sphere_candidates(
     ax_ln = lns[ax_id]
     b_pl = pls[target_pl_id]
     top_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) != 0]
-    bot_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) == 0]
+    with M.using(frame.chart_metric):
+        # Exclude axis-lying base centers (e.g. O) from bot_ids so they never steal a lateral-edge candidate slot.
+        bot_ids = [
+            pid for pid, pv in sorted(pts.items())
+            if pid in frame.points and b_pl.signed_eval(pv) == 0 and MS.distance_sq_point_line(pv, ax_ln) != 0
+        ]
+        if not bot_ids:
+            bot_ids = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and b_pl.signed_eval(pv) == 0]
     edge_pairs: list[tuple[str, str]] = []
     with M.using(frame.chart_metric):
         if len(top_ids) == 1:
@@ -751,10 +758,14 @@ def _append_circumscribed_sphere_candidates(
         )
         return eln_id, mid_id, bis_id, ctr_id, aux_progress, has_pref_mid, mid_on_axis, has_existing_line
 
-    all_edge_stages = [((tid, bid), *_edge_stage(tid, bid)) for tid, bid in edge_pairs]
+    def _is_vertical_edge(tid: str, bid: str) -> int:
+        # Lateral edge parallel to base circumaxis (e.g. SA ⊥ (ABCD) or SB ⊥ (ABCD)): horizontal bisector plane at h/2!
+        return 1 if (pts[tid] - pts[bid]).cross(ax_ln.direction).is_zero() else 0
+
+    all_edge_stages = [((tid, bid), *_edge_stage(tid, bid), _is_vertical_edge(tid, bid)) for tid, bid in edge_pairs]
     if any(st[6] for st in all_edge_stages):
-        all_edge_stages = [((tid, bid), *_edge_stage(tid, bid, True)) for tid, bid in edge_pairs]
-    all_edge_stages.sort(key=lambda st: (-st[5], -st[6], -st[7], -int(st[2] is not None), -st[8], st[0]))
+        all_edge_stages = [((tid, bid), *_edge_stage(tid, bid, True), _is_vertical_edge(tid, bid)) for tid, bid in edge_pairs]
+    all_edge_stages.sort(key=lambda st: (-st[5], -st[9], -st[6], -st[7], -int(st[2] is not None), -st[8], st[0]))
     # One on-axis segment (its midpoint IS the centre) plus the bisector-plane method on other segments, so the
     # alternatives differ in method, not only in which symmetric segment they use.
     on_axis = [st for st in all_edge_stages if st[7]]
@@ -764,7 +775,7 @@ def _append_circumscribed_sphere_candidates(
     if max_prog > 0:
         edge_stages = [st for st in edge_stages if st[5] == max_prog][:1]
 
-    for (tid, bid), eln_id, mid_id, bis_id, ctr_id, _prog, _pm, _moa, _el in edge_stages:
+    for (tid, bid), eln_id, mid_id, bis_id, ctr_id, _prog, _pm, _moa, _el, _is_vert in edge_stages:
         if _moa and bis_id is None:
             # The segment's midpoint lies on the axis, so it IS the centre: no carrier line, no bisector plane.
             if mid_id is None:
@@ -1263,14 +1274,10 @@ def _certify_depth0_algebraic_impossibility(
                     is_in_g = str(g.goal_kind).startswith("curved_inscribed_sphere_")
                     cs_spec = CV.KHOI_CONG.get(CV.LOAI_TU_NGUON.get(getattr(cs_obj.exact_value, "kind", ""), ""), None)
                     if cs_spec is None or not cs_spec.co_truc:
-                        return DynamicPlannerResult(
-                            planner_version=PLANNER_VERSION,
-                            status="NO_INSCRIBED_SPHERE" if is_in_g else "NO_CIRCUMSCRIBED_SPHERE",
-                            case_id=frame.case_id,
-                            plans=(),
-                            failure_code="NO_INSCRIBED_SPHERE" if is_in_g else "NO_CIRCUMSCRIBED_SPHERE",
-                            failure_detail="Khối cầu không có phép dựng cầu nội/ngoại tiếp theo trục.",
-                            telemetry={**telemetry, "certified_early_rejection": True},
+                        return (
+                            False,
+                            "NO_INSCRIBED_SPHERE" if is_in_g else "NO_CIRCUMSCRIBED_SPHERE",
+                            "Khối cầu không có phép dựng cầu nội/ngoại tiếp theo trục.",
                         )
                     has_apex_cs = cs_spec.vai_dinh == "đỉnh"
                     op_check = (
@@ -1567,13 +1574,14 @@ def _generate_candidates(
         else:
             meets = [r[1][2] for r in state.relations if r[0] == "line_plane_intersection_witness" and r[1][0] == lnk and r[1][1] == plk]
             if not meets:
-                meets = [
-                    canonical_point_key(pval)
-                    for _pid, pval in sorted(pts.items())
-                    if pls[target_pl_id].signed_eval(pval) == 0
-                    and ("point_on_line", (canonical_point_key(pval), lnk)) in state.relations
-                    and MS.distance_sq_point_line(pval, lns[target_ln_id]) == 0
-                ]
+                with M.using(frame.chart_metric):
+                    meets = [
+                        canonical_point_key(pval)
+                        for _pid, pval in sorted(pts.items())
+                        if pls[target_pl_id].signed_eval(pval) == 0
+                        and ("point_on_line", (canonical_point_key(pval), lnk)) in state.relations
+                        and MS.distance_sq_point_line(pval, lns[target_ln_id]) == 0
+                    ]
             if not meets:
                 candidates.append(
                     {
@@ -1700,20 +1708,24 @@ def _generate_candidates(
                 )
             else:
                 r_id = existing_r[0]
-                for pid, pval in sorted(pts.items()):
-                    if ("point_on_line", (canonical_point_key(pval), par_k)) in state.relations:
-                        candidates.append(
-                            {
-                                "operator_id": "op.project_point_to_plane",
-                                "inputs": {"point": pid, "plane": r_id},
-                                "params": {},
-                                "overrides": {"foot": f"H_{pid}", "segment": f"seg_{pid}_H", "line": f"ln_{pid}_H"},
-                                "pending_id": None,
-                                "origin": "AUXILIARY_CONSTRUCTION",
-                                "hint": f"Hạ đường vuông góc từ {pid} xuống mặt phẳng phụ {r_id}",
-                            }
-                        )
-                        break
+                par_pts = [
+                    pid for pid, pval in sorted(pts.items())
+                    if ("point_on_line", (canonical_point_key(pval), par_k)) in state.relations
+                ]
+                # Emit up to 2 distinct anchor points on par_k so a point with a perpendicular-face altitude witness
+                # (e.g. foot of altitude on the base) is never shadowed by the 1st alphabetical endpoint.
+                for pid in par_pts[:2]:
+                    candidates.append(
+                        {
+                            "operator_id": "op.project_point_to_plane",
+                            "inputs": {"point": pid, "plane": r_id},
+                            "params": {},
+                            "overrides": {"foot": f"H_{pid}", "segment": f"seg_{pid}_H", "line": f"ln_{pid}_H"},
+                            "pending_id": None,
+                            "origin": "AUXILIARY_CONSTRUCTION",
+                            "hint": f"Hạ đường vuông góc từ {pid} xuống mặt phẳng phụ {r_id}",
+                        }
+                    )
         def _has_line_rel_to_plane(lk: str, plk: str) -> bool:
             return ("parallel_line_plane", (lk, plk)) in state.relations or ("line_in_plane", (lk, plk)) in state.relations
 
@@ -1789,12 +1801,13 @@ def _generate_candidates(
                         "hint": proj_hint,
                     }
                 )
-            edges_in_pl = [
-                lid
-                for lid, lval in sorted(lns.items())
-                if ("line_in_plane", (state.objects[lid].canonical_geom_key, plk)) in state.relations
-                and MS.distance_sq_point_line(pts[pt_target_id], lval) > 0
-            ]
+            with M.using(frame.chart_metric):
+                edges_in_pl = [
+                    lid
+                    for lid, lval in sorted(lns.items())
+                    if ("line_in_plane", (state.objects[lid].canonical_geom_key, plk)) in state.relations
+                    and MS.distance_sq_point_line(pts[pt_target_id], lval) > 0
+                ]
             for edge_id in edges_in_pl[:6]:
                 edge_k = state.objects[edge_id].canonical_geom_key
                 edge_ln = lns[edge_id]
@@ -2585,7 +2598,11 @@ def _generate_candidates(
 
 #: Operations that place a NEW point off every drawn plane by fiat (the foot of a perpendicular to a plane, the two
 #: feet of a common perpendicular). A ruler-and-square learner cannot locate such a point without a certificate.
-_SPATIAL_FOOT_OPS = frozenset({"op.project_point_to_plane", "op.common_perpendicular_skew_lines"})
+_SPATIAL_FOOT_OPS = frozenset({
+    "op.project_point_to_plane",
+    "op.common_perpendicular_skew_lines",
+    "op.project_line_to_plane",
+})
 #: Operations that certify a perpendicular to a plane; a later foot on that plane is located by them.
 _PLANE_PERP_CERTIFICATE_OPS = frozenset({
     "op.deduce_line_perp_plane_two_lines",
@@ -2605,6 +2622,7 @@ def unlocated_spatial_feet(pg: ConstructionProofGraph, frame: InitialGeometryFra
     from .educational_presentation import detect_perp_face_altitude_witness
 
     certified: set[str] = set()
+    has_point_plane_proj = False
     n = 0
     for node in pg.nodes:
         op = node.producing_operation_id or ""
@@ -2614,6 +2632,12 @@ def unlocated_spatial_feet(pg: ConstructionProofGraph, frame: InitialGeometryFra
             continue
         if node.node_type != "CONSTRUCTION" or op not in _SPATIAL_FOOT_OPS:
             continue
+        if op == "op.project_line_to_plane":
+            if not has_point_plane_proj and not (set(node.input_object_ids) & certified):
+                n += 1
+            continue
+        if op == "op.project_point_to_plane":
+            has_point_plane_proj = True
         new_feet = [
             o for o in node.output_objects
             if getattr(pg.objects.get(o), "object_kind", "") == "point3" and pg.objects[o].origin != "GIVEN_OBJECT"
@@ -2622,7 +2646,11 @@ def unlocated_spatial_feet(pg: ConstructionProofGraph, frame: InitialGeometryFra
             continue
         # One foot of the common perpendicular already exists (AA′ vs BD: the foot on AA′ is A): the other is the
         # foot from that point to a line — a planar drop in the plane (A, BD), located like any point-to-line foot.
-        if op == "op.common_perpendicular_skew_lines" and len(new_feet) < 2:
+        if op == "op.common_perpendicular_skew_lines":
+            if len(new_feet) < 2:
+                continue
+            # Two unlocated spatial feet placed by fiat strictly trail a 1-foot parallel-plane projection.
+            n += 2
             continue
         if (
             frame is not None

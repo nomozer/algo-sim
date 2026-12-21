@@ -1747,7 +1747,7 @@ def upsert_learning_history(
     if not lock_user_for_library_mutation(caller.db, user.id):
         raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     now = _view_time(caller.db, user.id)
-    visual_mode = "3d" if body.visualMode == "3d" else "2d"
+    visual_mode = "2d" if body.visualMode == "2d" else "3d"
     env_json = json.dumps(body.envelope, ensure_ascii=False)
 
     existing = caller.db.execute(

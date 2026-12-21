@@ -270,11 +270,16 @@ _CACH_GOI: dict[str, tuple[Callable[[list[str]], str],
     # `S(…)` là ký hiệu SGK cho diện tích, cùng họ với `V(…)` ngay trên. Không
     # dựng một quy ước thứ hai cho cùng một loại đại lượng.
     "measure.area": (
-        lambda s: f"Diện tích {s[0]}", lambda k: _ghep("S(", k[0], ")")),
+        lambda s: f"Diện tích {'hình tròn' + s[0][10:] if s[0].lower().startswith('đường tròn') else s[0]}",
+        lambda k: _ghep("S(", k[0], ")")),
     "measure.radius": (
         lambda s: f"Bán kính {s[0]}", lambda k: _ghep("R(", k[0], ")")),
     "measure.lateral_area": (
-        lambda s: f"Diện tích mặt cong của {s[0]}",
+        lambda s: (
+            f"Diện tích {'mặt cầu' + s[0][8:] if s[0].lower().startswith('khối cầu') else s[0]}"
+            if "cầu" in s[0].lower()
+            else f"Diện tích xung quanh của {s[0]}"
+        ),
         lambda k: _ghep("S_xq(", k[0], ")")),
     "assign.volume_ratio": (
         lambda s: f"Tỉ số của {s[0]} và {s[1]}",
@@ -367,7 +372,7 @@ _VAI_DAI_LUONG = {
     "measure.volume": "Thể tích khối", "measure.area": "Diện tích",
     "measure.distance": "Khoảng cách", "measure.angle_cos_sq": "Côsin bình phương của góc",
     "measure.angle_cos": "Côsin của góc", "measure.radius": "Bán kính",
-    "measure.lateral_area": "Diện tích mặt cong",
+    "measure.lateral_area": "Diện tích xung quanh",
     "assign.volume_ratio": "Tỉ số thể tích",
     "assign.residual_volume": "Thể tích phần còn lại",
 }
@@ -386,7 +391,7 @@ def _la_ten_that(nhan: Any, ten: str) -> bool:
 
 
 #: Nhãn mô hình khai cho một mặt phẳng, khi nó là TÊN một chữ: `(P)`, `(Q′)`, `(α)`.
-_TEN_MP_KHAI = re.compile(r"\(((?:[A-Z][0-9]*|[α-ω])['’′]?)\)")
+_TEN_MP_KHAI = re.compile(r"\(((?:[A-Z][0-9₀-₉]*|[α-ωΑ-Ω])['’′]?)\)")
 
 
 def _ten_mp_khai(nhan: Any) -> Optional[str]:

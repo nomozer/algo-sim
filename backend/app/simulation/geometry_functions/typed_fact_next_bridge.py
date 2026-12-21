@@ -621,7 +621,7 @@ def _mat_fact(sec: DerivedPlaneSectionSpec | DerivedPlaneSectionSpecV2, solids: 
     )
     if explicit_pname is not None:
         import re as _re
-        if not _re.fullmatch(r"(?:[A-Z][0-9]*'?|[α-ω]'?)", str(explicit_pname)):
+        if not _re.fullmatch(r"(?:[A-Z][0-9₀-₉]*'?|[α-ωΑ-Ω]'?)", str(explicit_pname)):
             raise TuChoi("SOURCE_OBJECT_MISMATCH", f"{sec.section_id}: tên mặt đã khai không khớp mặt được Source Gate xác minh", (sec.section_id,))
         f["plane_name"] = explicit_pname
     if rel == "parallel":

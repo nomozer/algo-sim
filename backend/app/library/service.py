@@ -482,7 +482,14 @@ def _extract_valid_geometry_scene3d(
     raw_dom = payload_obj.get("domain")
     if isinstance(raw_dom, str) and raw_dom.strip() and raw_dom.strip().lower() != "geometry":
         return None
-    cand = payload_obj.get("scene3d")
+    cand = None
+    alt_plans = payload_obj.get("alternative_plans")
+    if isinstance(alt_plans, list) and alt_plans:
+        first_plan = alt_plans[0]
+        if isinstance(first_plan, dict) and isinstance(first_plan.get("scene3d"), dict):
+            cand = first_plan["scene3d"]
+    if cand is None:
+        cand = payload_obj.get("scene3d")
     if cand is None and isinstance(payload_obj.get("config"), dict):
         cand = payload_obj["config"].get("scene3d")
     if not isinstance(cand, dict):
@@ -1010,7 +1017,7 @@ def open_saved_simulation(
                 "originalInput": hist.original_input,
                 "lastCursor": hist.last_cursor,
                 "stepCount": hist.step_count,
-                "visualMode": "3d" if hist.visual_mode == "3d" else "2d",
+                "visualMode": "2d" if hist.visual_mode == "2d" else "3d",
                 "cacheVersion": refresh_meta.get("cacheVersion"),
                 "policyVersion": refresh_meta.get("policyVersion"),
                 "refreshEligible": bool(refresh_meta.get("refreshEligible", False)),

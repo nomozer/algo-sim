@@ -742,23 +742,26 @@ def verified_source_base_angles(
     if not pt or len(base_pts) < 3:
         return []
     out: list[tuple[int, str, int]] = []
-    # Match explicit interior angle premise in Vietnamese prose: `góc BAD bằng 120°`, `∠NMQ = 120°`, `góc EUV bằng 120°`
+    # Match explicit interior angle premise in Vietnamese prose: `góc BAD bằng 120°`, `∠NMQ = 120°`, `∠A'B'C' = 60°`, `∠A1B1C1 = 60°`
+    _pt_tok = r"[A-Z][0-9₀-₉]*['′]*"
     ang_re = re.compile(
-        r"(?:góc\s+|∠)\s*([A-Z]{3})\s*(?:=|bằng)\s*(30|45|60|90|120|135|150)\s*°",
+        rf"(?:góc\s+|∠)\s*({_pt_tok})({_pt_tok})({_pt_tok})\s*(?:=|bằng)\s*(30|45|60|90|120|135|150)\s*°",
         re.IGNORECASE | re.UNICODE,
     )
     n = len(base_vids)
+    def _norm_vid(s: str) -> str:
+        return s.replace("′", "'").replace("’", "'").upper()
     # Build lookup by vertex ID -> (prev_id, v_id, next_id, exact cos^2 & dot sign)
     for m_a in ang_re.finditer(pt):
-        tri = m_a.group(1).upper()
-        deg = int(m_a.group(2))
-        a_l, v_l, b_l = tri[0], tri[1], tri[2]
+        a_l, v_l, b_l = _norm_vid(m_a.group(1)), _norm_vid(m_a.group(2)), _norm_vid(m_a.group(3))
+        tri = f"{m_a.group(1)}{m_a.group(2)}{m_a.group(3)}"
+        deg = int(m_a.group(4))
         for idx, vid in enumerate(base_vids):
-            if vid.upper() != v_l:
+            if _norm_vid(vid) != v_l:
                 continue
             prev_vid = base_vids[(idx - 1) % n]
             next_vid = base_vids[(idx + 1) % n]
-            if {a_l, b_l} != {prev_vid.upper(), next_vid.upper()}:
+            if {a_l, b_l} != {_norm_vid(prev_vid), _norm_vid(next_vid)}:
                 continue
             u = base_pts[(idx - 1) % n] - base_pts[idx]
             v = base_pts[(idx + 1) % n] - base_pts[idx]
@@ -2396,7 +2399,11 @@ def append_missing_source_planes_and_collect_init_steps(
             text=(
                 f"Hoàn thiện hình trụ hai đáy tâm {ctr_sym} và {top_sym}."
                 if c_kind == "cylinder"
-                else f"Hoàn thiện hình nón đỉnh {top_sym}, tâm đáy {ctr_sym}."
+                else (
+                    f"Hoàn thiện hình nón đỉnh {top_sym}, tâm đáy {ctr_sym}."
+                    if c_kind == "cone"
+                    else f"Hoàn thiện {(_SOLID_DISPLAY_NAMES.get(c_kind, 'khối tròn xoay')).lower()} tâm {ctr_sym} và {top_sym}."
+                )
             ),
             subtitle="",
         )
@@ -2430,7 +2437,7 @@ def append_missing_source_planes_and_collect_init_steps(
             for pid in pure_surface_pts:
                 po = obj_map.get(pid)
                 pvec = points_coords.get(pid)
-                on_top = bool(top_circle_exists and c_kind == "cylinder" and top_vec is not None and anchor_vec is not None and pvec is not None and (pvec - top_vec).dot(top_vec - anchor_vec) == 0)
+                on_top = bool(top_circle_exists and c_kind == "cylinder" and top_vec is not None and anchor_vec is not None and pvec is not None and _metric_dot(pvec - top_vec, top_vec - anchor_vec, frame.chart_metric) == 0)
                 dep_c = "circle_base_top" if on_top else base_circle_id
                 if po is not None and dep_c in obj_map:
                     po["depends"] = [dep_c]
@@ -2568,7 +2575,7 @@ def append_missing_source_planes_and_collect_init_steps(
                     for p_id in inc_pts:
                         po = obj_map.get(p_id)
                         pvec = points_coords.get(p_id)
-                        on_top = bool(top_vec is not None and anchor_vec is not None and pvec is not None and (pvec - top_vec).dot(top_vec - anchor_vec) == 0)
+                        on_top = bool(top_vec is not None and anchor_vec is not None and pvec is not None and _metric_dot(pvec - top_vec, top_vec - anchor_vec, frame.chart_metric) == 0)
                         dep_c = "circle_base_top" if (on_top and "circle_base_top" in obj_map) else base_circle_id
                         if on_top:
                             top_pts_pl.append(p_id)
@@ -2950,10 +2957,22 @@ def append_missing_source_planes_and_collect_init_steps(
         if pl_id in released:
             continue
         pl_sym = _norm_disp(pl_id, names)
-        has_cone = "csolid_main" in obj_map and obj_map["csolid_main"].get("curved_kind") == "cone"
+        pl_val_cut = frame.planes.get(pl_id)
+        cs_cut_w = next(
+            (o.exact_value for o in proof_graph.objects.values() if isinstance(o.exact_value, CurvedSolidWitness)),
+            None,
+        )
+        is_verified_cone_axial = bool(
+            cs_cut_w is not None
+            and cs_cut_w.kind == "cone"
+            and isinstance(pl_val_cut, E.Plane3)
+            and cs_cut_w.anchor is not None
+            and cs_cut_w.apex_or_top is not None
+            and pl_val_cut.signed_eval(cs_cut_w.anchor) == 0
+            and pl_val_cut.signed_eval(cs_cut_w.apex_or_top) == 0
+        )
         # A plane cutting a sphere is given by its distance to the centre: say that, not a generic phrase.
         pl_cut_sub: str | None = None
-        pl_val_cut = frame.planes.get(pl_id)
         sph_cut = next(
             (o.exact_value for o in proof_graph.objects.values() if isinstance(o.exact_value, SphereWitness)), None
         )
@@ -2972,12 +2991,12 @@ def append_missing_source_planes_and_collect_init_steps(
             roles=["CONSTRUCT_CUTTING_OBJECT"],
             text=(
                 f"Chọn mặt phẳng đại diện {pl_sym} qua trục của hình nón."
-                if has_cone
+                if is_verified_cone_axial
                 else f"Dựng mặt phẳng cắt {pl_sym}."
             ),
             subtitle=(
                 f"Vì có vô số mặt phẳng qua trục, chọn một mặt phẳng đại diện {pl_sym}."
-                if has_cone
+                if is_verified_cone_axial
                 else pl_cut_sub
             ),
         )
@@ -3137,7 +3156,7 @@ def describe_curved_or_solid_goal_observation(
                 return pid
         return None
 
-    if goal_kind.startswith(("circumscribed_sphere_", "inscribed_sphere_", "sphere_plane_", "curved_circumscribed_sphere_")):
+    if goal_kind.startswith(("circumscribed_sphere_", "inscribed_sphere_", "sphere_plane_", "curved_circumscribed_sphere_", "curved_inscribed_sphere_")):
         # Match actual sphere center coordinate against exact `point3` objects (Workstream G2 #3)
         sph_target = next(
             (
@@ -3167,8 +3186,15 @@ def describe_curved_or_solid_goal_observation(
             return f"Đường tròn giao tuyến {circ_sym}{circ_ctr_clause} trên {pl_phrase} là thiết diện cắt mặt cầu {sph_s} tâm {ctr_s}."
         if goal_kind.startswith("inscribed_sphere_"):
             return f"Mặt cầu nội tiếp {sph_s} có tâm {ctr_s} tiếp xúc bên trong với mọi mặt của khối đa diện."
+        if goal_kind.startswith("curved_inscribed_sphere_") and cs_obj is not None and isinstance(cs_obj.exact_value, CurvedSolidWitness):
+            ck_in = cs_obj.exact_value.kind
+            if ck_in == "cylinder":
+                return f"Mặt cầu nội tiếp {sph_s} có tâm {ctr_s} là trung điểm trục, tiếp xúc cả hai mặt đáy và mặt xung quanh của hình trụ."
+            return f"Mặt cầu nội tiếp {sph_s} có tâm {ctr_s} trên trục, tiếp xúc mặt đáy và mặt xung quanh của hình nón."
         if goal_kind.startswith("curved_circumscribed_sphere_") and cs_obj is not None and isinstance(cs_obj.exact_value, CurvedSolidWitness):
             ck_w = cs_obj.exact_value
+            if ck_w.kind == "cylinder":
+                return f"Mặt cầu ngoại tiếp {sph_s} có tâm {ctr_s} là trung điểm trục, đi qua cả hai đường tròn đáy của hình trụ."
             apex_id = _find_pt_by_vec(ck_w.apex_or_top)
             apex_s = disp(apex_id) if apex_id else "S"
             return f"Mặt cầu ngoại tiếp {sph_s} có tâm {ctr_s} trên trục và bán kính {ctr_s}{apex_s} đi qua đỉnh {apex_s} và đường tròn đáy của hình nón."
@@ -3206,7 +3232,14 @@ def describe_curved_or_solid_goal_observation(
         top = disp(top_match) if top_match else ("S" if ck == "cone" else "O′")
 
         if goal_kind == "curved_solid_volume":
-            pl_note = f" và thiết diện qua trục trên {cut_pls[0]}" if cut_pls else ""
+            has_axial_cut = False
+            if cut_pls:
+                for pl_oid_c, pl_v_c in frame.planes.items():
+                    if _norm_disp(pl_oid_c, names) == cut_pls[0] and isinstance(pl_v_c, E.Plane3):
+                        if pl_v_c.signed_eval(cs_obj.exact_value.anchor) == 0 and pl_v_c.signed_eval(cs_obj.exact_value.apex_or_top) == 0:
+                            has_axial_cut = True
+                            break
+            pl_note = f" và thiết diện qua trục trên {cut_pls[0]}" if (cut_pls and has_axial_cut) else ""
             if ck == "cone":
                 return f"Xác định đường tròn đáy tâm {ctr}, đường cao {top}{ctr} của hình nón{pl_note}."
             if ck == "cylinder":
@@ -3219,6 +3252,10 @@ def describe_curved_or_solid_goal_observation(
                 return f"Xét mặt xung quanh của hình nón: mỗi đường sinh nối đỉnh {top} với một điểm của đường tròn đáy tâm {ctr}."
             return f"Xét mặt xung quanh của {kind_vi} tâm {ctr}, {top}."
         if goal_kind == "curved_solid_surface_area":
+            if ck == "cone":
+                return f"Xác định mặt xung quanh và mặt đáy của hình nón đỉnh {top}, tâm đáy {ctr}."
+            if ck == "cylinder":
+                return f"Xác định mặt xung quanh và hai mặt đáy của hình trụ tâm {ctr}, {top}."
             return f"Xác định mặt xung quanh và các mặt đáy của {kind_vi} tâm {ctr}, {top}."
         if goal_kind in ("curved_section_radius", "curved_section_area", "construct_curved_section"):
             pl_ref = f" mặt phẳng {cut_pls[0]}" if cut_pls else ""
@@ -3238,13 +3275,15 @@ def describe_curved_or_solid_goal_observation(
                 if topo.get("perp_foot_index") is not None
                 else topo.get("interior_perp_foot_id")
             )
+            kind_khoi = topo["kind_vi"][5:] if str(topo["kind_vi"]).lower().startswith("hình ") else topo["kind_vi"]
             if alt_fid:
                 alt_sym = f"{a_sym}{disp(str(alt_fid))}"
-                return f"Khối {topo['kind_vi']} {a_sym}.{b_sym} có đáy {b_sym} và đường cao {alt_sym} xác định thể tích."
-            return f"Khối {topo['kind_vi']} {a_sym}.{b_sym} có đáy {b_sym} và đường cao hạ từ đỉnh {a_sym} xác định thể tích."
+                return f"Khối {kind_khoi} {a_sym}.{b_sym} có đáy {b_sym} và đường cao {alt_sym} xác định thể tích."
+            return f"Khối {kind_khoi} {a_sym}.{b_sym} có đáy {b_sym} và đường cao hạ từ đỉnh {a_sym} xác định thể tích."
         if topo and topo["kind"] == "prism":
+            kind_khoi = topo["kind_vi"][5:] if str(topo["kind_vi"]).lower().startswith("hình ") else topo["kind_vi"]
             b_sym = "".join(disp(topo["vertex_ids"][k]) for k in topo["bottom_indices"])
-            return f"Khối {topo['kind_vi']} có mặt đáy {b_sym} và chiều cao bằng khoảng cách hai đáy."
+            return f"Khối {kind_khoi} có mặt đáy {b_sym} và chiều cao bằng khoảng cách hai đáy."
 
     return None
 
@@ -3325,9 +3364,10 @@ def collect_solid_boundary_plane_keys(
                 if ckind in ("cone", "cylinder") and anchor is not None and apex_or_top is not None:
                     axis_v = apex_or_top - anchor
                     if not axis_v.is_zero():
-                        _add_plane_pn(anchor, axis_v)
+                        axis_cov = M.plane_covector(axis_v)
+                        _add_plane_pn(anchor, axis_cov)
                         if ckind == "cylinder":
-                            _add_plane_pn(apex_or_top, axis_v)
+                            _add_plane_pn(apex_or_top, axis_cov)
         if scene_objs is not None:
             for so in scene_objs:
                 if not isinstance(so, dict) or so.get("origin") == "derived":
@@ -3350,9 +3390,10 @@ def collect_solid_boundary_plane_keys(
                             tv = E.Vec3(*(Fraction(str(c)) for c in top_raw))
                             axis_v = tv - av
                             if not axis_v.is_zero():
-                                _add_plane_pn(av, axis_v)
+                                axis_cov = M.plane_covector(axis_v)
+                                _add_plane_pn(av, axis_cov)
                                 if so.get("curved_kind") == "cylinder":
-                                    _add_plane_pn(tv, axis_v)
+                                    _add_plane_pn(tv, axis_cov)
                         except Exception:
                             pass
                 elif stype == "circle3" and (so.get("surface_role") in ("BASE_REGION", "SOLID_FACE") or so.get("id") in ("circle_base_bottom", "circle_base_top")):
@@ -4733,8 +4774,9 @@ def detect_dihedral_linear_angle_witness(
 
         w1_ref = pts[w1_cands[0]]
         if tip1_vec is None:
-            # Intersect p1 with plane through foot_vec perpendicular to ed
-            perp_cov = M.plane_covector(ed)
+            # Intersect p1 with plane through foot_vec perpendicular to ed under active chart_metric
+            with M.using(frame.chart_metric):
+                perp_cov = M.plane_covector(ed)
             ray1_dir = p1_val.normal.cross(perp_cov)
             if ray1_dir.is_zero():
                 return None
@@ -5640,7 +5682,7 @@ _CONTINUITY_SEMANTIC_FILLER_RE = re.compile(
     re.IGNORECASE | re.UNICODE,
 )
 _SRC_PLANE_MENTION_RE = re.compile(
-    r"(?:mặt\s+phẳng|mp|cắt[^.]{0,30}bởi)\s*\(([A-Za-zαβγδΔ][0-9'′]*)\)",
+    r"(?:mặt\s+phẳng|mp|cắt[^.]{0,30}bởi)\s*\(([A-Za-zα-ωΑ-Ω][0-9₀-₉'′]*)\)",
     re.IGNORECASE | re.UNICODE,
 )
 

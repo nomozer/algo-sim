@@ -5176,7 +5176,11 @@ function syncServerHistoryForUser(nextId: number): void {
 }
 
 function countEnvelopeSceneSteps(env: SimulationEnvelope | null | undefined): number {
-  const sc = (env as { scene3d?: { formation?: { steps?: unknown[] }; events?: unknown[] } } | null | undefined)?.scene3d;
+  const eObj = env as {
+    alternative_plans?: Array<{ scene3d?: { formation?: { steps?: unknown[] }; events?: unknown[] } }>;
+    scene3d?: { formation?: { steps?: unknown[] }; events?: unknown[] };
+  } | null | undefined;
+  const sc = eObj?.alternative_plans?.[0]?.scene3d ?? eObj?.scene3d;
   if (sc && typeof sc === "object") {
     if (Array.isArray(sc.formation?.steps) && sc.formation.steps.length > 0) {
       return sc.formation.steps.length;
