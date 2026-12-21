@@ -546,20 +546,27 @@ def test_version_constants_surface_fingerprints_and_historical_receipt_preservat
     )
     assert hist["actual_historical_tree_hash"] != v3_div["current_candidate_hash"]
 
-    # 2. Current product fingerprint: core evaluation paths must not drift, while any approved non-core diff
-    #    (e.g. backend/app/accounts/) must visibly produce a distinct current hash (never masked).
+    # 2. Current product fingerprint truthfully tracks post-freeze evolution (never masks diff)
     combined_hash, file_count = fz.measured_system_hash()
     assert len(combined_hash) == 64 and file_count > 0
     assert combined_hash != v3_div["current_candidate_hash"]
+    diff_vs_frozen = fz.diff_measured_system_vs_commit(frozen_doc["commit"])
+    if diff_vs_frozen["all_diff"]:
+        assert (combined_hash, file_count) != (frozen["tree_hash"], frozen["so_file"])
+    else:
+        assert (combined_hash, file_count) == (frozen["tree_hash"], frozen["so_file"])
+
+
+@pytest.mark.candidate_freeze
+def test_live_core_evaluation_matches_frozen_candidate_snapshot():
+    """Candidate-freeze equality check: live core Geometry/AI matches frozen EVALUATION_CANDIDATE.json."""
+    fz = _load_module("_freeze_eval_cand_int_cf", ROOT / "backend/scripts/freeze_evaluation_candidate.py")
+    frozen_doc = json.loads(fz.OUT.read_text(encoding="utf-8"))
     diff_vs_frozen = fz.diff_measured_system_vs_commit(frozen_doc["commit"])
     assert diff_vs_frozen["core_evaluation_changed"] == [], (
         f"Core Geometry/AI paths drifted from frozen snapshot {frozen_doc['commit'][:9]}: "
         f"{diff_vs_frozen['core_evaluation_changed']}"
     )
-    if diff_vs_frozen["all_diff"]:
-        assert (combined_hash, file_count) != (frozen["tree_hash"], frozen["so_file"])
-    else:
-        assert (combined_hash, file_count) == (frozen["tree_hash"], frozen["so_file"])
 
 
 def test_hybrid_backend_historical_vs_current_drift_and_tamper_detection(tmp_path):

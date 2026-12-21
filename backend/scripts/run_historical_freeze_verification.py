@@ -16,6 +16,17 @@ import zipfile
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HISTORICAL_C166_COMMIT = "309657d2582f461ac9bc338ef44738702dd2bb8f"
 HISTORICAL_C166_RECORDED_TREE_COMMIT = "fa4a8f6dc149917108472c3a13026ebc69abe935"
+HISTORICAL_C177_COMMIT = "db8a9d8737e4f60122a416d314464ea1d9e37c9f"
+HISTORICAL_C177_RECORDED_TREE_COMMIT = "ab71b942d34cdbb05480a51e2ec4289eb94dd974"
+
+DEFAULT_HISTORICAL_C177_NODES = [
+    "backend/tests/semantic_program/test_evaluation_candidate.py::test_cache_version_khop_nguon",
+    "backend/tests/semantic_program/test_evaluation_candidate.py::test_schema_khong_troi",
+    "backend/tests/semantic_program/test_evaluation_candidate.py::test_ma_san_pham_khong_troi_khoi_ban_da_dong_bang",
+    "backend/tests/semantic_program/test_evaluation_candidate.py::TestIntegratedCandidateLineageAndIsolation::test_integrated_candidate_has_distinct_identity_clean_tree_and_core_unchanged",
+    "backend/tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+    "backend/tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+]
 
 DEFAULT_HISTORICAL_C166_NODES = [
     "backend/tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
@@ -57,7 +68,10 @@ def run_historical_freeze_suite(*, nodes_by_commit: dict[str, list[str]] | None 
         except Exception:
             hist_json["manifest_path"] = "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json"
 
-    groups = nodes_by_commit or {HISTORICAL_C166_COMMIT: DEFAULT_HISTORICAL_C166_NODES}
+    groups = nodes_by_commit or {
+        HISTORICAL_C166_COMMIT: DEFAULT_HISTORICAL_C166_NODES,
+        HISTORICAL_C177_COMMIT: DEFAULT_HISTORICAL_C177_NODES,
+    }
     group_results: dict[str, object] = {}
 
     for commit, nodes in groups.items():
@@ -121,8 +135,10 @@ def run_historical_freeze_suite(*, nodes_by_commit: dict[str, list[str]] | None 
     return {
         "schema_version": "gce-historical-freeze-verification/1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "historical_freeze_commit": HISTORICAL_C166_COMMIT,
-        "recorded_product_tree_commit": HISTORICAL_C166_RECORDED_TREE_COMMIT,
+        "historical_freeze_commit": HISTORICAL_C177_COMMIT,
+        "recorded_product_tree_commit": HISTORICAL_C177_RECORDED_TREE_COMMIT,
+        "historical_c166_commit": HISTORICAL_C166_COMMIT,
+        "historical_c177_commit": HISTORICAL_C177_COMMIT,
         "freeze_verify_historical_exit_code": hist_check.returncode,
         "freeze_verify_historical_passed": hist_check.returncode == 0,
         "freeze_verify_historical": hist_json,

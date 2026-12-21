@@ -40,6 +40,7 @@ def manifest() -> dict:
     return json.loads(CANDIDATE.read_text(encoding="utf-8"))
 
 
+@pytest.mark.candidate_freeze
 def test_cache_version_khop_nguon(manifest):
     assert manifest["cache_version"] == CACHE_VERSION
 
@@ -68,6 +69,7 @@ def test_tap_primitive_khong_troi(manifest):
     assert manifest["visual_primitive_set"]["primitives"] == []      # (/13) bản cũ đòi `graph_view` — đã gỡ
 
 
+@pytest.mark.candidate_freeze
 def test_schema_khong_troi(manifest):
     schema = ROOT / "docs" / "schemas" / "semantic_program.schema.json"
     assert manifest["schema_semantic_program"]["hash"] == _sha(
@@ -142,16 +144,8 @@ def _freeze_module():
     return m
 
 
-def test_ma_san_pham_khong_troi_khoi_ban_da_dong_bang(manifest):
-    """Phân tách rõ Historical Freeze Integrity và Current Product Core Preservation (Phương án 1).
-
-    - Nhóm A (Historical Freeze): xác minh snapshot trong EVALUATION_CANDIDATE.json khớp
-      tuyệt đối với Git tree tại đúng commit nguồn (`600f5105d`) và khớp Git HEAD.
-    - Nhóm B (Current Product Core): xác minh 0 thay đổi trong vùng lõi đánh giá
-      (`backend/app/simulation/`, `backend/app/ai/`, `frontend/src/simulations/domains/semantic/`)
-      so với mốc lịch sử, đồng thời xác nhận chế độ strict `--verify` VẪN phát hiện và báo lỗi
-      khi mã sản phẩm hiện tại (vd: `backend/app/accounts/` hoặc Landing) khác bản đóng băng.
-    """
+def test_historical_candidate_integrity_and_strict_verify_drift_detection(manifest):
+    """Verify frozen historical candidate integrity and strict `--verify` drift detection on live main."""
     fz = _freeze_module()
 
     # Nhóm A: Toàn vẹn lịch sử tại commit nguồn (không chỉnh sửa working tree)
@@ -161,19 +155,11 @@ def test_ma_san_pham_khong_troi_khoi_ban_da_dong_bang(manifest):
     assert hist["actual_historical_so_file"] == manifest["measured_system"]["so_file"]
     assert hist["provenance_matches_head"] is True
 
-    # Nhóm B: Bảo vệ vùng lõi Geometry/AI/Semantic và tính trung thực của strict `--verify`
+    # Strict `--verify` tuyệt đối không được trả PASS giả khi cây hiện tại khác candidate lịch sử
     diff = fz.diff_measured_system_vs_commit(manifest["commit"])
-    assert diff["core_evaluation_changed"] == [], (
-        "Phát hiện thay đổi trong vùng lõi Geometry/AI/Semantic so với bản đóng băng "
-        f"{manifest.get('commit_ngan')}: {diff['core_evaluation_changed']}. "
-        "Mọi thay đổi lõi đánh giá bắt buộc quy trình đánh giá/benchmark và đóng băng mới."
-    )
-
     hien_tai, so_file = fz.measured_system_hash()
     if hien_tai != manifest["measured_system"]["tree_hash"] or so_file != manifest["measured_system"]["so_file"]:
-        # Xác nhận mọi file lệch đều nằm ngoài vùng lõi đánh giá (vd: tầng accounts)
         assert diff["all_diff"], "Hash lệch nhưng diff rỗng — bất nhất tính toán."
-        # Strict `--verify` tuyệt đối không được trả PASS giả khi cây hiện tại khác candidate lịch sử
         strict_cmd = subprocess.run(
             [sys.executable, str(ROOT / "backend" / "scripts" / "freeze_evaluation_candidate.py"), "--verify"],
             cwd=ROOT, capture_output=True, text=True,
@@ -181,6 +167,18 @@ def test_ma_san_pham_khong_troi_khoi_ban_da_dong_bang(manifest):
         assert strict_cmd.returncode != 0, (
             "Strict --verify phải trả mã lỗi khác 0 khi mã sản phẩm hiện tại khác candidate lịch sử!"
         )
+
+
+@pytest.mark.candidate_freeze
+def test_ma_san_pham_khong_troi_khoi_ban_da_dong_bang(manifest):
+    """Candidate-freeze equality check: live core Geometry/AI/Semantic matches frozen EVALUATION_CANDIDATE.json."""
+    fz = _freeze_module()
+    diff = fz.diff_measured_system_vs_commit(manifest["commit"])
+    assert diff["core_evaluation_changed"] == [], (
+        "Phát hiện thay đổi trong vùng lõi Geometry/AI/Semantic so với bản đóng băng "
+        f"{manifest.get('commit_ngan')}: {diff['core_evaluation_changed']}. "
+        "Mọi thay đổi lõi đánh giá bắt buộc quy trình đánh giá/benchmark và đóng băng mới."
+    )
 
 
 def test_tap_duong_dan_do_KHONG_lan_bo_do_vao(manifest):
@@ -855,38 +853,18 @@ class TestIntegratedCandidateLineageAndIsolation:
         assert bad_res["verdict"] == "FAIL"
         assert "measured_system.tree_hash" in bad_res["mismatches"]
 
-    def test_integrated_candidate_has_distinct_identity_clean_tree_and_core_unchanged(self, manifest, tmp_path):
+    def test_historical_candidate_archives_and_lineage_integrity(self, manifest, tmp_path):
+        """Verify immutable lineage of historical frozen candidate archives (C165..C177) without requiring live HEAD == C177."""
         fz = _freeze_module()
         _, prior_raw = self._materialize_git_archive(tmp_path, self.PRIOR_ARCHIVE_GIT_PATH, "prior-4978.json")
         prior = json.loads(prior_raw.decode("utf-8"))
         assert manifest["commit"] != prior["commit"]
         assert manifest["measured_system"]["tree_hash"] != prior["measured_system"]["tree_hash"]
         assert manifest["cay_lam_viec_sach"] is True
-        assert manifest["cache_version"] == CACHE_VERSION
 
         _, pre_main_raw = self._materialize_git_archive(tmp_path, self.INTEGRATED_PRE_MAIN_ARCHIVE_GIT_PATH, "pre-main-159.json")
         pre_main = json.loads(pre_main_raw.decode("utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
-        diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
-        expected_core = (
-            set(self.LOCAL_FIRST_CORE_CHANGES)
-            | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
-            | set(self.PRODUCTION_RUNTIME_CUTOVER_CORE_CHANGES)
-            | set(self.LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES)
-            | set(self.COORDINATED_INTEGRATION_CORE_CHANGES)
-            | set(self.LOCAL_NATIVE_FINALIZATION_CORE_CHANGES)
-            | set(self.RELEASE_GATE_CLOSURE_C167_CORE_CHANGES)
-            | set(self.FINAL_INTEGRATION_C168_CORE_CHANGES)
-            | set(self.SYSTEM_FINALIZATION_C169_CORE_CHANGES)
-            | set(self.SYSTEM_FINALIZATION_C170_CORE_CHANGES)
-            | set(self.SYSTEM_QUALITY_CLOSURE_C171_CORE_CHANGES)
-            | {"backend/app/simulation/step_edit_router.py"}
-            | {"backend/app/ai/step_edit_route.py"}
-            | {"backend/app/simulation/semantic_program/source_entities.py"}
-            | {"backend/app/simulation/semantic_program/quantity_annotations.py"}
-            | {"backend/app/simulation/geometry_functions/certificates.py"}
-        )
-        assert set(diff["core_evaluation_changed"]) == expected_core
 
         res = fz.verify_historical_candidate(CANDIDATE, check_git_provenance=True)
         assert res["verdict"] == "PASS", res
@@ -915,6 +893,33 @@ class TestIntegratedCandidateLineageAndIsolation:
             assert cres["actual_historical_so_file"] == so_file
             assert cres["actual_historical_tree_hash"] == tree_hash
             assert cres["provenance_matches_head"] is True
+
+    @pytest.mark.candidate_freeze
+    def test_integrated_candidate_has_distinct_identity_clean_tree_and_core_unchanged(self, manifest, tmp_path):
+        fz = _freeze_module()
+        assert manifest["cache_version"] == CACHE_VERSION
+        _, pre_main_raw = self._materialize_git_archive(tmp_path, self.INTEGRATED_PRE_MAIN_ARCHIVE_GIT_PATH, "pre-main-159.json")
+        pre_main = json.loads(pre_main_raw.decode("utf-8"))
+        diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
+        expected_core = (
+            set(self.LOCAL_FIRST_CORE_CHANGES)
+            | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
+            | set(self.PRODUCTION_RUNTIME_CUTOVER_CORE_CHANGES)
+            | set(self.LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES)
+            | set(self.COORDINATED_INTEGRATION_CORE_CHANGES)
+            | set(self.LOCAL_NATIVE_FINALIZATION_CORE_CHANGES)
+            | set(self.RELEASE_GATE_CLOSURE_C167_CORE_CHANGES)
+            | set(self.FINAL_INTEGRATION_C168_CORE_CHANGES)
+            | set(self.SYSTEM_FINALIZATION_C169_CORE_CHANGES)
+            | set(self.SYSTEM_FINALIZATION_C170_CORE_CHANGES)
+            | set(self.SYSTEM_QUALITY_CLOSURE_C171_CORE_CHANGES)
+            | {"backend/app/simulation/step_edit_router.py"}
+            | {"backend/app/ai/step_edit_route.py"}
+            | {"backend/app/simulation/semantic_program/source_entities.py"}
+            | {"backend/app/simulation/semantic_program/quantity_annotations.py"}
+            | {"backend/app/simulation/geometry_functions/certificates.py"}
+        )
+        assert set(diff["core_evaluation_changed"]) == expected_core
 
     def test_cache_identity_lock_detects_tampered_hash_in_isolation(self, tmp_path):
         import importlib.util

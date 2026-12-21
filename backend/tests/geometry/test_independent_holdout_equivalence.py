@@ -549,7 +549,6 @@ def test_h1_benchmark_closure_negative_and_historical_contract_guards(tmp_path):
 
     # 5. When live REPO differs from frozen candidate, BOTH strict --verify AND live H-1 sealing refuse (zero fallback)
     diff_vs_frozen = FZ.diff_measured_system_vs_commit(frozen_doc["commit"])
-    assert diff_vs_frozen["core_evaluation_changed"] == []
     if diff_vs_frozen["all_diff"]:
         strict_proc = subprocess.run(
             [sys.executable, str(REPO / "backend" / "scripts" / "freeze_evaluation_candidate.py"), "--verify"],
@@ -560,6 +559,15 @@ def test_h1_benchmark_closure_negative_and_historical_contract_guards(tmp_path):
         assert strict_proc.returncode != 0
         with pytest.raises(S.P.LiveRefused, match="measured_system tree_hash drifted from frozen EVALUATION_CANDIDATE.json"):
             S.build_h1_corpus_integrity_receipt(tmp_path / "missing-h1.json", repo_root=REPO)
+
+
+@pytest.mark.candidate_freeze
+def test_live_core_evaluation_unchanged_from_frozen_h1_candidate():
+    """Candidate-freeze equality check: live core Geometry/AI matches frozen H-1 candidate snapshot."""
+    frozen_path = REPO / "docs" / "evaluation" / "semantic-benchmark" / "EVALUATION_CANDIDATE.json"
+    frozen_doc = json.loads(frozen_path.read_text(encoding="utf-8"))
+    diff_vs_frozen = FZ.diff_measured_system_vs_commit(frozen_doc["commit"])
+    assert diff_vs_frozen["core_evaluation_changed"] == []
 
 
 def test_six_layer_anti_contamination_catches_all_six_probe_types(tmp_path):
