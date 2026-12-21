@@ -2,7 +2,16 @@
 # Windows không có `make` sẵn: mọi target đều gọi thẳng script, có thể chạy tay
 # đúng dòng lệnh bên dưới nếu không có make.
 
+ifneq ($(wildcard backend/.venv/Scripts/python.exe),)
 PY := backend/.venv/Scripts/python.exe
+PY_IN_BACKEND := .venv/Scripts/python.exe
+else ifneq ($(wildcard backend/.venv/bin/python),)
+PY := backend/.venv/bin/python
+PY_IN_BACKEND := .venv/bin/python
+else
+PY := python3
+PY_IN_BACKEND := python3
+endif
 ARTIFACTS := .tmp/runtime-doctor
 
 .PHONY: runtime-doctor rebuild-backend rc1-tier1 help
@@ -38,5 +47,5 @@ rebuild-backend:
 
 ## Tier 1 — deterministic, không gọi LLM, không tốn HTTP budget.
 rc1-tier1:
-	cd backend && .venv/Scripts/python.exe -m pytest -q
+	cd backend && $(PY_IN_BACKEND) -m pytest -q
 	cd frontend && npx vitest run && npm run build

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "AlgoSim (Axo): Deterministic Neuro-Symbolic 3D Spatial Geometry Construction & Simulation System"
+message: "If you use this software or reference the AlgoSim (Axo) research artifacts, please cite it using the metadata below."
+type: software
+authors:
+  - name: "AlgoSim Contributors"
+version: "1.0.0-rc"
+date-released: "2026-12-21"
+keywords:
+  - spatial geometry
+  - 3d construction simulation
+  - neuro-symbolic reasoning
+  - exact geometric kernel
+  - educational technology
+  - vietnamese high-school mathematics
+abstract: >-
+  AlgoSim (Axo) is a neuro-symbolic 3D spatial geometry construction and interactive
+  simulation system for Vietnamese high-school mathematics (Grades 11–12). A local small
+  language model extracts source-grounded TypedFactNext /2 specifications, while a
+  deterministic planner, exact Fraction/Radical/Gram-metric geometry kernel, and
+  semantic 3D presentation engine generate verified step-by-step spatial constructions.

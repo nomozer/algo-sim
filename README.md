@@ -29,7 +29,7 @@ Chi tiết kiến trúc xem tại [`docs/architecture/overview.md`](docs/archite
 
 ## 2. Chức năng chính
 
-- Mô phỏng dựng hình 3D tương tác (chức năng chính, kèm chế độ minh hoạ 2D phụ trợ) từ đề tiếng Việt: điểm, đoạn, mặt phẳng, đa giác, khối đa diện, khối tròn xoay cơ bản, thiết diện, hình chiếu, giao tuyến, mặt cầu ngoại tiếp/nội tiếp.
+- Mô phỏng dựng hình 3D tương tác (công cụ mô phỏng duy nhất trong workspace; lớp minh hoạ 2D chỉ dùng cho thẻ thư viện và thumbnail tĩnh) từ đề tiếng Việt: điểm, đoạn, mặt phẳng, đa giác, khối đa diện, khối tròn xoay cơ bản, thiết diện, hình chiếu, giao tuyến, mặt cầu ngoại tiếp/nội tiếp.
 - Đo chính xác: khoảng cách, góc (dưới dạng `cos`/`cos²`/độ chuẩn), diện tích, thể tích — đáp số dạng `3√89/5`, không làm tròn thập phân.
 - Tua từng bước dựng theo ngữ nghĩa: nét thấy liền, nét khuất đứt, ký hiệu góc vuông / vạch bằng nhau / mặt phẳng phụ xuất hiện và thu hồi đúng vòng đời từng bước.
 - Từ chối có cấu trúc khi đề thiếu dữ kiện, mâu thuẫn hoặc ngoài phạm vi năng lực (`backend/app/simulation/product_capability.py`).
@@ -55,4 +55,4 @@ Dùng Python 3.12 và Node.js 22 theo [hướng dẫn cài đặt](docs/developm
 
 - [`AGENTS.md`](AGENTS.md) & [`docs/RULES.md`](docs/RULES.md) — quy tắc cốt lõi, scope guard, Graphify workflow và các nguyên tắc kỹ thuật bền vững (gồm bảo toàn nội dung đã nghiệm thu).
 - [`docs/README.md`](docs/README.md) — cổng tài liệu sống: kiến trúc ([`overview.md`](docs/architecture/overview.md)), thiết kế Scene3D & ranh giới minh họa 2D ([`design-system.md`](docs/frontend/design-system.md)), phát triển ([`setup.md`](docs/development/setup.md), [`testing.md`](docs/development/testing.md), [`storage.md`](docs/development/storage.md)), tham chiếu ([`configuration.md`](docs/reference/configuration.md), [`data-contracts.md`](docs/reference/data-contracts.md)), đánh giá & tái lập ([`results.md`](docs/evaluation/results.md), [`reproducibility.md`](docs/evaluation/reproducibility.md)), triển khai ([`production.md`](docs/deployment/production.md)).
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) — quy trình đóng góp Reuse-First và nhật ký phiên bản.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`CITATION.cff`](CITATION.cff) — quy trình đóng góp Reuse-First, nhật ký phiên bản, chính sách bảo mật và thông tin trích dẫn. (Giấy phép `LICENSE` đang chờ quyết định chính thức của Owner về tương thích phụ thuộc bên thứ ba và dữ liệu trích đề SGK.)

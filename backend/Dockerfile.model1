@@ -15,9 +15,7 @@ ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
 USER root
-# libgomp: OpenMP runtime the ubuntu-x64 llama.cpp CPU backends link against.
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
-
+# libgomp1 is already installed in the base backend image (`backend/Dockerfile`).
 ENV LOCAL_SLM_CACHE_DIR=/opt/axo-slm
 COPY --from=llama llama-b12470-bin-ubuntu-x64.tar.gz /opt/axo-slm/archives/llama-b12470-bin-ubuntu-x64.tar.gz
 RUN echo "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261  /opt/axo-slm/archives/llama-b12470-bin-ubuntu-x64.tar.gz" | sha256sum -c - \

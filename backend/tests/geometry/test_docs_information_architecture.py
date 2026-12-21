@@ -143,13 +143,13 @@ def test_inv_18_claim_bearing_artifacts_unmutated():
     assert diff_cmd.stdout.strip() == "", "Artifact còn được dùng cho claim đã bị sửa nội dung!"
 
 
-def test_inv_19_test_evidence_reconciliation_balanced():
-    """19. Test evidence reconciliation cân bằng số lượng."""
-    res = A.reconcile_test_evidence()
-    assert res["INVARIANTS"]["BALANCED"] is True
-    tc = res["TEST_COUNTS"]
-    assert tc["INITIAL_COLLECTED"] == tc["SELECTED"] + tc["DESELECTED"]
-    assert tc["SELECTED"] == tc["PASSED"] + tc["FAILED"] + tc["ERRORS"]
+def test_inv_19_living_doc_path_refs_and_hygiene_pass():
+    """19. Mọi tham chiếu đường dẫn trong tài liệu sống và kiểm tra vệ sinh tài liệu đều hợp lệ (không còn tautology Phase 0)."""
+    assert not hasattr(A, "reconcile_test_evidence")
+    path_refs = A.audit_living_doc_path_refs(REPO)
+    assert path_refs["valid"] is True, path_refs
+    hygiene = A.audit_docs_hygiene(REPO)
+    assert hygiene["valid"] is True, hygiene
 
 
 def test_inv_20_candidate_and_cache_verify_only():

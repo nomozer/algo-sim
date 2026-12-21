@@ -368,6 +368,9 @@ _RETIRED_OBSOLETE_PATHS = (
     "frontend/scripts/section-role-oracle.mjs",
     "frontend/scripts/scene3d-browser-acceptance.mjs",
     "frontend/scripts/certify-curved-product.mjs",
+    # Final completeness cleanup: orphaned zero-reader fixture suites
+    "backend/tests/fixtures/planning/strategy-intelligence-validation/run.json",
+    "backend/tests/fixtures/rendering/standalone-visual-acceptance/run.json",
 )
 
 
@@ -543,3 +546,22 @@ def test_campaign_code_pattern_matches_the_shapes_it_names():
         assert _CAMPAIGN_CODE.search(name), name
     for name in ("test_cache_policy_invalidation.py", "scene3d-view.tsx", "test_model1_grammar_and_runtime_profile.py"):
         assert not _CAMPAIGN_CODE.search(name), name
+
+
+def test_no_orphaned_fixture_subdirectories_in_backend_tests():
+    """Every level-2 fixture directory under `backend/tests/fixtures/` must have at least one active reader/reference."""
+    fixtures_root = REPO / "backend" / "tests" / "fixtures"
+    subdirs = sorted(p.relative_to(fixtures_root).as_posix() for p in fixtures_root.glob("*/*") if p.is_dir())
+    ref_chunks: list[str] = []
+    for search_dir in (REPO / "backend" / "tests", REPO / "backend" / "scripts", REPO / "backend" / "app"):
+        for py_file in search_dir.rglob("*.py"):
+            if "fixtures" in py_file.parts or "__pycache__" in py_file.parts:
+                continue
+            ref_chunks.append(py_file.read_text(encoding="utf-8", errors="ignore"))
+    exp_dir = fixtures_root / "probes" / "expectations"
+    if exp_dir.is_dir():
+        for j_file in exp_dir.glob("*.json"):
+            ref_chunks.append(j_file.read_text(encoding="utf-8", errors="ignore"))
+    corpus = "\n".join(ref_chunks)
+    orphaned = [sd for sd in subdirs if sd not in corpus and sd.split("/")[-1] not in corpus]
+    assert orphaned == [], f"Orphaned zero-reader fixture subdirectories detected: {orphaned}"

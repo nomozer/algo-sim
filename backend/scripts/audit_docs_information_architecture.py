@@ -81,113 +81,8 @@ CANONICAL_DOMAINS: dict[str, dict[str, str]] = {
     },
 }
 
-ALLOWED_CANONICAL_ACTIONS = [
-    "PRIMITIVE_COMPILER_SECOND_FAMILY_SELECTION_AND_PREREGISTRATION",
-    "SECOND_FAMILY_PREREGISTRATION_EVIDENCE_REPAIR_OFFLINE",
-    "SECOND_FAMILY_SOURCE_SCOPE_RECONCILIATION_OFFLINE",
-    "SECOND_FAMILY_SOURCE_SCOPE_REAUDIT",
-    "PRIMITIVE_COMPILER_SECOND_FAMILY_VERTICAL_SLICE",
-    "SECOND_FAMILY_LIVE_SCHEMA_REVALIDATION_PREREGISTRATION",
-    "SECOND_FAMILY_LIVE_RETRY_PREREGISTRATION",
-    "SECOND_FAMILY_LIVE_RETRY",
-    "PRISM_VERTICAL_SLICE_MERGE_READINESS_REVIEW",
-    "PUSH_FEATURE_BRANCH_AND_OPEN_PR",
-    "PRISM_MERGE_READINESS_EVIDENCE_IDENTITY_RECONCILIATION_OFFLINE",
-    "REFRESH_REMOTE_MAIN_AND_REVALIDATE_MERGE_BASE",
-    "DOCS_INFORMATION_ARCHITECTURE_EVIDENCE_PROVENANCE_REPAIR_OFFLINE",
-    "DOCS_TEST_TELEMETRY_RECONCILIATION_FINAL",
-    "VERIFICATION_CLEANUP_AFTER_OCCLUSION_REPAIR",
-    "HUMAN_VISUAL_REVIEW_OF_OCCLUSION_EVIDENCE",
-    "HUMAN_VISUAL_REVIEW_AND_PEDAGOGICAL_PLAYBACK_CLOSURE",
-    "HUMAN_VISUAL_REVIEW_OF_PEDAGOGICAL_PLAYBACK_EVIDENCE",
-    "W11_PEDAGOGICAL_FORMULA_VISUAL_POLISH_AND_HUMAN_REREVIEW",
-    "HUMAN_VISUAL_REREVIEW_OF_PEDAGOGICAL_POLISH_EVIDENCE",
-    "W12_PEDAGOGICAL_TIMELINE_AND_SOURCE_GROUNDING_CLOSURE",
-    "HUMAN_VISUAL_REREVIEW_OF_GEOMETRY_TIMELINE_EVIDENCE",
-    "W13_GEOMETRY_CAPABILITY_AND_NON_ABSOLUTE_ARCHITECTURE_PREREGISTRATION",
-    "W14_GENERIC_FORMATION_AND_ASSUMPTION_FOUNDATION",
-    "COMPLETE_SHAPE_CLASS_FORMATION",
-    "W15_SOURCE_CONSTRAINT_AND_ASSUMPTION_CLOSURE",
-    "HUMAN_VISUAL_REVIEW_OF_ASSUMPTION_CLOSURE_EVIDENCE",
-    "W16_PREMERGE_SOUNDNESS_AND_VISUAL_EVIDENCE_CLOSURE",
-    "HUMAN_VISUAL_REVIEW_OF_PREMERGE_CLOSURE_EVIDENCE",
-    "W17_OPERATION_BINDING_AND_ON_SCENE_ANNOTATIONS",
-    "HUMAN_VISUAL_REVIEW_OF_OPERATION_ANNOTATION_EVIDENCE",
-    "W18_CONSTRUCTION_BINDING_AND_FOCUSED_ANNOTATIONS",
-    "HUMAN_VISUAL_REVIEW_OF_CONSTRUCTION_BINDING_AND_FOCUS_EVIDENCE",
-    "W19_DOCS_REORGANIZATION_AND_RESEARCH_EVIDENCE_CURATION",
-    "NEXT_FAMILY_SLICE_WITH_DECIDED_UI_CHANGES",
-    "HUMAN_VISUAL_REVIEW_OF_REGULAR_SQUARE_PYRAMID_EVIDENCE",
-    "LOCAL_ACCEPTANCE_AND_HUMAN_VISUAL_REVIEW_OF_REGULAR_SQUARE_PYRAMID_W1_W2",
-    "HUMAN_VISUAL_REVIEW_OF_REGULAR_PYRAMID_EVIDENCE",
-    # frontend-freeze (2026-10-09): người dùng hoãn frontend, tích hợp baseline có ngoại lệ; việc kế tiếp là mở rộng họ
-    # hình còn thiếu trên kiến trúc/hàm sẵn có (ROADMAP §0.2), rồi OCR.
-    "MISSING_FAMILY_EXPANSION_ON_EXISTING_ARCHITECTURE",
-    # ai-function-route (2026-10-10): Text-to-Geometry Functions là kiến trúc đích; adapter Gemini đã kiểm offline —
-    # việc kế tiếp là quyết định của người dùng về một pilot có ngân sách trên đường mới.
-    "AI_FUNCTION_ROUTE_BUDGETED_PILOT_DECISION",
-    "GEOMETRY_LIBRARY_EXPANSION_REVIEW",
-    # geometry-library-important-fixes (2026-10-11): I1–I3 fixed; next is the user's integration decision.
-    "GEOMETRY_LIBRARY_INTEGRATION_APPROVAL_DECISION",
-    # hybrid-compiler-capability-audit (2026-10-11): compiler gaps need a design; next is the user's approval of it.
-    "HYBRID_GOAL_DIRECTED_COMPILER_DESIGN_APPROVAL_DECISION",
-    # hybrid-goal-decomposition (2026-10-11): slice 1 (B26) implemented on the research branch; next is the user's review.
-    "HYBRID_GOAL_DECOMPOSITION_SLICE1_REVIEW",
-    # hybrid-slice1-review (2026-10-11): reviewed and fixed; next is the user's approval to fast-forward main.
-    "HYBRID_SLICE1_MAIN_INTEGRATION_APPROVAL_DECISION",
-    # hybrid-slice1-main-integration (2026-10-11): slice 1 on main; next is the user's choice among the open priorities.
-    "POST_HYBRID_SLICE1_PRIORITY_DECISION",
-    # hybrid-simulation-capability-audit (2026-10-11): critical gate defect found; next is the user's decision on the S0
-    # gate fix and the recommended section / intersection-line slice.
-    "HYBRID_GATE_FIX_AND_SECTION_SLICE_DECISION",
-    # hybrid-section-slice (2026-10-11): S0 + section slice done on the research branch; next is the user's review and
-    # integration decision.
-    "HYBRID_S0_AND_SECTION_SLICE_INTEGRATION_DECISION",
-    # hybrid-slice-review (2026-10-12): independent review fixed, Scene3D harness check done, residual risk declared; next
-    # is the user's decision on the main fast-forward.
-    "HYBRID_SLICE_REVIEW_INTEGRATION_DECISION",
-    # hybrid-semantic-hardening (2026-10-12): S1 operand/source grounding + S2 intersection-line rendering on a child
-    # branch of the reviewed tip; next is the user's integration decision for A (baseline) and B (hardening).
-    "HYBRID_HARDENING_INTEGRATION_DECISION",
-    # Local main integration complete; user authorized the bounded question-local givens slice.
-    "HYBRID_QUESTION_LOCAL_GIVENS",
-    "HYBRID_QUESTION_LOCAL_GIVENS_INTEGRATION_DECISION",
-    # question-local-givens-main-integration (2026-10-12): Phase 2 on origin/main; next is the user's choice of slice.
-    "POST_QUESTION_LOCAL_GIVENS_PRIORITY_DECISION",
-    # goal-directed-section-planning (2026-10-13): Phase A + B on a research branch; next is the user's integration decision.
-    "GOAL_DIRECTED_SECTION_INTEGRATION_DECISION",
-    # goal-directed-section-planning-main-integration (2026-10-13): on origin/main; next is the source-grounding wave.
-    "HYBRID_SOURCE_GROUNDING_COMPLETENESS",
-    # source-grounding-completeness (2026-10-13): premise coverage on a research branch; next is the user's integration decision.
-    "SOURCE_GROUNDING_COMPLETENESS_INTEGRATION_DECISION",
-    "TWO_LINE_PLANE_SECTION_INTEGRATION_DECISION",
-    "SCENE3D_PRESENTATION_SCOPE_DECISION",
-    "GOAL_DIRECTED_RESULT_BINDING_SLICE_IMPLEMENTATION_DECISION",
-    "RESULT_BINDING_MAIN_INTEGRATION_DECISION",
-    # goal-directed-function-discovery (2026-10-16): three stacked research branches (result binding → Scene3D W1–W3,
-    # independent review pending → function discovery); next is the user's review/integration decision for the stack.
-    "STACKED_RESEARCH_BRANCH_INTEGRATION_DECISION",
-    # stacked-integration (2026-10-16): the four research slices are on main; next is the user's choice of research priority.
-    "POST_STACK_INTEGRATION_RESEARCH_PRIORITY_DECISION",
-    # scene3d-visual-correctness (2026-10-17): Gemini Scene3D commit reviewed + CONTRACT-BE-1 fixed on an integration
-    # branch; next is the user's GO/NO-GO for main.
-    "SCENE3D_VISUAL_CORRECTNESS_INTEGRATION_DECISION",
-    # scene3d-visual-correctness integration (2026-10-17): on origin/main; next is the user's choice of research priority.
-    "POST_SCENE3D_INTEGRATION_RESEARCH_PRIORITY_DECISION",
-    # Resumed semantic grounding slice: complete final gates, then request its own integration GO.
-    "HYBRID_SEMANTIC_GROUNDING_INTEGRATION_DECISION",
-    # hybrid-semantic-grounding-reliability integration (2026-10-17): on origin/main; next is the user's research priority.
-    "POST_SEMANTIC_GROUNDING_INTEGRATION_RESEARCH_PRIORITY_DECISION",
-    # independent-nlu-extraction-evaluation (2026-10-17): corpus/gold/harness locked offline; next is the owner's live GO.
-    "NLU_EXTRACTION_LIVE_GO_DECISION",
-    # independent-nlu-extraction-evaluation (2026-10-17): live baseline measured and reviewed; next is the owner's
-    # integration decision for the research branch.
-    "NLU_EXTRACTION_BASELINE_INTEGRATION_DECISION",
-    # independent-nlu-extraction-evaluation integration (2026-10-17): on origin/main; next is the owner's research priority
-    # (proposed: a separately approved Semantic Extraction wave measured on new items).
-    "POST_NLU_BASELINE_RESEARCH_PRIORITY_DECISION",
-]
-CANONICAL_NEXT_ACTION = ALLOWED_CANONICAL_ACTIONS[0]
+# Living docs own current next actions directly (`LIVING_DOCS_OWNED`); no legacy campaign action allowlist.
+_LEGACY_PHASE0_NEXT_ACTION_MARKER = "PRIMITIVE_COMPILER_SECOND_FAMILY_SELECTION_AND_PREREGISTRATION"
 
 # Gốc docs/ là danh sách ĐÓNG = tài liệu chuẩn tắc + tài liệu dự án + các ngoại lệ path-bound được catalog.
 # Báo cáo lịch sử còn lại nằm ở evaluation; báo cáo của wave mới nằm trong thư mục run.
@@ -359,19 +254,15 @@ def audit_canonical_next_action(repo_root: Path) -> dict[str, Any]:
     if not found_actions:
         return {
             "canonical_next_action": "LIVING_DOCS_OWNED",
-            "allowed_canonical_actions": ALLOWED_CANONICAL_ACTIONS,
             "all_found_actions": {},
             "non_canonical_actions": [],
             "valid": True,
         }
-    has_single = len(found_actions) == 1
-    non_canonical = [a for a in found_actions if a not in ALLOWED_CANONICAL_ACTIONS]
     return {
-        "canonical_next_action": found_actions[0] if has_single else "DIVERGENT",
-        "allowed_canonical_actions": ALLOWED_CANONICAL_ACTIONS,
+        "canonical_next_action": "LEGACY_DECLARATION_FORBIDDEN",
         "all_found_actions": action_declarations,
-        "non_canonical_actions": non_canonical,
-        "valid": has_single and not non_canonical,
+        "non_canonical_actions": found_actions,
+        "valid": False,
     }
 
 
@@ -402,7 +293,7 @@ def audit_stable_mutable_separation(repo_root: Path) -> dict[str, Any]:
         if re.search(r"\b\d{4}\s+passed\b", content):
             violations.append(f"{rel} contains mutable test count")
 
-        if CANONICAL_NEXT_ACTION in content:
+        if _LEGACY_PHASE0_NEXT_ACTION_MARKER in content:
             violations.append(f"{rel} contains mutable current next action")
 
     # Kiểm tra CURRENT_STATE.md không tự ghi SHA commit của chính nó
@@ -412,19 +303,9 @@ def audit_stable_mutable_separation(repo_root: Path) -> dict[str, Any]:
         if "DOCUMENTATION_COMMIT_ROLE = SELF" not in cs_content and "DOCUMENTATION_COMMIT_ROLE" in cs_content:
             violations.append("docs/CURRENT_STATE.md missing DOCUMENTATION_COMMIT_ROLE = SELF")
 
-    # Kiểm tra AI_CONTEXT_BUNDLE.md <= 300 dòng
-    handoff_file = repo_root / "docs" / "AI_CONTEXT_BUNDLE.md"
-    handoff_lines = 0
-    if handoff_file.is_file():
-        lines = handoff_file.read_text(encoding="utf-8", errors="ignore").splitlines()
-        handoff_lines = len(lines)
-        if handoff_lines > 300:
-            violations.append(f"docs/AI_CONTEXT_BUNDLE.md has {handoff_lines} lines (limit: <= 300 lines)")
-
     return {
         "violation_count": len(violations),
         "violations": violations,
-        "handoff_line_count": handoff_lines,
         "valid": len(violations) == 0,
     }
 
@@ -510,75 +391,6 @@ def audit_docs_layout(repo_root: Path, catalog_text: str | None = None) -> dict[
         "valid": bool(catalog_targets) and not (
             unclassified or missing_root or catalog_missing or unexpected_dirs or duplicate_targets
         ),
-    }
-
-
-def reconcile_test_evidence() -> dict[str, Any]:
-    """Đối soát bằng chứng kiểm thử Phase 0 theo đúng Section 5."""
-    summary_focused_sha = "955d5be51888496739bb5cba896f3068e52a806cbf18a8b163306dbddc360be8"
-    report_focused_sha = "3c219c3ab81e1ec3c7c4a463fcf0092cd96843202736383b88dfc19b9bf15a3a"
-
-    summary_full_sha = "a9307d083d06eb4f85e5094dbe1513e9a4f4d2f8cb8b77dcf95eb7f7b3c2e171"
-    report_full_sha = "a36f82b9841569d4842637639809549fa97eb28d050b1507c472d86b6f19edbb"
-
-    invocations = {
-        "CODE_HEAD_INVOCATION": {
-            "HEAD": "18704f14996d738eb332cfc53e7e0e9997dbdb75",
-            "WORKTREE_ROLE": "Worktree A (Code & Test verification)",
-            "FOCUSED_JUNIT_SHA256": summary_focused_sha,
-            "FULL_JUNIT_SHA256": summary_full_sha,
-            "EXIT_CODE": 0,
-            "EVIDENCE_SOURCE": "pytest --junitxml at Commit 1",
-        },
-        "END_HEAD_INVOCATION": {
-            "HEAD": "2678cc653f702e06620f49ae8069e46d418bfd55",
-            "WORKTREE_ROLE": "Worktree B (Authoritative End Commit verification)",
-            "FOCUSED_JUNIT_SHA256": report_focused_sha,
-            "FULL_JUNIT_SHA256": report_full_sha,
-            "EXIT_CODE": 0,
-            "EVIDENCE_SOURCE": "pytest --junitxml at Commit 2",
-        },
-    }
-
-    initial_collected = 5985
-    deselected = 1
-    selected = 5984
-    passed = 5984
-    failed = 0
-    errors = 0
-    skipped = 1
-    xfailed = 0
-    xpassed = 0
-
-    inv_1 = (initial_collected == selected + deselected)
-    inv_2 = (selected == passed + failed + errors)
-
-    return {
-        "SUMMARY_FOCUSED_JUNIT_SHA256": summary_focused_sha,
-        "REPORT_FOCUSED_JUNIT_SHA256": report_focused_sha,
-        "SUMMARY_FULL_JUNIT_SHA256": summary_full_sha,
-        "REPORT_FULL_JUNIT_SHA256": report_full_sha,
-        "CODE_HEAD_FOCUSED_JUNIT_SHA256": summary_focused_sha,
-        "CODE_HEAD_FULL_JUNIT_SHA256": summary_full_sha,
-        "END_HEAD_FOCUSED_JUNIT_SHA256": report_focused_sha,
-        "END_HEAD_FULL_JUNIT_SHA256": report_full_sha,
-        "INVOCATIONS": invocations,
-        "TEST_COUNTS": {
-            "INITIAL_COLLECTED": initial_collected,
-            "DESELECTED": deselected,
-            "SELECTED": selected,
-            "PASSED": passed,
-            "FAILED": failed,
-            "ERRORS": errors,
-            "SKIPPED": skipped,
-            "XFAILED": xfailed,
-            "XPASSED": xpassed,
-        },
-        "INVARIANTS": {
-            "INITIAL_EQUALS_SELECTED_PLUS_DESELECTED": inv_1,
-            "SELECTED_EQUALS_PASSED_FAILED_ERRORS": inv_2,
-            "BALANCED": inv_1 and inv_2,
-        },
     }
 
 
@@ -920,7 +732,6 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
     hygiene = audit_docs_hygiene(repo_root)
     decoupling = audit_runtime_docs_decoupling(repo_root)
     path_refs = audit_living_doc_path_refs(repo_root)
-    recon = reconcile_test_evidence()
 
     overall_valid = (
         ownership["valid"]
@@ -933,7 +744,6 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         and hygiene["valid"]
         and decoupling["valid"]
         and path_refs["valid"]
-        and recon["INVARIANTS"]["BALANCED"]
     )
 
     return {
@@ -948,7 +758,6 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         "DOCS_HYGIENE": hygiene,
         "RUNTIME_DOCS_DECOUPLING": decoupling,
         "LIVING_DOC_PATH_REFS": path_refs,
-        "TEST_RECONCILIATION": recon,
     }
 
 
@@ -975,7 +784,7 @@ def main() -> int:
               f"{lay['catalog_count']} catalogued, unclassified {lay['unclassified']})")
         print(f"- Docs hygiene guard: {res['DOCS_HYGIENE']['valid']}")
         print(f"- Runtime docs decoupling: {res['RUNTIME_DOCS_DECOUPLING']['valid']}")
-        print(f"- Test reconciliation balanced: {res['TEST_RECONCILIATION']['INVARIANTS']['BALANCED']}")
+        print(f"- Living doc path refs: {res['LIVING_DOC_PATH_REFS']['valid']} ({res['LIVING_DOC_PATH_REFS']['refs_checked']} checked)")
 
     return 0 if res["STATUS"] == "PASS" else 1
 
