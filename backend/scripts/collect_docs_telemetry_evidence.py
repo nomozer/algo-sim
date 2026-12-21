@@ -173,15 +173,35 @@ def collect_precheck() -> dict[str, Any]:
 # 2. HISTORICAL BYTE INTEGRITY
 # ==============================================================================
 
+# Immutable Git snapshot preserving the exact 36 historical Wave 13 & Wave 14 docs-IA files
+# after they were retired from the active `docs/` working tree in commit `b7c99ce1a`.
+FROZEN_HISTORICAL_GIT_COMMIT = "433a8a705"
+
+
+def _read_historical_bytes(rel_path: str) -> tuple[bytes | None, str]:
+    p = REPO / rel_path
+    if p.is_file():
+        return p.read_bytes(), "working_tree"
+    proc = subprocess.run(
+        ["git", "show", f"{FROZEN_HISTORICAL_GIT_COMMIT}:{rel_path}"],
+        cwd=str(REPO),
+        capture_output=True,
+    )
+    if proc.returncode == 0:
+        return proc.stdout, f"git:{FROZEN_HISTORICAL_GIT_COMMIT}"
+    return None, "missing"
+
+
 def collect_historical_byte_integrity() -> dict[str, Any]:
     file_results: dict[str, dict[str, Any]] = {}
     all_match = True
 
     for rel_path, expected_hash in FROZEN_HISTORICAL_HASHES.items():
-        p = REPO / rel_path
-        if not p.is_file():
+        raw_bytes, source = _read_historical_bytes(rel_path)
+        if raw_bytes is None:
             file_results[rel_path] = {
                 "exists": False,
+                "source": source,
                 "expected_hash": expected_hash,
                 "actual_hash": None,
                 "match": False,
@@ -189,13 +209,14 @@ def collect_historical_byte_integrity() -> dict[str, Any]:
             all_match = False
             continue
 
-        actual_hash = sha256_file(p)
+        actual_hash = sha256_bytes(raw_bytes)
         match = (actual_hash == expected_hash)
         if not match:
             all_match = False
 
         file_results[rel_path] = {
             "exists": True,
+            "source": source,
             "expected_hash": expected_hash,
             "actual_hash": actual_hash,
             "match": match,
