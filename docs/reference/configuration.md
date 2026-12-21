@@ -30,7 +30,7 @@
 - **Auth, Session, OTP & Quota:** `ALGOSIM_OTP_SECRET`, `COOKIE_SECURE`, `COOKIE_SAMESITE` (`lax`), `AUTH_RATE_LIMIT_MAX_ATTEMPTS` (`15`), `AUTH_RATE_LIMIT_WINDOW_SECONDS` (`60`), `EMAIL_VERIFICATION_TOKEN_TTL_MINUTES` (`1440`), `PASSWORD_RESET_TOKEN_TTL_MINUTES` (`15`), `OTP_MAX_ATTEMPTS`, `PERSONAL_LIBRARY_MAX_ITEMS`.
 - **Transactional Email (Resend & Legacy SMTP):** `EMAIL_PROVIDER` (`resend`), `EMAIL_ENABLED` (`false`), `RESEND_API_KEY` (server secret only), `EMAIL_FROM`, `EMAIL_MAX_PER_RECIPIENT_PER_HOUR` (`5`), `EMAIL_MAX_PER_HOUR` (`100`), `EMAIL_MAX_PER_DAY` (`100`, 1-worker RAM lock), plus legacy `ALGOSIM_SMTP_*`.
 - **Branding & Public Domain:** `APP_BRAND_NAME` (`Axo`), `APP_BRAND_SLUG` (`axo`), `VITE_PUBLIC_SITE_URL` (`https://hoclieu.tech` — regenerate OpenGraph image via `npm --prefix frontend run og:generate` when changing public domain; `og:check` enforces build parity).
-- **Opt-In Research Flags (Off by Default):** Model 1 `Config B` (`p11-r2-mixed-q5_k_m`, profile `p4`, `capability_dual_v10_r2`), Model 2 comparator `Rel98` / `ms_v1_scoped`, `VACL_MODE` (`"off"` in production), `HYBRID_REPLAY_CORPUS`, `SEMANTIC_TELEMETRY`.
+- **Opt-In Research Flags (Off by Default):** Model 1 `Config B` (`p11-r2-mixed-q5_k_m`, profile `p4`, `capability_dual_v10_r2`), Model 2 comparator `Rel98` / `unified_rel98_consolidated`, `VACL_MODE` (`"off"` in production), `HYBRID_REPLAY_CORPUS`, `SEMANTIC_TELEMETRY`.
 - Set `PIPELINE_PROFILE=1` to collect local pipeline timings. Profiling is disabled by default. Its stage names and timing fields stay stable across the environment-key rename.
 
 ---
