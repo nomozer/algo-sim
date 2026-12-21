@@ -658,9 +658,9 @@ _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
     }
 )
 
-# Trần kích thước / số lượng tệp dưới `docs/` (nền C176 sau tách fixture = 243 tệp / 10,354,226 bytes + 15 tệp / +1 MiB headroom)
-_HYGIENE_MAX_DOCS_FILES: int = 258
-_HYGIENE_MAX_DOCS_BYTES: int = 11_402_802
+# Trần kích thước / số lượng tệp dưới `docs/` (nền sau đợt hợp nhất tài liệu = 214 tệp / 6,307,473 bytes + 14 tệp / ~530 KiB headroom)
+_HYGIENE_MAX_DOCS_FILES: int = 228
+_HYGIENE_MAX_DOCS_BYTES: int = 6_850_000
 
 
 def audit_docs_hygiene(
@@ -854,8 +854,14 @@ def audit_runtime_docs_decoupling(repo_root: Path) -> dict[str, Any]:
     }
 
 
-#: Gốc đường dẫn mà đợt tách tài liệu (C176) đã di chuyển: tham chiếu tới chúng trong tài liệu sống phải còn trỏ đúng.
-MIGRATED_PATH_ROOTS = ("docs/evaluation/geometry/", "tests/fixtures/", "backend/scripts/eval_tools/")
+#: Gốc đường dẫn đã di chuyển/hợp nhất: tham chiếu tới chúng trong tài liệu sống phải còn trỏ đúng (trừ tham chiếu lịch sử `<sha>:...`).
+MIGRATED_PATH_ROOTS = (
+    "docs/evaluation/geometry/",
+    "backend/tests/fixtures/",
+    "frontend/tests/fixtures/",
+    "tests/fixtures/",
+    "backend/scripts/eval_tools/",
+)
 #: Tài liệu sống được quét (báo cáo lịch sử dưới `docs/evaluation/geometry/` là bất biến, không quét).
 LIVING_DOC_GLOBS = (
     "AGENTS.md", "docs/*.md", "docs/architecture/*", "docs/reference/*", "docs/development/*",
@@ -870,7 +876,7 @@ def audit_living_doc_path_refs(repo_root: Path, file_paths: list[Path] | None = 
     if file_paths is None:
         file_paths = sorted({p for g in LIVING_DOC_GLOBS for p in repo_root.glob(g) if p.is_file()})
     roots = "|".join(re.escape(r) for r in MIGRATED_PATH_ROOTS)
-    pattern = re.compile(rf"(?:(?P<sha>\b[0-9a-f]{{7,40}}):)?(?P<path>(?:{roots})[A-Za-z0-9_./\-]*)")
+    pattern = re.compile(rf"(?<![A-Za-z0-9_/\-])(?:(?P<sha>[0-9a-f]{{7,40}}):)?(?P<path>(?:{roots})[A-Za-z0-9_./\-]*)")
     dangling: list[dict[str, str]] = []
     checked = 0
     for f_path in file_paths:

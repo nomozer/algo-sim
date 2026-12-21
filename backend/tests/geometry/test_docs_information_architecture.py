@@ -598,6 +598,8 @@ def test_living_doc_path_refs_resolve_and_reject_injected_dangling(tmp_path: Pat
     doc = tmp_path / "living.md"
     doc.write_text(
         "moved away: `docs/evaluation/geometry/runs/oblique-prism/labels.json`\n"
+        "stale root tests ref: `tests/fixtures/geometry/solids/oblique-prism/labels.json`\n"
+        "valid active backend fixture: `backend/tests/fixtures/solids/oblique-prism/labels.json`\n"
         "pinned history ok: `14da0d699:docs/evaluation/geometry/runs/repo-cleanup/inventory.json`\n"
         "pinned history bad: `14da0d699:docs/evaluation/geometry/runs/does-not-exist.json`\n",
         encoding="utf-8",
@@ -607,4 +609,5 @@ def test_living_doc_path_refs_resolve_and_reject_injected_dangling(tmp_path: Pat
     assert refs == [
         "14da0d699:docs/evaluation/geometry/runs/does-not-exist.json",
         "docs/evaluation/geometry/runs/oblique-prism/labels.json",
+        "tests/fixtures/geometry/solids/oblique-prism/labels.json",
     ]

@@ -11,6 +11,8 @@ docs/evaluation/
 docs/legacy/
 docs/research/thesis/figures/
 backend/data/
+backend/tests/fixtures/
+frontend/tests/fixtures/
 *.png
 *.jpg
 *.webp

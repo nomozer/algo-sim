@@ -349,6 +349,25 @@ _RETIRED_OBSOLETE_PATHS = (
     "backend/tests/test_cache_semantic_guard_invalidation.py",
     "backend/tests/test_cache_simulation_intent_invalidation.py",
     "backend/tests/test_cache_target_invariance_invalidation.py",
+    # Structural consolidation: deleted root tests/, backend/experimental/, retired eval_tools campaigns & obsolete docs/thesis PNGs
+    "backend/experimental/construction_planner/__init__.py",
+    "backend/scripts/eval_tools/cinsl_common.py",
+    "backend/scripts/eval_tools/srfra_common.py",
+    "backend/scripts/eval_tools/build_v12_manifest.py",
+    "backend/scripts/eval_tools/egress_blackhole_proxy.py",
+    "backend/scripts/evaluate_session2_construction.py",
+    "backend/scripts/run_model1_phase4_comparative_eval.py",
+    "backend/scripts/run_phase_d_model1_ablation.py",
+    "backend/tests/test_cache_candidate_169_invalidation.py",
+    "docs/evaluation/semantic-benchmark/report.md",
+    "docs/evaluation/semantic-benchmark/pilot-results/sealed_cases.json",
+    "docs/evaluation/semantic-benchmark/pilot-results-4/sealed_cases.json",
+    "docs/research/thesis/figures/_capture_log.json",
+    "docs/research/thesis/figures/_viewport_audit.json",
+    "docs/research/thesis/figures/fig_3_1_architecture.png",
+    "frontend/scripts/section-role-oracle.mjs",
+    "frontend/scripts/scene3d-browser-acceptance.mjs",
+    "frontend/scripts/certify-curved-product.mjs",
 )
 
 
@@ -389,31 +408,48 @@ def test_retired_obsolete_paths_do_not_reappear():
     assert reappeared == [], f"Retired obsolete paths reappeared: {reappeared}"
 
 
+def test_root_tests_and_backend_experimental_directories_do_not_exist():
+    """Root `tests/` and `backend/experimental/` were permanently eliminated; active fixtures live under `backend/tests/fixtures/` and `frontend/tests/fixtures/`."""
+    forbidden_roots = ("tests", "backend/experimental")
+    present = [rel for rel in forbidden_roots if (REPO / rel).exists()]
+    assert present == [], f"Retired top-level directories reappeared: {present}"
+
+
 def test_legacy_runs_trees_are_dismantled_and_do_not_reappear():
-    """Campaign-based `runs/` directory trees must stay dismantled in active `main` (`docs/evaluation/RUN_NAMING.md`)."""
+    """Campaign-based `runs/`, retired campaign `eval_tools/`, and expired pilot dirs must stay dismantled (`docs/evaluation/RUN_NAMING.md`)."""
     forbidden_dirs = (
         "tests/fixtures/geometry/runs",
         "backend/scripts/eval_tools/runs",
-        "tests/fixtures/geometry/probes/clean-baseline-v1",
-        "tests/fixtures/geometry/integration/system-finalization/fixtures-hybrid-preview-v175",
-        "tests/fixtures/geometry/integration/hybrid-preview-contract/fixtures-adapter-2",
-        "tests/fixtures/geometry/integration/system-finalization/fixtures-hybrid-preview-v174",
+        "backend/scripts/eval_tools/integration/cgvis",
+        "backend/scripts/eval_tools/integration/cicesq",
+        "backend/scripts/eval_tools/integration/circ",
+        "backend/scripts/eval_tools/integration/t3-smoke",
+        "backend/scripts/eval_tools/planning/cpseq",
+        "backend/scripts/eval_tools/planning/csisv",
+        "backend/scripts/eval_tools/planning/sbrc",
+        "backend/scripts/eval_tools/presentation/cppfv",
+        "backend/scripts/eval_tools/presentation/crpf",
+        "backend/scripts/eval_tools/presentation/ecq",
+        "backend/scripts/eval_tools/presentation/gcrpq",
+        "backend/scripts/eval_tools/presentation/svaf",
+        "backend/scripts/eval_tools/presentation/ucp",
+        "backend/scripts/eval_tools/research/cinsl",
+        "backend/scripts/eval_tools/research/gaclq",
+        "backend/scripts/eval_tools/research/local-model1-acceptance",
+        "backend/scripts/eval_tools/research/srfra",
+        "backend/scripts/eval_tools/research/vacl",
+        "backend/tests/research",
+        "docs/evaluation/semantic-benchmark/pilot-results",
+        "docs/evaluation/semantic-benchmark/pilot-results-4",
     )
     present = [rel for rel in forbidden_dirs if (REPO / rel).exists()]
     assert present == [], f"Legacy campaign runs/obsolete/duplicate trees reappeared: {present}"
 
 
 _FORBIDDEN_ARCHIVE_DIR_NAMES = frozenset({"runs", "archive", "old", "legacy", "deprecated", "backup", "scratch"})
-# Frozen historical research evidence folders under active code/test/fixture trees (shrink-only allowlist).
+# Zero archive/runs/legacy directories are permitted under active `backend/`, `frontend/`, or `tests/` trees.
 # (`docs/` is governed separately by `audit_docs_information_architecture.py`.)
-_FROZEN_ARCHIVE_DIRS_ALLOWLIST = frozenset(
-    {
-        "tests/fixtures/geometry/integration/final-quality-qualification/archive",
-        "tests/fixtures/geometry/integration/local-first-cutover-acceptance/archive",
-        "tests/fixtures/geometry/integration/release-freeze-gate/archive",
-        "tests/fixtures/geometry/integration/release-gate-closure/archive",
-    }
-)
+_FROZEN_ARCHIVE_DIRS_ALLOWLIST: frozenset[str] = frozenset()
 
 
 def test_no_forbidden_campaign_or_archive_directories_outside_frozen_allowlist():
@@ -433,16 +469,16 @@ def test_no_forbidden_campaign_or_archive_directories_outside_frozen_allowlist()
 
 
 def test_no_duplicate_preview_fixture_bundles_under_integration():
-    """Canonical preview bundles live under `tests/fixtures/geometry/preview/`; no byte-identical copy may exist elsewhere."""
+    """Canonical preview bundles live under `frontend/tests/fixtures/preview/`; no byte-identical copy may exist elsewhere."""
     canonical_manifests: dict[str, str] = {}
-    for rel in _working_files("tests/fixtures/geometry/preview"):
+    for rel in _working_files("frontend/tests/fixtures/preview"):
         if Path(rel).name == "manifest.json":
             digest = hashlib.sha256((REPO / rel).read_bytes()).hexdigest()
             canonical_manifests[digest] = rel
-    assert canonical_manifests, "No canonical preview manifest.json found under tests/fixtures/geometry/preview/"
+    assert canonical_manifests, "No canonical preview manifest.json found under frontend/tests/fixtures/preview/"
     dups: list[tuple[str, str]] = []
-    for rel in _working_files("tests/fixtures/geometry"):
-        if rel.startswith("tests/fixtures/geometry/preview/") or Path(rel).name != "manifest.json":
+    for rel in _working_files("backend/tests/fixtures", "frontend/tests/fixtures"):
+        if rel.startswith("frontend/tests/fixtures/preview/") or Path(rel).name != "manifest.json":
             continue
         digest = hashlib.sha256((REPO / rel).read_bytes()).hexdigest()
         if digest in canonical_manifests:
@@ -450,35 +486,31 @@ def test_no_duplicate_preview_fixture_bundles_under_integration():
     assert dups == [], f"Byte-identical duplicate preview bundles found outside preview/: {dups}"
 
 
-# Shrink-only frozen historical fixture filenames matching `_CAMPAIGN_CODE` under `tests/fixtures/`.
+# Shrink-only frozen historical fixture filenames matching `_CAMPAIGN_CODE` under active fixture roots.
 _FROZEN_CAMPAIGN_CODED_FIXTURES = frozenset(
     {
-        "tests/fixtures/geometry/integration/coordinated-integration-reliability/cycle4/fixtures/ss1_phase7_compatibility_fixtures.json",
-        "tests/fixtures/geometry/parsing/model1-capability-closure/inputs/model1_phase4_internal_holdout.json",
-        "tests/fixtures/geometry/parsing/model1-capability-closure/inputs/model1_phase4_internal_holdout.lock.json",
-        "tests/fixtures/geometry/parsing/ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/f7-narrow-recovery/wave3-post-feedback-regression.json",
-        "tests/fixtures/geometry/presentation/educational-simulation-qualification/fixtures/ss1_phase6_62_served_payloads.json",
-        "tests/fixtures/geometry/presentation/educational-simulation-qualification/runtime_receipts/cycle3_12milestone_profiling_and_replay_cache_audit.json",
-        "tests/fixtures/geometry/research/independent-vietnamese-geometry-holdout/inputs/holdout-wave3.json",
+        "backend/tests/fixtures/integration/coordinated-integration-reliability/cycle4/fixtures/ss1_phase7_compatibility_fixtures.json",
+        "backend/tests/fixtures/parsing/model1-capability-closure/inputs/model1_phase4_internal_holdout.json",
+        "backend/tests/fixtures/parsing/ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/f7-narrow-recovery/wave3-post-feedback-regression.json",
+        "backend/tests/fixtures/presentation/educational-simulation-qualification/fixtures/ss1_phase6_62_served_payloads.json",
+        "backend/tests/fixtures/research/independent-vietnamese-geometry-holdout/inputs/holdout-wave3.json",
     }
 )
 
 
 def test_no_duplicate_prior_owner_approval_templates_outside_canonical_logs():
-    """Only the canonical `integrated-security-release/logs/prior-k1-owner-approval.template.json` prior template may exist."""
+    """Retired prior owner-approval templates must not exist under active fixture roots."""
     prior_templates = [
         rel
-        for rel in _working_files("tests/fixtures/geometry")
+        for rel in _working_files("backend/tests/fixtures", "frontend/tests/fixtures")
         if rel.endswith("-owner-approval.template.json") and "/logs/prior-" in rel
     ]
-    assert prior_templates == [
-        "tests/fixtures/geometry/integration/integrated-security-release/logs/prior-k1-owner-approval.template.json"
-    ], f"Duplicate prior owner-approval templates detected: {prior_templates}"
+    assert prior_templates == [], f"Retired prior owner-approval templates detected: {prior_templates}"
 
 
 def test_fixtures_do_not_introduce_new_campaign_coded_filenames():
     """New fixtures must be named by domain/function, never by campaign/candidate/cycle codes."""
-    fixture_files = _working_files("tests/fixtures")
+    fixture_files = _working_files("backend/tests/fixtures", "frontend/tests/fixtures")
     coded = {rel for rel in fixture_files if _CAMPAIGN_CODE.search(Path(rel).name)}
     assert coded - _FROZEN_CAMPAIGN_CODED_FIXTURES == set(), (
         f"New campaign-coded fixture files detected: {sorted(coded - _FROZEN_CAMPAIGN_CODED_FIXTURES)}"
@@ -490,30 +522,16 @@ def test_fixtures_do_not_introduce_new_campaign_coded_filenames():
 
 # A campaign code in an active file name: candidate/session/phase/wave/cycle/version numbers, `w07`, `c176`, `v943`, `phase-b-`.
 _CAMPAIGN_CODE = re.compile(r"(candidate_?1\d{2}|session\d|phase[\d_]|phase-[a-z]-|wave\d|cycle\d|[_-]w\d{2}[_.-]|_c1\d{2}[_.]|^v9\d+[-_]|-v1\d-)")
-# Grandfathered: research apparatus whose name is cited by sealed receipts of its campaign, and the cache invalidation
-# tests named after the CACHE_VERSION they introduced (cited from the version history in `backend/app/main.py`).
-# Shrink only: a file that is renamed or deleted must leave this list.
-_GRANDFATHERED = frozenset(
-    {f"backend/tests/test_cache_candidate_{v}_invalidation.py" for v in range(162, 170)}
-    | {
-        f"backend/scripts/{n}.py"
-        for n in (
-            "evaluate_phase_f_model2_adoption",
-            "evaluate_phase_g_goal_sensitivity_and_scene3d",
-            "evaluate_session2_construction",
-            "run_adaptive_cycle0_repro_and_option_b", "run_adaptive_cycle1_guidance_and_selection",
-            "run_agci_cycle1_symbolic_and_quality",
-            "run_agci_cycle2_representation_and_learning",
-            "run_model1_phase2_comparative_eval",
-            "run_model1_phase3_comparative_eval", "run_model1_phase4_comparative_eval",
-            "run_phase_d_model1_ablation",
-        )
-    }
-)
+# Zero active code files are grandfathered; every test/script/source file must be named functionally.
+_GRANDFATHERED: frozenset[str] = frozenset()
 
 
 def test_active_files_are_named_by_function_not_campaign():
-    active_files = _working_files("backend/tests", "backend/scripts", "frontend/src", "frontend/scripts")
+    active_files = [
+        rel
+        for rel in _working_files("backend/tests", "backend/scripts", "frontend/src", "frontend/scripts")
+        if not rel.startswith(("backend/tests/fixtures/", "frontend/tests/fixtures/"))
+    ]
     coded = {rel for rel in active_files if _CAMPAIGN_CODE.search(Path(rel).name)}
     assert coded - _GRANDFATHERED == set(), "name new files by what they do (docs/evaluation/RUN_NAMING.md)"
     assert _GRANDFATHERED - set(active_files) == set(), "a grandfathered file was renamed or deleted: drop it from the list"
