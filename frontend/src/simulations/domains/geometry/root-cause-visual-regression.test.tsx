@@ -34,6 +34,7 @@ import {
   classifySphereSemanticRole,
   inspectAxialCurvedOrthogonality,
   isParaphraseOrFillerRationale,
+  modulateSemanticColor,
   resolvePlaneSectionVisibility,
   resolveSemanticObjectContract,
   resolveSolidFaceDuplicateCarrierPolygons,
@@ -939,7 +940,7 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
   });
 
   describe("8. Unified Sphere/Circle Colors, Overlap Priority, Real 3D Visibility & Symbol Sync (§3.2/§3.3)", () => {
-    it("distinguishes standalone spheres (neutral Porcelain #7C8B9E + Slate equator) from inscribed/circumscribed spheres (Sphere Teal #0F766E), while keeping 3D & 2D circles strictly separated", () => {
+    it("distinguishes standalone spheres (Porcelain #7C8B9E + Slate equator), inscribed spheres (Amber #D97706 + Amber equator), and circumscribed spheres (Sphere Teal #0F766E + Teal equator), while keeping 3D & 2D circles strictly separated", () => {
       const sphScene: Scene3D = {
         free_objects: ["O"],
         chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
@@ -957,52 +958,66 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
       };
 
       const standaloneHex = PHONG_CACH_SCENE3D.colors.mesh; // #7C8B9E
+      const inscribedAmberHex = PHONG_CACH_SCENE3D.colors.inscribed; // #D97706
       const sphereTealHex = PHONG_CACH_SCENE3D.colors.circumscribedSphere; // #0F766E
 
-      // 1. Semantic policy separates STANDALONE_SPHERE (Porcelain #7C8B9E + Slate equator #475569) from INSCRIBED/CIRCUMSCRIBED spheres (Teal #0F766E)
+      // 1. Official Owner palette separates all 3 sphere roles cleanly:
+      // STANDALONE_SPHERE (Porcelain #7C8B9E + Slate equator #475569/#64748B),
+      // INSCRIBED_SPHERE (Amber #D97706 + Amber equator),
+      // CIRCUMSCRIBED_SPHERE (Sphere Teal #0F766E + Teal equator)
       const givenSem = classifySceneObjectSemantics(sphScene, sphScene.objects[1]!);
       expect(givenSem.role).toBe("STANDALONE_SPHERE");
       expect(givenSem.fillColor).toBe(standaloneHex);
       expect(givenSem.fillColor).not.toBe(sphereTealHex);
+      expect(givenSem.fillColor).not.toBe(inscribedAmberHex);
       expect(givenSem.strokeColor).toBe(standaloneHex);
       const refSem = classifySceneObjectSemantics(sphScene, sphScene.objects[7]!);
       expect(refSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.axis);
 
       const inSem = classifySceneObjectSemantics(sphScene, sphScene.objects[2]!);
       expect(inSem.role).toBe("INSCRIBED_SPHERE");
-      expect(inSem.fillColor).toBe(sphereTealHex);
-      expect(inSem.fillColor).not.toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+      expect(inSem.fillColor).toBe(inscribedAmberHex);
+      expect(inSem.fillColor).not.toBe(sphereTealHex);
+      const inHoverSem = classifySceneObjectSemantics(sphScene, sphScene.objects[2]!, undefined, "hover");
+      const inSelSem = classifySceneObjectSemantics(sphScene, sphScene.objects[2]!, undefined, "selected");
+      expect(inHoverSem.fillColor).toBe(inscribedAmberHex);
+      expect(inSelSem.fillColor).toBe(inscribedAmberHex);
       const outSem = classifySceneObjectSemantics(sphScene, sphScene.objects[3]!);
       expect(outSem.role).toBe("CIRCUMSCRIBED_SPHERE");
       expect(outSem.fillColor).toBe(sphereTealHex);
+      expect(outSem.fillColor).not.toBe(inscribedAmberHex);
 
-      // 2. Actual WebGL Three.js meshes & reference equators match their semantic role strictly
-      const expectedByIdx: Record<number, { shell: number; eqFront: number; eqBack: number }> = {
-        1: { shell: standaloneHex, eqFront: PHONG_CACH_SCENE3D.colors.axis, eqBack: PHONG_CACH_SCENE3D.colors.hiddenEdge },
-        2: { shell: sphereTealHex, eqFront: sphereTealHex, eqBack: sphereTealHex },
-        3: { shell: sphereTealHex, eqFront: sphereTealHex, eqBack: sphereTealHex },
+      // 2. Actual WebGL Three.js meshes & reference equators match their semantic role strictly (including hover/select)
+      const expectedByIdx: Record<number, { shell: number; eqFront: number; eqBack: number; opacity: number; hoverOpacity: number; selectedOpacity: number }> = {
+        1: { shell: standaloneHex, eqFront: PHONG_CACH_SCENE3D.colors.axis, eqBack: PHONG_CACH_SCENE3D.colors.hiddenEdge, opacity: 0.12, hoverOpacity: 0.15, selectedOpacity: 0.20 },
+        2: { shell: inscribedAmberHex, eqFront: inscribedAmberHex, eqBack: inscribedAmberHex, opacity: 0.16, hoverOpacity: 0.19, selectedOpacity: 0.22 },
+        3: { shell: sphereTealHex, eqFront: sphereTealHex, eqBack: sphereTealHex, opacity: 0.085, hoverOpacity: 0.11, selectedOpacity: 0.14 },
       };
       for (const idx of [1, 2, 3]) {
         const obj = sphScene.objects[idx]!;
         const exp = expectedByIdx[idx]!;
-        const built = buildObject3D(
-          obj, false, 0.1, [], new THREE.Vector3(10, -8, 6),
-          undefined, undefined, false, idx === 1 ? "secondary" : "primary", true, true, false, sphScene,
-          undefined, undefined, undefined, [sphScene.objects[0]!, obj],
-        )!;
-        const shells: THREE.Mesh[] = [];
-        built.traverse((ch) => {
-          if ((ch as THREE.Mesh).isMesh && ch.userData?.voKhoi) shells.push(ch as THREE.Mesh);
-        });
-        expect(shells.length).toBeGreaterThanOrEqual(2);
-        for (const sh of shells) {
-          expect((sh.material as THREE.MeshBasicMaterial).color.getHex(), obj.id).toBe(exp.shell);
+        for (const mode of ["neutral", "hover", "selected"] as const) {
+          const noiBatArg = mode === "selected" ? "dich" : mode === "hover" ? "hover" : false;
+          const built = buildObject3D(
+            obj, noiBatArg, 0.1, [], new THREE.Vector3(10, -8, 6),
+            undefined, undefined, false, idx === 1 ? "secondary" : "primary", true, true, false, sphScene,
+            undefined, undefined, undefined, [sphScene.objects[0]!, obj],
+          )!;
+          const frontShell = built.children.find((ch) => (ch as THREE.Mesh).isMesh && ch.userData?.voKhoi && !ch.userData?.voKhoiMatSau) as THREE.Mesh;
+          expect(frontShell, `${obj.id}:${mode}`).toBeTruthy();
+          expect((frontShell.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:${mode}`).toBe(exp.shell);
+          if (idx !== 1) {
+            const expOp = mode === "selected" ? exp.selectedOpacity : mode === "hover" ? exp.hoverOpacity : exp.opacity;
+            expect((frontShell.material as THREE.MeshBasicMaterial).opacity, `${obj.id}:${mode}:op`).toBeCloseTo(expOp, 3);
+          }
+          const eq = built.getObjectByName(`sphere_reference:${obj.id}`)!;
+          expect(eq, obj.id).toBeTruthy();
+          const eqRim = eq.userData.curvedRimLoop;
+          const expectedFront = mode === "neutral" ? exp.eqFront : modulateSemanticColor(exp.eqFront, mode);
+          const expectedBack = mode === "neutral" ? exp.eqBack : modulateSemanticColor(exp.eqBack, mode);
+          expect((eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:${mode}:front`).toBe(expectedFront);
+          expect((eqRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:${mode}:back`).toBe(expectedBack);
         }
-        const eq = built.getObjectByName(`sphere_reference:${obj.id}`)!;
-        expect(eq, obj.id).toBeTruthy();
-        const eqRim = eq.userData.curvedRimLoop;
-        expect((eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:front`).toBe(exp.eqFront);
-        expect((eqRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:back`).toBe(exp.eqBack);
       }
 
       // 3. Circles stay strictly distinct in 3D: Inscribed=#D97706, Circumcircle=#2563EB, Section=#C85A32
@@ -1010,9 +1025,13 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
       expect(classifySceneObjectSemantics(sphScene, sphScene.objects[5]!).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedCircle);
       expect(classifySceneObjectSemantics(sphScene, sphScene.objects[6]!).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.sectionOutline);
 
-      // 4. 2D Illustration keeps INSCRIBED_CIRCLE stroke Amber (#D97706), never Teal (#0F766E), and aligns classifySphereRolePure with semantic_role
+      // 4. 2D Illustration keeps INSCRIBED_SPHERE & INSCRIBED_CIRCLE Amber (#D97706), CIRCUMSCRIBED_SPHERE Teal (#0F766E)
+      expect(ILLUSTRATION_PALETTE.insphereStroke).toBe("#D97706");
       expect(ILLUSTRATION_PALETTE.inscribedCircleStroke).toBe("#D97706");
+      expect(ILLUSTRATION_PALETTE.circumsphereStroke).toBe("#0F766E");
       expect(classifySphereRolePure(sphScene.objects[1]!, sphScene.objects, [0, 0, 0, 1])).toBe("STANDALONE_SPHERE");
+      expect(classifySphereRolePure(sphScene.objects[2]!, sphScene.objects, [0, 0, 0, 1])).toBe("INSCRIBED_SPHERE");
+      expect(classifySphereRolePure(sphScene.objects[3]!, sphScene.objects, [0, 0, 0, 1])).toBe("CIRCUMSCRIBED_SPHERE");
       const illScene: Scene3D = {
         free_objects: ["A", "B", "C", "O"],
         objects: [
@@ -1021,8 +1040,9 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
           { id: "C", type: "point3", label: "C", notation: "C", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "4", "0"] },
           { id: "O", type: "point3", label: "O", notation: "O", origin: "derived", producer: null, render: "point_marker", depends: ["A", "B", "C"], xyz: ["0", "0", "0"] },
           { id: "c_in", type: "circle3", render: "circle", label: "Đường tròn nội tiếp", semantic_role: "INSCRIBED_CIRCLE", origin: "derived", producer: null, depends: ["O"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "2" },
+          { id: "sph_in_ill", type: "curved_solid", curved_kind: "ball", sphere_kind: "inscribed", semantic_role: "INSCRIBED_SPHERE", render: "curved_solid", label: "(S)", origin: "derived", producer: null, depends: ["O"], anchor: ["0", "0", "0"], radius_sq: "2" },
         ] as unknown as SceneObject[],
-        events: [{ step_index: 0, action: "CREATE", object: "c_in", objects: ["A", "B", "C", "O", "c_in"], depends: [], explanation: "" }],
+        events: [{ step_index: 0, action: "CREATE", object: "c_in", objects: ["A", "B", "C", "O", "c_in", "sph_in_ill"], depends: [], explanation: "" }],
       };
       const illRes = renderIllustrationMode({ scene: illScene, bypassCache: true });
       expect(illRes.ok).toBe(true);

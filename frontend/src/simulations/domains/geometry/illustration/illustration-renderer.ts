@@ -1911,9 +1911,11 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         { parentVol: parentCurved, excludeVolumeId: parentCurved?.id, steps: 64 },
       );
       const strokeHex = isRefCircle
-        ? (parentCurved && (parentCurved.sphereRole === "INSCRIBED_SPHERE" || parentCurved.sphereRole === "CIRCUMSCRIBED_SPHERE")
-            ? ILLUSTRATION_PALETTE.circumsphereStroke
-            : ILLUSTRATION_PALETTE.axisStroke)
+        ? (parentCurved?.sphereRole === "INSCRIBED_SPHERE"
+            ? ILLUSTRATION_PALETTE.insphereStroke
+            : parentCurved?.sphereRole === "CIRCUMSCRIBED_SPHERE"
+              ? ILLUSTRATION_PALETTE.circumsphereStroke
+              : ILLUSTRATION_PALETTE.axisStroke)
         : isBaseRegion
           ? ILLUSTRATION_PALETTE.edgeSolid
           : isCircumCircle
@@ -2097,11 +2099,26 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       || o.semantic_role === "RESULT_SECTION"
       || (o.formation_roles ?? []).includes("CONSTRUCT_INTERSECTION");
     const isSphereRadius = (o.display_group ?? []).includes("sphere_radius");
+    const isInscribedSphereRadius = isSphereRadius && (
+      o.semantic_role === "INSCRIBED_SPHERE"
+      || (o.display_group ?? []).includes("inscribed")
+      || (o.display_group ?? []).includes("inscribed_sphere_basis")
+      || curvedVolumes.some(
+        (cv) =>
+          cv.kind === "ball"
+          && cv.sphereRole === "INSCRIBED_SPHERE"
+          && ((o.depends ?? []).includes(cv.id)
+            || ((byId.get(cv.id)?.depends ?? []).includes(o.id))
+            || (o.endpoint_ids ?? []).some((ep) => (byId.get(cv.id)?.depends ?? []).includes(ep))),
+      )
+    );
 
     const color = isSectionTrace || isDistTarget
       ? ILLUSTRATION_PALETTE.sectionStroke
-      : isSphereRadius
-        ? ILLUSTRATION_PALETTE.altitudeStroke
+      : isInscribedSphereRadius
+        ? ILLUSTRATION_PALETTE.insphereStroke
+        : isSphereRadius
+          ? ILLUSTRATION_PALETTE.altitudeStroke
         : isSkewTarget
           ? ILLUSTRATION_PALETTE.targetStroke
           : isExplicitTarget

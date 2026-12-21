@@ -226,14 +226,14 @@ export const SEMANTIC_ROLE_SPECS: Readonly<Record<SemanticRoleId, SemanticRoleSp
   INSCRIBED_SPHERE: {
     role: "INSCRIBED_SPHERE",
     labelVi: "Mặt cầu nội tiếp",
-    colorHex: hexCss(S.colors.circumscribedSphere),
+    colorHex: hexCss(S.colors.inscribed),
     opacity: S.opacity.inscribedSphereShell,
     selectedOpacity: 0.22,
     strokeWidthPx: 2.0,
     hiddenStrokeWidthPx: 1.8,
     lineStyle: "solid_visible_dashed_hidden",
     prominenceTier: 2,
-    nonColorCue: "Vỏ cầu xanh ngọc trong suốt (0.16) không đường bao đen, đường tròn lớn tham chiếu nửa trước liền nửa sau đứt theo góc nhìn 3D",
+    nonColorCue: "Vỏ cầu cam hổ phách trong suốt (#D97706, 0.16) không đường bao đen, đường tròn lớn tham chiếu màu cam hổ phách nửa trước liền nửa sau đứt theo góc nhìn 3D",
   },
   CIRCUMSCRIBED_SPHERE: {
     role: "CIRCUMSCRIBED_SPHERE",
@@ -1716,13 +1716,20 @@ export function resolveReferenceCircleParentSphereRole(
 
 /**
  * Nguồn chân lý màu đường tròn lớn tham chiếu theo vai trò mặt cầu:
- * - `INSCRIBED_SPHERE` / `CIRCUMSCRIBED_SPHERE`: Sphere Teal (`#0F766E`) cho cả nửa thấy và nửa khuất.
+ * - `INSCRIBED_SPHERE`: Cam hổ phách (`#D97706`, `S.colors.inscribed`) cho cả nửa thấy và nửa khuất.
+ * - `CIRCUMSCRIBED_SPHERE`: Sphere Teal (`#0F766E`, `S.colors.circumscribedSphere`) cho cả nửa thấy và nửa khuất.
  * - `STANDALONE_SPHERE`: Slate trung tính (`#475569` nửa thấy / `#64748B` nửa khuất).
  */
 export function resolveSphereReferenceEquatorColors(
   sphereRole: SphereSemanticRole,
 ): { frontHex: number; hiddenHex: number } {
-  if (sphereRole === "INSCRIBED_SPHERE" || sphereRole === "CIRCUMSCRIBED_SPHERE") {
+  if (sphereRole === "INSCRIBED_SPHERE") {
+    return {
+      frontHex: S.colors.inscribed,
+      hiddenHex: S.colors.inscribed,
+    };
+  }
+  if (sphereRole === "CIRCUMSCRIBED_SPHERE") {
     return {
       frontHex: S.colors.circumscribedSphere,
       hiddenHex: S.colors.circumscribedSphere,
@@ -1776,8 +1783,8 @@ export function classifySceneObjectSemantics(
       return {
         role: "INSCRIBED_SPHERE",
         epistemicStatus: isSelected || isHovered ? "explained_focus" : isCertGivenObj ? "given" : "constructed_result",
-        fillColor: S.colors.circumscribedSphere,
-        strokeColor: modulateSemanticColor(S.colors.circumscribedSphere, interactionState),
+        fillColor: S.colors.inscribed,
+        strokeColor: modulateSemanticColor(S.colors.inscribed, interactionState),
         fillOpacity: isSelected ? 0.22 : isHovered ? 0.19 : S.opacity.inscribedSphereShell,
         prominenceTier: 2,
         isAuxiliaryExplanatorySurface: false,
@@ -1962,7 +1969,26 @@ export function classifySceneObjectSemantics(
     o.type === "segment3"
     && groups.includes("sphere_radius");
   if (isSphereRadiusSeg) {
-    const radColor = S.colors.circumscribedSphere;
+    const segEndpoints = o.endpoint_ids?.length ? o.endpoint_ids : (o.depends ?? []);
+    const isInscribedRadius =
+      o.semantic_role === "INSCRIBED_SPHERE"
+      || groups.includes("inscribed")
+      || groups.includes("inscribed_sphere_basis")
+      || (o.depends ?? []).some((dId) => {
+        const dep = byIdForSem.get(dId);
+        return dep?.type === "curved_solid"
+          && dep.curved_kind === "ball"
+          && classifySphereSemanticRole(scene, dep) === "INSCRIBED_SPHERE";
+      })
+      || scene.objects.some(
+        (cand) =>
+          cand.type === "curved_solid"
+          && cand.curved_kind === "ball"
+          && classifySphereSemanticRole(scene, cand) === "INSCRIBED_SPHERE"
+          && ((cand.depends ?? []).includes(o.id)
+            || segEndpoints.some((ep) => (cand.depends ?? []).includes(ep))),
+      );
+    const radColor = isInscribedRadius ? S.colors.inscribed : S.colors.circumscribedSphere;
     return {
       role: "BOUNDARY_AND_INTERSECTION",
       epistemicStatus: isSelected || isHovered ? "explained_focus" : "constructed_result",
@@ -6273,9 +6299,11 @@ export function buildContractReferenceGroup(
       if (r > 1e-6) {
         const sphereRole = o.curved_kind === "ball" ? classifySphereSemanticRole(scene, o) : "STANDALONE_SPHERE";
         const radColor =
-          sphereRole === "INSCRIBED_SPHERE" || sphereRole === "CIRCUMSCRIBED_SPHERE"
-            ? S.colors.circumscribedSphere
-            : S.colors.line;
+          sphereRole === "INSCRIBED_SPHERE"
+            ? S.colors.inscribed
+            : sphereRole === "CIRCUMSCRIBED_SPHERE"
+              ? S.colors.circumscribedSphere
+              : S.colors.line;
         const hasExplicitSphereRadius =
           o.curved_kind === "ball"
           && visibleObjects.some(

@@ -3243,9 +3243,11 @@ export function buildObject3D(
       : "STANDALONE_SPHERE";
     const laCauNoiTiep = sphereRole === "INSCRIBED_SPHERE";
     const laCauNgoaiTiep = sphereRole === "CIRCUMSCRIBED_SPHERE";
-    const mauVoCong = laCauNoiTiep || laCauNgoaiTiep
-      ? MAU.circumscribedSphere
-      : nen(o.curved_kind === "ball" ? MAU.mesh : mauKhoi);
+    const mauVoCong = laCauNoiTiep
+      ? MAU.inscribed
+      : laCauNgoaiTiep
+        ? MAU.circumscribedSphere
+        : nen(o.curved_kind === "ball" ? MAU.mesh : mauKhoi);
     const doDucVoCong = laCauNoiTiep
       ? (interactionMode === "selected" ? 0.22 : interactionMode === "hover" ? 0.19 : DO_DUC.inscribedSphereShell)
       : laCauNgoaiTiep

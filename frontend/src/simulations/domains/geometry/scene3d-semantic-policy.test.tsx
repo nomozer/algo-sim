@@ -125,11 +125,17 @@ describe("Scene3D Semantic Visualization Policy — Standardized Roles & HTML Re
     expect(SEMANTIC_ROLE_SPECS.GEOMETRIC_PLANE.colorHex.toLowerCase()).toBe("#6d28d9");
     expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#d97706");
     expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#2563eb");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
+    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#d97706");
     expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
     expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex.toLowerCase()).toBe("#7c8b9e");
+    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex).not.toBe(
+      SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex,
+    );
     expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex).not.toBe(
       SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex,
+    );
+    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex).not.toBe(
+      SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex,
     );
     expect(SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex.toLowerCase()).toBe("#0f766e");
     expect(SEMANTIC_ROLE_SPECS.AUXILIARY_CONSTRUCTION.colorHex.toLowerCase()).toBe("#0f766e");
@@ -344,8 +350,8 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
     expect(eqStandalone.userData.presentationReference?.authoritative).toBe(false);
     expect(standaloneScene.free_objects).not.toContain("sphere_reference:cau");
 
-    // 2. Inscribed sphere (insphere_square_pyramid): sphere teal #0F766E (NOT inscribed-circle amber #D97706),
-    // NO black silhouette, real 3D front-solid / back-dashed equator
+    // 2. Inscribed sphere (insphere_square_pyramid): official Amber #D97706 (distinct from circumsphere teal #0F766E),
+    // NO black silhouette, real 3D front-solid / back-dashed amber equator
     const inSphereScene = structuredClone(inCircumFixtures.insphere_square_pyramid.scene3d) as unknown as Scene3D;
     const chopIn = inSphereScene.objects.find((o) => o.id === "chop")!;
     const cauNoi = inSphereScene.objects.find((o) => o.id === "cau_noi")!;
@@ -358,7 +364,7 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
 
     expect(builtCauNoi.getObjectByName("sphere_silhouette:cau_noi")).toBeUndefined();
     const shellIn = builtCauNoi.children.find((c) => (c as THREE.Mesh).isMesh && c.userData?.voKhoi) as THREE.Mesh;
-    expect((shellIn.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
+    expect((shellIn.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0xd97706);
     expect((shellIn.material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.16, 2);
 
     const cam = new THREE.PerspectiveCamera(45, 16 / 10, 0.1, 200);
@@ -371,8 +377,8 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
     const eqIn = builtCauNoi.getObjectByName("sphere_reference:cau_noi")!;
     expect(eqIn).toBeDefined();
     const eqInRim = eqIn.userData.curvedRimLoop;
-    expect((eqInRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
-    expect((eqInRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
+    expect((eqInRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0xd97706);
+    expect((eqInRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0xd97706);
     expect(eqInRim.visibilityMode).not.toBe("all_dashed");
     expect(eqInRim.selfOccludingSphere).toBeDefined();
     // Inside the enclosing square pyramid, real 3D occlusion hides the interior equator behind pyramid faces;
@@ -2336,7 +2342,7 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     const circSem = classifySceneObjectSemantics(radScene, radScene.objects.find((o) => o.id === "seg_circ_radius_sph_out")!, 1);
     expect(circSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
     const insSem = classifySceneObjectSemantics(radScene, radScene.objects.find((o) => o.id === "seg_ins_radius")!, 1);
-    expect(insSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    expect(insSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
 
     const { khuc } = toSangCanhChuan(
       radScene.objects,
@@ -2595,8 +2601,8 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     expect(segIO).toBeTruthy();
     expect(segKO).toBeTruthy();
     expect(segIO!.userData.nonCanonicalSegment.isPriorityOverlay).toBe(true);
-    expect(segIO!.userData.nonCanonicalSegment.color).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
-    expect(segIO!.userData.nonCanonicalSegment.color).not.toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+    expect(segIO!.userData.nonCanonicalSegment.color).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+    expect(segIO!.userData.nonCanonicalSegment.color).not.toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
     expect(segIO!.userData.semanticLineRole).toBe("perpendicular_witness");
     expect(segKO!.userData.nonCanonicalSegment.isPriorityOverlay).toBe(false);
     // Verify collinear priority subtraction trims KO to [K -> I] with zero overlap on [I -> O]
@@ -2616,11 +2622,12 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     expect(Math.max(...allKoZs)).toBeCloseTo(12, 2);
   });
 
-  it("root-cause invariants: geometry-type colors (insphere != inscribed circle), non-hardcoded reference/aux visibility, and bounded cutting planes", () => {
-    // 1. Inscribed sphere MUST NOT borrow inscribed-circle amber (#D97706); both constructed spheres use sphere teal (#0F766E)
+  it("root-cause invariants: semantic sphere colors (inscribed amber #D97706 vs circumscribed teal #0F766E vs standalone porcelain #7C8B9E), non-hardcoded reference/aux visibility, and bounded cutting planes", () => {
+    // 1. Official Owner palette: INSCRIBED_SPHERE & INSCRIBED_CIRCLE use Amber (#D97706), distinct from CIRCUMSCRIBED_SPHERE Teal (#0F766E)
     expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).not.toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
+    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#d97706");
+    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
+    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex).not.toBe(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex);
 
     const insSphereScene: Scene3D = {
       free_objects: ["O", "K"],
@@ -2641,15 +2648,15 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
       ],
     };
     const sphInSem = classifySceneObjectSemantics(insSphereScene, insSphereScene.objects.find((o) => o.id === "sph_in")!, 1);
-    expect(sphInSem.fillColor).not.toBe(PHONG_CACH_SCENE3D.colors.inscribed);
-    expect(sphInSem.fillColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    expect(sphInSem.fillColor).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+    expect(sphInSem.fillColor).not.toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
     const ihSem = classifySceneObjectSemantics(insSphereScene, insSphereScene.objects.find((o) => o.id === "seg_ih")!, 1);
-    expect(ihSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    expect(ihSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
     // Finite construction segments (generatrix KA, bisector AI) must NOT fall through to washed-out hiddenEdge gray
     const aiSem = classifySceneObjectSemantics(insSphereScene, insSphereScene.objects.find((o) => o.id === "seg_cone_ins_ai_sph_in")!, 1);
     expect(aiSem.strokeColor).not.toBe(PHONG_CACH_SCENE3D.colors.hiddenEdge);
 
-    // 2. Inscribed sphere 3D mesh & equator use sphere teal (NOT amber #D97706, NOT forced all_dashed)
+    // 2. Inscribed sphere 3D mesh & equator use official Amber (#D97706, NOT Teal #0F766E, NOT forced all_dashed)
     const ptsIns = diemHuuHan(insSphereScene.objects);
     const builtSphIn = buildObject3D(insSphereScene.objects.find((o) => o.id === "sph_in")!, false, undefined, ptsIns, undefined, undefined, undefined, false, "primary", true, true, false, insSphereScene, undefined, undefined, undefined, insSphereScene.objects, 1);
     expect(builtSphIn).toBeTruthy();
@@ -2659,7 +2666,7 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     });
     expect(shellMeshes.length).toBeGreaterThanOrEqual(1);
     for (const m of shellMeshes) {
-      expect((m.material as THREE.MeshBasicMaterial).color.getHex()).not.toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+      expect((m.material as THREE.MeshBasicMaterial).color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
     }
     const eqNode = builtSphIn!.getObjectByName("sphere_reference:sph_in");
     expect(eqNode).toBeTruthy();
