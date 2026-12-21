@@ -388,6 +388,12 @@ _RETIRED_OBSOLETE_PATHS = (
     "backend/app/simulation/semantic_program/purpose_analysis.py",
     "frontend/src/utils/simulation-document-export.ts",
     "frontend/src/utils/simulation-export.ts",
+    # System finalization §5 cleanup: expired pre-Hybrid wave reports & self-referential docs-IA campaign snapshots
+    "docs/evaluation/reports/CURVED_V3_LIVE_ACCEPTANCE.md",
+    "docs/evaluation/reports/THESIS_ACCEPTANCE_MATRIX_AND_DOCUMENTATION.md",
+    "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening/report.md",
+    "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair/report.md",
+    "backend/scripts/collect_docs_provenance_evidence.py",
 )
 
 

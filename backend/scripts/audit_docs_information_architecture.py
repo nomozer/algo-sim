@@ -463,16 +463,11 @@ _HYGIENE_ALLOWED_RUN_DIRS: frozenset[str] = frozenset(
 
 _HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset()
 
-_HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
-    {
-        "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair/HANDOFF_VALIDATION.json",
-        "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening/HANDOFF_CONTRACT.json",
-    }
-)
+_HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset()
 
-# Trần kích thước / số lượng tệp dưới `docs/` (nền sau đợt hợp nhất tài liệu = 214 tệp / 6,307,473 bytes + 14 tệp / ~530 KiB headroom)
-_HYGIENE_MAX_DOCS_FILES: int = 228
-_HYGIENE_MAX_DOCS_BYTES: int = 6_850_000
+# Trần kích thước / số lượng tệp dưới `docs/` (nền sau đợt dọn tài liệu chiến dịch = 174 tệp / 6,152,498 bytes gồm 128 tracked + 46 tệp khóa ACL Windows, +12 tệp / ~400 KiB headroom)
+_HYGIENE_MAX_DOCS_FILES: int = 186
+_HYGIENE_MAX_DOCS_BYTES: int = 6_550_000
 
 
 def audit_docs_hygiene(
@@ -578,13 +573,13 @@ _DECOUPLING_ALLOWED_PREFIXES: tuple[str, ...] = (
     "docs/evaluation/geometry/HOLDOUT_PROTOCOL.md",
     "docs/evaluation/geometry/runs/hybrid-independent-h1",
     "docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-provenance-repair",
-    "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening",
-    "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair",
 )
 
 _DECOUPLING_SKIP_FILES: frozenset[str] = frozenset(
     {
         "backend/tests/geometry/test_docs_information_architecture.py",
+        # Negative blocklist guard asserting retired docs/evaluation paths do NOT exist.
+        "backend/tests/test_repository_structure_guards.py",
     }
 )
 

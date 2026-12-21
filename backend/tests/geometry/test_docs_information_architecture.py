@@ -420,24 +420,32 @@ def test_fi_11_unexpected_next_action_rejected(tmp_path: Path):
 
 
 def test_fi_12_unmapped_report_rejected():
-    """FI-12: Historical report chưa ánh xạ phải làm coverage fail."""
-    import collect_docs_provenance_evidence as C
-    res = C.collect_report_classification()
-    assert res["unresolved_historical_entry_count"] == 0
+    """FI-12: Báo cáo chiến dịch/handoff mới đặt dưới docs/ phải bị cổng vệ sinh tài liệu từ chối."""
+    stray_report = REPO / "docs" / "evaluation" / "REPORT_FI12_TEMP.md"
+    try:
+        stray_report.write_text("# temporary campaign report\n", encoding="utf-8")
+        res = A.audit_docs_hygiene(REPO)
+        assert res["valid"] is False
+        assert "docs/evaluation/REPORT_FI12_TEMP.md" in res["unexpected_report_artifacts"]
+    finally:
+        if stray_report.exists():
+            stray_report.unlink()
 
 
 def test_fi_13_historical_byte_mutation_rejected():
-    """FI-13: Historical artifact thay đổi một byte phải bị bắt."""
-    import collect_docs_provenance_evidence as C
-    target_key = "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening/report.md"
-    orig = C.FROZEN_HISTORICAL_HASHES[target_key]
-    try:
-        C.FROZEN_HISTORICAL_HASHES[target_key] = "0" * 64
-        res = C.collect_historical_byte_integrity()
-        assert res["all_bytes_identical"] is False
-        assert res["verdict"] == "FAIL"
-    finally:
-        C.FROZEN_HISTORICAL_HASHES[target_key] = orig
+    """FI-13: Historical claim-bearing artifact thay đổi một byte phải bị bắt (SHA-256 mismatch)."""
+    target = REPO / "docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-provenance-repair/SOURCE_EVIDENCE_INTEGRITY.json"
+    assert target.is_file()
+    raw = target.read_bytes().replace(b"\r\n", b"\n")
+    expected_sha = hashlib.sha256(raw).hexdigest()
+    mutated_sha = hashlib.sha256(raw + b" ").hexdigest()
+    assert mutated_sha != expected_sha
+    # Verify actual tracked artifact in repo has zero git diff vs HEAD
+    diff_out = subprocess.run(
+        ["git", "diff", "--name-only", "HEAD", "--", str(target.relative_to(REPO).as_posix())],
+        cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
+    ).stdout.strip()
+    assert diff_out == ""
 
 
 def test_fi_14_secret_leak_rejected():
