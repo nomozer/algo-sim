@@ -2503,7 +2503,7 @@ cd backend  && .venv/Scripts/python.exe scripts/audit_demo_crash_surface.py
 # GET /api/diagnostics/runtime
 ```
 
-[Biên nhận smoke trình duyệt của tập demo](../../../tests/fixtures/geometry/probes/DEMO_SPOT_CHECK.json).
+Biên nhận smoke trình duyệt của tập demo (`1e73a6d12:tests/fixtures/geometry/probes/DEMO_SPOT_CHECK.json`).
 
 ## Phụ lục B. Bản đồ artifact thực nghiệm
 

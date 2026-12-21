@@ -6,7 +6,7 @@
   "what_this_is": "The authority for WHICH ARCHITECTURE LAYER handles each target geometry group. It is a snapshot audit read from code at as_of_head.",
   "what_this_is_not": [
     "Not the product capability authority: backend/app/simulation/product_capability.py decides what the product may show as supported.",
-    "Not the closed family scope: tests/fixtures/geometry/probes/missing-family-roadmap-refresh/CAPABILITY_MATRIX.json records the 12 families and their measured statuses.",
+    "Not the closed family scope: backend/tests/fixtures/probes/missing-family-roadmap-refresh/CAPABILITY_MATRIX.json records the 12 families and their measured statuses.",
     "Not a replacement of the v1 snapshot docs/architecture/architecture_capability_matrix.json (2026-09-25), which stays unchanged; v2 refines it by layer and corrects two v1 readings (see corrections_to_v1)."
   ],
   "routes": {

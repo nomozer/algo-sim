@@ -36,7 +36,7 @@ cd backend && .venv/Scripts/python.exe scripts/audit_demo_crash_surface.py
 ```
 
 Kỳ vọng của lần đo lịch sử: `DEMO_REPLAY 5/5`, `REDUCED_CHAIN 1/1`, `6/6` ca biên và **0** ngoại lệ.
-[Biên nhận smoke trình duyệt](../../../tests/fixtures/geometry/probes/DEMO_SPOT_CHECK.json) ghi `DEMO_BROWSER_SMOKE 12/12` và 0 lỗi console.
+Biên nhận smoke trình duyệt lịch sử (`1e73a6d12:tests/fixtures/geometry/probes/DEMO_SPOT_CHECK.json`) ghi `DEMO_BROWSER_SMOKE 12/12` và 0 lỗi console.
 
 ---
 

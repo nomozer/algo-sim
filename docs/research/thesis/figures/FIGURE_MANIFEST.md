@@ -13,12 +13,11 @@
 
 | | số |
 |---|:-:|
-| Sơ đồ (SVG, kèm PNG kết xuất) | **5** |
+| Sơ đồ vector (SVG) | **5** |
 | Ảnh chụp màn hình (PNG) | **4** |
 | **Tổng** | **9** |
 
-Sơ đồ giữ ở dạng **vector**; bản PNG chỉ để xem trước và để chèn vào công cụ
-không đọc được SVG. Ảnh chụp ở **2× tỉ lệ thiết bị**, đủ nét khi in A4.
+Sơ đồ giữ ở dạng **vector SVG** (các bản kết xuất PNG trung gian, khung ghép gốc `fig_4_3a/b` và log chụp tạm đã được loại bỏ khỏi kho phát triển; có thể kết xuất lại PNG từ tệp `.svg` bất cứ lúc nào). Ảnh chụp ở **2× tỉ lệ thiết bị**, đủ nét khi in A4.
 
 ---
 
@@ -28,7 +27,7 @@ không đọc được SVG. Ảnh chụp ở **2× tỉ lệ thiết bị**, đ�
 
 | | |
 |---|---|
-| Tệp | `fig_3_1_architecture.svg` · `.png` (1800 × 2160) |
+| Tệp | `fig_3_1_architecture.svg` |
 | Chứng minh | Ranh giới R0: đúng **hai** khối thuộc mô hình ngôn ngữ, và cả hai nằm **trước** khi tồn tại toạ độ nào. Đề ngoài miền bị từ chối với **0 lượt gọi** |
 | Nguồn nội dung | `docs/research/thesis/THESIS_ARCHITECTURE.md §B`, `§C`; bản thảo §3.1, §3.2 |
 | Cách dựng | SVG viết tay. Ba vùng phân biệt bằng màu và khung nét đứt; bốn tầng nhân hình học là khối con bên trong khối thực thi (gộp từ sơ đồ riêng — xem §4) |
@@ -38,7 +37,7 @@ không đọc được SVG. Ảnh chụp ở **2× tỉ lệ thiết bị**, đ�
 
 | | |
 |---|---|
-| Tệp | `fig_3_2_semantic_pipeline.svg` · `.png` (2240 × 1120) |
+| Tệp | `fig_3_2_semantic_pipeline.svg` |
 | Chứng minh | Toạ độ chỉ có ở các điểm **đề cho**; toạ độ của hai điểm **được dựng ra** không có mặt trong chương trình. Toán hạng hình học là **tên** |
 | Ca dùng | Bài hình thoi — cùng ví dụ đã trình bày ở bản thảo §3.4.4 |
 | Cách dựng | SVG viết tay; chương trình ở cột giữa là bản **rút gọn 4 câu lệnh** của chương trình thật, cột phải là **phác hoạ** cấu hình chứ không phải ảnh chụp |
@@ -48,7 +47,7 @@ không đọc được SVG. Ảnh chụp ở **2× tỉ lệ thiết bị**, đ�
 
 | | |
 |---|---|
-| Tệp | `fig_3_3_trace_scene3d.svg` · `.png` (2080 × 1240) |
+| Tệp | `fig_3_3_trace_scene3d.svg` |
 | Chứng minh | Song ánh **khung k ⇔ bước k**, và việc **gộp bước để trình bày nằm ở tầng sau** nên không phá song ánh ấy |
 | Nguồn nội dung | `docs/research/thesis/THESIS_ARCHITECTURE.md §G`; bản thảo §3.7 |
 | Cách dựng | SVG viết tay; ba hàng xếp thẳng cột, nối bằng đường nét đứt để thấy tương ứng một–một |
@@ -58,7 +57,7 @@ không đọc được SVG. Ảnh chụp ở **2× tỉ lệ thiết bị**, đ�
 
 | | |
 |---|---|
-| Tệp | `fig_3_4_request_sequence.svg` · `.png` (2000 × 1600) |
+| Tệp | `fig_3_4_request_sequence.svg` |
 | Chứng minh | Thứ tự bảy cổng, và **chi phí gọi mô hình của từng đường từ chối** — đặc biệt: đề ngoài miền tốn **0 lượt** |
 | Nguồn nội dung | `docs/research/thesis/THESIS_ARCHITECTURE.md §I` (đã có bản nháp dạng mermaid); bản thảo §3.6, §3.9 |
 | Cách dựng | SVG viết tay, dạng sơ đồ tuần tự năm làn |
@@ -68,7 +67,7 @@ không đọc được SVG. Ảnh chụp ở **2× tỉ lệ thiết bị**, đ�
 
 | | |
 |---|---|
-| Tệp | `fig_4_1_experiment_trajectory.svg` · `.png` (2320 × 1320) |
+| Tệp | `fig_4_1_experiment_trajectory.svg` |
 | Chứng minh | Mỗi lượt đo cho một **khuôn hỏng lặp lại**; khuôn ấy chỉ đích danh một khiếm khuyết **giao diện**; sửa giao diện làm khuôn biến mất ở lượt sau |
 | Nguồn nội dung | Bản thảo §4.3–§4.7, Bảng 4.7 |
 | Cách dựng | SVG viết tay; ba hàng — lượt đo, khuôn hỏng, bản sửa — nối theo trục thời gian |
@@ -96,7 +95,7 @@ nổi. **0 lỗi bảng điều khiển** trong toàn bộ lượt chụp.
 | Chú thích | *Hình 4.2. Giao diện xưởng hình ba chiều ở chế độ chi tiết. Ô soi hiển thị phép dựng đã tạo ra đối tượng đang chọn và danh sách đối tượng mà nó phụ thuộc; cấu trúc phụ thuộc này được dẫn xuất từ chương trình, chứ không phải một danh sách toạ độ được khai trực tiếp.* |
 
 ✅ **Caveat cũ đã hết.** Bản chụp trước ghi *"ô soi che phần lớn khối chóp"*.
-Sau lượt hoàn thiện trình bày (`docs/evaluation/reports/PRESENTATION_UI_POLISH.md`), ô soi là **cột
+Sau lượt hoàn thiện trình bày ([`docs/frontend/design-system.md`](../../../frontend/design-system.md)), ô soi là **cột
 bên phải** chứ không còn là lớp phủ, và ảnh mới thấy đồng thời: khối chóp trọn
 vẹn · mặt phẳng cắt · điểm đang chọn tô sáng · ba trường xuất xứ. Đo trong
 trình duyệt: ô soi **không** giao với khung 3D ở cả ba bề rộng đã kiểm.
@@ -105,7 +104,7 @@ trình duyệt: ô soi **không** giao với khung 3D ở cả ba bề rộng đ
 
 | | |
 |---|---|
-| Tệp | `fig_4_3_playback.png` (2732 × 734, đã ghép) — hai khung gốc `fig_4_3a_step5.png` · `fig_4_3b_step12.png` |
+| Tệp | `fig_4_3_playback.png` (2732 × 734, ảnh ghép hai bước 5 & 12) |
 | Chứng minh | Cảnh tại bước *k* là **kết quả của lượt chạy tới bước *k***, không phải một hoạt hình dựng sẵn |
 | Ca | Chóp S.ABCD, thiết diện qua ba trung điểm (bản ghi `clean-baseline-v2`) |
 | Trạng thái | (a) bước 5/12 — mới có các điểm và mặt phẳng cắt · (b) bước 12/12 — đủ khối, cạnh và thiết diện |

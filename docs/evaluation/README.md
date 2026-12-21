@@ -1,6 +1,6 @@
 # evaluation/ — Evaluation Results, Reproducibility & Artifact Policy
 
-> Living summary of AlgoSim's evaluation methodology, separated metrics, candidate reproducibility, and preserved benchmark/oracle artifacts. Runtime test fixtures (`preview/`, `runs/`, `probes/`) live under repo-root `tests/fixtures/geometry/` and shared Python evaluation helpers live under `backend/scripts/eval_tools/`, while evaluation script outputs resolve out of Git to `<storage_root>/evidence/script-runs/`. Obsolete wave dumps and migrated run/probe blobs under `docs/evaluation/geometry/` have been pruned; remaining immutable provenance records, holdout specs, harnesses, oracles, and `hybrid-independent-h1/` under `geometry/` and `semantic-benchmark/` are protected byte-for-byte.
+> Living summary of AlgoSim's evaluation methodology, separated metrics, candidate reproducibility, and preserved benchmark/oracle artifacts. Runtime test fixtures live directly with their suites under `backend/tests/fixtures/` and `frontend/tests/fixtures/` (root `tests/` eliminated), shared Python evaluation helpers live under `backend/scripts/eval_tools/`, and evaluation script outputs resolve out of Git to `<storage_root>/evidence/script-runs/`. Remaining immutable provenance records, holdout specs, harnesses, oracles, and `hybrid-independent-h1/` under `geometry/` and `semantic-benchmark/` are protected byte-for-byte.
 
 ## 1. Layout & Active Owners
 

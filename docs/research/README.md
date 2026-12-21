@@ -19,7 +19,7 @@
 
 Hai tiền đăng ký niêm phong giữ đường dẫn nguyên bản. Dùng tên hiển thị của liên kết làm đường dẫn tương đối từ gốc kho.
 Mã thu thập, test fake transport và bộ định tuyến `LLM_ONLY` ở cây `52205f45f^`. Manifest prism đã chuyển vào
-[`tests/fixtures/geometry/probes/`](../../tests/fixtures/geometry/probes/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_MANIFEST.json).
+`1e73a6d12:tests/fixtures/geometry/probes/photo-problem-to-scene/primitive-compiler-second-family-selection/SECOND_FAMILY_MANIFEST.json` (và bộ fixture hiện hành tại [`backend/tests/fixtures/`](../../backend/tests/fixtures/)).
 Manifest pilot của bài chóp có thể đọc bằng `git show 95656fa4d^:docs/evaluation/geometry/photo-problem-to-scene/primitive-compiler-ab-benchmark/PRIMITIVE_COMPILER_AB_MANIFEST.json`.
 
 ## [`thesis/`](thesis/) — khoá luận

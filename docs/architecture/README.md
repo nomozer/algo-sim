@@ -16,4 +16,4 @@
 
 ### Historical sources for the assumption amendment
 
-The original amendment preserves its historical paths. Use `git show 3fd0e8f07^:<path>` for the foundation preregistration and W15 Track B root-cause table. Use `git show` or `git ls-tree -r` on `0e7aa5ce3^` for the W15 gold-row and scope records and the W16/W17 run directories. Construction binding/focus and premerge curation fixtures live under `tests/fixtures/geometry/presentation/construction-binding-focus/` and `tests/fixtures/geometry/integration/docs-curation-premerge/`.
+The original amendment preserves its historical paths. Use `git show 3fd0e8f07^:<path>` for the foundation preregistration and W15 Track B root-cause table. Use `git show` or `git ls-tree -r` on `0e7aa5ce3^` for the W15 gold-row and scope records and the W16/W17 run directories. Construction binding/focus and premerge curation fixtures live under `backend/tests/fixtures/presentation/construction-binding-focus/` and `backend/tests/fixtures/integration/docs-curation-premerge/`.

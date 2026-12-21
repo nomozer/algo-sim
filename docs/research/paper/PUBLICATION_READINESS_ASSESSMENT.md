@@ -1,5 +1,7 @@
 # PUBLICATION_READINESS_ASSESSMENT — đánh giá tiềm năng bài báo
 
+> **Bản đánh giá lịch sử (2026-09-10, HEAD `df8ad21`, giai đoạn `gemini-2.5-flash` trước khi chuyển sang kiến trúc `Hybrid /4` local-only).** Giữ nguyên làm mốc tham chiếu cho bản thảo bài báo; trạng thái sản phẩm & kiến trúc hiện hành (`AxoV9` local SLM + `M0`/`Model 2` + `Exact Kernel`) xem tại [`../../CURRENT_STATE.md`](../../CURRENT_STATE.md) và [`../../evaluation/results.md`](../../evaluation/results.md).
+>
 > Ngày **2026-09-10**, HEAD `df8ad21`. `APPLICATION_LLM_CALLS = 0`.
 > Căn cứ: `LITERATURE_COMPARISON_MATRIX.md` · `CLAIM_TO_EVIDENCE_MAP.md` ·
 > `RESEARCH_GAP_AND_CONTRIBUTIONS.md`.
