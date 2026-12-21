@@ -23,6 +23,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import threading
@@ -77,7 +78,7 @@ _PROTECTED_ID_TOKENS: tuple[str, ...] = (
     "holdout",
     "fresh56",
 )
-_PROTECTED_H1_HYPHEN_TOKENS: tuple[str, ...] = ("h-1",)
+_PROTECTED_H1_BOUNDARY_RE = re.compile(r"(?<![a-z0-9])h-1(?![a-z0-9])")
 
 _RUNTIME_CACHE_LOCK = threading.Lock()
 _RUNTIME_INSTANCES: dict[str, "VACLRuntimeService"] = {}
@@ -117,9 +118,8 @@ def _is_protected_identifier(
     for tok in _PROTECTED_ID_TOKENS:
         if tok in hay:
             return f"PROTECTED_EVALUATION_TOKEN:{tok}"
-    for tok in _PROTECTED_H1_HYPHEN_TOKENS:
-        if tok in hay:
-            return f"PROTECTED_EVALUATION_TOKEN:{tok}"
+    if _PROTECTED_H1_BOUNDARY_RE.search(hay):
+        return "PROTECTED_EVALUATION_TOKEN:h-1"
     return None
 
 
@@ -810,6 +810,24 @@ class VACLRuntimeService:
                         conn.execute(
                             "UPDATE preference_samples SET curation_status = 'CONFLICT_QUARANTINED', exclusion_reason = ? WHERE feedback_id = ?",
                             (f"CONFLICTING_STEP_CORRECTION:{feedback_id}", cf_id),
+                        )
+                    # Keep incoming feedback_id's own receipt aligned even when lexical paraphrase similarity >= 0.90
+                    in_row = conn.execute(
+                        "SELECT payload_json FROM eligibility_receipts WHERE feedback_id = ?",
+                        (feedback_id,),
+                    ).fetchone()
+                    if in_row is not None:
+                        try:
+                            in_json = json.loads(in_row["payload_json"] or "{}")
+                        except Exception:
+                            in_json = {}
+                        in_json["eligible"] = False
+                        in_json["eligibility_status"] = "CONFLICT_QUARANTINED"
+                        in_json["exclusion_reason"] = excl_reason
+                        in_json["preference_training_eligible"] = False
+                        conn.execute(
+                            "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'CONFLICT_QUARANTINED', exclusion_reason = ?, payload_json = ? WHERE feedback_id = ?",
+                            (excl_reason, json.dumps(in_json, ensure_ascii=False), feedback_id),
                         )
                     self.curator._quarantine(
                         conn,

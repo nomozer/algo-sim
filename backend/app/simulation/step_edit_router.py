@@ -839,6 +839,9 @@ def _execute_locked_step_edit(
             }
 
     conflict_ids = list(vacl_ing.get("conflicting_feedback_ids") or ())
+    fb_id_out = fb.feedback_id
+    fb_status_out = fb.user_acceptance_status
+    fb_elig_out = "CONFLICT_QUARANTINED" if conflict_ids else fb.dataset_eligibility
     try:
         head_meta["vacl_ingestion"] = vacl_ing
         if conflict_ids:
@@ -881,9 +884,9 @@ def _execute_locked_step_edit(
         "session_id": req.session_id,
         "owner_scope": owner_scope,
         "revision_id": revision_id,
-        "feedback_id": fb.feedback_id,
-        "feedback_status": fb.user_acceptance_status,
-        "dataset_eligibility": fb.dataset_eligibility,
+        "feedback_id": fb_id_out,
+        "feedback_status": fb_status_out,
+        "dataset_eligibility": fb_elig_out,
         "edit_semantic_class": edit_semantic_class,
         "premise_preserved": premise_preserved,
         "version_number": next_version,
