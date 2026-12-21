@@ -1,58 +1,81 @@
-# Nghiên cứu và xây dựng hệ thống mô phỏng 3D hình học không gian
+# Axo
 
-Khoá luận về mô phỏng hình học không gian. Học sinh nhập đề bằng **tiếng Việt**, xem hình trong không gian ba chiều và tua từng bước dựng. Các đại lượng có đủ dữ kiện được nhân hình học tính và chứng nhận theo dạng chính xác.
+Hệ thống mô phỏng dựng hình không gian 3D tương tác từ đề bài tiếng Việt, kết hợp trí tuệ nhân tạo cục bộ với lập kế hoạch hướng mục tiêu và nhân hình học đại số chính xác.
 
-**[Hệ thống làm gì](#1-hệ-thống-làm-gì) · [Chức năng](#2-chức-năng-chính) · [Giới hạn](#3-giới-hạn-chính) · [Chạy nhanh](#4-chạy-nhanh) · [Tài liệu](#5-tài-liệu)**
+## 1. Giới thiệu
 
----
+Axo giúp học sinh và giáo viên quan sát, tua từng bước và tương tác trực tiếp với quá trình dựng hình không gian 3D ngay từ đề bài hình học tiếng Việt (chương trình Toán THPT).
 
-## 1. Hệ thống làm gì
+Kiến trúc của Axo tách biệt rõ vai trò giữa trí tuệ nhân tạo và tính toán toán học:
 
-**AI đọc đề, engine tất định diễn hoạt.** Mục tiêu của sản phẩm là **mô phỏng 3D hình học không gian tương tác**, không phải hệ thống tự động giải và chứng minh mọi bài toán.
+- **AI cục bộ** đọc đề tiếng Việt để trích xuất dữ kiện, quan hệ hình học và mục tiêu có căn cứ trích dẫn nguyên văn.
+- **Bộ lập kế hoạch hướng mục tiêu** kết hợp chính sách xếp hạng bước dựng để tìm các phương án dựng hợp lệ và dễ theo dõi.
+- **Nhân hình học chính xác** tính toán bằng đại số chính xác (phân số, căn thức, metric), kiểm chứng tính hợp lệ từng bước và biên dịch sang không gian 3D tương tác.
 
-Kiến trúc xử lý chính thức trên `POST /api/analyze` là **Hybrid `/4`** (`HYBRID_ROUTE_MODE = local-only-scoped` mặc định, `0` lượt gọi AI đám mây; tuyến `LLM_ONLY`, `Adapter /3` và `Compiler C` cũ đã gỡ bỏ):
+Axo tập trung vào mô phỏng quá trình dựng hình trong phạm vi các khối hình, quan hệ và mục tiêu đã hỗ trợ; hệ thống không giải mọi bài toán hình học tùy ý và sẽ từ chối có cấu trúc khi đề bài thiếu dữ kiện, mâu thuẫn hoặc nằm ngoài phạm vi.
 
-```text
-đề tiếng Việt
-   → Model 1 nội địa: trích xuất → TypedFactNext /2 (dữ kiện, quan hệ, mục tiêu + trích dẫn nguyên văn)
-   ─────────────────── từ đây trở đi KHÔNG có LLM ───────────────────
-   → Source Gate (xác minh trích dẫn nguồn, vai trò mệnh đề, phủ định, số đo)
-   → FactGraph & Planner /26 (tất định tự chọn và phối hợp hàm từ Registry /33)
-   → Exact Kernel /24 (khung affine + metric Gram chính xác Fraction / Radical + chứng chỉ hình học)
-   → Adapter /4 (kiểm định Scene3D + bước dựng tích lũy liên tục + ký hiệu hình học + kết quả chính xác)
-   → Scene3D (mô phỏng dựng hình 3D duy nhất trong workspace; 2D chỉ minh họa thẻ thư viện) + Construction Steps + Results
+## 2. Tính năng chính
+
+- **Mô phỏng dựng hình 3D từng bước:** Hỗ trợ hình chóp, lăng trụ, hình hộp, lập phương, hình nón, hình trụ, mặt cầu, thiết diện, giao tuyến, hình chiếu, khoảng cách, góc và mặt cầu nội tiếp/ngoại tiếp.
+- **Nhiều phương án dựng và ngữ nghĩa sư phạm:** Sinh và xếp hạng các phương án dựng khác nhau khi có căn cứ hình học; quản lý tự động nét thấy/nét khuất, ký hiệu góc vuông, đoạn bằng nhau, mặt phẳng phụ và lời giải thích chọn lọc theo từng bước.
+- **Tương tác 3D trực tiếp:** Xoay, thu phóng, cô lập đối tượng, tua tiến/lùi bước dựng và kéo thay đổi tham số hình học cục bộ có bảo toàn ràng buộc, kèm khôi phục một chạm.
+- **Tính toán đại số chính xác:** Xuất giá trị khoảng cách, góc, diện tích, thể tích dạng chính xác khi đủ dữ kiện; hỗ trợ nhập đề dạng văn bản, `.docx` và `.pdf` có lớp văn bản.
+- **Thư viện, chia sẻ và chỉnh sửa bước dựng:** Tích hợp thư viện bài mẫu, lịch sử làm mới an toàn, chia sẻ chỉ-đọc và công cụ chỉnh sửa bước dựng có kiểm chứng dành cho Giáo viên và Quản trị viên.
+
+## 3. Cài đặt và khởi chạy
+
+### Yêu cầu hệ thống
+
+- **Python:** 3.12 trở lên
+- **Node.js:** 22 trở lên (đi kèm `npm`)
+- **Model cục bộ (Model 1):** Thư mục chứa cấu hình `active_model.json` và trọng số GGUF nội địa, đặt tại `%LOCALAPPDATA%\axo-slm` (hoặc `%SystemDrive%\tmp\axo-slm` trên Windows), hoặc chỉ định qua biến môi trường `LOCAL_SLM_CACHE_DIR`. Hệ thống mặc định vận hành cục bộ và không gọi AI đám mây.
+
+### Cài đặt phụ thuộc (Windows PowerShell)
+
+```powershell
+# Backend
+Set-Location backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env   # tùy chọn nếu cần tùy chỉnh cấu hình cục bộ
+Set-Location ..
+
+# Frontend
+Set-Location frontend
+npm ci
+Set-Location ..
 ```
 
-Chi tiết kiến trúc xem tại [`docs/architecture/overview.md`](docs/architecture/overview.md) và [`docs/reference/data-contracts.md`](docs/reference/data-contracts.md).
+### Khởi chạy cục bộ
 
----
+Mở hai cửa sổ PowerShell riêng tại thư mục gốc dự án:
 
-## 2. Chức năng chính
+```powershell
+# Terminal 1 — Backend (http://127.0.0.1:8000)
+Set-Location backend
+# $env:LOCAL_SLM_CACHE_DIR = "D:\path\to\axo-slm"   # chỉ cần đặt nếu dùng thư mục tùy chỉnh
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-- Mô phỏng dựng hình 3D tương tác (công cụ mô phỏng duy nhất trong workspace; lớp minh hoạ 2D chỉ dùng cho thẻ thư viện và thumbnail tĩnh) từ đề tiếng Việt: điểm, đoạn, mặt phẳng, đa giác, khối đa diện, khối tròn xoay cơ bản, thiết diện, hình chiếu, giao tuyến, mặt cầu ngoại tiếp/nội tiếp.
-- Đo chính xác: khoảng cách, góc (dưới dạng `cos`/`cos²`/độ chuẩn), diện tích, thể tích — đáp số dạng `3√89/5`, không làm tròn thập phân.
-- Tua từng bước dựng theo ngữ nghĩa: nét thấy liền, nét khuất đứt, ký hiệu góc vuông / vạch bằng nhau / mặt phẳng phụ xuất hiện và thu hồi đúng vòng đời từng bước.
-- Từ chối có cấu trúc khi đề thiếu dữ kiện, mâu thuẫn hoặc ngoài phạm vi năng lực (`backend/app/simulation/product_capability.py`).
-- Lưu cá nhân, chia sẻ chỉ-đọc `/s/<share_id>`, và Trình sửa bước dựng cho Giáo viên (RBAC).
+```powershell
+# Terminal 2 — Frontend (http://localhost:3000)
+Set-Location frontend
+npm run dev
+```
 
----
+Mở trình duyệt tại **`http://localhost:3000`** (Vite tự động chuyển tiếp `/api` tới `http://127.0.0.1:8000`).  
+Hướng dẫn cài đặt trên Linux/macOS và khởi chạy bằng Docker Compose cùng PostgreSQL 16 xem tại [`docs/development/setup.md`](docs/development/setup.md).
 
-## 3. Giới hạn chính
+## 4. Tài liệu
 
-- Chỉ phục vụ các bài biểu diễn được trong thư viện toán tử và ngữ pháp nguồn đã đăng ký (`Registry /33`); không giải mọi bài hình học không gian tuỳ ý.
-- Kiểm định độc lập `H-1` chưa đo (`INDEPENDENT_H1_VALIDATION = NOT_MEASURED`); ảnh chụp trực tiếp tạm khoá fail-closed trong `local-only-scoped` (`TEXT_ONLY_LOCAL_MODEL1`); triển khai backend VPS thực địa chưa thực hiện (`PRODUCTION_DEPLOYMENT_VERIFIED = NO`).
-- Mọi giới hạn đang mở được theo dõi tại [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md); trạng thái bàn giao và kiểm chuẩn hiện hành nằm ở [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md). (Bản thảo bài báo và khóa luận 3 chương được quản lý độc lập ngoài kho sản phẩm tại `research-paper/`, bằng chứng thực nghiệm và trọng số nằm tại `<storage_root>/`.)
+- **Cổng tài liệu đầy đủ:** [`docs/README.md`](docs/README.md)
+- **Kiến trúc hệ thống:** [`docs/architecture/overview.md`](docs/architecture/overview.md)
+- **Hệ thống thiết kế & quy ước 3D:** [`docs/frontend/design-system.md`](docs/frontend/design-system.md)
+- **Cài đặt, kiểm thử & lưu trữ:** [`docs/development/setup.md`](docs/development/setup.md) · [`docs/development/testing.md`](docs/development/testing.md) · [`docs/development/storage.md`](docs/development/storage.md)
+- **Cấu hình, hợp đồng dữ liệu & triển khai:** [`docs/reference/configuration.md`](docs/reference/configuration.md) · [`docs/reference/data-contracts.md`](docs/reference/data-contracts.md) · [`docs/deployment/production.md`](docs/deployment/production.md)
+- **Đóng góp, bảo mật & lịch sử thay đổi:** [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) · [`.github/SECURITY.md`](.github/SECURITY.md) · [`docs/reference/changelog.md`](docs/reference/changelog.md)
 
----
+## 5. Trích dẫn và giấy phép
 
-## 4. Chạy nhanh
-
-Dùng Python 3.12 và Node.js 22 theo [hướng dẫn cài đặt](docs/development/setup.md). Chạy frontend ở `http://localhost:3000` và backend ở `http://127.0.0.1:8000` trong hai terminal. Các lệnh kiểm thử offline và build nằm trong [hướng dẫn kiểm thử](docs/development/testing.md).
-
----
-
-## 5. Tài liệu
-
-- [`AGENTS.md`](AGENTS.md) & [`docs/RULES.md`](docs/RULES.md) — quy tắc cốt lõi, scope guard, Graphify workflow và các nguyên tắc kỹ thuật bền vững (gồm bảo toàn nội dung đã nghiệm thu).
-- [`docs/README.md`](docs/README.md) — cổng tài liệu sống: kiến trúc ([`overview.md`](docs/architecture/overview.md)), thiết kế Scene3D & ranh giới minh họa 2D ([`design-system.md`](docs/frontend/design-system.md)), phát triển ([`setup.md`](docs/development/setup.md), [`testing.md`](docs/development/testing.md), [`storage.md`](docs/development/storage.md)), tham chiếu ([`configuration.md`](docs/reference/configuration.md), [`data-contracts.md`](docs/reference/data-contracts.md)), đánh giá & tái lập ([`results.md`](docs/evaluation/results.md), [`reproducibility.md`](docs/evaluation/reproducibility.md)), triển khai ([`production.md`](docs/deployment/production.md)).
-- [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) · [`docs/reference/changelog.md`](docs/reference/changelog.md) · [`.github/SECURITY.md`](.github/SECURITY.md) · [`CITATION.cff`](CITATION.cff) — quy trình đóng góp Reuse-First, nhật ký phiên bản, chính sách bảo mật và thông tin trích dẫn. (Giấy phép `LICENSE` đang chờ quyết định chính thức của Owner về tương thích phụ thuộc bên thứ ba và dữ liệu trích đề SGK.)
+- **Trích dẫn:** Thông tin trích dẫn chuẩn nằm tại [`CITATION.cff`](CITATION.cff).
+- **Giấy phép:** Tệp `LICENSE` chính thức đang chờ xác nhận phương án phát hành đối với thư viện xử lý PDF (`PyMuPDF`) và điều khoản tách riêng ngữ liệu đề bài tham khảo; chi tiết xem tại [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md).
