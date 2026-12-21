@@ -61,6 +61,7 @@ class SphereWitness:
     rim_point: Vec3
     vertex_count: int = 4
     sphere_kind: str = "circumscribed"
+    source_symbol: str | None = None
 
 
 @dataclass(frozen=True)

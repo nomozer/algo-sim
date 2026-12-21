@@ -6309,7 +6309,7 @@ _SPH_HOST_PAT = (
     rf"(?:\s+(?P<hnot>{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})|\s+đã\s+cho)?"
 )
 _RX_SPH_REL_V = re.compile(rf"\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)(?:\s+của)?\s+{_SPH_HOST_PAT}", _RE_IU)
-_RX_SEC_RADIUS = re.compile(r"(?P<full>(?:(?:Tính|Tìm|Xác\s+định)\s+)?bán\s+kính(?:\s+của)?\s+(?:đường\s+tròn\s+)?(?:thiết\s+diện|giao\s+tuyến)(?:\s+(?:đó|này|trên))?)(?![\w'])", _RE_IU)
+_RX_SEC_RADIUS = re.compile(r"(?P<full>(?:(?:Tính|Tìm|Xác\s+định)\s+)?bán\s+kính(?:\s+của)?\s+(?:(?:đường\s+tròn\s+)?(?:thiết\s+diện|giao\s+tuyến)(?:\s+\([A-ZΑ-Ω][0-9]*'?\))?|(?:đường|hình)\s+tròn\s+\([A-ZΑ-Ω][0-9]*'?\))(?:\s+(?:đó|này|trên))?)(?![\w'])", _RE_IU)
 _RX_S153 = re.compile(rf"diện\s+tích(?:\s+của)?\s+(?:hình|khối|mặt)\s+cầu(?:\s+(?P<sname>\({_PT}\))|\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)(?:\s+của)?(?:\s+{_SPH_HOST_PAT})?)", _RE_IU)
 _RX_S154 = re.compile(rf"bán\s+kính(?:\s+của)?\s+(?:hình|khối|mặt)\s+cầu(?:\s+(?P<rel>ngoại\s+tiếp|nội\s+tiếp)(?:\s+của)?(?:\s+{_SPH_HOST_PAT})?|\s+(?P<sname>\({_PT}\)))", _RE_IU)
 _RX_S155 = re.compile(rf"(?P<full>(?:tính\s+)?thể\s+tích(?:\s+V)?(?:\s+của)?\s+(?P<kind>(?:khối\s+chóp|hình\s+chóp)(?!\s+cụt)(?:\s+(?:(?:tam|tứ|lục)\s+giác(?:\s+đều)?|đều|vuông))?|(?:khối\s+|hình\s+)?tứ\s+diện(?:\s+(?:đều|vuông))?|(?:khối\s+|hình\s+)?lăng\s+trụ(?:\s+(?:(?:tam|tứ|lục)\s+giác(?:\s+đều)?|đều|đứng))?|khối\s+lập\s+phương|hình\s+lập\s+phương|(?:khối|hình)\s+hộp(?:\s+chữ\s+nhật)?|khối\s+cầu|mặt\s+cầu|khối\s+trụ|hình\s+trụ|khối\s+nón|hình\s+nón)(?:\s+(?P<not>\({_PT}\)|{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})|\s+(?:đã\s+cho|đó|này))?)", _RE_IU)

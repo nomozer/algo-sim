@@ -3116,6 +3116,145 @@ def test_multiplan_symmetric_dedup_cross_plan_labels_and_reused_edge_witnesses(
     assert by_id11["cau_ngoai_tiep"]["visibility_lifecycle"]["hide_after_step"] is None
 
 
+def test_root_cause_multiplan_circumcenter_labels_and_synced_step_graph():
+    """Multi-plan circumspheres share canonical circumcenter label `I` (not `M`/`H` scramble),
+    keep `presentation_step_graph` synchronized with reconciled `scene3d`, and never leak
+    hardcoded literal `'I'` into justification prose when another letter is assigned."""
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+
+    sabc_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 6a, BC = 8a, SA vuông góc với đáy và SA = 24a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABC.",
+        mode_tag="local-only-scoped",
+    ).run()
+    alts = ((sabc_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    assert len(alts) == 2, [p.get("method_label") for p in alts]
+
+    # Plan 1 and Plan 2 must BOTH name the circumcenter `I`, and Plan 2's midpoint of SA must be `M` (not `H`)
+    p1_objs = {o["id"]: o for o in (alts[0]["scene3d"].get("objects") or ())}
+    p2_objs = {o["id"]: o for o in (alts[1]["scene3d"].get("objects") or ())}
+    assert p1_objs["M_S_C"]["notation"] == "I", p1_objs["M_S_C"]
+    assert p2_objs["I_sph"]["notation"] == "I", p2_objs["I_sph"]
+    assert p2_objs["M_S_A"]["notation"] == "M", p2_objs["M_S_A"]
+
+    # `presentation_step_graph` serialized alongside Plan 2 must match reconciled `scene3d` events (zero stale H/M/I drift)
+    p2_psg_texts = [str(st.get("learner_text") or "") for st in ((alts[1].get("presentation_step_graph") or {}).get("steps") or ())]
+    p2_ev_texts = [str(ev.get("learner_text") or ev.get("explanation") or "") for ev in (alts[1]["scene3d"].get("events") or ())]
+    assert any("M" in t and "SA" in t for t in p2_psg_texts), p2_psg_texts
+    assert any("I" in t and "Δ" in t for t in p2_psg_texts), p2_psg_texts
+    assert not any("Lấy H là trung điểm của đoạn SA" in t for t in (*p2_psg_texts, *p2_ev_texts))
+
+    # Renamed solid where 'I' is already taken as the apex (`I.ABC`): circumcenter must not be 'I',
+    # AND no mediator-plane justification may leak hardcoded `"mọi điểm I ∈"`!
+    iabc_res = prepare_local_slm_v9_hybrid(
+        "Cho hình chóp I.ABC có đáy ABC là tam giác vuông tại B, AB = 6a, BC = 8a, IA vuông góc với đáy và IA = 24a. Tính bán kính mặt cầu ngoại tiếp hình chóp I.ABC.",
+        mode_tag="local-only-scoped",
+    ).run()
+    i_alts = ((iabc_res.response or {}).get("envelope") or {}).get("alternative_plans") or []
+    assert len(i_alts) >= 2, [p.get("method_label") for p in i_alts]
+    for pl in i_alts:
+        for ev in (pl["scene3d"].get("events") or ()):
+            jt = str(ev.get("justification_text") or "")
+            assert "mọi điểm I ∈" not in jt, (pl.get("method_label"), jt)
+        for st in ((pl["scene3d"].get("formation") or {}).get("steps") or ()):
+            jt = str(st.get("justification_text") or "")
+            assert "mọi điểm I ∈" not in jt, (pl.get("method_label"), jt)
+
+
+def test_root_cause_curved_spheres_non_collinear_radius_silhouette_and_symbol_sigma():
+    """Verify general root-cause fixes on curved solids and named spheres:
+    1. Cone circumsphere uses non-collinear radius IA (not IK overlapping KO), has IM ⊥ KA witness,
+       introduces A before KA/OA, zero duplicate focus_ids, and rim point away from camera silhouette.
+    2. Cone & cylinder inspheres place rim point away from default camera silhouette, keep A/B before
+       segments in focus_ids, tag sphere display_group with 'inscribed', and never mislabel helper
+       retirement as 'retired_after_circumsphere_built'.
+    3. Greek named sphere (Σ) is preserved verbatim across Dynamic Construction objects & step prose,
+       given standalone sphere gets semantic_role='STANDALONE_SPHERE' (not CIRCUMSCRIBED_SPHERE),
+       and cutting plane carries surface_role='CUTTING_PLANE' linked to sph_main.
+    """
+    import math
+    from fractions import Fraction
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+
+    def _to_f(v):
+        return [float(Fraction(str(x))) for x in v]
+
+    def _proj_offset_ratio(vec_xy, radius):
+        # Default camera HUONG = [8, 3, 6] -> screen-right unit vector r_xy = (-3, 8) / sqrt(73)
+        rx, ry = -3.0 / math.sqrt(73.0), 8.0 / math.sqrt(73.0)
+        return abs(vec_xy[0] * rx + vec_xy[1] * ry) / radius
+
+    # 1. Cone circumsphere
+    cc_res = prepare_local_slm_v9_hybrid(
+        "Cho hình nón đỉnh K có bán kính đáy r = 4a và chiều cao h = 8a. Tính bán kính mặt cầu ngoại tiếp hình nón.",
+        mode_tag="local-only-scoped",
+    ).run()
+    cc_s3 = ((cc_res.response or {}).get("envelope") or {}).get("alternative_plans", [{}])[0]["scene3d"]
+    cc_objs = {o["id"]: o for o in (cc_s3.get("objects") or ())}
+    rad_cc = cc_objs.get("seg_circ_radius_sph_circum")
+    assert rad_cc is not None
+    # Radius must NOT be collinear with axis KO (must connect I to base rim A, not apex K)
+    assert "K" not in (rad_cc.get("endpoint_ids") or ()), rad_cc
+    assert any(str(ep).startswith("cone_rim_") for ep in (rad_cc.get("endpoint_ids") or ())), rad_cc
+    # Bisector IM must carry verified perpendicular_witness (IM ⊥ KA)
+    bis_cc = cc_objs.get("seg_bis_sph_circum")
+    assert bis_cc is not None and isinstance(bis_cc.get("perpendicular_witness"), dict), bis_cc
+    assert bis_cc["perpendicular_witness"].get("can_present_as_proven") is True
+    # Zero duplicate focus_ids in any step, and rim A precedes KA/IM/IA
+    for st in ((cc_s3.get("formation") or {}).get("steps") or ()):
+        fids = list(st.get("focus_ids") or ())
+        assert len(fids) == len(set(fids)), ("duplicate focus_ids", fids)
+    rim_cc = next(o for o in cc_objs.values() if o["id"].startswith("cone_rim_"))
+    rim_xy = _to_f(rim_cc["xyz"])[:2]
+    assert 0.28 <= _proj_offset_ratio(rim_xy, 4.0) <= 0.78, ("rim too close to silhouette/axis", rim_xy)
+
+    # 2. Cone insphere & cylinder insphere
+    for prompt, r_val, rim_prefix in (
+        ("Cho hình nón đỉnh K có bán kính đáy r = 3a và chiều cao h = 4a. Tính bán kính mặt cầu nội tiếp hình nón.", 3.0, "cone_ins_rim_"),
+        ("Cho hình trụ có bán kính đáy r = 4a và chiều cao h = 8a. Tính bán kính mặt cầu nội tiếp hình trụ.", 4.0, "cyl_ins_rim_"),
+    ):
+        res = prepare_local_slm_v9_hybrid(prompt, mode_tag="local-only-scoped").run()
+        s3 = ((res.response or {}).get("envelope") or {}).get("alternative_plans", [{}])[0]["scene3d"]
+        objs = {o["id"]: o for o in (s3.get("objects") or ())}
+        rim = next(o for o in objs.values() if o["id"].startswith(rim_prefix))
+        rxy = _to_f(rim["xyz"])[:2]
+        assert 0.28 <= _proj_offset_ratio(rxy, r_val) <= 0.78, (prompt, rxy)
+        sph = objs["sph_in"]
+        assert sph.get("semantic_role") == "INSCRIBED_SPHERE"
+        assert "inscribed" in (sph.get("display_group") or ()), sph
+        for o in objs.values():
+            vl = o.get("visibility_lifecycle") or {}
+            assert vl.get("reason") != "retired_after_circumsphere_built", (o["id"], vl)
+        # Rim point A must appear in focus_ids of its creation step BEFORE any segment depending on A
+        for st in ((s3.get("formation") or {}).get("steps") or ()):
+            fids = list(st.get("focus_ids") or ())
+            assert len(fids) == len(set(fids)), fids
+            if rim["id"] in (st.get("created_ids") or ()):
+                assert rim["id"] in fids, (prompt, rim["id"], fids)
+                first_seg_idx = next((i for i, fid in enumerate(fids) if objs.get(fid, {}).get("type") == "segment3"), len(fids))
+                assert fids.index(rim["id"]) < first_seg_idx, (prompt, fids)
+
+    # 3. Greek sphere symbol (Σ) preserved & given sphere standalone role & cutting plane metadata
+    for sig_prompt in (
+        "Cho mặt cầu (Σ) tâm O bán kính R = 10a. Mặt phẳng (P) cách O một khoảng bằng 6a cắt mặt cầu (Σ) theo đường tròn giao tuyến. Tính bán kính đường tròn giao tuyến.",
+        "Cho mặt cầu (Σ) tâm O bán kính R = 10a. Mặt phẳng (P) cách O một khoảng bằng 6a cắt mặt cầu (Σ) theo giao tuyến là đường tròn (C). Tính bán kính đường tròn (C).",
+    ):
+        sig_res = prepare_local_slm_v9_hybrid(sig_prompt, mode_tag="local-only-scoped").run()
+        sig_env = (sig_res.response or {}).get("envelope") or {}
+        assert sig_env.get("status") == "ok", (sig_prompt, sig_env.get("reason_code"))
+        sig_s3 = (sig_env.get("alternative_plans") or [{}])[0]["scene3d"]
+        sig_objs = {o["id"]: o for o in (sig_s3.get("objects") or ())}
+        sph_main = sig_objs["sph_main"]
+        assert sph_main.get("notation") == "(Σ)", sph_main
+        assert sph_main.get("label") == "(Σ)", sph_main
+        assert sph_main.get("semantic_role") == "STANDALONE_SPHERE", sph_main
+        ev0_txt = str((sig_s3.get("events") or [{}])[0].get("learner_text") or "")
+        assert "(Σ)" in ev0_txt and "(S)" not in ev0_txt, ev0_txt
+        pl_p = sig_objs["pl_P"]
+        assert pl_p.get("surface_role") == "CUTTING_PLANE", pl_p
+        assert "sph_main" in (pl_p.get("depends") or ()), pl_p
+
+
+
 
 
 

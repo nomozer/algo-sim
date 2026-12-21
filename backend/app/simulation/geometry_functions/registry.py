@@ -1114,9 +1114,9 @@ REGISTRY: dict[str, FunctionSpec] = {s.name: s for s in (
     _F("curved_subsolid", CurvedSubsolidArgs, "construct", "Khối nón nhỏ mà mặt phẳng song song đáy cắt ra ở phía đỉnh.",
        (("nón",),), provider_offered=False),
     _F("ask_curved_section_area", AskCurvedSectionArgs, "ask", "Đề hỏi diện tích thiết diện của khối tròn xoay.",
-       (("diện tích",), ("thiết diện", "giao tuyến")), provider_offered=False),
+       (("diện tích",), ("thiết diện", "giao tuyến", r"re:(?:đường|hình)\s+tròn\s+\([a-zA-Zα-ωΑ-Ω][0-9]*'?\)")), provider_offered=False),
     _F("ask_curved_section_radius", AskCurvedSectionArgs, "ask", "Đề hỏi bán kính đường tròn thiết diện.",
-       (("bán kính",), ("thiết diện", "giao tuyến")), provider_offered=False),
+       (("bán kính",), ("thiết diện", "giao tuyến", r"re:(?:đường|hình)\s+tròn\s+\([a-zA-Zα-ωΑ-Ω][0-9]*'?\)")), provider_offered=False),
     _F("ask_curved_volume_ratio", AskCurvedPairArgs, "ask", "Đề hỏi tỉ số thể tích của hai khối nón theo thứ tự đề nêu.",
        (("tỉ số", "tỷ số"), ("thể tích",)), provider_offered=False),
     _F("ask_curved_residual_volume", AskCurvedPairArgs, "ask", "Đề hỏi thể tích phần còn lại (khối nón cụt).",
@@ -6076,10 +6076,10 @@ _CUM_HOI = {
         (_cum(rf"{_CURVED_COORD_LEAD}bán\s+kính(?:\s+đáy)?{_CURVED_COORD_TAIL}{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k)),
         (_cum(rf"{_CURVED_COORD_LEAD}bán\s+kính(?:\s+đáy)?{_CURVED_COORD_TAIL}{_KHOI_CONG_NOI_TIEP_CUM}"), lambda m, a, k: _cong_khop(m, a, k, noi_tiep_rule=True)),
     ],
-    "ask_curved_section_area": [(_cum(r"(?:bán\s+kính(?:\s*,\s*|\s+và\s+))?diện\s+tích(?:\s+(?:và|với)\s+bán\s+kính)?\s+(?:của\s+)?(?:thiết\s+diện|(?:hình|đường)\s+tròn\s+(?:giao\s+tuyến|thiết\s+diện))"
+    "ask_curved_section_area": [(_cum(r"(?:bán\s+kính(?:\s*,\s*|\s+và\s+))?diện\s+tích(?:\s+(?:và|với)\s+bán\s+kính)?\s+(?:của\s+)?(?:thiết\s+diện|(?:hình|đường)\s+tròn\s+(?:giao\s+tuyến|thiết\s+diện)(?:\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)))?|(?:hình|đường)\s+tròn\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)))"
                                       rf"(?:\s+(?:đó|này|tạo\s+thành))?{_GIAO_TUYEN_CUA}(?![\w])"),
                                  lambda m, a, k: _mat_cat_khop(a) and _giao_tuyen_cua_khop(m, a))],
-    "ask_curved_section_radius": [(_cum(r"(?:diện\s+tích(?:\s*,\s*|\s+và\s+))?bán\s+kính(?:\s+(?:và|với)\s+diện\s+tích)?\s+(?:của\s+)?(?:(?:hình|đường)\s+tròn\s+)?(?:thiết\s+diện|giao\s+tuyến)"
+    "ask_curved_section_radius": [(_cum(r"(?:diện\s+tích(?:\s*,\s*|\s+và\s+))?bán\s+kính(?:\s+(?:và|với)\s+diện\s+tích)?\s+(?:của\s+)?(?:(?:(?:hình|đường)\s+tròn\s+)?(?:thiết\s+diện|giao\s+tuyến)(?:\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)))?|(?:hình|đường)\s+tròn\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)))"
                                         rf"(?:\s+(?:đó|này|tạo\s+thành))?{_GIAO_TUYEN_CUA}(?![\w])"),
                                    lambda m, a, k: _mat_cat_khop(a) and _giao_tuyen_cua_khop(m, a))],
     "ask_curved_volume_ratio": [(_cum(rf"tỉ\s+số\s+(?:giữa\s+)?thể\s+tích\s+(?:của\s+)?(?P<a>{_VAI_KHOI_NON})\s+(?:và|với)\s+"
@@ -9388,10 +9388,10 @@ _CAU_MAT_CAT = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
                       rf"|(?-i:(?P<x2>{_L})(?P<y2>{_L})))(?![\w'])"),
     ("axis_distance", rf"cách\s+trục(?:\s+(?:của\s+)?(?:hình|khối)\s+trụ)?(?:\s+(?-i:(?P<x>{_L})(?P<y>{_L})))?(?![\w'])\s+"
                       rf"(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
-    ("cuts", r"cắt\s+(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)(?:\s+(?P<n2>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?(?:\s+theo\s+(?:một\s+)?(?:thiết\s+diện\s+là\s+(?:một\s+)?)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|thiết\s+diện|đường\s+tròn|"
-             r"hình\s+chữ\s+nhật|tam\s+giác(?:\s+cân)?)(?:\s+giao\s+tuyến)?)?(?![\w])"),
+    ("cuts", r"cắt\s+(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)(?:\s+(?P<n2>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?(?:\s+theo\s+(?:một\s+)?(?:(?:thiết\s+diện|giao\s+tuyến)\s+là\s+(?:một\s+)?)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|thiết\s+diện|đường\s+tròn|"
+             r"hình\s+chữ\s+nhật|tam\s+giác(?:\s+cân)?)(?:\s+giao\s+tuyến)?(?:\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)))?)?(?![\w])"),
     # passive inline sphere cut shape after "bị cắt bởi" (only accepted by `_phan_cong_dung_nguon` when the preceding solid prefix parses whole)
-    ("passive_cut_shape", r"theo\s+(?:một\s+)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|đường\s+tròn|thiết\s+diện)(?![\w])"),
+    ("passive_cut_shape", r"theo\s+(?:một\s+)?(?:(?:thiết\s+diện|giao\s+tuyến)\s+là\s+(?:một\s+)?)?(?P<shape>giao\s+tuyến\s+đường\s+tròn|đường\s+tròn\s+giao\s+tuyến|đường\s+tròn\s+thiết\s+diện|thiết\s+diện\s+hình\s+tròn|đường\s+tròn|thiết\s+diện)(?:\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)))?(?![\w])"),
     # a sphere's plane, placed from its centre (seventh continuation): "cách tâm O một khoảng bằng d" / "cách K một khoảng d" / "(đi) qua tâm O"
     ("center_distance", rf"cách\s+(?:tâm(?:\s+(?-i:(?P<c>{_L})))?|(?-i:(?P<c2>{_L})))(?![\w'])\s+(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
     ("through_center", rf"(?:đi\s+)?qua\s+tâm(?:\s+(?-i:(?P<c>{_L})))?(?![\w'])"),

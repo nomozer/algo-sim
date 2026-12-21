@@ -3761,7 +3761,11 @@ class DynamicConstructionPlanner:
                         aux=cur.aux_count,
                     )
                 if report.passed:
-                    pres = project_to_presentation_graph(pg, reserved_points=tuple(frame.points))
+                    pres = project_to_presentation_graph(
+                        pg,
+                        reserved_points=tuple(frame.points),
+                        problem_text=str(getattr(frame, "problem_text", "") or ""),
+                    )
                     substantive_sig = _plan_footprint(pg)
                     if substantive_sig not in seen_solution_sigs:
                         seen_solution_sigs.add(substantive_sig)

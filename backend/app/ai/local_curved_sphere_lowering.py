@@ -200,10 +200,10 @@ _CYL_PAR_AXIS_SECTION_RE = re.compile(
 )
 
 _SPHERE_DIST_SECTION_RE = re.compile(
-    rf"^\s*(?:bị\s+cắt\s+bởi\s+|(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ω]+)\)\s+"
+    rf"^\s*(?:bị\s+cắt\s+bởi\s+|(?:Cho|Gọi)\s+)?(?:một\s+)?Mặt\s+phẳng\s+\((?P<pname>[A-Z0-9'α-ωΑ-Ω]+)\)\s+"
     rf"cách\s+(?:tâm\s+)?(?P<cpt>[A-Z][0-9]*'*)\s+(?:một\s+)?khoảng(?:\s+(?:là|bằng|=))?\s*(?P<dist>{_DIM_TOKEN_RE})"
-    rf"(?:\s+(?:cắt\s+(?:mặt|khối)\s+cầu(?:\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?(?:\s+theo\s+(?:một\s+)?(?:giao\s+tuyến\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?))?|"
-    rf"theo\s+(?:một\s+)?(?:giao\s+tuyến\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+hình\s+tròn)?)))?\s*[.?!]?\s*$",
+    rf"(?:\s+(?:cắt\s+(?:mặt|khối)\s+cầu(?:\s+(?P<snot>(?-i:\([A-ZΑ-Ω][0-9]*'?\))))?(?:\s+theo\s+(?:một\s+)?(?:giao\s+tuyến(?:\s+là(?:\s+một)?)?\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+là(?:\s+một)?)?(?:\s+hình)?\s+tròn|thiết\s+diện)(?:\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)))?)?|"
+    rf"theo\s+(?:một\s+)?(?:giao\s+tuyến(?:\s+là(?:\s+một)?)?\s+đường\s+tròn|đường\s+tròn(?:\s+giao\s+tuyến|\s+thiết\s+diện)?|thiết\s+diện(?:\s+là(?:\s+một)?)?(?:\s+hình)?\s+tròn|thiết\s+diện)(?:\s+(?-i:\([A-ZΑ-Ω][0-9]*'?\)))?))?\s*[.?!]?\s*$",
     re.IGNORECASE,
 )
 
@@ -939,10 +939,16 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                 "thiết diện" in sq_low
                 or "đường tròn giao tuyến" in sq_low
                 or "giao tuyến" in sq_low
+                or bool(re.search(r"(?:hình|đường)\s+tròn\s+\([A-ZΑ-Ω][0-9]*'?\)", sq_clean))
                 or (
                     len(sub_quotes) > 1
                     and not re.search(r"(?:khối|hình|mặt)\s+(?:trụ|nón|cầu)", sq_low)
-                    and ("thiết diện" in gq_low or "đường tròn giao tuyến" in gq_low or "giao tuyến" in gq_low)
+                    and (
+                        "thiết diện" in gq_low
+                        or "đường tròn giao tuyến" in gq_low
+                        or "giao tuyến" in gq_low
+                        or bool(re.search(r"(?:hình|đường)\s+tròn\s+\([A-ZΑ-Ω][0-9]*'?\)", goal_quote))
+                    )
                 )
             )
             gid = f"q{len(math_goals) + 1}"

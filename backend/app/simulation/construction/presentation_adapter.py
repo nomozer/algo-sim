@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 from fractions import Fraction as _Frac
 import heapq
 import math
@@ -300,7 +301,7 @@ def _apply_learner_names(scene: dict[str, Any], names: dict[str, str]) -> None:
             s["justification_text"] = sub(s["justification_text"])
         ssum = s.get("step_summary")
         if isinstance(ssum, dict):
-            for sk in ("what", "result"):
+            for sk in ("what", "result", "validity", "next_use"):
                 if isinstance(ssum.get(sk), str):
                     ssum[sk] = sub(ssum[sk])
             if isinstance(ssum.get("inputs"), list):
@@ -532,6 +533,24 @@ def _scene_object_from_construction_obj(
         base["render"] = "surface"
         base["point"] = vec3_to_rational_list(val.point)
         base["normal"] = vec3_to_rational_list(val.normal)
+        for nd_pl in proof_graph.nodes:
+            if (
+                nd_pl.producing_operation_id in ("op.sphere_plane_intersection", "op.curved_solid_plane_section")
+                and obj.object_id in (nd_pl.input_object_ids or ())
+            ):
+                base["surface_role"] = "CUTTING_PLANE"
+                if "CONSTRUCT_CUTTING_OBJECT" not in (base.get("formation_roles") or ()):
+                    base["formation_roles"] = [*(base.get("formation_roles") or ()), "CONSTRUCT_CUTTING_OBJECT"]
+                for in_other in (nd_pl.input_object_ids or ()):
+                    if (
+                        in_other != obj.object_id
+                        and in_other in proof_graph.objects
+                        and proof_graph.objects[in_other].origin == "GIVEN_OBJECT"
+                        and proof_graph.objects[in_other].object_kind in ("sphere3", "curved_solid3")
+                        and in_other not in base["depends"]
+                    ):
+                        base["depends"].append(in_other)
+                break
     elif obj.object_kind == "solid" and isinstance(val, S.Polyhedron):
         base["render"] = "mesh"
         v_ids = list(obj.metadata.get("vertex_ids") or ())
@@ -597,7 +616,14 @@ def _scene_object_from_construction_obj(
         base["curved_kind"] = "ball"
         base["curved_part"] = "ball"
         base["sphere_kind"] = getattr(val, "sphere_kind", "circumscribed")
-        base["semantic_role"] = "INSCRIBED_SPHERE" if base["sphere_kind"] == "inscribed" else "CIRCUMSCRIBED_SPHERE"
+        if base["sphere_kind"] == "inscribed":
+            base["semantic_role"] = "INSCRIBED_SPHERE"
+            if "inscribed" not in base["display_group"]:
+                base["display_group"].append("inscribed")
+        elif base["sphere_kind"] == "given" or is_given:
+            base["semantic_role"] = "STANDALONE_SPHERE"
+        else:
+            base["semantic_role"] = "CIRCUMSCRIBED_SPHERE"
         base["anchor"] = vec3_to_rational_list(val.center)
         base["apex_or_top"] = None
         base["rim_point"] = vec3_to_rational_list(val.rim_point) if val.rim_point is not None else None
@@ -1141,6 +1167,174 @@ def _append_sphere_and_section_radius_witnesses(
                         "rim_id": r_pid_c,
                         "rim_sym": r_sym_c,
                         "seg_oa_id": seg_oa_id_c,
+                    }
+            elif is_cone_circum and c_pid and c_pid in included_ids and nd is not None:
+                bis_points_map = (
+                    {k: v for k, v in points_rat_map.items() if avail_ids is None or k in avail_ids}
+                    if avail_ids is not None
+                    else points_rat_map
+                )
+                bis_wit = detect_cone_circumsphere_bisector_witness(
+                    frame, proof_graph, c_pid, val.center, all_names, bis_points_map
+                )
+                if bis_wit is not None:
+                    r_pid_b = str(bis_wit["rim_id"])
+                    r_vec_b = bis_wit["rim_vec"]
+                    t_pid_b = str(bis_wit["top_id"])
+                    t_vec_b = bis_wit["top_vec"]
+                    a_pid_b = str(bis_wit["anchor_id"])
+                    m_pid_b = str(bis_wit["midpoint_id"])
+                    m_vec_b = bis_wit["midpoint_vec"]
+                    m_sym_b = str(bis_wit["midpoint_sym"])
+                    t_sym_b = str(bis_wit["top_sym"])
+                    a_sym_b = str(bis_wit["anchor_sym"])
+                    r_sym_b = str(bis_wit["rim_sym"])
+                    c_sym_b = str(bis_wit["center_sym"])
+                    dep_cs_b = [nd.input_object_ids[0]] if nd.input_object_ids else []
+
+                    if bis_wit.get("rim_is_synthetic") and r_pid_b not in included_ids:
+                        all_names[r_pid_b] = r_sym_b
+                        points_rat_map[r_pid_b] = [r_vec_b.x, r_vec_b.y, r_vec_b.z]
+                        coord_to_pid.setdefault(tuple(vec3_to_rational_list(r_vec_b)), r_pid_b)
+                        scene_objs.append({
+                            "id": r_pid_b,
+                            "label": f"Điểm {r_sym_b}",
+                            "notation": r_sym_b,
+                            "reference": r_pid_b,
+                            "role": f"Điểm {r_sym_b} trên đường tròn đáy tâm {a_sym_b}",
+                            "display_label": r_sym_b,
+                            "type": "point3",
+                            "render": "point_marker",
+                            "origin": "derived",
+                            "authoritative": False,
+                            "producer": "sphere_rim_contact_witness",
+                            "depends": dep_cs_b,
+                            "dependency_edges": [{"source_id": d, "relation": "construction"} for d in dep_cs_b],
+                            "display_group": ["construction", "sphere_radius"],
+                            "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                            "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                            "source": {
+                                "provenance": "PRESENTATION_RADIUS_WITNESS",
+                                "proof_node_id": nd.node_id,
+                                "producing_operation_id": "sphere_rim_contact_witness",
+                            },
+                            "computational_depends": dep_cs_b,
+                            "visible_prerequisites": dep_cs_b,
+                            "xyz": vec3_to_rational_list(r_vec_b),
+                        })
+                        included_ids.add(r_pid_b)
+                        extra_by_target.setdefault(oid, []).append(r_pid_b)
+
+                    gen_pair_b = frozenset((t_pid_b, r_pid_b))
+                    if gen_pair_b in existing_seg_pairs:
+                        gen_obj_b = existing_seg_by_pair[gen_pair_b]
+                        gen_id = str(gen_obj_b["id"])
+                    else:
+                        gen_id = f"seg_gen_{t_pid_b}_{r_pid_b}"
+                        if gen_id not in included_ids:
+                            all_names[gen_id] = f"{t_sym_b}{r_sym_b}"
+                            gen_obj_b = _add_aux_segment_obj(
+                                scene_objs, included_ids, seg_id=gen_id, ua=t_pid_b, ub=r_pid_b,
+                                va=t_vec_b, vb=r_vec_b, label=f"Đường sinh {t_sym_b}{r_sym_b}",
+                                notation=f"{t_sym_b}{r_sym_b}", role=f"Đường sinh {t_sym_b}{r_sym_b}",
+                                producer="cone_circumsphere_bisector_witness",
+                                display_group=["construction", "sphere_bisector"],
+                                formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                                proof_node_id=nd.node_id, authoritative=False,
+                            )
+                            existing_seg_pairs.add(gen_pair_b)
+                            existing_seg_by_pair[gen_pair_b] = gen_obj_b
+                            extra_by_target.setdefault(oid, []).append(gen_id)
+
+                    if m_pid_b not in included_ids:
+                        all_names[m_pid_b] = m_sym_b
+                        points_rat_map[m_pid_b] = [m_vec_b.x, m_vec_b.y, m_vec_b.z]
+                        coord_to_pid.setdefault(tuple(vec3_to_rational_list(m_vec_b)), m_pid_b)
+                        scene_objs.append({
+                            "id": m_pid_b,
+                            "label": f"Trung điểm {m_sym_b}",
+                            "notation": m_sym_b,
+                            "reference": m_pid_b,
+                            "role": f"Trung điểm {m_sym_b} của đường sinh {t_sym_b}{r_sym_b}",
+                            "display_label": m_sym_b,
+                            "type": "point3",
+                            "render": "point_marker",
+                            "origin": "derived",
+                            "authoritative": False,
+                            "producer": "cone_circumsphere_bisector_witness",
+                            "depends": [t_pid_b, r_pid_b],
+                            "dependency_edges": [{"source_id": t_pid_b, "relation": "construction"}, {"source_id": r_pid_b, "relation": "construction"}],
+                            "display_group": ["construction", "sphere_bisector"],
+                            "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                            "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                            "source": {"provenance": "PRESENTATION_CONE_BISECTOR", "proof_node_id": nd.node_id, "producing_operation_id": "cone_circumsphere_bisector_witness"},
+                            "computational_depends": [t_pid_b, r_pid_b],
+                            "visible_prerequisites": [t_pid_b, r_pid_b],
+                            "xyz": vec3_to_rational_list(m_vec_b),
+                        })
+                        included_ids.add(m_pid_b)
+                        extra_by_target.setdefault(oid, []).append(m_pid_b)
+
+                    bis_pair_b = frozenset((c_pid, m_pid_b))
+                    if bis_pair_b in existing_seg_pairs:
+                        b_obj = existing_seg_by_pair[bis_pair_b]
+                        bis_seg_id = str(b_obj["id"])
+                    else:
+                        bis_seg_id = f"seg_bis_{oid}"
+                        if bis_seg_id not in included_ids:
+                            all_names[bis_seg_id] = f"{c_sym_b}{m_sym_b}"
+                            b_obj = _add_aux_segment_obj(
+                                scene_objs, included_ids, seg_id=bis_seg_id, ua=c_pid, ub=m_pid_b,
+                                va=val.center, vb=m_vec_b, label=f"Đường trung trực {c_sym_b}{m_sym_b}",
+                                notation=f"{c_sym_b}{m_sym_b}", role=f"Trung trực của đường sinh {t_sym_b}{r_sym_b}",
+                                producer="cone_circumsphere_bisector_witness",
+                                display_group=["construction", "sphere_bisector"],
+                                formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                                proof_node_id=nd.node_id, authoritative=False,
+                            )
+                            b_obj["bisector_witness"] = {
+                                "exact_bisector_perp": bool(bis_wit["exact_bisector_perp"]),
+                                "exact_equidistant": bool(bis_wit["exact_equidistant"]),
+                                "generatrix": f"{t_sym_b}{r_sym_b}",
+                            }
+                            existing_seg_pairs.add(bis_pair_b)
+                            existing_seg_by_pair[bis_pair_b] = b_obj
+                            extra_by_target.setdefault(oid, []).append(bis_seg_id)
+                        else:
+                            b_obj = next((so_b for so_b in scene_objs if so_b.get("id") == bis_seg_id), None)
+                    if b_obj is not None and not b_obj.get("perpendicular_witness"):
+                        pw_bis_b = _build_dihedral_ray_perp_cert(
+                            tip_id=c_pid,
+                            foot_id=m_pid_b,
+                            foot_vec=m_vec_b,
+                            ray_vec=val.center - m_vec_b,
+                            edge_dir=r_vec_b - t_vec_b,
+                            edge_on_id=gen_id,
+                            chart_metric=frame.chart_metric,
+                            rule="cone_circumsphere_bisector_perp_generatrix",
+                        )
+                        if pw_bis_b is not None:
+                            b_obj["perpendicular_witness"] = pw_bis_b
+
+                    # Use base-rim point A (not collinear apex K) so radius IA is clearly separated from axis KO.
+                    r_pid = r_pid_b
+                    for so_sph in scene_objs:
+                        if so_sph.get("id") == oid:
+                            so_sph["rim_point"] = vec3_to_rational_list(r_vec_b)
+                            break
+                    curved_sphere_meta = {
+                        "mode": "cone_circum",
+                        "anchor_id": a_pid_b,
+                        "anchor_sym": a_sym_b,
+                        "top_id": t_pid_b,
+                        "top_sym": t_sym_b,
+                        "rim_id": r_pid_b,
+                        "rim_sym": r_sym_b,
+                        "rim_is_synthetic": bool(bis_wit.get("rim_is_synthetic")),
+                        "gen_id": gen_id,
+                        "midpoint_id": m_pid_b,
+                        "midpoint_sym": m_sym_b,
+                        "bis_seg_id": bis_seg_id,
                     }
 
             if c_pid and r_pid and c_pid in included_ids and r_pid in included_ids and c_pid != r_pid:
@@ -1741,6 +1935,7 @@ def _append_sphere_and_section_radius_witnesses(
                             "top_sym": t_sym_ci,
                             "rim_id": r_pid_ci,
                             "rim_sym": r_sym_ci,
+                            "rim_is_synthetic": bool(ci_wit.get("rim_is_synthetic")),
                             "tan_id": h_pid_ci,
                             "tan_sym": h_sym_ci,
                             "seg_oa_id": seg_oa_ci,
@@ -1948,126 +2143,6 @@ def _append_sphere_and_section_radius_witnesses(
                     "insphere_basis": insphere_basis_meta,
                     "curved_sphere_meta": curved_sphere_meta,
                 }
-
-            if nd is not None and nd.producing_operation_id == "op.circumscribed_sphere_cone" and c_pid:
-                bis_points_map = (
-                    {k: v for k, v in points_rat_map.items() if avail_ids is None or k in avail_ids}
-                    if avail_ids is not None
-                    else points_rat_map
-                )
-                bis_wit = detect_cone_circumsphere_bisector_witness(
-                    frame, proof_graph, c_pid, val.center, all_names, bis_points_map
-                )
-                if bis_wit is not None:
-                    r_pid_b = str(bis_wit["rim_id"])
-                    r_vec_b = bis_wit["rim_vec"]
-                    t_pid_b = str(bis_wit["top_id"])
-                    t_vec_b = bis_wit["top_vec"]
-                    m_pid_b = str(bis_wit["midpoint_id"])
-                    m_vec_b = bis_wit["midpoint_vec"]
-                    m_sym_b = str(bis_wit["midpoint_sym"])
-                    t_sym_b = str(bis_wit["top_sym"])
-                    a_sym_b = str(bis_wit["anchor_sym"])
-                    r_sym_b = str(bis_wit["rim_sym"])
-                    c_sym_b = str(bis_wit["center_sym"])
-
-                    if bis_wit.get("rim_is_synthetic") and r_pid_b not in included_ids:
-                        all_names[r_pid_b] = r_sym_b
-                        points_rat_map[r_pid_b] = [r_vec_b.x, r_vec_b.y, r_vec_b.z]
-                        coord_to_pid.setdefault(tuple(vec3_to_rational_list(r_vec_b)), r_pid_b)
-                        scene_objs.append({
-                            "id": r_pid_b,
-                            "label": f"Điểm {r_sym_b}",
-                            "notation": r_sym_b,
-                            "reference": r_pid_b,
-                            "role": f"Điểm {r_sym_b} trên đường tròn đáy",
-                            "display_label": r_sym_b,
-                            "type": "point3",
-                            "render": "point_marker",
-                            "origin": "derived",
-                            "authoritative": False,
-                            "producer": "cone_circumsphere_bisector_witness",
-                            "depends": [nd.input_object_ids[0]] if nd.input_object_ids else [],
-                            "dependency_edges": [{"source_id": d, "relation": "construction"} for d in (nd.input_object_ids[:1] if nd.input_object_ids else ())],
-                            "display_group": ["construction", "sphere_bisector"],
-                            "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
-                            "visual_transform": {"translate": [0, 0, 0], "scale": 1},
-                            "source": {"provenance": "PRESENTATION_CONE_BISECTOR", "proof_node_id": nd.node_id, "producing_operation_id": "cone_circumsphere_bisector_witness"},
-                            "xyz": vec3_to_rational_list(r_vec_b),
-                        })
-                        included_ids.add(r_pid_b)
-                        extra_by_target.setdefault(oid, []).append(r_pid_b)
-
-                    if frozenset((t_pid_b, r_pid_b)) not in existing_seg_pairs:
-                        gen_id = f"seg_gen_{t_pid_b}_{r_pid_b}"
-                        if gen_id not in included_ids:
-                            all_names[gen_id] = f"{t_sym_b}{r_sym_b}"
-                            _add_aux_segment_obj(
-                                scene_objs, included_ids, seg_id=gen_id, ua=t_pid_b, ub=r_pid_b,
-                                va=t_vec_b, vb=r_vec_b, label=f"Đường sinh {t_sym_b}{r_sym_b}",
-                                notation=f"{t_sym_b}{r_sym_b}", role=f"Đường sinh {t_sym_b}{r_sym_b}",
-                                producer="cone_circumsphere_bisector_witness",
-                                display_group=["construction", "sphere_bisector"],
-                                formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
-                                proof_node_id=nd.node_id, authoritative=False,
-                            )
-                            existing_seg_pairs.add(frozenset((t_pid_b, r_pid_b)))
-                            extra_by_target.setdefault(oid, []).append(gen_id)
-
-                    if m_pid_b not in included_ids:
-                        all_names[m_pid_b] = m_sym_b
-                        points_rat_map[m_pid_b] = [m_vec_b.x, m_vec_b.y, m_vec_b.z]
-                        coord_to_pid.setdefault(tuple(vec3_to_rational_list(m_vec_b)), m_pid_b)
-                        scene_objs.append({
-                            "id": m_pid_b,
-                            "label": f"Trung điểm {m_sym_b}",
-                            "notation": m_sym_b,
-                            "reference": m_pid_b,
-                            "role": f"Trung điểm {m_sym_b} của đường sinh {t_sym_b}{r_sym_b}",
-                            "display_label": m_sym_b,
-                            "type": "point3",
-                            "render": "point_marker",
-                            "origin": "derived",
-                            "authoritative": False,
-                            "producer": "cone_circumsphere_bisector_witness",
-                            "depends": [t_pid_b, r_pid_b],
-                            "dependency_edges": [{"source_id": t_pid_b, "relation": "construction"}, {"source_id": r_pid_b, "relation": "construction"}],
-                            "display_group": ["construction", "sphere_bisector"],
-                            "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
-                            "visual_transform": {"translate": [0, 0, 0], "scale": 1},
-                            "source": {"provenance": "PRESENTATION_CONE_BISECTOR", "proof_node_id": nd.node_id, "producing_operation_id": "cone_circumsphere_bisector_witness"},
-                            "xyz": vec3_to_rational_list(m_vec_b),
-                        })
-                        included_ids.add(m_pid_b)
-                        extra_by_target.setdefault(oid, []).append(m_pid_b)
-
-                    if frozenset((c_pid, m_pid_b)) not in existing_seg_pairs:
-                        bis_seg_id = f"seg_bis_{oid}"
-                        if bis_seg_id not in included_ids:
-                            all_names[bis_seg_id] = f"{c_sym_b}{m_sym_b}"
-                            b_obj = _add_aux_segment_obj(
-                                scene_objs, included_ids, seg_id=bis_seg_id, ua=c_pid, ub=m_pid_b,
-                                va=val.center, vb=m_vec_b, label=f"Đường trung trực {c_sym_b}{m_sym_b}",
-                                notation=f"{c_sym_b}{m_sym_b}", role=f"Trung trực của đường sinh {t_sym_b}{r_sym_b}",
-                                producer="cone_circumsphere_bisector_witness",
-                                display_group=["construction", "sphere_bisector"],
-                                formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
-                                proof_node_id=nd.node_id, authoritative=False,
-                            )
-                            b_obj["bisector_witness"] = {
-                                "exact_bisector_perp": bool(bis_wit["exact_bisector_perp"]),
-                                "exact_equidistant": bool(bis_wit["exact_equidistant"]),
-                                "generatrix": f"{t_sym_b}{r_sym_b}",
-                            }
-                            existing_seg_pairs.add(frozenset((c_pid, m_pid_b)))
-                            extra_by_target.setdefault(oid, []).append(bis_seg_id)
-
-                    step_meta_by_target[oid] = {
-                        "learner_text": f"Dựng trung trực {c_sym_b}{m_sym_b} của đường sinh {t_sym_b}{r_sym_b} cắt trục {t_sym_b}{a_sym_b} tại tâm {c_sym_b}, vẽ mặt cầu ngoại tiếp.",
-                        "pedagogical_subtitle": f"{m_sym_b} là trung điểm {t_sym_b}{r_sym_b}; {c_sym_b}{m_sym_b} ⊥ {t_sym_b}{r_sym_b} cắt trục tại tâm {c_sym_b}.",
-                        "justification_text": f"Mặt cầu ngoại tiếp hình nón có tâm {c_sym_b} thuộc trục {t_sym_b}{a_sym_b} và cách đều đỉnh {t_sym_b} cùng đường tròn đáy; giao của trung trực {c_sym_b}{m_sym_b} với trục thỏa {c_sym_b}{t_sym_b} = {c_sym_b}{r_sym_b}.",
-                        "midpoint_record": (m_pid_b, t_pid_b, r_pid_b),
-                    }
 
     # 2. Sphere-plane intersection (`op.sphere_plane_intersection`): OH perpendicular + optional M_sec / HM / OM
     for nd in proof_graph.nodes:
@@ -3367,7 +3442,7 @@ def _derive_step_pedagogical_metadata(
             ea_s, eb_s = edge_pts[0], edge_pts[1]
             return (
                 f"Mọi điểm thuộc {pl_out} đều cách đều hai đỉnh {ea_s} và {eb_s}.",
-                f"Vì {pl_out} đi qua trung điểm {pt_mid} và vuông góc với {ea_s}{eb_s} nên mọi điểm I ∈ {pl_out} đều thỏa I{ea_s} = I{eb_s}.",
+                f"Vì {pl_out} đi qua trung điểm {pt_mid} và vuông góc với {ea_s}{eb_s} nên mọi điểm thuộc {pl_out} đều cách đều {ea_s} và {eb_s}.",
             )
         return (
             f"Mọi điểm thuộc mặt phẳng trung trực {pl_out} đều cách đều hai đầu mút đoạn {ln_sym or 'thẳng'}.",
@@ -7028,6 +7103,63 @@ def compile_proof_graph_to_scene3d(
                     ),
                     "justification_text": f"Vì tâm {c_sym_sp} là trung điểm trục {a_s_c}{t_s_c} và cách đều mọi điểm trên hai đường tròn đáy một khoảng {rad_sym_sp} nên mặt cầu {sph_sym_sp} ngoại tiếp hình trụ.",
                 }
+            elif curved_sp is not None and curved_sp.get("mode") == "cone_circum":
+                a_s_cc = str(curved_sp["anchor_sym"])
+                t_id_cc = str(curved_sp["top_id"])
+                t_s_cc = str(curved_sp["top_sym"])
+                rm_id_cc = str(curved_sp["rim_id"])
+                rm_s_cc = str(curved_sp["rim_sym"])
+                m_id_cc = str(curved_sp["midpoint_id"])
+                m_s_cc = str(curved_sp["midpoint_sym"])
+                gen_id_cc = str(curved_sp["gen_id"])
+                bis_id_cc = str(curved_sp["bis_seg_id"])
+                cc_s1_ids = _with_uncreated_deps([
+                    x for x in (rm_id_cc, gen_id_cc)
+                    if x and x in obj_map and x not in seen_created
+                ])
+                if cc_s1_ids:
+                    _emit_init_style_step({
+                        "created_ids": cc_s1_ids,
+                        "focus_ids": list(dict.fromkeys([x for x in (rm_id_cc, gen_id_cc) if x and x in obj_map])),
+                        "action": "CREATE",
+                        "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        "pedagogical_category": "auxiliary",
+                        "verification_refs": proof_refs_sp,
+                        "learner_text": (
+                            f"Lấy điểm {rm_s_cc} trên đường tròn đáy tâm {a_s_cc}; nối đường sinh {t_s_cc}{rm_s_cc}."
+                            if curved_sp.get("rim_is_synthetic")
+                            else f"Nối đường sinh {t_s_cc}{rm_s_cc} từ đỉnh {t_s_cc} đến điểm {rm_s_cc} trên đường tròn đáy."
+                        ),
+                        "pedagogical_subtitle": f"Mặt cầu ngoại tiếp đi qua đỉnh {t_s_cc} và toàn bộ đường tròn đáy tâm {a_s_cc}.",
+                        "justification_text": f"Do hình nón đối xứng quanh trục {t_s_cc}{a_s_cc}, xét đường sinh {t_s_cc}{rm_s_cc} trong mặt phẳng qua trục để dựng tâm mặt cầu ngoại tiếp.",
+                    })
+                cc_s2_ids = _with_uncreated_deps([
+                    x for x in (m_id_cc, c_id_sp, bis_id_cc, r_id_sp, *extra_pts_for_sph, *rad_extra_for_sph)
+                    if x and x in obj_map and x not in seen_created
+                ])
+                if cc_s2_ids:
+                    _emit_init_style_step({
+                        "created_ids": cc_s2_ids,
+                        "focus_ids": list(dict.fromkeys([x for x in (m_id_cc, c_id_sp, bis_id_cc, r_id_sp) if x and x in obj_map])),
+                        "action": "CREATE",
+                        "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        "pedagogical_category": "derived",
+                        "verification_refs": proof_refs_sp,
+                        "learner_text": f"Gọi {m_s_cc} là trung điểm đường sinh {t_s_cc}{rm_s_cc}; dựng trung trực {c_sym_sp}{m_s_cc} ⊥ {t_s_cc}{rm_s_cc} cắt trục {t_s_cc}{a_s_cc} tại tâm {c_sym_sp} và nối bán kính {c_sym_sp}{rm_s_cc}.",
+                        "pedagogical_subtitle": f"{m_s_cc} là trung điểm {t_s_cc}{rm_s_cc} và {c_sym_sp}{m_s_cc} ⊥ {t_s_cc}{rm_s_cc} nên {c_sym_sp}{t_s_cc} = {c_sym_sp}{rm_s_cc}.",
+                        "justification_text": f"Mọi điểm trên trục {t_s_cc}{a_s_cc} đều cách đều đường tròn đáy; giao điểm {c_sym_sp} của trục với trung trực {c_sym_sp}{m_s_cc} thỏa {c_sym_sp}{t_s_cc} = {c_sym_sp}{rm_s_cc} nên là tâm mặt cầu ngoại tiếp.",
+                    })
+                    if m_id_cc in cc_s2_ids:
+                        midpoint_witness_records.append((m_id_cc, t_id_cc, rm_id_cc, max(0, len(formation_steps) - 1)))
+                sphere_completion_override = {
+                    "learner_text": f"Dựng mặt cầu ngoại tiếp {sph_sym_sp} tâm {c_sym_sp}, bán kính {rad_sym_sp}.",
+                    "pedagogical_subtitle": (
+                        f"Mặt cầu ngoại tiếp {sph_sym_sp} đi qua đỉnh {t_s_cc} và chứa đường tròn đáy tâm {a_s_cc} (khối cầu gồm cả phần bên trong)."
+                        if is_vol_sp
+                        else f"Mặt cầu ngoại tiếp {sph_sym_sp} đi qua đỉnh {t_s_cc} và chứa đường tròn đáy tâm {a_s_cc}."
+                    ),
+                    "justification_text": f"Vì tâm {c_sym_sp} thuộc trục {t_s_cc}{a_s_cc} và {c_sym_sp}{t_s_cc} = {c_sym_sp}{rm_s_cc} = {rad_sym_sp} nên mặt cầu {sph_sym_sp} ngoại tiếp hình nón.",
+                }
             elif curved_sp is not None and curved_sp.get("mode") == "cone_insphere":
                 a_s_ci = str(curved_sp["anchor_sym"])
                 t_s_ci = str(curved_sp["top_sym"])
@@ -7046,12 +7178,16 @@ def compile_proof_graph_to_scene3d(
                 if ci_s1_ids:
                     _emit_init_style_step({
                         "created_ids": ci_s1_ids,
-                        "focus_ids": [x for x in (rm_id_ci, soa_ci, ska_ci) if x and x in obj_map],
+                        "focus_ids": list(dict.fromkeys([x for x in (rm_id_ci, soa_ci, ska_ci) if x and x in obj_map])),
                         "action": "CREATE",
                         "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
                         "pedagogical_category": "auxiliary",
                         "verification_refs": proof_refs_sp,
-                        "learner_text": f"Lấy điểm {rm_s_ci} trên đường tròn đáy tâm {a_s_ci}; nối bán kính đáy {a_s_ci}{rm_s_ci} và đường sinh {t_s_ci}{rm_s_ci}.",
+                        "learner_text": (
+                            f"Lấy điểm {rm_s_ci} trên đường tròn đáy tâm {a_s_ci}; nối bán kính đáy {a_s_ci}{rm_s_ci} và đường sinh {t_s_ci}{rm_s_ci}."
+                            if curved_sp.get("rim_is_synthetic", True)
+                            else f"Nối bán kính đáy {a_s_ci}{rm_s_ci} và đường sinh {t_s_ci}{rm_s_ci}."
+                        ),
                         "pedagogical_subtitle": f"Tam giác vuông {t_s_ci}{a_s_ci}{rm_s_ci} (vuông tại {a_s_ci}) là nửa thiết diện qua trục của hình nón.",
                         "justification_text": f"Do hình nón đối xứng quay quanh trục {t_s_ci}{a_s_ci}, mặt cầu nội tiếp cắt mặt phẳng qua trục theo đường tròn nội tiếp thiết diện qua trục.",
                     })
@@ -7062,7 +7198,7 @@ def compile_proof_graph_to_scene3d(
                 if ci_s2_ids:
                     _emit_init_style_step({
                         "created_ids": ci_s2_ids,
-                        "focus_ids": [x for x in (c_id_sp, sai_ci, h_id_ci, r_id_sp, sih_ci) if x and x in obj_map],
+                        "focus_ids": list(dict.fromkeys([x for x in (c_id_sp, sai_ci, h_id_ci, r_id_sp, sih_ci) if x and x in obj_map])),
                         "action": "CREATE",
                         "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
                         "pedagogical_category": "derived",
@@ -7100,12 +7236,12 @@ def compile_proof_graph_to_scene3d(
                 if cy_s1_ids:
                     _emit_init_style_step({
                         "created_ids": cy_s1_ids,
-                        "focus_ids": [x for x in (c_id_sp, sab_cy, h_id_cy, r_id_sp, sih_cy) if x and x in obj_map],
+                        "focus_ids": list(dict.fromkeys([x for x in (c_id_sp, rm_id_cy, tr_id_cy, sab_cy, h_id_cy, r_id_sp, sih_cy) if x and x in obj_map])),
                         "action": "CREATE",
                         "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
                         "pedagogical_category": "derived",
                         "verification_refs": proof_refs_sp,
-                        "learner_text": f"Xác định trung điểm {c_sym_sp} của trục {a_s_cy}{t_s_cy}; dựng đường sinh {rm_s_cy}{tr_s_cy} cùng trung điểm {h_s_cy} và nối bán kính tiếp xúc {c_sym_sp}{a_s_cy}, {c_sym_sp}{h_s_cy}.",
+                        "learner_text": f"Xác định trung điểm {c_sym_sp} của trục {a_s_cy}{t_s_cy}; lấy {rm_s_cy}, {tr_s_cy} trên hai đường tròn đáy tạo đường sinh {rm_s_cy}{tr_s_cy} cùng trung điểm {h_s_cy} và nối bán kính tiếp xúc {c_sym_sp}{a_s_cy}, {c_sym_sp}{h_s_cy}.",
                         "pedagogical_subtitle": f"Do chiều cao {a_s_cy}{t_s_cy} bằng đường kính đáy nên {c_sym_sp}{a_s_cy} = {c_sym_sp}{t_s_cy} = {c_sym_sp}{h_s_cy} với {c_sym_sp}{h_s_cy} ⊥ {rm_s_cy}{tr_s_cy}.",
                         "justification_text": f"Vì chiều cao hình trụ bằng hai lần bán kính đáy nên trung điểm {c_sym_sp} của trục {a_s_cy}{t_s_cy} cách hai đáy và mặt xung quanh cùng một khoảng bằng bán kính đáy: {c_sym_sp}{a_s_cy} = {c_sym_sp}{t_s_cy} = {c_sym_sp}{h_s_cy}.",
                     })
@@ -7205,7 +7341,7 @@ def compile_proof_graph_to_scene3d(
                 if step1_ids:
                     _emit_init_style_step({
                         "created_ids": step1_ids,
-                        "focus_ids": [x for x in (c_id_sp, r_id_sp, *extra_pts_for_sph, *rad_extra_for_sph) if x and x in obj_map],
+                        "focus_ids": list(dict.fromkeys([x for x in (c_id_sp, r_id_sp, *extra_pts_for_sph, *rad_extra_for_sph) if x and x in obj_map])),
                         "action": "CREATE",
                         "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
                         "pedagogical_category": "derived",
@@ -7246,7 +7382,7 @@ def compile_proof_graph_to_scene3d(
                         s1_cone_just = ""
                     _emit_init_style_step({
                         "created_ids": step1_ids,
-                        "focus_ids": [x for x in (c_id_sp, r_id_sp, *extra_pts_for_sph, *rad_extra_for_sph) if x and x in obj_map],
+                        "focus_ids": list(dict.fromkeys([x for x in (c_id_sp, r_id_sp, *extra_pts_for_sph, *rad_extra_for_sph) if x and x in obj_map])),
                         "action": "CREATE",
                         "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
                         "pedagogical_category": "derived",
@@ -8340,10 +8476,20 @@ def compile_proof_graph_to_scene3d(
                         st_cl["highlighted_ids"] = [x for x in st_cl["highlighted_ids"] if x != oid]
             elif first_step < sph_built_step:
                 hide_after = sph_built_step - 1
-                lifecycle_reason = "retired_after_circumsphere_built"
+                is_ins_helper = (
+                    "inscribed" in prod_name
+                    or "inscribed_sphere_basis" in (o.get("display_group") or ())
+                    or prod_op in ("op.inscribed_sphere_cone", "op.inscribed_sphere_cylinder", "op.inscribed_sphere_polyhedron")
+                )
+                lifecycle_reason = "retired_after_insphere_built" if is_ins_helper else "retired_after_circumsphere_built"
             elif sph_built_step < last_step_idx and o.get("type") in ("plane3", "line3", "segment3", "point3"):
                 hide_after = sph_built_step
-                lifecycle_reason = "retired_after_circumsphere_built"
+                is_ins_helper = (
+                    "inscribed" in prod_name
+                    or "inscribed_sphere_basis" in (o.get("display_group") or ())
+                    or prod_op in ("op.inscribed_sphere_cone", "op.inscribed_sphere_cylinder", "op.inscribed_sphere_polyhedron")
+                )
+                lifecycle_reason = "retired_after_insphere_built" if is_ins_helper else "retired_after_circumsphere_built"
         elif (
             v_role in ("section", "construction_helper")
             and prod_name == "cone_axial_section_witness"
@@ -8564,7 +8710,7 @@ def compile_proof_graph_to_scene3d(
             # First contiguous active span from first_step through hide_after; a genuine disjoint reactivation must occur at >= hide_after + 2
             span0_end = max(first_step, hide_after)
             excluded_reactivation_steps: set[int] = set()
-            if lifecycle_reason == "retired_after_circumsphere_built" and sph_built_step is not None:
+            if lifecycle_reason in ("retired_after_circumsphere_built", "retired_after_insphere_built") and sph_built_step is not None:
                 excluded_reactivation_steps.add(sph_built_step)
             if lifecycle_reason == "retired_after_sphere_formed":
                 owner_sph_id = str(o.get("sphere_owner_id") or "")
@@ -9834,10 +9980,18 @@ def compile_multiplan_scene3d_bundle(
                         has_label_conflict = True
                         break
             if has_label_conflict:
+                reconciled_pg = project_to_presentation_graph(
+                    p_c.proof_graph,
+                    reserved_points=tuple(frame.points),
+                    problem_text=str(getattr(frame, "problem_text", "") or ""),
+                    shared_point_labels_by_coord=shared_coord_labels,
+                )
+                if dataclasses.is_dataclass(p_c):
+                    p_c = dataclasses.replace(p_c, presentation_graph=reconciled_pg)
                 sc_c = compile_proof_graph_to_scene3d(
                     frame,
                     p_c.proof_graph,
-                    p_c.presentation_graph,
+                    reconciled_pg,
                     shared_point_labels_by_coord=shared_coord_labels,
                 )
                 val_rep_c = validate_student_presentation_output(sc_c, frame, p_c.proof_graph, strict=False)
@@ -9858,15 +10012,15 @@ def compile_multiplan_scene3d_bundle(
                 raw_entries[orig_idx_c] = (p_c, sc_c, val_rep_c, val_ms_c, mlabel_c, alt_cls_c, aux_cnt_c, auth_steps_c)
             else:
                 rebound_seen_labels.add(mlabel_c)
-                for so_c in sc_c.get("objects") or ():
-                    if so_c.get("type") != "point3" or so_c.get("origin") == "given":
-                        continue
-                    xyz_c = so_c.get("xyz")
-                    if not isinstance(xyz_c, list) or len(xyz_c) != 3:
-                        continue
-                    lbl_c = str(so_c.get("notation") or so_c.get("display_label") or "").strip()
-                    if lbl_c:
-                        shared_coord_labels.setdefault(tuple(str(x) for x in xyz_c), lbl_c)
+            for so_c in sc_c.get("objects") or ():
+                if so_c.get("type") != "point3" or so_c.get("origin") == "given":
+                    continue
+                xyz_c = so_c.get("xyz")
+                if not isinstance(xyz_c, list) or len(xyz_c) != 3:
+                    continue
+                lbl_c = str(so_c.get("notation") or so_c.get("display_label") or "").strip()
+                if lbl_c:
+                    shared_coord_labels.setdefault(tuple(str(x) for x in xyz_c), lbl_c)
 
     reindexed = (invalid_filtered_count > 0) or (dedup_dropped > 0)
     kept_plans = tuple(raw_entries[i][0] for i in selected_indices)

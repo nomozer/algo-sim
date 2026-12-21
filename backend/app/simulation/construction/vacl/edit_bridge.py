@@ -164,7 +164,11 @@ def build_edit_context_from_plan_result(
     if not rep.passed:
         raise ValueError(f"Initial proof/scene failed L0-L4 verification: {rep.failure_code}: {rep.failure_detail}")
 
-    internal_to_learner = learner_display_names(pg, reserved_points=tuple(frame.points))
+    internal_to_learner = learner_display_names(
+        pg,
+        reserved_points=tuple(frame.points),
+        problem_text=str(problem_text or getattr(frame, "problem_text", "") or ""),
+    )
     learner_to_internal: dict[str, str] = {}
     for iid, lbl in sorted(internal_to_learner.items()):
         learner_to_internal.setdefault(lbl, iid)

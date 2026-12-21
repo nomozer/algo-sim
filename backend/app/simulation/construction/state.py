@@ -420,7 +420,15 @@ def _build_curved_initial_frame(
                 segments[f"seg_{eff_top_lbl}_{rim_lbl}"] = E.Segment3.between(points[eff_top_lbl], R_pt)
     else:
         rim_pt = E.Vec3(r_rad, Fraction(0), Fraction(0)) if isinstance(r_rad, Fraction) else E.Vec3(Fraction(1), Fraction(0), Fraction(0))
-        spheres["sph_main"] = SphereWitness(center=O_pt, radius_sq=r2, rim_point=rim_pt, vertex_count=0, sphere_kind="given")
+        raw_sph_sym = str(solid_spec.get("solid_name") or "").strip() or None
+        spheres["sph_main"] = SphereWitness(
+            center=O_pt,
+            radius_sq=r2,
+            rim_point=rim_pt,
+            vertex_count=0,
+            sphere_kind="given",
+            source_symbol=raw_sph_sym,
+        )
 
     for cp in solid_spec.get("curved_planes") or ():
         cp_kind = str(cp.get("kind") or "")
@@ -1054,15 +1062,17 @@ def make_initial_search_state(frame: InitialGeometryFrame) -> PlannerSearchState
         spk = canonical_sphere_key(sph.center, sph.radius_sq)
         _reg_key(spk, sp_id)
         nid = f"n_given_{sp_id}"
+        sph_sym = str(getattr(sph, "source_symbol", "") or "").strip()
         objects[sp_id] = ConstructionObject(
             object_id=sp_id,
             object_kind="sphere3",
             origin="GIVEN_OBJECT",
             canonical_geom_key=spk,
-            label=f"Mặt cầu {sp_id}",
+            label=f"Mặt cầu {sph_sym}" if sph_sym else f"Mặt cầu {sp_id}",
             exact_value=sph,
             source_fact_refs=("s1",),
             supporting_node_id=nid,
+            metadata={"source_symbol": sph_sym} if sph_sym else {},
         )
         nodes.append(
             ConstructionNode(

@@ -225,12 +225,28 @@ def _ensure_sqlite_compat_columns(eng) -> None:
                 str(r[1])
                 for r in conn.execute(text("PRAGMA table_info(learning_history_entries)")).fetchall()
             }
-            if not cols:
-                return
-            if "cache_version" not in cols:
-                conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN cache_version VARCHAR(16)"))
-            if "policy_version" not in cols:
-                conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN policy_version VARCHAR(64)"))
+            if cols:
+                if "cache_version" not in cols:
+                    conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN cache_version VARCHAR(16)"))
+                if "policy_version" not in cols:
+                    conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN policy_version VARCHAR(64)"))
+            meta_cols = {
+                str(r[1])
+                for r in conn.execute(text("PRAGMA table_info(user_account_meta)")).fetchall()
+            }
+            if meta_cols:
+                if "teacher_request_epoch" not in meta_cols:
+                    conn.execute(
+                        text("ALTER TABLE user_account_meta ADD COLUMN teacher_request_epoch INTEGER NOT NULL DEFAULT 0")
+                    )
+                if "activation_invite_status" not in meta_cols:
+                    conn.execute(
+                        text("ALTER TABLE user_account_meta ADD COLUMN activation_invite_status VARCHAR(32)")
+                    )
+                if "activation_invite_sent_at" not in meta_cols:
+                    conn.execute(
+                        text("ALTER TABLE user_account_meta ADD COLUMN activation_invite_sent_at DATETIME")
+                    )
     except Exception:
         # Không chặn khởi động nếu bảng chưa tồn tại hoặc engine chỉ-đọc.
         pass

@@ -493,10 +493,13 @@ _POINT_TOKEN = re.compile(r"[A-Z][0-9]*['′]*")
 _FREE_POINT_LETTERS = "HKIMNEFGOJLPQRTUVXYZW"
 
 
-_GIVEN_PLANE_SYM_RE = re.compile(r"\(([A-Za-z0-9'′αβγδΔ]+)\)")
-_SINGLE_PLANE_SYM_RE = re.compile(r"\(([PQRSαβγδΔ][0-9'′]*)\)")
-_CONTEXT_PLANE_SYM_RE = re.compile(r"(?:mặt\s+phẳng|mp|cắt[^.]{0,30}bởi)\s*\(([A-Za-zαβγδΔ][0-9'′]*)\)", re.IGNORECASE | re.UNICODE)
-_GIVEN_PLANE_ID_RE = re.compile(r"^pl_([A-Zα-ωΔ][0-9'′]*|alpha|beta|gamma|delta|Alpha|Beta|Gamma|Delta)$")
+_GIVEN_PLANE_SYM_RE = re.compile(r"\(([A-Za-z0-9'′α-ωΑ-Ω]+)\)")
+_SINGLE_PLANE_SYM_RE = re.compile(r"\(([PQRSα-ωΑ-Ω][0-9'′]*)\)")
+_CONTEXT_PLANE_SYM_RE = re.compile(r"(?:mặt\s+phẳng|mp|cắt[^.]{0,30}bởi)\s*\(([A-Za-zα-ωΑ-Ω][0-9'′]*)\)", re.IGNORECASE | re.UNICODE)
+_GIVEN_PLANE_ID_RE = re.compile(r"^pl_([A-Zα-ωΑ-Ω][0-9'′]*|alpha|beta|gamma|delta|Alpha|Beta|Gamma|Delta)$")
+_SPHERE_EXPLICIT_SYM_RE = re.compile(r"\(([A-Za-zΑ-Ωα-ω][0-9'′]*)\)")
+_CONTEXT_SPHERE_SYM_RE = re.compile(r"(?:mặt|khối)\s+cầu\s*\(([A-Za-zΑ-Ωα-ω][0-9'′]*)\)", re.IGNORECASE | re.UNICODE)
+_SPHERE_CENTER_POOL = ("I", "J", "K", "O")
 _GREEK_PLANE_ID_MAP = {
     "alpha": "α",
     "beta": "β",
@@ -624,13 +627,24 @@ def learner_display_names(
             if cand_ctx not in explicit_ctx_planes and cand_ctx not in taken_planes:
                 explicit_ctx_planes.append(cand_ctx)
 
+    sphere_center_coords: set[tuple[str, str, str]] = {
+        (str(o_sp.exact_value.center.x), str(o_sp.exact_value.center.y), str(o_sp.exact_value.center.z))
+        for o_sp in objs.values()
+        if o_sp.object_kind == "sphere3" and hasattr(o_sp.exact_value, "center") and isinstance(o_sp.exact_value.center, E.Vec3)
+    }
+
     def _alloc_non_textbook_point(
         pid: str,
         sup_op: str | None = None,
         *,
+        is_sphere_center: bool = False,
         blocked: set[str] | None = None,
     ) -> str:
         disallowed = taken_pts | used_derived_labels | (blocked or set())
+        if is_sphere_center:
+            cand_sph_c = next((c for c in _SPHERE_CENTER_POOL if c not in disallowed), None)
+            if cand_sph_c is not None:
+                return cand_sph_c
         if sup_op == "op.triangle_centroid" and "G" not in disallowed:
             return "G"
         m_prime = re.fullmatch(r"([A-Z])p", pid)
@@ -670,19 +684,19 @@ def learner_display_names(
             continue
         sup_node = node_map.get(objs[oid].supporting_node_id or "")
         sup_op = sup_node.producing_operation_id if sup_node else None
-        coord_key: tuple[str, ...] | None = None
+        pv_oid = pts[oid]
+        coord_key: tuple[str, str, str] = (str(pv_oid.x), str(pv_oid.y), str(pv_oid.z))
+        is_sph_c = coord_key in sphere_center_coords
         if shared_point_labels_by_coord is not None:
-            pv_oid = pts[oid]
-            coord_key = (str(pv_oid.x), str(pv_oid.y), str(pv_oid.z))
             preferred_shared = shared_point_labels_by_coord.get(coord_key)
             if preferred_shared and preferred_shared not in taken_pts and preferred_shared not in used_derived_labels:
                 name = preferred_shared
             else:
                 foreign_labels = {lbl for ck, lbl in shared_point_labels_by_coord.items() if ck != coord_key}
-                name = _alloc_non_textbook_point(oid, sup_op, blocked=foreign_labels)
+                name = _alloc_non_textbook_point(oid, sup_op, is_sphere_center=is_sph_c, blocked=foreign_labels)
             shared_point_labels_by_coord.setdefault(coord_key, name)
         else:
-            name = _alloc_non_textbook_point(oid, sup_op)
+            name = _alloc_non_textbook_point(oid, sup_op, is_sphere_center=is_sph_c)
         taken_pts.add(name)
         used_derived_labels.add(name)
         named[oid] = name
@@ -827,7 +841,26 @@ def learner_display_names(
             named[oid] = cand_label
 
         elif o.object_kind == "sphere3":
-            sph_label = next((c for c in _SPHERE_FREE_POOL if c not in taken_spheres and c not in used_derived_labels), "(S₁)")
+            sph_label: str | None = None
+            raw_src_sym = str(getattr(val, "source_symbol", "") or (o.metadata or {}).get("source_symbol") or "").strip()
+            if raw_src_sym:
+                cand_src = raw_src_sym if (raw_src_sym.startswith("(") and raw_src_sym.endswith(")")) else f"({raw_src_sym})"
+                if cand_src not in taken_spheres and cand_src not in used_derived_labels:
+                    sph_label = cand_src
+            if sph_label is None:
+                m_sph_lbl = _SPHERE_EXPLICIT_SYM_RE.search(str(o.label or ""))
+                if m_sph_lbl:
+                    cand_lbl = f"({m_sph_lbl.group(1)})"
+                    if cand_lbl not in taken_spheres and cand_lbl not in used_derived_labels:
+                        sph_label = cand_lbl
+            if sph_label is None and o.origin == "GIVEN_OBJECT" and problem_text:
+                m_sph_ctx = _CONTEXT_SPHERE_SYM_RE.search(str(problem_text))
+                if m_sph_ctx:
+                    cand_ctx_s = f"({m_sph_ctx.group(1)})"
+                    if cand_ctx_s not in taken_spheres and cand_ctx_s not in used_derived_labels:
+                        sph_label = cand_ctx_s
+            if sph_label is None:
+                sph_label = next((c for c in _SPHERE_FREE_POOL if c not in taken_spheres and c not in used_derived_labels), "(S₁)")
             taken_spheres.add(sph_label)
             used_derived_labels.add(sph_label)
             named[oid] = sph_label

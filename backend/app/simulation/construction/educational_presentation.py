@@ -1218,7 +1218,7 @@ def append_missing_source_planes_and_collect_init_steps(
             continue
         if isinstance(pl_val, E.Plane3):
             if pl_id not in included_ids:
-                m = re.fullmatch(r"pl_([A-Za-z0-9'′αβγΔ]+)", pl_id)
+                m = re.fullmatch(r"pl_([A-Za-z0-9'′α-ωΑ-Ω]+)", pl_id)
                 disp_pl = f"({m.group(1)})" if m else names.get(pl_id, "(Q)")
                 names.setdefault(pl_id, disp_pl)
                 scene_objs.append({
@@ -2800,7 +2800,7 @@ def append_missing_source_planes_and_collect_init_steps(
         r_str = format_exact_length_sq(sph_wit.radius_sq, eff_unit) if sph_wit else ""
         r_clause = f", bán kính R = {r_str}" if r_str else ""
         sph_disp_lbl = _norm_disp("sph_main", names)
-        sph_s = sph_disp_lbl if re.match(r"^\([A-Za-z0-9_′']+\)$", sph_disp_lbl.strip()) else "(S)"
+        sph_s = sph_disp_lbl if re.match(r"^\([A-Za-zΑ-Ωα-ω0-9_′']+\)$", sph_disp_lbl.strip()) else "(S)"
         is_volume_goal = any(
             str((nd.geometry_context or {}).get("goal_kind") or "") == "curved_solid_volume"
             for nd in proof_graph.nodes
@@ -4254,7 +4254,7 @@ def detect_cone_circumsphere_bisector_witness(
     rim_is_synthetic = False
     if rim_vec is None:
         ax_cov = M.plane_covector(axis_dir)
-        for cand in (E.Vec3(1, 0, 0), E.Vec3(0, 1, 0), E.Vec3(0, 0, 1)):
+        for cand in (E.Vec3(4, -3, 0), E.Vec3(1, 0, 0), E.Vec3(0, 1, 0), E.Vec3(0, 0, 1)):
             u_cand = ax_cov.cross(cand)
             if not u_cand.is_zero():
                 u_nsq = _metric_norm_sq(u_cand, frame.chart_metric)
@@ -4352,7 +4352,7 @@ def _find_or_synthesize_base_rim_point(
         if _metric_dot(pv - anchor_vec, axis_dir, frame.chart_metric) == 0 and _metric_norm_sq(pv - anchor_vec, frame.chart_metric) == c_wit.radius_sq:
             return pid, _norm_disp(pid, names), pv, False
     ax_cov = M.plane_covector(axis_dir)
-    for cand in (E.Vec3(1, 0, 0), E.Vec3(0, 1, 0), E.Vec3(0, 0, 1)):
+    for cand in (E.Vec3(4, -3, 0), E.Vec3(1, 0, 0), E.Vec3(0, 1, 0), E.Vec3(0, 0, 1)):
         u_cand = ax_cov.cross(cand)
         if not u_cand.is_zero():
             u_nsq = _metric_norm_sq(u_cand, frame.chart_metric)

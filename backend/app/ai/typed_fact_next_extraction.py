@@ -948,9 +948,9 @@ def _repair_unresolved_clarifications(out: dict[str, Any], text: str) -> None:
 
 
 _CURVED_NOTATION_BY_TYPE = {
-    "cone": re.compile(r"(?:hình|khối)\s+nón\s+(?P<not>\([A-Z][0-9]*'*\))"),
-    "cylinder": re.compile(r"(?:hình|khối)\s+trụ\s+(?P<not>\([A-Z][0-9]*'*\))"),
-    "sphere": re.compile(r"(?:mặt|khối)\s+cầu\s+(?P<not>\([A-Z][0-9]*'*\))"),
+    "cone": re.compile(r"(?:hình|khối)\s+nón\s+(?P<not>\([A-ZΑ-Ω][0-9]*'*\))"),
+    "cylinder": re.compile(r"(?:hình|khối)\s+trụ\s+(?P<not>\([A-ZΑ-Ω][0-9]*'*\))"),
+    "sphere": re.compile(r"(?:mặt|khối)\s+cầu\s+(?P<not>\([A-ZΑ-Ω][0-9]*'*\))"),
 }
 _A_LENGTH_TOKEN_RE = re.compile(
     r"(?<![A-Za-z0-9'])(?:\d+(?:\.\d+)?a(?:\s*√\d+)?(?:/\d+)?|a√\d+(?:/\d+)?|\d*√\d+a(?:/\d+)?)(?![A-Za-z0-9'])"
