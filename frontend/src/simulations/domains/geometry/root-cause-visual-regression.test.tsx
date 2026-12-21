@@ -10,6 +10,7 @@ import { withSubEntities } from "./scene3d-subentities";
 import {
   annotationsAt,
   DEFAULT_ANNOTATION_VIEW,
+  projectionWitnessesAt,
   type AnnotationView,
 } from "./scene3d-annotations";
 import { dongBoNetDayManHinh } from "./scene3d-edge-visibility";
@@ -17,8 +18,13 @@ import {
   buildObject3D,
   datCoGocVuong,
   toSangCanhChuan,
+  updateCanonicalEdgeVisibility,
+  vatDungGoc,
 } from "./scene3d-view";
-import { vaiTroMien } from "./scene3d-roles";
+import { PHONG_CACH_SCENE3D, vaiTroMien } from "./scene3d-roles";
+import { ILLUSTRATION_PALETTE } from "./illustration/illustration-types";
+import { renderIllustrationMode } from "./illustration/illustration-renderer";
+import { classifySphereRolePure } from "./illustration/illustration-math";
 import { evaluateStudentPresentationPolicy } from "./scene3d-student-presentation-policy";
 import {
   buildPedagogicalConstructionPlan,
@@ -928,6 +934,156 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
       expect(text10).not.toMatch(/cắt cạnh SA|cắt cạnh SB/iu);
 
       expect(isParaphraseOrFillerRationale("Từ A dựng SA ⊥ (ABC).", "SA vuông góc mặt đáy (ABC) tại A.")).toBe(true);
+    });
+  });
+
+  describe("8. Unified Sphere/Circle Colors, Overlap Priority, Real 3D Visibility & Symbol Sync (§3.2/§3.3)", () => {
+    it("renders given, inscribed, and circumscribed spheres + reference equators in unified Sphere Teal (never gray), while keeping 3D & 2D circles strictly separated", () => {
+      const sphScene: Scene3D = {
+        free_objects: ["O"],
+        chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
+        objects: [
+          { id: "O", type: "point3", label: "O", notation: "O", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "0"] },
+          { id: "sph_given", type: "curved_solid", curved_kind: "ball", sphere_kind: "given", semantic_role: "STANDALONE_SPHERE", label: "(Σ)", notation: "(Σ)", origin: "given", producer: null, render: "curved_solid", depends: ["O"], anchor: ["0", "0", "0"], radius_sq: "25" },
+          { id: "sph_in", type: "curved_solid", curved_kind: "ball", sphere_kind: "inscribed", semantic_role: "INSCRIBED_SPHERE", label: "(S₁)", notation: "(S₁)", origin: "derived", producer: null, render: "curved_solid", depends: ["O"], anchor: ["0", "0", "0"], radius_sq: "9" },
+          { id: "sph_out", type: "curved_solid", curved_kind: "ball", sphere_kind: "circumscribed", semantic_role: "CIRCUMSCRIBED_SPHERE", label: "(S₂)", notation: "(S₂)", origin: "derived", producer: null, render: "curved_solid", depends: ["O"], anchor: ["0", "0", "0"], radius_sq: "36" },
+          { id: "c_in", type: "circle3", render: "circle", label: "Đường tròn nội tiếp", semantic_role: "INSCRIBED_CIRCLE", origin: "derived", producer: null, depends: ["O"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "4" },
+          { id: "c_out", type: "circle3", render: "circle", label: "Đường tròn ngoại tiếp", semantic_role: "CIRCUMSCRIBED_CIRCLE", origin: "derived", producer: null, depends: ["O"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "16" },
+          { id: "c_sec", type: "circle3", render: "circle", label: "Đường tròn giao tuyến", semantic_role: "RESULT_SECTION", surface_role: "SECTION_REGION", origin: "derived", producer: null, depends: ["O", "sph_given"], center: ["0", "0", "3"], normal: ["0", "0", "1"], radius_sq: "16" },
+          { id: "c_ref", type: "circle3", render: "circle", label: "Đường tròn lớn", semantic_role: "REFERENCE_GREAT_CIRCLE", display_role: "presentation_reference", origin: "derived", producer: null, depends: ["sph_given"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "25" },
+        ] as unknown as SceneObject[],
+        events: [{ step_index: 0, action: "INIT", object: null, depends: [], explanation: "" }],
+      };
+
+      const sphereHex = PHONG_CACH_SCENE3D.colors.circumscribedSphere; // #0F766E
+
+      // 1. Semantic policy classifies given sphere & reference great circle in Sphere Teal (never gray #7C8B9E/#64748B/#94A3B8)
+      const givenSem = classifySceneObjectSemantics(sphScene, sphScene.objects[1]!);
+      expect(givenSem.role).toBe("STANDALONE_SPHERE");
+      expect(givenSem.fillColor).toBe(sphereHex);
+      expect(givenSem.strokeColor).toBe(sphereHex);
+      const refSem = classifySceneObjectSemantics(sphScene, sphScene.objects[7]!);
+      expect(refSem.strokeColor).toBe(sphereHex);
+
+      // 2. Actual WebGL Three.js meshes & reference equators for given/inscribed/circumscribed spheres ALL use Sphere Teal (even as secondary solid!)
+      for (const idx of [1, 2, 3]) {
+        const obj = sphScene.objects[idx]!;
+        const built = buildObject3D(
+          obj, false, 0.1, [], new THREE.Vector3(10, -8, 6),
+          undefined, undefined, false, idx === 1 ? "secondary" : "primary", true, true, false, sphScene,
+          undefined, undefined, undefined, [sphScene.objects[0]!, obj],
+        )!;
+        const shells: THREE.Mesh[] = [];
+        built.traverse((ch) => {
+          if ((ch as THREE.Mesh).isMesh && ch.userData?.voKhoi) shells.push(ch as THREE.Mesh);
+        });
+        expect(shells.length).toBeGreaterThanOrEqual(2);
+        for (const sh of shells) {
+          expect((sh.material as THREE.MeshBasicMaterial).color.getHex(), obj.id).toBe(sphereHex);
+        }
+        const eq = built.getObjectByName(`sphere_reference:${obj.id}`)!;
+        expect(eq, obj.id).toBeTruthy();
+        const eqRim = eq.userData.curvedRimLoop;
+        expect((eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:front`).toBe(sphereHex);
+        expect((eqRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:back`).toBe(sphereHex);
+      }
+
+      // 3. Circles stay strictly distinct in 3D: Inscribed=#D97706, Circumcircle=#2563EB, Section=#C85A32
+      expect(classifySceneObjectSemantics(sphScene, sphScene.objects[4]!).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+      expect(classifySceneObjectSemantics(sphScene, sphScene.objects[5]!).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedCircle);
+      expect(classifySceneObjectSemantics(sphScene, sphScene.objects[6]!).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.sectionOutline);
+
+      // 4. 2D Illustration keeps INSCRIBED_CIRCLE stroke Amber (#D97706), never Teal (#0F766E), and aligns classifySphereRolePure with semantic_role
+      expect(ILLUSTRATION_PALETTE.inscribedCircleStroke).toBe("#D97706");
+      expect(classifySphereRolePure(sphScene.objects[1]!, sphScene.objects, [0, 0, 0, 1])).toBe("STANDALONE_SPHERE");
+      const illScene: Scene3D = {
+        free_objects: ["A", "B", "C", "O"],
+        objects: [
+          { id: "A", type: "point3", label: "A", notation: "A", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["-3", "-2", "0"] },
+          { id: "B", type: "point3", label: "B", notation: "B", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["3", "-2", "0"] },
+          { id: "C", type: "point3", label: "C", notation: "C", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "4", "0"] },
+          { id: "O", type: "point3", label: "O", notation: "O", origin: "derived", producer: null, render: "point_marker", depends: ["A", "B", "C"], xyz: ["0", "0", "0"] },
+          { id: "c_in", type: "circle3", render: "circle", label: "Đường tròn nội tiếp", semantic_role: "INSCRIBED_CIRCLE", origin: "derived", producer: null, depends: ["O"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "2" },
+        ] as unknown as SceneObject[],
+        events: [{ step_index: 0, action: "CREATE", object: "c_in", objects: ["A", "B", "C", "O", "c_in"], depends: [], explanation: "" }],
+      };
+      const illRes = renderIllustrationMode({ scene: illScene, bypassCache: true });
+      expect(illRes.ok).toBe(true);
+      if (illRes.ok) {
+        expect(illRes.svgMarkup).toContain("#D97706");
+        expect(illRes.svgMarkup).not.toContain("#0F766E");
+      }
+    });
+
+    it("enforces Single-Stroke Priority for collinear finite segments under Priority-4 section edges and avoids hardcoded off-palette angle colors", () => {
+      const overlapScene: Scene3D = {
+        free_objects: ["A", "B"],
+        objects: [
+          { id: "A", type: "point3", label: "A", notation: "A", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "0"] },
+          { id: "B", type: "point3", label: "B", notation: "B", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["4", "0", "0"] },
+          { id: "sec_ab", type: "segment3", label: "AB", notation: "AB", origin: "derived", producer: null, render: "segment", semantic_role: "RESULT_SECTION", display_group: ["section"], depends: ["A", "B"], endpoint_ids: ["A", "B"], endpoints: [["0", "0", "0"], ["4", "0", "0"]] },
+          { id: "aux_ab", type: "segment3", label: "AB", notation: "AB", origin: "derived", producer: null, render: "segment", authoritative: false, semantic_role: "AUXILIARY_CONSTRUCTION", display_group: ["auxiliary_diagonal"], depends: ["A", "B"], endpoint_ids: ["A", "B"], endpoints: [["0", "0", "0"], ["4", "0", "0"]] },
+        ] as unknown as SceneObject[],
+        events: [{ step_index: 0, action: "INIT", object: null, depends: [], explanation: "" }],
+      };
+      const root = new THREE.Group();
+      const cam = new THREE.PerspectiveCamera(45, 1.5, 0.1, 100);
+      cam.position.set(2, -6, 5);
+      cam.lookAt(2, 0, 0);
+      cam.updateMatrixWorld(true);
+      cam.updateProjectionMatrix();
+      const builtSec = buildObject3D(overlapScene.objects[2]!, false, 0.1, [], cam.position, undefined, undefined, false, "primary", true, true, false, overlapScene)!;
+      const builtAux = buildObject3D(overlapScene.objects[3]!, false, 0.1, [], cam.position, undefined, undefined, false, "primary", true, true, false, overlapScene)!;
+      root.add(builtSec, builtAux);
+      updateCanonicalEdgeVisibility(root, cam, "800x600@1");
+      // Auxiliary finite segment collinear with Priority-4 section edge must yield completely (0 visible non-proxy spans painted on top!)
+      const auxSpanLines: THREE.Object3D[] = [];
+      builtAux.traverse((c) => {
+        if ((c.userData?.nonCanonicalSpanLine || c.name.endsWith(":thay")) && !c.name.endsWith(":proxy") && c.visible) {
+          auxSpanLines.push(c);
+        }
+      });
+      expect(auxSpanLines).toHaveLength(0);
+
+      // vatDungGoc uses Design System angleArc Cobalt (#2563EB), not off-palette #0075DE
+      const builtAngle = vatDungGoc({
+        id: "ang_1",
+        relation: "line_line",
+        vertex: [0, 0, 0],
+        arms: [[2, 0, 0], [1, 2, 0]],
+        rightAngles: [],
+      }, [[0, 0, 0], [2, 0, 0], [1, 2, 0]], []);
+      const arcObj = builtAngle.getObjectByName("angle_arc:ang_1") as THREE.Line;
+      expect(arcObj).toBeTruthy();
+      expect((arcObj.material as THREE.LineBasicMaterial).color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.angleArc);
+    });
+
+    it("synchronizes projection witnesses and segment annotations when supporting auxiliary planes or segments retire", () => {
+      const syncScene: Scene3D = {
+        free_objects: ["S", "H", "M"],
+        chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
+        objects: [
+          { id: "S", type: "point3", label: "S", notation: "S", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "4"] },
+          { id: "H", type: "point3", label: "H", notation: "H", origin: "derived", producer: null, render: "point_marker", depends: ["S", "pl_aux"], xyz: ["0", "0", "0"], perpendicular_witness: { from: "S", foot: ["0", "0", "0"], foot_id: "H", on: "pl_aux", relation: "point_plane", status: "DERIVED_VERIFIED", marker: { u: ["1", "0", "0"], v: ["0", "0", "4"] } } },
+          { id: "M", type: "point3", label: "M", notation: "M", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["3", "0", "0"] },
+          { id: "pl_aux", type: "plane3", label: "(α)", notation: "(α)", origin: "derived", producer: null, render: "plane", depends: [], point: ["0", "0", "0"], normal: ["0", "0", "1"] },
+          { id: "seg_HM", type: "segment3", label: "HM", notation: "HM", origin: "derived", producer: null, render: "segment", authoritative: false, semantic_role: "AUXILIARY_CONSTRUCTION", depends: ["H", "M"], endpoint_ids: ["H", "M"], endpoints: [["0", "0", "0"], ["3", "0", "0"]] },
+          { id: "q_HM", type: "quantity", label: "HM", notation: "HM", origin: "given", producer: null, source: { provenance: "GIVEN" }, render: "label", value: "3", value_display: "3", depends: ["H", "M"], annotation: { kind: "length", anchor: "segment", subject_ids: ["H", "M"], provenance: "GIVEN" } },
+        ] as unknown as SceneObject[],
+        events: [{ step_index: 0, action: "CREATE", object: "seg_HM", objects: ["S", "H", "M", "pl_aux", "seg_HM", "q_HM"], depends: [], explanation: "" }],
+      };
+
+      // Projection witness hides when its supporting plane pl_aux is NOT in present set
+      const witWithPlane = projectionWitnessesAt(syncScene, new Set(["S", "H", "M", "pl_aux"]));
+      const witWithoutPlane = projectionWitnessesAt(syncScene, new Set(["S", "H", "M"]));
+      expect(witWithPlane.length).toBeGreaterThan(0);
+      expect(witWithoutPlane).toHaveLength(0);
+
+      // Segment length annotation hides when seg_HM is in hiddenIds (retired auxiliary)
+      const annVisible = annotationsAt(syncScene, 0, DEFAULT_ANNOTATION_VIEW, null);
+      const annRetired = annotationsAt(syncScene, 0, DEFAULT_ANNOTATION_VIEW, null, new Set(["seg_HM"]));
+      expect(annVisible.some((a) => a.id === "q_HM")).toBe(true);
+      expect(annRetired.some((a) => a.id === "q_HM")).toBe(false);
     });
   });
 });

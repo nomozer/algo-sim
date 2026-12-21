@@ -528,7 +528,7 @@ describe("AXO Master Continuation — Priority C, D, E: Planes, Sections, Sphere
     const eqNode = standaloneMesh.getObjectByName(`sphere_reference:${standaloneBall.id}`)!;
     expect(eqNode).toBeTruthy();
     const eqRim = eqNode.userData.curvedRimLoop;
-    expect(eqRim.thayMesh.material.color.getHex()).toBe(0x475569);
+    expect(eqRim.thayMesh.material.color.getHex()).toBe(0x0f766e);
     expect(eqRim.thayMesh.material.opacity).toBeLessThan(0.6);
     expect(eqRim.khuatMesh.material.opacity).toBeLessThan(0.35);
     expect(eqRim.selfOccludingSphere).toBeDefined();

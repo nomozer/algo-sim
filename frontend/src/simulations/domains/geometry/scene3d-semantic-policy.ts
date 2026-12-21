@@ -126,6 +126,7 @@ const STEP_GOAL_LABELS_INTERNAL: Record<StepGoalKind, string> = {
 
 export type SemanticRoleId =
   | "SOLID_SHELL"
+  | "STANDALONE_SPHERE"
   | "GEOMETRIC_PLANE"
   | "RESULT_SECTION"
   | "INSCRIBED_CIRCLE"
@@ -245,6 +246,18 @@ export const SEMANTIC_ROLE_SPECS: Readonly<Record<SemanticRoleId, SemanticRoleSp
     lineStyle: "solid_visible_dashed_hidden",
     prominenceTier: 2,
     nonColorCue: "Vỏ cầu xanh ngọc rất mảnh (0.085) không đường bao đen, không che cạnh khối nội tiếp, đường tròn lớn tham chiếu nửa trước liền nửa sau đứt",
+  },
+  STANDALONE_SPHERE: {
+    role: "STANDALONE_SPHERE",
+    labelVi: "Mặt cầu",
+    colorHex: hexCss(S.colors.circumscribedSphere),
+    opacity: S.opacity.solid,
+    selectedOpacity: S.opacity.selectedSolid,
+    strokeWidthPx: 2.0,
+    hiddenStrokeWidthPx: 1.75,
+    lineStyle: "solid_visible_dashed_hidden",
+    prominenceTier: 2,
+    nonColorCue: "Vỏ cầu xanh ngọc bán trong suốt đồng bộ với đường tròn lớn tham chiếu nửa trước liền nửa sau đứt theo góc nhìn 3D",
   },
   CERTIFIED_RELATION_MARKER: {
     role: "CERTIFIED_RELATION_MARKER",
@@ -1737,6 +1750,15 @@ export function classifySceneObjectSemantics(
         isAuxiliaryExplanatorySurface: false,
       };
     }
+    return {
+      role: "STANDALONE_SPHERE",
+      epistemicStatus: isSelected || isHovered ? "explained_focus" : isCertGivenObj ? "given" : "constructed_result",
+      fillColor: S.colors.circumscribedSphere,
+      strokeColor: modulateSemanticColor(S.colors.circumscribedSphere, interactionState),
+      fillOpacity: isSelected ? S.opacity.selectedSolid : isHovered ? 0.15 : S.opacity.solid,
+      prominenceTier: 2,
+      isAuxiliaryExplanatorySurface: false,
+    };
   }
 
   if (o.type === "circle3") {
@@ -1745,8 +1767,8 @@ export function classifySceneObjectSemantics(
       return {
         role: circleRole,
         epistemicStatus: "auxiliary",
-        fillColor: S.colors.hiddenEdge,
-        strokeColor: modulateSemanticColor(S.colors.hiddenEdge, interactionState),
+        fillColor: S.colors.circumscribedSphere,
+        strokeColor: modulateSemanticColor(S.colors.circumscribedSphere, interactionState),
         fillOpacity: 0,
         prominenceTier: 4,
         isAuxiliaryExplanatorySurface: false,
@@ -1983,7 +2005,10 @@ export function classifySceneObjectSemantics(
     const isGeneratrixSeg =
       o.type === "segment3"
       && (
-        o.id.startsWith("seg_gen_")
+        groups.includes("generatrix")
+        || groups.includes("curved_generatrix")
+        || roles.includes("CONSTRUCT_GENERATRIX")
+        || o.id.startsWith("seg_gen_")
         || o.id.startsWith("seg_cone_ins_ka_")
         || o.id.startsWith("seg_cyl_ins_ab_")
       );
@@ -11876,10 +11901,15 @@ export function resolveCertifiedRightAngleMarkers(
     if (!tgt) return true;
     if (tgt.type === "plane3") {
       if (isDuplicateOfSolidFace(scene as Scene3D, tgt) && hasSolidVisible) return true;
+      const hasVisibleSectionFromPlane = visibleObjects.some(
+        (v) =>
+          (v.type === "circle3" || v.type === "ellipse3" || v.type === "section" || v.type === "polygon3")
+          && (v.depends ?? []).includes(targetId),
+      );
       if (options?.stepIndex !== undefined && isObjectActiveAtStepByContract(scene as Scene3D, tgt, options.stepIndex) === false) {
-        return false;
+        return hasVisibleSectionFromPlane;
       }
-      if (!visIdSet.has(targetId)) return false;
+      if (!visIdSet.has(targetId)) return hasVisibleSectionFromPlane;
       if (tgt.visual_role === "construction_helper") {
         const depLines = (tgt.depends ?? [])
           .map((did) => byId.get(did))

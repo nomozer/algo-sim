@@ -32,6 +32,8 @@ export const ILLUSTRATION_PALETTE = {
   circumsphereFill: "rgba(15, 118, 110, 0.06)",
   insphereStroke: "#0F766E",
   insphereFill: "rgba(15, 118, 110, 0.08)",
+  inscribedCircleStroke: "#D97706",
+  inscribedCircleFill: "rgba(217, 119, 6, 0.08)",
   sectionStroke: "#C85A32",
   sectionFill: "rgba(200, 90, 50, 0.24)",
   planeStroke: "rgba(109, 40, 217, 0.54)",

@@ -90,7 +90,7 @@ describe("shared semantic material behavior", () => {
     expect(built.getObjectByName("sphere_silhouette:sphere")).toBeUndefined();
     const shell = built.children.find((c) => (c as THREE.Mesh).isMesh && c.userData?.voKhoi) as THREE.Mesh;
     expect(shell).toBeDefined();
-    expect((shell.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x7c8b9e);
+    expect((shell.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
     const eq = built.getObjectByName("sphere_reference:sphere")!;
     expect(eq).toBeDefined();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
@@ -329,7 +329,8 @@ describe("shared semantic material behavior", () => {
       const curved: SceneObject = { ...common, depends: [], id: kind, type: "curved_solid", render: "curved_solid",
         curved_kind: kind, anchor: ["0", "0", "0"], radius_sq: "4", height_sq: "9" };
       const material = shell(curved, true).material;
-      expect(material.color.getHex()).toBe(expected.color.getHex());
+      const expectedHex = kind === "ball" ? 0x0f766e : expected.color.getHex();
+      expect(material.color.getHex()).toBe(expectedHex);
       expect(material.opacity).toBe(expected.opacity);
       expect(material.depthWrite).toBe(false);
     }

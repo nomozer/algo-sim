@@ -928,9 +928,13 @@ export function annotationsAt(
   step: number,
   view: AnnotationView,
   selectedId: string | null,
+  hiddenObjectIds?: ReadonlySet<string>,
 ): AnnotationEntry[] {
   const k = clampStep(scene, step);
-  const vatCoMat = objectsAt(scene, k);
+  const vatCoMatRaw = objectsAt(scene, k);
+  const vatCoMat = hiddenObjectIds && hiddenObjectIds.size > 0
+    ? vatCoMatRaw.filter((o) => !hiddenObjectIds.has(o.id))
+    : vatCoMatRaw;
   const coMat = new Set(vatCoMat.map((o) => o.id));
   const doan = doanCoMat(vatCoMat);
   const daTinh = new Set<string>();
@@ -1303,9 +1307,30 @@ export function projectionWitnessesAt(
   step?: number,
 ): WitnessShown[] {
   const theoId = new Map(scene.objects.map((o) => [o.id, o]));
+  const isTargetPresent = (onId: string | undefined): boolean => {
+    if (!onId) return true;
+    const tgt = theoId.get(onId);
+    if (!tgt) return true;
+    if (tgt.type !== "plane3" && tgt.type !== "line3" && tgt.type !== "segment3") return true;
+    if (present.has(onId)) return true;
+    if (tgt.type === "plane3") {
+      const hasVisibleSection = scene.objects.some(
+        (v) =>
+          present.has(v.id)
+          && (v.type === "circle3" || v.type === "ellipse3" || v.type === "section" || v.type === "polygon3")
+          && (v.depends ?? []).includes(onId),
+      );
+      if (hasVisibleSection) return true;
+      const hasVisibleSolidCarrier = scene.objects.some(
+        (v) => present.has(v.id) && (v.type === "solid" || v.type === "curved_solid") && (tgt.depends ?? []).includes(v.id),
+      );
+      if (hasVisibleSolidCarrier && (tgt.display_group ?? []).includes("face")) return true;
+    }
+    return false;
+  };
   const tuDiem = scene.objects.flatMap((o) => {
     const w = o.type === "point3" && present.has(o.id) ? o.perpendicular_witness : undefined;
-    return w && present.has(w.from) ? nhanChungDaKiem(scene, theoId, `perpendicular:${o.id}`, "hinh_chieu", w) : [];
+    return w && present.has(w.from) && isTargetPresent(w.on) ? nhanChungDaKiem(scene, theoId, `perpendicular:${o.id}`, "hinh_chieu", w) : [];
   });
   const daCo = new Set(tuDiem.map((w) => `${w.from.join(",")}|${w.foot.join(",")}`));
   const k = step !== undefined && scene.events?.length ? clampStep(scene, step) : undefined;

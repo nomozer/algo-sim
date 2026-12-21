@@ -66,8 +66,11 @@ describe("Session 1 (P2–P5) — Unified Geometry Visual System & Curved Solid 
           c instanceof THREE.Mesh && (c.material as THREE.Material).colorWrite !== false,
       )!;
       const matDefault = meshDefault.material as THREE.MeshStandardMaterial;
-      expect(matDefault.color.getHex()).toBe(polyMat.color.getHex());
-      expect(matDefault.color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.mesh);
+      const expectedHex = kind === "ball" ? PHONG_CACH_SCENE3D.colors.circumscribedSphere : PHONG_CACH_SCENE3D.colors.mesh;
+      expect(matDefault.color.getHex()).toBe(expectedHex);
+      if (kind !== "ball") {
+        expect(matDefault.color.getHex()).toBe(polyMat.color.getHex());
+      }
       expect(matDefault.opacity).toBeCloseTo(polyMat.opacity, 5);
       expect(matDefault.opacity).toBeCloseTo(PHONG_CACH_SCENE3D.opacity.solid, 5);
 

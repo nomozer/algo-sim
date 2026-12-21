@@ -160,12 +160,19 @@ export function classifySphereRolePure(
 ): SphereSemanticRole {
   if (o.semantic_role === "CIRCUMSCRIBED_SPHERE") return "CIRCUMSCRIBED_SPHERE";
   if (o.semantic_role === "INSCRIBED_SPHERE") return "INSCRIBED_SPHERE";
-  if ((o.producer ?? "").includes("inscribed")) return "INSCRIBED_SPHERE";
-  if ((o.producer ?? "").includes("circumscribed")) return "CIRCUMSCRIBED_SPHERE";
-  if (/sph_in|noi_tiep|inscr/i.test(o.id)) return "INSCRIBED_SPHERE";
-  if (/sph_out|ngoai_tiep|circum/i.test(o.id)) return "CIRCUMSCRIBED_SPHERE";
+  if (o.semantic_role === "STANDALONE_SPHERE") return "STANDALONE_SPHERE";
+  const sphereKind = (o as { sphere_kind?: string }).sphere_kind;
+  if (sphereKind === "inscribed") return "INSCRIBED_SPHERE";
+  if (sphereKind === "circumscribed") return "CIRCUMSCRIBED_SPHERE";
+  if (sphereKind === "given") return "STANDALONE_SPHERE";
 
-  // Geometric inference from vertices of visible solids when metadata absent
+  // Geometric inference from host solid vertices/curved geometry when semantic metadata is absent
+  const hasDerivedLineage =
+    o.origin === "derived"
+    || (o.depends?.length ?? 0) > 0
+    || /\b(ngoại|nội)\s+tiếp\b/iu.test(`${o.label ?? ""} ${o.role ?? ""}`);
+  if (!hasDerivedLineage) return "STANDALONE_SPHERE";
+
   if (o.anchor && (o.radius_sq !== undefined || o.rim_point)) {
     const center = rotateByQuat(toVec3(o.anchor), quat);
     const rSq = o.radius_sq !== undefined ? Math.max(0, toNumber(o.radius_sq)) : -1;
@@ -191,6 +198,13 @@ export function classifySphereRolePure(
       if (r < minVertDist * 0.96) {
         return "INSCRIBED_SPHERE";
       }
+    }
+    const curvedHosts = allObjects.filter(
+      (s) => s.id !== o.id && s.type === "curved_solid" && (s.curved_kind === "cone" || s.curved_kind === "cylinder") && s.anchor,
+    );
+    if (curvedHosts.length > 0 && r > 1e-6) {
+      if (/\bnội\s+tiếp\b/iu.test(`${o.label ?? ""} ${o.role ?? ""}`)) return "INSCRIBED_SPHERE";
+      if (/\bngoại\s+tiếp\b/iu.test(`${o.label ?? ""} ${o.role ?? ""}`)) return "CIRCUMSCRIBED_SPHERE";
     }
   }
   return "STANDALONE_SPHERE";

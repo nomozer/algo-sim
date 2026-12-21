@@ -139,9 +139,10 @@ describe("standalone sphere presentation reference", () => {
     expect(be(reference)).toBeLessThan(be(real) * 0.8);
     const visible = reference.userData.curvedRimLoop.thayMesh.material as THREE.MeshBasicMaterial;
     const hidden = reference.userData.curvedRimLoop.khuatMesh.material as THREE.MeshBasicMaterial;
-    expect(visible.color.getHSL({ h: 0, s: 0, l: 0 }).l).toBeLessThan(hidden.color.getHSL({ h: 0, s: 0, l: 0 }).l);
+    // Unified Sphere Teal (#0F766E) syncs visible & hidden reference equator hue while giving visible arc stronger opacity than hidden arc.
+    expect(visible.color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    expect(hidden.color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
     expect(visible.opacity).toBeGreaterThan(hidden.opacity);
-    expect(hidden.color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.hiddenEdge);
   });
 
   it("can suppress the reference for a coincident great-circle cut while keeping the 3D sphere shell and no extra silhouette stroke", () => {

@@ -1908,12 +1908,12 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       const strokeHex = isCircumCircle
         ? ILLUSTRATION_PALETTE.targetStroke
         : isInCircle
-          ? ILLUSTRATION_PALETTE.insphereStroke
+          ? ILLUSTRATION_PALETTE.inscribedCircleStroke
           : ILLUSTRATION_PALETTE.sectionStroke;
       const fillColor = isCircumCircle
         ? "none"
         : isInCircle
-          ? "rgba(217, 119, 6, 0.08)"
+          ? ILLUSTRATION_PALETTE.inscribedCircleFill
           : ILLUSTRATION_PALETTE.sectionFill;
       preConicLoops.push({
         fillColor,
