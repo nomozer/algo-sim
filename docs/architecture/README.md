@@ -12,7 +12,7 @@
 
 - **Product Capability Authority:** `backend/app/simulation/product_capability.py`.
 - **Architecture decisions:** recorded in `overview.md` (the foundational ones: Hybrid `/4`, R0 layer ownership, Scene3D identity & occlusion, unified 2D/3D presentation). Add a separate decision note only for a significant, irreversible, cross-cutting change with real alternatives — never for routine fixes, doc updates or tests.
-- **UI & Geometry Visual Language:** [`../frontend/design-system.md`](../frontend/design-system.md) & [`../../DESIGN.md`](../../DESIGN.md).
+- **UI & Geometry Visual Language:** [`../frontend/design-system.md`](../frontend/design-system.md).
 
 ### Historical sources for the assumption amendment
 

@@ -1,12 +1,16 @@
 # Frontend Design System, Scene3D Visual Language & Role Boundary
 
-> Single authoritative specification for AlgoSim's UI design layers, 4-axis Scene3D visual semantics, Single-Stroke Priority, `Oxyz` policy, 3D-simulation vs 2D-illustration role boundary, and unified Live ↔ Library presentation invariants. Website UI tokens & layout rules live in [`../../DESIGN.md`](../../DESIGN.md) and `frontend/src/styles/{tokens,global}.css`.
+> Single authoritative specification for AlgoSim's UI design tokens (`frontend/src/styles/{tokens,global}.css`), 4-axis Scene3D visual semantics (`scene3d-roles.ts`, `scene3d-semantic-policy.ts`), Single-Stroke Priority, `Oxyz` policy, 3D-simulation vs 2D-illustration role boundary, and unified Live ↔ Library presentation invariants.
 
 ---
 
-## 1. Three Separated Design Layers & 3D/2D Role Boundary
+## 1. Three Separated Design Layers, Website UI Tokens & 3D/2D Role Boundary
 
-1. **Website UI Tokens (`../../DESIGN.md`, `tokens.css`, `global.css`):** Light-mode typography, navigation, modals, responsive `stage-3d` `@container` tiers, and single primary action color (`--primary`; enforced by `ui-hygiene.test.ts` and `tokens.test.ts`).
+1. **Website UI Tokens (Light-Mode Notion-Calm · `frontend/src/styles/tokens.css`, `global.css`):**
+   - **Surfaces & Ink:** `--canvas: #ffffff`, `--canvas-soft: #f6f5f4`, `--surface: #ffffff`, `--hairline: #e6e6e6`, `--ink: #000000`, `--ink-secondary: #31302e`, `--ink-muted: #615d59`, `--ink-quiet: #716d69` (AA ≥ 4.5:1 text), `--ink-faint: #a39e98` (borders/strokes only — never text, enforced by `tokens.test.ts`).
+   - **Single Structural Action Color:** `--primary: #0075de`, `--primary-active: #005bab`, `--on-primary: #ffffff`. Sticker accents (`--accent-sky`, `--accent-purple`, `--accent-orange`, `--accent-teal`, `--accent-green`) are reserved for simulation/state badges, never secondary UI actions (enforced by `ui-hygiene.test.ts`).
+   - **Causal Role CSS Tokens (synced with `MAU_VAI_TRO` in `scene3d-roles.ts`):** `--geo3d-vai-tro-dich: #0075de`, `--geo3d-vai-tro-du-kien-so: #c2410c`, `--geo3d-vai-tro-trung-gian: #fb923c`, `--geo3d-vai-tro-boi-canh: #6b7280`.
+   - **Typography, Radii, Elevation & Layout:** `Inter` system stack, crisp `--rounded-xs/sm/md/lg` (`4/5/8/12 px`, no pill radii on form inputs), multi-layer low-alpha `--shadow-soft` / `--shadow-elevated` (flat hairline at rest), `--transport-max: 1120px`, responsive `stage-3d` `@container` tiers.
 2. **Primary 3D Spatial Simulator vs Read-Only 2D Illustration (`scene3d-roles.ts`, `scene3d-semantic-policy.ts`, `illustration-renderer.ts`):**
    - **3D (`Scene3D` / `scene3d-view.tsx`)** is the sole interactive spatial construction simulator in `SimulationWorkspace.tsx` (no 2D/3D workspace toggle and no parallel 2D simulation pipeline). All acceptance QA visual captures target 3D exclusively.
    - **2D (`IllustrationRenderer` / `IllustrationSurface`)** serves static read-only library card thumbnails and previews only (`LibraryView`, `SamplePreview`), reusing the same palette and symbol semantics.

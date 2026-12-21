@@ -1,6 +1,6 @@
 # Changelog
 
-Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`docs/evaluation/results.md`](docs/evaluation/results.md); candidate verification identities live in [`docs/evaluation/reproducibility.md`](docs/evaluation/reproducibility.md).
+Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`../evaluation/results.md`](../evaluation/results.md); candidate verification identities live in [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).
 
 ## Final Root-Cause Resolution, Test Separation & Release Readiness (`2026-12-21`, `HEAD 5fcead580`, `CACHE_VERSION = 182`, unpushed / unfrozen)
 

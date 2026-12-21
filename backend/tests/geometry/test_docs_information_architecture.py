@@ -52,8 +52,8 @@ def test_inv_03_no_unnecessary_new_files_created():
     required = {
         "AGENTS.md",
         "README.md",
-        "CONTRIBUTING.md",
-        "DESIGN.md",
+        ".github/CONTRIBUTING.md",
+        ".github/SECURITY.md",
         ".graphifyignore",
         "docs/RULES.md",
         "docs/OPEN_ISSUES.md",
@@ -61,6 +61,7 @@ def test_inv_03_no_unnecessary_new_files_created():
         "docs/architecture/overview.md",
         "docs/development/testing.md",
         "docs/frontend/design-system.md",
+        "docs/reference/changelog.md",
         "docs/evaluation/results.md",
         "docs/evaluation/reproducibility.md",
     }
@@ -91,6 +92,10 @@ def test_inv_05_living_docs_and_deprecated_root_docs_removed():
     ):
         assert not (REPO / "docs" / legacy_root_doc).exists(), f"Tài liệu dư thừa chưa dọn: docs/{legacy_root_doc}"
     assert not (REPO / "GEOMETRY_VISUAL_SPEC.md").exists()
+    assert not (REPO / "DESIGN.md").exists()
+    assert not (REPO / "SECURITY.md").exists()
+    assert not (REPO / "CONTRIBUTING.md").exists()
+    assert not (REPO / "CHANGELOG.md").exists()
     assert not (REPO / "docs" / "legacy").exists()
 
 

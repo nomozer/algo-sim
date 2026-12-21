@@ -12,26 +12,9 @@ import pytest
 from app.simulation.construction import operators as OP, policy as P
 from app.simulation.construction.answer_equivalence import EQUIVALENT, compare_answers
 from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input
-from app.simulation.construction.objects import CurvedSectionWitness, CurvedSolidWitness, SphereWitness
+from app.simulation.construction.objects import CurvedSectionWitness, CurvedSolidWitness
 from app.simulation.construction.planner import DynamicConstructionPlanner
 from app.simulation.construction.presentation_adapter import compile_proof_graph_to_scene3d
-from app.simulation.construction.research_contracts_c1_c5 import (
-    CONTRACT_C1_UNNAMED_CURVED_SOLIDS,
-    CONTRACT_C2_STANDALONE_FRUSTUMS,
-    CONTRACT_C3_CURVED_QUANTITIES,
-    CONTRACT_C4_TANGENCY_AND_COMPOSITE_RELATIONS,
-    CONTRACT_C5_SOURCE_GATE_PHRASINGS,
-    INTERNAL_RESEARCH_CAPABILITY_READY,
-    SUPPORTED_UNDER_EXISTING_CONTRACT,
-    WAITING_SHARED_CONTRACT,
-    ResearchContractError,
-    build_c1_unnamed_curved_solid,
-    evaluate_c2_standalone_cone_frustum,
-    evaluate_c2_standalone_pyramid_frustum,
-    evaluate_c3_curved_quantities,
-    export_shared_contract_c1_c5_matrix,
-    verify_c4_sphere_pair_tangency,
-)
 from app.simulation.construction.verifier import VerificationError, verify_full_proof_and_scene
 from app.simulation.geometry import exact as E, metric as M
 from app.simulation.geometry_functions import engine, planner as P_GF
@@ -212,58 +195,7 @@ def test_derive_cone_subsolid_metamorphic_scaling_and_invalid_cuts() -> None:
         OP.execute_operator("op.derive_cone_subsolid_from_section", {"curved_solid": cone_w, "section": bad_sec}, {}, EUCLIDEAN)
 
 
-def test_c1_c5_internal_research_contracts_and_public_fail_closed() -> None:
-    mat = export_shared_contract_c1_c5_matrix()
-    ids = [c["contract_id"] for c in mat["contracts"]]
-    assert ids == [
-        CONTRACT_C1_UNNAMED_CURVED_SOLIDS,
-        CONTRACT_C2_STANDALONE_FRUSTUMS,
-        CONTRACT_C3_CURVED_QUANTITIES,
-        CONTRACT_C4_TANGENCY_AND_COMPOSITE_RELATIONS,
-        CONTRACT_C5_SOURCE_GATE_PHRASINGS,
-    ]
-    by_c = {c["contract_id"]: c for c in mat["contracts"]}
-    assert by_c[CONTRACT_C1_UNNAMED_CURVED_SOLIDS]["public_route_status"] == SUPPORTED_UNDER_EXISTING_CONTRACT
-    assert by_c[CONTRACT_C2_STANDALONE_FRUSTUMS]["ss2_readiness_status"] == SUPPORTED_UNDER_EXISTING_CONTRACT
-
-    # C1 internal anonymous curved solid readiness (cylinder + non-Pythagorean cone)
-    c1_cyl = build_c1_unnamed_curved_solid(raw_kind="cylinder", radius_sq=Fraction(16), height_sq=Fraction(36))
-    assert not c1_cyl.source_named and c1_cyl.readiness_status == INTERNAL_RESEARCH_CAPABILITY_READY
-    assert c1_cyl.compute_measures()["volume"] == "96π"
-    c1_cone = build_c1_unnamed_curved_solid(raw_kind="cone", radius_sq=Fraction(81), height_sq=Fraction(25))
-    c1_cone_m = c1_cone.compute_measures()
-    assert c1_cone_m["volume"] == "135π" and c1_cone_m["curved_surface_area"] == "9π√106"
-    assert c1_cone_m["total_surface_area"] == "9π√106 + 81π"
-    with pytest.raises(ResearchContractError):
-        build_c1_unnamed_curved_solid(raw_kind="cylinder", radius_sq=Fraction(16), height_sq=None)
-
-    # C2 standalone frustum math & degenerate / missing-similarity refusals
-    f_cone = evaluate_c2_standalone_cone_frustum(r1_sq=Fraction(4), r2_sq=Fraction(25), h_sq=Fraction(16))
-    assert f_cone["volume_coef"] == "52π"
-    with pytest.raises(ResearchContractError, match="DEGENERATE_FRUSTUM_IS_CYLINDER"):
-        evaluate_c2_standalone_cone_frustum(r1_sq=Fraction(9), r2_sq=Fraction(9), h_sq=Fraction(4))
-    with pytest.raises(ResearchContractError, match="MISSING_SIMILARITY_AND_PARALLELISM_PROOF"):
-        evaluate_c2_standalone_pyramid_frustum(b1=Fraction(4), b2=Fraction(16), h_sq=Fraction(9), bases_proven_similar_and_parallel=False)
-
-    # C3 exact curved quantities & non-special angle domain refusal
-    q_c3 = evaluate_c3_curved_quantities(raw_kind="cone", radius_sq=Fraction(25), apex_angle_deg=None, height_sq=Fraction(144))
-    assert q_c3["slant_height"] == "13"
-    q_c3_ang = evaluate_c3_curved_quantities(raw_kind="cone", height_sq=Fraction(27), apex_angle_deg=60)
-    assert q_c3_ang["slant_height"] == "6"
-    with pytest.raises(ResearchContractError, match="UNSUPPORTED_MATHEMATICAL_DOMAIN"):
-        evaluate_c3_curved_quantities(raw_kind="cone", radius_sq=Fraction(9), apex_angle_deg=40)
-
-    # C4 multi-sphere external tangency + ungrounded coaxial assumption rejection
-    s_a = SphereWitness(E.Vec3(Fraction(0), Fraction(0), Fraction(0)), Fraction(9), E.Vec3(Fraction(3), Fraction(0), Fraction(0)))
-    s_b = SphereWitness(E.Vec3(Fraction(8), Fraction(0), Fraction(0)), Fraction(25), E.Vec3(Fraction(3), Fraction(0), Fraction(0)))
-    assert verify_c4_sphere_pair_tangency(s_a, s_b, mode="external")["verified"]
-    with pytest.raises(ResearchContractError, match="CONTRADICTORY_TANGENCY_DISTANCE"):
-        verify_c4_sphere_pair_tangency(s_a, SphereWitness(E.Vec3(Fraction(6), Fraction(0), Fraction(0)), Fraction(25), E.Vec3(Fraction(1), Fraction(0), Fraction(0))), mode="external")
-    with pytest.raises(ResearchContractError, match="CONTRADICTORY_EXTERNAL_TANGENCY"):
-        verify_c4_sphere_pair_tangency(s_a, SphereWitness(E.Vec3(Fraction(2), Fraction(0), Fraction(0)), Fraction(25), E.Vec3(Fraction(3), Fraction(0), Fraction(0))), mode="external")
-    with pytest.raises(ResearchContractError, match="UNGROUNDED_COAXIAL_ASSUMPTION"):
-        verify_c4_sphere_pair_tangency(s_a, s_b, mode="external", assume_coaxial=True)
-
+def test_source_gate_fail_closed_on_unnamed_curved_and_conditional_clause() -> None:
     # Verify Source Gate remains fail-closed on public C1 unnamed curved & C5 CONDITIONAL_CLAUSE
     unnamed_payload = {
         "schema_version": "typed-fact-next/2",

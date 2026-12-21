@@ -96,6 +96,9 @@ _REMOVED_MODULES = (
     "app.ai.pipeline",
     "app.ai.adapter3_simulation",
     "app.ai.gemini",
+    "app.ai.local_semantic_wire",
+    "app.simulation.construction.research_contracts_c1_c5",
+    "app.simulation.semantic_program.purpose_analysis",
     "google.genai",
     "google.generativeai",
 )
@@ -371,6 +374,20 @@ _RETIRED_OBSOLETE_PATHS = (
     # Final completeness cleanup: orphaned zero-reader fixture suites
     "backend/tests/fixtures/planning/strategy-intelligence-validation/run.json",
     "backend/tests/fixtures/rendering/standalone-visual-acceptance/run.json",
+    # System consolidation §8 cleanup: relocated root docs, retired expired research scratchpads, duplicate oracle & dead zero-caller code
+    "DESIGN.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "docs/research/thesis/THESIS_SUBMISSION_CHECKLIST.md",
+    "docs/research/thesis/THESIS_REFERENCE_NEEDS.md",
+    "docs/research/paper/PUBLICATION_READINESS_ASSESSMENT.md",
+    "backend/scripts/eval_tools/research/compositional-language-grounded/tools/scene_oracle.py",
+    "backend/app/ai/local_semantic_wire.py",
+    "backend/app/simulation/construction/research_contracts_c1_c5.py",
+    "backend/app/simulation/semantic_program/purpose_analysis.py",
+    "frontend/src/utils/simulation-document-export.ts",
+    "frontend/src/utils/simulation-export.ts",
 )
 
 

@@ -1,6 +1,6 @@
 # CURRENT_STATE.md — AlgoSim Single Living Handoff Document
 
-> `DOCUMENTATION_COMMIT_ROLE = SELF` — Single authoritative current-state handoff for developers, coding agents, and reviewers. Always update in place; never stack per-round report recaps or create `CURRENT_STATE_V2.md` / `HANDOFF.md` / `REPORT.md`. Detailed benchmark tables live in [`evaluation/results.md`](evaluation/results.md), candidate checksums in [`evaluation/reproducibility.md`](evaluation/reproducibility.md), historical milestones in [`../CHANGELOG.md`](../CHANGELOG.md), and active open items in [`OPEN_ISSUES.md`](OPEN_ISSUES.md).
+> `DOCUMENTATION_COMMIT_ROLE = SELF` — Single authoritative current-state handoff for developers, coding agents, and reviewers. Always update in place; never stack per-round report recaps or create `CURRENT_STATE_V2.md` / `HANDOFF.md` / `REPORT.md`. Detailed benchmark tables live in [`evaluation/results.md`](evaluation/results.md), candidate checksums in [`evaluation/reproducibility.md`](evaluation/reproducibility.md), historical milestones in [`reference/changelog.md`](reference/changelog.md), and active open items in [`OPEN_ISSUES.md`](OPEN_ISSUES.md).
 
 ---
 

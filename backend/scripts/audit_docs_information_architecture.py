@@ -51,8 +51,8 @@ CANONICAL_DOMAINS: dict[str, dict[str, str]] = {
     },
     "frontend_design_system": {
         "canonical_path": "docs/frontend/design-system.md",
-        "entrypoint_path": "DESIGN.md",
-        "description": "Unified Scene3D & 2D visual language, Single-Stroke Priority, Oxyz, and UX rules.",
+        "entrypoint_path": "",
+        "description": "Unified Website UI tokens, Scene3D & 2D visual language, Single-Stroke Priority, Oxyz, and UX rules.",
     },
     "deployment_production": {
         "canonical_path": "docs/deployment/production.md",
@@ -93,7 +93,7 @@ DOCS_SUBDIRS = (
 )
 HISTORICAL_REPORTS_CATALOG = "docs/README.md"
 NAVIGATION_DOCS = (
-    "README.md", "CONTRIBUTING.md", "CHANGELOG.md",
+    "README.md", ".github/CONTRIBUTING.md", ".github/SECURITY.md", "docs/reference/changelog.md",
     "docs/CURRENT_STATE.md",
     "docs/architecture/overview.md", "docs/architecture/README.md",
     "docs/development/setup.md", "docs/development/testing.md", "docs/development/storage.md",

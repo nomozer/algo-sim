@@ -46,7 +46,7 @@
 - **Quy trình tài liệu Reuse-First / No-Report-by-Default (7 bước bắt buộc):**
   1. Xác định tài liệu sống hiện có liên quan đến nhiệm vụ ([`docs/README.md`](docs/README.md)).
   2. Chỉ đọc phần nội dung cần thiết cho thay đổi.
-  3. Cập nhật trực tiếp tại chỗ (**Update in Place · Single Source of Truth**) vào tài liệu chuẩn tắc đang quản lý chủ đề (`docs/CURRENT_STATE.md`, `architecture/`, `development/`, `reference/`, `evaluation/`, `deployment/`, `frontend/`, `OPEN_ISSUES.md`, `CHANGELOG.md`).
+  3. Cập nhật trực tiếp tại chỗ (**Update in Place · Single Source of Truth**) vào tài liệu chuẩn tắc đang quản lý chủ đề (`docs/CURRENT_STATE.md`, `architecture/`, `development/`, `reference/` kể cả `reference/changelog.md`, `evaluation/`, `deployment/`, `frontend/`, `OPEN_ISSUES.md`).
   4. Chỉ tạo tài liệu mới khi chưa có chủ sở hữu phù hợp; tuyệt đối không tạo báo cáo `runs/`, `REPORT.md`, `HANDOFF.md`, `CURRENT_STATE_V2.md`, `run.json` hay ADR cho công việc thường ngày.
   5. Hợp nhất hoặc xóa bỏ nội dung/tài liệu bị thay thế khi không cần bảo toàn lịch sử. Không khôi phục mục đã gỡ hợp lệ hoặc tạo thêm bản lưu trùng lặp.
   6. Kiểm tra liên kết, `check_publication_safety.py`, `audit_docs_information_architecture.py` (kể cả `audit_docs_hygiene` cấm `.pyc` lạc, thư mục rỗng, thư mục mới dưới `runs/`, blob > 1 MiB hoặc `REPORT*`/`HANDOFF*`/`run.json`/`BROWSER_EVIDENCE.json` ngoài allowlist) và các guard liên quan.

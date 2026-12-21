@@ -153,7 +153,6 @@ LEGACY_FIXTURE_RUN_MAP: dict[str, str] = {
 # Historical run slug -> functional eval tool path relative to `backend/scripts/eval_tools/`
 LEGACY_EVAL_RUN_MAP: dict[str, str] = {
     'axo-final-mathematical-reliability': 'geometry/mathematical-reliability',
-    'axo-hybrid-compositional-geometry-language-grounded-simulation': 'research/compositional-language-grounded',
     'axo-hybrid-local-model1-finalization-test-consolidation': 'research/local-model1-acceptance',
     'c0-whole-solid-grounding': 'geometry/whole-solid-grounding',
     'c0-whole-solid-reader': 'geometry/whole-solid-reader',

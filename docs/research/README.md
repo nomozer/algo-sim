@@ -30,15 +30,13 @@ Manifest pilot của bài chóp có thể đọc bằng `git show 95656fa4d^:doc
 | [`thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md`](thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md) · [`thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md`](thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md) | kết quả lượt nghiệm thu cuối và giới hạn tương ứng, bổ sung cho bốn lượt lịch sử trong bản thảo |
 | [`thesis/THESIS_ARCHITECTURE.md`](thesis/THESIS_ARCHITECTURE.md) | kiến trúc hệ đóng băng 2026-09-02 cho chương thiết kế; hệ **hiện tại** ở [`../architecture/overview.md`](../architecture/overview.md) |
 | [Công trình liên quan](thesis/THESIS_DRAFT.md#18-công-trình-liên-quan) · [`thesis/references_geometry_systems.bib`](thesis/references_geometry_systems.bib) | phần khảo sát trong bản thảo và nguồn BibTeX |
-| [`thesis/THESIS_REFERENCES.md`](thesis/THESIS_REFERENCES.md) · [`thesis/THESIS_CITATION_MATRIX.md`](thesis/THESIS_CITATION_MATRIX.md) · [`thesis/THESIS_REFERENCE_NEEDS.md`](thesis/THESIS_REFERENCE_NEEDS.md) | luật trích dẫn + danh mục, ma trận trích dẫn, nhu cầu tài liệu |
+| [`thesis/THESIS_REFERENCES.md`](thesis/THESIS_REFERENCES.md) · [`thesis/THESIS_CITATION_MATRIX.md`](thesis/THESIS_CITATION_MATRIX.md) | luật trích dẫn + danh mục, ma trận trích dẫn |
 | [`thesis/THESIS_DEMO.md`](thesis/THESIS_DEMO.md) | kịch bản trình bày demo |
 | [Hồ sơ hình](thesis/figures/FIGURE_MANIFEST.md) | SVG/PNG, xuất xứ, chú thích và cách dựng lại |
-| [`thesis/THESIS_SUBMISSION_CHECKLIST.md`](thesis/THESIS_SUBMISSION_CHECKLIST.md) | checklist nộp |
 
-## [`paper/`](paper/) — bài báo & Đối chứng Chuỗi Bước Dựng
+## Đối chứng Chuỗi Bước Dựng
 
-- [`paper/PUBLICATION_READINESS_ASSESSMENT.md`](paper/PUBLICATION_READINESS_ASSESSMENT.md) — đánh giá sẵn sàng bài báo (`system/demo` vs hội nghị chính cần thêm mẫu độc lập `H-1`).
-- **Đối chứng phương pháp sinh chuỗi bước dựng (từ nhánh `research/construction-sequence-evaluation`):** tách biệt 4 độ dài dựng (số phép toán nội bộ, số bước toán học, số đối tượng phụ và số bước trình bày), đối chứng baseline xếp hạng thủ công nhãn-bất-biến `B2a/B2b` (`backend/scripts/handcrafted_ranking_eval.py`) và kiểm chứng tính không dư thừa qua phép loại bỏ từng bước (`backend/scripts/construction_quality.py`).
+- **Đối chứng phương pháp sinh chuỗi bước dựng (từ nhánh `research/construction-sequence-evaluation`):** tách biệt 4 độ dài dựng (số phép toán nội bộ, số bước toán học, số đối tượng phụ và số bước trình bày), đối chứng baseline xếp hạng thủ công nhãn-bất-biến `B2a/B2b` (`backend/scripts/handcrafted_ranking_eval.py`) và kiểm chứng tính không dư thừa qua phép loại bỏ từng bước (`backend/scripts/construction_quality.py`). Đánh giá mức độ sẵn sàng khoa học và giới hạn độc lập `H-1` theo dõi thống nhất tại [`CLAIM_EVIDENCE_MAP.md`](CLAIM_EVIDENCE_MAP.md).
 
 ## Bằng chứng & Đánh giá Hiện hành
 

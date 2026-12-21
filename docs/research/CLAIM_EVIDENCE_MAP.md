@@ -73,9 +73,8 @@ session for both waves. Does not imply user-study learning outcomes (G1) or Hybr
 
 Cột *Commit/candidate đo* ghi `measurement commit / candidate / CACHE_VERSION` khi nguồn có. Cột *Dùng ở* trỏ mục
 của bản thảo [`thesis/THESIS_DRAFT.md`](thesis/THESIS_DRAFT.md) (Ch. = chương), hai chương rời
-[`thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md`](thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md),
-[`thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md`](thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md), và loại bài báo ở
-[`paper/PUBLICATION_READINESS_ASSESSMENT.md`](paper/PUBLICATION_READINESS_ASSESSMENT.md) §2. *"Chưa có mục"* = bằng
+[`thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md`](thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md) và
+[`thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md`](thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md). *"Chưa có mục"* = bằng
 chứng có nhưng bản thảo (cập nhật lần cuối 2026-09-09) chưa viết tới.
 
 ### A. Kiến trúc và ranh giới R0

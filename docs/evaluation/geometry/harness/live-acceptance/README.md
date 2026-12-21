@@ -16,8 +16,7 @@ default output**. Every tool refuses to write into an existing file or a non-emp
 
 Browser scripts run from `frontend/` so that Playwright resolves (`node ../docs/evaluation/geometry/harness/live-acceptance/<tool>.mjs …`).
 
-Equivalence with the /12 run (`runs/axo-hybrid-compositional-geometry-language-grounded-simulation/`) is locked by
-`backend/tests/geometry/test_shared_live_harness.py`:
+Historical equivalence with the /12 run (`runs/axo-hybrid-compositional-geometry-language-grounded-simulation/`) was verified at commit `1e73a6d12`:
 
 - the oracle replay on /12 responses reproduces `SCENE_ORACLE_VERIFICATION.json` (139 results);
 - the aggregate replay (`--layout v12`) reproduces the four /12 deliverables, and only the `schema` and `harness_version` keys differ;

@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import esbuild from "esbuild";
-import { PDFDocument } from "pdf-lib";
 import { chromium } from "playwright";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,11 +18,6 @@ import {
 import { useAuthStore } from "../../state/auth";
 import { buildUnifiedProblemList, useAppStore } from "../../state/store";
 import {
-  buildSimulationPdfBytes,
-  deduplicateStepEvidence,
-  extractVerifiedPdfQuantities,
-} from "../../utils/simulation-document-export";
-import {
   AxoErrorExperience,
 } from "../AxoErrorExperience";
 import { AxoViewerRecoverySurface, AxoWorkspaceV62, SimulationWorkspace } from "../SimulationWorkspace";
@@ -34,23 +28,6 @@ registerAllSimulations();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendDir = path.resolve(__dirname, "../../..");
-const fontsDir = path.join(frontendDir, "public/fonts");
-
-const TINY_PNG_BYTES = Uint8Array.from(
-  Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVQI12P4z8BQDwAEgAF/QualIQAAAABJRU5ErkJggg==",
-    "base64",
-  ),
-);
-
-function readFontBuffers(): { regular: ArrayBuffer; bold: ArrayBuffer } {
-  const regBuf = readFileSync(path.join(fontsDir, "DejaVuSans.ttf"));
-  const boldBuf = readFileSync(path.join(fontsDir, "DejaVuSans-Bold.ttf"));
-  return {
-    regular: regBuf.buffer.slice(regBuf.byteOffset, regBuf.byteOffset + regBuf.byteLength),
-    bold: boldBuf.buffer.slice(boldBuf.byteOffset, boldBuf.byteOffset + boldBuf.byteLength),
-  };
-}
 
 interface AdvSampleEntry {
   id: string;
@@ -65,7 +42,7 @@ interface AdvSampleEntry {
 
 const ADV_SAMPLES = (rawAdvancedSamplesFile as unknown as { samples: AdvSampleEntry[] }).samples;
 
-describe("Stages F–I · Visual Polish, Toast Lifecycle, PDF Export & Math Presentation Audit", () => {
+describe("Stages F–I · Visual Polish, Toast Lifecycle & Math Presentation Audit", () => {
   afterEach(() => {
     vi.useRealTimers();
     useToastStore.getState().clearToasts();
@@ -274,113 +251,6 @@ describe("Stages F–I · Visual Polish, Toast Lifecycle, PDF Export & Math Pres
     expect(toastHtml).toContain("axo-composer-toast-action");
     expect(toastHtml).toContain("Thử lại");
     expect(toastHtml).toContain("axo-composer-toast-spinner");
-  });
-
-  it("Stage I2–I3: extracts verified PDF quantities, omits zero angle_cos_sq witness, deduplicates per-face evidence, and builds valid short/cube/multi-step PDFs", async () => {
-    const cubeEntry = ADV_SAMPLES.find((s) => s.id === "lap-phuong-thiet-dien-bat-ky")!;
-    const cubeScene = cubeEntry.envelope.simulation?.scene3d ?? cubeEntry.envelope.scene3d!;
-    const cubeQuantities = extractVerifiedPdfQuantities(cubeScene);
-
-    // The catalog is projected for students before the PDF action reads it.
-    expect(cubeQuantities.some((q) => q.expression.includes("2√2"))).toBe(false);
-    expect(cubeQuantities.some((q) => q.expression.includes("12√3"))).toBe(false);
-
-    // Zero angle_cos_sq internal perpendicularity check & witness/vector leak must be omitted
-    const filteredQuantities = extractVerifiedPdfQuantities({
-      objects: [
-        {
-          id: "q_perp",
-          type: "quantity",
-          label: "Kiểm tra vuông góc",
-          render: "readout",
-          origin: "derived",
-          depends: ["SA", "BC"],
-          producer: "measure.angle_cos_sq",
-          value: "0",
-          measured_quantity: {
-            quantity_kind: "angle_cos_sq",
-            producer: "measure.angle_cos_sq",
-            subject_ids: ["SA", "BC"],
-            value: "0",
-            certified_relation: "perpendicular_lines",
-          },
-        },
-        {
-          id: "q_vec",
-          type: "quantity",
-          label: "Vector thô",
-          render: "readout",
-          origin: "derived",
-          depends: ["A", "B"],
-          producer: "measure.distance",
-          value: "Vec3(1, 2, 3)",
-          measured_quantity: {
-            quantity_kind: "distance",
-            producer: "measure.distance",
-            subject_ids: ["A", "B"],
-            value: "Vec3(1, 2, 3)",
-          },
-        },
-      ],
-      events: [],
-      free_objects: [],
-    });
-    expect(filteredQuantities).toEqual([]);
-
-    // Step evidence deduplication keeps unique facts and collapses duplicate per-face trace bullets when summary exists
-    const deduped = deduplicateStepEvidence([
-      "Giao tuyến trên từng mặt: (ABCD) → MN, (CDD'C') → NE",
-      "Giao tuyến với mặt (ABCD): MN",
-      "Giao tuyến trên mặt (CDD'C'): NE",
-      "Trên mặt (ABCD), nối N với M.",
-      "Giao tuyến trên từng mặt: (ABCD) -> MN, (CDD'C') -> NE",
-      "(MNP) cắt DD' tại Q",
-    ]);
-    expect(deduped).toHaveLength(3);
-    expect(deduped[0]).toContain("Giao tuyến trên từng mặt:");
-    expect(deduped[2]).toContain("(MNP) cắt DD' tại Q");
-
-    const fontBuffers = readFontBuffers();
-    const shortPdf = await buildSimulationPdfBytes({
-      title: "Bài toán ngắn",
-      problemStatement: "Cho chóp tam giác S.ABC.",
-      imageBytes: TINY_PNG_BYTES,
-      imageWidth: 300,
-      imageHeight: 200,
-      steps: [{ stepNumber: 1, title: "Dựng hình chóp S.ABC" }],
-      fontBuffers,
-    });
-    expect(shortPdf.pageCount).toBe(1);
-
-    const verifiedPdf = await buildSimulationPdfBytes({
-      title: cubeEntry.title ?? "Lập phương",
-      problemStatement: cubeEntry.envelope.problem_statement ?? cubeEntry.envelope.description ?? "",
-      imageBytes: TINY_PNG_BYTES,
-      imageWidth: 420,
-      imageHeight: 360,
-      steps: [{ stepNumber: 1, title: "Dựng khối lập phương", evidence: deduped }],
-      verifiedResults: cubeQuantities,
-      fontBuffers,
-    });
-    const loadedVerified = await PDFDocument.load(verifiedPdf.bytes);
-    expect(loadedVerified.getPageCount()).toBeGreaterThanOrEqual(1);
-
-    const longPdf = await buildSimulationPdfBytes({
-      title: "Mô phỏng nhiều bước",
-      problemStatement: "Thiết diện đa giác tổng quát.",
-      imageBytes: TINY_PNG_BYTES,
-      imageWidth: 420,
-      imageHeight: 300,
-      steps: Array.from({ length: 14 }, (_, idx) => ({
-        stepNumber: idx + 1,
-        title: `Bước dựng chi tiết ${idx + 1}`,
-        description: "Chứng minh giao tuyến song song và tính tỉ lệ trên các mặt bên của khối đa diện.",
-        evidence: [`Cạnh song song thứ ${idx + 1}: MN ∥ AB`, `Tỉ lệ chính xác = ${idx + 1}/2`],
-      })),
-      verifiedResults: cubeQuantities,
-      fontBuffers,
-    });
-    expect(longPdf.pageCount).toBeGreaterThanOrEqual(2);
   });
 
   it("Stage I3 Math Audit: blocks uncertified/unproven regular hexagon overclaims, prevents cube vertex projection mislabeling, and separates 4 epistemic badges", () => {

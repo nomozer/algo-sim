@@ -4,9 +4,7 @@
 
 > **Phạm vi bản thảo.** Các chương kiến trúc và thực nghiệm theo phiên bản hệ thống đã đóng băng mà các phép đo sử dụng. Kiến trúc của sản phẩm đang phát triển được mô tả ở [tổng quan Hybrid /4](../../architecture/overview.md). Mục công trình liên quan tích hợp lượt khảo sát ngày 2026-09-10.
 >
-> Nội dung nghiên cứu đã đóng. Việc còn lại trước khi nộp — áp mẫu trình bày của
-> trường, dựng hình, chụp màn hình — liệt kê ở
-> `docs/research/thesis/THESIS_SUBMISSION_CHECKLIST.md`.
+> Nội dung nghiên cứu đã đóng; quy trình kiểm chứng và trạng thái hiện hành theo dõi tại `docs/research/CLAIM_EVIDENCE_MAP.md`.
 >
 > **Thẩm quyền số liệu.** Mọi con số trong bản thảo này trích từ
 > `3fd0e8f07^:docs/legacy/research/THESIS_READINESS.md` (thẩm quyền tới W18) và các bản ghi mà tài liệu đó nêu tên; từ W19 thẩm quyền là
@@ -2251,7 +2249,6 @@ loại rút từ nó sẽ là trích dẫn theo tiêu đề. Cách mô tả trun
 **một hệ có mô hình ngôn ngữ được tăng cường bằng công cụ tất định, trong đó công
 cụ giữ thẩm quyền về mọi kết quả.**
 
-Danh mục luận điểm còn cần đối chiếu tài liệu: `docs/research/thesis/THESIS_REFERENCE_NEEDS.md`.
 Bảng *trích dẫn nào chống đỡ câu nào*: `docs/research/thesis/THESIS_CITATION_MATRIX.md`.
 
 ## 5.3. Giới hạn
@@ -2566,9 +2563,9 @@ Bản gốc, kể cả chỉ dẫn hệ thống và toàn bộ lượt trao đ�
 Lược đồ đầy đủ của biểu diễn trung gian **không** chép vào đây; nó được sinh từ
 mô hình dữ liệu và lưu ở `docs/schemas/`.
 
-## Phụ lục D. Danh mục cần tài liệu tham khảo
+## Phụ lục D. Nguồn tài liệu tham khảo và ma trận trích dẫn
 
-Xem `docs/research/thesis/THESIS_REFERENCE_NEEDS.md`.
+Xem `docs/research/thesis/THESIS_REFERENCES.md` và `docs/research/thesis/THESIS_CITATION_MATRIX.md`.
 
 ---
 
