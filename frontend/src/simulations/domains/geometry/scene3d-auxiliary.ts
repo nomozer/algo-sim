@@ -283,9 +283,23 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
         }
       }
     }
+    const laGiaoTuyenHaiMatPhangPhu = (cand: SceneObject): boolean =>
+      cand.type === "line3"
+      && (cand.depends ?? []).filter((d) => {
+        const dep = scene.objects.find((x) => x.id === d);
+        return dep?.type === "plane3" && !dep.coincides_with_solid_face && dep.origin === "derived";
+      }).length >= 2;
+    const isPersistentCircumsphereAxis =
+      o.type === "line3"
+      && !laDuongMangCanhKhoi(o)
+      && !laGiaoTuyenHaiMatPhangPhu(o)
+      && (
+        o.producer === "op.line_perp_plane_through_point"
+        || (o.visual_role === "goal_witness" && o.visibility_lifecycle?.hide_after_step === null)
+      );
     if (
       o.origin === "derived"
-      && o.type === "plane3"
+      && (o.type === "plane3" || (o.type === "line3" && !isPersistentCircumsphereAxis))
       && (o.formation_roles === undefined || (vai.length === 1 && vai[0] === VAI_PHU))
       && !nhom.includes("given")
       && !nhom.includes("target")
@@ -332,11 +346,17 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
             || (s.anchor.join("|") === k2 && s.apex_or_top.join("|") === k1)),
       );
     };
+    const laDiemChiPhucVuMatPhangPhu =
+      o.type === "point3"
+      && con.length > 0
+      && con.every((c) => c.type === "plane3" && c.visual_role === "construction_helper");
     if (
       o.visual_role === "goal_witness"
       && o.visibility_lifecycle?.hide_after_step === null
       && !laDuongMangCanhKhoi(o)
       && !laDuongTrucKhoiCong(o)
+      && !laDiemChiPhucVuMatPhangPhu
+      && !laGiaoTuyenHaiMatPhangPhu(o)
     ) {
       continue;
     }

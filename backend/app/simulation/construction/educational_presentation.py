@@ -7538,19 +7538,31 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                             circumsphere_center_ids.add(str(dep_s))
         sink_ids = derived_sphere_ids | circumsphere_center_ids
         # 1. Seed with auxiliary mediator planes (plane3 feeding only the sphere / its center, not coinciding with a solid face)
-        mediator_plane_ids: set[str] = set()
+        #    AND mediator-plane intersection lines (line3 whose depends are >=2 non-solid-face planes),
+        #    never seeding a base circumcircle axis constructed through base circumcenter O ⊥ base plane.
+        def _is_mediator_plane(cand: dict[str, Any] | None) -> bool:
+            return bool(
+                cand
+                and cand.get("type") == "plane3"
+                and not cand.get("coincides_with_solid_face")
+                and cand.get("origin") not in ("given", "free")
+                and "target" not in (cand.get("display_group") or ())
+            )
+
         for oid_c, o_c in obj_by_id.items():
-            if (
-                o_c.get("type") == "plane3"
-                and not o_c.get("coincides_with_solid_face")
+            if first_step_by_id.get(oid_c, 0) >= sph_built_step:
+                continue
+            cons_c = non_qty_consumers_by_id.get(oid_c, set())
+            if not cons_c or not (cons_c <= sink_ids):
+                continue
+            if _is_mediator_plane(o_c):
+                circumsphere_scaffolding_ids.add(oid_c)
+            elif (
+                o_c.get("type") == "line3"
                 and o_c.get("origin") not in ("given", "free")
-                and "target" not in (o_c.get("display_group") or ())
-                and first_step_by_id.get(oid_c, 0) < sph_built_step
+                and sum(1 for d in (o_c.get("depends") or ()) if _is_mediator_plane(obj_by_id.get(str(d)))) >= 2
             ):
-                cons_c = non_qty_consumers_by_id.get(oid_c, set())
-                if cons_c and cons_c <= sink_ids:
-                    mediator_plane_ids.add(oid_c)
-                    circumsphere_scaffolding_ids.add(oid_c)
+                circumsphere_scaffolding_ids.add(oid_c)
         # 2. Propagate backwards ONLY through objects whose non-quantity consumers are exclusively mediator planes / already retired scaffolding
         changed_scaf = True
         while changed_scaf:

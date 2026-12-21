@@ -1281,20 +1281,29 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       }
     }
     const sinkIds = new Set<string>([...derivedSphereIds, ...circumsphereCenterIds]);
-    // 1. Seed with auxiliary mediator planes (plane3 feeding only the sphere / its center, not a solid face)
+    // 1. Seed with auxiliary mediator planes (plane3 feeding only the sphere / its center)
+    //    AND mediator-plane intersection lines (line3 whose depends are >=2 non-solid-face planes, e.g. (α) ∩ (β) -> Δ_scaf),
+    //    NEVER seeding a base circumcircle axis constructed through base circumcenter O ⊥ base plane!
+    const isMediatorPlane = (cand: SceneObject | undefined): boolean =>
+      Boolean(
+        cand
+        && cand.type === "plane3"
+        && !cand.coincides_with_solid_face
+        && !isGivenOrigin(cand)
+        && !(cand.display_group ?? []).includes("target"),
+      );
     for (const oc of workScene.objects) {
-      if (
-        oc.id
-        && oc.type === "plane3"
-        && !oc.coincides_with_solid_face
+      if (!oc.id || (firstStepById.get(oc.id) ?? 0) >= sphBuiltStep) continue;
+      const cons = nonQtyConsumersById.get(oc.id);
+      if (!cons || cons.size === 0 || ![...cons].every((cid) => sinkIds.has(cid))) continue;
+      if (isMediatorPlane(oc)) {
+        circumsphereScaffoldingIds.add(oc.id);
+      } else if (
+        oc.type === "line3"
         && !isGivenOrigin(oc)
-        && !(oc.display_group ?? []).includes("target")
-        && (firstStepById.get(oc.id) ?? 0) < sphBuiltStep
+        && (oc.depends ?? []).filter((d) => isMediatorPlane(byId.get(d))).length >= 2
       ) {
-        const cons = nonQtyConsumersById.get(oc.id);
-        if (cons && cons.size > 0 && [...cons].every((cid) => sinkIds.has(cid))) {
-          circumsphereScaffoldingIds.add(oc.id);
-        }
+        circumsphereScaffoldingIds.add(oc.id);
       }
     }
     // 2. Propagate backwards ONLY through objects whose non-quantity consumers are exclusively retired mediator scaffolding
