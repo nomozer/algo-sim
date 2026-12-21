@@ -23,6 +23,7 @@ import {
   clampStep,
   classifyQuantityProvenance,
   exactSceneOriginOf,
+  explorationOriginSceneOf,
   ghiChuGiaTriDung,
   hienBieuThucDaiLuong,
   isDerivedQuantityMetricallyUnderdetermined,
@@ -1047,10 +1048,42 @@ export function annotationsAt(
     }
   }
   if (!view.hideGiven) {
+    const explorationOrig = explorationOriginSceneOf(scene);
+    const segmentLengthUnchangedInExploration = (uId: string, vId: string): boolean => {
+      if (!explorationOrig) return true;
+      const curExact = exactSceneOriginOf(scene);
+      const origExact = exactSceneOriginOf(explorationOrig);
+      const cu = curExact.objects.find((o) => o.id === uId)?.xyz;
+      const cv = curExact.objects.find((o) => o.id === vId)?.xyz;
+      const ou = origExact.objects.find((o) => o.id === uId)?.xyz;
+      const ov = origExact.objects.find((o) => o.id === vId)?.xyz;
+      if (!cu || !cv || !ou || !ov) return true;
+      const metricDist = (a: ExactVec3, b: ExactVec3, cm: Scene3D["chart_metric"]): number => {
+        const va = toVec3(a);
+        const vb = toVec3(b);
+        const dx = vb[0] - va[0];
+        const dy = vb[1] - va[1];
+        const dz = vb[2] - va[2];
+        if (cm && cm.length === 3) {
+          const g00 = toNumber(cm[0][0]), g01 = toNumber(cm[0][1]), g02 = toNumber(cm[0][2]);
+          const g11 = toNumber(cm[1][1]), g12 = toNumber(cm[1][2]), g22 = toNumber(cm[2][2]);
+          const sq =
+            g00 * dx * dx + g11 * dy * dy + g22 * dz * dz
+            + 2 * (g01 * dx * dy + g02 * dx * dz + g12 * dy * dz);
+          return sq > 0 ? Math.sqrt(sq) : 0;
+        }
+        return Math.hypot(dx, dy, dz);
+      };
+      const origD = metricDist(ou, ov, origExact.chart_metric);
+      const curD = metricDist(cu, cv, curExact.chart_metric);
+      if (!Number.isFinite(origD) || !Number.isFinite(curD)) return false;
+      return Math.abs(curD - origD) <= 1e-3 * Math.max(1, origD);
+    };
     for (const hd of certifiedHybridGivenDimensions(scene)) {
       if (hd.subjectIds.length !== 2 || hd.anchor === "solid") continue;
       const [u, v] = hd.subjectIds;
       if (!coMat.has(u) || !coMat.has(v) || !doan.has(capDiem(u, v))) continue;
+      if (!segmentLengthUnchangedInExploration(u, v)) continue;
       const lienQuan = chon !== null && (chon === u || chon === v);
       if (
         !view.showAll
@@ -1080,7 +1113,13 @@ export function annotationsAt(
     }
     for (const cd of certifiedCuttingPlaneDistanceGivens(scene)) {
       const seg = cd.segmentSubjectIds;
-      if (seg && coMat.has(seg[0]) && coMat.has(seg[1]) && doan.has(capDiem(seg[0], seg[1]))) {
+      if (
+        seg
+        && coMat.has(seg[0])
+        && coMat.has(seg[1])
+        && doan.has(capDiem(seg[0], seg[1]))
+        && segmentLengthUnchangedInExploration(seg[0], seg[1])
+      ) {
         const lienQuan = chon !== null && (chon === seg[0] || chon === seg[1] || chon === cd.planeId);
         const entry: AnnotationEntry = {
           id: cd.id,

@@ -1022,10 +1022,62 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
         }
       }
 
-      // 3. Circles stay strictly distinct in 3D: Inscribed=#D97706, Circumcircle=#2563EB, Section=#C85A32
+      // 3. Circles stay strictly distinct in 3D (both semantic classification AND real Three.js built rim materials):
+      // Inscribed=#D97706 (Amber), Circumcircle=#2563EB (Cobalt), Section=#C85A32 (Terracotta)
       expect(classifySceneObjectSemantics(sphScene, sphScene.objects[4]!).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
       expect(classifySceneObjectSemantics(sphScene, sphScene.objects[5]!).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedCircle);
       expect(classifySceneObjectSemantics(sphScene, sphScene.objects[6]!).strokeColor).toBe(PHONG_CACH_SCENE3D.colors.sectionOutline);
+      const circleColorCases = [
+        { obj: sphScene.objects[4]!, expectedHex: PHONG_CACH_SCENE3D.colors.inscribed, expectFill: true },
+        { obj: sphScene.objects[5]!, expectedHex: PHONG_CACH_SCENE3D.colors.circumscribedCircle, expectFill: false },
+        { obj: sphScene.objects[6]!, expectedHex: PHONG_CACH_SCENE3D.colors.sectionOutline, expectFill: true },
+      ];
+      for (const { obj, expectedHex, expectFill } of circleColorCases) {
+        const builtCircle = buildObject3D(
+          obj, false, 0.1, [], new THREE.Vector3(10, -8, 6),
+          undefined, undefined, false, "primary", true, true, false, sphScene,
+          undefined, undefined, undefined, [sphScene.objects[0]!, obj],
+        )!;
+        expect(builtCircle, obj.id).toBeTruthy();
+        const rimLoop = builtCircle.userData.curvedRimLoop;
+        expect(rimLoop, `${obj.id}:rimLoop`).toBeTruthy();
+        expect((rimLoop.thayMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:frontHex`).toBe(expectedHex);
+        expect((rimLoop.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:backHex`).toBe(expectedHex);
+        const fillMesh = builtCircle.children.find(
+          (ch) => (ch as THREE.Mesh).isMesh && (ch.name.startsWith("polygon_fill:") || ch.name.startsWith("section_fill:")),
+        ) as THREE.Mesh | undefined;
+        if (expectFill) {
+          expect(fillMesh, `${obj.id}:fill`).toBeTruthy();
+          expect((fillMesh!.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:fillHex`).toBe(expectedHex);
+        } else {
+          expect(fillMesh, `${obj.id}:noFill`).toBeUndefined();
+        }
+      }
+      // Geometric inference (without explicit semantic_role): tangent incircle vs vertex-passing circumcircle of square ABCD
+      const inferredCircleScene: Scene3D = {
+        free_objects: ["A", "B", "C", "D", "O"],
+        objects: [
+          { id: "A", type: "point3", label: "A", notation: "A", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["-2", "-2", "0"] },
+          { id: "B", type: "point3", label: "B", notation: "B", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["2", "-2", "0"] },
+          { id: "C", type: "point3", label: "C", notation: "C", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["2", "2", "0"] },
+          { id: "D", type: "point3", label: "D", notation: "D", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["-2", "2", "0"] },
+          { id: "O", type: "point3", label: "O", notation: "O", origin: "derived", producer: null, render: "point_marker", depends: ["A", "B", "C", "D"], xyz: ["0", "0", "0"] },
+          { id: "base_sq", type: "polygon3", label: "ABCD", origin: "given", producer: null, render: "polygon", depends: ["A", "B", "C", "D"], vertex_ids: ["A", "B", "C", "D"], polygon: [["-2", "-2", "0"], ["2", "-2", "0"], ["2", "2", "0"], ["-2", "2", "0"]] },
+          { id: "c_in_geom", type: "circle3", render: "circle", label: "Đường tròn nội tiếp ABCD", origin: "derived", producer: null, depends: ["O", "base_sq"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "4" },
+          { id: "c_out_geom", type: "circle3", render: "circle", label: "Đường tròn ngoại tiếp ABCD", origin: "derived", producer: null, depends: ["O", "base_sq"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "8" },
+        ] as unknown as SceneObject[],
+        events: [{ step_index: 0, action: "INIT", object: null, depends: [], explanation: "" }],
+      };
+      const builtInGeom = buildObject3D(
+        inferredCircleScene.objects[6]!, false, 0.1, [], new THREE.Vector3(10, -8, 6),
+        undefined, undefined, false, "primary", true, true, false, inferredCircleScene,
+      )!;
+      const builtOutGeom = buildObject3D(
+        inferredCircleScene.objects[7]!, false, 0.1, [], new THREE.Vector3(10, -8, 6),
+        undefined, undefined, false, "primary", true, true, false, inferredCircleScene,
+      )!;
+      expect((builtInGeom.userData.curvedRimLoop.thayMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0xd97706);
+      expect((builtOutGeom.userData.curvedRimLoop.thayMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x2563eb);
 
       // 4. 2D Illustration keeps INSCRIBED_SPHERE & INSCRIBED_CIRCLE Amber (#D97706), CIRCUMSCRIBED_SPHERE Teal (#0F766E)
       expect(ILLUSTRATION_PALETTE.insphereStroke).toBe("#D97706");

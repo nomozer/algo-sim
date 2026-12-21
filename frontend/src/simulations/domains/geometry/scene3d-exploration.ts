@@ -10,7 +10,9 @@
  */
 
 import {
+  explorationOriginSceneOf,
   hopLeScene3D,
+  registerExplorationOriginScene,
   toNumber,
   toVec3,
   type Exact,
@@ -4184,6 +4186,7 @@ export function evaluateExplorationScene(
     return { ok: false, reason: "invalid_evaluated_scene" };
   }
 
+  registerExplorationOriginScene(nextScene, baseRawScene);
   return { ok: true, scene: nextScene, dirtyIds };
 }
 
@@ -4455,14 +4458,19 @@ export function updateSubEntitiesIncremental(
     patchedObjects.push(prevObj);
   }
 
+  const patchedScene: Scene3D = {
+    ...prevRendered,
+    objects: patchedObjects,
+    ...(nextEval.base_right_angles !== undefined ? { base_right_angles: nextEval.base_right_angles } : {}),
+    ...(nextEval.base_given_angles !== undefined ? { base_given_angles: nextEval.base_given_angles } : {}),
+    ...(nextEval.equal_segment_marks !== undefined ? { equal_segment_marks: nextEval.equal_segment_marks } : {}),
+  };
+  const expOrig = explorationOriginSceneOf(nextEval) ?? origRawScene ?? null;
+  if (expOrig) {
+    registerExplorationOriginScene(patchedScene, expOrig);
+  }
   return {
-    scene: {
-      ...prevRendered,
-      objects: patchedObjects,
-      ...(nextEval.base_right_angles !== undefined ? { base_right_angles: nextEval.base_right_angles } : {}),
-      ...(nextEval.base_given_angles !== undefined ? { base_given_angles: nextEval.base_given_angles } : {}),
-      ...(nextEval.equal_segment_marks !== undefined ? { equal_segment_marks: nextEval.equal_segment_marks } : {}),
-    },
+    scene: patchedScene,
     expandedDirtyIds,
   };
 }

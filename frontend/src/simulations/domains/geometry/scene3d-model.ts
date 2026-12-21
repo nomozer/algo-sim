@@ -3767,8 +3767,30 @@ export function registerExactSceneOrigin(displayScene: Scene3D, exactScene: Scen
     if (hv) {
       _hybridViewByScene.set(displayScene as object, hv);
     }
+    const expOrig = _explorationOriginByScene.get(exactScene as object) ?? _explorationOriginByScene.get(rootExact as object);
+    if (expOrig) {
+      _explorationOriginByScene.set(displayScene as object, expOrig);
+    }
   }
   return displayScene;
+}
+
+const _explorationOriginByScene = new WeakMap<object, Scene3D>();
+
+export function registerExplorationOriginScene(exploredScene: Scene3D, originalScene: Scene3D): Scene3D {
+  if (exploredScene !== originalScene) {
+    const rootOrig = _explorationOriginByScene.get(originalScene as object) ?? originalScene;
+    _explorationOriginByScene.set(exploredScene as object, rootOrig);
+  }
+  return exploredScene;
+}
+
+export function explorationOriginSceneOf(scene: Pick<Scene3D, "objects"> | null | undefined): Scene3D | null {
+  if (!scene || typeof scene !== "object") return null;
+  const direct = _explorationOriginByScene.get(scene as object);
+  if (direct) return direct;
+  const exact = _exactSceneOrigin.get(scene as object);
+  return exact ? (_explorationOriginByScene.get(exact as object) ?? null) : null;
 }
 
 export function exactSceneOriginOf<T extends Pick<Scene3D, "objects">>(scene: T): T {
@@ -3812,6 +3834,13 @@ export function propagateSceneLineage(nextScene: Scene3D, prevScene: Scene3D, ex
     _hybridViewByScene.set(nextScene as object, prevHv);
     if (exactNextOverride) {
       _hybridViewByScene.set(exactNextOverride as object, prevHv);
+    }
+  }
+  const prevExpOrig = explorationOriginSceneOf(prevScene);
+  if (prevExpOrig) {
+    _explorationOriginByScene.set(nextScene as object, prevExpOrig);
+    if (exactNextOverride) {
+      _explorationOriginByScene.set(exactNextOverride as object, prevExpOrig);
     }
   }
   if (exactNextOverride) {

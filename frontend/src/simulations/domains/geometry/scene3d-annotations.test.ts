@@ -6,14 +6,17 @@
  * từ tên biến (`AB_length`) và không tự tính giá trị.
  */
 import { describe, expect, it } from "vitest";
+import advancedSamplesRaw from "../../../data/advanced-geometry-samples.json";
 import {
   attachHybridViewToScene, certifiedCuttingPlaneDistanceGivens, formatValueWithSymbolicUnit,
-  ghiChuGiaTriDung, phanTichToanHocCuaCanh, resolveSceneLengthUnit, type Scene3D,
+  ghiChuGiaTriDung, phanTichToanHocCuaCanh, registerExactSceneOrigin, resolveSceneLengthUnit, type Scene3D,
 } from "./scene3d-model";
+import { canonicalizeExplorationOverrides, evaluateExplorationScene, updateSubEntitiesIncremental } from "./scene3d-exploration";
+import { withSubEntities } from "./scene3d-subentities";
 import { MAU_VAI_TRO } from "./scene3d-roles";
 import { mauNhanChung } from "./scene3d-view";
 import {
-  annotationsAt, annotationAnchor, DEFAULT_ANNOTATION_VIEW, NEO_TOI_DA, placeAnnotationLabels, projectionWitnessesAt,
+  annotationsAt, annotationAnchor, DEFAULT_ANNOTATION_VIEW, givenQuantitiesSummary, NEO_TOI_DA, placeAnnotationLabels, projectionWitnessesAt,
   witnessesShown,
 } from "./scene3d-annotations";
 
@@ -750,5 +753,59 @@ describe("nhân chứng hình chiếu (review I1)", () => {
     const upperR = makeCone("Cho hình nón đỉnh K có chiều cao h = 8a và bán kính đáy R = 6a", "6a");
     expect(upperR.givenDimensions.find((x) => x.label === "Bán kính đáy")?.notation).toBe("R");
     expect(upperR.givenDimensions.find((x) => x.label === "Bán kính đáy")?.valueDisplay).toBe("6a");
+  });
+
+  it("hides stale given dimension labels on 3D canvas when exploration drag alters that edge while keeping unchanged edges and Study Dock givens intact", () => {
+    const sample = (advancedSamplesRaw as unknown as {
+      samples: Array<{ id: string; envelope: { scene3d: Scene3D; hybrid?: Record<string, unknown> } }>;
+    }).samples.find((s) => s.id === "chop-mat-cau-ngoai-tiep");
+    expect(sample).toBeTruthy();
+    const baseRaw = structuredClone(sample!.envelope.scene3d);
+    const hybridMeta = sample!.envelope.hybrid ?? {
+      source_provenance: [
+        { id: "sp1", fn: "regular_polygon", verified: true, args: { vertices: ["A", "B", "C", "D"], side: "4" }, quotes: ["đáy ABCD là hình vuông cạnh 4"] },
+        { id: "sp2", fn: "segment_length", verified: true, args: { segment: ["S", "A"], value: "4" }, quotes: ["SA = 4"] },
+      ],
+    };
+    attachHybridViewToScene(baseRaw, hybridMeta as Parameters<typeof attachHybridViewToScene>[1]);
+    const origDisp = withSubEntities(baseRaw);
+    attachHybridViewToScene(origDisp, hybridMeta as Parameters<typeof attachHybridViewToScene>[1]);
+
+    // Baseline unmodified scene shows both AB = 4 and SA = 4 on canvas
+    const lastStep = (origDisp.events?.length ?? 1) - 1;
+    const baseTexts = annotationsAt(origDisp, lastStep, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text);
+    expect(baseTexts).toContain("AB = 4");
+    expect(baseTexts).toContain("SA = 4");
+
+    // Drag base corner B outward (|AB| changes from 4 -> 5.5, |SA| stays 4)
+    const ovBase = canonicalizeExplorationOverrides(baseRaw, {}, "B", 5.5);
+    const dragBase = evaluateExplorationScene(baseRaw, ovBase);
+    expect(dragBase.ok).toBe(true);
+    expect(dragBase.scene).toBeTruthy();
+
+    // Test incremental fast path used by ExplorationScene3DHost during live drag
+    const inc = updateSubEntitiesIncremental(origDisp, dragBase.scene!, dragBase.dirtyIds ?? new Set(), baseRaw);
+    expect(inc).not.toBeNull();
+    registerExactSceneOrigin(inc!.scene, dragBase.scene!);
+    attachHybridViewToScene(inc!.scene, hybridMeta as Parameters<typeof attachHybridViewToScene>[1]);
+
+    const afterDragBaseTexts = annotationsAt(inc!.scene, lastStep, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text);
+    expect(afterDragBaseTexts).not.toContain("AB = 4");
+    expect(afterDragBaseTexts).toContain("SA = 4");
+
+    // Original Study Dock given summary (computed from unmodified origDisp) preserves original problem givens verbatim
+    const dockTexts = givenQuantitiesSummary(origDisp, lastStep).map((g) => g.text);
+    expect(dockTexts).toContain("AB = 4");
+    expect(dockTexts).toContain("SA = 4");
+
+    // Drag apex S upward (|SA| changes from 4 -> 6, |AB| stays 4)
+    const ovApex = canonicalizeExplorationOverrides(baseRaw, {}, "S", 6);
+    const dragApex = evaluateExplorationScene(baseRaw, ovApex);
+    expect(dragApex.ok).toBe(true);
+    const rebuiltApex = registerExactSceneOrigin(withSubEntities(dragApex.scene!), dragApex.scene!);
+    attachHybridViewToScene(rebuiltApex, hybridMeta as Parameters<typeof attachHybridViewToScene>[1]);
+    const afterDragApexTexts = annotationsAt(rebuiltApex, lastStep, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text);
+    expect(afterDragApexTexts).toContain("AB = 4");
+    expect(afterDragApexTexts).not.toContain("SA = 4");
   });
 });
