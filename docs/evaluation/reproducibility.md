@@ -5,7 +5,7 @@
 ## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
 
 <!-- Sync-locked by backend/tests/test_current_state_identity.py -->
-- **Product `CACHE_VERSION`:** `"183"` (`backend/app/main.py`, `frontend/vite.config.ts`; local `main` product HEAD `3dea17c21`, tooling sync `848f2bd7a`, not yet frozen — the last frozen candidate, `177`, used `"180"`)
+- **Product `CACHE_VERSION`:** `"183"` (`backend/app/main.py`, `frontend/vite.config.ts`; local `main` product HEAD `d06affc98` with `0` backend diff vs `3dea17c21`, repo research separation `bd87ce7eb`, not yet frozen — the last frozen candidate, `177`, used `"180"`)
 - **Registry Counts:** `len(_CHU_KY) = 12`, `len(_KIEU_DUNG) = 9`, `len(_KIEU_DO) = 7` (`app.simulation.semantic_program.ir_static_check`)
 
 | Candidate | Role | Commit / Tag | `CACHE_VERSION` | `measured_system` Hash | `cache_identity.lock.json` Hash |
@@ -45,4 +45,4 @@ git rev-parse "research-candidate-168^{}"
 ## 3. H-1 Independent Evaluation Integrity Boundary
 
 - **Status:** `INDEPENDENT_H1_VALIDATION = NOT_MEASURED`.
-- **Rules:** Never open or tune against the `94` sealed VMMU samples, never re-label internal non-dev corpora as external `H-1`, and pre-register both Configuration A (Release Default: `AxoV9 Q4_K_M`, `b2`, `v9_dict`, `v5_shipped`) and Configuration B (Research Opt-In: `P11-r2 Q5_K_M`, `p4`, `capability_dual_v10_r2`, `Rel98` / `ms_v1_scoped`) via [`README.md`](README.md) before any future external H-1 run.
+- **Rules:** Never open or tune against the `94` sealed VMMU samples, never re-label internal non-dev corpora as external `H-1`, and pre-register both Configuration A (Release Default: `AxoV9 Q4_K_M`, `b2`, `v9_dict`, `v5_shipped`) and Configuration B (Research Opt-In: `P11-r2 Q5_K_M`, `p4`, `capability_dual_v10_r2`, `Rel98` / `unified_rel98_consolidated`) via [`README.md`](README.md) before any future external H-1 run.
