@@ -8509,20 +8509,13 @@ def compile_proof_graph_to_scene3d(
             if matched_secs:
                 sec_id_m, sec_step, _sec_obj_m = max(matched_secs, key=lambda x: x[1])
                 has_exterior_ext = _plane_has_exterior_witness_at_step(oid, sec_step)
-                is_polyhedron_closed_polygon_section = (
-                    frame.polyhedron is not None
-                    and _sec_obj_m.get("type") == "section"
+                is_closed_polygon_section = (
+                    _sec_obj_m.get("type") == "section"
                     and _sec_obj_m.get("closed", True) is not False
                 )
-                has_perp_witness_on_plane_at_sec = any(
-                    (so_w.get("perpendicular_witness") or {}).get("on") == oid
-                    and obj_creation_step.get(str(so_w.get("id")), obj_first_step.get(str(so_w.get("id")), -1)) >= sec_step
-                    for so_w in scene_objs
-                )
                 if (
-                    is_polyhedron_closed_polygon_section
+                    is_closed_polygon_section
                     and not has_exterior_ext
-                    and not has_perp_witness_on_plane_at_sec
                     and first_step < sec_step
                 ):
                     hide_after = sec_step - 1
