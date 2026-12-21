@@ -3174,6 +3174,7 @@ def test_root_cause_curved_spheres_non_collinear_radius_silhouette_and_symbol_si
     import math
     from fractions import Fraction
     from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+    from app.simulation.geometry_functions import construction_continuity as CC
 
     def _to_f(v):
         return [float(Fraction(str(x))) for x in v]
@@ -3251,7 +3252,9 @@ def test_root_cause_curved_spheres_non_collinear_radius_silhouette_and_symbol_si
         assert "(Σ)" in ev0_txt and "(S)" not in ev0_txt, ev0_txt
         pl_p = sig_objs["pl_P"]
         assert pl_p.get("surface_role") == "CUTTING_PLANE", pl_p
-        assert "sph_main" in (pl_p.get("depends") or ()), pl_p
+        assert CC.validate_construction_continuity(sig_s3) == [], sig_s3
+        sec_circles = [o for o in sig_objs.values() if o.get("type") == "circle3"]
+        assert any("sph_main" in (c.get("depends") or ()) and "pl_P" in (c.get("depends") or ()) for c in sec_circles), sec_circles
 
 
 

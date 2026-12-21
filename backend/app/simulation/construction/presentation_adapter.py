@@ -541,15 +541,6 @@ def _scene_object_from_construction_obj(
                 base["surface_role"] = "CUTTING_PLANE"
                 if "CONSTRUCT_CUTTING_OBJECT" not in (base.get("formation_roles") or ()):
                     base["formation_roles"] = [*(base.get("formation_roles") or ()), "CONSTRUCT_CUTTING_OBJECT"]
-                for in_other in (nd_pl.input_object_ids or ()):
-                    if (
-                        in_other != obj.object_id
-                        and in_other in proof_graph.objects
-                        and proof_graph.objects[in_other].origin == "GIVEN_OBJECT"
-                        and proof_graph.objects[in_other].object_kind in ("sphere3", "curved_solid3")
-                        and in_other not in base["depends"]
-                    ):
-                        base["depends"].append(in_other)
                 break
     elif obj.object_kind == "solid" and isinstance(val, S.Polyhedron):
         base["render"] = "mesh"
