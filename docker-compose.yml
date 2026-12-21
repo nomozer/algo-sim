@@ -59,6 +59,8 @@ services:
       AXO_MODEL2_POLICY_STALL_EXPANSIONS: ${AXO_MODEL2_POLICY_STALL_EXPANSIONS:-24}
       AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS: ${AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS:-1}
       AXO_CONSTRUCTION_ROUTES: ${AXO_CONSTRUCTION_ROUTES:-off}
+      # Controlled VACL activation (`isolated_test` default; `off` instant rollback):
+      VACL_MODE: ${VACL_MODE:-isolated_test}
       # Telemetry chẩn đoán route ngữ nghĩa — THỤ ĐỘNG, mặc định tắt.
       SEMANTIC_TELEMETRY: ${SEMANTIC_TELEMETRY:-0}
       # NẠP LẠI KHI SỬA MÃ. Mặc định TẮT — `--reload` là cho máy lập trình.

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import json
+import os
 import re
 import unicodedata
 from typing import Any
@@ -93,8 +94,17 @@ _PHONE_RE = re.compile(r"(?:\+84|0)(?:\d[\s.-]?){8,10}\d\b")
 _CCCD_RE = re.compile(r"\b\d{12}\b")
 _JWT_OR_KEY_RE = re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|\bsk-[A-Za-z0-9]{16,}\b")
 
-#: Process-isolated default server HMAC secret used strictly for server-issued receipt verification tests.
+#: Fallback server HMAC secret for local/test receipt signing when ALGOSIM_VACL_SECRET / ALGOSIM_OTP_SECRET is unset.
 _SERVER_RECEIPT_SECRET = b"axo-ss2-vacl-server-provenance-key-v1"
+
+
+def _resolve_server_receipt_secret(explicit_secret: bytes | None = None) -> bytes:
+    if explicit_secret is not None:
+        return explicit_secret
+    env_secret = (os.environ.get("ALGOSIM_VACL_SECRET") or os.environ.get("ALGOSIM_OTP_SECRET") or "").strip()
+    if env_secret:
+        return env_secret.encode("utf-8")
+    return _SERVER_RECEIPT_SECRET
 
 
 def canonical_json_bytes(obj: Any) -> bytes:
@@ -111,12 +121,13 @@ def normalize_vi_text_key(text: str) -> str:
     return s.rstrip(". ").lower()
 
 
-def sign_server_receipt(payload: dict[str, Any], *, secret: bytes = _SERVER_RECEIPT_SECRET) -> str:
+def sign_server_receipt(payload: dict[str, Any], *, secret: bytes | None = None) -> str:
     """Sign a canonical server verification / eligibility payload so client forgeries fail verification."""
-    return hmac.new(secret, canonical_json_bytes(payload), hashlib.sha256).hexdigest()
+    key = _resolve_server_receipt_secret(secret)
+    return hmac.new(key, canonical_json_bytes(payload), hashlib.sha256).hexdigest()
 
 
-def verify_server_receipt(payload: dict[str, Any], signature: str, *, secret: bytes = _SERVER_RECEIPT_SECRET) -> bool:
+def verify_server_receipt(payload: dict[str, Any], signature: str, *, secret: bytes | None = None) -> bool:
     expected = sign_server_receipt(payload, secret=secret)
     return hmac.compare_digest(expected, str(signature or ""))
 

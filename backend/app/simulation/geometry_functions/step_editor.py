@@ -2946,6 +2946,50 @@ def execute_step_edit(
     before_digest = _scene_digest(before_snapshot)
     existing_overrides = dict(step_overrides or {})
 
+    # ── Stage 0: Explicit step deletion guard against downstream dependencies ──
+    _del_norm = _normalize_vi_math(edited_instruction).lower()
+    if _del_norm and re.match(
+        r"^(?:xóa|xoá|bỏ|loại\s+bỏ|hủy|huỷ)\s+(?:bước|đối\s+tượng|điểm|đoạn|đường|mặt\s+phẳng|hình)\b",
+        _del_norm,
+    ):
+        del_graph = build_construction_dependency_graph(
+            before_snapshot,
+            target_ids=target_ids,
+            step_id=step_id,
+            step_index=step_index,
+            absorbed_ids=absorbed_ids,
+        )
+        del_objs = {o["id"]: o for o in (before_snapshot.get("objects") or ()) if isinstance(o, dict) and o.get("id")}
+        del_tids = [str(t).strip() for t in (target_ids or ()) if str(t).strip() in del_objs]
+        if not del_tids:
+            f_steps_del = (before_snapshot.get("formation") or {}).get("steps") or []
+            if 0 <= step_index < len(f_steps_del):
+                del_tids = [
+                    str(oid)
+                    for oid in (f_steps_del[step_index].get("created_ids") or f_steps_del[step_index].get("focus_ids") or ())
+                    if str(oid) in del_objs and del_objs[str(oid)].get("type") != "quantity"
+                ]
+        del_scope = set(del_tids) | {str(a).strip() for a in (absorbed_ids or ()) if str(a).strip()}
+        blocked_dependents: list[str] = []
+        obj_nodes = del_graph.get("object_nodes") or {}
+        for tid in del_tids:
+            for consumer_id in (obj_nodes.get(tid) or {}).get("consumers") or ():
+                if consumer_id not in del_scope and consumer_id not in blocked_dependents:
+                    blocked_dependents.append(str(consumer_id))
+        if blocked_dependents:
+            raise StepEditRefusal(
+                "MISSING_DEPENDENCY",
+                "dependency_analysis",
+                f"Không thể xóa bước này vì các đối tượng sau đang phụ thuộc vào bước dựng: {', '.join(blocked_dependents)}.",
+                details={"target_ids": del_tids, "blocked_dependents": blocked_dependents},
+            )
+        raise StepEditRefusal(
+            "STEP_DELETION_NOT_SUPPORTED",
+            "planner",
+            "Không thể xóa trực tiếp bước dựng; hãy chỉnh sửa lại phép dựng hợp lệ.",
+            details={"target_ids": del_tids},
+        )
+
     # ── Stage 1: Parse Edited Vietnamese Step & Typed Facts Transformation ─────
     t0 = time.perf_counter()
     parsed_new = parse_vietnamese_construction_step(edited_instruction)

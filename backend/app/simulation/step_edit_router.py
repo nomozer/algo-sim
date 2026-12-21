@@ -42,6 +42,8 @@ from app.simulation.geometry_functions.step_editor import (
     StepEditRefusal,
     parse_vietnamese_construction_step,
 )
+from app.simulation.construction.vacl import resolve_vacl_mode
+from app.simulation.construction.vacl.runtime import get_vacl_runtime
 
 router = APIRouter(prefix="/api/simulation", tags=["simulation-step-edit"])
 
@@ -299,6 +301,31 @@ class FeedbackApproveRequest(BaseModel):
     reviewer_note: str | None = Field(default=None, max_length=500)
 
 
+class VaclB7bEditFeedbackRequest(BaseModel):
+    problem_id: str = Field(..., min_length=1, max_length=128)
+    problem_text: str = Field(..., min_length=1, max_length=4000)
+    raw_facts_payload: dict[str, Any]
+    step_id: str | None = Field(default=None, max_length=80)
+    edited_instruction: str = Field(..., min_length=1, max_length=4000)
+    structural_family: str = Field(default="polyhedral", max_length=64)
+    revision_id: str = Field(default="rev-1", max_length=64)
+    method_cost_comparison: str | None = Field(default="strict_better", max_length=32)
+    client_payload: dict[str, Any] | None = None
+
+
+class VaclCycleRunRequest(BaseModel):
+    epochs: int = Field(default=4, ge=1, le=20)
+    lr: float = Field(default=0.012, gt=0.0, le=0.5)
+    anchor_lambda: float = Field(default=0.02, ge=0.0, le=10.0)
+    feedback_upweight: float = Field(default=2.0, gt=0.0, le=20.0)
+    allow_promote: bool = True
+
+
+class VaclRollbackRequest(BaseModel):
+    trigger_code: str = Field(default="VERIFICATION_REGRESSION", max_length=64)
+    detail: str = Field(default="Admin-triggered controlled VACL rollback.", max_length=500)
+
+
 def _assert_verified_step_edit_result(result: dict[str, Any]) -> None:
     """Enforce explicit positive validation, continuity, and target presence before DB commit."""
     if result.get("status") != "committed":
@@ -412,6 +439,7 @@ def _execute_locked_step_edit(
     response: Response,
     db: Session,
     owner_scope: str,
+    actor: User | None = None,
 ) -> dict[str, Any] | JSONResponse:
     stmt = select(StepEditSessionRecord).where(
         StepEditSessionRecord.owner_scope == owner_scope,
@@ -575,6 +603,24 @@ def _execute_locked_step_edit(
             execution_result={"status": "rolled_back", "error_code": error_code, "learner_error": learner_error},
         )
         db.commit()
+        vacl_ing = get_vacl_runtime().ingest_live_step_edit(
+            feedback_id=fb.feedback_id,
+            revision_id=revision_id,
+            problem_id=req.problem_key or problem_group_key,
+            problem_group_key=problem_group_key,
+            step_id=req.step_id,
+            previous_instruction=req.previous_instruction,
+            edited_instruction=req.edited_instruction,
+            actor_role=str(getattr(actor, "role", None) or "teacher"),
+            actor_id=str(getattr(actor, "id", None) or owner_scope),
+            validation_passed=False,
+            premise_preserved=True,
+            edit_semantic_class="GEOMETRICALLY_INVALID_REFUSED",
+            error_code=error_code,
+            learner_error=learner_error,
+            before_scene_digest=before_digest,
+            target_ids=list(req.target_ids),
+        )
         if req.client_seq is not None:
             seq_key = (owner_scope, req.session_id)
             with _SESSION_LOCKS_GUARD:
@@ -598,6 +644,7 @@ def _execute_locked_step_edit(
                 "llm_calls": 0,
                 "quota_charged": False,
                 "details": details,
+                "vacl_ingestion": vacl_ing,
             },
         )
 
@@ -687,6 +734,39 @@ def _execute_locked_step_edit(
     fb_exe = json.loads(fb.execution_result_json or "{}")
     edit_semantic_class = fb_exe.get("edit_semantic_class", "METHOD_EQUIVALENT_VALID")
     premise_preserved = fb.dataset_eligibility != "INELIGIBLE_PREMISE_MUTATED"
+    vacl_ing = get_vacl_runtime().ingest_live_step_edit(
+        feedback_id=fb.feedback_id,
+        revision_id=revision_id,
+        problem_id=req.problem_key or problem_group_key,
+        problem_group_key=problem_group_key,
+        step_id=req.step_id,
+        previous_instruction=req.previous_instruction,
+        edited_instruction=req.edited_instruction,
+        actor_role=str(getattr(actor, "role", None) or "teacher"),
+        actor_id=str(getattr(actor, "id", None) or owner_scope),
+        validation_passed=True,
+        premise_preserved=premise_preserved,
+        edit_semantic_class=edit_semantic_class,
+        before_scene_digest=result["before_scene_digest"],
+        after_scene_digest=result["after_scene_digest"],
+        registry_operations=list(result.get("registry_operations") or ()),
+        target_ids=list(req.target_ids),
+    )
+    conflict_ids = list(vacl_ing.get("conflicting_feedback_ids") or ())
+    if conflict_ids:
+        fb.dataset_eligibility = "CONFLICT_QUARANTINED"
+        prior_rows = (
+            db.execute(
+                select(VerifiedStepFeedbackRecord).where(
+                    VerifiedStepFeedbackRecord.feedback_id.in_(conflict_ids)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for pr in prior_rows:
+            pr.dataset_eligibility = "CONFLICT_QUARANTINED"
+            pr.updated_at = _now()
     dep_to_persist["_head_feedback_id"] = fb.feedback_id
     dep_to_persist["_head_response_meta"] = {
         "mode": result["mode"],
@@ -704,6 +784,7 @@ def _execute_locked_step_edit(
         "before_scene_digest": result["before_scene_digest"],
         "after_scene_digest": result["after_scene_digest"],
         "stage_timings_ms": result["stage_timings_ms"],
+        "vacl_ingestion": vacl_ing,
     }
     session_row.dependency_graph_json = json.dumps(dep_to_persist, ensure_ascii=False, sort_keys=True)
     session_row.revision_count = next_version
@@ -748,6 +829,7 @@ def _execute_locked_step_edit(
         "before_scene_digest": result["before_scene_digest"],
         "after_scene_digest": result["after_scene_digest"],
         "stage_timings_ms": resp_timings,
+        "vacl_ingestion": vacl_ing,
         "llm_calls": 0,
         "quota_charged": False,
     }
@@ -895,12 +977,12 @@ def edit_construction_step(
     mw_err = _assert_single_worker_runtime()
     if mw_err is not None:
         return mw_err
-    _, owner_scope = _require_step_editor_actor(db, algosim_session)
+    actor, owner_scope = _require_step_editor_actor(db, algosim_session)
     # Close any implicit read snapshot from cookie lookup before waiting on the per-session lock.
     db.rollback()
     with _get_session_lock(owner_scope, req.session_id):
         # Re-verify session and role/status inside lock to prevent mid-request revocation races.
-        _require_step_editor_actor(db, algosim_session)
+        actor, owner_scope = _require_step_editor_actor(db, algosim_session)
         if _is_request_cancelled(owner_scope, req.session_id, req.client_request_id):
             return _cancelled_or_superseded_response("EDIT_CANCELLED", "Đã hủy lượt chỉnh sửa đang chạy.")
         try:
@@ -924,7 +1006,7 @@ def edit_construction_step(
                             latest_client_seq=latest_seq,
                         )
 
-            return _execute_locked_step_edit(req, response, db, owner_scope)
+            return _execute_locked_step_edit(req, response, db, owner_scope, actor=actor)
         except IntegrityError:
             db.rollback()
             return _concurrent_conflict_response()
@@ -1196,11 +1278,130 @@ def feedback_status_endpoint(
     algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
     x_axo_client_session: str | None = Header(default=None, alias="X-Axo-Client-Session"),
 ):
-    """Report feedback readiness and honest local model status (MODEL_NOT_TRAINED)."""
+    """Report feedback readiness, honest local parser model status, and controlled VACL status."""
     response.headers["Cache-Control"] = "no-store"
     actor, owner_scope = _require_step_editor_actor(db, algosim_session, allow_during_maintenance=True)
     effective_scope = None if actor.role == "admin" else owner_scope
-    return get_feedback_system_status(db, owner_scope=effective_scope)
+    base = get_feedback_system_status(db, owner_scope=effective_scope)
+    base["vacl"] = get_vacl_runtime().status_snapshot()
+    return base
+
+
+def _require_vacl_admin(
+    db: Session,
+    session_cookie: str | None,
+    *,
+    allow_during_maintenance: bool = False,
+) -> tuple[User, str]:
+    actor, owner_scope = _require_step_editor_actor(
+        db,
+        session_cookie,
+        allow_during_maintenance=allow_during_maintenance,
+    )
+    if actor.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Chỉ Quản trị viên mới có quyền vận hành chu kỳ cải thiện, kiểm toán hoặc rollback VACL.",
+        )
+    return actor, owner_scope
+
+
+@router.get("/vacl/status")
+def vacl_status_endpoint(
+    response: Response,
+    db: Session = Depends(get_db),
+    algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
+):
+    """Return 5-state controlled VACL operational status (Teacher/Admin read-only)."""
+    response.headers["Cache-Control"] = "no-store"
+    _require_step_editor_actor(db, algosim_session, allow_during_maintenance=True)
+    return get_vacl_runtime().status_snapshot()
+
+
+@router.get("/vacl/audit")
+def vacl_audit_endpoint(
+    response: Response,
+    limit: int = 50,
+    db: Session = Depends(get_db),
+    algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
+):
+    """Return full zero-PII VACL provenance ledger (Admin only)."""
+    response.headers["Cache-Control"] = "no-store"
+    _require_vacl_admin(db, algosim_session, allow_during_maintenance=True)
+    return get_vacl_runtime().audit_ledger(limit=limit)
+
+
+@router.post("/vacl/feedback/b7b-edit")
+def vacl_b7b_edit_feedback_endpoint(
+    req: VaclB7bEditFeedbackRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+    algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
+):
+    """Submit a verified B7b step correction for 98D preference extraction and VACL curation (Teacher/Admin only)."""
+    response.headers["Cache-Control"] = "no-store"
+    actor, _ = _require_step_editor_actor(db, algosim_session)
+    if resolve_vacl_mode() == "off":
+        raise HTTPException(status_code=503, detail="VACL đang ở trạng thái tắt (VACL_MODE=off).")
+    res = get_vacl_runtime().ingest_verified_b7b_edit(
+        problem_id=req.problem_id,
+        problem_text=req.problem_text,
+        raw_facts_payload=req.raw_facts_payload,
+        step_id=req.step_id,
+        edited_instruction=req.edited_instruction,
+        actor_role=actor.role,
+        actor_id=str(actor.id),
+        structural_family=req.structural_family,
+        revision_id=req.revision_id,
+        method_cost_comparison=req.method_cost_comparison,
+        client_payload=req.client_payload,
+    )
+    if res.get("reason") in ("FORGED_VERIFICATION_RECEIPT", "UNAUTHORIZED_ROLE"):
+        raise HTTPException(status_code=403, detail=str(res.get("reason")))
+    return res
+
+
+@router.post("/vacl/cycles/run")
+def vacl_run_cycle_endpoint(
+    req: VaclCycleRunRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+    algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
+):
+    """Run one controlled isolated VACL training + Champion-vs-Challenger evaluation cycle (Admin only)."""
+    response.headers["Cache-Control"] = "no-store"
+    _require_vacl_admin(db, algosim_session)
+    if resolve_vacl_mode() == "off":
+        raise HTTPException(status_code=503, detail="VACL đang ở trạng thái tắt (VACL_MODE=off).")
+    res = get_vacl_runtime().run_improvement_cycle(
+        epochs=req.epochs,
+        lr=req.lr,
+        anchor_lambda=req.anchor_lambda,
+        feedback_upweight=req.feedback_upweight,
+        allow_promote=req.allow_promote,
+    )
+    if not res.get("executed"):
+        raise HTTPException(status_code=422, detail=str(res.get("reason") or "VACL_CYCLE_NOT_EXECUTED"))
+    return res
+
+
+@router.post("/vacl/rollback")
+def vacl_rollback_endpoint(
+    req: VaclRollbackRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+    algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
+):
+    """Roll back the isolated VACL active model to previous_qualified / research_baseline (Admin only)."""
+    response.headers["Cache-Control"] = "no-store"
+    _require_vacl_admin(db, algosim_session)
+    try:
+        return get_vacl_runtime().rollback_active(
+            trigger_code=req.trigger_code,
+            detail=req.detail,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 
 from app.simulation.construction.router import router as construction_router  # noqa: E402

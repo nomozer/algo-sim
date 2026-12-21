@@ -57,6 +57,7 @@ graphify-out/
 
 # Local pytest scratch / telemetry / JUnit XML outputs (never commit)
 backend/.tmp/
+backend/data/vacl_state/
 backend/junit*.xml
 backend/pytest_session_telemetry.json
 

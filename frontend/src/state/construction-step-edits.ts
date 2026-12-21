@@ -68,6 +68,38 @@ export interface StepEditValidationResult {
   continuity?: { passed?: boolean; issues?: unknown[] } | null;
 }
 
+export interface VaclIngestionMetadata {
+  active: boolean;
+  vacl_mode: string;
+  ingested: boolean;
+  feedback_id?: string;
+  verification_id?: string;
+  receipt_id?: string;
+  classification?: string;
+  eligibility_status?: string;
+  curation_status?: string;
+  conflicting_feedback_ids?: string[];
+  negative_fixture_recorded?: boolean;
+}
+
+export interface VaclRuntimeStatus {
+  vacl_core_version: string;
+  vacl_mode: string;
+  supported_modes: string[];
+  states: {
+    vacl_activated: boolean;
+    feedback_accepted_successfully: boolean;
+    verified_improvement_achieved: boolean;
+    candidate_promoted_to_isolated_registry: boolean;
+    candidate_promoted_to_production_runtime: boolean;
+    continual_learning_research_confirmed: boolean;
+  };
+  feedback_intake: Record<string, unknown>;
+  improvement_cycle: Record<string, unknown>;
+  runtime_promotion: Record<string, unknown>;
+  research_effectiveness: Record<string, unknown>;
+}
+
 export interface StepEditSubmitSuccess {
   status: "committed";
   mode: string;
@@ -90,6 +122,7 @@ export interface StepEditSubmitSuccess {
   dependency_summary: StepEditDependencySummary;
   validation_result?: StepEditValidationResult | null;
   stage_timings_ms: Record<string, number>;
+  vacl_ingestion?: VaclIngestionMetadata | null;
   llm_calls: number;
   quota_charged: boolean;
 }
@@ -774,6 +807,7 @@ export async function approveVerifiedStepFeedback(
   feedbackId: string,
   approved: boolean,
   reviewerNote?: string,
+  promoteToTraining: boolean = false,
 ): Promise<boolean> {
   if (!feedbackId) return false;
   try {
@@ -786,12 +820,27 @@ export async function approveVerifiedStepFeedback(
       },
       body: JSON.stringify({
         approved,
-        promote_to_training: approved,
+        promote_to_training: approved && promoteToTraining,
         reviewer_note: reviewerNote ?? null,
       }),
     });
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+export async function fetchVaclStatus(signal?: AbortSignal): Promise<VaclRuntimeStatus | null> {
+  try {
+    const res = await fetch("/api/simulation/vacl/status", {
+      method: "GET",
+      credentials: "include",
+      signal,
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as VaclRuntimeStatus;
+    return data && typeof data.vacl_mode === "string" ? data : null;
+  } catch {
+    return null;
   }
 }

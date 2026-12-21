@@ -238,8 +238,10 @@ def test_ecq_balanced_replay_parity_and_production_defaults_preserved():
     pol = VACLSchedulerPolicy(policy_id="chk", policy_role="TEST_QUALIFICATION_POLICY", min_unique_groups=3, min_distinct_families=2, min_novel_groups_since_last_train=2, cooldown_seconds=5.0)
     assert pol.max_replay_groups is None and pol.preserve_rel98_replay_balance is True
 
-    assert DEFAULT_VACL_MODE == "off"
-    assert resolve_vacl_mode(None) == "off"
+    assert DEFAULT_VACL_MODE == "isolated_test"
+    assert resolve_vacl_mode(None) == "isolated_test"
+    assert resolve_vacl_mode("off") == "off"
+    assert resolve_vacl_mode("invalid_mode") == "off"
     assert_cache_policy_at_least("176")
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"

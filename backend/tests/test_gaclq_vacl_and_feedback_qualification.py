@@ -757,8 +757,10 @@ def test_gaclq_s12_s13_precondition_gate_five_states_and_frozen_invariants(
         assert handle.weights_sha256 == FROZEN_REL98_WEIGHTS_SHA256
 
     # Frozen production & research baseline invariants preserved
-    assert DEFAULT_VACL_MODE == "off"
-    assert resolve_vacl_mode(None) == "off"
+    assert DEFAULT_VACL_MODE == "isolated_test"
+    assert resolve_vacl_mode(None) == "isolated_test"
+    assert resolve_vacl_mode("off") == "off"
+    assert resolve_vacl_mode("invalid_mode") == "off"
     assert_cache_policy_at_least("176")
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
