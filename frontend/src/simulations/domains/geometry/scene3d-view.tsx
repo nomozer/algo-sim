@@ -12595,10 +12595,9 @@ export function Scene3DWorkspace({
             });
           }
           const certDaCoChu = dauChungNhanDaCoChu(builtObjMapRef.current.values());
-          const doanBuocCert = doanDaVe(seDung);
-          const desiredMarkers = chonDauChungNhan(
-            resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc }), existingInlinePerps, certDaCoChu,
-          );
+          const doanBuocCert = doanDaVe(seDungHieuLuc);
+          const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDungHieuLuc, { stepIndex: buoc });
+          const desiredMarkers = chonDauChungNhan(certRightMarkers, existingInlinePerps, certDaCoChu);
           const byName = new Map(existingCerts.map((c) => [c.name, c]));
           const desiredTicks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc);
           const tickByName = new Map(existingTicks.map((c) => [c.name, c]));
@@ -12762,7 +12761,7 @@ export function Scene3DWorkspace({
             }
             if (allOk) {
               if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
-                (window as any).__geo3d_certified_right_angle_ids = desiredMarkers.map((m) => m.id);
+                (window as any).__geo3d_certified_right_angle_ids = certRightMarkers.map((m) => m.id);
               }
               patchedCertInPlace = true;
             }

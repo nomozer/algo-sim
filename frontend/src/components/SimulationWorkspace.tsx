@@ -512,6 +512,11 @@ interface ExplorationScene3DHostProps extends Scene3DWorkspaceBaseProps {
   clearPreviewRef: MutableRefObject<(() => void) | null>;
   previewActiveRef: MutableRefObject<boolean>;
   onExplorationCommitParent: (objectId: string, value: number | [number, number, number]) => void;
+  viewerKey: string;
+  viewerBoundaryResetKey: string;
+  onBoundaryCatch: () => void;
+  onBoundaryRecover: () => void;
+  boundaryFallback: ComponentProps<typeof ErrorBoundary>["fallback"];
 }
 
 /**
@@ -535,6 +540,13 @@ const ExplorationScene3DHost = memo(function ExplorationScene3DHost({
   clearPreviewRef,
   previewActiveRef,
   onExplorationCommitParent,
+  viewerKey,
+  viewerBoundaryResetKey,
+  onBoundaryCatch,
+  onBoundaryRecover,
+  boundaryFallback,
+  sceneIdentityKey,
+  initialCameraPose,
   ...sceneProps
 }: ExplorationScene3DHostProps) {
   const [explorationPreview, setExplorationPreview] = useState<ExplorationOverrides | null>(null);
@@ -652,16 +664,29 @@ const ExplorationScene3DHost = memo(function ExplorationScene3DHost({
   }, []);
 
   return (
-    <Scene3DWorkspace
-      {...sceneProps}
-      scene={renderedExploration.disp}
-      explorationDirtyIds={renderedExploration.dirtyIds}
-      explorationTopologySig={renderedExploration.topoSig}
-      isExplorationScene={explorationHistory.isModified || explorationPreview !== null}
-      onExplorationPreview={handleExplorationPreview}
-      onExplorationCommit={handleExplorationCommit}
-      onExplorationCancel={handleExplorationCancel}
-    />
+    <ErrorBoundary
+      mien="scene3d-viewer"
+      resetKey={viewerBoundaryResetKey}
+      autoRetryMax={2}
+      autoRetryDelayMs={180}
+      onCatch={onBoundaryCatch}
+      onRecover={onBoundaryRecover}
+      fallback={boundaryFallback}
+    >
+      <Scene3DWorkspace
+        key={viewerKey}
+        {...sceneProps}
+        sceneIdentityKey={sceneIdentityKey}
+        initialCameraPose={initialCameraPose}
+        scene={renderedExploration.disp}
+        explorationDirtyIds={renderedExploration.dirtyIds}
+        explorationTopologySig={renderedExploration.topoSig}
+        isExplorationScene={explorationHistory.isModified || explorationPreview !== null}
+        onExplorationPreview={handleExplorationPreview}
+        onExplorationCommit={handleExplorationCommit}
+        onExplorationCancel={handleExplorationCancel}
+      />
+    </ErrorBoundary>
   );
 });
 
@@ -2886,19 +2911,17 @@ export function AxoWorkspaceV62({
                 />
               </div>
             ) : (
-              <ErrorBoundary
-                mien="scene3d-viewer"
-                resetKey={`${problemSnapshotKey}|${viewerMountGen}|${webglStageAttempt}`}
-                autoRetryMax={2}
-                autoRetryDelayMs={180}
-                onCatch={() => {
+              <ExplorationScene3DHost
+                viewerKey={`scene3d-${viewerMountGen}-${webglStageAttempt}`}
+                viewerBoundaryResetKey={`${problemSnapshotKey}|${viewerMountGen}|${webglStageAttempt}`}
+                onBoundaryCatch={() => {
                   if (boundaryRecoveryStartedAtRef.current === null) {
                     boundaryRecoveryStartedAtRef.current = Date.now();
                   }
                   setSavedCameraPose((prev) => latestCameraPoseRef.current ?? prev);
                   setViewerBoundaryCrashed(true);
                 }}
-                onRecover={() => {
+                onBoundaryRecover={() => {
                   if (boundaryRecoveryStartedAtRef.current !== null) {
                     pendingBoundaryRecoveredMsRef.current = Math.max(
                       0,
@@ -2908,7 +2931,7 @@ export function AxoWorkspaceV62({
                   }
                   setViewerBoundaryCrashed(false);
                 }}
-                fallback={(thuLai, { retryCount, isAutoRetrying }) => (
+                boundaryFallback={(thuLai, { retryCount, isAutoRetrying }) => (
                   <div className="geo3d-recovery-center-wrap">
                     <AxoViewerRecoverySurface
                       state={{
@@ -2930,10 +2953,7 @@ export function AxoWorkspaceV62({
                     />
                   </div>
                 )}
-              >
-                <ExplorationScene3DHost
-                  key={`scene3d-${viewerMountGen}-${webglStageAttempt}`}
-                  sceneKhung={sceneKhung}
+                sceneKhung={sceneKhung}
                   day={day}
                   baseTopoSig={baseTopoSig}
                   invalidSceneReason={invalidSceneReason}
@@ -3033,7 +3053,6 @@ export function AxoWorkspaceV62({
                       />
                     }
                   />
-              </ErrorBoundary>
             )}
           </div>
 

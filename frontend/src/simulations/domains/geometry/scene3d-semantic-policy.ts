@@ -14998,22 +14998,7 @@ interface CachedPedPlanEntry {
   sig: string;
 }
 
-const _sceneCacheSigMap = new WeakMap<
-  Scene3D,
-  { objRef: readonly SceneObject[]; evRef: readonly SceneEvent[]; len: number; evLen: number; sig: string }
->();
-
 function sceneCacheSignature(scene: Scene3D): string {
-  const hit = _sceneCacheSigMap.get(scene);
-  if (
-    hit
-    && hit.objRef === scene.objects
-    && hit.evRef === scene.events
-    && hit.len === scene.objects.length
-    && hit.evLen === scene.events.length
-  ) {
-    return hit.sig;
-  }
   const objSig = scene.objects
     .map((o) => {
       const coord = o.xyz ?? o.center ?? o.anchor ?? o.point ?? o.point_a ?? o.endpoints?.[0];
@@ -15025,15 +15010,7 @@ function sceneCacheSignature(scene: Scene3D): string {
     .map((ev) => `${ev.step_index}:${ev.action}:${ev.object ?? ""}:${(ev.objects ?? []).join(",")}`)
     .join(";");
   const dynSig = `dyn:${isDynamicPlannerScene(scene) ? 1 : 0}:${scene.formation?.steps?.length ?? 0}`;
-  const sig = `${scene.objects.length}|${scene.events.length}|${dynSig}|${objSig}#${evSig}`;
-  _sceneCacheSigMap.set(scene, {
-    objRef: scene.objects,
-    evRef: scene.events,
-    len: scene.objects.length,
-    evLen: scene.events.length,
-    sig,
-  });
-  return sig;
+  return `${scene.objects.length}|${scene.events.length}|${dynSig}|${objSig}#${evSig}`;
 }
 
 const _pedPlanCache = new WeakMap<Scene3D, CachedPedPlanEntry>();
