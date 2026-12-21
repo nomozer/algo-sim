@@ -4340,7 +4340,7 @@ export function datCoGocVuong(
     // Chỉ XOAY (độ sâu tâm nhìn, cỡ khung và vị trí cha không đổi) ⇒ giữ cỡ world đã đặt: không ghi toạ độ mới.
     const e = node.parent?.matrixWorld.elements;
     const khoaCo = doSauTam === null ? null
-      : `${doSauTam.toFixed(6)}|${hCss}|${e ? [e[12], e[13], e[14]].map((x) => x.toFixed(6)).join(",") : ""}`;
+      : `${doSauTam.toFixed(6)}|${hCss}|${e ? [e[12], e[13], e[14]].map((x) => x.toFixed(6)).join(",") : ""}|${d.foot[0].toFixed(5)},${d.foot[1].toFixed(5)},${d.foot[2].toFixed(5)}|${d.s0.toFixed(5)}`;
     if (khoaCo !== null && node.userData.khoaCoGocVuong === khoaCo) continue;
     node.userData.khoaCoGocVuong = khoaCo;
     const doSau = -chan.set(...d.foot).applyMatrix4(node.parent?.matrixWorld ?? DONG_NHAT_MT)
@@ -5871,6 +5871,9 @@ function patchSceneObjectInPlace(
           footVec[2] + s * (uUnit[2] + vUnit[2]),
         ] as Vec3;
         perpMarker.userData.scaledAtDepth = undefined;
+        perpMarker.userData.khoaCoGocVuong = undefined;
+        perpMarker.scale.setScalar(1);
+        perpMarker.position.set(0, 0, 0);
         if (prevGv) {
           prevGv.foot = footVec;
           prevGv.u = uUnit;
@@ -5928,6 +5931,9 @@ function patchSceneObjectInPlace(
       planePerpMarker.userData.foot = fP;
       planePerpMarker.userData.corner = p11;
       planePerpMarker.userData.scaledAtDepth = undefined;
+      planePerpMarker.userData.khoaCoGocVuong = undefined;
+      planePerpMarker.scale.setScalar(1);
+      planePerpMarker.position.set(0, 0, 0);
       const prevGvP = planePerpMarker.userData?.gocVuongDonVi as GocVuongDonVi | undefined;
       if (prevGvP) {
         prevGvP.foot = fP;
@@ -12633,6 +12639,8 @@ export function Scene3DWorkspace({
               certLine.userData.foot = m.foot;
               certLine.userData.corner = p11;
               certLine.userData.scaledAtDepth = undefined;
+              certLine.userData.khoaCoGocVuong = undefined;
+              certLine.scale.setScalar(1);
               certLine.userData.gocVuongDonVi = {
                 foot: m.foot,
                 u: m.rayU,
@@ -12678,6 +12686,8 @@ export function Scene3DWorkspace({
                 braLine.userData.foot = atV;
                 braLine.userData.corner = p11;
                 braLine.userData.scaledAtDepth = undefined;
+                braLine.userData.khoaCoGocVuong = undefined;
+                braLine.scale.setScalar(1);
                 braLine.userData.gocVuongDonVi = {
                   foot: atV,
                   u: uN,

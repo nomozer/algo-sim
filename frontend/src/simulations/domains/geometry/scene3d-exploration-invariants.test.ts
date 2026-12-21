@@ -953,14 +953,39 @@ describe("Scene3D Exploration Mathematical Invariants (15 Invariants)", () => {
         expect(Math.abs(dist(I, v) - sphR), `|Iv - R| for ${JSON.stringify(ov)}`).toBeLessThanOrEqual(2e-3);
       }
 
-      // Incremental sub-entity update matches full rebuild
+      // Base right angles & equal segment marks MUST move cleanly with resized vertices (zero stale pre-drag elbows!)
+      for (const bra of sc.base_right_angles ?? []) {
+        expect(dist(toVec3(bra.at), ptVec(sc, bra.vertex_id)), `bra ${bra.vertex_id} at updated vertex`).toBeLessThanOrEqual(1e-5);
+      }
+
+      // Incremental sub-entity update matches full rebuild AND propagates updated base_right_angles
       const fullSub = withSubEntities(sc);
       const incSub = updateSubEntitiesIncremental(pyrBaseSub, sc, res.dirtyIds!, pyrBase);
       expect(incSub, `chop-mat-cau-ngoai-tiep incremental ${JSON.stringify(ov)}`).not.toBeNull();
       const incSph = incSub!.scene.objects.find((o) => o.id === "cau_ngoai_tiep")!;
       const fullSph = fullSub.objects.find((o) => o.id === "cau_ngoai_tiep")!;
       expect(Math.abs(toNumber(incSph.radius_sq!) - toNumber(fullSph.radius_sq!))).toBeLessThanOrEqual(1e-5);
+      for (const bra of incSub!.scene.base_right_angles ?? []) {
+        expect(dist(toVec3(bra.at), ptVec(incSub!.scene, bra.vertex_id)), `incSub bra ${bra.vertex_id}`).toBeLessThanOrEqual(1e-5);
+      }
     }
+
+    // 1b. Resizing a section pyramid (`chop-thiet-dien-ba-diem`) moves equal_segment_marks & base_right_angles together,
+    //     and sliding a midpoint off t=0.5 drops its stale equal_segment_mark cleanly.
+    const secBase = getSampleScene("chop-thiet-dien-ba-diem");
+    const secResized = evaluateExplorationScene(secBase, { B: 6.0 });
+    expect(secResized.ok).toBe(true);
+    for (const bra of secResized.scene!.base_right_angles ?? []) {
+      expect(dist(toVec3(bra.at), ptVec(secResized.scene!, bra.vertex_id))).toBeLessThanOrEqual(1e-5);
+    }
+    for (const esm of secResized.scene!.equal_segment_marks ?? []) {
+      expect(dist(toVec3(esm.midpoint), ptVec(secResized.scene!, esm.midpoint_id))).toBeLessThanOrEqual(1e-5);
+      expect(dist(toVec3(esm.point_a), ptVec(secResized.scene!, esm.endpoint_a_id))).toBeLessThanOrEqual(1e-5);
+      expect(dist(toVec3(esm.point_b), ptVec(secResized.scene!, esm.endpoint_b_id))).toBeLessThanOrEqual(1e-5);
+    }
+    const secSlidM = evaluateExplorationScene(secBase, { M: 0.25 });
+    expect(secSlidM.ok).toBe(true);
+    expect((secSlidM.scene!.equal_segment_marks ?? []).some((esm) => esm.midpoint_id === "M")).toBe(false);
 
     // 2. Curved Solid (`hinh-non-cat-song-song-day`): drag base radius A and apex height S
     const coneBase = getSampleScene("hinh-non-cat-song-song-day");

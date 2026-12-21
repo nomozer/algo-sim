@@ -4087,9 +4087,97 @@ export function evaluateExplorationScene(
     }
   }
 
+  const recomputeBaseAngleMark = <T extends NonNullable<Scene3D["base_right_angles"]>[number]>(
+    mark: T,
+    expectedCos: number | null,
+  ): T | null => {
+    if (!dirtyIds.has(mark.vertex_id) && !dirtyIds.has(mark.arm1_id) && !dirtyIds.has(mark.arm2_id)) {
+      return mark;
+    }
+    const vObj = evalById.get(mark.vertex_id);
+    const a1Obj = evalById.get(mark.arm1_id);
+    const a2Obj = evalById.get(mark.arm2_id);
+    const pV = safeVec3(vObj?.xyz);
+    const p1 = safeVec3(a1Obj?.xyz);
+    const p2 = safeVec3(a2Obj?.xyz);
+    if (!pV || !p1 || !p2 || !vObj?.xyz || !a1Obj?.xyz || !a2Obj?.xyz) return mark;
+    const d1 = vSub(p1, pV);
+    const d2 = vSub(p2, pV);
+    const l1 = vLen(d1);
+    const l2 = vLen(d2);
+    if (!(l1 > 1e-6 && l2 > 1e-6)) return null;
+    if (expectedCos !== null && !baseRawScene.chart_metric) {
+      const cosVal = vDot(d1, d2) / (l1 * l2);
+      if (Math.abs(cosVal - expectedCos) > 5e-3) return null;
+    }
+    const vEx = safeFracVec3(vObj.xyz);
+    const a1Ex = safeFracVec3(a1Obj.xyz);
+    const a2Ex = safeFracVec3(a2Obj.xyz);
+    const uExact = vEx && a1Ex ? fracVecToExact(fvSub(a1Ex, vEx)) : vec3ToExact(d1);
+    const vExact = vEx && a2Ex ? fracVecToExact(fvSub(a2Ex, vEx)) : vec3ToExact(d2);
+    return {
+      ...mark,
+      at: vObj.xyz,
+      u: uExact,
+      v: vExact,
+    };
+  };
+
+  const nextBaseRightAngles = baseRawScene.base_right_angles
+    ? baseRawScene.base_right_angles
+        .map((bra) => recomputeBaseAngleMark(bra, 0))
+        .filter((bra): bra is NonNullable<typeof bra> => bra !== null)
+    : undefined;
+
+  const nextBaseGivenAngles = baseRawScene.base_given_angles
+    ? baseRawScene.base_given_angles
+        .map((bga) => recomputeBaseAngleMark(bga, Math.cos((bga.degrees * Math.PI) / 180)))
+        .filter((bga): bga is NonNullable<typeof bga> => bga !== null)
+    : undefined;
+
+  const nextEqualSegmentMarks = baseRawScene.equal_segment_marks
+    ? baseRawScene.equal_segment_marks
+        .map((esm) => {
+          if (
+            !dirtyIds.has(esm.midpoint_id)
+            && !dirtyIds.has(esm.endpoint_a_id)
+            && !dirtyIds.has(esm.endpoint_b_id)
+          ) {
+            return esm;
+          }
+          const mObj = evalById.get(esm.midpoint_id);
+          const aObj = evalById.get(esm.endpoint_a_id);
+          const bObj = evalById.get(esm.endpoint_b_id);
+          const pA = safeVec3(aObj?.xyz);
+          const pM = safeVec3(mObj?.xyz);
+          const pB = safeVec3(bObj?.xyz);
+          if (!pA || !pM || !pB || !aObj?.xyz || !mObj?.xyz || !bObj?.xyz) return esm;
+          const spanLen = vDist(pA, pB);
+          if (!(spanLen > 1e-6)) return null;
+          const trueMid: Vec3 = [
+            (pA[0] + pB[0]) * 0.5,
+            (pA[1] + pB[1]) * 0.5,
+            (pA[2] + pB[2]) * 0.5,
+          ];
+          if (vDist(pM, trueMid) > 2e-3 * Math.max(1, spanLen)) {
+            return null;
+          }
+          return {
+            ...esm,
+            point_a: aObj.xyz,
+            midpoint: mObj.xyz,
+            point_b: bObj.xyz,
+          };
+        })
+        .filter((esm): esm is NonNullable<typeof esm> => esm !== null)
+    : undefined;
+
   const nextScene: Scene3D = {
     ...baseRawScene,
     objects: baseRawScene.objects.map((o) => evalById.get(o.id) ?? o),
+    ...(nextBaseRightAngles !== undefined ? { base_right_angles: nextBaseRightAngles } : {}),
+    ...(nextBaseGivenAngles !== undefined ? { base_given_angles: nextBaseGivenAngles } : {}),
+    ...(nextEqualSegmentMarks !== undefined ? { equal_segment_marks: nextEqualSegmentMarks } : {}),
   };
 
   if (!hopLeScene3D(nextScene)) {
@@ -4371,6 +4459,9 @@ export function updateSubEntitiesIncremental(
     scene: {
       ...prevRendered,
       objects: patchedObjects,
+      ...(nextEval.base_right_angles !== undefined ? { base_right_angles: nextEval.base_right_angles } : {}),
+      ...(nextEval.base_given_angles !== undefined ? { base_given_angles: nextEval.base_given_angles } : {}),
+      ...(nextEval.equal_segment_marks !== undefined ? { equal_segment_marks: nextEval.equal_segment_marks } : {}),
     },
     expandedDirtyIds,
   };
