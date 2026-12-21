@@ -250,6 +250,11 @@ def approve_step_feedback(
             "CANNOT_APPROVE_FAILED_GEOMETRY: Không thể duyệt bản sửa bước chưa vượt qua kiểm chứng hình học."
         )
 
+    if row.dataset_eligibility == "CONFLICT_QUARANTINED" and approved:
+        raise ValueError(
+            "CANNOT_APPROVE_CONFLICT_QUARANTINED: Bản ghi phản hồi đang bị cách ly do xung đột giữa nhiều giáo viên; không thể duyệt vào tập huấn luyện."
+        )
+
     if premise_mutated:
         if approved and promote_to_training:
             raise ValueError(

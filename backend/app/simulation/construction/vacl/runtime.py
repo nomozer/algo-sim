@@ -5,21 +5,25 @@ Design invariants:
 - Reuses existing `vacl-core/1` modules (`edit_bridge`, `preference_bridge`, `curator`, `trainer`, `evaluator`, `registry`).
 - Keeps shipped production Model 2 champion (`v5_shipped`) and frozen research baseline (`Rel98` / Candidate 177)
   byte-for-byte immutable on disk.
-- Never opens or reads sealed `H-1` samples; rejects any protected evaluation identifier/hash fail-closed.
+- Never opens or reads sealed `H-1` samples; rejects any protected evaluation identifier/text/hash fail-closed
+  before Source Gate, Planner, extraction, or `raw_feedback_events` persistence.
+- `VACL_MODE=off` performs zero disk I/O (no directory creation or SQLite initialization).
 - Strictly separates 5 operational states in all status/audit responses:
   1. `vacl_activated`
-  2. `feedback_intake`
+  2. `feedback_intake` (`feedback_accepted_successfully` strictly requires eligible verified feedback)
   3. `improvement_cycle`
   4. `runtime_promotion`
   5. `research_effectiveness`
 """
 from __future__ import annotations
 
+import atexit
 from datetime import datetime, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import threading
 from typing import Any
@@ -31,6 +35,8 @@ from ..planner import DynamicConstructionPlanner, SearchBudget
 from . import VACL_CORE_VERSION, resolve_vacl_mode
 from .curator import VACLCuratorStore
 from .edit_bridge import (
+    _PRIVILEGE_ESCALATION_KEYS,
+    _compute_frame_group_key,
     apply_verified_b7b_step_edit,
     build_edit_context_from_plan_result,
 )
@@ -65,17 +71,28 @@ _PROTECTED_ID_TOKENS: tuple[str, ...] = (
     "h1_vmmu",
     "vmmu_h1",
     "sealed_h1",
+    "vmmu",
     "holdout150",
     "holdout69",
+    "holdout",
+    "fresh56",
 )
+_PROTECTED_H1_HYPHEN_TOKENS: tuple[str, ...] = ("h-1",)
 
 _RUNTIME_CACHE_LOCK = threading.Lock()
 _RUNTIME_INSTANCES: dict[str, "VACLRuntimeService"] = {}
 _PYTEST_ROOT_TMP = Path(tempfile.gettempdir()) / f"axo_vacl_pytest_{os.getpid()}"
+_PYTEST_CLEANUP_REGISTERED = False
+
+
+def _cleanup_pytest_tmp_dir() -> None:
+    if _PYTEST_ROOT_TMP.exists() and not _PYTEST_ROOT_TMP.is_symlink():
+        shutil.rmtree(_PYTEST_ROOT_TMP, ignore_errors=True)
 
 
 def resolve_vacl_state_dir(explicit_dir: Path | str | None = None) -> Path:
     """Resolve durable isolated VACL state directory without dirtying Git or leaking across pytest cases."""
+    global _PYTEST_CLEANUP_REGISTERED
     if explicit_dir is not None and str(explicit_dir).strip():
         return Path(explicit_dir).resolve()
     env_dir = (os.environ.get("AXO_VACL_STATE_DIR") or "").strip()
@@ -83,23 +100,146 @@ def resolve_vacl_state_dir(explicit_dir: Path | str | None = None) -> Path:
         return Path(env_dir).resolve()
     pytest_node = (os.environ.get("PYTEST_CURRENT_TEST") or "").strip()
     if pytest_node:
+        if not _PYTEST_CLEANUP_REGISTERED:
+            atexit.register(_cleanup_pytest_tmp_dir)
+            _PYTEST_CLEANUP_REGISTERED = True
         node_key = hashlib.sha256(pytest_node.split(" ", 1)[0].encode("utf-8")).hexdigest()[:16]
         return (_PYTEST_ROOT_TMP / node_key).resolve()
     return (_BACKEND_DIR / "data" / "vacl_state").resolve()
 
 
-def _is_protected_identifier(problem_id: str, problem_group_key: str) -> str | None:
-    hay = f"{problem_id or ''} {problem_group_key or ''}".strip().lower()
+def _is_protected_identifier(
+    problem_id: str,
+    problem_group_key: str,
+    problem_text: str = "",
+) -> str | None:
+    hay = f"{problem_id or ''} {problem_group_key or ''} {problem_text or ''}".strip().lower()
     for tok in _PROTECTED_ID_TOKENS:
+        if tok in hay:
+            return f"PROTECTED_EVALUATION_TOKEN:{tok}"
+    for tok in _PROTECTED_H1_HYPHEN_TOKENS:
         if tok in hay:
             return f"PROTECTED_EVALUATION_TOKEN:{tok}"
     return None
 
 
+def _scan_forbidden_client_payload(payload: Any) -> tuple[str | None, list[str]]:
+    """Recursively scan `client_payload` for privilege-escalation keys and forged server-assertion fields."""
+    priv_hits: set[str] = set()
+    assert_hits: set[str] = set()
+
+    def _walk(node: Any, depth: int) -> None:
+        if depth > 16:
+            return
+        if isinstance(node, dict):
+            for k, v in node.items():
+                lk = str(k).strip().lower()
+                if lk in _PRIVILEGE_ESCALATION_KEYS:
+                    priv_hits.add(lk)
+                if lk in FORBIDDEN_CLIENT_ASSERTION_FIELDS:
+                    assert_hits.add(lk)
+                _walk(v, depth + 1)
+        elif isinstance(node, (list, tuple)):
+            for item in node:
+                _walk(item, depth + 1)
+
+    _walk(payload, 0)
+    if priv_hits:
+        return "FORGED_ROLE_CLAIM", sorted(priv_hits)
+    if assert_hits:
+        return "FORGED_VERIFICATION_RECEIPT", sorted(assert_hits)
+    return None, []
+
+
+def _shipped_champion_info() -> dict[str, Any]:
+    raw = _SHIPPED_V5_PATH.read_bytes()
+    art = json.loads(raw.decode("utf-8"))
+    return {
+        "profile": P.DEFAULT_MODEL2_POLICY_PROFILE,
+        "model_id": f"{art.get('model_id')}@{art.get('model_version')}",
+        "artifact_path": str(P.DEFAULT_MODEL2_POLICY_PATH),
+        "artifact_sha256": hashlib.sha256(raw).hexdigest(),
+        "weights_sha256": str(art.get("weights_sha256") or ""),
+        "protected_from_unverified_mutation": True,
+    }
+
+
+def off_mode_ingestion_result() -> dict[str, Any]:
+    """Zero-I/O fail-closed ingestion result returned immediately when `VACL_MODE=off`."""
+    return {
+        "active": False,
+        "vacl_mode": "off",
+        "ingested": False,
+        "recorded_for_diagnostics": False,
+        "curation_status": "VACL_MODE_OFF",
+        "reason": "VACL_MODE_OFF",
+        "conflicting_feedback_ids": [],
+    }
+
+
+def off_mode_status_snapshot() -> dict[str, Any]:
+    """Zero-I/O 5-state VACL status returned when `VACL_MODE=off` (creates no directories or SQLite DBs)."""
+    return {
+        "vacl_core_version": VACL_CORE_VERSION,
+        "vacl_mode": "off",
+        "supported_modes": sorted(frozenset({"off", "isolated_test"})),
+        "states": {
+            "vacl_activated": False,
+            "feedback_accepted_successfully": False,
+            "verified_improvement_achieved": False,
+            "candidate_promoted_to_isolated_registry": False,
+            "candidate_promoted_to_production_runtime": False,
+            "continual_learning_research_confirmed": False,
+        },
+        "feedback_intake": {
+            "eligible_samples": 0,
+            "eligible_receipts": 0,
+            "unique_problem_groups": 0,
+            "unique_families": 0,
+            "unique_sources": 0,
+            "families": [],
+            "groups": [],
+            "total_raw_events": 0,
+            "quarantined_count": 0,
+            "negative_fixtures_count": 0,
+        },
+        "improvement_cycle": {
+            "candidates_trained_count": 0,
+            "last_cycle": None,
+        },
+        "runtime_promotion": {
+            "shipped_runtime_champion": _shipped_champion_info(),
+            "isolated_registry_generation": 0,
+            "isolated_registry_active_entry_id": None,
+            "isolated_registry_baseline_entry_id": None,
+            "isolated_registry_previous_qualified_entry_id": None,
+            "rollback_available": False,
+            "recent_lifecycle_events": [],
+        },
+        "research_effectiveness": {
+            "status": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+            "h1_sealed_untouched": True,
+            "frozen_candidate_preserved": 177,
+        },
+    }
+
+
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def _builtin_disjoint_eval_cohorts(
     excluded_group_keys: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Programmatic disjoint evaluation & regression cohorts using canonical TypedFactNext /2 (zero H-1 / docs/evaluation/ dependency)."""
+    """Multi-family programmatic disjoint evaluation & regression cohorts using canonical TypedFactNext /2.
+
+    Excludes items by BOTH `case_id` AND canonical structural `_compute_frame_group_key(frame, goal_specs)`.
+    Zero dependency on `docs/evaluation/` and zero access to sealed `H-1` artifacts.
+    """
     def _sq_pyr_tfn(
         *,
         apex: str,
@@ -134,6 +274,77 @@ def _builtin_disjoint_eval_cohorts(
             "described_points": [],
         }
 
+    def _tri_pyr_tfn(
+        *,
+        apex: str,
+        base: list[str],
+        side: str,
+        height: str,
+        goal_type: str,
+        target: dict[str, Any],
+        goal_quote: str,
+        unit: str = "a",
+    ) -> tuple[str, dict[str, Any]]:
+        b_name = "".join(base)
+        s_name = f"{apex}.{b_name}"
+        pt = (
+            f"Cho hình chóp {s_name} có đáy {b_name} là tam giác đều cạnh {side}, "
+            f"{apex}{base[0]} vuông góc với ({b_name}) và {apex}{base[0]} = {height}. {goal_quote}."
+        )
+        return pt, {
+            "schema_version": "typed-fact-next/2",
+            "problem_text": pt,
+            "length_unit": unit,
+            "solids": [{"solid_id": "s1", "solid_type": "pyramid", "notation": s_name, "quote": f"Cho hình chóp {s_name}"}],
+            "premises": [
+                {"kind": "regular_polygon", "args": {"vertices": base, "side": side}, "quote": f"đáy {b_name} là tam giác đều cạnh {side}", "solid_id": "s1"},
+                {"kind": "perpendicular_line_plane", "args": {"line": [apex, base[0]], "plane": base}, "quote": f"{apex}{base[0]} vuông góc với ({b_name})", "solid_id": "s1"},
+                {"kind": "segment_length", "args": {"segment": [apex, base[0]], "value": height}, "quote": f"{apex}{base[0]} = {height}", "solid_id": "s1"},
+            ],
+            "relations": [],
+            "derived_sections": [],
+            "simulation_goals": [{"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": f"Cho hình chóp {s_name}"}],
+            "math_goals": [{"goal_id": "q1", "kind": "measurement", "goal_type": goal_type, "target": target, "solid_id": "s1", "quote": goal_quote}],
+            "described_points": [],
+        }
+
+    def _right_prism_tfn(
+        *,
+        bot: list[str],
+        top: list[str],
+        side: str,
+        height: str,
+        shape_phrase: str,
+        goal_type: str,
+        target: dict[str, Any],
+        goal_quote: str,
+        unit: str = "a",
+    ) -> tuple[str, dict[str, Any]]:
+        b_name = "".join(bot)
+        t_name = "".join(top)
+        s_name = f"{b_name}.{t_name}"
+        pt = (
+            f"Cho hình lăng trụ đứng {s_name} có đáy {b_name} là {shape_phrase} cạnh {side} "
+            f"và {bot[0]}{top[0]} = {height}. {goal_quote}."
+        )
+        return pt, {
+            "schema_version": "typed-fact-next/2",
+            "problem_text": pt,
+            "length_unit": unit,
+            "solids": [{"solid_id": "s1", "solid_type": "prism", "notation": s_name, "quote": f"Cho hình lăng trụ đứng {s_name}"}],
+            "premises": [
+                {"kind": "right_prism", "args": {}, "quote": f"hình lăng trụ đứng {s_name}", "solid_id": "s1"},
+                {"kind": "regular_polygon", "args": {"vertices": bot, "side": side}, "quote": f"đáy {b_name} là {shape_phrase} cạnh {side}", "solid_id": "s1"},
+                {"kind": "segment_length", "args": {"segment": [bot[0], top[0]], "value": height}, "quote": f"{bot[0]}{top[0]} = {height}", "solid_id": "s1"},
+            ],
+            "relations": [],
+            "derived_sections": [],
+            "simulation_goals": [{"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": f"Cho hình lăng trụ đứng {s_name}"}],
+            "math_goals": [{"goal_id": "q1", "kind": "measurement", "goal_type": goal_type, "target": target, "solid_id": "s1", "quote": goal_quote}],
+            "described_points": [],
+        }
+
+    # Independent cohort (4 distinct structural families)
     pt_i1, tfn_i1 = _sq_pyr_tfn(
         apex="S", base=["A", "B", "C", "D"], side="2a", height="2a",
         goal_type="distance", target={"point": "A", "plane": ["S", "B", "D"]},
@@ -144,16 +355,44 @@ def _builtin_disjoint_eval_cohorts(
         goal_type="angle", target={"line": ["S", "C"], "plane": ["A", "B", "C", "D"]},
         goal_quote="Tính góc giữa SC và (ABCD)",
     )
+    pt_i3, tfn_i3 = _tri_pyr_tfn(
+        apex="S", base=["A", "B", "C"], side="2a", height="3a",
+        goal_type="distance", target={"point": "A", "plane": ["S", "B", "C"]},
+        goal_quote="Tính khoảng cách từ A đến (SBC)",
+    )
+    pt_i4, tfn_i4 = _right_prism_tfn(
+        bot=["A", "B", "C"], top=["A'", "B'", "C'"], side="2a", height="3a",
+        shape_phrase="tam giác đều",
+        goal_type="angle", target={"line": ["A'", "B"], "plane": ["A", "B", "C"]},
+        goal_quote="Tính góc giữa A'B và (ABC)",
+    )
+
+    # Regression cohort (3 distinct structural families)
     pt_r1, tfn_r1 = _sq_pyr_tfn(
         apex="S", base=["A", "B", "C", "D"], side="4a", height="4a",
         goal_type="distance", target={"point": "A", "plane": ["S", "C", "D"]},
         goal_quote="Tính khoảng cách từ A đến (SCD)",
     )
+    pt_r2, tfn_r2 = _tri_pyr_tfn(
+        apex="S", base=["A", "B", "C"], side="4a", height="2a",
+        goal_type="angle", target={"line": ["S", "B"], "plane": ["A", "B", "C"]},
+        goal_quote="Tính góc giữa SB và (ABC)",
+    )
+    pt_r3, tfn_r3 = _right_prism_tfn(
+        bot=["A", "B", "C", "D"], top=["A'", "B'", "C'", "D'"], side="2a", height="4a",
+        shape_phrase="hình vuông",
+        goal_type="distance", target={"point": "A", "plane": ["A'", "B", "D"]},
+        goal_quote="Tính khoảng cách từ A đến (A'BD)",
+    )
 
     specs: list[tuple[str, str, str, str, dict[str, Any]]] = [
-        ("independent", "vacl_eval_ind_pyr_dist_01", "pyramid_distance", pt_i1, tfn_i1),
-        ("independent", "vacl_eval_ind_pyr_ang_02", "pyramid_angle", pt_i2, tfn_i2),
-        ("regression", "vacl_eval_reg_pyr_dist_01", "pyramid_distance", pt_r1, tfn_r1),
+        ("independent", "vacl_eval_ind_sq_pyr_dist_01", "pyramid_square_distance", pt_i1, tfn_i1),
+        ("independent", "vacl_eval_ind_sq_pyr_ang_02", "pyramid_square_angle", pt_i2, tfn_i2),
+        ("independent", "vacl_eval_ind_tri_pyr_dist_03", "pyramid_triangle_distance", pt_i3, tfn_i3),
+        ("independent", "vacl_eval_ind_tri_prism_ang_04", "prism_triangle_angle", pt_i4, tfn_i4),
+        ("regression", "vacl_eval_reg_sq_pyr_dist_01", "pyramid_square_distance", pt_r1, tfn_r1),
+        ("regression", "vacl_eval_reg_tri_pyr_ang_02", "pyramid_triangle_angle", pt_r2, tfn_r2),
+        ("regression", "vacl_eval_reg_sq_prism_dist_03", "prism_square_distance", pt_r3, tfn_r3),
     ]
     independent: list[dict[str, Any]] = []
     regression: list[dict[str, Any]] = []
@@ -165,15 +404,17 @@ def _builtin_disjoint_eval_cohorts(
         )
         if not br.accepted or br.frame is None or not br.goal_specs:
             continue
+        struct_group_key = _compute_frame_group_key(br.frame, br.goal_specs)
+        if cid in excluded_group_keys or struct_group_key in excluded_group_keys:
+            continue
         item = {
             "case_id": cid,
+            "problem_group_key": struct_group_key,
             "family": fam,
             "expected_positive": True,
             "frame": br.frame,
             "goal_specs": br.goal_specs,
         }
-        if cid in excluded_group_keys:
-            continue
         if bucket == "independent":
             independent.append(item)
         else:
@@ -206,6 +447,7 @@ class VACLRuntimeService:
         self.registry.initialize_with_baseline(self.baseline_artifact_path)
         self.last_cycle_path = self.state_dir / "last_cycle_receipt.json"
         self._lock = threading.RLock()
+        self._cycle_lock = threading.RLock()
 
     def _read_last_cycle(self) -> dict[str, Any] | None:
         if not self.last_cycle_path.is_file():
@@ -222,17 +464,57 @@ class VACLRuntimeService:
         tmp.write_bytes(raw)
         os.replace(tmp, self.last_cycle_path)
 
-    def _shipped_champion_info(self) -> dict[str, Any]:
-        raw = _SHIPPED_V5_PATH.read_bytes()
-        art = json.loads(raw.decode("utf-8"))
-        return {
-            "profile": P.DEFAULT_MODEL2_POLICY_PROFILE,
-            "model_id": f"{art.get('model_id')}@{art.get('model_version')}",
-            "artifact_path": str(P.DEFAULT_MODEL2_POLICY_PATH),
-            "artifact_sha256": hashlib.sha256(raw).hexdigest(),
-            "weights_sha256": str(art.get("weights_sha256") or ""),
-            "protected_from_unverified_mutation": True,
-        }
+    def _quarantine_protected_without_raw_write(
+        self,
+        *,
+        feedback_id: str,
+        problem_id: str,
+        problem_group_key: str,
+        reason: str,
+    ) -> dict[str, Any]:
+        """Fail-closed quarantine for protected evaluation problems without writing raw/verified/eligibility rows."""
+        with self._lock:
+            with self.curator._connect() as conn:
+                q = self.curator._quarantine(
+                    conn,
+                    feedback_id=feedback_id,
+                    reason_code="PROTECTED_EVALUATION_EXCLUDED",
+                    detail=reason,
+                    payload={"problem_id": problem_id, "group": problem_group_key},
+                )
+                conn.commit()
+        return q
+
+    def revoke_feedback(self, feedback_id: str, *, reason: str = "EDIT_CANCELLED") -> bool:
+        """Revoke eligibility of a previously ingested live feedback row (e.g., on `/steps/cancel`)."""
+        if not feedback_id:
+            return False
+        with self._lock:
+            with self.curator._connect() as conn:
+                row = conn.execute(
+                    "SELECT payload_json FROM eligibility_receipts WHERE feedback_id = ?",
+                    (feedback_id,),
+                ).fetchone()
+                if row is None:
+                    return False
+                try:
+                    payload = json.loads(row["payload_json"] or "{}")
+                except Exception:
+                    payload = {}
+                payload["eligible"] = False
+                payload["eligibility_status"] = "INELIGIBLE"
+                payload["exclusion_reason"] = reason
+                payload["preference_training_eligible"] = False
+                conn.execute(
+                    "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'INELIGIBLE', exclusion_reason = ?, payload_json = ? WHERE feedback_id = ?",
+                    (reason, json.dumps(payload, ensure_ascii=False), feedback_id),
+                )
+                conn.execute(
+                    "UPDATE preference_samples SET curation_status = 'INELIGIBLE', exclusion_reason = ? WHERE feedback_id = ?",
+                    (reason, feedback_id),
+                )
+                conn.commit()
+                return True
 
     def ingest_live_step_edit(
         self,
@@ -261,27 +543,43 @@ class VACLRuntimeService:
         """Bridge a live `/api/simulation/steps/edit` outcome into VACLCuratorStore with server verification & conflict quarantine."""
         mode = resolve_vacl_mode(explicit_mode)
         if mode == "off":
-            return {
-                "active": False,
-                "vacl_mode": "off",
-                "ingested": False,
-                "curation_status": "VACL_MODE_OFF",
-                "conflicting_feedback_ids": [],
-            }
+            return off_mode_ingestion_result()
 
         role_low = str(actor_role or "").strip().lower()
         now_utc = datetime.now(timezone.utc).isoformat()
         actor_dig = source_actor_digest(role_low, str(actor_id))
-        ver_id = f"ver_{uuid.uuid4().hex[:16]}"
-        rcp_id = f"rcp_{uuid.uuid4().hex[:16]}"
 
-        has_pii, pii_reasons = contains_pii({"instruction": edited_instruction})
-        prot_hit = _is_protected_identifier(problem_id, problem_group_key) or self.curator.is_protected_problem(
+        # 1. Fail-closed protected evaluation exclusion FIRST — zero raw_feedback_events writes!
+        prot_hit = _is_protected_identifier(problem_id, problem_group_key, problem_text) or self.curator.is_protected_problem(
             problem_id=problem_id,
             problem_text=problem_text,
             problem_group_key=problem_group_key,
         )
-        effective_perm = (role_low in AUTHORIZED_TRAINING_ROLES) and (not has_pii) and (prot_hit is None)
+        if prot_hit is not None:
+            self._quarantine_protected_without_raw_write(
+                feedback_id=feedback_id,
+                problem_id=problem_id or problem_group_key,
+                problem_group_key=problem_group_key,
+                reason=prot_hit,
+            )
+            return {
+                "active": True,
+                "vacl_mode": mode,
+                "ingested": False,
+                "recorded_for_diagnostics": False,
+                "feedback_id": feedback_id,
+                "classification": "NOT_TRAINING_ELIGIBLE",
+                "eligibility_status": "EXCLUDED_PROTECTED",
+                "curation_status": "NOT_TRAINING_ELIGIBLE",
+                "reason": prot_hit,
+                "conflicting_feedback_ids": [],
+                "negative_fixture_recorded": False,
+            }
+
+        ver_id = f"ver_{uuid.uuid4().hex[:16]}"
+        rcp_id = f"rcp_{uuid.uuid4().hex[:16]}"
+        has_pii, _ = contains_pii({"instruction": edited_instruction})
+        effective_perm = (role_low in AUTHORIZED_TRAINING_ROLES) and (not has_pii)
 
         norm_sub_hash = canonical_sha256({
             "group": problem_group_key,
@@ -311,20 +609,12 @@ class VACLRuntimeService:
         active_model_id = f"{active_row['model_id']}@{active_row['model_version']}"
         active_w_sha = str(active_row["weights_sha256"])
 
-        if prot_hit is not None:
-            cls = "NOT_TRAINING_ELIGIBLE"
-            attribution = "PRESENTATION"
-            eligible = False
-            elig_status = "EXCLUDED_PROTECTED"
-            excl_reason: str | None = prot_hit
-            neg_eligible = False
-            pref_eligible = False
-        elif not validation_passed:
+        if not validation_passed:
             cls = "VERIFIED_INVALID"
             attribution = "KERNEL_VERIFIER"
             eligible = False
             elig_status = "DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY"
-            excl_reason = error_code or "VERIFIED_INVALID"
+            excl_reason: str | None = error_code or "VERIFIED_INVALID"
             neg_eligible = True
             pref_eligible = False
         elif not premise_preserved or edit_semantic_class == "PREMISE_MUTATING_EXPLORATORY":
@@ -348,6 +638,7 @@ class VACLRuntimeService:
             neg_eligible = False
             pref_eligible = effective_perm
 
+        cur_ops = sorted(str(op) for op in (registry_operations or ()))
         ver_no_sig = VerifiedCorrectionRecord(
             verification_id=ver_id,
             feedback_id=feedback_id,
@@ -368,7 +659,7 @@ class VACLRuntimeService:
             scene3d_sha256=after_scene_digest or before_scene_digest or "",
             pre_action_state_sig=None,
             original_action={"step_id": step_id, "target_ids": list(target_ids or ()), "operations": []},
-            proposed_action={"edited_instruction": edited_instruction, "registry_operations": list(registry_operations or ())},
+            proposed_action={"edited_instruction": edited_instruction, "registry_operations": cur_ops},
             diagnostic_code=error_code,
             diagnostic_detail=learner_error or ("verified_live_step_edit" if validation_passed else "step_edit_refused"),
             active_model_id=active_model_id,
@@ -380,53 +671,62 @@ class VACLRuntimeService:
             **{**ver_no_sig.to_dict(), "server_receipt_sig": sign_server_receipt(ver_no_sig.signing_payload())}
         )
 
-        # Detect live cross-actor step-level contradictions on the same (problem_group_key, step_id)
-        # where two different teachers/admins submit conflicting verified corrections for the same step.
+        # Detect live cross-actor geometric/operational contradictions ONLY AFTER passing RBAC, PII,
+        # protected-problem, and actor rate-limit checks so rejected/PII/spam events can never poison priors.
         conflicting_fb_ids: list[str] = []
         norm_new = normalize_vi_text_key(edited_instruction)
         with self._lock:
-            if validation_passed and premise_preserved and norm_new:
+            can_check_conflict = (
+                validation_passed
+                and premise_preserved
+                and effective_perm
+                and bool(norm_new)
+                and bool(after_scene_digest)
+            )
+            if can_check_conflict:
                 with self.curator._connect() as conn:
-                    priors = conn.execute(
-                        """
-                        SELECT r.feedback_id, r.actor_digest, r.normalized_text, e.eligibility_status
-                        FROM raw_feedback_events r
-                        JOIN eligibility_receipts e ON e.feedback_id = r.feedback_id
-                        WHERE r.problem_group_key = ? AND r.step_id = ?
-                          AND e.eligibility_status IN ('ELIGIBLE', 'CONFLICT_QUARANTINED')
-                          AND r.feedback_id != ?
-                        """,
-                        (problem_group_key, step_id, feedback_id),
-                    ).fetchall()
-                    for pr in priors:
-                        prior_norm = str(pr["normalized_text"] or "")
-                        prior_actor = str(pr["actor_digest"] or "")
-                        if prior_norm and prior_norm != norm_new and prior_actor != actor_dig:
-                            conflicting_fb_ids.append(str(pr["feedback_id"]))
-                    if conflicting_fb_ids:
-                        for cf_id in conflicting_fb_ids:
-                            conn.execute(
-                                "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'CONFLICT_QUARANTINED', exclusion_reason = ? WHERE feedback_id = ?",
-                                (f"CONFLICTING_STEP_CORRECTION:{feedback_id}", cf_id),
+                    actor_cnt = conn.execute(
+                        "SELECT COUNT(*) FROM raw_feedback_events WHERE actor_digest = ?",
+                        (actor_dig,),
+                    ).fetchone()[0]
+                    if int(actor_cnt) < self.curator.max_submissions_per_source_window:
+                        priors = conn.execute(
+                            """
+                            SELECT r.feedback_id, r.actor_digest, e.eligibility_status, v.payload_json AS ver_payload
+                            FROM raw_feedback_events r
+                            JOIN eligibility_receipts e ON e.feedback_id = r.feedback_id
+                            JOIN verified_correction_records v ON v.feedback_id = r.feedback_id
+                            WHERE r.problem_group_key = ? AND r.step_id = ?
+                              AND e.eligibility_status IN ('ELIGIBLE', 'CONFLICT_QUARANTINED')
+                              AND r.feedback_id != ?
+                            """,
+                            (problem_group_key, step_id, feedback_id),
+                        ).fetchall()
+                        for pr in priors:
+                            prior_actor = str(pr["actor_digest"] or "")
+                            if prior_actor == actor_dig:
+                                continue
+                            try:
+                                pv = json.loads(pr["ver_payload"] or "{}")
+                            except Exception:
+                                pv = {}
+                            prior_after_digest = str(pv.get("scene3d_sha256") or "")
+                            prior_ops = sorted(
+                                str(op)
+                                for op in ((pv.get("proposed_action") or {}).get("registry_operations") or ())
                             )
-                        self.curator._quarantine(
-                            conn,
-                            feedback_id=feedback_id,
-                            reason_code="CONFLICT_QUARANTINED",
-                            detail=f"Conflicting verified step corrections on ({problem_group_key}, {step_id}) vs {conflicting_fb_ids}",
-                            payload={
-                                "feedback_id": feedback_id,
-                                "conflicting_feedback_ids": conflicting_fb_ids,
-                                "problem_group_key": problem_group_key,
-                                "step_id": step_id,
-                            },
-                        )
-                        conn.commit()
-                        cls = "CONFLICT_QUARANTINED"
-                        eligible = False
-                        elig_status = "CONFLICT_QUARANTINED"
-                        excl_reason = f"CONFLICTING_STEP_CORRECTION:{','.join(conflicting_fb_ids)}"
-                        pref_eligible = False
+                            # True geometric/operational divergence (not mere lexical paraphrase of identical geometry)
+                            geom_diverges = bool(prior_after_digest and after_scene_digest and prior_after_digest != after_scene_digest)
+                            ops_diverge = bool(prior_ops and cur_ops and prior_ops != cur_ops)
+                            if geom_diverges or ops_diverge:
+                                conflicting_fb_ids.append(str(pr["feedback_id"]))
+
+            if conflicting_fb_ids:
+                cls = "CONFLICT_QUARANTINED"
+                eligible = False
+                elig_status = "CONFLICT_QUARANTINED"
+                excl_reason = f"CONFLICTING_STEP_CORRECTION:{','.join(conflicting_fb_ids)}"
+                pref_eligible = False
 
             rcp_no_sig = LearningEligibilityReceipt(
                 receipt_id=rcp_id,
@@ -456,7 +756,7 @@ class VACLRuntimeService:
             )
 
             neg_fixtures: list[dict[str, Any]] = []
-            if not validation_passed and prot_hit is None and not has_pii:
+            if not validation_passed and not has_pii:
                 neg_fixtures.append({
                     "fixture_id": f"negfix_{uuid.uuid4().hex[:14]}",
                     "feedback_id": feedback_id,
@@ -476,23 +776,85 @@ class VACLRuntimeService:
                 negative_fixtures=neg_fixtures,
                 problem_text=problem_text,
             )
-            if conflicting_fb_ids:
+
+            # Atomically quarantine conflicting prior receipts & any linked preference_samples ONLY if incoming event
+            # passed curator RBAC/PII/protected/rate-limit checks (not rejected before raw write).
+            cur_status = str(ing.get("curation_status") or "")
+            cur_reason = ing.get("reason")
+            if conflicting_fb_ids and cur_reason not in (
+                "PRIVACY_PII_REJECTED",
+                "RATE_LIMIT_EXCEEDED",
+                "UNAUTHORIZED_TRAINING_ROLE",
+                "STUDENT_TRAINING_DISABLED",
+            ):
+                with self.curator._connect() as conn:
+                    for cf_id in conflicting_fb_ids:
+                        p_row = conn.execute(
+                            "SELECT payload_json FROM eligibility_receipts WHERE feedback_id = ?",
+                            (cf_id,),
+                        ).fetchone()
+                        p_json = {}
+                        if p_row is not None:
+                            try:
+                                p_json = json.loads(p_row["payload_json"] or "{}")
+                            except Exception:
+                                p_json = {}
+                        p_json["eligible"] = False
+                        p_json["eligibility_status"] = "CONFLICT_QUARANTINED"
+                        p_json["exclusion_reason"] = f"CONFLICTING_STEP_CORRECTION:{feedback_id}"
+                        p_json["preference_training_eligible"] = False
+                        conn.execute(
+                            "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'CONFLICT_QUARANTINED', exclusion_reason = ?, payload_json = ? WHERE feedback_id = ?",
+                            (f"CONFLICTING_STEP_CORRECTION:{feedback_id}", json.dumps(p_json, ensure_ascii=False), cf_id),
+                        )
+                        conn.execute(
+                            "UPDATE preference_samples SET curation_status = 'CONFLICT_QUARANTINED', exclusion_reason = ? WHERE feedback_id = ?",
+                            (f"CONFLICTING_STEP_CORRECTION:{feedback_id}", cf_id),
+                        )
+                    self.curator._quarantine(
+                        conn,
+                        feedback_id=feedback_id,
+                        reason_code="CONFLICT_QUARANTINED",
+                        detail=f"Conflicting verified step geometries on ({problem_group_key}, {step_id}) vs {conflicting_fb_ids}",
+                        payload={
+                            "feedback_id": feedback_id,
+                            "conflicting_feedback_ids": conflicting_fb_ids,
+                            "problem_group_key": problem_group_key,
+                            "step_id": step_id,
+                        },
+                    )
+                    conn.commit()
                 ing = {
                     **ing,
                     "accepted": False,
                     "curation_status": "CONFLICT_QUARANTINED",
                     "reason": "CONFLICTING_STEP_CORRECTION",
                 }
+                cur_status = "CONFLICT_QUARANTINED"
+                cur_reason = "CONFLICTING_STEP_CORRECTION"
+            else:
+                conflicting_fb_ids = []
+
+            admitted = (
+                elig_status == "ELIGIBLE"
+                and cur_status in ("ELIGIBLE_ADMITTED", "VERIFIED_CORRECTION", "VERIFIED_VALID_NON_PREFERRED")
+                and cur_reason is None
+            )
+            recorded_diag = bool(neg_fixtures) or cur_status in ("VERIFIED_CORRECTION", "VERIFIED_INVALID", "CONFLICT_QUARANTINED")
             return {
                 "active": True,
                 "vacl_mode": mode,
-                "ingested": True,
+                "ingested": admitted,
+                "recorded_for_diagnostics": recorded_diag,
                 "feedback_id": feedback_id,
                 "verification_id": ver_id,
                 "receipt_id": rcp_id,
                 "classification": cls,
-                "eligibility_status": elig_status,
-                "curation_status": ing.get("curation_status"),
+                "eligibility_status": (
+                    "INELIGIBLE" if cur_status == "DUPLICATE_FEEDBACK" else elig_status
+                ),
+                "curation_status": cur_status,
+                "reason": cur_reason,
                 "conflicting_feedback_ids": conflicting_fb_ids,
                 "negative_fixture_recorded": bool(neg_fixtures),
             }
@@ -509,11 +871,16 @@ class VACLRuntimeService:
         actor_id: str,
         structural_family: str = "polyhedral",
         revision_id: str = "rev-1",
-        method_cost_comparison: str | None = "strict_better",
         client_payload: dict[str, Any] | None = None,
         explicit_mode: str | None = None,
+        _server_method_cost_comparison: str | None = None,
     ) -> dict[str, Any]:
-        """Run full B7b verification + genuine 98D preference extraction (`candidate_features_v5_batch`) + curation."""
+        """Run full B7b verification + genuine 98D preference extraction (`candidate_features_v5_batch`) + curation.
+
+        `method_cost_comparison` is NEVER accepted from external clients; phrasing-only edits are automatically
+        excluded (`PHRASING_ONLY_NOT_MODEL2_PREFERENCE`), while genuine verified geometric alternatives produce
+        authentic 98D preference pairs.
+        """
         mode = resolve_vacl_mode(explicit_mode)
         if mode == "off":
             return {"active": False, "vacl_mode": "off", "accepted": False, "reason": "VACL_MODE_OFF"}
@@ -522,10 +889,43 @@ class VACLRuntimeService:
         if role_low not in AUTHORIZED_TRAINING_ROLES:
             return {"active": True, "vacl_mode": mode, "accepted": False, "reason": "UNAUTHORIZED_ROLE"}
 
-        if isinstance(client_payload, dict):
-            forged = sorted(set(FORBIDDEN_CLIENT_ASSERTION_FIELDS) & set(client_payload.keys()))
-            if forged:
-                return {"active": True, "vacl_mode": mode, "accepted": False, "reason": "FORGED_VERIFICATION_RECEIPT", "forged_fields": forged}
+        # 1. Recursively reject forged server assertions AND privilege-escalation keys BEFORE running Source Gate/Planner!
+        if client_payload is not None:
+            forged_reason, forged_fields = _scan_forbidden_client_payload(client_payload)
+            if forged_reason is not None:
+                return {
+                    "active": True,
+                    "vacl_mode": mode,
+                    "accepted": False,
+                    "reason": forged_reason,
+                    "forged_fields": forged_fields,
+                }
+
+        # 2. Fail-closed protected evaluation check BEFORE Source Gate/Planner/extraction/raw writes!
+        early_prot = _is_protected_identifier(problem_id, "", problem_text) or self.curator.is_protected_problem(
+            problem_id=problem_id,
+            problem_text=problem_text,
+            problem_group_key="",
+        )
+        if early_prot is not None:
+            fb_id = f"fb_prot_{uuid.uuid4().hex[:14]}"
+            self._quarantine_protected_without_raw_write(
+                feedback_id=fb_id,
+                problem_id=problem_id,
+                problem_group_key="",
+                reason=early_prot,
+            )
+            return {
+                "active": True,
+                "vacl_mode": mode,
+                "accepted": False,
+                "feedback_id": fb_id,
+                "classification": "NOT_TRAINING_ELIGIBLE",
+                "eligibility_status": "EXCLUDED_PROTECTED",
+                "reason": early_prot,
+                "preference_samples_extracted": 0,
+                "negative_fixtures_extracted": 0,
+            }
 
         bridge_res = bridge_verified_facts_to_construction_input(
             case_id=problem_id,
@@ -539,6 +939,34 @@ class VACLRuntimeService:
                 "accepted": False,
                 "reason": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED",
                 "detail": bridge_res.source_gate_reason or "Facts rejected by Source Gate.",
+            }
+
+        # Check structural group key against protected set before planner/extraction
+        struct_group_key = _compute_frame_group_key(bridge_res.frame, bridge_res.goal_specs)
+        group_prot = self.curator.is_protected_problem(
+            problem_id=problem_id,
+            problem_text=problem_text,
+            problem_group_key=struct_group_key,
+        )
+        if group_prot is not None:
+            fb_id = f"fb_prot_{uuid.uuid4().hex[:14]}"
+            self._quarantine_protected_without_raw_write(
+                feedback_id=fb_id,
+                problem_id=problem_id,
+                problem_group_key=struct_group_key,
+                reason=group_prot,
+            )
+            return {
+                "active": True,
+                "vacl_mode": mode,
+                "accepted": False,
+                "feedback_id": fb_id,
+                "problem_group_key": struct_group_key,
+                "classification": "NOT_TRAINING_ELIGIBLE",
+                "eligibility_status": "EXCLUDED_PROTECTED",
+                "reason": group_prot,
+                "preference_samples_extracted": 0,
+                "negative_fixtures_extracted": 0,
             }
 
         planner = DynamicConstructionPlanner(mode="v2")
@@ -568,11 +996,6 @@ class VACLRuntimeService:
             active_model_id=f"{active_row['model_id']}@{active_row['model_version']}",
             active_weights_sha256=str(active_row["weights_sha256"]),
         )
-        prot_hit = _is_protected_identifier(ctx.problem_id, ctx.problem_group_key) or self.curator.is_protected_problem(
-            problem_id=ctx.problem_id,
-            problem_text=ctx.problem_text,
-            problem_group_key=ctx.problem_group_key,
-        )
 
         # Locate first editable B7b step if caller omitted step_id
         chosen_step_id = step_id
@@ -598,8 +1021,8 @@ class VACLRuntimeService:
             training_permission=True,
             source_kind="vacl_b7b_runtime_api",
             client_payload=client_payload,
-            protected_evaluation_match=prot_hit,
-            method_cost_comparison=method_cost_comparison,
+            protected_evaluation_match=None,
+            method_cost_comparison=_server_method_cost_comparison,
             auth_context=auth_ctx,
             require_auth_context=True,
         )
@@ -646,49 +1069,78 @@ class VACLRuntimeService:
         lr: float = 0.012,
         anchor_lambda: float = 0.02,
         feedback_upweight: float = 2.0,
-        allow_promote: bool = True,
+        allow_promote: bool = False,
         eval_policy: PreregisteredEvaluationPolicy | None = None,
         explicit_mode: str | None = None,
         host_contended: bool = True,
     ) -> dict[str, Any]:
-        """Train a 98D candidate on verified curated feedback, evaluate vs champion on disjoint cohorts, and promote ONLY if all gates pass."""
+        """Train a 98D candidate on verified curated feedback, evaluate vs champion on disjoint cohorts, and promote ONLY if all gates pass.
+
+        Uses `_cycle_lock` so training & multi-family evaluation never block concurrent live teacher step edits.
+        """
         mode = resolve_vacl_mode(explicit_mode)
         if mode == "off":
             return {"executed": False, "vacl_mode": "off", "reason": "VACL_MODE_OFF"}
 
-        with self._lock:
-            samples = self.curator.list_eligible_samples()
-            if not samples:
-                return {
-                    "executed": False,
-                    "vacl_mode": mode,
-                    "reason": "NO_ELIGIBLE_PREFERENCE_SAMPLES",
-                    "pool_summary": self.curator.eligible_pool_summary(),
-                }
+        with self._cycle_lock:
+            with self._lock:
+                samples = self.curator.list_eligible_samples()
+                if not samples:
+                    return {
+                        "executed": False,
+                        "vacl_mode": mode,
+                        "reason": "NO_ELIGIBLE_PREFERENCE_SAMPLES",
+                        "pool_summary": self.curator.eligible_pool_summary(),
+                    }
 
-            reg_snap = self.registry.status_snapshot()
-            active_row = reg_snap["active"]
-            snap = self.curator.create_training_snapshot(
-                parent_model_id=f"{active_row['model_id']}@{active_row['model_version']}",
-                parent_weights_sha256=str(active_row["weights_sha256"]),
-                normalization_sha256=str(active_row["normalization_sha256"]),
-                historical_replay_source_ref="<AMOCL_REPLAY>" if amocl_replay_path else "<ISOLATED_FEEDBACK_ONLY>",
-                historical_replay_sha256=str(Path(amocl_replay_path).stat().st_size) if (amocl_replay_path and Path(amocl_replay_path).is_file()) else "none",
-                historical_replay_group_count=0,
-                training_config={
-                    "lr": lr,
-                    "epochs": epochs,
-                    "anchor_lambda": anchor_lambda,
-                    "feedback_upweight": feedback_upweight,
-                },
-            )
-            fb_samples = self.curator.get_samples_by_ids(snap.eligible_sample_ids)
-            if not fb_samples:
+                reg_snap = self.registry.status_snapshot()
+                active_row = reg_snap["active"]
+                replay_sha = (
+                    _file_sha256(Path(amocl_replay_path))
+                    if (amocl_replay_path and Path(amocl_replay_path).is_file())
+                    else "none"
+                )
+                snap = self.curator.create_training_snapshot(
+                    parent_model_id=f"{active_row['model_id']}@{active_row['model_version']}",
+                    parent_weights_sha256=str(active_row["weights_sha256"]),
+                    normalization_sha256=str(active_row["normalization_sha256"]),
+                    historical_replay_source_ref="<AMOCL_REPLAY>" if amocl_replay_path else "<ISOLATED_FEEDBACK_ONLY>",
+                    historical_replay_sha256=replay_sha,
+                    historical_replay_group_count=0,
+                    training_config={
+                        "lr": lr,
+                        "epochs": epochs,
+                        "anchor_lambda": anchor_lambda,
+                        "feedback_upweight": feedback_upweight,
+                    },
+                )
+                fb_samples = self.curator.get_samples_by_ids(snap.eligible_sample_ids)
+                if not fb_samples:
+                    return {
+                        "executed": False,
+                        "vacl_mode": mode,
+                        "reason": "SNAPSHOT_EMPTY_AFTER_CAPS",
+                        "snapshot_id": snap.snapshot_id,
+                    }
+
+            # Evaluate strictly on disjoint cohorts (excluded by BOTH case_id and structural group key; never H-1)
+            if independent_items is None or regression_items is None:
+                bi_ind, bi_reg = _builtin_disjoint_eval_cohorts(set(snap.unique_problem_groups))
+                eff_ind = bi_ind if independent_items is None else independent_items
+                eff_reg = bi_reg if regression_items is None else regression_items
+            else:
+                eff_ind = independent_items
+                eff_reg = regression_items
+
+            # Fail-closed guard: empty cohorts must NEVER silently pass hard gates!
+            if not eff_ind or not eff_reg:
                 return {
                     "executed": False,
                     "vacl_mode": mode,
-                    "reason": "SNAPSHOT_EMPTY_AFTER_CAPS",
+                    "reason": "EMPTY_EVALUATION_COHORT",
                     "snapshot_id": snap.snapshot_id,
+                    "independent_count": len(eff_ind),
+                    "regression_count": len(eff_reg),
                 }
 
             cand_tag = f"vacl_cycle_{uuid.uuid4().hex[:10]}"
@@ -704,23 +1156,16 @@ class VACLRuntimeService:
                 anchor_lambda=anchor_lambda,
                 feedback_upweight=feedback_upweight,
             )
-            cand_entry = self.registry.register_candidate(
-                entry_id=f"cand_{cand_tag}",
-                artifact_path=Path(tr_rcp.artifact_path),
-                parent_entry_id=active_row["model_entry_id"],
-            )
-
-            # Evaluate strictly on disjoint cohorts (never feedback items, never H-1)
-            if independent_items is None or regression_items is None:
-                bi_ind, bi_reg = _builtin_disjoint_eval_cohorts(set(snap.unique_problem_groups))
-                eff_ind = bi_ind if independent_items is None else independent_items
-                eff_reg = bi_reg if regression_items is None else regression_items
-            else:
-                eff_ind = independent_items
-                eff_reg = regression_items
 
             champ_pol = P.load_policy_artifact(Path(active_row["artifact_path"]), expected_sha256=active_row["artifact_sha256"])
             ep = eval_policy or PreregisteredEvaluationPolicy()
+            with self._lock:
+                cand_entry = self.registry.register_candidate(
+                    entry_id=f"cand_{cand_tag}",
+                    artifact_path=Path(tr_rcp.artifact_path),
+                    parent_entry_id=active_row["model_entry_id"],
+                )
+
             eval_rcp = evaluate_champion_vs_challenger(
                 champion_policy=champ_pol,
                 champion_entry_id=active_row["model_entry_id"],
@@ -735,44 +1180,45 @@ class VACLRuntimeService:
                 host_contended=host_contended,
             )
 
-            promoted = False
-            if eval_rcp["promote_eligible"] and allow_promote:
-                lifecycle_decision = self.registry.promote_candidate(
-                    candidate_entry_id=cand_entry["model_entry_id"],
-                    expected_parent_generation=int(reg_snap["generation"]),
-                    eval_receipt=eval_rcp,
-                    promotion_token=f"promo_{cand_tag}_{snap.snapshot_id}",
-                    caller_role="admin",
-                )
-                promoted = True
-            else:
-                reason = eval_rcp.get("rejection_reason") or "AUTO_PROMOTE_DISABLED"
-                lifecycle_decision = self.registry.reject_candidate(
-                    candidate_entry_id=cand_entry["model_entry_id"],
-                    reason=str(reason),
-                    eval_receipt=eval_rcp,
-                )
-                persist_rejection_receipt(eval_rcp, self.state_dir / "rejections", max_retained=ep.max_retained_rejections)
+            with self._lock:
+                promoted = False
+                if eval_rcp["promote_eligible"] and allow_promote:
+                    lifecycle_decision = self.registry.promote_candidate(
+                        candidate_entry_id=cand_entry["model_entry_id"],
+                        expected_parent_generation=int(reg_snap["generation"]),
+                        eval_receipt=eval_rcp,
+                        promotion_token=f"promo_{cand_tag}_{snap.snapshot_id}",
+                        caller_role="admin",
+                    )
+                    promoted = True
+                else:
+                    reason = eval_rcp.get("rejection_reason") or "AUTO_PROMOTE_DISABLED"
+                    lifecycle_decision = self.registry.reject_candidate(
+                        candidate_entry_id=cand_entry["model_entry_id"],
+                        reason=str(reason),
+                        eval_receipt=eval_rcp,
+                    )
+                    persist_rejection_receipt(eval_rcp, self.state_dir / "rejections", max_retained=ep.max_retained_rejections)
 
-            out = {
-                "executed": True,
-                "vacl_mode": mode,
-                "snapshot_id": snap.snapshot_id,
-                "eligible_feedback_ids": list(snap.eligible_feedback_ids),
-                "eligible_sample_ids": list(snap.eligible_sample_ids),
-                "candidate_entry_id": cand_entry["model_entry_id"],
-                "weights_changed": tr_rcp.weights_sha256 != str(active_row["weights_sha256"]),
-                "train_receipt": tr_rcp.to_dict(),
-                "eval_receipt": eval_rcp,
-                "verified_improvement_achieved": bool(eval_rcp["promote_eligible"]),
-                "promoted_in_isolated_registry": promoted,
-                "shipped_runtime_champion_preserved": True,
-                "lifecycle_decision": lifecycle_decision,
-                "active_entry_id_after": self.registry.status_snapshot()["active_entry_id"],
-                "completed_at_utc": datetime.now(timezone.utc).isoformat(),
-            }
-            self._write_last_cycle(out)
-            return out
+                out = {
+                    "executed": True,
+                    "vacl_mode": mode,
+                    "snapshot_id": snap.snapshot_id,
+                    "eligible_feedback_ids": list(snap.eligible_feedback_ids),
+                    "eligible_sample_ids": list(snap.eligible_sample_ids),
+                    "candidate_entry_id": cand_entry["model_entry_id"],
+                    "weights_changed": tr_rcp.weights_sha256 != str(active_row["weights_sha256"]),
+                    "train_receipt": tr_rcp.to_dict(),
+                    "eval_receipt": eval_rcp,
+                    "verified_improvement_achieved": bool(eval_rcp["promote_eligible"]),
+                    "promoted_in_isolated_registry": promoted,
+                    "shipped_runtime_champion_preserved": True,
+                    "lifecycle_decision": lifecycle_decision,
+                    "active_entry_id_after": self.registry.status_snapshot()["active_entry_id"],
+                    "completed_at_utc": datetime.now(timezone.utc).isoformat(),
+                }
+                self._write_last_cycle(out)
+                return out
 
     def rollback_active(
         self,
@@ -785,6 +1231,13 @@ class VACLRuntimeService:
             raise ValueError(f"Unsupported rollback trigger_code={trigger_code!r}; expected one of {ROLLBACK_TRIGGER_CODES}")
         with self._lock:
             res = self.registry.auto_rollback(trigger_code=trigger_code, detail=detail)
+            last_cycle = self._read_last_cycle()
+            if isinstance(last_cycle, dict):
+                last_cycle["verified_improvement_achieved"] = False
+                last_cycle["promoted_in_isolated_registry"] = False
+                last_cycle["rolled_back_at_utc"] = datetime.now(timezone.utc).isoformat()
+                last_cycle["rollback_trigger_code"] = trigger_code
+                self._write_last_cycle(last_cycle)
             return {
                 **res,
                 "shipped_runtime_champion_preserved": True,
@@ -793,7 +1246,16 @@ class VACLRuntimeService:
     def status_snapshot(self, *, explicit_mode: str | None = None) -> dict[str, Any]:
         """Return strictly separated 5-state VACL operational status."""
         mode = resolve_vacl_mode(explicit_mode)
+        if mode == "off":
+            return off_mode_status_snapshot()
         pool = self.curator.eligible_pool_summary()
+        with self.curator._connect() as conn:
+            eligible_receipts_count = int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM eligibility_receipts WHERE eligible = 1 AND eligibility_status = 'ELIGIBLE'"
+                ).fetchone()[0]
+            )
+        pool_with_receipts = {**pool, "eligible_receipts": eligible_receipts_count}
         reg = self.registry.status_snapshot()
         last_cycle = self._read_last_cycle()
         active_id = reg["active_entry_id"]
@@ -807,13 +1269,13 @@ class VACLRuntimeService:
             "supported_modes": sorted(frozenset({"off", "isolated_test"})),
             "states": {
                 "vacl_activated": mode != "off",
-                "feedback_accepted_successfully": int(pool["total_raw_events"]) > 0,
+                "feedback_accepted_successfully": (eligible_receipts_count > 0) or (int(pool["eligible_samples"]) > 0),
                 "verified_improvement_achieved": bool(last_cycle and last_cycle.get("verified_improvement_achieved")),
                 "candidate_promoted_to_isolated_registry": promoted_in_isolated,
                 "candidate_promoted_to_production_runtime": False,
                 "continual_learning_research_confirmed": False,
             },
-            "feedback_intake": pool,
+            "feedback_intake": pool_with_receipts,
             "improvement_cycle": {
                 "candidates_trained_count": len(cand_versions),
                 "last_cycle": {
@@ -822,11 +1284,12 @@ class VACLRuntimeService:
                     "weights_changed": last_cycle.get("weights_changed"),
                     "decision": (last_cycle.get("eval_receipt") or {}).get("decision"),
                     "rejection_reason": (last_cycle.get("eval_receipt") or {}).get("rejection_reason"),
+                    "rolled_back_at_utc": last_cycle.get("rolled_back_at_utc"),
                     "completed_at_utc": last_cycle.get("completed_at_utc"),
                 } if last_cycle else None,
             },
             "runtime_promotion": {
-                "shipped_runtime_champion": self._shipped_champion_info(),
+                "shipped_runtime_champion": _shipped_champion_info(),
                 "isolated_registry_generation": reg["generation"],
                 "isolated_registry_active_entry_id": active_id,
                 "isolated_registry_baseline_entry_id": baseline_id,

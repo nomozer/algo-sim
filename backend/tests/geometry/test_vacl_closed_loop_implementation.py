@@ -839,12 +839,14 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             # --- Scenario 7: Unauthorized access blocked (Guest 401, Student 403, Teacher 403 on Admin VACL endpoints) ---
             assert guest.get("/api/simulation/vacl/status").status_code == 401
             assert guest.get("/api/simulation/vacl/audit").status_code == 401
+            assert guest.post("/api/simulation/vacl/feedback/b7b-edit", json={"problem_id": "g", "problem_text": "p", "raw_facts_payload": {}, "edited_instruction": "e"}).status_code == 401
             assert guest.post("/api/simulation/vacl/cycles/run", json={}).status_code == 401
             assert guest.post("/api/simulation/vacl/rollback", json={}).status_code == 401
 
             assert student.post("/api/simulation/steps/edit", json=_edit_body("stu-s1", "Dựng mặt phẳng (α) qua trung điểm H của AB và vuông góc AB.")).status_code == 403
             assert student.get("/api/simulation/vacl/status").status_code == 403
             assert student.get("/api/simulation/vacl/audit").status_code == 403
+            assert student.post("/api/simulation/vacl/feedback/b7b-edit", json={"problem_id": "s", "problem_text": "p", "raw_facts_payload": {}, "edited_instruction": "e"}).status_code == 403
             assert student.post("/api/simulation/vacl/cycles/run", json={}).status_code == 403
             assert student.post("/api/simulation/vacl/rollback", json={}).status_code == 403
 
@@ -852,6 +854,38 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert teacher1.get("/api/simulation/vacl/audit").status_code == 403
             assert teacher1.post("/api/simulation/vacl/cycles/run", json={}).status_code == 403
             assert teacher1.post("/api/simulation/vacl/rollback", json={}).status_code == 403
+
+            # --- Scenario 2 (run BEFORE Scenario 1 to prove invalid edits NEVER flip feedback_accepted_successfully=True) ---
+            sid_bad = f"vacl-bad-{uuid.uuid4().hex[:8]}"
+            r_bad = teacher1.post(
+                "/api/simulation/steps/edit",
+                json=_edit_body(sid_bad, "Dựng mặt phẳng (α) đi qua ba điểm thẳng hàng A, B, A."),
+            )
+            assert r_bad.status_code == 422, r_bad.text
+            d_bad = r_bad.json()
+            assert d_bad["status"] == "rolled_back"
+            assert d_bad["vacl_ingestion"]["classification"] == "VERIFIED_INVALID"
+            assert d_bad["vacl_ingestion"]["ingested"] is False
+            assert d_bad["vacl_ingestion"]["negative_fixture_recorded"] is True
+            # Cannot approve a mathematically invalid step
+            assert admin.post(f"/api/simulation/feedback/{d_bad['feedback_id']}/approve", json={"approved": True, "promote_to_training": True}).status_code == 422
+            # Status must STILL report feedback_accepted_successfully=False when only invalid events exist!
+            st_after_bad = teacher1.get("/api/simulation/vacl/status").json()
+            assert st_after_bad["states"]["vacl_activated"] is True
+            assert st_after_bad["states"]["feedback_accepted_successfully"] is False
+
+            # --- Scenario 3: Teacher attempts to delete a step with downstream dependent objects -> 422 MISSING_DEPENDENCY ---
+            sid_del = f"vacl-del-{uuid.uuid4().hex[:8]}"
+            r_del = teacher1.post(
+                "/api/simulation/steps/edit",
+                json=_edit_body(sid_del, "Xóa bước dựng mặt phẳng trung trực (α)"),
+            )
+            assert r_del.status_code == 422, r_del.text
+            d_del = r_del.json()
+            assert d_del["error_code"] == "MISSING_DEPENDENCY"
+            assert len(d_del["details"].get("blocked_dependents") or ()) > 0
+            assert d_del["vacl_ingestion"]["classification"] == "VERIFIED_INVALID"
+            assert d_del["vacl_ingestion"]["ingested"] is False
 
             # --- Scenario 1: Teacher submits valid construction-step improvement -> verified & ingested into VACL ---
             sid_t1 = f"vacl-t1-{uuid.uuid4().hex[:8]}"
@@ -866,54 +900,48 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert d_ok["vacl_ingestion"]["active"] is True
             assert d_ok["vacl_ingestion"]["vacl_mode"] == "isolated_test"
             assert d_ok["vacl_ingestion"]["ingested"] is True
+            assert d_ok["vacl_ingestion"]["eligibility_status"] == "ELIGIBLE"
             fb_t1_id = d_ok["feedback_id"]
+            assert teacher1.get("/api/simulation/vacl/status").json()["states"]["feedback_accepted_successfully"] is True
 
             # Teacher can approve own verified feedback (promote_to_training=False), but gets 403 on promote_to_training=True
             assert teacher1.post(f"/api/simulation/feedback/{fb_t1_id}/approve", json={"approved": True, "promote_to_training": False}).status_code == 200
             assert teacher1.post(f"/api/simulation/feedback/{fb_t1_id}/approve", json={"approved": True, "promote_to_training": True}).status_code == 403
 
-            # --- Scenario 2: Teacher submits mathematically invalid step -> refused 422, negative fixture only ---
-            sid_bad = f"vacl-bad-{uuid.uuid4().hex[:8]}"
-            r_bad = teacher1.post(
+            # --- Scenario 4a: Geometrically equivalent paraphrase by Teacher 2 MUST NOT falsely trigger CONFLICT_QUARANTINED ---
+            sid_para = f"vacl-para-{uuid.uuid4().hex[:8]}"
+            r_para = teacher2.post(
                 "/api/simulation/steps/edit",
-                json=_edit_body(sid_bad, "Dựng mặt phẳng (α) đi qua ba điểm thẳng hàng A, B, A."),
+                json=_edit_body(sid_para, "Gọi H là trung điểm của đoạn thẳng AB, dựng mặt phẳng (α) qua H vuông góc AB."),
             )
-            assert r_bad.status_code == 422, r_bad.text
-            d_bad = r_bad.json()
-            assert d_bad["status"] == "rolled_back"
-            assert d_bad["vacl_ingestion"]["classification"] == "VERIFIED_INVALID"
-            assert d_bad["vacl_ingestion"]["negative_fixture_recorded"] is True
-            # Cannot approve a mathematically invalid step
-            assert admin.post(f"/api/simulation/feedback/{d_bad['feedback_id']}/approve", json={"approved": True, "promote_to_training": True}).status_code == 422
+            assert r_para.status_code == 200, r_para.text
+            d_para = r_para.json()
+            assert d_para["dataset_eligibility"] != "CONFLICT_QUARANTINED"
+            assert d_para["vacl_ingestion"]["curation_status"] != "CONFLICT_QUARANTINED"
+            with TestSession() as db:
+                fb1_still_ok = db.execute(select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.feedback_id == fb_t1_id)).scalar_one()
+                assert fb1_still_ok.dataset_eligibility != "CONFLICT_QUARANTINED"
 
-            # --- Scenario 3: Teacher attempts to delete a step with downstream dependent objects -> 422 MISSING_DEPENDENCY ---
-            sid_del = f"vacl-del-{uuid.uuid4().hex[:8]}"
-            r_del = teacher1.post(
-                "/api/simulation/steps/edit",
-                json=_edit_body(sid_del, "Xóa bước dựng mặt phẳng trung trực (α)"),
-            )
-            assert r_del.status_code == 422, r_del.text
-            d_del = r_del.json()
-            assert d_del["error_code"] == "MISSING_DEPENDENCY"
-            assert len(d_del["details"].get("blocked_dependents") or ()) > 0
-            assert d_del["vacl_ingestion"]["classification"] == "VERIFIED_INVALID"
-
-            # --- Scenario 4: Two different teachers submit conflicting verified corrections on same (group, step) -> CONFLICT_QUARANTINED ---
+            # --- Scenario 4b: Two teachers submit GENUINELY DIFFERENT verified methods on same (group, step) -> BOTH CONFLICT_QUARANTINED ---
+            # Midpoint K of CD (2,4,0) + perp to AB vs midpoint H of AB (2,0,0) + perp to AB: both yield exact plane x=2 (premises preserved), yet distinct intermediate constructions!
             sid_t2 = f"vacl-t2-{uuid.uuid4().hex[:8]}"
             r_conflict = teacher2.post(
                 "/api/simulation/steps/edit",
-                json=_edit_body(sid_t2, "Gọi H là trung điểm của đoạn thẳng AB, dựng mặt phẳng (α) qua H vuông góc AB."),
+                json=_edit_body(sid_t2, "Xác định trung điểm K của CD, dựng mặt phẳng (α) đi qua K và vuông góc với AB."),
             )
             assert r_conflict.status_code == 200, r_conflict.text
             d_conf = r_conflict.json()
             assert d_conf["dataset_eligibility"] == "CONFLICT_QUARANTINED"
             assert d_conf["vacl_ingestion"]["curation_status"] == "CONFLICT_QUARANTINED"
+            assert d_conf["vacl_ingestion"]["ingested"] is False
             assert fb_t1_id in d_conf["vacl_ingestion"]["conflicting_feedback_ids"]
             with TestSession() as db:
                 fb1_row = db.execute(select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.feedback_id == fb_t1_id)).scalar_one()
                 assert fb1_row.dataset_eligibility == "CONFLICT_QUARANTINED"
+            # Quarantined records cannot be approved back to ELIGIBLE!
+            assert admin.post(f"/api/simulation/feedback/{fb_t1_id}/approve", json={"approved": True, "promote_to_training": True}).status_code == 422
 
-            # --- Scenario 7b: Forged client verification assertion rejected 403 ---
+            # --- Scenario 7b: Forged client verification assertions AND nested privilege-escalation keys rejected 403 ---
             r_forge = teacher1.post(
                 "/api/simulation/vacl/feedback/b7b-edit",
                 json={
@@ -925,34 +953,89 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
                 },
             )
             assert r_forge.status_code == 403
+            r_priv = teacher1.post(
+                "/api/simulation/vacl/feedback/b7b-edit",
+                json={
+                    "problem_id": "vacl_priv_test",
+                    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với đáy và SA = 2. Tính khoảng cách từ A đến (SCD).",
+                    "raw_facts_payload": {"facts": []},
+                    "edited_instruction": "Hạ hình chiếu vuông góc H của A lên SD.",
+                    "client_payload": {"nested": {"is_admin": True, "bypass_verification": True}},
+                },
+            )
+            assert r_priv.status_code == 403
 
-            # --- Scenario 8: Verified teacher B7b feedback -> real 98D preference extraction -> real continual training & disjoint eval ---
-            b7b_text = "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 2a, KE vuông góc với (EFGH) và KE = 2a. Tính khoảng cách từ E đến (KFG)."
+            # --- Scenario 7c: Protected evaluation token (H-1) quarantined fail-closed with ZERO raw_feedback_events writes ---
+            svc = get_vacl_runtime()
+            raw_count_before_prot = svc.curator.eligible_pool_summary()["total_raw_events"]
+            r_prot = teacher1.post(
+                "/api/simulation/vacl/feedback/b7b-edit",
+                json={
+                    "problem_id": "hybrid-independent-h1_case_01",
+                    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc (ABCD), SA = 2a. Tính khoảng cách từ A đến (SCD).",
+                    "raw_facts_payload": {"facts": []},
+                    "edited_instruction": "Hạ hình chiếu vuông góc H của A lên SD.",
+                },
+            )
+            assert r_prot.status_code == 200
+            d_prot = r_prot.json()
+            assert d_prot["accepted"] is False
+            assert d_prot["eligibility_status"] == "EXCLUDED_PROTECTED"
+            assert svc.curator.eligible_pool_summary()["total_raw_events"] == raw_count_before_prot
+
+            # --- Scenario 8: Verified teacher B7b feedback (NO client method_cost_comparison) -> phrasing excluded, real edit yields 98D prefs ---
+            b7b_text = (
+                "Cho hình chóp T.PQRU có đáy PQRU là hình vuông cạnh 6a, TP vuông góc với (PQRU) và TP = 8a. "
+                "Gọi (S) là mặt cầu ngoại tiếp hình chóp T.PQRU. Tính thể tích khối cầu (S)."
+            )
             b7b_facts = {
                 "schema_version": "typed-fact-next/2",
                 "problem_text": b7b_text,
                 "length_unit": "a",
-                "solids": [{"solid_id": "s1", "solid_type": "pyramid", "notation": "K.EFGH", "quote": "Cho hình chóp K.EFGH"}],
-                "premises": [
-                    {"kind": "regular_polygon", "args": {"vertices": ["E", "F", "G", "H"], "side": "2a"}, "quote": "đáy EFGH là hình vuông cạnh 2a", "solid_id": "s1"},
-                    {"kind": "perpendicular_line_plane", "args": {"line": ["K", "E"], "plane": ["E", "F", "G", "H"]}, "quote": "KE vuông góc với (EFGH)", "solid_id": "s1"},
-                    {"kind": "segment_length", "args": {"segment": ["K", "E"], "value": "2a"}, "quote": "KE = 2a", "solid_id": "s1"},
+                "solids": [
+                    {"solid_id": "s1", "solid_type": "pyramid", "notation": "T.PQRU", "quote": "Cho hình chóp T.PQRU"},
+                    {"solid_id": "sph", "solid_type": "sphere", "notation": "(S)", "quote": "Gọi (S) là mặt cầu ngoại tiếp hình chóp T.PQRU."},
                 ],
-                "relations": [],
+                "premises": [
+                    {"kind": "regular_polygon", "args": {"vertices": ["P", "Q", "R", "U"], "side": "6a"}, "quote": "đáy PQRU là hình vuông cạnh 6a", "solid_id": "s1"},
+                    {"kind": "perpendicular_line_plane", "args": {"line": ["T", "P"], "plane": ["P", "Q", "R", "U"]}, "quote": "TP vuông góc với (PQRU)", "solid_id": "s1"},
+                    {"kind": "segment_length", "args": {"segment": ["T", "P"], "value": "8a"}, "quote": "TP = 8a", "solid_id": "s1"},
+                ],
+                "relations": [
+                    {"relation_id": "r1", "kind": "circumscribes", "solid_a": "sph", "solid_b": "s1", "quote": "Gọi (S) là mặt cầu ngoại tiếp hình chóp T.PQRU."},
+                ],
                 "derived_sections": [],
-                "simulation_goals": [{"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": "Cho hình chóp K.EFGH"}],
-                "math_goals": [{"goal_id": "q1", "kind": "measurement", "goal_type": "distance", "target": {"point": "E", "plane": ["K", "F", "G"]}, "solid_id": "s1", "quote": "Tính khoảng cách từ E đến (KFG)"}],
+                "simulation_goals": [{"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": "Cho hình chóp T.PQRU"}],
+                "math_goals": [{"goal_id": "q1", "kind": "measurement", "goal_type": "volume", "target": {"solid": "sph"}, "solid_id": "sph", "quote": "Tính thể tích khối cầu (S)"}],
                 "described_points": [],
             }
+            # 8a. Pure phrasing-only B7b edit -> excluded from Model 2 preference training (no client strict_better bypass!)
+            r_b7b_phr = teacher2.post(
+                "/api/simulation/vacl/feedback/b7b-edit",
+                json={
+                    "problem_id": "vacl_e2e_pyr_tpqru_phrasing",
+                    "problem_text": b7b_text,
+                    "raw_facts_payload": b7b_facts,
+                    "step_id": "step_5",
+                    "edited_instruction": "Xác định trung điểm I của TR",
+                    "structural_family": "pyramid_circumsphere",
+                },
+            )
+            assert r_b7b_phr.status_code == 200, r_b7b_phr.text
+            d_b7b_phr = r_b7b_phr.json()
+            assert d_b7b_phr["preference_samples_extracted"] == 0
+            assert d_b7b_phr["diagnostic_code"] == "PHRASING_ONLY_EQUIVALENT"
+
+            # 8b. Genuine geometric B7b correction on step_5 (NO client method_cost_comparison) -> real 98D preference pairs!
             r_b7b = teacher1.post(
                 "/api/simulation/vacl/feedback/b7b-edit",
                 json={
-                    "problem_id": "vacl_e2e_pyr_kefgh",
+                    "problem_id": "vacl_e2e_pyr_tpqru",
                     "problem_text": b7b_text,
                     "raw_facts_payload": b7b_facts,
-                    "edited_instruction": "Hạ hình chiếu vuông góc I của E lên (KFG)",
-                    "structural_family": "pyramid_distance",
-                    "method_cost_comparison": "strict_better",
+                    "step_id": "step_5",
+                    "edited_instruction": "Xác định trung điểm I của TP",
+                    "structural_family": "pyramid_circumsphere",
                 },
             )
             assert r_b7b.status_code == 200, r_b7b.text
@@ -961,6 +1044,17 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert d_b7b["classification"] == "VERIFIED_CORRECTION"
             assert d_b7b["preference_samples_extracted"] >= 1
             b7b_fb_id = d_b7b["feedback_id"]
+
+            # Verify multi-family disjoint eval cohorts + structural group-key exclusion + empty-cohort fail-closed!
+            ind_items, reg_items = _builtin_disjoint_eval_cohorts()
+            assert len(ind_items) >= 3 and len(reg_items) >= 2
+            assert len({it["family"] for it in ind_items}) >= 3
+            assert len({it["family"] for it in reg_items}) >= 2
+            first_ind_gkey = ind_items[0]["problem_group_key"]
+            ind_filtered, _ = _builtin_disjoint_eval_cohorts({first_ind_gkey})
+            assert all(it["problem_group_key"] != first_ind_gkey for it in ind_filtered)
+            empty_cyc = svc.run_improvement_cycle(independent_items=[], regression_items=reg_items)
+            assert empty_cyc["executed"] is False and empty_cyc["reason"] == "EMPTY_EVALUATION_COHORT"
 
             # Admin runs controlled VACL improvement cycle over curated 98D feedback
             r_cyc = admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 3, "allow_promote": True})
@@ -977,11 +1071,7 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert d_cyc["active_entry_id_after"] == "entry_research_baseline_rel98"
 
             # --- Scenario 5: Valid feedback but candidate causes regression / gate breach -> REJECTED, champion preserved ---
-            svc = get_vacl_runtime()
-            ind_items, reg_items = _builtin_disjoint_eval_cohorts()
-            assert ind_items and reg_items
             champ_pol = P.load_policy_artifact(REL98_PATH, expected_sha256=FROZEN_REL98_FILE_SHA256)
-            # 5a. Construct a heavily inverted/regressed candidate policy from valid parent and evaluate via real evaluator
             regressed_art = copy.deepcopy(champ_pol.artifact)
             regressed_art["model_id"] = "axo-vacl-regressed-sim"
             regressed_art["weights"]["w"] = [-10.0 * float(x) for x in regressed_art["weights"]["w"]]
@@ -1000,7 +1090,6 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             )
             assert regressed_eval["promote_eligible"] is False
             assert regressed_eval["decision"] == "REJECTED"
-            # 5b. Hard-gate failure (e.g. unauthorized data / regression hard gate) blocks promotion strictly
             bad_eval = evaluate_champion_vs_challenger(
                 champion_policy=champ_pol,
                 champion_entry_id="entry_research_baseline_rel98",
@@ -1023,7 +1112,7 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
                     caller_role="admin",
                 )
 
-            # --- Scenario 6: Promote a qualified candidate in isolated registry, then rollback cleanly on regression ---
+            # --- Scenario 6: Promote a qualified candidate in isolated registry, then rollback cleanly & verify stale state cleared ---
             cand_id = d_cyc["candidate_entry_id"]
             synth_passing_eval = {**d_cyc["eval_receipt"], "promote_eligible": True, "hard_gates_passed": True, "learning_gates_passed": True, "decision": "PROMOTE_ELIGIBLE"}
             promo = svc.registry.promote_candidate(
@@ -1035,8 +1124,11 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             )
             assert promo["promoted"] is True
             assert svc.registry.status_snapshot()["active_entry_id"] == cand_id
+            # Simulate last_cycle verified_improvement_achieved=True prior to rollback, then prove rollback clears it!
+            lc = svc._read_last_cycle() or {}
+            lc["verified_improvement_achieved"] = True
+            svc._write_last_cycle(lc)
 
-            # Admin HTTP rollback restores stable champion & exact weights SHA-256
             r_rb = admin.post(
                 "/api/simulation/vacl/rollback",
                 json={"trigger_code": "VERIFICATION_REGRESSION", "detail": "Candidate failed post-promotion verification."},
@@ -1047,11 +1139,12 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert d_rb["restored_entry_id"] == "entry_research_baseline_rel98"
             assert d_rb["restored_weights_sha256"] == FROZEN_REL98_WEIGHTS_SHA256
 
-            # Verify 5 strictly separated states & zero-PII audit trail
+            # Verify 5 strictly separated states & zero-PII HMAC-keyed audit trail
             st_body = admin.get("/api/simulation/vacl/status").json()
             assert st_body["vacl_mode"] == "isolated_test"
             assert st_body["states"]["vacl_activated"] is True
             assert st_body["states"]["feedback_accepted_successfully"] is True
+            assert st_body["states"]["verified_improvement_achieved"] is False
             assert st_body["states"]["candidate_promoted_to_isolated_registry"] is False
             assert st_body["states"]["candidate_promoted_to_production_runtime"] is False
             assert st_body["states"]["continual_learning_research_confirmed"] is False
@@ -1060,6 +1153,10 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             audit_text = json.dumps(audit_body, ensure_ascii=False)
             assert "teacher1.vacl@example.test" not in audit_text
             assert "teacher2.vacl@example.test" not in audit_text
+            # Verify actor_digest uses server-keyed HMAC (not plain unsalted sha256)
+            for rr in audit_body["raw_feedback_events"]:
+                unsalted = "src_" + hashlib.sha256(f"{rr['actor_role']}::1".encode("utf-8")).hexdigest()[:20]
+                assert rr["actor_digest"] != unsalted
             assert any(e["event_type"] == "AUTO_ROLLBACK" for e in audit_body["lifecycle_events"])
             assert len(audit_body["training_snapshots"]) >= 1
             assert len(audit_body["quarantined_records"]) >= 1
@@ -1068,6 +1165,17 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             fs_body = admin.get("/api/simulation/feedback/status").json()
             assert fs_body["model_status"] == "MODEL_NOT_TRAINED"
             assert fs_body["vacl"]["vacl_mode"] == "isolated_test"
+
+            # Verify VACL_MODE=off kill-switch performs ZERO disk I/O and fails closed 503 on mutating endpoints!
+            off_dir = tmp_path / "vacl_off_must_not_exist"
+            monkeypatch.setenv("VACL_MODE", "off")
+            monkeypatch.setenv("AXO_VACL_STATE_DIR", str(off_dir))
+            reset_vacl_runtime_cache()
+            assert teacher1.get("/api/simulation/vacl/status").json()["vacl_mode"] == "off"
+            assert teacher1.post("/api/simulation/vacl/feedback/b7b-edit", json={"problem_id": "x", "problem_text": "p", "raw_facts_payload": {}, "edited_instruction": "e"}).status_code == 503
+            assert admin.post("/api/simulation/vacl/cycles/run", json={}).status_code == 503
+            assert admin.post("/api/simulation/vacl/rollback", json={}).status_code == 503
+            assert not off_dir.exists()
     finally:
         accounts_router._AUTH_RATE_BUCKETS.clear()
         eng.dispose()

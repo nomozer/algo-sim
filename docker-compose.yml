@@ -75,6 +75,7 @@ services:
       # thì `docker compose exec backend python scripts/…` báo không có file.
       #   docker compose exec backend python scripts/cache_clear.py --liet-ke
       - ./backend/scripts:/app/scripts:ro
+      - vacl_state:/app/data/vacl_state
     env_file:
       # Biến cấu hình local (ADMIN_PASSWORD, EMAIL, ...) — tạo từ backend/.env.example
       - path: ./backend/.env
@@ -101,3 +102,4 @@ services:
 
 volumes:
   pgdata:
+  vacl_state:

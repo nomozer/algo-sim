@@ -78,6 +78,8 @@ export interface VaclIngestionMetadata {
   classification?: string;
   eligibility_status?: string;
   curation_status?: string;
+  reason?: string | null;
+  recorded_for_diagnostics?: boolean;
   conflicting_feedback_ids?: string[];
   negative_fixture_recorded?: boolean;
 }
@@ -180,6 +182,7 @@ export interface StepEditSubmitRefusal {
   draft_preserved: boolean;
   local_abort?: boolean;
   latest_client_seq?: number;
+  vacl_ingestion?: VaclIngestionMetadata | null;
 }
 
 export type StepEditSubmitResult = StepEditSubmitSuccess | StepEditSubmitRefusal;

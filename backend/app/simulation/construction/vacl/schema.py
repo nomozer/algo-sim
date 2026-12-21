@@ -9,6 +9,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import unicodedata
 from typing import Any
 
@@ -94,8 +95,10 @@ _PHONE_RE = re.compile(r"(?:\+84|0)(?:\d[\s.-]?){8,10}\d\b")
 _CCCD_RE = re.compile(r"\b\d{12}\b")
 _JWT_OR_KEY_RE = re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|\bsk-[A-Za-z0-9]{16,}\b")
 
-#: Fallback server HMAC secret for local/test receipt signing when ALGOSIM_VACL_SECRET / ALGOSIM_OTP_SECRET is unset.
-_SERVER_RECEIPT_SECRET = b"axo-ss2-vacl-server-provenance-key-v1"
+#: Per-process ephemeral CSPRNG fallback for local dev/test receipt signing when ALGOSIM_VACL_SECRET / ALGOSIM_OTP_SECRET is unset.
+_EPHEMERAL_DEV_RECEIPT_SECRET = secrets.token_bytes(32)
+_VACL_HMAC_DOMAIN = b"axo-vacl-receipt-hmac-v1:"
+_VACL_ACTOR_DOMAIN = b"axo-vacl-actor-digest-v1:"
 
 
 def _resolve_server_receipt_secret(explicit_secret: bytes | None = None) -> bytes:
@@ -103,8 +106,13 @@ def _resolve_server_receipt_secret(explicit_secret: bytes | None = None) -> byte
         return explicit_secret
     env_secret = (os.environ.get("ALGOSIM_VACL_SECRET") or os.environ.get("ALGOSIM_OTP_SECRET") or "").strip()
     if env_secret:
-        return env_secret.encode("utf-8")
-    return _SERVER_RECEIPT_SECRET
+        return hashlib.sha256(_VACL_HMAC_DOMAIN + env_secret.encode("utf-8")).digest()
+    env_name = (os.environ.get("ALGOSIM_ENV") or "").strip().lower()
+    if env_name in ("production", "prod"):
+        raise RuntimeError(
+            "ALGOSIM_VACL_SECRET (or ALGOSIM_OTP_SECRET) is required when ALGOSIM_ENV=production."
+        )
+    return _EPHEMERAL_DEV_RECEIPT_SECRET
 
 
 def canonical_json_bytes(obj: Any) -> bytes:
@@ -176,9 +184,10 @@ def strip_disallowed_pii_metadata(metadata: dict[str, Any] | None) -> dict[str, 
 
 
 def source_actor_digest(actor_role: str, actor_id: str) -> str:
-    """One-way pseudonymized actor token preventing raw identity persistence in training corpora."""
+    """Server-keyed domain-separated pseudonymized actor token preventing raw identity persistence or ID enumeration."""
     raw = f"{actor_role.strip().lower()}::{actor_id.strip()}".encode("utf-8")
-    return "src_" + hashlib.sha256(raw).hexdigest()[:20]
+    key = _resolve_server_receipt_secret()
+    return "src_" + hmac.new(key, _VACL_ACTOR_DOMAIN + raw, hashlib.sha256).hexdigest()[:20]
 
 
 @dataclass(frozen=True)

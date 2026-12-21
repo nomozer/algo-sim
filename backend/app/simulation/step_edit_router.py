@@ -12,7 +12,7 @@ import time
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Response
+from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
@@ -43,7 +43,11 @@ from app.simulation.geometry_functions.step_editor import (
     parse_vietnamese_construction_step,
 )
 from app.simulation.construction.vacl import resolve_vacl_mode
-from app.simulation.construction.vacl.runtime import get_vacl_runtime
+from app.simulation.construction.vacl.runtime import (
+    get_vacl_runtime,
+    off_mode_ingestion_result,
+    off_mode_status_snapshot,
+)
 
 router = APIRouter(prefix="/api/simulation", tags=["simulation-step-edit"])
 
@@ -309,8 +313,35 @@ class VaclB7bEditFeedbackRequest(BaseModel):
     edited_instruction: str = Field(..., min_length=1, max_length=4000)
     structural_family: str = Field(default="polyhedral", max_length=64)
     revision_id: str = Field(default="rev-1", max_length=64)
-    method_cost_comparison: str | None = Field(default="strict_better", max_length=32)
     client_payload: dict[str, Any] | None = None
+
+    @field_validator("raw_facts_payload")
+    @classmethod
+    def _validate_raw_facts_bounds(cls, v: dict[str, Any]) -> dict[str, Any]:
+        if not _json_depth_within(v, _MAX_STEP_EDIT_JSON_DEPTH):
+            raise ValueError("raw_facts_payload vượt quá độ sâu cho phép.")
+        try:
+            encoded = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("raw_facts_payload không thể tuần tự hóa JSON.") from exc
+        if len(encoded.encode("utf-8")) > _MAX_STEP_EDIT_SCENE_BYTES:
+            raise ValueError("raw_facts_payload vượt quá giới hạn kích thước cho phép.")
+        return v
+
+    @field_validator("client_payload")
+    @classmethod
+    def _validate_client_payload_bounds(cls, v: dict[str, Any] | None) -> dict[str, Any] | None:
+        if v is None:
+            return None
+        if not _json_depth_within(v, 16):
+            raise ValueError("client_payload vượt quá độ sâu cho phép.")
+        try:
+            encoded = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("client_payload không thể tuần tự hóa JSON.") from exc
+        if len(encoded.encode("utf-8")) > 65536:
+            raise ValueError("client_payload vượt quá giới hạn kích thước cho phép.")
+        return v
 
 
 class VaclCycleRunRequest(BaseModel):
@@ -318,7 +349,7 @@ class VaclCycleRunRequest(BaseModel):
     lr: float = Field(default=0.012, gt=0.0, le=0.5)
     anchor_lambda: float = Field(default=0.02, ge=0.0, le=10.0)
     feedback_upweight: float = Field(default=2.0, gt=0.0, le=20.0)
-    allow_promote: bool = True
+    allow_promote: bool = False
 
 
 class VaclRollbackRequest(BaseModel):
@@ -603,24 +634,38 @@ def _execute_locked_step_edit(
             execution_result={"status": "rolled_back", "error_code": error_code, "learner_error": learner_error},
         )
         db.commit()
-        vacl_ing = get_vacl_runtime().ingest_live_step_edit(
-            feedback_id=fb.feedback_id,
-            revision_id=revision_id,
-            problem_id=req.problem_key or problem_group_key,
-            problem_group_key=problem_group_key,
-            step_id=req.step_id,
-            previous_instruction=req.previous_instruction,
-            edited_instruction=req.edited_instruction,
-            actor_role=str(getattr(actor, "role", None) or "teacher"),
-            actor_id=str(getattr(actor, "id", None) or owner_scope),
-            validation_passed=False,
-            premise_preserved=True,
-            edit_semantic_class="GEOMETRICALLY_INVALID_REFUSED",
-            error_code=error_code,
-            learner_error=learner_error,
-            before_scene_digest=before_digest,
-            target_ids=list(req.target_ids),
-        )
+        if resolve_vacl_mode() == "off":
+            vacl_ing = off_mode_ingestion_result()
+        else:
+            try:
+                vacl_ing = get_vacl_runtime().ingest_live_step_edit(
+                    feedback_id=fb.feedback_id,
+                    revision_id=revision_id,
+                    problem_id=req.problem_key or problem_group_key,
+                    problem_group_key=problem_group_key,
+                    step_id=req.step_id,
+                    previous_instruction=req.previous_instruction,
+                    edited_instruction=req.edited_instruction,
+                    actor_role=str(getattr(actor, "role", None) or "teacher"),
+                    actor_id=str(getattr(actor, "id", None) or owner_scope),
+                    validation_passed=False,
+                    premise_preserved=True,
+                    edit_semantic_class="GEOMETRICALLY_INVALID_REFUSED",
+                    error_code=error_code,
+                    learner_error=learner_error,
+                    before_scene_digest=before_digest,
+                    target_ids=list(req.target_ids),
+                )
+            except Exception:
+                vacl_ing = {
+                    "active": True,
+                    "vacl_mode": resolve_vacl_mode(),
+                    "ingested": False,
+                    "recorded_for_diagnostics": False,
+                    "curation_status": "VACL_STORAGE_UNAVAILABLE",
+                    "reason": "VACL_STORAGE_UNAVAILABLE",
+                    "conflicting_feedback_ids": [],
+                }
         if req.client_seq is not None:
             seq_key = (owner_scope, req.session_id)
             with _SESSION_LOCKS_GUARD:
@@ -734,41 +779,8 @@ def _execute_locked_step_edit(
     fb_exe = json.loads(fb.execution_result_json or "{}")
     edit_semantic_class = fb_exe.get("edit_semantic_class", "METHOD_EQUIVALENT_VALID")
     premise_preserved = fb.dataset_eligibility != "INELIGIBLE_PREMISE_MUTATED"
-    vacl_ing = get_vacl_runtime().ingest_live_step_edit(
-        feedback_id=fb.feedback_id,
-        revision_id=revision_id,
-        problem_id=req.problem_key or problem_group_key,
-        problem_group_key=problem_group_key,
-        step_id=req.step_id,
-        previous_instruction=req.previous_instruction,
-        edited_instruction=req.edited_instruction,
-        actor_role=str(getattr(actor, "role", None) or "teacher"),
-        actor_id=str(getattr(actor, "id", None) or owner_scope),
-        validation_passed=True,
-        premise_preserved=premise_preserved,
-        edit_semantic_class=edit_semantic_class,
-        before_scene_digest=result["before_scene_digest"],
-        after_scene_digest=result["after_scene_digest"],
-        registry_operations=list(result.get("registry_operations") or ()),
-        target_ids=list(req.target_ids),
-    )
-    conflict_ids = list(vacl_ing.get("conflicting_feedback_ids") or ())
-    if conflict_ids:
-        fb.dataset_eligibility = "CONFLICT_QUARANTINED"
-        prior_rows = (
-            db.execute(
-                select(VerifiedStepFeedbackRecord).where(
-                    VerifiedStepFeedbackRecord.feedback_id.in_(conflict_ids)
-                )
-            )
-            .scalars()
-            .all()
-        )
-        for pr in prior_rows:
-            pr.dataset_eligibility = "CONFLICT_QUARANTINED"
-            pr.updated_at = _now()
     dep_to_persist["_head_feedback_id"] = fb.feedback_id
-    dep_to_persist["_head_response_meta"] = {
+    head_meta: dict[str, Any] = {
         "mode": result["mode"],
         "equivalence_info": result.get("equivalence_info"),
         "feedback_status": fb.user_acceptance_status,
@@ -784,12 +796,71 @@ def _execute_locked_step_edit(
         "before_scene_digest": result["before_scene_digest"],
         "after_scene_digest": result["after_scene_digest"],
         "stage_timings_ms": result["stage_timings_ms"],
-        "vacl_ingestion": vacl_ing,
+        "vacl_ingestion": None,
     }
+    dep_to_persist["_head_response_meta"] = head_meta
     session_row.dependency_graph_json = json.dumps(dep_to_persist, ensure_ascii=False, sort_keys=True)
     session_row.revision_count = next_version
     session_row.updated_at = _now()
+    # Commit primary DB FIRST so VACL curation never retains uncommitted edits or causes split-brain 500s.
     db.commit()
+
+    if resolve_vacl_mode() == "off":
+        vacl_ing = off_mode_ingestion_result()
+    else:
+        try:
+            vacl_ing = get_vacl_runtime().ingest_live_step_edit(
+                feedback_id=fb.feedback_id,
+                revision_id=revision_id,
+                problem_id=req.problem_key or problem_group_key,
+                problem_group_key=problem_group_key,
+                step_id=req.step_id,
+                previous_instruction=req.previous_instruction,
+                edited_instruction=req.edited_instruction,
+                actor_role=str(getattr(actor, "role", None) or "teacher"),
+                actor_id=str(getattr(actor, "id", None) or owner_scope),
+                validation_passed=True,
+                premise_preserved=premise_preserved,
+                edit_semantic_class=edit_semantic_class,
+                before_scene_digest=result["before_scene_digest"],
+                after_scene_digest=result["after_scene_digest"],
+                registry_operations=list(result.get("registry_operations") or ()),
+                target_ids=list(req.target_ids),
+            )
+        except Exception:
+            vacl_ing = {
+                "active": True,
+                "vacl_mode": resolve_vacl_mode(),
+                "ingested": False,
+                "recorded_for_diagnostics": False,
+                "curation_status": "VACL_STORAGE_UNAVAILABLE",
+                "reason": "VACL_STORAGE_UNAVAILABLE",
+                "conflicting_feedback_ids": [],
+            }
+
+    conflict_ids = list(vacl_ing.get("conflicting_feedback_ids") or ())
+    try:
+        head_meta["vacl_ingestion"] = vacl_ing
+        if conflict_ids:
+            fb.dataset_eligibility = "CONFLICT_QUARANTINED"
+            head_meta["dataset_eligibility"] = "CONFLICT_QUARANTINED"
+            prior_rows = (
+                db.execute(
+                    select(VerifiedStepFeedbackRecord).where(
+                        VerifiedStepFeedbackRecord.feedback_id.in_(conflict_ids)
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            for pr in prior_rows:
+                pr.dataset_eligibility = "CONFLICT_QUARANTINED"
+                pr.updated_at = _now()
+        dep_to_persist["_head_response_meta"] = head_meta
+        session_row.dependency_graph_json = json.dumps(dep_to_persist, ensure_ascii=False, sort_keys=True)
+        db.commit()
+    except Exception:
+        db.rollback()
     if req.client_seq is not None:
         seq_key = (owner_scope, req.session_id)
         with _SESSION_LOCKS_GUARD:
@@ -925,6 +996,7 @@ def _replay_existing_request(
                 "before_scene_digest": meta.get("before_scene_digest", ""),
                 "after_scene_digest": meta.get("after_scene_digest"),
                 "stage_timings_ms": meta.get("stage_timings_ms", {"total_ms": 0.0}),
+                "vacl_ingestion": meta.get("vacl_ingestion"),
                 "llm_calls": 0,
                 "quota_charged": False,
             }
@@ -1105,6 +1177,11 @@ def cancel_construction_step_edit(
                         fb_row.user_acceptance_status = "REJECTED"
                         fb_row.dataset_eligibility = "INELIGIBLE"
                 db.commit()
+                if head_fb_id and resolve_vacl_mode() != "off":
+                    try:
+                        get_vacl_runtime().revoke_feedback(str(head_fb_id), reason="EDIT_CANCELLED")
+                    except Exception:
+                        pass
                 rolled_back_commit = True
             else:
                 already_committed = True
@@ -1283,7 +1360,7 @@ def feedback_status_endpoint(
     actor, owner_scope = _require_step_editor_actor(db, algosim_session, allow_during_maintenance=True)
     effective_scope = None if actor.role == "admin" else owner_scope
     base = get_feedback_system_status(db, owner_scope=effective_scope)
-    base["vacl"] = get_vacl_runtime().status_snapshot()
+    base["vacl"] = off_mode_status_snapshot() if resolve_vacl_mode() == "off" else get_vacl_runtime().status_snapshot()
     return base
 
 
@@ -1315,19 +1392,33 @@ def vacl_status_endpoint(
     """Return 5-state controlled VACL operational status (Teacher/Admin read-only)."""
     response.headers["Cache-Control"] = "no-store"
     _require_step_editor_actor(db, algosim_session, allow_during_maintenance=True)
+    if resolve_vacl_mode() == "off":
+        return off_mode_status_snapshot()
     return get_vacl_runtime().status_snapshot()
 
 
 @router.get("/vacl/audit")
 def vacl_audit_endpoint(
     response: Response,
-    limit: int = 50,
+    limit: int = Query(default=50, ge=1, le=200),
     db: Session = Depends(get_db),
     algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
 ):
     """Return full zero-PII VACL provenance ledger (Admin only)."""
     response.headers["Cache-Control"] = "no-store"
     _require_vacl_admin(db, algosim_session, allow_during_maintenance=True)
+    if resolve_vacl_mode() == "off":
+        return {
+            "vacl_mode": "off",
+            "status": off_mode_status_snapshot(),
+            "raw_feedback_events": [],
+            "verified_correction_records": [],
+            "eligibility_receipts": [],
+            "quarantined_records": [],
+            "training_snapshots": [],
+            "model_versions": [],
+            "lifecycle_events": [],
+        }
     return get_vacl_runtime().audit_ledger(limit=limit)
 
 
@@ -1339,6 +1430,9 @@ def vacl_b7b_edit_feedback_endpoint(
     algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
 ):
     """Submit a verified B7b step correction for 98D preference extraction and VACL curation (Teacher/Admin only)."""
+    mw_err = _assert_single_worker_runtime()
+    if mw_err is not None:
+        return mw_err
     response.headers["Cache-Control"] = "no-store"
     actor, _ = _require_step_editor_actor(db, algosim_session)
     if resolve_vacl_mode() == "off":
@@ -1353,10 +1447,9 @@ def vacl_b7b_edit_feedback_endpoint(
         actor_id=str(actor.id),
         structural_family=req.structural_family,
         revision_id=req.revision_id,
-        method_cost_comparison=req.method_cost_comparison,
         client_payload=req.client_payload,
     )
-    if res.get("reason") in ("FORGED_VERIFICATION_RECEIPT", "UNAUTHORIZED_ROLE"):
+    if res.get("reason") in ("FORGED_VERIFICATION_RECEIPT", "FORGED_ROLE_CLAIM", "UNAUTHORIZED_ROLE"):
         raise HTTPException(status_code=403, detail=str(res.get("reason")))
     return res
 
@@ -1369,6 +1462,9 @@ def vacl_run_cycle_endpoint(
     algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
 ):
     """Run one controlled isolated VACL training + Champion-vs-Challenger evaluation cycle (Admin only)."""
+    mw_err = _assert_single_worker_runtime()
+    if mw_err is not None:
+        return mw_err
     response.headers["Cache-Control"] = "no-store"
     _require_vacl_admin(db, algosim_session)
     if resolve_vacl_mode() == "off":
@@ -1393,8 +1489,13 @@ def vacl_rollback_endpoint(
     algosim_session: str | None = Cookie(default=None, alias=accounts_service.SESSION_COOKIE),
 ):
     """Roll back the isolated VACL active model to previous_qualified / research_baseline (Admin only)."""
+    mw_err = _assert_single_worker_runtime()
+    if mw_err is not None:
+        return mw_err
     response.headers["Cache-Control"] = "no-store"
     _require_vacl_admin(db, algosim_session)
+    if resolve_vacl_mode() == "off":
+        raise HTTPException(status_code=503, detail="VACL đang ở trạng thái tắt (VACL_MODE=off).")
     try:
         return get_vacl_runtime().rollback_active(
             trigger_code=req.trigger_code,

@@ -2948,9 +2948,16 @@ def execute_step_edit(
 
     # ── Stage 0: Explicit step deletion guard against downstream dependencies ──
     _del_norm = _normalize_vi_math(edited_instruction).lower()
-    if _del_norm and re.match(
-        r"^(?:xóa|xoá|bỏ|loại\s+bỏ|hủy|huỷ)\s+(?:bước|đối\s+tượng|điểm|đoạn|đường|mặt\s+phẳng|hình)\b",
-        _del_norm,
+    _has_replacement_clause = bool(
+        re.search(r"[,;]\s*(?:dựng|vẽ|kẻ|nối|lấy|gọi|thay\s+bằng|tìm|xác\s+định)\b", _del_norm)
+    )
+    if (
+        _del_norm
+        and not _has_replacement_clause
+        and re.match(
+            r"^(?:xóa|xoá|bỏ|loại\s+bỏ|hủy|huỷ)\s+(?:bước|đối\s+tượng|điểm|đoạn|cạnh|đường|trung\s+điểm|giao\s+điểm|chân\s+đường\s+cao|mặt\s+phẳng|hình)\b",
+            _del_norm,
+        )
     ):
         del_graph = build_construction_dependency_graph(
             before_snapshot,
@@ -2960,19 +2967,31 @@ def execute_step_edit(
             absorbed_ids=absorbed_ids,
         )
         del_objs = {o["id"]: o for o in (before_snapshot.get("objects") or ()) if isinstance(o, dict) and o.get("id")}
-        del_tids = [str(t).strip() for t in (target_ids or ()) if str(t).strip() in del_objs]
+        del_tids: list[str] = []
+        for raw_t in (target_ids or ()):
+            t_str = str(raw_t).strip()
+            cand_t = t_str[:-7] if t_str.endswith("__label") else t_str
+            cand_obj = del_objs.get(cand_t)
+            if cand_obj is not None and cand_obj.get("type") != "quantity" and cand_t not in del_tids:
+                del_tids.append(cand_t)
         if not del_tids:
             f_steps_del = (before_snapshot.get("formation") or {}).get("steps") or []
             if 0 <= step_index < len(f_steps_del):
-                del_tids = [
-                    str(oid)
-                    for oid in (f_steps_del[step_index].get("created_ids") or f_steps_del[step_index].get("focus_ids") or ())
-                    if str(oid) in del_objs and del_objs[str(oid)].get("type") != "quantity"
-                ]
-        del_scope = set(del_tids) | {str(a).strip() for a in (absorbed_ids or ()) if str(a).strip()}
+                for oid in (f_steps_del[step_index].get("created_ids") or f_steps_del[step_index].get("focus_ids") or ()):
+                    oid_s = str(oid).strip()
+                    cand_o = oid_s[:-7] if oid_s.endswith("__label") else oid_s
+                    if cand_o in del_objs and del_objs[cand_o].get("type") != "quantity" and cand_o not in del_tids:
+                        del_tids.append(cand_o)
+        del_scope_list: list[str] = list(del_tids)
+        for raw_a in (absorbed_ids or ()):
+            a_str = str(raw_a).strip()
+            cand_a = a_str[:-7] if a_str.endswith("__label") else a_str
+            if cand_a and cand_a not in del_scope_list:
+                del_scope_list.append(cand_a)
+        del_scope = set(del_scope_list)
         blocked_dependents: list[str] = []
         obj_nodes = del_graph.get("object_nodes") or {}
-        for tid in del_tids:
+        for tid in del_scope_list:
             for consumer_id in (obj_nodes.get(tid) or {}).get("consumers") or ():
                 if consumer_id not in del_scope and consumer_id not in blocked_dependents:
                     blocked_dependents.append(str(consumer_id))
