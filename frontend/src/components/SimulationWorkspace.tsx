@@ -1,13 +1,16 @@
 import {
+  memo,
   Suspense,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type ComponentType,
   type CSSProperties,
   type FormEvent as ReactFormEvent,
+  type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { DOMAIN_BADGE, headerSubtitle } from "./header-identity";
@@ -482,6 +485,186 @@ function computeToolbarBounds(
   return { minX, maxX, minY, maxY };
 }
 
+type Scene3DWorkspaceBaseProps = Omit<
+  ComponentProps<typeof Scene3DWorkspace>,
+  | "scene"
+  | "explorationDirtyIds"
+  | "explorationTopologySig"
+  | "isExplorationScene"
+  | "onExplorationPreview"
+  | "onExplorationCommit"
+  | "onExplorationCancel"
+>;
+
+interface ExplorationScene3DHostProps extends Scene3DWorkspaceBaseProps {
+  sceneKhung: Scene3D;
+  day: Scene3D;
+  baseTopoSig: string | null;
+  invalidSceneReason: string | null;
+  unavailableOverride: boolean;
+  hybrid: unknown;
+  tieuDe: string;
+  de: string;
+  pedPlanFormation: Scene3D["formation"];
+  problemSnapshotKey: string;
+  explorationHistory: ExplorationHistoryState;
+  explorationHistoryRef: MutableRefObject<ExplorationHistoryState>;
+  clearPreviewRef: MutableRefObject<(() => void) | null>;
+  previewActiveRef: MutableRefObject<boolean>;
+  onExplorationCommitParent: (objectId: string, value: number | [number, number, number]) => void;
+}
+
+/**
+ * Isolates high-frequency 3D direct-manipulation preview state (`explorationPreview`) and incremental
+ * scene evaluation (`renderedExploration`) from the 5,400+ line `AxoWorkspaceV62` shell so pointermove
+ * drag frames never re-render the sidebar, study dock, step list, toolbar, or modals.
+ */
+const ExplorationScene3DHost = memo(function ExplorationScene3DHost({
+  sceneKhung,
+  day,
+  baseTopoSig,
+  invalidSceneReason,
+  unavailableOverride,
+  hybrid,
+  tieuDe,
+  de,
+  pedPlanFormation,
+  problemSnapshotKey,
+  explorationHistory,
+  explorationHistoryRef,
+  clearPreviewRef,
+  previewActiveRef,
+  onExplorationCommitParent,
+  ...sceneProps
+}: ExplorationScene3DHostProps) {
+  const [explorationPreview, setExplorationPreview] = useState<ExplorationOverrides | null>(null);
+  const lastValidExploredSceneRef = useRef<{
+    disp: Scene3D;
+    topoSig: string;
+    dirtyIds: Set<string>;
+  } | null>(null);
+
+  previewActiveRef.current = explorationPreview !== null;
+
+  useEffect(() => {
+    clearPreviewRef.current = () => {
+      setExplorationPreview(null);
+      lastValidExploredSceneRef.current = null;
+    };
+    return () => {
+      clearPreviewRef.current = null;
+    };
+  }, [clearPreviewRef]);
+
+  useEffect(() => {
+    setExplorationPreview(null);
+    lastValidExploredSceneRef.current = null;
+  }, [problemSnapshotKey, sceneKhung]);
+
+  const activeExplorationOverrides =
+    explorationPreview ?? (explorationHistory.isModified ? explorationHistory.present : null);
+
+  const renderedExploration = useMemo(() => {
+    if (
+      invalidSceneReason !== null
+      || unavailableOverride
+      || !activeExplorationOverrides
+      || isExplorationOverridesEmpty(activeExplorationOverrides)
+    ) {
+      lastValidExploredSceneRef.current = null;
+      return { disp: day, topoSig: baseTopoSig, dirtyIds: null as ReadonlySet<string> | null };
+    }
+    try {
+      const evalRes = evaluateExplorationScene(sceneKhung, activeExplorationOverrides);
+      if (!evalRes.ok || !evalRes.scene) {
+        const prev = lastValidExploredSceneRef.current;
+        return prev
+          ? { disp: prev.disp, topoSig: prev.topoSig, dirtyIds: null as ReadonlySet<string> | null }
+          : { disp: day, topoSig: null as string | null, dirtyIds: null as ReadonlySet<string> | null };
+      }
+      const nextTopoSig = explorationTopologySignature(evalRes.scene);
+      const rawDirty = evalRes.dirtyIds ?? new Set<string>();
+      const prevState = lastValidExploredSceneRef.current;
+      const prevBase =
+        prevState && prevState.topoSig === nextTopoSig
+          ? prevState.disp
+          : baseTopoSig === nextTopoSig
+            ? day
+            : null;
+      const combinedDirty = new Set<string>(rawDirty);
+      if (prevState && prevState.topoSig === nextTopoSig) {
+        for (const id of prevState.dirtyIds) combinedDirty.add(id);
+      }
+      const inc = prevBase ? updateSubEntitiesIncremental(prevBase, evalRes.scene, combinedDirty, sceneKhung) : null;
+      if (inc) {
+        registerExactSceneOrigin(inc.scene, evalRes.scene);
+        attachHybridViewToScene(inc.scene, hybrid as Parameters<typeof attachHybridViewToScene>[1]);
+        attachProblemContextToScene(inc.scene, { title: tieuDe, statement: de });
+        inheritTopologyPreservingPolicyCaches(inc.scene, day);
+        lastValidExploredSceneRef.current = { disp: inc.scene, topoSig: nextTopoSig, dirtyIds: new Set(rawDirty) };
+        return { disp: inc.scene, topoSig: nextTopoSig, dirtyIds: inc.expandedDirtyIds };
+      }
+      const working = ensureMutableSceneForAttachment(evalRes.scene);
+      if (working !== evalRes.scene) {
+        registerExactSceneOrigin(working, evalRes.scene);
+      }
+      attachHybridViewToScene(working, hybrid as Parameters<typeof attachHybridViewToScene>[1]);
+      attachProblemContextToScene(working, { title: tieuDe, statement: de });
+      const withSub = withSubEntities(working);
+      if (pedPlanFormation) {
+        withSub.formation = pedPlanFormation;
+      }
+      const disp = registerExactSceneOrigin(veKhongGian(withSub), withSub);
+      lastValidExploredSceneRef.current = { disp, topoSig: nextTopoSig, dirtyIds: new Set(rawDirty) };
+      return { disp, topoSig: nextTopoSig, dirtyIds: null as ReadonlySet<string> | null };
+    } catch {
+      const prev = lastValidExploredSceneRef.current;
+      return prev
+        ? { disp: prev.disp, topoSig: prev.topoSig, dirtyIds: null as ReadonlySet<string> | null }
+        : { disp: day, topoSig: null as string | null, dirtyIds: null as ReadonlySet<string> | null };
+    }
+  }, [
+    invalidSceneReason,
+    unavailableOverride,
+    activeExplorationOverrides,
+    sceneKhung,
+    hybrid,
+    tieuDe,
+    de,
+    pedPlanFormation,
+    day,
+    baseTopoSig,
+  ]);
+
+  const handleExplorationPreview = useCallback((objectId: string, value: number | [number, number, number]) => {
+    setExplorationPreview(
+      canonicalizeExplorationOverrides(sceneKhung, explorationHistoryRef.current.present, objectId, value),
+    );
+  }, [sceneKhung, explorationHistoryRef]);
+
+  const handleExplorationCommit = useCallback((objectId: string, value: number | [number, number, number]) => {
+    setExplorationPreview(null);
+    onExplorationCommitParent(objectId, value);
+  }, [onExplorationCommitParent]);
+
+  const handleExplorationCancel = useCallback(() => {
+    setExplorationPreview(null);
+  }, []);
+
+  return (
+    <Scene3DWorkspace
+      {...sceneProps}
+      scene={renderedExploration.disp}
+      explorationDirtyIds={renderedExploration.dirtyIds}
+      explorationTopologySig={renderedExploration.topoSig}
+      isExplorationScene={explorationHistory.isModified || explorationPreview !== null}
+      onExplorationPreview={handleExplorationPreview}
+      onExplorationCommit={handleExplorationCommit}
+      onExplorationCancel={handleExplorationCancel}
+    />
+  );
+});
+
 export function AxoWorkspaceV62({
   scene: propSceneKhung,
   de,
@@ -833,19 +1016,14 @@ export function AxoWorkspaceV62({
   const day = scene;
 
   const [explorationHistory, setExplorationHistory] = useState<ExplorationHistoryState>(() => createExplorationHistory());
-  const [explorationPreview, setExplorationPreview] = useState<ExplorationOverrides | null>(null);
   const explorationHistoryRef = useRef(explorationHistory);
   explorationHistoryRef.current = explorationHistory;
-  const lastValidExploredSceneRef = useRef<{
-    disp: Scene3D;
-    topoSig: string;
-    dirtyIds: Set<string>;
-  } | null>(null);
+  const clearExplorationPreviewRef = useRef<(() => void) | null>(null);
+  const explorationPreviewActiveRef = useRef(false);
 
   useEffect(() => {
     setExplorationHistory(createExplorationHistory());
-    setExplorationPreview(null);
-    lastValidExploredSceneRef.current = null;
+    clearExplorationPreviewRef.current?.();
   }, [problemSnapshotKey, sceneKhung]);
 
   const explorationCapabilities = useMemo(
@@ -856,101 +1034,18 @@ export function AxoWorkspaceV62({
     () => (invalidSceneReason ? null : explorationTopologySignature(sceneKhung)),
     [sceneKhung, invalidSceneReason],
   );
-  const activeExplorationOverrides =
-    explorationPreview ?? (explorationHistory.isModified ? explorationHistory.present : null);
   const isExplorationModified = explorationHistory.isModified;
 
-  const renderedExploration = useMemo(() => {
-    if (
-      invalidSceneReason !== null
-      || unavailableOverride
-      || !activeExplorationOverrides
-      || isExplorationOverridesEmpty(activeExplorationOverrides)
-    ) {
-      lastValidExploredSceneRef.current = null;
-      return { disp: day, topoSig: baseTopoSig, dirtyIds: null as ReadonlySet<string> | null };
-    }
-    try {
-      const evalRes = evaluateExplorationScene(sceneKhung, activeExplorationOverrides);
-      if (!evalRes.ok || !evalRes.scene) {
-        const prev = lastValidExploredSceneRef.current;
-        return prev
-          ? { disp: prev.disp, topoSig: prev.topoSig, dirtyIds: null as ReadonlySet<string> | null }
-          : { disp: day, topoSig: null as string | null, dirtyIds: null as ReadonlySet<string> | null };
-      }
-      const nextTopoSig = explorationTopologySignature(evalRes.scene);
-      const rawDirty = evalRes.dirtyIds ?? new Set<string>();
-      const prevState = lastValidExploredSceneRef.current;
-      const prevBase =
-        prevState && prevState.topoSig === nextTopoSig
-          ? prevState.disp
-          : baseTopoSig === nextTopoSig
-            ? day
-            : null;
-      const combinedDirty = new Set<string>(rawDirty);
-      if (prevState && prevState.topoSig === nextTopoSig) {
-        for (const id of prevState.dirtyIds) combinedDirty.add(id);
-      }
-      const inc = prevBase ? updateSubEntitiesIncremental(prevBase, evalRes.scene, combinedDirty, sceneKhung) : null;
-      if (inc) {
-        registerExactSceneOrigin(inc.scene, evalRes.scene);
-        attachHybridViewToScene(inc.scene, hybrid);
-        attachProblemContextToScene(inc.scene, { title: tieuDe, statement: de });
-        inheritTopologyPreservingPolicyCaches(inc.scene, day);
-        lastValidExploredSceneRef.current = { disp: inc.scene, topoSig: nextTopoSig, dirtyIds: new Set(rawDirty) };
-        return { disp: inc.scene, topoSig: nextTopoSig, dirtyIds: inc.expandedDirtyIds };
-      }
-      const working = ensureMutableSceneForAttachment(evalRes.scene);
-      if (working !== evalRes.scene) {
-        registerExactSceneOrigin(working, evalRes.scene);
-      }
-      attachHybridViewToScene(working, hybrid);
-      attachProblemContextToScene(working, { title: tieuDe, statement: de });
-      const withSub = withSubEntities(working);
-      if (pedPlan.scene.formation) {
-        withSub.formation = pedPlan.scene.formation;
-      }
-      const disp = registerExactSceneOrigin(veKhongGian(withSub), withSub);
-      lastValidExploredSceneRef.current = { disp, topoSig: nextTopoSig, dirtyIds: new Set(rawDirty) };
-      return { disp, topoSig: nextTopoSig, dirtyIds: null as ReadonlySet<string> | null };
-    } catch {
-      const prev = lastValidExploredSceneRef.current;
-      return prev
-        ? { disp: prev.disp, topoSig: prev.topoSig, dirtyIds: null as ReadonlySet<string> | null }
-        : { disp: day, topoSig: null as string | null, dirtyIds: null as ReadonlySet<string> | null };
-    }
-  }, [
-    invalidSceneReason,
-    unavailableOverride,
-    activeExplorationOverrides,
-    sceneKhung,
-    hybrid,
-    tieuDe,
-    de,
-    pedPlan.scene.formation,
-    day,
-    baseTopoSig,
-  ]);
-  const renderedScene = renderedExploration.disp;
-
-  const handleExplorationPreview = useCallback((objectId: string, value: number | [number, number, number]) => {
-    setExplorationPreview(
-      canonicalizeExplorationOverrides(sceneKhung, explorationHistoryRef.current.present, objectId, value),
-    );
-  }, [sceneKhung]);
   const handleExplorationCommit = useCallback((objectId: string, value: number | [number, number, number]) => {
-    setExplorationPreview(null);
+    clearExplorationPreviewRef.current?.();
     setExplorationHistory((prev) => commitExplorationTransaction(prev, objectId, value, 50, sceneKhung));
   }, [sceneKhung]);
-  const handleExplorationCancel = useCallback(() => {
-    setExplorationPreview(null);
-  }, []);
   const handleExplorationUndo = useCallback(() => {
-    setExplorationPreview(null);
+    clearExplorationPreviewRef.current?.();
     setExplorationHistory((prev) => undoExploration(prev));
   }, []);
   const handleExplorationRedo = useCallback(() => {
-    setExplorationPreview(null);
+    clearExplorationPreviewRef.current?.();
     setExplorationHistory((prev) => redoExploration(prev));
   }, []);
 
@@ -2157,10 +2252,9 @@ export function AxoWorkspaceV62({
       explorationHistoryRef.current.isModified
       || explorationHistoryRef.current.past.length > 0
       || explorationHistoryRef.current.future.length > 0
-      || explorationPreview !== null;
+      || explorationPreviewActiveRef.current;
     if (hadExploration) {
-      setExplorationPreview(null);
-      lastValidExploredSceneRef.current = null;
+      clearExplorationPreviewRef.current?.();
       setExplorationHistory(restoreExplorationOriginal());
       setTt((s) => ({ ...showAll(clearIsolate(s)), selected_id: null }));
     } else {
@@ -2837,16 +2931,24 @@ export function AxoWorkspaceV62({
                   </div>
                 )}
               >
-                <Scene3DWorkspace
+                <ExplorationScene3DHost
                   key={`scene3d-${viewerMountGen}-${webglStageAttempt}`}
-                  scene={renderedScene}
+                  sceneKhung={sceneKhung}
+                  day={day}
+                  baseTopoSig={baseTopoSig}
+                  invalidSceneReason={invalidSceneReason}
+                  unavailableOverride={Boolean(unavailableOverride)}
+                  hybrid={hybrid}
+                  tieuDe={tieuDe ?? ""}
+                  de={de ?? ""}
+                  pedPlanFormation={pedPlan.scene.formation}
+                  problemSnapshotKey={problemSnapshotKey}
+                  explorationHistory={explorationHistory}
+                  explorationHistoryRef={explorationHistoryRef}
+                  clearPreviewRef={clearExplorationPreviewRef}
+                  previewActiveRef={explorationPreviewActiveRef}
+                  onExplorationCommitParent={handleExplorationCommit}
                   explorationCapabilities={explorationCapabilities}
-                  explorationDirtyIds={renderedExploration.dirtyIds}
-                  explorationTopologySig={renderedExploration.topoSig}
-                  isExplorationScene={isExplorationModified || explorationPreview !== null}
-                  onExplorationPreview={handleExplorationPreview}
-                  onExplorationCommit={handleExplorationCommit}
-                  onExplorationCancel={handleExplorationCancel}
                   step={buocHien}
                   interaction={tt}
                   onSelect={chon}

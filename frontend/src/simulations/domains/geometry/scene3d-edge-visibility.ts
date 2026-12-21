@@ -915,10 +915,14 @@ export function dongBoNetDayManHinh(
     });
   }
 
-  // Pool THEO SỐ ĐIỂM: khi tập span đổi lúc xoay, một bản sao chỉ nhận nét cùng số điểm, nên buffer của nó được ghi
-  // tại chỗ (`capNhatLine2TaiCho`) thay vì dựng lại; chỉ khi một nhóm phải lớn thêm mới cấp phát.
+  // Pool THEO SỐ ĐIỂM + TRẠNG THÁI NÉT ĐỨT: giữ `pools` theo `pos.count` để tương thích chuẩn đoán/test,
+  // đồng thời chia kho nội bộ `poolsByDash` theo `(pos.count, isDashed)` để `LineMaterial.dashed` không bao giờ
+  // đảo qua lại và kích hoạt biên dịch lại shader WebGL (`lm.needsUpdate = true`) khi kéo/xoay.
   const pools: Map<number, Line2[]> = (fatGroup.userData.pools as Map<number, Line2[]> | undefined) ?? new Map();
   fatGroup.userData.pools = pools;
+  const poolsByDash: Map<number, Line2[]> =
+    (fatGroup.userData.poolsByDash as Map<number, Line2[]> | undefined) ?? new Map();
+  fatGroup.userData.poolsByDash = poolsByDash;
   const daDung = new Map<number, number>();
   const tmp = new THREE.Vector3();
   const resW = Math.max(1, wCss);
@@ -1055,10 +1059,13 @@ export function dongBoNetDayManHinh(
       minHiddenEdgeWidth = Math.min(minHiddenEdgeWidth, widthPx);
     }
 
-    const nhom = pools.get(pos.count) ?? [];
-    pools.set(pos.count, nhom);
-    const thu = daDung.get(pos.count) ?? 0;
-    daDung.set(pos.count, thu + 1);
+    // Key Line2 pools by `(pos.count, isDashed)` so pooled LineMaterial instances never toggle `lm.dashed`
+    // and trigger synchronous WebGL shader recompilation (`lm.needsUpdate = true`) during interactive drag/orbit.
+    const poolKey = pos.count * 2 + (isDashed ? 1 : 0);
+    const nhom = poolsByDash.get(poolKey) ?? [];
+    poolsByDash.set(poolKey, nhom);
+    const thu = daDung.get(poolKey) ?? 0;
+    daDung.set(poolKey, thu + 1);
     let line2 = nhom[thu];
     if (!line2) {
       const g = new LineGeometry();
@@ -1066,7 +1073,7 @@ export function dongBoNetDayManHinh(
       const m = new LineMaterial({
         color: 0x1e293b,
         linewidth: widthPx,
-        dashed: false,
+        dashed: isDashed,
         transparent: true,
         opacity: 1,
         depthTest: false,
@@ -1078,6 +1085,9 @@ export function dongBoNetDayManHinh(
       line2.userData.voHan = true;
       line2.userData.fatLineCompanion = true;
       nhom.push(line2);
+      const byCount = pools.get(pos.count) ?? [];
+      byCount.push(line2);
+      pools.set(pos.count, byCount);
       fatGroup.add(line2);
     }
 
@@ -1151,7 +1161,7 @@ export function dongBoNetDayManHinh(
     line2.visible = true;
   });
 
-  for (const [n, nhom] of pools) {
+  for (const [n, nhom] of poolsByDash) {
     for (let k = daDung.get(n) ?? 0; k < nhom.length; k += 1) nhom[k].visible = false;
   }
 

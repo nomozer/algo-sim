@@ -90,6 +90,21 @@ export function problemContextOfScene(
   return undefined;
 }
 
+const _axialCurvedOrthoCache = new WeakMap<
+  object,
+  WeakMap<
+    SceneObject,
+    {
+      anchor: SceneObject["anchor"];
+      apex: SceneObject["apex_or_top"];
+      radiusSq: SceneObject["radius_sq"];
+      objLen: number;
+      gMetric: Scene3D["chart_metric"];
+      result: AxialCurvedOrthogonality;
+    }
+  >
+>();
+
 /**
  * Kiểm chứng chính xác trên ℚ³ xem khối có trục (`cylinder` / `cone`) là khối tròn xoay trục vuông góc mặt đáy
  * hay khối trụ xiên (`OO′` không vuông góc mặt đáy), giải quyết xuyên suốt `exactSceneOriginOf`.
@@ -100,5 +115,30 @@ export function inspectAxialCurvedOrthogonality(
 ): AxialCurvedOrthogonality {
   const exactScene = exactSceneOriginOf(scene);
   const gMetric = isSceneWorldTransformed(exactScene) ? undefined : exactScene.chart_metric;
-  return inspectAxialCurvedOrthogonalityRaw(exactScene, cs, gMetric);
+  let byObj = _axialCurvedOrthoCache.get(exactScene);
+  const hit = byObj?.get(cs);
+  if (
+    hit
+    && hit.anchor === cs.anchor
+    && hit.apex === cs.apex_or_top
+    && hit.radiusSq === cs.radius_sq
+    && hit.objLen === exactScene.objects.length
+    && hit.gMetric === gMetric
+  ) {
+    return hit.result;
+  }
+  const result = inspectAxialCurvedOrthogonalityRaw(exactScene, cs, gMetric);
+  if (!byObj) {
+    byObj = new WeakMap();
+    _axialCurvedOrthoCache.set(exactScene, byObj);
+  }
+  byObj.set(cs, {
+    anchor: cs.anchor,
+    apex: cs.apex_or_top,
+    radiusSq: cs.radius_sq,
+    objLen: exactScene.objects.length,
+    gMetric,
+    result,
+  });
+  return result;
 }

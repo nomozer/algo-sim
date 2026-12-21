@@ -2213,17 +2213,63 @@ export interface PlaneSectionVisibilityDecision {
 
 export { inspectAxialCurvedOrthogonality, type AxialCurvedOrthogonality };
 
-export function classifyCurvedSegmentRole(
-  scene: Pick<Scene3D, "objects" | "chart_metric">,
-  seg: SceneObject,
-): {
+type CurvedSegmentRoleResult = {
   host: SceneObject;
   kind: "axis" | "center_line" | "radius" | "generator" | "altitude";
   isOblique: boolean;
   isTiltedAxisInSpace: boolean;
-} | null {
+} | null;
+
+const _curvedSegRoleCache = new WeakMap<
+  object,
+  WeakMap<
+    SceneObject,
+    {
+      pointA: SceneObject["point_a"];
+      pointB: SceneObject["point_b"];
+      endpoints: SceneObject["endpoints"];
+      objLen: number;
+      result: CurvedSegmentRoleResult;
+    }
+  >
+>();
+
+export function classifyCurvedSegmentRole(
+  scene: Pick<Scene3D, "objects" | "chart_metric">,
+  seg: SceneObject,
+): CurvedSegmentRoleResult {
   if (seg.type !== "segment3" && seg.type !== "line3") return null;
   const exactScene = exactSceneOriginOf(scene);
+  let bySeg = _curvedSegRoleCache.get(exactScene);
+  const cached = bySeg?.get(seg);
+  if (
+    cached
+    && cached.pointA === seg.point_a
+    && cached.pointB === seg.point_b
+    && cached.endpoints === seg.endpoints
+    && cached.objLen === exactScene.objects.length
+  ) {
+    return cached.result;
+  }
+  const result = classifyCurvedSegmentRoleUncached(exactScene, seg);
+  if (!bySeg) {
+    bySeg = new WeakMap();
+    _curvedSegRoleCache.set(exactScene, bySeg);
+  }
+  bySeg.set(seg, {
+    pointA: seg.point_a,
+    pointB: seg.point_b,
+    endpoints: seg.endpoints,
+    objLen: exactScene.objects.length,
+    result,
+  });
+  return result;
+}
+
+function classifyCurvedSegmentRoleUncached(
+  exactScene: Pick<Scene3D, "objects" | "chart_metric">,
+  seg: SceneObject,
+): CurvedSegmentRoleResult {
   const byId = new Map(exactScene.objects.map((o) => [o.id, o]));
   const exactSeg = byId.get(seg.id) ?? seg;
   let rawA: ExactVec3 | undefined = exactSeg.point_a ?? exactSeg.endpoints?.[0];
@@ -6206,6 +6252,7 @@ export function buildContractReferenceGroup(
   scene: Pick<Scene3D, "objects"> & Partial<Pick<Scene3D, "events">>,
   visibleObjects: readonly SceneObject[],
   step: number,
+  reuseGroup?: THREE.Group | null,
 ): THREE.Group | null {
   const finitePts = diemHuuHan([...visibleObjects]);
   const dk = Math.max(duongKinhCanh(finitePts), 2);
@@ -6264,7 +6311,86 @@ export function buildContractReferenceGroup(
     }
   }
 
-  const refRoot = new THREE.Group();
+  const refRoot = reuseGroup ?? new THREE.Group();
+  const prevRefByName = new Map<string, THREE.Object3D>();
+  if (reuseGroup) {
+    for (const ch of reuseGroup.children) {
+      if (ch.name) prevRefByName.set(ch.name, ch);
+    }
+  }
+  const keptRefNames = new Set<string>();
+  const addRefSegment = (
+    name: string,
+    sourceId: string,
+    role:
+      | "CURVED_AXIS_REFERENCE"
+      | "CURVED_RADIUS_REFERENCE"
+      | "QUANTITY_SPAN_REFERENCE"
+      | "MIDPOINT_HOST_REFERENCE"
+      | "COPLANAR_INTERSECTION_GUIDE"
+      | "CARRIER_EXTENSION_GUIDE",
+    aVec: Vec3,
+    bVec: Vec3,
+    segDashSize: number,
+    alwaysDashed: boolean,
+    color: number = S.colors.axis,
+    opacityOverride?: number,
+  ) => {
+    const existing = prevRefByName.get(name);
+    const matchesKind = Boolean(
+      existing
+      && (existing.userData?.nonCanonicalSegment !== undefined) === !alwaysDashed,
+    );
+    if (existing && matchesKind) {
+      const nc = existing.userData?.nonCanonicalSegment as
+        | { a: THREE.Vector3; b: THREE.Vector3; color: number; dashSize: number }
+        | undefined;
+      if (nc) {
+        nc.a.set(aVec[0], aVec[1], aVec[2]);
+        nc.b.set(bVec[0], bVec[1], bVec[2]);
+        nc.color = color;
+        nc.dashSize = segDashSize;
+        existing.userData.nonCanonicalSig = "";
+        existing.userData.nonCanonicalSpanSig = "";
+      }
+      for (const ch of existing.children) {
+        if (ch.userData?.fromSpanPool) continue;
+        const ln = ch as THREE.Line;
+        const posAttr = ln.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+        if (posAttr && posAttr.count >= 2) {
+          posAttr.setXYZ(0, aVec[0], aVec[1], aVec[2]);
+          posAttr.setXYZ(1, bVec[0], bVec[1], bVec[2]);
+          posAttr.needsUpdate = true;
+          ln.geometry.computeBoundingSphere();
+          const lMat = ln.material as THREE.LineBasicMaterial | THREE.LineDashedMaterial | undefined;
+          if (lMat) {
+            lMat.color.setHex(color);
+            if (alwaysDashed && opacityOverride !== undefined) lMat.opacity = opacityOverride;
+            if ((lMat as THREE.LineDashedMaterial).isLineDashedMaterial) {
+              (lMat as THREE.LineDashedMaterial).dashSize = segDashSize;
+              (lMat as THREE.LineDashedMaterial).gapSize = segDashSize * S.dash.gapRatio;
+              ln.computeLineDistances();
+            }
+          }
+        }
+      }
+      keptRefNames.add(name);
+      return;
+    }
+    const built = buildReferenceSegmentNode(
+      name,
+      sourceId,
+      role,
+      aVec,
+      bVec,
+      segDashSize,
+      alwaysDashed,
+      color,
+      opacityOverride,
+    );
+    refRoot.add(built);
+    keptRefNames.add(name);
+  };
   refRoot.name = "contract_reference_group";
   refRoot.userData.voHan = true;
   refRoot.userData.presentationReference = {
@@ -6290,9 +6416,7 @@ export function buildContractReferenceGroup(
           : null;
 
       if (o.curved_kind !== "ball" && top && !isCovered(anchor, top)) {
-        refRoot.add(
-          buildReferenceSegmentNode(`curved_axis:${o.id}`, o.id, "CURVED_AXIS_REFERENCE", anchor, top, dashSize, false),
-        );
+        addRefSegment(`curved_axis:${o.id}`, o.id, "CURVED_AXIS_REFERENCE", anchor, top, dashSize, false);
         existingSpans.push([anchor, top]);
       }
 
@@ -6321,17 +6445,15 @@ export function buildContractReferenceGroup(
             if (!pt) continue;
             const dist = Math.hypot(pt[0] - anchor[0], pt[1] - anchor[1], pt[2] - anchor[2]);
             if (Math.abs(dist - r) <= 1e-3 * Math.max(1, r) && !isCovered(anchor, pt)) {
-              refRoot.add(
-                buildReferenceSegmentNode(
-                  `curved_radius:${o.id}:${depId}`,
-                  o.id,
-                  "CURVED_RADIUS_REFERENCE",
-                  anchor,
-                  pt,
-                  dashSize,
-                  false,
-                  radColor,
-                ),
+              addRefSegment(
+                `curved_radius:${o.id}:${depId}`,
+                o.id,
+                "CURVED_RADIUS_REFERENCE",
+                anchor,
+                pt,
+                dashSize,
+                false,
+                radColor,
               );
               existingSpans.push([anchor, pt]);
             }
@@ -6357,17 +6479,15 @@ export function buildContractReferenceGroup(
         if (!pt) continue;
         const dist = Math.hypot(pt[0] - center[0], pt[1] - center[1], pt[2] - center[2]);
         if (Math.abs(dist - r) <= 1e-3 * Math.max(1, r) && !isCovered(center, pt)) {
-          refRoot.add(
-            buildReferenceSegmentNode(
-              `circle_radius:${o.id}:${depId}`,
-              o.id,
-              "CURVED_RADIUS_REFERENCE",
-              center,
-              pt,
-              dashSize,
-              false,
-              radColor,
-            ),
+          addRefSegment(
+            `circle_radius:${o.id}:${depId}`,
+            o.id,
+            "CURVED_RADIUS_REFERENCE",
+            center,
+            pt,
+            dashSize,
+            false,
+            radColor,
           );
           existingSpans.push([center, pt]);
         }
@@ -6405,33 +6525,29 @@ export function buildContractReferenceGroup(
     const p1 = visiblePointById.get(subs[0]);
     const p2 = visiblePointById.get(subs[1]);
     if (!p1 || !p2 || isCovered(p1, p2)) continue;
-    refRoot.add(
-      buildReferenceSegmentNode(
-        `quantity_span:${qty.id}`,
-        qty.id,
-        "QUANTITY_SPAN_REFERENCE",
-        p1,
-        p2,
-        dashSize,
-        false,
-      ),
+    addRefSegment(
+      `quantity_span:${qty.id}`,
+      qty.id,
+      "QUANTITY_SPAN_REFERENCE",
+      p1,
+      p2,
+      dashSize,
+      false,
     );
     existingSpans.push([p1, p2]);
   }
 
   for (const mh of implicitMidpointHostSegmentsAt(visibleObjects)) {
     if (isCovered(mh.a, mh.b)) continue;
-    refRoot.add(
-      buildReferenceSegmentNode(
-        `midpoint_host:${mh.pointId}`,
-        mh.pointId,
-        "MIDPOINT_HOST_REFERENCE",
-        mh.a,
-        mh.b,
-        dashSize,
-        false,
-        S.colors.line,
-      ),
+    addRefSegment(
+      `midpoint_host:${mh.pointId}`,
+      mh.pointId,
+      "MIDPOINT_HOST_REFERENCE",
+      mh.a,
+      mh.b,
+      dashSize,
+      false,
+      S.colors.line,
     );
     existingSpans.push([mh.a, mh.b]);
   }
@@ -6824,18 +6940,16 @@ export function buildContractReferenceGroup(
       if (extLen <= spanTol || extLen > dk * 4) continue;
       if (isSpanCovered(nearEnd, pVec, spanTol)) continue;
 
-      refRoot.add(
-        buildReferenceSegmentNode(
-          `carrier_extension:${seg.segId}:${pObj.id}`,
-          seg.segId,
-          "CARRIER_EXTENSION_GUIDE",
-          nearEnd,
-          pVec,
-          dashSize,
-          true,
-          S.colors.line,
-          guideOpacityForPoint(pObj.id, 0.62, 0.36),
-        ),
+      addRefSegment(
+        `carrier_extension:${seg.segId}:${pObj.id}`,
+        seg.segId,
+        "CARRIER_EXTENSION_GUIDE",
+        nearEnd,
+        pVec,
+        dashSize,
+        true,
+        S.colors.line,
+        guideOpacityForPoint(pObj.id, 0.62, 0.36),
       );
       existingSpans.push([nearEnd, pVec]);
     }
@@ -6973,24 +7087,38 @@ export function buildContractReferenceGroup(
             if (bestPt) targetAnchor = { id: planeObj.id, vec: bestPt };
           }
           if (targetAnchor && !isSpanCovered(targetAnchor.vec, pVec, spanTol)) {
-            refRoot.add(
-              buildReferenceSegmentNode(
-                `coplanar_guide:${pObj.id}:${targetAnchor.id}`,
-                pObj.id,
-                "COPLANAR_INTERSECTION_GUIDE",
-                targetAnchor.vec,
-                pVec,
-                dashSize,
-                true,
-                S.colors.secondaryPlaneOutline,
-                guideOpacityForPoint(pObj.id, 0.72, 0.38),
-              ),
+            addRefSegment(
+              `coplanar_guide:${pObj.id}:${targetAnchor.id}`,
+              pObj.id,
+              "COPLANAR_INTERSECTION_GUIDE",
+              targetAnchor.vec,
+              pVec,
+              dashSize,
+              true,
+              S.colors.secondaryPlaneOutline,
+              guideOpacityForPoint(pObj.id, 0.72, 0.38),
             );
             existingSpans.push([targetAnchor.vec, pVec]);
           }
         }
       }
       break;
+    }
+  }
+
+  if (reuseGroup) {
+    for (const [name, oldCh] of prevRefByName.entries()) {
+      if (keptRefNames.has(name)) continue;
+      reuseGroup.remove(oldCh);
+      oldCh.traverse((n) => {
+        const g = (n as THREE.Line).geometry;
+        if (g) g.dispose();
+        const m = (n as THREE.Line).material;
+        if (Array.isArray(m)) m.forEach((x) => x.dispose());
+        else m?.dispose?.();
+        const pool = n.userData?.spanGeoPool as THREE.BufferGeometry[] | undefined;
+        if (Array.isArray(pool)) pool.forEach((pg) => pg.dispose());
+      });
     }
   }
 
@@ -14870,7 +14998,22 @@ interface CachedPedPlanEntry {
   sig: string;
 }
 
+const _sceneCacheSigMap = new WeakMap<
+  Scene3D,
+  { objRef: readonly SceneObject[]; evRef: readonly SceneEvent[]; len: number; evLen: number; sig: string }
+>();
+
 function sceneCacheSignature(scene: Scene3D): string {
+  const hit = _sceneCacheSigMap.get(scene);
+  if (
+    hit
+    && hit.objRef === scene.objects
+    && hit.evRef === scene.events
+    && hit.len === scene.objects.length
+    && hit.evLen === scene.events.length
+  ) {
+    return hit.sig;
+  }
   const objSig = scene.objects
     .map((o) => {
       const coord = o.xyz ?? o.center ?? o.anchor ?? o.point ?? o.point_a ?? o.endpoints?.[0];
@@ -14882,7 +15025,15 @@ function sceneCacheSignature(scene: Scene3D): string {
     .map((ev) => `${ev.step_index}:${ev.action}:${ev.object ?? ""}:${(ev.objects ?? []).join(",")}`)
     .join(";");
   const dynSig = `dyn:${isDynamicPlannerScene(scene) ? 1 : 0}:${scene.formation?.steps?.length ?? 0}`;
-  return `${scene.objects.length}|${scene.events.length}|${dynSig}|${objSig}#${evSig}`;
+  const sig = `${scene.objects.length}|${scene.events.length}|${dynSig}|${objSig}#${evSig}`;
+  _sceneCacheSigMap.set(scene, {
+    objRef: scene.objects,
+    evRef: scene.events,
+    len: scene.objects.length,
+    evLen: scene.events.length,
+    sig,
+  });
+  return sig;
 }
 
 const _pedPlanCache = new WeakMap<Scene3D, CachedPedPlanEntry>();
