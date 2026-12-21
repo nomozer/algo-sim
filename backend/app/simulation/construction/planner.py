@@ -765,7 +765,7 @@ def _append_circumscribed_sphere_candidates(
     all_edge_stages = [((tid, bid), *_edge_stage(tid, bid), _is_vertical_edge(tid, bid)) for tid, bid in edge_pairs]
     if any(st[6] for st in all_edge_stages):
         all_edge_stages = [((tid, bid), *_edge_stage(tid, bid, True), _is_vertical_edge(tid, bid)) for tid, bid in edge_pairs]
-    all_edge_stages.sort(key=lambda st: (-st[5], -st[9], -st[6], -st[7], -int(st[2] is not None), -st[8], st[0]))
+    all_edge_stages.sort(key=lambda st: (-st[5], -st[6], -st[7], -st[9], -int(st[2] is not None), -st[8], st[0]))
     # One on-axis segment (its midpoint IS the centre) plus the bisector-plane method on other segments, so the
     # alternatives differ in method, not only in which symmetric segment they use.
     on_axis = [st for st in all_edge_stages if st[7]]

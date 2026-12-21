@@ -216,6 +216,8 @@ from .educational_presentation import (
     detect_perp_face_altitude_witness,
     detect_reused_foot_perp_witness,
     detect_right_triangle_hypotenuse_midpoint,
+    format_curved_section_fallback_label,
+    format_curved_solid_display_prose,
     verified_source_base_angles,
     _ensure_segments,
     normalize_three_tier_step_copy,
@@ -3340,7 +3342,7 @@ def _derive_step_pedagogical_metadata(
         if proof_graph is not None:
             cs_sub_obj = next((o for o in proof_graph.objects.values() if o.object_kind == "curved_solid3"), None)
             cs_sub_kind = str(getattr(getattr(cs_sub_obj, "exact_value", None), "kind", "") or "")
-        curved_sub_noun = "hình trụ" if cs_sub_kind == "cylinder" else ("hình nón" if cs_sub_kind == "cone" else "khối tròn xoay")
+        curved_sub_noun, curved_circum_radius_sub = format_curved_solid_display_prose(cs_sub_kind)
         sub_by_goal = {
             "distance_point_plane": "Dùng đoạn vuông góc vừa dựng để xác định khoảng cách từ điểm tới mặt phẳng.",
             "distance_point_line": "Dùng đoạn vuông góc hạ tới đường thẳng để xác định khoảng cách.",
@@ -3352,11 +3354,7 @@ def _derive_step_pedagogical_metadata(
             "angle_line_plane": "Góc giữa đường thẳng và mặt phẳng là góc giữa đường thẳng và hình chiếu vuông góc của nó.",
             "angle_plane_plane": "Góc giữa hai mặt phẳng bằng góc giữa hai tia cùng vuông góc giao tuyến tại một điểm (hoặc góc kề bù nếu góc nhị diện tù).",
             "circumscribed_sphere_radius": "Bán kính mặt cầu ngoại tiếp là khoảng cách từ tâm cách đều đến các đỉnh của khối.",
-            "curved_circumscribed_sphere_radius": (
-                "Bán kính mặt cầu ngoại tiếp hình trụ bằng khoảng cách từ trung điểm trục tới một điểm trên đường tròn đáy."
-                if cs_sub_kind == "cylinder"
-                else f"Bán kính mặt cầu ngoại tiếp {curved_sub_noun} bằng khoảng cách từ tâm trên trục tới đỉnh hoặc vành đáy."
-            ),
+            "curved_circumscribed_sphere_radius": curved_circum_radius_sub,
             "curved_circumscribed_sphere_surface_area": (
                 f"Diện tích mặt cầu ngoại tiếp {curved_sub_noun} được xác định từ bán kính mặt cầu ngoại tiếp vừa dựng."
             ),
@@ -3612,13 +3610,8 @@ def _derive_step_pedagogical_metadata(
                 "Vì mọi đường sinh của hình nón bằng nhau nên giao tuyến với mặt xung quanh là hai cạnh bên bằng nhau, tạo tam giác cân tại đỉnh.",
             )
         solid_kind_s = str(getattr(csec_val, "solid_kind", "") or "")
-        if solid_kind_s == "cone":
-            return (
-                "Thiết diện là phần giao của mặt phẳng cắt với mặt xung quanh và mặt đáy của hình nón.",
-                None,
-            )
         return (
-            "Thiết diện là phần giao của mặt phẳng cắt với mặt xung quanh và các mặt đáy của khối tròn xoay.",
+            format_curved_section_fallback_label(solid_kind_s),
             None,
         )
     if op_id == "op.midpoint_segment":

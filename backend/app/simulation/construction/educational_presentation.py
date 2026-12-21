@@ -7874,3 +7874,24 @@ def validate_official_sample_scene_presentation(sample_scene: dict[str, Any]) ->
         "severity_counts": severity_counts,
         "max_severity": max_severity,
     }
+
+
+def format_curved_solid_display_prose(solid_kind: str) -> tuple[str, str]:
+    """Return Vietnamese noun and circumsphere radius subtitle for a curved solid (display-only)."""
+    if solid_kind == "cylinder":
+        return (
+            "hình trụ",
+            "Bán kính mặt cầu ngoại tiếp hình trụ bằng khoảng cách từ trung điểm trục tới một điểm trên đường tròn đáy.",
+        )
+    noun = "hình nón" if solid_kind == "cone" else "khối tròn xoay"
+    return (
+        noun,
+        f"Bán kính mặt cầu ngoại tiếp {noun} bằng khoảng cách từ tâm trên trục tới đỉnh hoặc vành đáy.",
+    )
+
+
+def format_curved_section_fallback_label(solid_kind: str) -> str:
+    """Return Vietnamese fallback section description for a curved solid (display-only)."""
+    if solid_kind == "cone":
+        return "Thiết diện là phần giao của mặt phẳng cắt với mặt xung quanh và mặt đáy của hình nón."
+    return "Thiết diện là phần giao của mặt phẳng cắt với mặt xung quanh và các mặt đáy của khối tròn xoay."
