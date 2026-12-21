@@ -1422,12 +1422,14 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
       const fatGroup = new THREE.Group();
       dongBoNetDayManHinh([gA], fatGroup, 1440, 900, true);
 
-      const poolsByDash = fatGroup.userData.poolsByDash as Map<number, Array<{ material: { dashed: boolean; version: number } }>>;
+      const poolsByDash = fatGroup.userData.poolsByDash as Map<number, Array<{ visible: boolean; material: { dashed: boolean; version: number; colorWrite: boolean } }>>;
       expect(poolsByDash).toBeInstanceOf(Map);
       const solidPool = poolsByDash.get(2 * 2 + 0) ?? [];
       const dashedPool = poolsByDash.get(2 * 2 + 1) ?? [];
-      expect(solidPool.length).toBe(2);
-      expect(dashedPool.length).toBe(1);
+      expect(solidPool.filter((m) => m.visible && m.material.colorWrite !== false).length).toBe(2);
+      expect(dashedPool.filter((m) => m.visible && m.material.colorWrite !== false).length).toBe(1);
+      expect(solidPool.length).toBeGreaterThanOrEqual(3);
+      expect(dashedPool.length).toBeGreaterThanOrEqual(3);
       expect(solidPool.every((m) => m.material.dashed === false)).toBe(true);
       expect(dashedPool.every((m) => m.material.dashed === true)).toBe(true);
 

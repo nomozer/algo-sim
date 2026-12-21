@@ -1067,9 +1067,9 @@ export function dongBoNetDayManHinh(
     const thu = daDung.get(poolKey) ?? 0;
     daDung.set(poolKey, thu + 1);
     let line2 = nhom[thu];
+    let isBrandNewLine2 = false;
     if (!line2) {
       const g = new LineGeometry();
-      g.setPositions([0, 0, 0, 1, 0, 0]);
       const m = new LineMaterial({
         color: 0x1e293b,
         linewidth: widthPx,
@@ -1084,6 +1084,7 @@ export function dongBoNetDayManHinh(
       line2.raycast = () => {};
       line2.userData.voHan = true;
       line2.userData.fatLineCompanion = true;
+      isBrandNewLine2 = true;
       nhom.push(line2);
       const byCount = pools.get(pos.count) ?? [];
       byCount.push(line2);
@@ -1093,7 +1094,7 @@ export function dongBoNetDayManHinh(
 
     const nCoords = pos.count * 3;
     let coords = line2.userData.coordsCache as Float32Array | undefined;
-    let changed = !coords || coords.length !== nCoords;
+    let changed = isBrandNewLine2 || !coords || coords.length !== nCoords;
     if (!coords || coords.length !== nCoords) {
       coords = new Float32Array(nCoords);
       line2.userData.coordsCache = coords;
@@ -1115,7 +1116,11 @@ export function dongBoNetDayManHinh(
     }
 
     if (changed) {
-      if (line2.userData.pointCount !== pos.count || !capNhatLine2TaiCho(line2, coords)) {
+      if (isBrandNewLine2) {
+        line2.userData.pointCount = pos.count;
+        line2.geometry.setPositions(coords);
+        line2.computeLineDistances();
+      } else if (line2.userData.pointCount !== pos.count || !capNhatLine2TaiCho(line2, coords)) {
         line2.geometry?.dispose?.();
         line2.geometry = new LineGeometry();
         line2.userData.pointCount = pos.count;
@@ -1126,6 +1131,7 @@ export function dongBoNetDayManHinh(
 
     const lm = line2.material as LineMaterial;
     lm.color.copy(mat.color);
+    lm.colorWrite = true;
     lm.linewidth = widthPx;
     lm.resolution.set(resW, resH);
     lm.transparent = true;
@@ -1141,6 +1147,7 @@ export function dongBoNetDayManHinh(
       lm.dashed = isDashed;
       lm.needsUpdate = true;
     }
+    line2.userData.gpuWarmed = true;
     if (isDashed) {
       const dm = mat as THREE.LineDashedMaterial;
       const clampedZoomScale = Number.isFinite(zoomDashScale)
@@ -1162,7 +1169,61 @@ export function dongBoNetDayManHinh(
   });
 
   for (const [n, nhom] of poolsByDash) {
-    for (let k = daDung.get(n) ?? 0; k < nhom.length; k += 1) nhom[k].visible = false;
+    for (let k = daDung.get(n) ?? 0; k < nhom.length; k += 1) {
+      const slot = nhom[k]!;
+      slot.visible = false;
+      slot.userData.gpuWarmed = true;
+    }
+  }
+
+  // Pre-warm both solid and dashed Line2 pools (with headroom for 2-pt occlusion span splits) and render
+  // newly added spares once with `colorWrite: false, opacity: 0` so Three.js uploads their GPU buffers on
+  // the initial settle frame (`alloc = 0` across 360° orbit and zero `lm.dashed` shader recompiles).
+  const countTotals = new Map<number, number>();
+  for (const [poolKey, used] of daDung) {
+    const ptCount = Math.floor(poolKey / 2);
+    countTotals.set(ptCount, (countTotals.get(ptCount) ?? 0) + used);
+  }
+  for (const [ptCount, totalUsed] of countTotals) {
+    if (ptCount < 2 || ptCount > 12) continue;
+    const targetCap = ptCount === 2 ? Math.min(128, Math.ceil(totalUsed * 1.75) + 8) : totalUsed;
+    for (const dashedFlag of [0, 1] as const) {
+      const targetKey = ptCount * 2 + dashedFlag;
+      const nhom = poolsByDash.get(targetKey) ?? [];
+      poolsByDash.set(targetKey, nhom);
+      while (nhom.length < targetCap) {
+        const g = new LineGeometry();
+        const initCoords = new Float32Array(ptCount * 3);
+        initCoords[3] = 1;
+        g.setPositions(initCoords);
+        const m = new LineMaterial({
+          color: 0x1e293b,
+          linewidth: 2,
+          dashed: dashedFlag === 1,
+          transparent: true,
+          opacity: 0,
+          colorWrite: false,
+          depthTest: false,
+          depthWrite: false,
+        });
+        m.resolution.set(resW, resH);
+        const spare = new Line2(g, m);
+        spare.computeLineDistances();
+        spare.frustumCulled = false;
+        spare.raycast = () => {};
+        spare.visible = true;
+        spare.userData.voHan = true;
+        spare.userData.fatLineCompanion = true;
+        spare.userData.pointCount = ptCount;
+        spare.userData.coordsCache = initCoords;
+        spare.userData.gpuWarmed = false;
+        nhom.push(spare);
+        const byCount = pools.get(ptCount) ?? [];
+        byCount.push(spare);
+        pools.set(ptCount, byCount);
+        fatGroup.add(spare);
+      }
+    }
   }
 
   // Đồng bộ vành cong (đường tròn, elip, nắp trụ/nón, vòng tham chiếu cầu) qua `LineSegments2` theo điểm ảnh màn hình
