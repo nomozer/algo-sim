@@ -14,15 +14,12 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
-SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "srfra" / "tools"
-ECQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "ecq" / "tools"
-for _p in (str(BACKEND_DIR), str(SRFRA_TOOLS), str(ECQ_TOOLS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-import srfra_common as SR  # noqa: E402
-import ecq_common as ECQ  # noqa: E402
-import ecq_rubric_and_cases as ER  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as SR  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as ECQ  # noqa: E402
+from scripts.eval_tools.presentation import educational_rubric as ER  # noqa: E402
 from app import main as app_main  # noqa: E402
 from app.simulation.construction import bridge as B, policy as P, presentation_adapter as PA  # noqa: E402
 from app.simulation.construction.operators import GoalSpec  # noqa: E402

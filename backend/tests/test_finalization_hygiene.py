@@ -22,17 +22,10 @@ _PERSONAL_HOME_RE = re.compile(
 
 _CLEANED_SCRIPTS = (
     "audit_pooled_nondev_l4_and_negatives.py",
-    "benchmark_model2_advisors.py",
-    "benchmark_model2_fair_comparison.py",
     "benchmark_planner_latency.py",
-    "benchmark_slm_v9_runtime_and_ablation.py",
-    "build_and_evaluate_slm_v9_unseen.py",
-    "build_gce_fresh_cross_domain_corpus.py",
-    "evaluate_slm_quantization_val.py",
-    "export_and_verify_slm_gguf.py",
     "score_independent_holdout_equivalence.py",
-    "train_and_export_slm_v9.py",
-    "train_local_slm_lora.py",
+    "eval_tools/benchmark_workloads.py",
+    "eval_tools/presentation/educational_rubric.py",
 )
 
 _LOCAL_WORKTREE_OR_TMP_RE = re.compile(

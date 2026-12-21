@@ -42,7 +42,6 @@ if str(BACKEND_DIR) not in sys.path:
 if str(BACKEND_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR / "scripts"))
 
-import audit_historical_v6_evidence as AUD  # noqa: E402
 import build_multistep_hard_dataset as DS  # noqa: E402
 import construction_policy_pipeline as PIPE  # noqa: E402
 import run_model2_v6_campaign as V6  # noqa: E402

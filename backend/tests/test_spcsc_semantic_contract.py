@@ -13,13 +13,10 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "cppfv" / "tools"
-GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "gcrpq" / "tools"
-for _p in (str(BACKEND_DIR), str(CPPFV_TOOLS), str(GCRPQ_TOOLS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-import cppfv_common as CP  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as CP  # noqa: E402
 from app.simulation.construction import (  # noqa: E402
     bridge as B,
     policy as P,
@@ -49,7 +46,7 @@ def _compile_case(frame: InitialGeometryFrame, goal_specs: tuple[GoalSpec, ...])
 
 @pytest.fixture(scope="module")
 def spcsc_holdout_probes() -> dict[str, dict[str, Any]]:
-    hold = json.loads((CP.RUN_DIR / "preregistered" / "internal_holdout_set.json").read_text(encoding="utf-8"))
+    hold = json.loads(CP.CPPFV_IH_PATH.read_text(encoding="utf-8"))
     by_id = {c["case_id"]: c for c in hold["cases"]}
     out: dict[str, dict[str, Any]] = {}
     for cid in (

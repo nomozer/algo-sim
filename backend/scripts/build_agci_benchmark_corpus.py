@@ -78,8 +78,8 @@ from app.simulation.geometry import section as S  # noqa: E402
 from harness import quality_and_scene3d as QS  # noqa: E402
 import build_fresh_adaptive_adoption_splits as BAF  # noqa: E402
 import collect_and_train_closed_loop_policy as CT  # noqa: E402
-import evaluate_phase_f_model2_adoption as PF  # noqa: E402
-import run_adaptive_cycle0_repro_and_option_b as C0  # noqa: E402
+import eval_model2_adoption as PF  # noqa: E402
+import eval_adaptive_policy_repro as C0  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"

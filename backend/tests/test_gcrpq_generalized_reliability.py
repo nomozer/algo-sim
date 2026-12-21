@@ -18,14 +18,11 @@ from sqlalchemy.orm import Session, sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-CRPF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "crpf" / "tools"
-UCP_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "ucp" / "tools"
-for _p in (str(BACKEND_DIR), str(CRPF_TOOLS), str(UCP_TOOLS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-import crpf_common as C  # noqa: E402
-import crpf_rubric_and_cases as CR  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as C  # noqa: E402
+from scripts.eval_tools.presentation import educational_rubric as CR  # noqa: E402
 from app import main as app_main  # noqa: E402
 from app.persistence.db import Base  # noqa: E402
 from app.persistence import step_edit_models as _sem  # noqa: F401, E402

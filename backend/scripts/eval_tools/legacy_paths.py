@@ -244,6 +244,8 @@ def legacy_docs_path(rel: str) -> str | None:
         rest = rel[len("backend/tests/fixtures/"):]
         if rest.startswith("probes/"):
             return "docs/evaluation/geometry/" + rest[len("probes/"):]
+        if rest.startswith("runs/"):
+            return "docs/evaluation/geometry/runs/" + rest[len("runs/"):]
         parts = rest.split("/", 2)
         if len(parts) >= 2:
             key = f"{parts[0]}/{parts[1]}"

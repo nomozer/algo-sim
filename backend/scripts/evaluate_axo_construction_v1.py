@@ -43,18 +43,18 @@ for p in (BACKEND_DIR, SCRIPTS_DIR):
 
 from app.ai import adapter4_route  # noqa: E402
 from app.simulation.geometry_functions import engine, planner, registry  # noqa: E402
-from experimental.construction_planner import (  # noqa: E402
+from app.simulation.construction import (  # noqa: E402
     CONSTRUCTION_OPERATOR_SCHEMA,
     DYNAMIC_PLANNER_VERSION,
     EXACT_VERIFIER_VERSION,
     VERIFIED_CONSTRUCTION_GRAPH_SCHEMA,
 )
-from experimental.construction_planner.construction_operators import GoalSpec  # noqa: E402
-from experimental.construction_planner.construction_search import DynamicConstructionPlanner, SearchBudget  # noqa: E402
-from experimental.construction_planner.construction_serializer import canonical_json_dumps, serialize_proof_graph  # noqa: E402
-from experimental.construction_planner.construction_state import PendingConstruction, build_initial_frame  # noqa: E402
-from experimental.construction_planner.construction_verifier import verify_full_proof_and_scene  # noqa: E402
-from experimental.construction_planner.scene3d_bridge import compile_proof_graph_to_scene3d  # noqa: E402
+from app.simulation.construction.graph import canonical_json_dumps, serialize_proof_graph  # noqa: E402
+from app.simulation.construction.operators import GoalSpec  # noqa: E402
+from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
+from app.simulation.construction.presentation_adapter import compile_proof_graph_to_scene3d  # noqa: E402
+from app.simulation.construction.state import PendingConstruction, build_initial_frame  # noqa: E402
+from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 from slm_math_evaluator_v2 import same_value_v2  # noqa: E402
 
 RUN_ID = "axo-construction-verified-graph-dynamic-planner-feasibility"

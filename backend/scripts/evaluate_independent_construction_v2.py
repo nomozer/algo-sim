@@ -27,24 +27,24 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.ai import function_route  # noqa: E402
-from experimental.construction_planner import DYNAMIC_PLANNER_V2_VERSION  # noqa: E402
-from experimental.construction_planner.construction_operators import GoalSpec  # noqa: E402
-from experimental.construction_planner.construction_search import (  # noqa: E402
+from app.simulation.construction import DYNAMIC_PLANNER_V2_VERSION  # noqa: E402
+from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input  # noqa: E402
+from app.simulation.construction.graph import canonical_json_dumps  # noqa: E402
+from app.simulation.construction.operators import GoalSpec  # noqa: E402
+from app.simulation.construction.planner import (  # noqa: E402
     DynamicConstructionPlanner,
     SearchBudget,
 )
-from experimental.construction_planner.construction_serializer import canonical_json_dumps  # noqa: E402
-from experimental.construction_planner.construction_state import (  # noqa: E402
-    PendingConstruction,
-    build_initial_frame,
-)
-from experimental.construction_planner.construction_verifier import verify_full_proof_and_scene  # noqa: E402
-from experimental.construction_planner.presentation_validator import (  # noqa: E402
+from app.simulation.construction.presentation_adapter import (  # noqa: E402
+    compile_proof_graph_to_scene3d,
     validate_multiplan_switching,
     validate_presentation_step_graph,
 )
-from experimental.construction_planner.scene3d_bridge import compile_proof_graph_to_scene3d  # noqa: E402
-from experimental.construction_planner.verified_input_bridge import bridge_verified_facts_to_construction_input  # noqa: E402
+from app.simulation.construction.state import (  # noqa: E402
+    PendingConstruction,
+    build_initial_frame,
+)
+from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 from scripts.evaluate_axo_construction_v1 import (  # noqa: E402
     _pyramid_equilateral,
     _pyramid_right_B,

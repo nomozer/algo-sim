@@ -24,12 +24,11 @@ os.environ.setdefault("ALGOSIM_DISABLE_DOTENV", "1")
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "srfra" / "tools"
-for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "tests"), str(SRFRA_TOOLS)):
+for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "tests")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import srfra_common as SR  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as SR  # noqa: E402
 from step_edit_auth_helper import step_editor_auth_headers  # noqa: E402
 from app import main as app_main  # noqa: E402
 from app.persistence.db import Base  # noqa: E402

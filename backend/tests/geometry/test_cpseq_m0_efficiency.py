@@ -9,12 +9,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS_DIR = ROOT / "backend/scripts"
-CIRC_TOOLS = ROOT / "backend/scripts/eval_tools/integration/circ/tools"
-for _p in (str(SCRIPTS_DIR), str(CIRC_TOOLS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
 
-import circ_common as S  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as S  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.graph import ConstructionNode  # noqa: E402
 from app.simulation.construction.operators import GoalSpec  # noqa: E402

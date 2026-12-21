@@ -12,16 +12,11 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
-CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "cppfv" / "tools"
-CRPF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "crpf" / "tools"
-GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "gcrpq" / "tools"
-UCP_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "ucp" / "tools"
-for _p in (str(BACKEND_DIR), str(CPPFV_TOOLS), str(CRPF_TOOLS), str(GCRPQ_TOOLS), str(UCP_TOOLS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-import cppfv_common as CP  # noqa: E402
-import crpf_rubric_and_cases as CR  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as CP  # noqa: E402
+from scripts.eval_tools.presentation import educational_rubric as CR  # noqa: E402
 from app.simulation.construction import policy as P, presentation_adapter as PA  # noqa: E402
 from app.simulation.construction.educational_presentation import (  # noqa: E402
     PRESENTATION_ISSUE_SEVERITY,

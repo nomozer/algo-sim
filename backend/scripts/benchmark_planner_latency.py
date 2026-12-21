@@ -17,12 +17,6 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
-CINSL_TOOLS_DIR = (
-    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "cinsl" / "tools"
-)
-SRFRA_TOOLS_DIR = (
-    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "srfra" / "tools"
-)
 
 ROUTE_PROBES = [
     ("pyr_dist", "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2a, SA vuông góc với (ABC), SA = 2a. Tính khoảng cách từ A đến (SBC)."),
@@ -54,27 +48,25 @@ def _percentile(vals: list[float], p: float) -> float:
 
 def _measure_planner_and_scene3d(storage_root: Path) -> dict[str, Any]:
     os.environ.setdefault("AXO_STORAGE_ROOT", str(storage_root))
-    for p in (str(BACKEND_DIR), str(CINSL_TOOLS_DIR), str(SRFRA_TOOLS_DIR)):
-        if p not in sys.path:
-            sys.path.insert(0, p)
+    if str(BACKEND_DIR) not in sys.path:
+        sys.path.insert(0, str(BACKEND_DIR))
 
-    import cinsl_common as C  # noqa: E402
-    import srfra_common as S  # noqa: E402
+    from scripts.eval_tools import benchmark_workloads as BW  # noqa: E402
     from app.simulation.construction import graph as GR, presentation_adapter as PA  # noqa: E402
     from app.simulation.geometry_functions import construction_continuity as CC  # noqa: E402
 
-    pools = S.load_regression_pools()
+    pools = BW.load_regression_pools()
     seen: set[str] = set()
     cases: list[dict[str, Any]] = []
-    for src in (C.load_fresh56(), pools["Holdout150"]):
+    for src in (BW.load_fresh56(), pools["Holdout150"]):
         for r in src:
             cid = str(r["case_id"])
             if cid not in seen and r.get("expected_positive", not r.get("expected_negative", False)):
                 seen.add(cid)
                 cases.append(r)
 
-    pl = S.DynamicConstructionPlanner()
-    guide_fac = S.CP.guide_factory("v5_shipped")
+    pl = BW.DynamicConstructionPlanner()
+    guide_fac = BW.guide_factory("v5_shipped")
 
     planner_times: list[float] = []
     scene3d_times: list[float] = []
@@ -84,7 +76,7 @@ def _measure_planner_and_scene3d(storage_root: Path) -> dict[str, Any]:
     solved = 0
     l4_fails = 0
 
-    _warm_res, _ = S.run_case(pl, cases[0], engine=S.RECONCILED_ENGINE, guide_fac=guide_fac, max_plans=3, profiling=True)
+    _warm_res, _ = BW.run_case(pl, cases[0], engine=BW.RECONCILED_ENGINE, guide_fac=guide_fac, max_plans=3, profiling=True)
     if _warm_res.plans:
         _wpg = _warm_res.plans[0].proof_graph
         _wpres = _warm_res.plans[0].presentation_graph or GR.project_to_presentation_graph(cases[0]["frame"], _wpg)
@@ -92,7 +84,7 @@ def _measure_planner_and_scene3d(storage_root: Path) -> dict[str, Any]:
 
     t_wall0 = time.perf_counter()
     for row in cases:
-        res, ms = S.run_case(pl, row, engine=S.RECONCILED_ENGINE, guide_fac=guide_fac, max_plans=3, profiling=True)
+        res, ms = BW.run_case(pl, row, engine=BW.RECONCILED_ENGINE, guide_fac=guide_fac, max_plans=3, profiling=True)
         planner_times.append(ms)
         pp = (res.telemetry or {}).get("phase_profile") or {}
         for k, v in pp.items():

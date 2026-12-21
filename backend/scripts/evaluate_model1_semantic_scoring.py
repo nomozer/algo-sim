@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import math
 import os
 import re
 import sys
@@ -33,7 +34,52 @@ from app.simulation.geometry_functions import planner, registry  # noqa: E402
 from app.simulation.geometry_functions.registry import TuChoi  # noqa: E402
 from app.simulation.geometry_functions.typed_fact_next import parse_typed_fact_next_v2  # noqa: E402
 from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2  # noqa: E402
-from scripts.run_phase_d_model1_ablation import _check_positive_oracle  # noqa: E402
+from build_local_first_acceptance_manifest import eval_answer_numeric  # noqa: E402
+from slm_math_evaluator_v2 import compare_math_expressions  # noqa: E402
+
+
+def _eval_answer_numeric_with_cos2(expr: str) -> float:
+    s = str(expr or "").strip()
+    if s.startswith("cos²="):
+        c2 = min(1.0, max(0.0, float(eval_answer_numeric(s[len("cos²=") :].strip()))))
+        return math.degrees(math.acos(math.sqrt(c2)))
+    if s.startswith("cos^2="):
+        c2 = min(1.0, max(0.0, float(eval_answer_numeric(s[len("cos^2=") :].strip()))))
+        return math.degrees(math.acos(math.sqrt(c2)))
+    return eval_answer_numeric(s)
+
+
+def _check_positive_oracle(
+    answers: dict[str, Any],
+    *,
+    numeric_target: float | list[float] | None = None,
+    exact_oracles: list[str] | None = None,
+) -> tuple[bool, str | None]:
+    vals = [str(answers[k]) for k in sorted(answers or {})]
+    if not vals:
+        return False, "EMPTY_ANSWERS"
+    if numeric_target is not None:
+        targets = numeric_target if isinstance(numeric_target, list) else [numeric_target]
+        if len(vals) < len(targets):
+            return False, f"FEWER_ANSWERS:{len(vals)}<{len(targets)}"
+        for i, tgt in enumerate(targets):
+            matched = False
+            for obs in vals:
+                try:
+                    if math.isclose(_eval_answer_numeric_with_cos2(obs), float(tgt), rel_tol=1e-5, abs_tol=1e-7):
+                        matched = True
+                        break
+                except Exception:
+                    continue
+            if not matched:
+                return False, f"NUMERIC_MISMATCH:idx={i}:obs={vals}:exp={targets}"
+        return True, None
+    if exact_oracles:
+        for exp in exact_oracles:
+            if not any(compare_math_expressions(obs, exp).matched is True for obs in vals):
+                return False, f"EXPR_MISMATCH:obs={vals}:exp={exact_oracles}"
+        return True, None
+    return True, None
 
 _SQRT_UNICODE_RE = re.compile(r"√\s*(\d+)")
 _CUBE_TEXT_RE = re.compile(r"lập\s+phương", re.IGNORECASE | re.UNICODE)

@@ -35,7 +35,7 @@ from app.simulation.construction.state import (  # noqa: E402
 from app.simulation.construction.verifier import VerificationError  # noqa: E402
 from scripts import evaluate_axo_construction_v1 as eval_v1  # noqa: E402
 from scripts import evaluate_independent_construction_v2 as eval_v2  # noqa: E402
-from scripts import evaluate_session2_construction as eval_s2  # noqa: E402
+from scripts import construction_prospective_cases as eval_s2  # noqa: E402
 
 
 def test_23_operator_contract_compliance_and_decisions() -> None:

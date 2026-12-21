@@ -38,7 +38,7 @@ from app.simulation.geometry import measure as MS  # noqa: E402
 from app.simulation.construction.operators import GoalSpec  # noqa: E402
 from app.simulation.construction.state import PendingConstruction, build_initial_frame  # noqa: E402
 import construction_policy_pipeline as CPP  # noqa: E402
-import evaluate_session2_construction as S2  # noqa: E402
+import construction_prospective_cases as S2  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"local-native-finalization-learned-policy-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
 OUT_PATH = RUN_DIR / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"

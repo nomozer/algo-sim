@@ -14,14 +14,14 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
-SRFRA_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "srfra" / "tools"
-SVAF_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "svaf" / "tools"
-for _p in (str(BACKEND_DIR), str(SRFRA_TOOLS), str(SVAF_TOOLS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-import srfra_common as SR  # noqa: E402
-from svaf_visual_acceptance import _build_19_representative_cases, _run_one_case  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as SR  # noqa: E402
+from scripts.eval_tools.benchmark_workloads import (  # noqa: E402
+    build_representative_scene_cases as _build_19_representative_cases,
+    run_representative_scene_case as _run_one_case,
+)
 from app.simulation.construction import integration as I, policy as P  # noqa: E402
 from app.simulation.construction.graph import learner_display_names  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402

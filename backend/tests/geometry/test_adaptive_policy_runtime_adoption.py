@@ -42,7 +42,7 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 from app.simulation.construction.state import GoalSpec, make_initial_search_state  # noqa: E402
 import build_fresh_closed_loop_eval_splits as BF  # noqa: E402
 import collect_and_train_closed_loop_policy as CT  # noqa: E402
-import run_adaptive_cycle0_repro_and_option_b as C0  # noqa: E402
+import eval_adaptive_policy_repro as C0  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 

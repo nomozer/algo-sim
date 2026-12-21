@@ -40,7 +40,7 @@ if str(BACKEND_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR / "scripts"))
 
 import construction_policy_pipeline as PIPE  # noqa: E402
-import evaluate_phase_f_model2_adoption as PF  # noqa: E402
+import eval_model2_adoption as PF  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.invariance import relabel_frame_and_goal  # noqa: E402
 from app.simulation.construction.objects import CurvedSolidWitness, SphereWitness  # noqa: E402

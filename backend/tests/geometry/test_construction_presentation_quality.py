@@ -1385,37 +1385,32 @@ def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases()
 
     repo_root = Path(__file__).resolve().parents[3]
     scripts_dir = repo_root / "backend" / "scripts"
-    eval_tools_dir = scripts_dir / "eval_tools"
-    cinsl_dir = eval_tools_dir / "research" / "cinsl" / "tools"
-    srfra_dir = eval_tools_dir / "research" / "srfra" / "tools"
-    if not (scripts_dir.is_dir() and cinsl_dir.is_dir() and srfra_dir.is_dir()):
-        pytest.skip("Pooled corpus scripts/tools unavailable")
+    if not scripts_dir.is_dir():
+        pytest.skip("Pooled corpus scripts unavailable")
 
-    for p in (str(scripts_dir), str(cinsl_dir), str(srfra_dir)):
-        if p not in sys.path:
-            sys.path.insert(0, p)
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
 
     import audit_pooled_nondev_l4_and_negatives as pooled_audit  # type: ignore[import-not-found]
-    import cinsl_common as C  # type: ignore[import-not-found]
-    import srfra_common as S_MOD  # type: ignore[import-not-found]
+    from scripts.eval_tools import benchmark_workloads as BW  # noqa: E402
 
-    pools = S_MOD.load_regression_pools()
+    pools = BW.load_regression_pools()
     all_rows: list[dict] = []
     for name in ("Holdout150", "Fresh64", "Fresh38_planner"):
         for r in pools[name]:
             all_rows.append({**r, "cohort": name})
-    for r in C.load_fresh56():
+    for r in BW.load_fresh56():
         all_rows.append({**r, "cohort": "Fresh56"})
-    for r in C.load_prospective_75():
+    for r in BW.load_prospective_75():
         all_rows.append({**r, "cohort": "Prosp75"})
     for path_x, ch_name in (
-        (C.CPPFV_IH_PATH, "CPPFV_IH"),
-        (C.SPCSC_IQ_PATH, "SPCSC_IQ"),
-        (C.GACLQ_EVAL_PATH, "GACLQ_EVAL"),
+        (BW.CPPFV_IH_PATH, "CPPFV_IH"),
+        (BW.SPCSC_IQ_PATH, "SPCSC_IQ"),
+        (BW.GACLQ_EVAL_PATH, "GACLQ_EVAL"),
     ):
         raw = json.loads(path_x.read_text(encoding="utf-8"))
         for sp in raw["cases"]:
-            cid, fr, gs, _meta = C.CPPFV.materialize_case(sp)
+            cid, fr, gs, _meta = BW.materialize_case(sp)
             row = {"case_id": cid, "cohort": ch_name, "frame": fr, "goal_specs": gs}
             if "expected_outcome" in sp:
                 row["expected_outcome"] = sp["expected_outcome"]
@@ -1435,8 +1430,8 @@ def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases()
 
     assert len(positives) == 370
     planner = DynamicConstructionPlanner(mode="v2")
-    bd = SearchBudget(**C.CPPFV.BUDGET_COMMON, **OPTIMIZED_S2_SEARCH_FLAGS)
-    guide = C.CPPFV.guide_factory(C.CPPFV.REL98_PROFILE)()
+    bd = SearchBudget(**BW.BUDGET_COMMON, **OPTIMIZED_S2_SEARCH_FLAGS)
+    guide = BW.guide_factory(BW.REL98_PROFILE)()
 
     checked = 0
     for row in positives:

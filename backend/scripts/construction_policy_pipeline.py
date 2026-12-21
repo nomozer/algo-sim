@@ -1211,7 +1211,7 @@ _SRC = {"train_v1": "train__m0", "dev_v1": "dev__m0", "test_labels": "test__m0"}
 
 
 class _GuidedPlanner:
-    """Duck-typed planner for `evaluate_session2_construction._eval_suite`: fresh guide per plan + M0 fallback."""
+    """Duck-typed planner for `construction_prospective_cases._eval_suite`: fresh guide per plan + M0 fallback."""
 
     def __init__(self, mode: str, arm: str, beta: float) -> None:
         self.inner = DynamicConstructionPlanner(mode=mode)
@@ -1223,7 +1223,7 @@ class _GuidedPlanner:
 
 def cmd_exposed(args: argparse.Namespace) -> None:
     """Exposed regression suites (/1 x2 modes, /2, prospective_s2) — same scorer as the Session 2 baseline."""
-    import evaluate_session2_construction as S2  # noqa: E402
+    import construction_prospective_cases as S2  # noqa: E402
 
     v1_rows = [{"case_id": c["case_id"], "category": c.get("category") or c.get("family") or c.get("group"), "problem_text": c["problem_text"], "full_problem_text": c["full_problem_text"], "solid_spec": c["solid_spec"], "chart_premises": c["chart_premises"], "pending": S2._convert_pending(c["pending"]), "goal_specs": (S2._convert_goal(c["goal_spec"]),), "expected_status": c["expected_status"], "oracle_answers": {"q1": c["independent_oracle"]} if c["independent_oracle"] is not None else None, "min_expected_plans": int(c.get("min_expected_plans") or 1)} for c in S2.E1.build_benchmark_cases()]
     v2_rows = [{"case_id": c["case_id"], "category": c["family"], "problem_text": c["problem_text"], "full_problem_text": c["full_problem_text"], "solid_spec": c["solid_spec"], "chart_premises": c["chart_premises"], "pending": S2._convert_pending(c["pending"]), "goal_specs": (S2._convert_goal(c["goal_spec"]),), "expected_status": c["expected_status"], "oracle_answers": {"q1": c["independent_oracle"]} if c["independent_oracle"] is not None else None, "min_expected_plans": c["min_expected_plans"]} for c in S2.E2.build_independent_holdout_cases()]

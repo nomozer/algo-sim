@@ -14,13 +14,10 @@ import pytest
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
 SPCSC_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "presentation" / "semantic-presentation-contract"
-CPPFV_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "cppfv" / "tools"
-GCRPQ_TOOLS = REPO_ROOT / "backend" / "scripts" / "eval_tools" / "presentation" / "gcrpq" / "tools"
-for _p in (str(BACKEND_DIR), str(CPPFV_TOOLS), str(GCRPQ_TOOLS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-import cppfv_common as CP  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as CP  # noqa: E402
 from app.ai.local_geometry_parser import parse_geometry_problem_locally  # noqa: E402
 from app.simulation.construction import (  # noqa: E402
     answer_equivalence as AE,

@@ -9,15 +9,12 @@ import sys
 from typing import Any
 
 WT_ROOT = Path(__file__).resolve().parents[2]
-UCP_TOOLS = (
-    WT_ROOT
-    / "backend" / "scripts" / "eval_tools" / "presentation" / "ucp" / "tools"
-)
-if str(UCP_TOOLS) not in sys.path:
-    sys.path.insert(0, str(UCP_TOOLS))
+BACKEND_DIR = WT_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-import ucp_common as U  # noqa: E402
-import ucp_rubric_and_cases as UR  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as U  # noqa: E402
+from scripts.eval_tools.presentation import educational_rubric as UR  # noqa: E402
 from app.simulation.construction import (  # noqa: E402
     bridge as B,
     policy as P,

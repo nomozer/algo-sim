@@ -46,7 +46,7 @@ if str(BACKEND_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR / "scripts"))
 
 import build_multistep_hard_dataset as DS  # noqa: E402
-import evaluate_phase_f_model2_adoption as PF  # noqa: E402
+import eval_model2_adoption as PF  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.graph import trace_dependencies  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402

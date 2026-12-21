@@ -21,7 +21,7 @@ from app.simulation.construction.presentation_adapter import compile_proof_graph
 from app.simulation.construction.state import PendingConstruction, build_initial_frame  # noqa: E402
 from app.simulation.geometry_functions import construction_continuity  # noqa: E402
 import build_prospective_75_construction_benchmark as B75  # noqa: E402
-import evaluate_phase_g_goal_sensitivity_and_scene3d as PG  # noqa: E402
+import eval_goal_sensitivity_scene3d as PG  # noqa: E402
 
 
 def test_unused_frame_vertex_h_is_never_reused_for_derived_foot() -> None:

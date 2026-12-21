@@ -18,12 +18,6 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
-CINSL_TOOLS_DIR = (
-    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "cinsl" / "tools"
-)
-SRFRA_TOOLS_DIR = (
-    REPO_ROOT / "backend" / "scripts" / "eval_tools" / "research" / "srfra" / "tools"
-)
 
 
 def _default_storage_root() -> Path:
@@ -90,12 +84,10 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
     resolved_storage = storage_root or _default_storage_root()
     os.environ.setdefault("AXO_STORAGE_ROOT", str(resolved_storage))
 
-    for p in (str(BACKEND_DIR), str(CINSL_TOOLS_DIR), str(SRFRA_TOOLS_DIR)):
-        if p not in sys.path:
-            sys.path.insert(0, p)
+    if str(BACKEND_DIR) not in sys.path:
+        sys.path.insert(0, str(BACKEND_DIR))
 
-    import cinsl_common as C  # noqa: E402
-    import srfra_common as S  # noqa: E402
+    from scripts.eval_tools import benchmark_workloads as BW  # noqa: E402
     from app.simulation.construction import graph as GR, presentation_adapter as PA  # noqa: E402
     from app.simulation.geometry_functions import construction_continuity as CC  # noqa: E402
 
@@ -103,7 +95,7 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
         raw = json.loads(path.read_text(encoding="utf-8"))
         out: list[dict[str, Any]] = []
         for sp in raw["cases"]:
-            cid, fr, gs, _meta = C.CPPFV.materialize_case(sp)
+            cid, fr, gs, _meta = BW.materialize_case(sp)
             row = {
                 "case_id": cid,
                 "cohort": cohort,
@@ -118,7 +110,7 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
         return out
 
     t0 = time.perf_counter()
-    pools = S.load_regression_pools()
+    pools = BW.load_regression_pools()
     all_rows: list[dict[str, Any]] = []
     for name in ("Holdout150", "Fresh64", "Fresh38_planner"):
         for r in pools[name]:
@@ -126,19 +118,19 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
             rr["cohort"] = name
             all_rows.append(rr)
 
-    for r in C.load_fresh56():
+    for r in BW.load_fresh56():
         rr = dict(r)
         rr["cohort"] = "Fresh56"
         all_rows.append(rr)
 
-    for r in C.load_prospective_75():
+    for r in BW.load_prospective_75():
         rr = dict(r)
         rr["cohort"] = "Prosp75"
         all_rows.append(rr)
 
-    all_rows.extend(_load_blind(C.CPPFV_IH_PATH, "CPPFV_IH"))
-    all_rows.extend(_load_blind(C.SPCSC_IQ_PATH, "SPCSC_IQ"))
-    all_rows.extend(_load_blind(C.GACLQ_EVAL_PATH, "GACLQ_EVAL"))
+    all_rows.extend(_load_blind(BW.CPPFV_IH_PATH, "CPPFV_IH"))
+    all_rows.extend(_load_blind(BW.SPCSC_IQ_PATH, "SPCSC_IQ"))
+    all_rows.extend(_load_blind(BW.GACLQ_EVAL_PATH, "GACLQ_EVAL"))
 
     seen: set[str] = set()
     dedup: list[dict[str, Any]] = []
@@ -161,8 +153,8 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
     positives = [r for r in dedup if r["stratum"] == "in_scope_positive"]
     negatives_and_oos = [r for r in dedup if r["stratum"] != "in_scope_positive"]
 
-    planner = S.DynamicConstructionPlanner()
-    guide_fac = S.CP.guide_factory("v5_shipped")
+    planner = BW.DynamicConstructionPlanner()
+    guide_fac = BW.guide_factory("v5_shipped")
 
     pos_solved = 0
     pos_unsolved: list[str] = []
@@ -183,7 +175,7 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
 
     for row in positives:
         cid = str(row["case_id"])
-        res, _ms = S.run_case(planner, row, engine=S.RECONCILED_ENGINE, guide_fac=guide_fac, max_plans=3)
+        res, _ms = BW.run_case(planner, row, engine=BW.RECONCILED_ENGINE, guide_fac=guide_fac, max_plans=3)
         n_plans = len(res.plans or ())
         plan_count_dist[str(n_plans)] = plan_count_dist.get(str(n_plans), 0) + 1
         if n_plans == 0:
@@ -369,7 +361,7 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
             else:
                 neg_wrong_served.append({"case_id": cid, "cohort": row["cohort"], "stratum": row["stratum"], "status": bridge_status, "plans": 0})
             continue
-        res, _ms = S.run_case(planner, row, engine=S.RECONCILED_ENGINE, guide_fac=guide_fac, max_plans=3)
+        res, _ms = BW.run_case(planner, row, engine=BW.RECONCILED_ENGINE, guide_fac=guide_fac, max_plans=3)
         n_plans = len(res.plans or ())
         st = str(getattr(res, "status", "UNKNOWN"))
         rejection_statuses[st] = rejection_statuses.get(st, 0) + 1

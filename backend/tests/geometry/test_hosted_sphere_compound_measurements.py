@@ -83,7 +83,10 @@ def test_prospective_construction_goals_require_the_exact_witness(monkeypatch, c
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "scripts"))
     monkeypatch.setenv("LOCAL_SLM_P3_EXPANSION", "1")
     with patch.dict(os.environ):
-        from evaluate_model1_capability_sync import PROSP75_PATH, construction_goal_verified
+        from scripts.eval_tools.benchmark_workloads import (
+            PROSPECTIVE_75_PATH as PROSP75_PATH,
+            construction_goal_verified,
+        )
 
     cases = json.loads(PROSP75_PATH.read_text(encoding="utf-8"))["cases"]
     case = next(row for row in cases if row["case_id"] == case_id)

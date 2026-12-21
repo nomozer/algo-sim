@@ -14,17 +14,11 @@ import pytest
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
 RUNS_DIR = REPO_ROOT / "backend" / "tests" / "fixtures"
-for _sub in (
-    str(BACKEND_DIR),
-    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/presentation/cppfv/tools")),
-    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/presentation/gcrpq/tools")),
-    str((Path(__file__).resolve().parents[2] / "backend/scripts/eval_tools/presentation/crpf/tools")),
-):
-    if _sub not in sys.path:
-        sys.path.insert(0, _sub)
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-import cppfv_common as CP  # noqa: E402
-import crpf_rubric_and_cases as CR  # noqa: E402
+from scripts.eval_tools import benchmark_workloads as CP  # noqa: E402
+from scripts.eval_tools.presentation import educational_rubric as CR  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction import presentation_adapter as PA  # noqa: E402
 from app.simulation.construction.educational_presentation import (  # noqa: E402
@@ -178,7 +172,7 @@ def _build_right_triangle_circumsphere_case(
 @pytest.fixture(scope="module")
 def compiled_fixtures() -> dict[str, dict[str, Any]]:
     planner, bd, gf = _make_planner()
-    hold = json.loads((CP.RUN_DIR / "preregistered" / "internal_holdout_set.json").read_text(encoding="utf-8"))
+    hold = json.loads(CP.CPPFV_IH_PATH.read_text(encoding="utf-8"))
     by_id = {c["case_id"]: c for c in hold["cases"]}
 
     mapping = {

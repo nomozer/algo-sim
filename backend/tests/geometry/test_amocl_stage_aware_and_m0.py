@@ -21,7 +21,7 @@ for p in (str(BACKEND), str(SCRIPTS)):
 
 import build_agci_benchmark_corpus as BG
 import dcp_eval_core as DC
-import run_agci_cycle1_symbolic_and_quality as C1
+import eval_agci_symbolic_quality as C1
 from app.simulation.construction import policy as P
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget
 from app.simulation.construction.state import PendingConstruction

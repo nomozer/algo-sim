@@ -41,20 +41,23 @@ from evaluate_axo_construction_v1 import (  # noqa: E402
     _pyramid_square,
     build_benchmark_cases,
 )
-from experimental.construction_planner import (  # noqa: E402
-    BENCHMARK_EVALUATOR_V2_VERSION,
+from app.simulation.construction import (  # noqa: E402
     DYNAMIC_PLANNER_V2_VERSION,
     DYNAMIC_PLANNER_VERSION,
     EXACT_VERIFIER_V2_VERSION,
 )
-from experimental.construction_planner.construction_operators import GoalSpec  # noqa: E402
-from experimental.construction_planner.construction_search import DynamicConstructionPlanner, SearchBudget  # noqa: E402
-from experimental.construction_planner.construction_serializer import canonical_json_dumps  # noqa: E402
-from experimental.construction_planner.construction_state import build_initial_frame  # noqa: E402
-from experimental.construction_planner.construction_verifier import verify_full_proof_and_scene  # noqa: E402
-from experimental.construction_planner.presentation_validator import validate_multiplan_switching  # noqa: E402
-from experimental.construction_planner.scene3d_bridge import compile_proof_graph_to_scene3d  # noqa: E402
-from experimental.construction_planner.verified_input_bridge import bridge_verified_facts_to_construction_input  # noqa: E402
+from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input  # noqa: E402
+from app.simulation.construction.graph import canonical_json_dumps  # noqa: E402
+from app.simulation.construction.operators import GoalSpec  # noqa: E402
+from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
+from app.simulation.construction.presentation_adapter import (  # noqa: E402
+    compile_proof_graph_to_scene3d,
+    validate_multiplan_switching,
+)
+from app.simulation.construction.state import build_initial_frame  # noqa: E402
+from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
+
+BENCHMARK_EVALUATOR_V2_VERSION = "construction-benchmark-evaluator/2"
 from slm_math_evaluator_v2 import same_value_v2  # noqa: E402
 
 V1_RUN_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "planning" / "verified-graph-feasibility"
