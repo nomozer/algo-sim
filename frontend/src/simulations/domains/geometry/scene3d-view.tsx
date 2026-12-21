@@ -2347,6 +2347,9 @@ export function buildObject3D(
         c.userData.interactionState = interactionMode;
       }
       preallocateSpanGeoPool(duong, 6);
+      const isUnboundedExtensionRay =
+        dGroups.includes("section_ray_extension")
+        || dGroups.includes("edge_extension");
       duong.userData.nonCanonicalSegment = {
         prefix: `segment:${o.id}`,
         objectId: o.id,
@@ -2358,7 +2361,7 @@ export function buildObject3D(
         interactionState: interactionMode,
         yieldColinear: !laGiaoTuyen,
         isPriorityOverlay: isSphereRadiusSeg,
-        forceDashed: isSectionAuxExtSeg || (o.authoritative === false && o.semantic_role === "AUXILIARY_CONSTRUCTION" && !isWitnessSeg && !laGiaoTuyen && !isSphereRadiusSeg),
+        forceDashed: isUnboundedExtensionRay,
         renderOrder: (laGiaoTuyen || isSphereRadiusSeg) ? THU_TU_VE_THIET_DIEN : THU_TU_DUONG,
       } satisfies NonCanonicalSegmentMeta;
     }
@@ -3215,11 +3218,9 @@ export function buildObject3D(
       : "STANDALONE_SPHERE";
     const laCauNoiTiep = sphereRole === "INSCRIBED_SPHERE";
     const laCauNgoaiTiep = sphereRole === "CIRCUMSCRIBED_SPHERE";
-    const mauVoCong = laCauNoiTiep
-      ? MAU.inscribed
-      : laCauNgoaiTiep
-        ? MAU.circumscribedSphere
-        : nen(mauKhoi);
+    const mauVoCong = (laCauNoiTiep || laCauNgoaiTiep)
+      ? MAU.circumscribedSphere
+      : nen(mauKhoi);
     const doDucVoCong = laCauNoiTiep
       ? (interactionMode === "selected" ? 0.24 : interactionMode === "hover" ? 0.20 : DO_DUC.inscribedSphereShell)
       : laCauNgoaiTiep
@@ -3354,15 +3355,7 @@ export function buildObject3D(
           const eqRim = reference.userData.curvedRimLoop as CurvedRimLoopMeta | undefined;
           if (eqRim) {
             eqRim.interactionState = interactionMode;
-            if (laCauNoiTiep) {
-              const eqColor = net(MAU.inscribed);
-              eqRim.visibilityMode = "all_dashed";
-              (eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.setHex(eqColor);
-              (eqRim.khuatMesh.material as THREE.MeshBasicMaterial).color.setHex(eqColor);
-              (eqRim.khuatMesh.material as THREE.MeshBasicMaterial).opacity = refPolicy.hiddenOpacity;
-              const allDashedSpans = Array.from({ length: eqRim.midpoints.length }, (_, i) => ({ t0: i, t1: i + 1, hidden: true }));
-              capNhatHinhHocVanhCong(eqRim, allDashedSpans, true);
-            } else if (laCauNgoaiTiep) {
+            if (laCauNoiTiep || laCauNgoaiTiep) {
               const eqColor = net(MAU.circumscribedSphere);
               eqRim.selfOccludingSphere = sphereMeta;
               (eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.setHex(eqColor);
@@ -9890,11 +9883,18 @@ export function Scene3DWorkspace({
       };
       const byIdNguon = new Map(dsTatCa.map((x) => [x.id, x]));
       const infoTam = tinhTamXoayOnDinh(dsNguon, bienDoi);
-      // ponytail: finite geometric objects only — infinite line3/plane3 display spans never bloat camera framing
+      // ponytail: finite geometric objects + finite bounded cutting-plane corners (never unbounded fallback planes)
       const diemCoBan: Vec3[] = [];
       for (const o of dsNguon) {
         if (laDiemPhuDungMatPhang(sceneRef.current, o, byIdNguon)) continue;
         for (const p of diemHuuHan([o])) diemCoBan.push(bienDoi(p, o.id));
+        if (
+          o.type === "plane3"
+          && (o.surface_role === "CUTTING_PLANE" || (o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT"))
+        ) {
+          const cutCorners = compactPlaneAnchorPoints(sceneRef.current, o, dsTatCa);
+          for (const cp of cutCorners) diemCoBan.push(bienDoi(cp, o.id));
+        }
       }
       const diem = tt.exploded_groups.length > 0
         ? diemVuaKhung(goc, diemCoBan)

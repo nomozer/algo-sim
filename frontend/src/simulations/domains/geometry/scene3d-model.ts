@@ -301,6 +301,7 @@ export interface SceneObject {
    * `radius_sq` (chuỗi phân số) để số chính xác không mất mát trên đường dây.
    */
   curved_kind?: string;
+  sphere_kind?: string;
   anchor?: ExactVec3;
   apex_or_top?: ExactVec3 | null;
   rim_point?: ExactVec3;

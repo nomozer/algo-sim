@@ -256,14 +256,17 @@ describe("Root-cause Scene3D camera framing & visual readability", () => {
     // Previously 2 * hypot(5.9, 5.6) = 16.27; now snugly bounds A(3,0,4), B(3,5,4), C(-1,0,7) (~10.09 diagonal)
     expect(maxTangentSpan).toBeLessThan(11.2);
 
-    // Secant cut (`mat-cau-cat-mat-phang`, R=5, rCut=4) still spans > 2 * R * 1.10 across full sphere diameter
+    // Secant cut (`mat-cau-cat-mat-phang`, R=5, rCut=4) cleanly penetrates past cut-circle diameter (> 2*rCut*1.05 = 8.4)
+    // while staying compact (<= 2*R*1.04 = 10.4) so corners never overflow the viewport
     const secantScene = ADVANCED_SAMPLES.find((s) => s.id === "mat-cau-cat-mat-phang")!.envelope.scene3d;
     const secantPlane = secantScene.objects.find((o) => o.type === "plane3")!;
     const secantAnchors = compactPlaneAnchorPoints(secantScene, secantPlane, secantScene.objects);
     const xs = secantAnchors.map((p) => p[0]);
     const ys = secantAnchors.map((p) => p[1]);
-    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(11.0);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(11.0);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(8.4);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(8.4);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(10.4);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(10.4);
   });
 
   it("adapts cleanly across desktop, tablet, and narrow/short mobile aspect ratios without clipping or NaN", () => {

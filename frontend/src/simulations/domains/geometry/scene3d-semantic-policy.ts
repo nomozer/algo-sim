@@ -225,14 +225,14 @@ export const SEMANTIC_ROLE_SPECS: Readonly<Record<SemanticRoleId, SemanticRoleSp
   INSCRIBED_SPHERE: {
     role: "INSCRIBED_SPHERE",
     labelVi: "Mặt cầu nội tiếp",
-    colorHex: hexCss(S.colors.inscribed),
+    colorHex: hexCss(S.colors.circumscribedSphere),
     opacity: S.opacity.inscribedSphereShell,
     selectedOpacity: 0.22,
     strokeWidthPx: 2.0,
     hiddenStrokeWidthPx: 1.8,
-    lineStyle: "dashed",
+    lineStyle: "solid_visible_dashed_hidden",
     prominenceTier: 2,
-    nonColorCue: "Vỏ cầu cam hổ phách trong suốt (0.16) không đường bao đen, đường tròn lớn tham chiếu nét đứt nằm trong khối",
+    nonColorCue: "Vỏ cầu xanh ngọc trong suốt (0.16) không đường bao đen, đường tròn lớn tham chiếu nửa trước liền nửa sau đứt theo góc nhìn 3D",
   },
   CIRCUMSCRIBED_SPHERE: {
     role: "CIRCUMSCRIBED_SPHERE",
@@ -1719,8 +1719,8 @@ export function classifySceneObjectSemantics(
       return {
         role: "INSCRIBED_SPHERE",
         epistemicStatus: isSelected || isHovered ? "explained_focus" : isCertGivenObj ? "given" : "constructed_result",
-        fillColor: S.colors.inscribed,
-        strokeColor: modulateSemanticColor(S.colors.inscribed, interactionState),
+        fillColor: S.colors.circumscribedSphere,
+        strokeColor: modulateSemanticColor(S.colors.circumscribedSphere, interactionState),
         fillOpacity: isSelected ? 0.22 : isHovered ? 0.19 : S.opacity.inscribedSphereShell,
         prominenceTier: 2,
         isAuxiliaryExplanatorySurface: false,
@@ -1850,7 +1850,7 @@ export function classifySceneObjectSemantics(
   }
 
   if (o.type === "plane3") {
-    if (o.surface_role === "AUXILIARY_PLANE") {
+    if (o.surface_role === "AUXILIARY_PLANE" && Array.isArray(o.polygon) && o.polygon.length >= 3) {
       return {
         role: "AUXILIARY_CONSTRUCTION",
         epistemicStatus: isSelected || isHovered ? "explained_focus" : "auxiliary",
@@ -1895,16 +1895,7 @@ export function classifySceneObjectSemantics(
     o.type === "segment3"
     && groups.includes("sphere_radius");
   if (isSphereRadiusSeg) {
-    const isInscribedRadius =
-      o.semantic_role === "INSCRIBED_SPHERE"
-      || groups.includes("inscribed")
-      || (o.depends ?? []).some((dId) => {
-        const dep = byIdForSem.get(dId);
-        return dep?.type === "curved_solid"
-          && dep.curved_kind === "ball"
-          && classifySphereSemanticRole(scene, dep) === "INSCRIBED_SPHERE";
-      });
-    const radColor = isInscribedRadius ? S.colors.inscribed : S.colors.circumscribedSphere;
+    const radColor = S.colors.circumscribedSphere;
     return {
       role: "BOUNDARY_AND_INTERSECTION",
       epistemicStatus: isSelected || isHovered ? "explained_focus" : "constructed_result",
@@ -1989,17 +1980,35 @@ export function classifySceneObjectSemantics(
     const isSecRayExt = groups.includes("section_ray_extension");
     const isEdgeExt = groups.includes("edge_extension");
     const isAuxDiag = groups.includes("auxiliary_diagonal");
+    const isGeneratrixSeg =
+      o.type === "segment3"
+      && (
+        o.id.startsWith("seg_gen_")
+        || o.id.startsWith("seg_cone_ins_ka_")
+        || o.id.startsWith("seg_cyl_ins_ab_")
+      );
+    const isFiniteConstructionSeg =
+      o.type === "segment3"
+      && (
+        isAuxDiag
+        || groups.includes("sphere_bisector")
+        || groups.includes("inscribed_sphere_basis")
+        || groups.includes("sphere_plane_aux")
+        || o.semantic_role === "AUXILIARY_CONSTRUCTION"
+      );
     const linearColor = isTarget
       ? S.colors.studiedLine
       : isSecRayExt
         ? S.colors.sectionOutline
         : isEdgeExt
           ? S.colors.hiddenEdge
-          : isAuxDiag || (o.semantic_role === "AUXILIARY_CONSTRUCTION" && o.type === "segment3")
-            ? S.colors.line
-            : o.type === "segment3"
-              ? S.colors.hiddenEdge
-              : S.colors.line;
+          : isGeneratrixSeg
+            ? S.colors.canh
+            : isFiniteConstructionSeg
+              ? S.colors.line
+              : o.type === "segment3"
+                ? S.colors.hiddenEdge
+                : S.colors.line;
     return {
       role: isTarget ? "BOUNDARY_AND_INTERSECTION" : "AUXILIARY_CONSTRUCTION",
       epistemicStatus: isSelected || isHovered
@@ -4678,8 +4687,9 @@ export function compactPlaneAnchorPoints(
         center[2] + sc * e1[2] + tc * e2[2],
       ]);
     }
-    const hs = rCut < R * 0.72 ? Math.max(rCut * 1.18, R * 0.38) : Math.max(rCut * 1.15, R * 1.108);
-    const ht = rCut < R * 0.72 ? Math.max(rCut * 1.16, R * 0.36) : Math.max(rCut * 1.14, R * 1.105);
+    const maxHalf = rCut < R * 0.92 ? R * 0.96 : R * 1.03;
+    const hs = Math.min(maxHalf, Math.max(rCut * 1.08, R * 0.44));
+    const ht = Math.min(maxHalf * 0.98, Math.max(rCut * 1.06, R * 0.42));
     return [
       [-hs, -ht],
       [hs, -ht],
@@ -4822,12 +4832,14 @@ export function compactPlaneAnchorPoints(
       const midSC = (sMinC + sMaxC) * 0.5;
       const midTC = (tMinC + tMaxC) * 0.5;
       const hasConeSolid = cylConeSolids.some((s) => s.curved_kind === "cone");
+      const halfSpanS = (sMaxC - sMinC) * 0.5;
+      const halfSpanT = (tMaxC - tMinC) * 0.5;
       const hs = hasConeSolid
-        ? Math.max((sMaxC - sMinC) * 0.5 * 1.18, maxParentR * 0.28)
-        : Math.max((sMaxC - sMinC) * 0.5 * 1.13, maxParentR * 1.115);
+        ? Math.max(halfSpanS * 1.18, maxParentR * 0.28)
+        : Math.max(halfSpanS * 1.14, Math.min(maxParentR * 0.78, halfSpanS + maxParentR * 0.18));
       const ht = hasConeSolid
-        ? Math.max((tMaxC - tMinC) * 0.5 * 1.16, maxParentR * 0.26)
-        : Math.max((tMaxC - tMinC) * 0.5 * 1.12, maxParentR * 1.11);
+        ? Math.max(halfSpanT * 1.16, maxParentR * 0.26)
+        : Math.max(halfSpanT * 1.12, Math.min(maxParentR * 0.76, halfSpanT + maxParentR * 0.16));
       const curvedBox: Vec3[] = [
         [midSC - hs, midTC - ht],
         [midSC + hs, midTC - ht],
@@ -5565,18 +5577,19 @@ function computeCompactTrapezoidPlanePolygon(
     const restsOnBase = !hasCutResult && hasSolidInScene && Math.abs(minPlaneZ - zMin) <= epsPlane * 5;
     const tAtZMin = (zMin - p0[2]) / eSlope[2];
     const botPad = restsOnBase ? 0 : Math.min(dk * 0.075, tHeight * 0.11) * multiScale;
-    const tBot = restsOnBase
+    const rawTBot = restsOnBase
       ? tAtZMin
       : (!hasCutResult && hasSolidInScene)
         ? Math.max(tAtZMin, tAllMin - botPad)
         : tAllMin - botPad;
+    const tBot = Math.max(tAllMin - 0.26 * dk, rawTBot);
 
     const zSpan = Math.max(zMax - zMin, 1e-3);
     const zTopPad = Math.min(dk * 0.082, Math.max(zSpan * 0.105, dk * 0.055)) * multiScale + rankDelta;
     const zTopTarget = hasSolidInScene
       ? Math.min(zMax + zSpan * 0.18, Math.max(...coplanarPts.map((p) => p[2])) + zTopPad)
       : Math.max(...coplanarPts.map((p) => p[2])) + zTopPad;
-    const tTop = Math.max(tAllMax + 0.04 * dk, (zTopTarget - p0[2]) / eSlope[2]);
+    const tTop = Math.min(tAllMax + 0.28 * dk, Math.max(tAllMax + 0.04 * dk, (zTopTarget - p0[2]) / eSlope[2]));
 
     const lowerPts = stPts.filter((c) => c.t <= tAllMin + 0.36 * tHeight);
     const upperPts = stPts.filter((c) => c.t >= tAllMax - 0.36 * tHeight);
@@ -6182,36 +6195,48 @@ export function buildContractReferenceGroup(
 
       if (o.curved_kind !== "ball" && top && !isCovered(anchor, top)) {
         refRoot.add(
-          buildReferenceSegmentNode(`curved_axis:${o.id}`, o.id, "CURVED_AXIS_REFERENCE", anchor, top, dashSize, true),
+          buildReferenceSegmentNode(`curved_axis:${o.id}`, o.id, "CURVED_AXIS_REFERENCE", anchor, top, dashSize, false),
         );
         existingSpans.push([anchor, top]);
       }
 
       if (r > 1e-6) {
         const sphereRole = o.curved_kind === "ball" ? classifySphereSemanticRole(scene, o) : "STANDALONE_SPHERE";
-        const radColor = sphereRole === "INSCRIBED_SPHERE"
-          ? S.colors.inscribed
-          : sphereRole === "CIRCUMSCRIBED_SPHERE"
+        const radColor =
+          sphereRole === "INSCRIBED_SPHERE" || sphereRole === "CIRCUMSCRIBED_SPHERE"
             ? S.colors.circumscribedSphere
             : S.colors.line;
-        for (const depId of o.depends ?? []) {
-          const pt = visiblePointById.get(depId);
-          if (!pt) continue;
-          const dist = Math.hypot(pt[0] - anchor[0], pt[1] - anchor[1], pt[2] - anchor[2]);
-          if (Math.abs(dist - r) <= 1e-3 * Math.max(1, r) && !isCovered(anchor, pt)) {
-            refRoot.add(
-              buildReferenceSegmentNode(
-                `curved_radius:${o.id}:${depId}`,
-                o.id,
-                "CURVED_RADIUS_REFERENCE",
-                anchor,
-                pt,
-                dashSize,
-                true,
-                radColor,
+        const hasExplicitSphereRadius =
+          o.curved_kind === "ball"
+          && visibleObjects.some(
+            (cand) =>
+              cand.type === "segment3"
+              && (
+                (cand.display_group ?? []).includes("sphere_radius")
+                || cand.id === `${o.id}__radius`
+                || cand.id === `seg_circ_radius_${o.id}`
               ),
-            );
-            existingSpans.push([anchor, pt]);
+          );
+        if (!hasExplicitSphereRadius) {
+          for (const depId of o.depends ?? []) {
+            const pt = visiblePointById.get(depId);
+            if (!pt) continue;
+            const dist = Math.hypot(pt[0] - anchor[0], pt[1] - anchor[1], pt[2] - anchor[2]);
+            if (Math.abs(dist - r) <= 1e-3 * Math.max(1, r) && !isCovered(anchor, pt)) {
+              refRoot.add(
+                buildReferenceSegmentNode(
+                  `curved_radius:${o.id}:${depId}`,
+                  o.id,
+                  "CURVED_RADIUS_REFERENCE",
+                  anchor,
+                  pt,
+                  dashSize,
+                  false,
+                  radColor,
+                ),
+              );
+              existingSpans.push([anchor, pt]);
+            }
           }
         }
       }
@@ -6242,7 +6267,7 @@ export function buildContractReferenceGroup(
               center,
               pt,
               dashSize,
-              true,
+              false,
               radColor,
             ),
           );
@@ -6306,7 +6331,7 @@ export function buildContractReferenceGroup(
         mh.a,
         mh.b,
         dashSize,
-        true,
+        false,
         S.colors.line,
       ),
     );
@@ -23143,10 +23168,12 @@ export function buildStepEntityGroups(
   const primaryPrereqOfOtherPrimary = new Set<string>();
   for (const pid of primaryIdSet) {
     const pObj = byId.get(pid);
-    for (const dep of pObj?.depends ?? []) {
-      if (dep !== pid && primaryIdSet.has(dep)) {
-        primaryPrereqOfOtherPrimary.add(dep);
-      }
+    if (!pObj) continue;
+    for (const dep of pObj.depends ?? []) {
+      if (dep === pid || !primaryIdSet.has(dep)) continue;
+      const depObj = byId.get(dep);
+      if (pObj.type === "segment3" && depObj?.type === "point3") continue;
+      primaryPrereqOfOtherPrimary.add(dep);
     }
   }
   const primary = deduped

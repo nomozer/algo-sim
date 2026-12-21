@@ -125,7 +125,7 @@ describe("Scene3D Semantic Visualization Policy — Standardized Roles & HTML Re
     expect(SEMANTIC_ROLE_SPECS.GEOMETRIC_PLANE.colorHex.toLowerCase()).toBe("#6d28d9");
     expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#d97706");
     expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#2563eb");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#d97706");
+    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
     expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
     expect(SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex.toLowerCase()).toBe("#0f766e");
     expect(SEMANTIC_ROLE_SPECS.AUXILIARY_CONSTRUCTION.colorHex.toLowerCase()).toBe("#0f766e");
@@ -340,7 +340,8 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
     expect(eqStandalone.userData.presentationReference?.authoritative).toBe(false);
     expect(standaloneScene.free_objects).not.toContain("sphere_reference:cau");
 
-    // 2. Inscribed sphere (insphere_square_pyramid): amber shell #D97706, NO black silhouette, ALL-DASHED amber equator
+    // 2. Inscribed sphere (insphere_square_pyramid): sphere teal #0F766E (NOT inscribed-circle amber #D97706),
+    // NO black silhouette, real 3D front-solid / back-dashed equator
     const inSphereScene = structuredClone(inCircumFixtures.insphere_square_pyramid.scene3d) as unknown as Scene3D;
     const chopIn = inSphereScene.objects.find((o) => o.id === "chop")!;
     const cauNoi = inSphereScene.objects.find((o) => o.id === "cau_noi")!;
@@ -353,7 +354,7 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
 
     expect(builtCauNoi.getObjectByName("sphere_silhouette:cau_noi")).toBeUndefined();
     const shellIn = builtCauNoi.children.find((c) => (c as THREE.Mesh).isMesh && c.userData?.voKhoi) as THREE.Mesh;
-    expect((shellIn.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0xd97706);
+    expect((shellIn.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
     expect((shellIn.material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.16, 2);
 
     const cam = new THREE.PerspectiveCamera(45, 16 / 10, 0.1, 200);
@@ -366,9 +367,20 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
     const eqIn = builtCauNoi.getObjectByName("sphere_reference:cau_noi")!;
     expect(eqIn).toBeDefined();
     const eqInRim = eqIn.userData.curvedRimLoop;
-    expect((eqInRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0xd97706);
-    expect(eqInRim.thayNet.geometry.drawRange.count).toBe(0);
+    expect((eqInRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
+    expect((eqInRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
+    expect(eqInRim.visibilityMode).not.toBe("all_dashed");
+    expect(eqInRim.selfOccludingSphere).toBeDefined();
+    // Inside the enclosing square pyramid, real 3D occlusion hides the interior equator behind pyramid faces;
     expect(eqInRim.khuatNet.geometry.drawRange.count).toBeGreaterThan(0);
+    // When inspected without an enclosing solid, real 3D self-occlusion splits front-solid / back-dashed:
+    const soloInRoot = new THREE.Group();
+    const builtCauNoiSolo = buildObject3D(cauNoi, false, undefined, [], undefined, undefined, undefined, false, "primary", true, true, false, inSphereScene)!;
+    soloInRoot.add(builtCauNoiSolo);
+    updateCanonicalEdgeVisibility(soloInRoot, cam);
+    const soloEqRim = builtCauNoiSolo.getObjectByName("sphere_reference:cau_noi")!.userData.curvedRimLoop;
+    expect(soloEqRim.thayNet.geometry.drawRange.count).toBeGreaterThan(0);
+    expect(soloEqRim.khuatNet.geometry.drawRange.count).toBeGreaterThan(0);
 
     // 3. Circumscribed sphere (scene3d-circumsphere-fixture.json): teal shell #0F766E, NO black silhouette, front-solid/back-dashed teal equator, non-occluding so OABC has visible edges
     const circumScene = structuredClone(circumFixture) as unknown as Scene3D;
@@ -887,12 +899,20 @@ describe("Regression: Cutting Plane Full-Penetration Across Solid Bounds (§5 & 
       const pl = sc.objects.find((o) => o.type === "plane3")!;
       const cs = sc.objects.find((o) => o.type === "curved_solid")!;
       const r = Math.sqrt(toNumber(cs.radius_sq!));
+      const secCircle = sc.objects.find((o) => o.type === "circle3" && o.radius_sq);
+      const rEff = cs.curved_kind === "ball" && secCircle?.radius_sq
+        ? Math.sqrt(toNumber(secCircle.radius_sq))
+        : r;
       const anchors = compactPlaneAnchorPoints(sc, pl, sc.objects);
       expect(anchors.length).toBeGreaterThanOrEqual(4);
       const xs = anchors.map((p) => p[0]);
       const ys = anchors.map((p) => p[1]);
-      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(2 * r * 1.10);
-      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(2 * r * 1.10);
+      // Plane cleanly penetrates past cut circle diameter (>= 2 * rEff * 1.05) while staying compact so it never overflows viewport
+      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(2 * rEff * 1.05);
+      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(2 * rEff * 1.05);
+      if (cs.curved_kind === "ball") {
+        expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(2 * r * 1.04);
+      }
     }
   });
 });
@@ -2312,7 +2332,7 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     const circSem = classifySceneObjectSemantics(radScene, radScene.objects.find((o) => o.id === "seg_circ_radius_sph_out")!, 1);
     expect(circSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
     const insSem = classifySceneObjectSemantics(radScene, radScene.objects.find((o) => o.id === "seg_ins_radius")!, 1);
-    expect(insSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+    expect(insSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
 
     const { khuc } = toSangCanhChuan(
       radScene.objects,
@@ -2571,10 +2591,10 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     expect(segIO).toBeTruthy();
     expect(segKO).toBeTruthy();
     expect(segIO!.userData.nonCanonicalSegment.isPriorityOverlay).toBe(true);
-    expect(segIO!.userData.nonCanonicalSegment.color).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+    expect(segIO!.userData.nonCanonicalSegment.color).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    expect(segIO!.userData.nonCanonicalSegment.color).not.toBe(PHONG_CACH_SCENE3D.colors.inscribed);
     expect(segIO!.userData.semanticLineRole).toBe("perpendicular_witness");
     expect(segKO!.userData.nonCanonicalSegment.isPriorityOverlay).toBe(false);
-    expect(segKO!.userData.nonCanonicalSegment.color).not.toBe(segIO!.userData.nonCanonicalSegment.color);
     // Verify collinear priority subtraction trims KO to [K -> I] with zero overlap on [I -> O]
     const root = new THREE.Group();
     root.add(builtKO!, builtIO!);
@@ -2590,5 +2610,125 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
     });
     expect(Math.min(...allKoZs)).toBeGreaterThanOrEqual(10 / 3 - 1e-3);
     expect(Math.max(...allKoZs)).toBeCloseTo(12, 2);
+  });
+
+  it("root-cause invariants: geometry-type colors (insphere != inscribed circle), non-hardcoded reference/aux visibility, and bounded cutting planes", () => {
+    // 1. Inscribed sphere MUST NOT borrow inscribed-circle amber (#D97706); both constructed spheres use sphere teal (#0F766E)
+    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#d97706");
+    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).not.toBe("#d97706");
+    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
+
+    const insSphereScene: Scene3D = {
+      free_objects: ["O", "K"],
+      objects: [
+        { id: "O", type: "point3", render: "point_marker", label: "O", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "K", type: "point3", render: "point_marker", label: "K", origin: "given", producer: null, depends: [], xyz: ["0", "0", "4"] },
+        { id: "I", type: "point3", render: "point_marker", label: "I", origin: "derived", producer: "op.inscribed_sphere_cone", depends: ["O", "K"], xyz: ["0", "0", "3/2"] },
+        { id: "A", type: "point3", render: "point_marker", label: "A", origin: "derived", producer: "cone_insphere_basis_witness", depends: ["csolid_main"], xyz: ["9/5", "12/5", "0"] },
+        { id: "csolid_main", type: "curved_solid", render: "curved_solid", curved_kind: "cone", label: "Hình nón", origin: "given", producer: null, depends: ["O", "K"], anchor: ["0", "0", "0"], apex_or_top: ["0", "0", "4"], radius_sq: "9", height_sq: "16" },
+        { id: "sph_in", type: "curved_solid", render: "curved_solid", curved_kind: "ball", sphere_kind: "inscribed", semantic_role: "INSCRIBED_SPHERE", label: "(S)", origin: "derived", producer: "op.inscribed_sphere_cone", depends: ["I", "csolid_main"], anchor: ["0", "0", "3/2"], radius_sq: "9/4", display_group: ["construction", "inscribed"] },
+        { id: "seg_cone_ins_ka_sph_in", type: "segment3", render: "segment", label: "KA", notation: "KA", origin: "derived", authoritative: false, producer: "cone_insphere_basis_witness", depends: ["K", "A"], endpoint_ids: ["K", "A"], point_a: ["0", "0", "4"], point_b: ["9/5", "12/5", "0"], display_group: ["construction", "inscribed_sphere_basis"], formation_roles: ["CONSTRUCT_AUXILIARY_GEOMETRY"] },
+        { id: "seg_cone_ins_ai_sph_in", type: "segment3", render: "segment", label: "AI", notation: "AI", origin: "derived", authoritative: false, producer: "cone_insphere_basis_witness", depends: ["A", "I"], endpoint_ids: ["A", "I"], point_a: ["9/5", "12/5", "0"], point_b: ["0", "0", "3/2"], display_group: ["construction", "inscribed_sphere_basis"], formation_roles: ["CONSTRUCT_AUXILIARY_GEOMETRY"] },
+        { id: "seg_ih", type: "segment3", render: "segment", label: "IH", notation: "IH", origin: "derived", authoritative: false, producer: "inscribed_sphere_radius_witness", depends: ["I", "A"], endpoint_ids: ["I", "A"], point_a: ["0", "0", "3/2"], point_b: ["18/25", "24/25", "12/5"], display_group: ["construction", "sphere_radius", "inscribed"], formation_roles: ["CONSTRUCT_AUXILIARY_GEOMETRY"] },
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "csolid_main", objects: ["O", "K", "csolid_main"], depends: [], explanation: "Dựng hình nón." },
+        { step_index: 1, action: "CREATE", object: "sph_in", objects: ["A", "I", "seg_cone_ins_ka_sph_in", "seg_cone_ins_ai_sph_in", "seg_ih", "sph_in"], depends: ["csolid_main"], explanation: "Dựng mặt cầu nội tiếp." },
+      ],
+    };
+    const sphInSem = classifySceneObjectSemantics(insSphereScene, insSphereScene.objects.find((o) => o.id === "sph_in")!, 1);
+    expect(sphInSem.fillColor).not.toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+    expect(sphInSem.fillColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    const ihSem = classifySceneObjectSemantics(insSphereScene, insSphereScene.objects.find((o) => o.id === "seg_ih")!, 1);
+    expect(ihSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    // Finite construction segments (generatrix KA, bisector AI) must NOT fall through to washed-out hiddenEdge gray
+    const aiSem = classifySceneObjectSemantics(insSphereScene, insSphereScene.objects.find((o) => o.id === "seg_cone_ins_ai_sph_in")!, 1);
+    expect(aiSem.strokeColor).not.toBe(PHONG_CACH_SCENE3D.colors.hiddenEdge);
+
+    // 2. Inscribed sphere 3D mesh & equator use sphere teal (NOT amber #D97706, NOT forced all_dashed)
+    const ptsIns = diemHuuHan(insSphereScene.objects);
+    const builtSphIn = buildObject3D(insSphereScene.objects.find((o) => o.id === "sph_in")!, false, undefined, ptsIns, undefined, undefined, undefined, false, "primary", true, true, false, insSphereScene, undefined, undefined, undefined, insSphereScene.objects, 1);
+    expect(builtSphIn).toBeTruthy();
+    const shellMeshes: THREE.Mesh[] = [];
+    builtSphIn!.traverse((n) => {
+      if ((n as THREE.Mesh).isMesh && n.userData?.voKhoi) shellMeshes.push(n as THREE.Mesh);
+    });
+    expect(shellMeshes.length).toBeGreaterThanOrEqual(1);
+    for (const m of shellMeshes) {
+      expect((m.material as THREE.MeshBasicMaterial).color.getHex()).not.toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+    }
+    const eqNode = builtSphIn!.getObjectByName("sphere_reference:sph_in");
+    expect(eqNode).toBeTruthy();
+    expect(eqNode?.userData?.curvedRimLoop?.visibilityMode).not.toBe("all_dashed");
+
+    // 3. Multi-angle 3D visibility: front generatrix KA at (9/5, 12/5) is VISIBLE from default front cam (8, 3, 6) and HIDDEN from opposite back cam (-8, -3, 6)
+    const builtCone = buildObject3D(insSphereScene.objects.find((o) => o.id === "csolid_main")!, false, undefined, ptsIns, undefined, undefined, undefined, false, "primary", true, true, false, insSphereScene, undefined, undefined, undefined, insSphereScene.objects, 1);
+    const builtKA = buildObject3D(insSphereScene.objects.find((o) => o.id === "seg_cone_ins_ka_sph_in")!, false, undefined, ptsIns, undefined, undefined, undefined, false, "primary", true, true, false, insSphereScene, undefined, undefined, undefined, insSphereScene.objects, 1);
+    const sceneGrp = new THREE.Group();
+    sceneGrp.add(builtCone!, builtKA!);
+    const frontCam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    frontCam.position.set(16, 6, 12);
+    frontCam.lookAt(0, 0, 2);
+    updateCanonicalEdgeVisibility(sceneGrp, frontCam);
+    const kaLinesFront: THREE.Object3D[] = [];
+    builtKA!.traverse((n) => { if (n.userData?.nonCanonicalSpanLine && n.visible) kaLinesFront.push(n); });
+    expect(kaLinesFront.some((n) => n.userData.hidden === false)).toBe(true);
+
+    const backCam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    backCam.position.set(-16, -6, 12);
+    backCam.lookAt(0, 0, 2);
+    updateCanonicalEdgeVisibility(sceneGrp, backCam);
+    const kaLinesBack: THREE.Object3D[] = [];
+    builtKA!.traverse((n) => { if (n.userData?.nonCanonicalSpanLine && n.visible) kaLinesBack.push(n); });
+    expect(kaLinesBack.some((n) => n.userData.hidden === true)).toBe(true);
+
+    // 4. buildContractReferenceGroup: curved_axis registers nonCanonicalSegment (not hardcoded alwaysDashed)
+    // AND spheres that already have an explicit sphere_radius segment do NOT spawn extra curved_radius spokes
+    const refGroup = buildContractReferenceGroup(insSphereScene, insSphereScene.objects, 0.12);
+    expect(refGroup).not.toBeNull();
+    const axisRef = refGroup!.getObjectByName("curved_axis:csolid_main");
+    expect(axisRef).toBeTruthy();
+    expect(axisRef?.userData?.nonCanonicalSegment).toBeTruthy();
+    expect(axisRef?.userData?.nonCanonicalSegment?.forceDashed).not.toBe(true);
+    const spuriousSpokes = refGroup!.children.filter((c) => c.name.startsWith("curved_radius:sph_in:"));
+    expect(spuriousSpokes).toHaveLength(0);
+
+    // 5. Cutting plane compact bounds: sphere secant (R=10, d=6 => rCut=8) max corner distance <= 1.38*R (was 1.63*R)
+    // AND narrow cylinder parallel cut (R=5, d=4 => halfSpan=3) half-width <= 1.05*R (was >= 1.115*R)
+    const sphCutScene: Scene3D = {
+      free_objects: ["O"],
+      objects: [
+        { id: "O", type: "point3", render: "point_marker", label: "O", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "sph_main", type: "curved_solid", render: "curved_solid", curved_kind: "ball", sphere_kind: "given", semantic_role: "STANDALONE_SPHERE", label: "(Σ)", origin: "given", producer: null, depends: ["O"], anchor: ["0", "0", "0"], radius_sq: "100" },
+        { id: "pl_P", type: "plane3", render: "surface", surface_role: "CUTTING_PLANE", label: "(P)", origin: "given", producer: null, depends: ["sph_main"], point: ["0", "0", "6"], normal: ["0", "0", "1"] },
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "sph_main", objects: ["O", "sph_main"], depends: [], explanation: "" },
+        { step_index: 1, action: "CREATE", object: "pl_P", objects: ["pl_P"], depends: ["sph_main"], explanation: "" },
+      ],
+    };
+    const sphPlanePts = compactPlaneAnchorPoints(sphCutScene, sphCutScene.objects[2]!, sphCutScene.objects);
+    expect(sphPlanePts.length).toBe(4);
+    const maxSphPlaneR = Math.max(...sphPlanePts.map((p) => Math.hypot(p[0], p[1])));
+    expect(maxSphPlaneR).toBeLessThanOrEqual(13.8);
+
+    const cylCutScene: Scene3D = {
+      free_objects: ["O", "O'"],
+      objects: [
+        { id: "O", type: "point3", render: "point_marker", label: "O", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "O'", type: "point3", render: "point_marker", label: "O'", origin: "given", producer: null, depends: [], xyz: ["0", "0", "8"] },
+        { id: "csolid_main", type: "curved_solid", render: "curved_solid", curved_kind: "cylinder", label: "Hình trụ", origin: "given", producer: null, depends: ["O", "O'"], anchor: ["0", "0", "0"], apex_or_top: ["0", "0", "8"], radius_sq: "25", height_sq: "64" },
+        { id: "pl_P", type: "plane3", render: "surface", surface_role: "CUTTING_PLANE", label: "(P)", origin: "given", producer: null, depends: ["csolid_main"], point: ["4", "0", "0"], normal: ["1", "0", "0"] },
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "csolid_main", objects: ["O", "O'", "csolid_main"], depends: [], explanation: "" },
+        { step_index: 1, action: "CREATE", object: "pl_P", objects: ["pl_P"], depends: ["csolid_main"], explanation: "" },
+      ],
+    };
+    const cylPlanePts = compactPlaneAnchorPoints(cylCutScene, cylCutScene.objects[3]!, cylCutScene.objects);
+    expect(cylPlanePts.length).toBeGreaterThanOrEqual(4);
+    const ys = cylPlanePts.map((p) => p[1]);
+    const halfChordWidth = (Math.max(...ys) - Math.min(...ys)) * 0.5;
+    expect(halfChordWidth).toBeLessThanOrEqual(5.0); // chord half-span = 3 -> compact collar well below R=5 (was 5.575!)
   });
 });
