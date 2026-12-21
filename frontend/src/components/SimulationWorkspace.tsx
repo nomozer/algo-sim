@@ -513,7 +513,7 @@ interface ExplorationScene3DHostProps extends Scene3DWorkspaceBaseProps {
   previewActiveRef: MutableRefObject<boolean>;
   onExplorationCommitParent: (objectId: string, value: number | [number, number, number]) => void;
   viewerKey: string;
-  viewerBoundaryResetKey: string;
+  resetKey: string;
   onBoundaryCatch: () => void;
   onBoundaryRecover: () => void;
   boundaryFallback: ComponentProps<typeof ErrorBoundary>["fallback"];
@@ -541,7 +541,7 @@ const ExplorationScene3DHost = memo(function ExplorationScene3DHost({
   previewActiveRef,
   onExplorationCommitParent,
   viewerKey,
-  viewerBoundaryResetKey,
+  resetKey,
   onBoundaryCatch,
   onBoundaryRecover,
   boundaryFallback,
@@ -666,7 +666,7 @@ const ExplorationScene3DHost = memo(function ExplorationScene3DHost({
   return (
     <ErrorBoundary
       mien="scene3d-viewer"
-      resetKey={viewerBoundaryResetKey}
+      resetKey={resetKey}
       autoRetryMax={2}
       autoRetryDelayMs={180}
       onCatch={onBoundaryCatch}
@@ -2913,7 +2913,7 @@ export function AxoWorkspaceV62({
             ) : (
               <ExplorationScene3DHost
                 viewerKey={`scene3d-${viewerMountGen}-${webglStageAttempt}`}
-                viewerBoundaryResetKey={`${problemSnapshotKey}|${viewerMountGen}|${webglStageAttempt}`}
+                resetKey={`${problemSnapshotKey}|${viewerMountGen}|${webglStageAttempt}`}
                 onBoundaryCatch={() => {
                   if (boundaryRecoveryStartedAtRef.current === null) {
                     boundaryRecoveryStartedAtRef.current = Date.now();
