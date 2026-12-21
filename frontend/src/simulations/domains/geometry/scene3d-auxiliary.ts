@@ -285,7 +285,7 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
     }
     if (
       o.origin === "derived"
-      && (o.type === "plane3" || o.type === "line3")
+      && o.type === "plane3"
       && (o.formation_roles === undefined || (vai.length === 1 && vai[0] === VAI_PHU))
       && !nhom.includes("given")
       && !nhom.includes("target")
@@ -311,6 +311,35 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
     const choPhepDuongMangCanhMucTieu = nhom.includes("target") && laDuongMangCanhKhoi(o);
     if (o.origin !== "derived" || vai.length !== 1 || vai[0] !== VAI_PHU
         || nhom.includes("given") || (nhom.includes("target") && !choPhepDuongMangCanhMucTieu)) continue;
+    // Respect unified backend/normalized `visibility_lifecycle` when an object is explicitly classified as a persistent
+    // `goal_witness` (e.g. sphere basis witnesses KA/OA/AB/SM/MI/AI/IM, base circumcenter O, circumsphere axis Δ),
+    // while keeping edge-carrier line3 cleanup (`laDuongMangCanhKhoi`) intact for unnormalized legacy scenes.
+    const laDuongTrucKhoiCong = (cand: SceneObject): boolean => {
+      if (cand.type !== "line3") return false;
+      const depPts = (cand.depends ?? [])
+        .map((id) => scene.objects.find((x) => x.id === id))
+        .filter((x): x is SceneObject => x?.type === "point3" && Array.isArray(x.xyz));
+      if (depPts.length !== 2) return false;
+      const k1 = depPts[0]!.xyz!.join("|");
+      const k2 = depPts[1]!.xyz!.join("|");
+      return scene.objects.some(
+        (s) =>
+          s.type === "curved_solid"
+          && s.curved_kind !== "ball"
+          && Array.isArray(s.anchor)
+          && Array.isArray(s.apex_or_top)
+          && ((s.anchor.join("|") === k1 && s.apex_or_top.join("|") === k2)
+            || (s.anchor.join("|") === k2 && s.apex_or_top.join("|") === k1)),
+      );
+    };
+    if (
+      o.visual_role === "goal_witness"
+      && o.visibility_lifecycle?.hide_after_step === null
+      && !laDuongMangCanhKhoi(o)
+      && !laDuongTrucKhoiCong(o)
+    ) {
+      continue;
+    }
     const extendAcrossTrailingMeasures = (baseStep: number): number => {
       let endFrame = baseStep;
       while (endFrame + 1 < n) {
@@ -543,12 +572,7 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         && !isSectionMember
         && (o.visual_role === "construction_helper"
           || o.visual_role === "cutting_plane"
-          || o.visual_role === "solid_face_plane"
-          || (o.visual_role === "goal_witness" && (
-            o.type === "line3"
-            || o.type === "plane3"
-            || ((o.type === "segment3" || o.type === "point3") && o.origin === "derived" && o.authoritative === false)
-          )))
+          || o.visual_role === "solid_face_plane")
         && !objGoals.some((g) => fStepGoals.includes(g))
         && !lcReappear.includes(k),
       );

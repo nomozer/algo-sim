@@ -6874,6 +6874,10 @@ def _audit_spiq_five_layer_decisions(
         if not matched_c:
             continue
         _sid_m, sec_step_m, _so_m = max(matched_c, key=lambda x: x[1])
+        # Only closed interior polyhedron polygon sections retire their cutting plane on `sec_step_m`;
+        # curved-solid/sphere circular & elliptical sections keep `(P)` active on the section step itself.
+        if poly is None or _so_m.get("type") != "section":
+            continue
         has_ext = False
         if poly is not None:
             for p_o in objs:
@@ -6910,8 +6914,11 @@ def _audit_spiq_five_layer_decisions(
                 continue
             prod_op = str((o.get("source") or {}).get("producing_operation_id") or "")
             is_scaff = (
-                oid.startswith(("bis_", "ax_circ", "seg_bis_", "seg_gen_"))
-                or prod_op in ("op.line_perp_plane_through_point", "op.plane_through_point_perp_line", "op.triangle_circumcenter")
+                o.get("type") == "plane3"
+                and (
+                    oid.startswith(("bis_", "mp_tt_"))
+                    or prod_op == "op.plane_through_point_perp_line"
+                )
             )
             if is_scaff and o.get("visual_role") == "construction_helper":
                 fs_s = _first_step_of(oid)
@@ -7510,9 +7517,9 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
         if ctype != "quantity" and not co.get("parent"):
             for dep in co.get("depends") or ():
                 non_qty_consumers_by_id.setdefault(str(dep), set()).add(str(co["id"]))
-    # Identify derived-sphere construction scaffolding purely from dependency closure (no hardcoded names/IDs):
-    # non-given, non-solid helpers created before the derived sphere whose non-quantity consumers all lead solely to
-    # the derived sphere / its center, plus auxiliary non-solid diagonal segments sharing endpoints with a scaffolding midpoint.
+    # Identify derived-sphere clutter scaffolding (mediator planes + their exclusive helpers + base construction diagonals)
+    # purely from dependency structure while RETAINING essential geometric basis witnesses (base circumcenter `O` and
+    # circumsphere axis `Δ` / `truc`) so the completion step preserves how the sphere center is determined.
     derived_sphere_ids: set[str] = set()
     circumsphere_center_ids: set[str] = set()
     circumsphere_scaffolding_ids: set[str] = set()
@@ -7530,6 +7537,21 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                         if not anchor_s or dep_o.get("xyz") == anchor_s:
                             circumsphere_center_ids.add(str(dep_s))
         sink_ids = derived_sphere_ids | circumsphere_center_ids
+        # 1. Seed with auxiliary mediator planes (plane3 feeding only the sphere / its center, not coinciding with a solid face)
+        mediator_plane_ids: set[str] = set()
+        for oid_c, o_c in obj_by_id.items():
+            if (
+                o_c.get("type") == "plane3"
+                and not o_c.get("coincides_with_solid_face")
+                and o_c.get("origin") not in ("given", "free")
+                and "target" not in (o_c.get("display_group") or ())
+                and first_step_by_id.get(oid_c, 0) < sph_built_step
+            ):
+                cons_c = non_qty_consumers_by_id.get(oid_c, set())
+                if cons_c and cons_c <= sink_ids:
+                    mediator_plane_ids.add(oid_c)
+                    circumsphere_scaffolding_ids.add(oid_c)
+        # 2. Propagate backwards ONLY through objects whose non-quantity consumers are exclusively mediator planes / already retired scaffolding
         changed_scaf = True
         while changed_scaf:
             changed_scaf = False
@@ -7545,17 +7567,22 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                 ):
                     continue
                 cons_c = non_qty_consumers_by_id.get(oid_c, set())
-                if cons_c and cons_c <= (sink_ids | circumsphere_scaffolding_ids):
+                if cons_c and cons_c <= circumsphere_scaffolding_ids:
                     circumsphere_scaffolding_ids.add(oid_c)
                     changed_scaf = True
-        scaf_mid_pairs: set[frozenset[str]] = set()
-        for oid_m in circumsphere_scaffolding_ids:
-            o_m = obj_by_id.get(oid_m)
-            if o_m and o_m.get("type") == "point3":
+        # 3. Also retire non-solid base construction diagonals connecting two solid vertices whose midpoint is a derived center point
+        derived_mid_pairs: set[frozenset[str]] = set()
+        for oid_m, o_m in obj_by_id.items():
+            if (
+                o_m.get("type") == "point3"
+                and o_m.get("origin") not in ("given", "free")
+                and oid_m not in sink_ids
+                and first_step_by_id.get(oid_m, 0) < sph_built_step
+            ):
                 pt_deps_m = [str(d) for d in (o_m.get("depends") or ()) if obj_by_id.get(str(d), {}).get("type") == "point3"]
                 if len(pt_deps_m) == 2 and pt_deps_m[0] != pt_deps_m[1]:
-                    scaf_mid_pairs.add(frozenset((pt_deps_m[0], pt_deps_m[1])))
-        if scaf_mid_pairs:
+                    derived_mid_pairs.add(frozenset((pt_deps_m[0], pt_deps_m[1])))
+        if derived_mid_pairs:
             for oid_d, o_d in obj_by_id.items():
                 if (
                     o_d.get("type") == "segment3"
@@ -7566,7 +7593,7 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                     eps_d = [str(x) for x in (o_d.get("endpoint_ids") or o_d.get("depends") or ())]
                     if len(eps_d) == 2 and eps_d[0] != eps_d[1]:
                         pair_d = frozenset((eps_d[0], eps_d[1]))
-                        if pair_d in scaf_mid_pairs and pair_d not in solid_edge_pairs:
+                        if pair_d in derived_mid_pairs and pair_d not in solid_edge_pairs:
                             cons_d = non_qty_consumers_by_id.get(oid_d, set())
                             if not cons_d or cons_d <= (sink_ids | circumsphere_scaffolding_ids):
                                 circumsphere_scaffolding_ids.add(oid_d)

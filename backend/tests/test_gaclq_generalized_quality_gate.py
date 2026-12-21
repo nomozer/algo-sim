@@ -486,11 +486,22 @@ def test_all_15_quality_gate_detection_capabilities_and_severity_taxonomy(
         if o.get("type") == "plane3":
             o.pop("coincides_with_solid_face", None)
             n_flag_drop += 1
-        elif o.get("origin") != "given" and o.get("visual_role") in ("construction_helper", "cutting_plane", "solid_face_plane"):
+        if o.get("origin") != "given" and o.get("visual_role") in ("construction_helper", "cutting_plane", "solid_face_plane"):
             vlc = o.setdefault("visibility_lifecycle", {})
             vlc["hide_after_step"] = None
             vlc["goal_group_ids"] = ["q1"]
             n_leak += 1
+    if n_leak == 0:
+        # When the clean multi-goal baseline has zero leftover derived clutter helpers, inject a synthetic
+        # cross-goal construction_helper leak on the first derived non-solid object to verify detection.
+        for o in m12["objects"]:
+            if o.get("origin") != "given" and o.get("type") in ("line3", "segment3", "point3"):
+                o["visual_role"] = "construction_helper"
+                vlc = o.setdefault("visibility_lifecycle", {})
+                vlc["hide_after_step"] = None
+                vlc["goal_group_ids"] = ["q1"]
+                n_leak += 1
+                break
     assert n_flag_drop and n_leak, (n_flag_drop, n_leak)
     r12 = validate_student_presentation_output(m12, fr_mg3, pg_mg3)
     assert r12["valid"] is False

@@ -875,18 +875,19 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
         expect(`${step0.title} ${step0.subtitle ?? ""} ${narr0.conciseRationale}`, sid).not.toMatch(/cấu hình minh họa/iu);
       }
 
-      // 2. Sample #11 (chop-mat-cau-ngoai-tiep): circumsphere scaffolding & midpoint marks retire cleanly on final step,
-      //    Step 9 circumcenter I has zero duplicate plural bisector evidence, and Step 10 title includes 'ngoại tiếp'
+      // 2. Sample #11 (chop-mat-cau-ngoai-tiep): mediator-plane clutter retires cleanly on final step while retaining
+      //    base circumcenter O, circumsphere axis Δ (`truc`), center I, and sphere; Step 10 title includes 'ngoại tiếp'
       const sc11 = normalizeOfficialSampleSemanticContract(loadAdvancedSample("chop-mat-cau-ngoai-tiep").scene);
       const plan11 = buildPedagogicalConstructionPlan(sc11);
       const finalStep11 = plan11.steps[plan11.steps.length - 1]!;
       const finalAnchor11 = finalStep11.anchor;
       const roles11 = resolveStepVisualRoles(sc11, finalAnchor11, { auxiliaryShown: false });
-      for (const scafId of ["truc", "sa", "mp_tt_SA", "M", "O", "doan_AC"]) {
+      for (const scafId of ["sa", "mp_tt_SA", "M", "doan_AC"]) {
         expect(roles11.get(scafId)?.visible, `${scafId} should retire at final step`).toBe(false);
       }
-      expect(roles11.get("I")?.visible).toBe(true);
-      expect(roles11.get("cau_ngoai_tiep")?.visible).toBe(true);
+      for (const keptId of ["O", "truc", "I", "cau_ngoai_tiep"]) {
+        expect(roles11.get(keptId)?.visible, `${keptId} should remain visible at final step`).toBe(true);
+      }
       const visible11 = objectsAt(sc11, finalAnchor11).filter((o) => roles11.get(o.id)?.visible !== false);
       expect(resolveVisibleEqualSegmentMarks(sc11, visible11, finalAnchor11)).toHaveLength(0);
       expect(finalStep11.title).toMatch(/ngoại tiếp/iu);

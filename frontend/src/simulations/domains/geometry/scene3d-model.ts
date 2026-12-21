@@ -1281,6 +1281,24 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       }
     }
     const sinkIds = new Set<string>([...derivedSphereIds, ...circumsphereCenterIds]);
+    // 1. Seed with auxiliary mediator planes (plane3 feeding only the sphere / its center, not a solid face)
+    for (const oc of workScene.objects) {
+      if (
+        oc.id
+        && oc.type === "plane3"
+        && !oc.coincides_with_solid_face
+        && !isGivenOrigin(oc)
+        && !(oc.display_group ?? []).includes("target")
+        && (firstStepById.get(oc.id) ?? 0) < sphBuiltStep
+      ) {
+        const cons = nonQtyConsumersById.get(oc.id);
+        if (cons && cons.size > 0 && [...cons].every((cid) => sinkIds.has(cid))) {
+          circumsphereScaffoldingIds.add(oc.id);
+        }
+      }
+    }
+    // 2. Propagate backwards ONLY through objects whose non-quantity consumers are exclusively retired mediator scaffolding
+    //    (retaining base circumcenter `O` and circumsphere axis `Δ` / `truc` as essential geometric witnesses!)
     let changedScaf = true;
     while (changedScaf) {
       changedScaf = false;
@@ -1303,23 +1321,29 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
           continue;
         }
         const cons = nonQtyConsumersById.get(oc.id);
-        if (cons && cons.size > 0 && [...cons].every((cid) => sinkIds.has(cid) || circumsphereScaffoldingIds.has(cid))) {
+        if (cons && cons.size > 0 && [...cons].every((cid) => circumsphereScaffoldingIds.has(cid))) {
           circumsphereScaffoldingIds.add(oc.id);
           changedScaf = true;
         }
       }
     }
-    const scafMidPairs = new Set<string>();
-    for (const midId of circumsphereScaffoldingIds) {
-      const om = byId.get(midId);
-      if (om?.type === "point3") {
+    // 3. Also retire non-solid base construction diagonals whose midpoint is a derived center point
+    const derivedMidPairs = new Set<string>();
+    for (const om of workScene.objects) {
+      if (
+        om.id
+        && om.type === "point3"
+        && !isGivenOrigin(om)
+        && !sinkIds.has(om.id)
+        && (firstStepById.get(om.id) ?? 0) < sphBuiltStep
+      ) {
         const ptDeps = (om.depends ?? []).filter((d) => byId.get(d)?.type === "point3");
         if (ptDeps.length === 2 && ptDeps[0] !== ptDeps[1]) {
-          scafMidPairs.add(pairKey(ptDeps[0]!, ptDeps[1]!));
+          derivedMidPairs.add(pairKey(ptDeps[0]!, ptDeps[1]!));
         }
       }
     }
-    if (scafMidPairs.size > 0) {
+    if (derivedMidPairs.size > 0) {
       for (const od of workScene.objects) {
         if (
           od.type === "segment3"
@@ -1330,7 +1354,7 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
           const eps = (od.endpoint_ids?.length === 2 ? od.endpoint_ids : od.depends) ?? [];
           if (eps.length === 2 && eps[0] && eps[1] && eps[0] !== eps[1]) {
             const pk = pairKey(String(eps[0]), String(eps[1]));
-            if (scafMidPairs.has(pk) && !solidEdgePairs.has(pk)) {
+            if (derivedMidPairs.has(pk) && !solidEdgePairs.has(pk)) {
               const consD = nonQtyConsumersById.get(od.id);
               if (!consD || consD.size === 0 || [...consD].every((cid) => sinkIds.has(cid) || circumsphereScaffoldingIds.has(cid))) {
                 circumsphereScaffoldingIds.add(od.id);
@@ -1412,7 +1436,11 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
     let hideAfter: number | null = o.visibility_lifecycle?.hide_after_step ?? null;
     let reason = o.visibility_lifecycle?.lifecycle_reason ?? "persistent_active";
     const hasPolygonSection = workScene.objects.some(
-      (s) => (s.type === "section" || s.surface_role === "SECTION_REGION") && (!s.depends?.length || s.depends.includes(o.id)),
+      (s) =>
+        (s.type === "section" || s.surface_role === "SECTION_REGION")
+        && s.type !== "circle3"
+        && s.type !== "ellipse3"
+        && (!s.depends?.length || s.depends.includes(o.id)),
     );
     const needRecomputeLifecycle =
       !o.visibility_lifecycle

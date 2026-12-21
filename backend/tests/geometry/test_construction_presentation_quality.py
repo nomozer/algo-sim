@@ -2837,10 +2837,10 @@ def test_curved_solid_composite_dynamic_constructions_and_lifecycle(monkeypatch:
             assert req_pt in objs_by_id and objs_by_id[req_pt].get("notation") == req_pt, (cid, req_pt)
         aux_objs = [o for o in objs if o.get("producer") == expected_aux_prod]
         assert aux_objs, (cid, expected_aux_prod, [(o.get("id"), o.get("producer")) for o in objs])
-        last_step = len(fsteps) - 1
         for ao in aux_objs:
             vl = ao.get("visibility_lifecycle") or {}
-            assert vl.get("hide_after_step") is not None and int(vl["hide_after_step"]) < last_step, (cid, ao.get("id"), vl)
+            assert ao.get("visual_role") == "goal_witness", (cid, ao.get("id"), ao.get("visual_role"))
+            assert vl.get("hide_after_step") is None, (cid, ao.get("id"), vl)
         all_prose = " ".join(
             f"{st.get('learner_text') or ''} {st.get('pedagogical_subtitle') or ''} {st.get('justification_text') or ''}"
             for st in fsteps
@@ -3098,17 +3098,17 @@ def test_multiplan_symmetric_dedup_cross_plan_labels_and_reused_edge_witnesses(
         assert "quỹ tích các điểm" not in sub.lower(), sub
         assert "các đường sinh mặt xung quanh luôn song song trục" not in sub.lower(), sub
 
-    # 5. Official sample normalizer unifies circumsphere scaffolding & edge-carrier line3 retirement
+    # 5. Official sample normalizer retires mediator-plane clutter while retaining base circumcenter O & axis Δ
     samples_path = Path(__file__).resolve().parents[3] / "frontend" / "src" / "data" / "advanced-geometry-samples.json"
     samples = json.loads(samples_path.read_text(encoding="utf-8"))["samples"]
     s11 = copy.deepcopy(next(s for s in samples if s["id"] == "chop-mat-cau-ngoai-tiep"))
     sc11 = normalize_official_sample_semantic_contract(s11["envelope"]["scene3d"])
     by_id11 = {o["id"]: o for o in sc11["objects"]}
-    for scaf_id in ("truc", "sa", "mp_tt_SA", "M", "O", "doan_AC"):
+    for scaf_id in ("sa", "mp_tt_SA", "M", "doan_AC"):
         assert by_id11[scaf_id]["visual_role"] == "construction_helper", scaf_id
         assert by_id11[scaf_id]["visibility_lifecycle"]["hide_after_step"] == 12, (scaf_id, by_id11[scaf_id]["visibility_lifecycle"])
-    assert by_id11["I"]["visibility_lifecycle"]["hide_after_step"] is None
-    assert by_id11["cau_ngoai_tiep"]["visibility_lifecycle"]["hide_after_step"] is None
+    for kept_id in ("O", "truc", "I", "cau_ngoai_tiep"):
+        assert by_id11[kept_id]["visibility_lifecycle"]["hide_after_step"] is None, (kept_id, by_id11[kept_id]["visibility_lifecycle"])
 
 
 def test_root_cause_multiplan_circumcenter_labels_and_synced_step_graph():
@@ -3326,7 +3326,11 @@ def test_workstream_b_pedagogy_lifecycle_ranking_and_notation_root_causes() -> N
         if any(sph_cut_objs.get(cid, {}).get("type") == "circle3" for cid in (st.get("created_ids") or ()))
     )
     pl_vl = sph_cut_objs["pl_P"].get("visibility_lifecycle") or {}
-    assert pl_vl.get("first_step") == 1 and pl_vl.get("hide_after_step") == sec_step - 1, (pl_vl, sec_step)
+    # Curved/sphere cutting plane (P) stays active on `sec_step` (supporting OH ⊥ (P) and intersection circle (C));
+    # when `sec_step` is the final step, (P) persists cleanly just like accepted sample `cau-cat-mat-phang`.
+    assert pl_vl.get("first_step") == 1 and (
+        pl_vl.get("hide_after_step") is None or int(pl_vl["hide_after_step"]) >= sec_step
+    ), (pl_vl, sec_step)
     assert any(
         (o.get("perpendicular_witness") or {}).get("on") == "pl_P"
         for o in sph_cut_objs.values()
