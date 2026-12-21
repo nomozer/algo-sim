@@ -938,7 +938,7 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
   });
 
   describe("8. Unified Sphere/Circle Colors, Overlap Priority, Real 3D Visibility & Symbol Sync (§3.2/§3.3)", () => {
-    it("renders given, inscribed, and circumscribed spheres + reference equators in unified Sphere Teal (never gray), while keeping 3D & 2D circles strictly separated", () => {
+    it("distinguishes standalone spheres (neutral Porcelain #7C8B9E + Slate equator) from inscribed/circumscribed spheres (Sphere Teal #0F766E), while keeping 3D & 2D circles strictly separated", () => {
       const sphScene: Scene3D = {
         free_objects: ["O"],
         chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
@@ -955,19 +955,35 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
         events: [{ step_index: 0, action: "INIT", object: null, depends: [], explanation: "" }],
       };
 
-      const sphereHex = PHONG_CACH_SCENE3D.colors.circumscribedSphere; // #0F766E
+      const standaloneHex = PHONG_CACH_SCENE3D.colors.mesh; // #7C8B9E
+      const sphereTealHex = PHONG_CACH_SCENE3D.colors.circumscribedSphere; // #0F766E
 
-      // 1. Semantic policy classifies given sphere & reference great circle in Sphere Teal (never gray #7C8B9E/#64748B/#94A3B8)
+      // 1. Semantic policy separates STANDALONE_SPHERE (Porcelain #7C8B9E + Slate equator #475569) from INSCRIBED/CIRCUMSCRIBED spheres (Teal #0F766E)
       const givenSem = classifySceneObjectSemantics(sphScene, sphScene.objects[1]!);
       expect(givenSem.role).toBe("STANDALONE_SPHERE");
-      expect(givenSem.fillColor).toBe(sphereHex);
-      expect(givenSem.strokeColor).toBe(sphereHex);
+      expect(givenSem.fillColor).toBe(standaloneHex);
+      expect(givenSem.fillColor).not.toBe(sphereTealHex);
+      expect(givenSem.strokeColor).toBe(standaloneHex);
       const refSem = classifySceneObjectSemantics(sphScene, sphScene.objects[7]!);
-      expect(refSem.strokeColor).toBe(sphereHex);
+      expect(refSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.axis);
 
-      // 2. Actual WebGL Three.js meshes & reference equators for given/inscribed/circumscribed spheres ALL use Sphere Teal (even as secondary solid!)
+      const inSem = classifySceneObjectSemantics(sphScene, sphScene.objects[2]!);
+      expect(inSem.role).toBe("INSCRIBED_SPHERE");
+      expect(inSem.fillColor).toBe(sphereTealHex);
+      expect(inSem.fillColor).not.toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+      const outSem = classifySceneObjectSemantics(sphScene, sphScene.objects[3]!);
+      expect(outSem.role).toBe("CIRCUMSCRIBED_SPHERE");
+      expect(outSem.fillColor).toBe(sphereTealHex);
+
+      // 2. Actual WebGL Three.js meshes & reference equators match their semantic role strictly
+      const expectedByIdx: Record<number, { shell: number; eqFront: number; eqBack: number }> = {
+        1: { shell: standaloneHex, eqFront: PHONG_CACH_SCENE3D.colors.axis, eqBack: PHONG_CACH_SCENE3D.colors.hiddenEdge },
+        2: { shell: sphereTealHex, eqFront: sphereTealHex, eqBack: sphereTealHex },
+        3: { shell: sphereTealHex, eqFront: sphereTealHex, eqBack: sphereTealHex },
+      };
       for (const idx of [1, 2, 3]) {
         const obj = sphScene.objects[idx]!;
+        const exp = expectedByIdx[idx]!;
         const built = buildObject3D(
           obj, false, 0.1, [], new THREE.Vector3(10, -8, 6),
           undefined, undefined, false, idx === 1 ? "secondary" : "primary", true, true, false, sphScene,
@@ -979,13 +995,13 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
         });
         expect(shells.length).toBeGreaterThanOrEqual(2);
         for (const sh of shells) {
-          expect((sh.material as THREE.MeshBasicMaterial).color.getHex(), obj.id).toBe(sphereHex);
+          expect((sh.material as THREE.MeshBasicMaterial).color.getHex(), obj.id).toBe(exp.shell);
         }
         const eq = built.getObjectByName(`sphere_reference:${obj.id}`)!;
         expect(eq, obj.id).toBeTruthy();
         const eqRim = eq.userData.curvedRimLoop;
-        expect((eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:front`).toBe(sphereHex);
-        expect((eqRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:back`).toBe(sphereHex);
+        expect((eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:front`).toBe(exp.eqFront);
+        expect((eqRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex(), `${obj.id}:back`).toBe(exp.eqBack);
       }
 
       // 3. Circles stay strictly distinct in 3D: Inscribed=#D97706, Circumcircle=#2563EB, Section=#C85A32

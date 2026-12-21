@@ -64,6 +64,7 @@ export interface PhongCachScene3D {
     | "secondaryMesh"
     | "canh"
     | "hiddenEdge"
+    | "axis"
     | "polygon"
     | "sectionOutline"
     | "inscribed"
@@ -164,6 +165,7 @@ export const PHONG_CACH_SCENE3D = {
     secondaryMesh: 0x3d7a8a,
     canh: 0x1e293b,
     hiddenEdge: 0x64748b,
+    axis: 0x475569,
     polygon: 0xc85a32,
     sectionOutline: 0xc85a32,
     inscribed: 0xd97706,

@@ -1881,6 +1881,11 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       const isSection =
         o.surface_role === "SECTION_REGION"
         || (o.formation_roles ?? []).includes("PRODUCE_SECTION_RESULT");
+      const isRefCircle =
+        o.display_role === "presentation_reference"
+        || o.semantic_role === "REFERENCE_EQUATOR"
+        || o.semantic_role === "REFERENCE_GREAT_CIRCLE";
+      const isBaseRegion = o.surface_role === "BASE_REGION" && !isSection && !isRefCircle;
       const isCircumCircle = o.semantic_role === "CIRCUMSCRIBED_CIRCLE";
       const isInCircle = o.semantic_role === "INSCRIBED_CIRCLE";
       const isBaseOfCurved =
@@ -1905,16 +1910,24 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         new Set(),
         { parentVol: parentCurved, excludeVolumeId: parentCurved?.id, steps: 64 },
       );
-      const strokeHex = isCircumCircle
-        ? ILLUSTRATION_PALETTE.targetStroke
-        : isInCircle
-          ? ILLUSTRATION_PALETTE.inscribedCircleStroke
-          : ILLUSTRATION_PALETTE.sectionStroke;
-      const fillColor = isCircumCircle
+      const strokeHex = isRefCircle
+        ? (parentCurved && (parentCurved.sphereRole === "INSCRIBED_SPHERE" || parentCurved.sphereRole === "CIRCUMSCRIBED_SPHERE")
+            ? ILLUSTRATION_PALETTE.circumsphereStroke
+            : ILLUSTRATION_PALETTE.axisStroke)
+        : isBaseRegion
+          ? ILLUSTRATION_PALETTE.edgeSolid
+          : isCircumCircle
+            ? ILLUSTRATION_PALETTE.targetStroke
+            : isInCircle
+              ? ILLUSTRATION_PALETTE.inscribedCircleStroke
+              : ILLUSTRATION_PALETTE.sectionStroke;
+      const fillColor = isRefCircle || isCircumCircle
         ? "none"
-        : isInCircle
-          ? ILLUSTRATION_PALETTE.inscribedCircleFill
-          : ILLUSTRATION_PALETTE.sectionFill;
+        : isBaseRegion
+          ? ILLUSTRATION_PALETTE.shellFillBase
+          : isInCircle
+            ? ILLUSTRATION_PALETTE.inscribedCircleFill
+            : ILLUSTRATION_PALETTE.sectionFill;
       preConicLoops.push({
         fillColor,
         strokeHex,
@@ -2083,20 +2096,23 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       (o.display_group ?? []).includes("section_trace")
       || o.semantic_role === "RESULT_SECTION"
       || (o.formation_roles ?? []).includes("CONSTRUCT_INTERSECTION");
+    const isSphereRadius = (o.display_group ?? []).includes("sphere_radius");
 
     const color = isSectionTrace || isDistTarget
       ? ILLUSTRATION_PALETTE.sectionStroke
-      : isSkewTarget
-        ? ILLUSTRATION_PALETTE.targetStroke
-        : isExplicitTarget
-          ? o.semantic_role === "BOUNDARY_AND_INTERSECTION"
-            ? ILLUSTRATION_PALETTE.sectionStroke
-            : ILLUSTRATION_PALETTE.targetStroke
-          : isPerp
-            ? ILLUSTRATION_PALETTE.altitudeStroke
-            : isSecondaryAux
-              ? ILLUSTRATION_PALETTE.auxiliaryStroke
-              : ILLUSTRATION_PALETTE.edgeSolid;
+      : isSphereRadius
+        ? ILLUSTRATION_PALETTE.altitudeStroke
+        : isSkewTarget
+          ? ILLUSTRATION_PALETTE.targetStroke
+          : isExplicitTarget
+            ? o.semantic_role === "BOUNDARY_AND_INTERSECTION"
+              ? ILLUSTRATION_PALETTE.sectionStroke
+              : ILLUSTRATION_PALETTE.targetStroke
+            : isPerp
+              ? ILLUSTRATION_PALETTE.altitudeStroke
+              : isSecondaryAux
+                ? ILLUSTRATION_PALETTE.auxiliaryStroke
+                : ILLUSTRATION_PALETTE.edgeSolid;
     const visW = isSectionTrace || isDistTarget ? 2.1 : isExplicitTarget ? 1.95 : isPerp ? 1.35 : isSecondaryAux ? 0.95 : 1.45;
     const hidW = isSectionTrace || isDistTarget ? 1.75 : isExplicitTarget ? 1.55 : isPerp ? 1.15 : isSecondaryAux ? 0.9 : 1.2;
     const strokeOpacity = isSectionTrace || isDistTarget || isExplicitTarget ? 0.95 : isPerp ? 0.80 : isSecondaryAux ? 0.62 : undefined;
@@ -2352,7 +2368,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         kind: "polygon",
         points: pts2,
         fill: isAuxiliaryPlane
-          ? "rgba(37, 99, 235, 0.08)"
+          ? "rgba(15, 118, 110, 0.09)"
           : isCuttingSheet
             ? "rgba(109, 40, 217, 0.09)"
             : isTargetPlane
@@ -2361,7 +2377,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
                 ? "rgba(109, 40, 217, 0.068)"
                 : ILLUSTRATION_PALETTE.planeFill,
         stroke: isAuxiliaryPlane
-          ? "rgba(37, 99, 235, 0.52)"
+          ? "rgba(15, 118, 110, 0.52)"
           : isCuttingSheet
             ? "rgba(109, 40, 217, 0.58)"
             : isTargetPlane
@@ -2845,7 +2861,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         y1: sA[1],
         x2: sB[0],
         y2: sB[1],
-        stroke: ILLUSTRATION_PALETTE.axisHighlight,
+        stroke: ILLUSTRATION_PALETTE.axisStroke,
         strokeWidth: 1.15,
         strokeOpacity: 0.72,
       });
@@ -2863,7 +2879,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
         layerWitnesses.push({
           kind: "polyline",
           points: [wing1, [sB[0], sB[1]], wing2],
-          stroke: ILLUSTRATION_PALETTE.axisHighlight,
+          stroke: ILLUSTRATION_PALETTE.axisStroke,
           strokeWidth: 1.15,
           strokeOpacity: 0.82,
         });
@@ -2874,7 +2890,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
           x: sB[0],
           y: sB[1],
           priority: 2.70,
-          fill: ILLUSTRATION_PALETTE.axisHighlight,
+          fill: ILLUSTRATION_PALETTE.axisStroke,
           fontWeight: 600,
           isAccent: false,
           isAxisLabel: true,

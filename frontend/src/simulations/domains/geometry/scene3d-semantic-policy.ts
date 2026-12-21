@@ -250,14 +250,14 @@ export const SEMANTIC_ROLE_SPECS: Readonly<Record<SemanticRoleId, SemanticRoleSp
   STANDALONE_SPHERE: {
     role: "STANDALONE_SPHERE",
     labelVi: "Mặt cầu",
-    colorHex: hexCss(S.colors.circumscribedSphere),
+    colorHex: hexCss(S.colors.mesh),
     opacity: S.opacity.solid,
     selectedOpacity: S.opacity.selectedSolid,
     strokeWidthPx: 2.0,
     hiddenStrokeWidthPx: 1.75,
     lineStyle: "solid_visible_dashed_hidden",
     prominenceTier: 2,
-    nonColorCue: "Vỏ cầu xanh ngọc bán trong suốt đồng bộ với đường tròn lớn tham chiếu nửa trước liền nửa sau đứt theo góc nhìn 3D",
+    nonColorCue: "Vỏ cầu sứ trung tính (#7C8B9E, 0.12) đồng bộ vỏ khối đa diện/trụ/nón, kèm đường tròn lớn tham chiếu màu đá phiến (#475569/#64748B) nửa trước liền nửa sau đứt theo góc nhìn 3D",
   },
   CERTIFIED_RELATION_MARKER: {
     role: "CERTIFIED_RELATION_MARKER",
@@ -1691,6 +1691,50 @@ export function isAuxiliaryExplanatoryPolygon(
 }
 
 /**
+ * Xác định vai trò mặt cầu chủ của một đường tròn tham chiếu (`REFERENCE_EQUATOR` / `REFERENCE_GREAT_CIRCLE`)
+ * để màu đường tròn tham chiếu luôn đồng bộ với đúng vai trò của mặt cầu chứa nó.
+ */
+export function resolveReferenceCircleParentSphereRole(
+  scene: Pick<Scene3D, "objects"> | undefined,
+  circleObj: SceneObject,
+): SphereSemanticRole {
+  if (!scene) return "STANDALONE_SPHERE";
+  const depSet = new Set(circleObj.depends ?? []);
+  const prefixId = circleObj.id.endsWith("__great_circle")
+    ? circleObj.id.slice(0, -"__great_circle".length)
+    : circleObj.id.startsWith("sphere_reference:")
+      ? circleObj.id.slice("sphere_reference:".length)
+      : null;
+  const parentBall = scene.objects.find(
+    (cand) =>
+      cand.type === "curved_solid"
+      && cand.curved_kind === "ball"
+      && (cand.id === circleObj.id || depSet.has(cand.id) || (prefixId !== null && cand.id === prefixId)),
+  );
+  return parentBall ? classifySphereSemanticRole(scene, parentBall) : "STANDALONE_SPHERE";
+}
+
+/**
+ * Nguồn chân lý màu đường tròn lớn tham chiếu theo vai trò mặt cầu:
+ * - `INSCRIBED_SPHERE` / `CIRCUMSCRIBED_SPHERE`: Sphere Teal (`#0F766E`) cho cả nửa thấy và nửa khuất.
+ * - `STANDALONE_SPHERE`: Slate trung tính (`#475569` nửa thấy / `#64748B` nửa khuất).
+ */
+export function resolveSphereReferenceEquatorColors(
+  sphereRole: SphereSemanticRole,
+): { frontHex: number; hiddenHex: number } {
+  if (sphereRole === "INSCRIBED_SPHERE" || sphereRole === "CIRCUMSCRIBED_SPHERE") {
+    return {
+      frontHex: S.colors.circumscribedSphere,
+      hiddenHex: S.colors.circumscribedSphere,
+    };
+  }
+  return {
+    frontHex: S.colors.axis,
+    hiddenHex: S.colors.hiddenEdge,
+  };
+}
+
+/**
  * Phân loại vai trò ngữ nghĩa của một đối tượng `SceneObject` tại bước `step`
  * chỉ từ siêu dữ liệu hợp đồng `Scene3D`. Khi hover hoặc chọn đối tượng, vai trò
  * toán học và họ màu ngữ nghĩa được giữ nguyên tuyệt đối.
@@ -1753,8 +1797,8 @@ export function classifySceneObjectSemantics(
     return {
       role: "STANDALONE_SPHERE",
       epistemicStatus: isSelected || isHovered ? "explained_focus" : isCertGivenObj ? "given" : "constructed_result",
-      fillColor: S.colors.circumscribedSphere,
-      strokeColor: modulateSemanticColor(S.colors.circumscribedSphere, interactionState),
+      fillColor: S.colors.mesh,
+      strokeColor: modulateSemanticColor(S.colors.mesh, interactionState),
       fillOpacity: isSelected ? S.opacity.selectedSolid : isHovered ? 0.15 : S.opacity.solid,
       prominenceTier: 2,
       isAuxiliaryExplanatorySurface: false,
@@ -1764,11 +1808,12 @@ export function classifySceneObjectSemantics(
   if (o.type === "circle3") {
     const circleRole = classifyCircleSemanticRole(scene, o);
     if (circleRole === "REFERENCE_EQUATOR" || circleRole === "REFERENCE_GREAT_CIRCLE") {
+      const eqColors = resolveSphereReferenceEquatorColors(resolveReferenceCircleParentSphereRole(scene, o));
       return {
         role: circleRole,
         epistemicStatus: "auxiliary",
-        fillColor: S.colors.circumscribedSphere,
-        strokeColor: modulateSemanticColor(S.colors.circumscribedSphere, interactionState),
+        fillColor: eqColors.frontHex,
+        strokeColor: modulateSemanticColor(eqColors.frontHex, interactionState),
         fillOpacity: 0,
         prominenceTier: 4,
         isAuxiliaryExplanatorySurface: false,

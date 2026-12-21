@@ -791,7 +791,7 @@ describe("Illustration Mode (svg-illustration/2) — Refinement, Grounding, Occl
           && (p.fill === ILLUSTRATION_PALETTE.planeFill || p.fill === ILLUSTRATION_PALETTE.planeTargetFill),
       );
       const axisLines = oxyzRes.plan.primitives.filter(
-        (p) => p.kind === "line" && p.stroke === ILLUSTRATION_PALETTE.axisHighlight,
+        (p) => p.kind === "line" && p.stroke === ILLUSTRATION_PALETTE.axisStroke,
       );
       expect(planeSheets.length).toBe(1);
       expect(planeSheets[0]?.kind === "polygon" ? planeSheets[0].points.length : 0).toBe(3);

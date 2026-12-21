@@ -139,9 +139,9 @@ describe("standalone sphere presentation reference", () => {
     expect(be(reference)).toBeLessThan(be(real) * 0.8);
     const visible = reference.userData.curvedRimLoop.thayMesh.material as THREE.MeshBasicMaterial;
     const hidden = reference.userData.curvedRimLoop.khuatMesh.material as THREE.MeshBasicMaterial;
-    // Unified Sphere Teal (#0F766E) syncs visible & hidden reference equator hue while giving visible arc stronger opacity than hidden arc.
-    expect(visible.color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
-    expect(hidden.color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+    // Standalone sphere reference equator uses neutral Slate (#475569 front / #64748B hidden) with stronger visible opacity than hidden opacity.
+    expect(visible.color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.axis);
+    expect(hidden.color.getHex()).toBe(PHONG_CACH_SCENE3D.colors.hiddenEdge);
     expect(visible.opacity).toBeGreaterThan(hidden.opacity);
   });
 

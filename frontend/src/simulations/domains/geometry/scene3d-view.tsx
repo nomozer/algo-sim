@@ -161,6 +161,8 @@ import {
   planeSolidEdgeIntersections,
   resolveLineDisplaySpan,
   resolvePlaneSectionVisibility,
+  resolveReferenceCircleParentSphereRole,
+  resolveSphereReferenceEquatorColors,
   resolveSphereReferenceGreatCirclePolicy,
   resolveStepGoalKind,
   resolveStepVisualRoles,
@@ -2961,8 +2963,11 @@ export function buildObject3D(
     const day = beDayNet(diemNen, r) * heSoDay;
     const ngoaiR = r;
     const trongR = Math.max(0, r - day);
-    const mauVanh: THREE.Color | number = thamChieu
-      ? net(MAU.circumscribedSphere)
+    const refEqColors = thamChieu
+      ? resolveSphereReferenceEquatorColors(resolveReferenceCircleParentSphereRole(sceneContext, o))
+      : null;
+    const mauVanh: THREE.Color | number = refEqColors
+      ? net(refEqColors.frontHex)
       : laNoiTiep
         ? net(MAU.inscribed)
         : laNgoaiTiep
@@ -3040,7 +3045,7 @@ export function buildObject3D(
       new THREE.BufferGeometry(),
       new THREE.MeshBasicMaterial({
         ...chungVanh, depthFunc: THREE.GreaterDepth, depthWrite: false,
-        ...(thamChieu ? { color: net(MAU.hiddenEdge) } : {}),
+        ...(refEqColors ? { color: net(refEqColors.hiddenHex) } : {}),
         transparent: true, opacity: DO_DUC.hiddenRim,
       }),
     );
@@ -3238,9 +3243,9 @@ export function buildObject3D(
       : "STANDALONE_SPHERE";
     const laCauNoiTiep = sphereRole === "INSCRIBED_SPHERE";
     const laCauNgoaiTiep = sphereRole === "CIRCUMSCRIBED_SPHERE";
-    const mauVoCong = o.curved_kind === "ball"
+    const mauVoCong = laCauNoiTiep || laCauNgoaiTiep
       ? MAU.circumscribedSphere
-      : nen(mauKhoi);
+      : nen(o.curved_kind === "ball" ? MAU.mesh : mauKhoi);
     const doDucVoCong = laCauNoiTiep
       ? (interactionMode === "selected" ? 0.22 : interactionMode === "hover" ? 0.19 : DO_DUC.inscribedSphereShell)
       : laCauNgoaiTiep
@@ -3375,11 +3380,11 @@ export function buildObject3D(
           const eqRim = reference.userData.curvedRimLoop as CurvedRimLoopMeta | undefined;
           if (eqRim) {
             eqRim.interactionState = interactionMode;
-            const eqColor = net(MAU.circumscribedSphere);
+            const eqColors = resolveSphereReferenceEquatorColors(sphereRole);
             eqRim.selfOccludingSphere = sphereMeta;
-            (eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.setHex(eqColor);
+            (eqRim.thayMesh.material as THREE.MeshBasicMaterial).color.setHex(net(eqColors.frontHex));
             (eqRim.thayMesh.material as THREE.MeshBasicMaterial).opacity = refPolicy.frontOpacity;
-            (eqRim.khuatMesh.material as THREE.MeshBasicMaterial).color.setHex(eqColor);
+            (eqRim.khuatMesh.material as THREE.MeshBasicMaterial).color.setHex(net(eqColors.hiddenHex));
             (eqRim.khuatMesh.material as THREE.MeshBasicMaterial).opacity = refPolicy.hiddenOpacity;
           }
           reference.traverse(child => { child.raycast = () => {}; });
@@ -4984,9 +4989,9 @@ export function dungTrucOxyzSuPham(
     perp: [number, number, number];
     mau: number;
   }[] = [
-    { ten: "truc:Ox", nhan: "x", axisIdx: 0, dir: [1, 0, 0], perp: [0, -0.82, 0.58], mau: 0x475569 },
-    { ten: "truc:Oy", nhan: "y", axisIdx: 1, dir: [0, 1, 0], perp: [-0.45, 0.35, 0.82], mau: 0x475569 },
-    { ten: "truc:Oz", nhan: "z", axisIdx: 2, dir: [0, 0, 1], perp: [-0.75, 0.72, 0.14], mau: 0x475569 },
+    { ten: "truc:Ox", nhan: "x", axisIdx: 0, dir: [1, 0, 0], perp: [0, -0.82, 0.58], mau: MAU.axis },
+    { ten: "truc:Oy", nhan: "y", axisIdx: 1, dir: [0, 1, 0], perp: [-0.45, 0.35, 0.82], mau: MAU.axis },
+    { ten: "truc:Oz", nhan: "z", axisIdx: 2, dir: [0, 0, 1], perp: [-0.75, 0.72, 0.14], mau: MAU.axis },
   ];
   const taoNhanTruc = (chu: string, nghieng = true): THREE.Sprite => {
     let tex: THREE.CanvasTexture | undefined;
@@ -5059,7 +5064,7 @@ export function dungTrucOxyzSuPham(
     const lNeg = new THREE.Line(
       gNeg,
       new THREE.LineDashedMaterial({
-        color: 0x64748b,
+        color: MAU.hiddenEdge,
         dashSize: Math.max(0.09, maxDim * 0.03),
         gapSize: Math.max(0.07, maxDim * 0.024),
         transparent: true,
@@ -6656,7 +6661,7 @@ function applySelectionStylingInPlace(params: {
       gFc.setAttribute("position", new THREE.Float32BufferAttribute(posFc, 3));
       gFc.computeVertexNormals();
       const pctScaleFc = typeof planeOpacityPct === "number" ? planeOpacityPct / 8 : 1;
-      const tintHex = fc.rank % 2 === 0 ? MAU.surface : 0x6366f1;
+      const tintHex = fc.rank % 2 === 0 ? MAU.surface : MAU.secondarySurface;
       const baseOpFc = fc.isSelected ? 0.16 : 0.075;
       const meshFc = new THREE.Mesh(
         gFc,

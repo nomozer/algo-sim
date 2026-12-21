@@ -127,6 +127,10 @@ describe("Scene3D Semantic Visualization Policy — Standardized Roles & HTML Re
     expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#2563eb");
     expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
     expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
+    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex.toLowerCase()).toBe("#7c8b9e");
+    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex).not.toBe(
+      SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex,
+    );
     expect(SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex.toLowerCase()).toBe("#0f766e");
     expect(SEMANTIC_ROLE_SPECS.AUXILIARY_CONSTRUCTION.colorHex.toLowerCase()).toBe("#0f766e");
     expect(SEMANTIC_ROLE_SPECS.REFERENCE_EQUATOR.colorHex.toLowerCase()).toBe("#64748b");
@@ -326,14 +330,14 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
   });
 
   it("distinguishes all 5 sphere-related roles: standalone sphere, inscribed sphere, circumscribed sphere, non-authoritative equator, and plane-sphere section circle", () => {
-    // 1 & 4. Standalone sphere (cau-the-tich): unified Sphere Teal #0F766E (opacity 0.12 for standalone solid), NO artificial black silhouette stroke, + non-authoritative equator
+    // 1 & 4. Standalone sphere (cau-the-tich): neutral Porcelain shell #7C8B9E (opacity 0.12 for standalone solid), NO artificial black silhouette stroke, + non-authoritative slate equator
     const standaloneScene = sceneOf("cau-the-tich");
     const standaloneBall = standaloneScene.objects.find((o) => o.id === "cau")!;
     expect(classifySphereSemanticRole(standaloneScene, standaloneBall)).toBe("STANDALONE_SPHERE");
     const builtStandalone = buildObject3D(standaloneBall, false, undefined, [], undefined, undefined, undefined, false, "primary", true, true, false, standaloneScene)!;
     expect(builtStandalone.getObjectByName("sphere_silhouette:cau")).toBeUndefined();
     const shellStandalone = builtStandalone.children.find((c) => (c as THREE.Mesh).isMesh && c.userData?.voKhoi) as THREE.Mesh;
-    expect((shellStandalone.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
+    expect((shellStandalone.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x7c8b9e);
     expect((shellStandalone.material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.12, 3);
     const eqStandalone = builtStandalone.getObjectByName("sphere_reference:cau")!;
     expect(eqStandalone).toBeDefined();
@@ -430,8 +434,8 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
     expect(frontMat.side).toBe(THREE.FrontSide);
     expect(backMat.side).toBe(THREE.BackSide);
     expect(backSt.userData.voKhoiMatSau).toBe(true);
-    expect(frontMat.color.getHex()).toBe(0x0f766e);
-    expect(backMat.color.getHex()).toBe(0x0f766e);
+    expect(frontMat.color.getHex()).toBe(0x7c8b9e);
+    expect(backMat.color.getHex()).toBe(0x7c8b9e);
     expect(frontMat.opacity).toBeCloseTo(0.12, 3);
     expect(backSt.userData.baseShellOpacity).toBeCloseTo(0.12 * PHONG_CACH_SCENE3D.opacity.shellBackRatio, 3);
     expect(frontMat.depthWrite).toBe(false);
@@ -467,10 +471,10 @@ describe("Inscribed & Circumscribed Circles and Spheres — 5 Distinct Sphere Ro
     expect(mockBackShader.fragmentShader).not.toContain("outgoingLight *=");
     expect(mockBackShader.fragmentShader).toContain("0.20");
 
-    // Selection gently increases shell opacity (0.12 -> 0.20) while preserving exact #0F766E semantic Sphere Teal color, and deselect restores 0.12
+    // Selection gently increases shell opacity (0.12 -> 0.20) while preserving exact #7C8B9E neutral Porcelain shell color, and deselect restores 0.12
     const builtSelected = buildObject3D(standaloneBall, "dich", undefined, [], undefined, undefined, undefined, false, "primary", true, true, false, standaloneScene)!;
     const selFront = builtSelected.children.find((c) => (c as THREE.Mesh).isMesh && c.userData?.voKhoi && !c.userData?.voKhoiMatSau) as THREE.Mesh;
-    expect((selFront.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x0f766e);
+    expect((selFront.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x7c8b9e);
     expect((selFront.material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.20, 3);
     const builtRestored = buildObject3D(standaloneBall, false, undefined, [], undefined, undefined, undefined, false, "primary", true, true, false, standaloneScene)!;
     const resFront = builtRestored.children.find((c) => (c as THREE.Mesh).isMesh && c.userData?.voKhoi && !c.userData?.voKhoiMatSau) as THREE.Mesh;
