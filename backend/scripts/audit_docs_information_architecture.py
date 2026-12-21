@@ -89,7 +89,7 @@ _LEGACY_PHASE0_NEXT_ACTION_MARKER = "PRIMITIVE_COMPILER_SECOND_FAMILY_SELECTION_
 PROJECT_DOCS: tuple[str, ...] = ("CURRENT_STATE.md",)
 DOCS_SUBDIRS = (
     "architecture", "deployment", "development",
-    "evaluation", "frontend", "reference", "research", "schemas",
+    "evaluation", "frontend", "reference", "schemas",
 )
 HISTORICAL_REPORTS_CATALOG = "docs/README.md"
 NAVIGATION_DOCS = (
@@ -100,8 +100,6 @@ NAVIGATION_DOCS = (
     "docs/reference/configuration.md", "docs/reference/data-contracts.md",
     "docs/evaluation/results.md", "docs/evaluation/reproducibility.md", "docs/evaluation/README.md",
     "docs/frontend/design-system.md", "docs/deployment/production.md",
-    "docs/research/README.md", "docs/research/CLAIM_EVIDENCE_MAP.md",
-    "docs/research/thesis/THESIS_ARCHITECTURE.md", "docs/research/thesis/THESIS_DEMO.md",
 )
 
 
@@ -465,9 +463,9 @@ _HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset()
 
 _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset()
 
-# Trần kích thước / số lượng tệp dưới `docs/` (nền sau đợt dọn tài liệu chiến dịch = 174 tệp / 6,152,498 bytes gồm 128 tracked + 46 tệp khóa ACL Windows, +12 tệp / ~400 KiB headroom)
-_HYGIENE_MAX_DOCS_FILES: int = 186
-_HYGIENE_MAX_DOCS_BYTES: int = 6_550_000
+# Trần kích thước / số lượng tệp dưới `docs/` (nền sau tách `docs/research/` = 143 tệp trên đĩa / 2,660,640 B gồm 97 tracked + 46 tệp khóa ACL Windows, +12 tệp / ~440 KiB headroom)
+_HYGIENE_MAX_DOCS_FILES: int = 155
+_HYGIENE_MAX_DOCS_BYTES: int = 3_100_000
 
 
 def audit_docs_hygiene(
@@ -476,38 +474,62 @@ def audit_docs_hygiene(
     max_docs_files: int | None = None,
     max_docs_bytes: int | None = None,
 ) -> dict[str, Any]:
-    """Chặn phình tài liệu, .pyc lạc, thư mục rỗng, vượt trần số tệp/dung lượng và báo cáo/run blob mới dưới `docs/`."""
+    """Chặn phình tài liệu, .pyc lạc, thư mục rỗng, vượt trần số tệp/dung lượng và báo cáo/run blob mới dưới `docs/`.
+
+    Phân tách rõ giữa tính hợp lệ của kho Git được theo dõi (`valid` = không phát sinh rác mới)
+    và trạng thái sạch thực sự trên filesystem (`filesystem_clean` = không còn tàn dư khóa ACL Windows).
+    """
     docs_dir = repo_root / "docs"
     runs_dir = docs_dir / "evaluation" / "geometry" / "runs"
 
     eff_max_files = _HYGIENE_MAX_DOCS_FILES if max_docs_files is None else max_docs_files
     eff_max_bytes = _HYGIENE_MAX_DOCS_BYTES if max_docs_bytes is None else max_docs_bytes
 
+    tracked_docs: set[str] = set()
+    tr = subprocess.run(
+        ["git", "-C", str(repo_root), "ls-files", "docs/"],
+        capture_output=True, text=True, check=False,
+    )
+    if tr.returncode == 0:
+        tracked_docs = {ln.strip().replace("\\", "/") for ln in tr.stdout.splitlines() if ln.strip()}
+
     total_docs_files = 0
     total_docs_bytes = 0
+    tracked_docs_files = 0
     unexpected_pyc: list[str] = []
     unexpected_empty_dirs: list[str] = []
     unexpected_run_dirs: list[str] = []
     unexpected_large_run_files: list[str] = []
     unexpected_report_artifacts: list[str] = []
 
+    acl_locked_run_dirs_present: list[str] = []
+    acl_locked_empty_dirs_present: list[str] = []
+    acl_locked_pyc_present: list[str] = []
+    acl_locked_ignored_files_present: list[str] = []
+
     if runs_dir.is_dir():
         try:
             for entry in os.scandir(runs_dir):
-                if entry.is_dir(follow_symlinks=False) and entry.name not in _HYGIENE_ALLOWED_RUN_DIRS:
+                if not entry.is_dir(follow_symlinks=False):
+                    continue
+                if entry.name not in _HYGIENE_ALLOWED_RUN_DIRS:
                     unexpected_run_dirs.append(entry.name)
+                elif entry.name != "hybrid-independent-h1":
+                    acl_locked_run_dirs_present.append(f"docs/evaluation/geometry/runs/{entry.name}")
         except PermissionError:
             pass
 
     def walk_tree(cur: Path) -> None:
-        nonlocal total_docs_files, total_docs_bytes
+        nonlocal total_docs_files, total_docs_bytes, tracked_docs_files
         try:
             entries = list(os.scandir(cur))
         except PermissionError:
             return
         if cur != docs_dir and not entries:
             rel_dir = cur.relative_to(repo_root).as_posix()
-            if rel_dir not in _HYGIENE_ACL_LOCKED_EMPTY_DIRS:
+            if rel_dir in _HYGIENE_ACL_LOCKED_EMPTY_DIRS:
+                acl_locked_empty_dirs_present.append(rel_dir)
+            else:
                 unexpected_empty_dirs.append(rel_dir)
             return
         for ent in entries:
@@ -517,6 +539,14 @@ def audit_docs_hygiene(
             elif ent.is_file(follow_symlinks=False):
                 rel = ep.relative_to(repo_root).as_posix()
                 total_docs_files += 1
+                if rel in tracked_docs:
+                    tracked_docs_files += 1
+                elif rel in _HYGIENE_ACL_LOCKED_PYC:
+                    acl_locked_pyc_present.append(rel)
+                elif rel.startswith("docs/evaluation/geometry/runs/") and not rel.startswith(
+                    "docs/evaluation/geometry/runs/hybrid-independent-h1/"
+                ):
+                    acl_locked_ignored_files_present.append(rel)
                 try:
                     sz = ep.stat(follow_symlinks=False).st_size
                 except PermissionError:
@@ -539,6 +569,26 @@ def audit_docs_hygiene(
     if docs_dir.is_dir():
         walk_tree(docs_dir)
 
+    acl_locked_leftovers = {
+        "run_dirs_count": len(acl_locked_run_dirs_present),
+        "empty_dirs_count": len(acl_locked_empty_dirs_present),
+        "pyc_files_count": len(acl_locked_pyc_present),
+        "ignored_files_count": len(acl_locked_ignored_files_present),
+        "total_items_present": (
+            len(acl_locked_empty_dirs_present)
+            + len(acl_locked_pyc_present)
+            + len(acl_locked_ignored_files_present)
+        ),
+        "run_dirs": sorted(acl_locked_run_dirs_present),
+        "empty_dirs": sorted(acl_locked_empty_dirs_present),
+        "pyc_files": sorted(acl_locked_pyc_present),
+        "ignored_files": sorted(acl_locked_ignored_files_present),
+    }
+    filesystem_clean = (
+        acl_locked_leftovers["run_dirs_count"] == 0
+        and acl_locked_leftovers["total_items_present"] == 0
+    )
+
     exceeds_file_ceiling = total_docs_files > eff_max_files
     exceeds_byte_ceiling = total_docs_bytes > eff_max_bytes
     valid = (
@@ -552,6 +602,8 @@ def audit_docs_hygiene(
     )
     return {
         "valid": valid,
+        "filesystem_clean": filesystem_clean,
+        "tracked_docs_files": tracked_docs_files,
         "total_docs_files": total_docs_files,
         "total_docs_bytes": total_docs_bytes,
         "max_docs_files": eff_max_files,
@@ -563,6 +615,7 @@ def audit_docs_hygiene(
         "unexpected_run_dirs": sorted(unexpected_run_dirs),
         "unexpected_large_run_files": sorted(unexpected_large_run_files),
         "unexpected_report_artifacts": sorted(unexpected_report_artifacts),
+        "acl_locked_leftovers": acl_locked_leftovers,
     }
 
 
@@ -664,6 +717,7 @@ def audit_runtime_docs_decoupling(repo_root: Path) -> dict[str, Any]:
 #: Gốc đường dẫn đã di chuyển/hợp nhất: tham chiếu tới chúng trong tài liệu sống phải còn trỏ đúng (trừ tham chiếu lịch sử `<sha>:...`).
 MIGRATED_PATH_ROOTS = (
     "docs/evaluation/geometry/",
+    "docs/research/",
     "backend/tests/fixtures/",
     "frontend/tests/fixtures/",
     "tests/fixtures/",
@@ -777,7 +831,17 @@ def main() -> int:
         lay = res["DOCS_LAYOUT"]
         print(f"- Docs root closed list: {lay['valid']} ({lay['root_doc_count']} root docs, "
               f"{lay['catalog_count']} catalogued, unclassified {lay['unclassified']})")
-        print(f"- Docs hygiene guard: {res['DOCS_HYGIENE']['valid']}")
+        hyg = res["DOCS_HYGIENE"]
+        acl = hyg["acl_locked_leftovers"]
+        print(
+            f"- Docs tracked hygiene (no new bloat): {hyg['valid']} "
+            f"({hyg['tracked_docs_files']} tracked / {hyg['total_docs_files']} on-disk)"
+        )
+        print(
+            f"- Docs filesystem clean (OS ACL leftovers): {hyg['filesystem_clean']} "
+            f"(run_dirs={acl['run_dirs_count']}, empty_dirs={acl['empty_dirs_count']}, "
+            f"pyc={acl['pyc_files_count']}, ignored_files={acl['ignored_files_count']})"
+        )
         print(f"- Runtime docs decoupling: {res['RUNTIME_DOCS_DECOUPLING']['valid']}")
         print(f"- Living doc path refs: {res['LIVING_DOC_PATH_REFS']['valid']} ({res['LIVING_DOC_PATH_REFS']['refs_checked']} checked)")
 

@@ -25,7 +25,8 @@
 | **Triển khai Production** | [`deployment/production.md`](deployment/production.md) | Frontend Vercel (`https://hoclieu.tech`), readiness backend/PostgreSQL 16 |
 | **Vấn đề Mở** | [`OPEN_ISSUES.md`](OPEN_ISSUES.md) | Vấn đề kỹ thuật đang mở, giới hạn đã xác nhận, điều kiện đóng |
 | **Đánh giá & Tái lập** | [`evaluation/README.md`](evaluation/README.md) · [`evaluation/results.md`](evaluation/results.md) · [`evaluation/reproducibility.md`](evaluation/reproducibility.md) | Số liệu kiểm chuẩn, đối soát `424/370`, tái lập Candidate `168`–`177` (danh tính trong `reproducibility.md`) |
-| **Nghiên cứu & Khoá luận** | [`research/README.md`](research/README.md) · [`research/CLAIM_EVIDENCE_MAP.md`](research/CLAIM_EVIDENCE_MAP.md) | Tuyên bố ↔ bằng chứng, độ phủ chương trình, tiền đăng ký `H-1` và bản thảo khoá luận |
+
+> **Phân tách kho nghiên cứu:** Kho sản phẩm `algo-sim/` chỉ lưu mã nguồn, kiểm thử, công cụ đánh giá tái sử dụng, tài liệu kỹ thuật sống và các mốc tái lập đóng băng (`docs/evaluation/`). Bản thảo bài báo và khóa luận 3 chương thuộc `research-paper/`; trọng số model, bộ dữ liệu và gói bằng chứng thực nghiệm thuộc `<storage_root>/` (`axo-storage/`). Thư mục `0e6424a80:docs/research/` đã tách khỏi kho sản phẩm và bị chặn tái tạo tự động.
 
 ---
 

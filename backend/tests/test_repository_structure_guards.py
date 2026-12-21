@@ -394,6 +394,16 @@ _RETIRED_OBSOLETE_PATHS = (
     "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening/report.md",
     "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair/report.md",
     "backend/scripts/collect_docs_provenance_evidence.py",
+    # Research separation & obsolete 5-chapter thesis removal (canonical research lives in research-paper/ and <storage_root>/)
+    "docs/research/README.md",
+    "docs/research/CLAIM_EVIDENCE_MAP.md",
+    "docs/research/thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md",
+    "docs/research/thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md",
+    "docs/research/thesis/THESIS_DRAFT.md",
+    "docs/research/thesis/THESIS_ARCHITECTURE.md",
+    "docs/research/thesis/THESIS_DEMO.md",
+    "docs/research/thesis/THESIS_CITATION_MATRIX.md",
+    "docs/research/thesis/figures/FIGURE_MANIFEST.md",
 )
 
 
@@ -467,6 +477,7 @@ def test_legacy_runs_trees_are_dismantled_and_do_not_reappear():
         "backend/tests/research",
         "docs/evaluation/semantic-benchmark/pilot-results",
         "docs/evaluation/semantic-benchmark/pilot-results-4",
+        "docs/research",
     )
     present = [rel for rel in forbidden_dirs if (REPO / rel).exists()]
     assert present == [], f"Legacy campaign runs/obsolete/duplicate trees reappeared: {present}"

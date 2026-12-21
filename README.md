@@ -41,7 +41,7 @@ Chi tiết kiến trúc xem tại [`docs/architecture/overview.md`](docs/archite
 
 - Chỉ phục vụ các bài biểu diễn được trong thư viện toán tử và ngữ pháp nguồn đã đăng ký (`Registry /33`); không giải mọi bài hình học không gian tuỳ ý.
 - Kiểm định độc lập `H-1` chưa đo (`INDEPENDENT_H1_VALIDATION = NOT_MEASURED`); ảnh chụp trực tiếp tạm khoá fail-closed trong `local-only-scoped` (`TEXT_ONLY_LOCAL_MODEL1`); triển khai backend VPS thực địa chưa thực hiện (`PRODUCTION_DEPLOYMENT_VERIFIED = NO`).
-- Mọi giới hạn đang mở được theo dõi tại [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) và [`docs/research/CLAIM_EVIDENCE_MAP.md`](docs/research/CLAIM_EVIDENCE_MAP.md). Trạng thái bàn giao và kiểm chuẩn hiện hành nằm ở [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md).
+- Mọi giới hạn đang mở được theo dõi tại [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md); trạng thái bàn giao và kiểm chuẩn hiện hành nằm ở [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md). (Bản thảo bài báo và khóa luận 3 chương được quản lý độc lập ngoài kho sản phẩm tại `research-paper/`, bằng chứng thực nghiệm và trọng số nằm tại `<storage_root>/`.)
 
 ---
 

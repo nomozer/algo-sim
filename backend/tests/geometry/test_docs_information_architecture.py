@@ -262,6 +262,8 @@ def test_inv_23_docs_root_is_a_closed_list():
     assert res["root_doc_count"] == 4
     assert res["catalog_count"] >= 10
     assert res["duplicate_targets"] == []
+    assert "research" not in A.DOCS_SUBDIRS
+    assert not (REPO / "docs" / "research").exists()
 
 
 def test_inv_24_navigation_hubs_links_resolve():
@@ -512,6 +514,9 @@ def test_docs_hygiene_guard_passes_and_rejects_injected_bloat():
 
     res = A.audit_docs_hygiene(REPO)
     assert res["valid"] is True, res
+    # Honest separation: if Windows ACL leftovers remain on disk, filesystem_clean MUST be False (never masked).
+    acl = res["acl_locked_leftovers"]
+    assert res["filesystem_clean"] is (acl["run_dirs_count"] == 0 and acl["total_items_present"] == 0)
 
     stray_pyc = REPO / "docs" / "__pycache__" / "_temp_stray.pyc"
     empty_dir = REPO / "docs" / "_temp_empty_hygiene_dir"

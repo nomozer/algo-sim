@@ -8,8 +8,6 @@ frontend/dist/
 frontend/src/data/geometry-samples.json
 frontend/src/data/advanced-geometry-samples.json
 docs/evaluation/
-docs/legacy/
-docs/research/thesis/figures/
 backend/data/
 backend/tests/fixtures/
 frontend/tests/fixtures/
