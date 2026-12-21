@@ -230,6 +230,8 @@ def _ensure_sqlite_compat_columns(eng) -> None:
                     conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN cache_version VARCHAR(16)"))
                 if "policy_version" not in cols:
                     conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN policy_version VARCHAR(64)"))
+                if "history_hidden_at" not in cols:
+                    conn.execute(text("ALTER TABLE learning_history_entries ADD COLUMN history_hidden_at DATETIME"))
             meta_cols = {
                 str(r[1])
                 for r in conn.execute(text("PRAGMA table_info(user_account_meta)")).fetchall()

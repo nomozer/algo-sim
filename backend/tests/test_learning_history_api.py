@@ -611,7 +611,7 @@ def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # 
 
 
 def test_sqlite_init_db_adds_missing_history_version_columns(tmp_path):
-    """Legacy local SQLite dev DB (missing cache_version/policy_version) upgrades cleanly on init_db()."""
+    """Legacy local SQLite dev DB (missing cache_version/policy_version/history_hidden_at) upgrades cleanly on init_db()."""
     from sqlalchemy import create_engine, text
     from app.persistence.db import init_db
 
@@ -633,6 +633,7 @@ def test_sqlite_init_db_adds_missing_history_version_columns(tmp_path):
         cols = {r[1] for r in conn.execute(text("PRAGMA table_info(learning_history_entries)")).fetchall()}
     assert "cache_version" in cols
     assert "policy_version" in cols
+    assert "history_hidden_at" in cols
     eng.dispose()
 
 
