@@ -7,6 +7,7 @@ import type { Exact, ExactVec3, Scene3D, SceneObject } from "./scene3d-model";
 import { normalizeOfficialSampleSemanticContract, objectsAt, registerExactSceneOrigin, tapKetQuaCuoi, toVec3 } from "./scene3d-model";
 import { veKhongGian } from "./scene3d-chart";
 import { withSubEntities } from "./scene3d-subentities";
+import { evaluateExplorationScene } from "./scene3d-exploration";
 import {
   annotationsAt,
   DEFAULT_ANNOTATION_VIEW,
@@ -27,6 +28,7 @@ import { renderIllustrationMode } from "./illustration/illustration-renderer";
 import { classifySphereRolePure } from "./illustration/illustration-math";
 import { evaluateStudentPresentationPolicy } from "./scene3d-student-presentation-policy";
 import {
+  buildContractReferenceGroup,
   buildPedagogicalConstructionPlan,
   buildPedagogicalStepNarration,
   buildStepEntityGroups,
@@ -1236,6 +1238,244 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
       expect(liveSnap2.visibleIds).toEqual(["H", "O", "circ_sec", "pl_P", "seg_OH", "sph_main"]);
       expect(snapshotAt(liveCutScene, 1).visibleIds).toEqual(liveSnap1.visibleIds);
       expect(snapshotAt(liveCutScene, 0).visibleIds).toEqual(liveSnap0.visibleIds);
+    });
+  });
+
+  describe("12. Cross-Family Insphere Amber Parity & 3D Interactive Performance / Anti-Leak Guards", () => {
+    it("enforces Amber (#D97706) for INSCRIBED_SPHERE (shell + equator + radius), Teal (#0F766E) for CIRCUMSCRIBED_SPHERE, and Porcelain (#7C8B9E) for STANDALONE_SPHERE across pyramid, cone, and cylinder", () => {
+      const families: Array<{
+        name: string;
+        host: Record<string, unknown>;
+        radiusSeg: Record<string, unknown>;
+      }> = [
+        {
+          name: "pyramid",
+          host: {
+            id: "host_pyr", type: "solid", shape_class: "PYRAMID_LIKE", label: "Hình chóp K.EFGH", notation: "K.EFGH",
+            origin: "derived", producer: "construct_solid", render: "mesh", depends: [],
+            vertex_ids: ["E", "F", "G", "H", "K"],
+            vertices: [["-2", "-2", "0"], ["2", "-2", "0"], ["2", "2", "0"], ["-2", "2", "0"], ["0", "0", "4"]],
+            faces: [[0, 1, 2, 3], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]],
+          },
+          radiusSeg: {
+            id: "r_in", type: "segment3", label: "IH", notation: "IH", origin: "derived",
+            producer: "op.segment", render: "segment", visual_role: "goal_witness",
+            display_group: ["sphere_radius"],
+            depends: ["I", "H", "sph_in"], endpoint_ids: ["I", "H"],
+            endpoints: [["0", "0", "1"], ["0", "0", "0"]],
+          },
+        },
+        {
+          name: "cone",
+          host: {
+            id: "host_cone", type: "curved_solid", curved_kind: "cone", label: "Hình nón", notation: "Hình nón",
+            origin: "derived", producer: "op.create_cone", render: "curved_solid", depends: [],
+            anchor: ["0", "0", "0"], apex: ["0", "0", "4"], axis_direction: ["0", "0", "1"], radius_sq: "9",
+          },
+          radiusSeg: {
+            id: "r_in", type: "segment3", label: "IH", notation: "IH", origin: "derived",
+            producer: "op.segment", render: "segment", visual_role: "goal_witness",
+            display_group: ["sphere_radius"],
+            depends: ["I", "H", "sph_in"], endpoint_ids: ["I", "H"],
+            endpoints: [["0", "0", "1"], ["0", "0", "0"]],
+          },
+        },
+        {
+          name: "cylinder",
+          host: {
+            id: "host_cyl", type: "curved_solid", curved_kind: "cylinder", label: "Hình trụ", notation: "Hình trụ",
+            origin: "derived", producer: "op.create_cylinder", render: "curved_solid", depends: [],
+            anchor: ["0", "0", "0"], top_center: ["0", "0", "4"], axis_direction: ["0", "0", "1"], radius_sq: "4",
+          },
+          radiusSeg: {
+            id: "r_in", type: "segment3", label: "IH", notation: "IH", origin: "derived",
+            producer: "op.segment", render: "segment", visual_role: "goal_witness",
+            display_group: ["sphere_radius"],
+            depends: ["I", "H", "sph_in"], endpoint_ids: ["I", "H"],
+            endpoints: [["0", "0", "2"], ["0", "0", "0"]],
+          },
+        },
+      ];
+
+      for (const fam of families) {
+        // 1) Inscribed sphere: Amber shell + Amber equator + Amber inscribed radius
+        const inScene = {
+          free_objects: ["I", "H"],
+          chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
+          objects: [
+            { id: "I", type: "point3", label: "I", notation: "I", origin: "derived", producer: "op.inscribed_sphere", render: "point_marker", depends: [], xyz: ["0", "0", "1"] },
+            { id: "H", type: "point3", label: "H", notation: "H", origin: "derived", producer: "op.project_point_to_plane", render: "point_marker", depends: [], xyz: ["0", "0", "0"] },
+            fam.host,
+            {
+              id: "sph_in", type: "curved_solid", curved_kind: "ball", sphere_kind: "inscribed",
+              semantic_role: "INSCRIBED_SPHERE", label: "Mặt cầu nội tiếp", notation: "(S)",
+              origin: "derived", producer: "op.inscribed_sphere", render: "curved_solid",
+              depends: ["I", fam.host.id], anchor: ["0", "0", "1"], radius_sq: "1",
+            },
+            fam.radiusSeg,
+          ],
+          events: [{ step_index: 0, action: "CREATE", object: "sph_in", depends: [], explanation: "" }],
+        } as unknown as Scene3D;
+
+        const sphInObj = inScene.objects.find((o) => o.id === "sph_in")!;
+        const rInObj = inScene.objects.find((o) => o.id === "r_in")!;
+        const inSem = classifySceneObjectSemantics(inScene, sphInObj);
+        expect(inSem.role, `${fam.name} insphere role`).toBe("INSCRIBED_SPHERE");
+        expect(inSem.fillColor, `${fam.name} insphere fillColor`).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+        expect(inSem.strokeColor, `${fam.name} insphere strokeColor`).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+        expect(inSem.fillColor, `${fam.name} insphere must NOT be Teal`).not.toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+        const rInSem = classifySceneObjectSemantics(inScene, rInObj);
+        expect(rInSem.strokeColor, `${fam.name} insphere radius color`).toBe(PHONG_CACH_SCENE3D.colors.inscribed);
+
+        const builtIn = buildObject3D(
+          sphInObj, false, 0.1, [], new THREE.Vector3(8, -8, 6),
+          undefined, undefined, false, "primary", true, true, false, inScene,
+          undefined, undefined, undefined, inScene.objects,
+        )!;
+        let sawAmberShell = false;
+        let sawAmberEq = false;
+        builtIn.traverse((n) => {
+          const mat = (n as THREE.Mesh).material as THREE.MeshBasicMaterial | THREE.LineBasicMaterial | undefined;
+          if (n instanceof THREE.Mesh && mat && "color" in mat && mat.color.getHex() === PHONG_CACH_SCENE3D.colors.inscribed) {
+            sawAmberShell = true;
+          }
+          if (n.name === "sphere_reference:sph_in") {
+            const eqRim = n.userData.curvedRimLoop as
+              | { thayMesh: THREE.Mesh; khuatMesh: THREE.Mesh }
+              | undefined;
+            const frontHex = (eqRim?.thayMesh.material as THREE.MeshBasicMaterial | undefined)?.color.getHex();
+            const backHex = (eqRim?.khuatMesh.material as THREE.MeshBasicMaterial | undefined)?.color.getHex();
+            if (frontHex === PHONG_CACH_SCENE3D.colors.inscribed && backHex === PHONG_CACH_SCENE3D.colors.inscribed) {
+              sawAmberEq = true;
+            }
+          }
+        });
+        expect(sawAmberShell, `${fam.name} built insphere mesh Amber`).toBe(true);
+        expect(sawAmberEq, `${fam.name} built insphere equator Amber`).toBe(true);
+
+        // 2) Circumscribed sphere: Sphere Teal (#0F766E)
+        const circumScene = {
+          ...inScene,
+          objects: [
+            inScene.objects[0]!,
+            fam.host,
+            {
+              id: "sph_out", type: "curved_solid", curved_kind: "ball", sphere_kind: "circumscribed",
+              semantic_role: "CIRCUMSCRIBED_SPHERE", label: "Mặt cầu ngoại tiếp", notation: "(S)",
+              origin: "derived", producer: "op.circumscribed_sphere", render: "curved_solid",
+              depends: ["I", fam.host.id], anchor: ["0", "0", "2"], radius_sq: "9",
+            },
+          ],
+        } as unknown as Scene3D;
+        const outSem = classifySceneObjectSemantics(circumScene, circumScene.objects[2]!);
+        expect(outSem.role, `${fam.name} circumsphere role`).toBe("CIRCUMSCRIBED_SPHERE");
+        expect(outSem.fillColor, `${fam.name} circumsphere fillColor`).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+        expect(outSem.strokeColor, `${fam.name} circumsphere strokeColor`).toBe(PHONG_CACH_SCENE3D.colors.circumscribedSphere);
+      }
+
+      // 3) Standalone given sphere: Porcelain (#7C8B9E) + Slate equator (#475569)
+      const soloScene = {
+        free_objects: ["O"],
+        chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
+        objects: [
+          { id: "O", type: "point3", label: "O", notation: "O", origin: "given", producer: null, render: "point_marker", depends: [], xyz: ["0", "0", "0"] },
+          { id: "sph_solo", type: "curved_solid", curved_kind: "ball", sphere_kind: "given", semantic_role: "STANDALONE_SPHERE", label: "(S)", notation: "(S)", origin: "given", producer: null, render: "curved_solid", depends: ["O"], anchor: ["0", "0", "0"], radius_sq: "9" },
+        ],
+        events: [{ step_index: 0, action: "CREATE", object: "sph_solo", depends: [], explanation: "" }],
+      } as unknown as Scene3D;
+      const soloSem = classifySceneObjectSemantics(soloScene, soloScene.objects[1]!);
+      expect(soloSem.role).toBe("STANDALONE_SPHERE");
+      expect(soloSem.fillColor).toBe(PHONG_CACH_SCENE3D.colors.mesh);
+      expect(soloSem.strokeColor).toBe(PHONG_CACH_SCENE3D.colors.mesh);
+      const builtSolo = buildObject3D(
+        soloScene.objects[1]!, false, 0.1, [], new THREE.Vector3(8, -8, 6),
+        undefined, undefined, false, "primary", true, true, false, soloScene,
+        undefined, undefined, undefined, soloScene.objects,
+      )!;
+      const soloEq = builtSolo.getObjectByName("sphere_reference:sph_solo")!;
+      const soloRim = soloEq.userData.curvedRimLoop as { thayMesh: THREE.Mesh; khuatMesh: THREE.Mesh };
+      expect((soloRim.thayMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x475569);
+      expect((soloRim.khuatMesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0x64748b);
+    });
+
+    it("separates solid and dashed LineMaterial pools in dongBoNetDayManHinh so reordering never flips lm.dashed or triggers shader recompilation", () => {
+      const makeLine = (name: string, dashed: boolean, x: number) => {
+        const geo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, 0, 0),
+          new THREE.Vector3(x, 2, 0),
+        ]);
+        const mat = dashed
+          ? new THREE.LineDashedMaterial({ color: 0x334155, dashSize: 0.2, gapSize: 0.1 })
+          : new THREE.LineBasicMaterial({ color: 0x0f172a });
+        const ln = new THREE.Line(geo, mat);
+        ln.name = name;
+        ln.userData.screenLineWidth = 2.2;
+        ln.userData.screenLineStyle = { dashed, dashSize: 0.2, gapSize: 0.1, color: 0x0f172a, opacity: 1 };
+        return ln;
+      };
+
+      const gA = new THREE.Group();
+      gA.add(makeLine("seg_solid_1", false, 0));
+      gA.add(makeLine("seg_dashed_1", true, 1));
+      gA.add(makeLine("seg_solid_2", false, 2));
+
+      const fatGroup = new THREE.Group();
+      dongBoNetDayManHinh([gA], fatGroup, 1440, 900, true);
+
+      const poolsByDash = fatGroup.userData.poolsByDash as Map<number, Array<{ material: { dashed: boolean; version: number } }>>;
+      expect(poolsByDash).toBeInstanceOf(Map);
+      const solidPool = poolsByDash.get(2 * 2 + 0) ?? [];
+      const dashedPool = poolsByDash.get(2 * 2 + 1) ?? [];
+      expect(solidPool.length).toBe(2);
+      expect(dashedPool.length).toBe(1);
+      expect(solidPool.every((m) => m.material.dashed === false)).toBe(true);
+      expect(dashedPool.every((m) => m.material.dashed === true)).toBe(true);
+
+      const solidMat0 = solidPool[0]!.material;
+      const dashedMat0 = dashedPool[0]!.material;
+      const solidVersionBefore = solidMat0.version;
+      const dashedVersionBefore = dashedMat0.version;
+
+      // Next frame: reverse ordering (dashed first, then solid) — must reuse same pool materials without flipping .dashed or bumping material.version!
+      const gB = new THREE.Group();
+      gB.add(makeLine("seg_dashed_1", true, 0.5));
+      gB.add(makeLine("seg_solid_1", false, 1.5));
+      gB.add(makeLine("seg_solid_2", false, 2.5));
+      dongBoNetDayManHinh([gB], fatGroup, 1440, 900, true);
+
+      expect(solidPool[0]!.material).toBe(solidMat0);
+      expect(dashedPool[0]!.material).toBe(dashedMat0);
+      expect(solidMat0.dashed).toBe(false);
+      expect(dashedMat0.dashed).toBe(true);
+      expect(solidMat0.version).toBe(solidVersionBefore);
+      expect(dashedMat0.version).toBe(dashedVersionBefore);
+    });
+
+    it("reuses existing Three.js group & child references in-place inside buildContractReferenceGroup across drag coordinate updates", () => {
+      const { scene: raw } = loadAdvancedSample("chop-thiet-dien-ba-diem");
+      const sub1 = withSubEntities(raw);
+      const world1 = registerExactSceneOrigin(veKhongGian(sub1), sub1);
+      const lastStep = world1.events.length;
+      const vis1 = objectsAt(world1, lastStep);
+
+      const refGroup = buildContractReferenceGroup(world1, vis1, lastStep, null);
+      expect(refGroup).not.toBeNull();
+      const initialChildCount = refGroup!.children.length;
+      const initialChildren = [...refGroup!.children];
+      expect(initialChildCount).toBeGreaterThan(0);
+
+      // Perform a real interactive resize drag and verify in-place group & child reuse
+      const dragged = evaluateExplorationScene(raw, { B: 5.2 });
+      expect(dragged.ok).toBe(true);
+      const sub2 = withSubEntities(dragged.scene!);
+      const world2 = registerExactSceneOrigin(veKhongGian(sub2), sub2);
+      const vis2 = objectsAt(world2, lastStep);
+      const refGroup2 = buildContractReferenceGroup(world2, vis2, lastStep, refGroup);
+      expect(refGroup2).toBe(refGroup);
+      expect(refGroup2!.children.length).toBe(initialChildCount);
+      for (let i = 0; i < initialChildCount; i++) {
+        expect(refGroup2!.children[i], `reused overlay child[${i}]`).toBe(initialChildren[i]);
+      }
     });
   });
 });

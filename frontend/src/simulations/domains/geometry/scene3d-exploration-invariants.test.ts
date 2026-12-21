@@ -918,4 +918,109 @@ describe("Scene3D Exploration Mathematical Invariants (15 Invariants)", () => {
     const restored = applyState(s5Full, {}); // Restore
     assertEquivalent("cube:restore", restored.chosen, cubeBaseSub, ["M", "N", "thiet_dien"]);
   });
+
+  it("[real_system_fixture] Invariant 17: interactive resize preserves composite circumsphere & cone-section constraints, incremental parity, and fail-closed degenerate safety", () => {
+    // 1. Composite Pyramid + Circumsphere (`chop-mat-cau-ngoai-tiep`): drag base B and apex S
+    const pyrBase = getSampleScene("chop-mat-cau-ngoai-tiep");
+    const pyrBaseSub = withSubEntities(pyrBase);
+    const pyrProbes: ExplorationOverrides[] = [{ B: 5.5 }, { B: 2.5 }, { S: 6.4 }, { B: 4.8, S: 5.2 }];
+    for (const ov of pyrProbes) {
+      const res = evaluateExplorationScene(pyrBase, ov);
+      expect(res.ok, `chop-mat-cau-ngoai-tiep ${JSON.stringify(ov)}`).toBe(true);
+      const sc = res.scene!;
+      assertGlobalSceneInvariants(sc, `chop-mat-cau-ngoai-tiep:${JSON.stringify(ov)}`);
+
+      // Square base & SA ⊥ (ABCD) preserved
+      const A = ptVec(sc, "A");
+      const B = ptVec(sc, "B");
+      const C = ptVec(sc, "C");
+      const D = ptVec(sc, "D");
+      const S = ptVec(sc, "S");
+      const I = ptVec(sc, "I");
+      const side = dist(A, B);
+      expect(Math.abs(dist(B, C) - side)).toBeLessThanOrEqual(1e-3);
+      expect(Math.abs(dist(C, D) - side)).toBeLessThanOrEqual(1e-3);
+      expect(Math.abs(dot(normalize(sub(B, A)), normalize(sub(D, A))))).toBeLessThanOrEqual(COS_TOL);
+      expect(Math.abs(dot(normalize(sub(S, A)), normalize(sub(B, A))))).toBeLessThanOrEqual(COS_TOL);
+      expect(Math.abs(dot(normalize(sub(S, A)), normalize(sub(D, A))))).toBeLessThanOrEqual(COS_TOL);
+
+      // Circumsphere center I & radius R track all 5 vertices dynamically
+      const sph = sc.objects.find((o) => o.id === "cau_ngoai_tiep")!;
+      const sphCenter = toVec3(sph.anchor!);
+      const sphR = Math.sqrt(toNumber(sph.radius_sq!));
+      expect(dist(I, sphCenter)).toBeLessThanOrEqual(1e-3);
+      for (const v of [S, A, B, C, D]) {
+        expect(Math.abs(dist(I, v) - sphR), `|Iv - R| for ${JSON.stringify(ov)}`).toBeLessThanOrEqual(2e-3);
+      }
+
+      // Incremental sub-entity update matches full rebuild
+      const fullSub = withSubEntities(sc);
+      const incSub = updateSubEntitiesIncremental(pyrBaseSub, sc, res.dirtyIds!, pyrBase);
+      expect(incSub, `chop-mat-cau-ngoai-tiep incremental ${JSON.stringify(ov)}`).not.toBeNull();
+      const incSph = incSub!.scene.objects.find((o) => o.id === "cau_ngoai_tiep")!;
+      const fullSph = fullSub.objects.find((o) => o.id === "cau_ngoai_tiep")!;
+      expect(Math.abs(toNumber(incSph.radius_sq!) - toNumber(fullSph.radius_sq!))).toBeLessThanOrEqual(1e-5);
+    }
+
+    // 2. Curved Solid (`hinh-non-cat-song-song-day`): drag base radius A and apex height S
+    const coneBase = getSampleScene("hinh-non-cat-song-song-day");
+    const coneBaseSub = withSubEntities(coneBase);
+    const coneProbes: ExplorationOverrides[] = [{ A: 4.5 }, { S: 6.5 }, { A: 2.2, S: 5.0 }];
+    for (const ov of coneProbes) {
+      const res = evaluateExplorationScene(coneBase, ov);
+      expect(res.ok, `hinh-non-cat-song-song-day ${JSON.stringify(ov)}`).toBe(true);
+      const sc = res.scene!;
+      assertGlobalSceneInvariants(sc, `hinh-non-cat-song-song-day:${JSON.stringify(ov)}`);
+
+      const O = ptVec(sc, "O");
+      const S = ptVec(sc, "S");
+      const A = ptVec(sc, "A");
+      const I = ptVec(sc, "I");
+      const cone = sc.objects.find((o) => o.id === "non")!;
+      const cutCircle = sc.objects.find((o) => o.id === "C")!;
+      const coneR = Math.sqrt(toNumber(cone.radius_sq!));
+      const cutR = Math.sqrt(toNumber(cutCircle.radius_sq!));
+      const h = dist(S, O);
+      const hTop = dist(S, I);
+      // Axis SO ⊥ OA and parallel cut circle obeys similarity ratio r_cut / R = |SI| / |SO|
+      expect(Math.abs(dot(normalize(sub(S, O)), normalize(sub(A, O))))).toBeLessThanOrEqual(COS_TOL);
+      expect(Math.abs(dist(O, A) - coneR)).toBeLessThanOrEqual(2e-3);
+      expect(Math.abs(cutR - coneR * (hTop / h))).toBeLessThanOrEqual(2e-3);
+      expect(dist(toVec3(cutCircle.center!), I)).toBeLessThanOrEqual(1e-3);
+
+      const fullSub = withSubEntities(sc);
+      const incSub = updateSubEntitiesIncremental(coneBaseSub, sc, res.dirtyIds!, coneBase);
+      expect(incSub, `hinh-non-cat-song-song-day incremental ${JSON.stringify(ov)}`).not.toBeNull();
+      const incCut = incSub!.scene.objects.find((o) => o.id === "C")!;
+      const fullCut = fullSub.objects.find((o) => o.id === "C")!;
+      expect(Math.abs(toNumber(incCut.radius_sq!) - toNumber(fullCut.radius_sq!))).toBeLessThanOrEqual(1e-5);
+    }
+
+    // 3. Fail-closed on non-finite overrides & safe finite clamping/rejection on degenerate inputs
+    const nonFiniteInputs: ExplorationOverrides[] = [
+      { B: Number.NaN },
+      { B: Number.POSITIVE_INFINITY },
+      { S: Number.NEGATIVE_INFINITY },
+    ];
+    for (const bad of nonFiniteInputs) {
+      expect(evaluateExplorationScene(pyrBase, bad).ok, `pyr non-finite ${JSON.stringify(bad)}`).toBe(false);
+    }
+    expect(evaluateExplorationScene(coneBase, { A: Number.NaN }).ok).toBe(false);
+    expect(evaluateExplorationScene(coneBase, { S: Number.POSITIVE_INFINITY }).ok).toBe(false);
+
+    const pyrEdgeProbes: ExplorationOverrides[] = [{ B: 0 }, { B: -5 }, { S: 0 }, { S: -3 }, { B: 1e4 }];
+    for (const edgeOv of pyrEdgeProbes) {
+      const r = evaluateExplorationScene(pyrBase, edgeOv);
+      if (r.ok) {
+        assertGlobalSceneInvariants(r.scene!, `pyr-clamped:${JSON.stringify(edgeOv)}`);
+      }
+    }
+    const coneEdgeProbes: ExplorationOverrides[] = [{ A: 0 }, { A: -4 }, { S: 0 }, { S: -2 }];
+    for (const edgeOv of coneEdgeProbes) {
+      const r = evaluateExplorationScene(coneBase, edgeOv);
+      if (r.ok) {
+        assertGlobalSceneInvariants(r.scene!, `cone-clamped:${JSON.stringify(edgeOv)}`);
+      }
+    }
+  });
 });
