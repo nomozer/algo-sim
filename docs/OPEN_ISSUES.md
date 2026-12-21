@@ -7,7 +7,7 @@
 ## 1. Vấn Đề Kỹ Thuật Đang Mở (Nhỏ / Không Chặn Nghiệm Thu Sản Phẩm Cục Bộ)
 
 ### ISSUE-EVAL-FROZEN-CANDIDATE-IDENTITY — Kiểm thử danh tính Candidate `177` đóng băng
-- `6` kiểm thử thuần so sánh `HEAD == C177` (`tree_hash` / `product_commit_sha` / `CACHE_VERSION = 180` / `test_schema_khong_troi`) đã được tách sạch khỏi `pytest` mặc định qua marker `@pytest.mark.candidate_freeze` (`backend/pytest.ini`) và tích hợp chạy trực tiếp trên commit đóng băng thật `db8a9d873` trong `backend/scripts/run_historical_freeze_verification.py` (`100%` PASS). Toàn bộ kiểm thử chống giả mạo và kiểm thử sản phẩm sống vẫn chạy trong `pytest` mặc định (`15,574` PASS, `0` failed). Chỉ cập nhật manifest `EVALUATION_CANDIDATE.json` khi Owner phê duyệt đợt đóng băng Candidate mới.
+- `6` kiểm thử thuần so sánh `HEAD == C177` (`tree_hash` / `product_commit_sha` / `CACHE_VERSION = 180` / `test_schema_khong_troi`) đã được tách sạch khỏi `pytest` mặc định qua marker `@pytest.mark.candidate_freeze` (`backend/pytest.ini`) và tích hợp chạy trực tiếp trên commit đóng băng thật `db8a9d873` trong `backend/scripts/run_historical_freeze_verification.py` (`100%` PASS). Toàn bộ kiểm thử chống giả mạo và kiểm thử sản phẩm sống vẫn chạy trong `pytest` mặc định (`15,547` PASS + `22` PG16, `0` failed). Chỉ cập nhật manifest `EVALUATION_CANDIDATE.json` khi Owner phê duyệt đợt đóng băng Candidate mới.
 
 ### ISSUE-EVAL-VACL-STEP-EDITOR — Cổng VACL ngoại tuyến & ràng buộc phụ thuộc sửa bước
 - `VACL_MODE` giữ `"off"` với champion `v5_shipped` (`Rel98`); `step_editor` tính lại thành công khi sửa bước mặt phẳng trung trực (`VERIFIED_EQUIVALENT_ALTERNATIVE`) và từ chối đúng `MISSING_DEPENDENCY` khi xóa/sửa bước sinh điểm cần chiếu.
@@ -25,7 +25,7 @@
 ## 2. Điều Kiện Nghiên Cứu, Pháp Lý, Hạ Tầng & Phát Hành (Chờ Điều Kiện Bên Ngoài / Quyết Định Owner)
 
 ### ISSUE-OPS-THIRD-PARTY-LICENSE-AUDIT — Giấy phép `LICENSE`, `pymupdf` (AGPL-3.0) & Bản quyền ngữ liệu SGK
-- Kho chưa tạo tệp `LICENSE` tự động do cần quyết định Owner trên 2 ràng buộc thực tế: (1) `pymupdf` `1.28.2` (chỉ dùng tại `backend/app/ingestion/document_reader.py`) mang giấy phép **AGPL-3.0 / Artifex Commercial** (không tương thích phát hành độc quyền/permissive thuần trừ khi tuân thủ AGPL, mua giấy phép thương mại, hoặc thay bằng `pypdf` + `pypdfium2`); (2) đề bài hình học SGK Toán 11–12 trong `docs/evaluation/` thuộc bản quyền NXB Giáo dục Việt Nam và phải tách ngoài giấy phép mã nguồn mở. Ngoài ra, `7` module không còn caller sản phẩm (`simulation-document-export.ts` — consumer duy nhất của `pdf-lib`/`@pdf-lib/fontkit`, `HistoryView.tsx`, `scene3d-representation-consistency.ts`, `local_semantic_wire.py`, `research_contracts_c1_c5.py`, `purpose_analysis.py`, `section_provenance.py`) chờ Owner chốt giữ/gỡ.
+- Kho chưa tạo tệp `LICENSE` tự động do cần quyết định Owner trên 2 ràng buộc thực tế: (1) `pymupdf` `1.28.2` (chỉ dùng tại `backend/app/ingestion/document_reader.py`) mang giấy phép **AGPL-3.0 / Artifex Commercial** (không tương thích phát hành độc quyền/permissive thuần trừ khi tuân thủ AGPL, mua giấy phép thương mại, hoặc thay bằng `pypdf` + `pypdfium2`); (2) đề bài hình học SGK Toán 11–12 trong `docs/evaluation/` thuộc bản quyền NXB Giáo dục Việt Nam và phải tách ngoài giấy phép mã nguồn mở. Trong `7` module zero-prod-caller trước đây, `4` module dead hoàn toàn (`simulation-document-export.ts` kèm `pdf-lib`/`@pdf-lib/fontkit`, `local_semantic_wire.py`, `research_contracts_c1_c5.py`, `purpose_analysis.py`) đã được xóa thực sự tại `3e0cdedf7`; `3` module còn lại gắn với các suite kiểm thử đang chạy (`HistoryView.tsx`, `scene3d-representation-consistency.ts`, `section_provenance.py`) giữ ổn định chờ quyết định Owner nếu muốn tháo bỏ.
 
 ### ISSUE-RESEARCH-H1-SEALED — Kiểm định độc lập `H-1` (`NOT_MEASURED`)
 - Tập `94` mẫu VMMU giữ niêm phong tuyệt đối (`opened = 0`); bảo toàn nguyên vẹn `research-candidate-168`, `C168`–`C177`, `SS1`/`SS2`, `RQ1`/`RQ2`.
@@ -34,7 +34,7 @@
 - Nghiệm thu kỹ thuật không đồng nghĩa xác nhận hiệu quả học tập; `VACL_MODE = "off"` (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`); `3` template C21 trong `backend/tests/fixtures/integration/hybrid-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
 
 ### ISSUE-OPS-DOCKER-GATE-E — Cổng Docker Linux `4c/4G` (`Gate E`)
-- **PostgreSQL 16 thực (`Gate C`)** đạt **`22/22 PASS`** trực tiếp trên `5fcead580` (Alembic `d3f8b2a1c6e4`).
+- **PostgreSQL 16 thực (`Gate C`)** đạt **`22/22 PASS`** trực tiếp trên `6bed59137` (Alembic `d3f8b2a1c6e4`).
 - **Docker Linux `4c/4G` (`Gate E`)** ở trạng thái **`BLOCKED`** do dịch vụ Windows `com.docker.service` đang dừng (`dockerDesktopLinuxEngine` không sẵn sàng); cần Owner bật Docker Desktop trước khi gắn tag `v1.0.0`.
 
 ### ISSUE-OPS-PRODUCTION-DEPLOY — Triển khai Production Backend & Phát hành `v1.0.0`
