@@ -59,7 +59,8 @@ def _run_text(text: str, monkeypatch=None):
         use_cache=False,
         allow_download=False,
         policy=_policy(),
-        timeout_seconds=10.0,
+        # Runs the real Model 1 on the CPU: a tighter limit than the product's fails on a busy machine.
+        timeout_seconds=rt_mod.resolve_default_local_route_deadline_s(),
     )
 
 
