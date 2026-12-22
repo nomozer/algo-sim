@@ -891,7 +891,6 @@ export default function App() {
       canonicalizeLandingLocation(currentPath);
       return;
     }
-    if (currentPath === targetPath && !sameWorkspaceTabRoute) return;
     const historyState = {
       axoView: view,
       axoTabId: resolvedAxoTabId,
@@ -900,6 +899,14 @@ export default function App() {
       historyId: isDraftActive ? null : activeHistoryId,
     };
     try {
+      if (currentPath === targetPath && !sameWorkspaceTabRoute) {
+        // Bài tải theo nhu cầu đổi địa chỉ TRƯỚC, đổi tab SAU: mục lịch sử còn giữ id tab cũ, và F5 tin
+        // id ấy hơn địa chỉ. Sửa tại chỗ — không thêm mục, không đụng địa chỉ.
+        if (view === "workspace" && activeTabId && prevHistoryState?.axoTabId !== activeTabId) {
+          window.history.replaceState(historyState, "");
+        }
+        return;
+      }
       if (navHistoryMode === "replace" && typeof window.history?.replaceState === "function") {
         window.history.replaceState(historyState, "", targetPath);
       } else {
