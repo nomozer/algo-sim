@@ -2,6 +2,16 @@
 
 Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`../evaluation/results.md`](../evaluation/results.md); candidate verification identities live in [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).
 
+## System Consolidation & Deployment Readiness (`2026-12-23`, `HEAD 11a2d562b`, `CACHE_VERSION = 183`, unpushed / unfrozen)
+
+- **One storage root:** models, datasets, training runs and evidence live under `AXO_STORAGE_ROOT`, moved with checksums and recorded in `storage-manifest.json`. The application and every script resolve Model 1 the same way and refuse a missing or damaged model instead of falling back. Scripts no longer write into the repository.
+- **Production stack:** `docker-compose.prod.yml` runs the backend read-only with health checks and resource limits next to PostgreSQL; an Nginx site file and a runbook complete it ([`../deployment/production.md`](../deployment/production.md)). Gate E passed on local Docker within 4 CPU / 4 GB RAM.
+- **VACL feedback:** feedback survives restarts, can be withdrawn, keeps two valid methods side by side, and refuses forged, replayed or excessive submissions. The mode stays `isolated_test`; the last measured cycle was rejected and the shipped policy kept.
+- **Step editing:** after a teacher changes a step, equal-length ticks, right-angle signs, relations and the steps at which objects appear or disappear are recomputed or removed. Before, `365` of `1,272` accepted edits kept a statement that was no longer true.
+- **Workspace:** a reload stays on the problem in the address, and a guest no longer loses the input box after the trial problem.
+- **Tooling:** browser checks follow the current interface; `verify-hybrid-product-e2e.mjs`, which drove a removed one, is gone.
+- **Qualification:** backend `15,628` PASS / `0` failed, PostgreSQL 16 `22/22 PASS`, Vitest `2,629/2,629`, Node `120/120`, Orbit Gate `3/3`, pooled `370/370`, frozen research PASS ([`../evaluation/results.md`](../evaluation/results.md)).
+
 ## Final Release Closure & Controlled VACL Activation (`2026-12-21`, `HEAD b74a81eaf` / `1587d4555` README / `68c880bd4` + `f9fe2cd12` VACL, `CACHE_VERSION = 183`, unpushed / unfrozen)
 
 - **Professional root `README.md` standardization (`1587d4555`):** rewrote root `README.md` (`81` lines) as a concise Vietnamese software product guide titled `# Axo` with 5 sections (`Giới thiệu`, `Tính năng chính`, `Cài đặt và khởi chạy`, `Tài liệu`, `Trích dẫn và giấy phép`), verified Windows PowerShell setup/run instructions (`http://127.0.0.1:8000`, `http://localhost:3000`), and zero candidate history, `CACHE_VERSION`, internal architecture codes, obsolete thesis drafts, or AI-agent-only rules.
