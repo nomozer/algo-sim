@@ -1105,7 +1105,6 @@ def _hydrate_object_value(obj: dict[str, Any], mem: dict[str, Any]) -> Any:
             return cross_section(mem[solid_id], mem[plane_id])
         return Section(
             polygon=tuple(Vec3.of(*v) for v in (obj.get("polygon") or ())),
-            is_closed=bool(obj.get("closed", True)),
             steps=tuple(),
             vertex_sources=tuple(),
         )
@@ -2622,6 +2621,19 @@ def verify_rebuilt_geometry(
                 )
             checks_passed.append(f"perpendicular_bisector:{pl_id}")
 
+        # 3a. The named corners of a section stay on it (the section of a round solid is not recomputed from them)
+        for o in objs:
+            if o.get("type") != "section" or not o.get("polygon"):
+                continue
+            corners = [Vec3.of(*v) for v in o["polygon"]]
+            for vid in o.get("vertex_ids") or ():
+                if vid in created_or_updated_ids and isinstance(mem.get(vid), Vec3) and mem[vid] not in corners:
+                    raise StepEditRefusal(
+                        "GEOMETRIC_STEP_CONTRADICTION",
+                        "validation",
+                        f"Điểm {_display_sym(by_id[vid].get('notation') or vid)} là đỉnh của thiết diện nên không thể dựng ở vị trí khác.",
+                    )
+
         # 3b. Enforce fixed solid altitude witness invariants & downstream orthogonality proof certificates
         before_by_id_chk = {bo["id"]: bo for bo in (before_scene.get("objects") or ()) if bo.get("id")}
         for bo in before_scene.get("objects") or ():
@@ -2836,6 +2848,94 @@ def _compute_geometric_equivalence(
             "alternative_auxiliary_ids": changed_primary_ids if is_helper_swap else [],
             "change_classification": "EQUIVALENT_GEOMETRY" if geometrically_equivalent else "GEOMETRY_MUTATED",
         }
+
+
+def _reprove_right_angle(sign: dict[str, Any], owner_id: str, from_id: str | None, mem: dict[str, Any]) -> bool:
+    """Move a right-angle sign to where its foot now is; False when the new geometry no longer proves it."""
+    on = mem.get(sign.get("on") or sign.get("plane") or sign.get("target") or "")
+    if isinstance(on, tuple):  # polygon: its first corner fixes the plane
+        on = Plane3.through(*on[:3])
+    elif isinstance(on, Segment3):
+        on = Line3.through(on.point_a, on.point_b)
+    foot = mem.get(sign["foot_id"]) if sign.get("foot_id") else Vec3.of(*sign["foot"])
+    # An axis has no second named point: its own direction is the arm.
+    axis, far = mem.get(owner_id) if from_id == f"{owner_id}::direction" else None, mem.get(from_id or "")
+    arm = axis.direction if axis else far - foot if far and foot else None
+    if foot is None or arm is None or arm.is_zero():
+        return False
+    marker = sign.get("marker")
+    if isinstance(on, Plane3):
+        if not (P.point_on_plane(foot, on) and P.line_perpendicular_plane(Line3(foot, arm), on)):
+            return False
+        carried = [Vec3.of(*d) for d in ([marker["u"]] if marker else []) + list(sign.get("plane_directions") or ())]
+        if any(on.normal.dot(d) != 0 for d in carried):
+            across = next(d for e in ((1, 0, 0), (0, 1, 0)) if not (d := on.normal.cross(Vec3.of(*e))).is_zero())
+            if marker:
+                marker["u"] = _exact_xyz_list(across)
+                marker.pop("u_to", None)
+            if sign.get("plane_directions"):
+                sign["plane_directions"] = [_exact_xyz_list(across), _exact_xyz_list(on.normal.cross(across))]
+    elif isinstance(on, Line3):
+        if not (P.point_on_line(foot, on) and P.perpendicular_vectors(arm, on.direction)):
+            return False
+        if marker and not Vec3.of(*marker["u"]).cross(on.direction).is_zero():
+            marker["u"] = _exact_xyz_list(on.direction)
+            marker.pop("u_to", None)
+    else:
+        return False
+    sign["foot"] = _exact_xyz_list(foot)
+    if marker:
+        marker["v"] = _exact_xyz_list(arm)
+    if "line_direction" in sign:
+        sign["line_direction"] = _exact_xyz_list(arm)
+    if "from_point" in sign:
+        sign["from_point"] = _exact_xyz_list(foot + arm)
+    return True
+
+
+def _refresh_carried_marks(scene3d: dict[str, Any], mem: dict[str, Any], changed_ids: set[str]) -> None:
+    """Equal-length ticks and right-angle signs were proved on the scene before the edit: move them with their points
+    and drop those the new geometry no longer proves, as the presentation adapter does when it first draws them."""
+    objs = {o["id"]: o for o in scene3d["objects"]}
+    mem = {oid: val for oid, val in mem.items() if oid in objs}  # helpers the edit retired are gone
+    drawn_at = {
+        oid: st["step_index"] for st in reversed(scene3d["formation"]["steps"]) for oid in st.get("created_ids") or ()
+    }
+    if scene3d.get("equal_segment_marks"):
+        marks: list[dict[str, Any]] = []
+        tick_of: dict[Any, int] = {}
+        for mark in scene3d["equal_segment_marks"]:
+            mid_id, ends = mark["midpoint_id"], [mark["endpoint_a_id"], mark["endpoint_b_id"]]
+            sources = [d for d in objs.get(mid_id, {}).get("depends") or () if isinstance(mem.get(d), Vec3)]
+            if mid_id in changed_ids and len(sources) == 2 and set(sources) != set(ends):
+                ends = sources
+            mid, a, b = (mem.get(i) for i in (mid_id, *ends))
+            if not all(isinstance(p, Vec3) for p in (mid, a, b)) or a == b or mid + mid != a + b:
+                continue
+            marks.append({
+                **mark,
+                "endpoint_a_id": ends[0],
+                "endpoint_b_id": ends[1],
+                "point_a": _exact_xyz_list(a),
+                "midpoint": _exact_xyz_list(mid),
+                "point_b": _exact_xyz_list(b),
+                "tick_count": tick_of.setdefault(_m.norm_sq(mid - a), len(tick_of) % 3 + 1),
+                "step_index": drawn_at.get(mid_id, mark["step_index"]),
+            })
+        scene3d["equal_segment_marks"] = marks
+
+    for oid, obj in objs.items():
+        sign = obj.get("perpendicular_witness")
+        if not isinstance(sign, dict):
+            continue
+        second = sign.get("second")
+        named = {oid} | {part.get(k) for part in (sign, second or {}) for k in ("from", "foot_id", "on", "plane", "target")}
+        if not named & changed_ids:
+            continue
+        if not _reprove_right_angle(sign, oid, sign.get("from"), mem) or (
+            second and not _reprove_right_angle(second, oid, second.get("from") or sign.get("foot_id"), mem)
+        ):
+            del obj["perpendicular_witness"]
 
 
 def _semantic_equivalence_check(
@@ -4817,6 +4917,8 @@ def execute_step_edit(
         new_events,
         rebuilt_scene.get("free_objects") or [],
     )
+    with _m.using(metric):
+        _refresh_carried_marks(rebuilt_scene, mem, {*updated_ids, *recomputed_ids, *retired_helper_ids})
     enrich_construction_continuity(rebuilt_scene)
     timings["scene3d_build_ms"] = round((time.perf_counter() - t_scene) * 1000.0, 3)
 

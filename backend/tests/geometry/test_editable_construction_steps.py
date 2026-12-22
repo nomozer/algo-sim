@@ -773,3 +773,121 @@ def test_live_circumsphere_sample_step_edit_roles_valid_change_and_rejected_edit
     bad_body = bad.json()
     assert bad_body["status"] == "rolled_back" and bad_body["draft_preserved"] is True
     assert bad_body["preserved_scene_digest"] == body["after_scene_digest"]
+
+
+# ── Marks carried through an edit ─────────────────────────────────────────────
+
+
+def _false_marks(scene: dict) -> list[str]:
+    """Every drawn tick or right-angle sign that the scene's own coordinates contradict (own arithmetic, no kernel)."""
+    from fractions import Fraction
+
+    def vec(raw):
+        return [Fraction(str(x)) for x in raw]
+
+    gram = [vec(row) for row in scene.get("chart_metric") or ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+    by_id = {o["id"]: o for o in scene["objects"]}
+    at = {oid: vec(o["xyz"]) for oid, o in by_id.items() if o.get("type") == "point3"}
+    first_step = {oid: st["step_index"] for st in reversed(scene["formation"]["steps"]) for oid in st.get("created_ids") or ()}
+
+    def dot(u, v):
+        return sum(u[i] * gram[i][j] * v[j] for i in range(3) for j in range(3))
+
+    def minus(p, q):
+        return [x - y for x, y in zip(p, q)]
+
+    bad = []
+    for mark in scene.get("equal_segment_marks") or ():
+        mid, a, b = mark["midpoint_id"], mark["endpoint_a_id"], mark["endpoint_b_id"]
+        if [vec(mark["point_a"]), vec(mark["midpoint"]), vec(mark["point_b"])] != [at[a], at[mid], at[b]]:
+            bad.append(f"ticks of {mid}: not where {a}{mid}{b} is")
+        elif minus(at[a], at[mid]) != minus(at[mid], at[b]):
+            bad.append(f"ticks of {mid}: {a}{mid} != {mid}{b}")
+        if mark["step_index"] != first_step.get(mid, mark["step_index"]):
+            bad.append(f"ticks of {mid}: step {mark['step_index']} but {mid} is drawn at {first_step[mid]}")
+    for oid, obj in by_id.items():
+        sign = obj.get("perpendicular_witness")
+        for part in (sign, (sign or {}).get("second")):
+            if not part:
+                continue
+            foot, marker, on = vec(part["foot"]), part.get("marker"), by_id.get(part.get("on"))
+            if part.get("foot_id") in at and at[part["foot_id"]] != foot:
+                bad.append(f"sign of {oid}: foot is not at {part['foot_id']}")
+            if marker and dot(vec(marker["u"]), vec(marker["v"])) != 0:
+                bad.append(f"sign of {oid}: arms are not perpendicular")
+            if marker and part.get("from") in at and minus(at[part["from"]], foot) != vec(marker["v"]):
+                bad.append(f"sign of {oid}: arm does not reach {part['from']}")
+            if on is not None and on["type"] == "plane3":
+                covector = vec(on["normal"])
+                tangents = [marker["u"]] if marker else []
+                offsets = [minus(foot, vec(on["point"])), *(vec(t) for t in [*tangents, *(part.get("plane_directions") or ())])]
+                if any(sum(n * d for n, d in zip(covector, off)) != 0 for off in offsets):
+                    bad.append(f"sign of {oid}: does not lie in {on['id']}")
+    return bad
+
+
+def _route_d_plans(text: str, monkeypatch) -> list[dict]:
+    """Scenes the live pipeline serves for `text`, one per construction plan; Model 1 is not involved."""
+    from app.ai import local_slm_extractor as LSE
+    from app.ai.adaptive_input_router import route_text_input_local_slm
+
+    monkeypatch.setattr(LSE, "run_local_slm_extraction", lambda *_a, **_k: pytest.fail("Model 1 must not be called"))
+    out = route_text_input_local_slm(text, closure_mode=LSE.V9_CLOSURE_MODE, normalizer_version="v4", runtime=None, allow_download=False)
+    envelope = out.response["envelope"]
+    return [p["scene3d"] for p in envelope.get("alternative_plans") or [envelope]]
+
+
+def _edit(scene: dict, oid: str, text: str) -> dict:
+    step = next(ev for ev in scene["events"] if ev.get("object") == oid or oid in (ev.get("objects") or ()))
+    return execute_step_edit(scene3d=copy.deepcopy(scene), step_id=oid, step_index=step["step_index"],
+                             previous_instruction=step.get("learner_text") or "", edited_instruction=text, target_ids=[oid])["scene3d"]
+
+
+def _tick_ends(scene: dict, mid: str) -> list[set[str]]:
+    return [{m["endpoint_a_id"], m["endpoint_b_id"]} for m in scene.get("equal_segment_marks") or () if m["midpoint_id"] == mid]
+
+
+def test_equal_length_ticks_follow_a_moved_midpoint_and_leave_with_it(advanced_samples_by_id):
+    """M goes from the midpoint of SA to that of AB: the ticks go with it. A point at one third has no equal halves."""
+    section = advanced_samples_by_id["chop-thiet-dien-ba-diem"]["envelope"]["scene3d"]
+    assert _tick_ends(section, "M") and _tick_ends(section, "M") != [{"A", "B"}] and not _false_marks(section)
+    others = [m for m in section["equal_segment_marks"] if m["midpoint_id"] != "M"]
+
+    moved = _edit(section, "M", "Lấy M là trung điểm của đoạn AB")
+    assert _tick_ends(moved, "M") == [{"A", "B"}] and not _false_marks(moved)
+    assert [_tick_ends(moved, m["midpoint_id"]) for m in others] == [_tick_ends(section, m["midpoint_id"]) for m in others]
+
+    cone = advanced_samples_by_id["hinh-non-cat-song-song-day"]["envelope"]["scene3d"]
+    assert _tick_ends(cone, "I")
+    third = _edit(cone, "I", "Lấy I trên đoạn OS sao cho OI = 1/3 OS")
+    assert _tick_ends(third, "I") == [] and not _false_marks(third)
+
+
+def test_right_angle_signs_are_proved_again_after_an_edit(advanced_samples_by_id, monkeypatch):
+    """A sign follows its foot while the relation still holds and goes when the edited plane is no longer at right angles."""
+    sphere = advanced_samples_by_id["mat-cau-cat-mat-phang"]["envelope"]["scene3d"]
+    assert not _false_marks(sphere)
+    kept = _edit(sphere, "H", "Lấy H là trung điểm của đoạn MN")
+    assert not _false_marks(kept)
+
+    _, plan = _route_d_plans(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với (ABCD) và SA = 6. Gọi (S) là mặt cầu "
+        "ngoại tiếp hình chóp S.ABCD. Tính thể tích khối cầu (S).", monkeypatch)
+    assert _find_obj(plan, "bis_S_A")["perpendicular_witness"]["from"] == "A" and not _false_marks(plan)
+    for oid, text in (("M_S_A", "Lấy M là trung điểm của đoạn SB"),
+                      ("bis_S_A", "Xác định trung điểm K của SB, dựng mặt phẳng (α) đi qua K và vuông góc với SB.")):
+        after = _edit(plan, oid, text)
+        assert not _false_marks(after), text
+        assert _find_obj(after, "ax_circ")["perpendicular_witness"] == _find_obj(plan, "ax_circ")["perpendicular_witness"]
+
+
+def test_corners_of_a_cylinder_section_cannot_be_moved_off_it(monkeypatch):
+    """The section of a round solid is not recomputed, so a step that would leave ABB'A' with a wrong corner is refused."""
+    plan = _route_d_plans(
+        "Cho hình trụ có hai đáy có tâm O và O', bán kính đáy bằng 5a và chiều cao bằng 8a. Mặt phẳng (P) song song với trục "
+        "OO' và cách trục OO' một khoảng bằng 3a cắt hình trụ theo thiết diện. Tính diện tích thiết diện.", monkeypatch)[0]
+    drawn = {o["notation"]: o["id"] for o in plan["objects"] if o["type"] == "point3" and o["origin"] == "derived"}
+    assert set(drawn) == {"H", "A", "B", "A'", "B'"}
+    for name, oid in drawn.items():
+        with pytest.raises(StepEditRefusal):
+            _edit(plan, oid, f"Lấy {name} là trung điểm của đoạn OO'")
