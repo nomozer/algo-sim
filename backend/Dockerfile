@@ -34,7 +34,9 @@ LABEL org.algosim.backend.git-sha=$GIT_SHA       org.algosim.backend.build-time=
 
 EXPOSE 8000
 
-RUN addgroup --system app && adduser --system --ingroup app app && chown -R app:app /app
+# `data/vacl_state` phải có sẵn và thuộc `app`: volume đặt tên chép chủ sở hữu của thư mục này, thiếu nó thì volume là
+# của root và VACL không ghi được gì.
+RUN addgroup --system app && adduser --system --ingroup app app && mkdir -p /app/data/vacl_state && chown -R app:app /app
 
 ENV HOME=/tmp
 ENV DEV_RELOAD=0

@@ -1,0 +1,84 @@
+# Production stack for one Linux server (4 vCPU / 4 GB): backend with Model 1, and PostgreSQL 16.
+# Nginx and TLS run on the host in front of it (docs/deployment/nginx.conf). Runbook: docs/deployment/production.md.
+#
+#   docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env up -d
+#
+# This file is used on its own, never merged with docker-compose.yml, which is for development.
+# Required values have no default: a missing one stops the start instead of running with a guess.
+name: axo
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: axo
+      POSTGRES_DB: axo
+      # Letters and digits only, because it is also part of DATABASE_URL: openssl rand -hex 32
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U axo -d axo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    cpus: "0.5"
+    mem_limit: 512m
+    logging: &logs
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  backend:
+    # Built from backend/Dockerfile + backend/Dockerfile.model1; name it by Git SHA or image digest, never `latest`.
+    image: ${AXO_BACKEND_IMAGE:?set AXO_BACKEND_IMAGE}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+    ports:
+      - "127.0.0.1:${AXO_BACKEND_PORT:-8000}:8000"
+    environment:
+      ALGOSIM_ENV: production
+      ALGOSIM_PUBLIC_APP_URL: ${ALGOSIM_PUBLIC_APP_URL:?set ALGOSIM_PUBLIC_APP_URL to the https frontend origin}
+      DATABASE_URL: postgresql+psycopg2://axo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/axo
+      ALGOSIM_OTP_SECRET: ${ALGOSIM_OTP_SECRET:?set ALGOSIM_OTP_SECRET}
+      ALGOSIM_VACL_SECRET: ${ALGOSIM_VACL_SECRET:?set ALGOSIM_VACL_SECRET}
+      COOKIE_SECURE: "1"
+      # Host Nginx reaches the container through the bridge gateway below; nobody else may set a client address.
+      TRUST_PROXY_HEADERS: "1"
+      UVICORN_FORWARDED_ALLOW_IPS: 172.30.87.1
+      HYBRID_ROUTE_MODE: local-only-scoped
+      VACL_MODE: ${VACL_MODE:-isolated_test}
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-false}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    volumes:
+      # Folder holding the one GGUF file; its size and SHA-256 are checked before the first answer.
+      - ${AXO_MODEL1_DIR:?set AXO_MODEL1_DIR to the folder with the GGUF file}:/models:ro
+      - vacl_state:/app/data/vacl_state
+      # Operator tools only (manage_admin.py, cache_clear.py); the image does not carry them.
+      - ./backend/scripts:/app/scripts:ro
+    cpus: "3.5"
+    mem_limit: 3g
+    logging: *logs
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  vacl_state:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.87.0/24
+          gateway: 172.30.87.1
