@@ -278,7 +278,7 @@ function notifyServerCancelStepEdit(
         only_if_uncommitted: Boolean(options?.onlyIfUncommitted),
       }),
     })
-      .then((res) => Boolean(res?.ok))
+      .then(async (res) => Boolean(res?.ok) && (await res.json())?.cancelled === true)
       .catch(() => false);
   } catch {
     // Best-effort cancellation notification; abort signal also fires synchronously

@@ -4141,9 +4141,15 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
     db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
     step_edit_router.purge_owner_in_memory_state(user_scope)
-    step_edit_router.forget_actor_in_vacl(str(uid))
     db.delete(u)
     return target_email, target_name
+
+
+def _forget_in_vacl(user_ids: list[int]) -> None:
+    """VACL has its own store, so this runs only after the main database accepted the deletion."""
+    from app.simulation import step_edit_router
+
+    step_edit_router.forget_actors_in_vacl([str(uid) for uid in user_ids])
 
 
 @router.delete("/admin/users/{user_id}")
@@ -4166,6 +4172,7 @@ def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
             409,
             "Không thể xóa tài khoản vì vẫn còn dữ liệu học tập hoặc bản ghi liên kết trong cơ sở dữ liệu.",
         ) from exc
+    _forget_in_vacl([user_id])
     _USER_EXTRA_META.pop(user_id, None)
     _record_audit_log(
         caller.db,
@@ -4290,6 +4297,7 @@ def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_call
         ) from exc
 
     if body.action == "delete":
+        _forget_in_vacl(processed_ids)
         for uid in processed_ids:
             _USER_EXTRA_META.pop(uid, None)
 

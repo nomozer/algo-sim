@@ -87,6 +87,7 @@ describe("Teacher Step Editor premise-mutation isolation & verified rollback", (
           latest_client_seq: 3,
           scene3d: canonicalScene,
           validation_result: { change_classification: "PREMISE_MUTATING_EXPLORATORY" },
+          cancelled: true, // the same body answers the undo request
         }),
       })),
     );
@@ -194,7 +195,7 @@ describe("Teacher Step Editor premise-mutation isolation & verified rollback", (
   it("isolates a premise change even when the answer was lost and the edit is recovered from the session state", async () => {
     const scene = makeMinimalValidScene();
     const state = stateAfterLostAnswer({ user_acceptance_status: "EXPLORATORY_PREMISE_MUTATED", dataset_eligibility: "INELIGIBLE_PREMISE_MUTATED" }, scene);
-    const res = await submitTo((url) => (url.endsWith("/steps/edit") ? null : { ok: true, body: url.endsWith("/state") ? state : {} }), scene);
+    const res = await submitTo((url) => (url.endsWith("/steps/edit") ? null : { ok: true, body: url.endsWith("/state") ? state : { cancelled: true } }), scene);
 
     expect(res).toMatchObject({ status: "rolled_back", error_code: "PREMISE_MUTATED_ISOLATED" });
     expect(calledUrls().at(-1)).toBe("/api/simulation/steps/cancel");
@@ -212,10 +213,13 @@ describe("Teacher Step Editor premise-mutation isolation & verified rollback", (
     });
   });
 
-  it("tries again to undo a premise change on the server and says so when it could not", async () => {
+  it.each([
+    ["the request fails", { ok: false, body: {} }],
+    ["the server answers that it kept the edit", { ok: true, body: { cancelled: false, noop_reason: "SUPERSEDED_BY_NEWER_COMMIT" } }],
+  ])("tries again to undo a premise change on the server and says so when %s", async (_case, undoReply) => {
     const scene = makeMinimalValidScene();
     const committed = { status: "committed", feedback_status: "EXPLORATORY_PREMISE_MUTATED", scene3d: scene };
-    const res = await submitTo((url) => (url.endsWith("/steps/edit") ? { ok: true, body: committed } : { ok: false, body: {} }), scene);
+    const res = await submitTo((url) => (url.endsWith("/steps/edit") ? { ok: true, body: committed } : undoReply), scene);
 
     expect(calledUrls().slice(1)).toEqual(["/api/simulation/steps/cancel", "/api/simulation/steps/cancel"]);
     expect(res).toMatchObject({ status: "rolled_back", error_code: "PREMISE_MUTATED_ISOLATED" });

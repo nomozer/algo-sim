@@ -224,26 +224,27 @@ def _withdraw_from_vacl(feedback_id: str, reason: str) -> None:
         _log.warning("VACL withdrawal (%s) postponed to the next cycle", reason, exc_info=True)
 
 
-def forget_actor_in_vacl(actor_id: str) -> None:
-    """Called when an account is deleted; a storage problem here must not keep the account alive."""
+def forget_actors_in_vacl(actor_ids: list[str]) -> None:
+    """Called once accounts are deleted; a storage problem here must not bring them back."""
     if resolve_vacl_mode() == "off":
         return
     try:
-        get_vacl_runtime().withdraw_actor_feedback(actor_id)
+        get_vacl_runtime().withdraw_actors(actor_ids)
     except Exception:
-        _log.warning("VACL withdrawal of a deleted account postponed to the next cycle", exc_info=True)
+        _log.warning("VACL withdrawal of deleted accounts postponed to the next cycle", exc_info=True)
 
 
 def _withdraw_feedback_that_no_longer_stands(db: Session) -> None:
-    """Undone, rejected, replaced and deleted edits must not be trained on, even if VACL was off at the time."""
+    """Undone, rejected, replaced and deleted edits must not be trained on, even if VACL was off at the time.
+
+    Teachers go on saving while this runs. An edit reaches the main database before VACL, so VACL is read first:
+    everything it lists must then be found.
+    """
+    runtime = get_vacl_runtime()
+    standing = runtime.curator.standing_feedback()
+    db.rollback()  # nothing is pending; the second check of a cycle needs a fresh view
     fb, rev = VerifiedStepFeedbackRecord, StepEditRevisionRecord
     step = (rev.owner_scope, rev.session_id, rev.step_id)
-    newest = {
-        tuple(row[:3]): row[3]
-        for row in db.execute(
-            select(*step, func.max(rev.version_number)).where(rev.execution_status == "COMMITTED").group_by(*step)
-        )
-    }
     known = {
         row[0]: row[1:]
         for row in db.execute(
@@ -252,26 +253,30 @@ def _withdraw_feedback_that_no_longer_stands(db: Session) -> None:
             )
         )
     }
+    newest = {
+        tuple(row[:3]): row[3]
+        for row in db.execute(
+            select(*step, func.max(rev.version_number)).where(rev.execution_status == "COMMITTED").group_by(*step)
+        )
+    }
     accounts = set().union(*(actor_digests(str(user_id)) for user_id in db.scalars(select(User.id))))
-    runtime = get_vacl_runtime()
-    for feedback_id, source_kind, actor in runtime.curator.standing_feedback():
-        if actor not in accounts:
-            reason = "ACCOUNT_DELETED"
-        elif source_kind != "live_step_edit_router":
-            continue
-        elif feedback_id not in known:
-            reason = "FEEDBACK_DELETED"
+    reasons: dict[str, str] = {}
+    for feedback_id, source_kind, actor in standing:
+        if source_kind != "live_step_edit_router":
+            if actor not in accounts:  # deleted, or recorded under another signing secret
+                reasons[feedback_id] = "SENDER_UNKNOWN"
+        elif feedback_id not in known:  # its account was deleted
+            reasons[feedback_id] = "FEEDBACK_DELETED"
         else:
             accepted, executed, version, *edited_step = known[feedback_id]
             if executed != "COMMITTED":
-                reason = "EDIT_CANCELLED"
+                reasons[feedback_id] = "EDIT_CANCELLED"
             elif accepted == "REJECTED":
-                reason = "REVIEW_REJECTED"
-            elif newest[tuple(edited_step)] > version:
-                reason = "SUPERSEDED_IN_SESSION"
-            else:
-                continue
-        runtime.revoke_feedback(feedback_id, reason=reason)
+                reasons[feedback_id] = "REVIEW_REJECTED"
+            elif newest.get(tuple(edited_step), version) > version:
+                reasons[feedback_id] = "SUPERSEDED_IN_SESSION"
+    if reasons:
+        runtime.withdraw(reasons)
 
 
 def _require_step_editor_actor(
@@ -391,7 +396,6 @@ class VaclB7bEditFeedbackRequest(BaseModel):
     raw_facts_payload: dict[str, Any]
     step_id: str | None = Field(default=None, max_length=80)
     edited_instruction: str = Field(..., min_length=1, max_length=4000)
-    structural_family: str = Field(default="polyhedral", max_length=64)
     revision_id: str = Field(default="rev-1", max_length=64)
     client_payload: dict[str, Any] | None = None
 
@@ -1516,7 +1520,6 @@ def vacl_b7b_edit_feedback_endpoint(
         edited_instruction=req.edited_instruction,
         actor_role=actor.role,
         actor_id=str(actor.id),
-        structural_family=req.structural_family,
         revision_id=req.revision_id,
         client_payload=req.client_payload,
     )
@@ -1540,8 +1543,8 @@ def vacl_run_cycle_endpoint(
     _require_vacl_admin(db, algosim_session)
     if resolve_vacl_mode() == "off":
         raise HTTPException(status_code=503, detail="VACL đang ở trạng thái tắt (VACL_MODE=off).")
-    _withdraw_feedback_that_no_longer_stands(db)
     res = get_vacl_runtime().run_improvement_cycle(
+        recheck_feedback=lambda: _withdraw_feedback_that_no_longer_stands(db),
         epochs=req.epochs,
         lr=req.lr,
         anchor_lambda=req.anchor_lambda,

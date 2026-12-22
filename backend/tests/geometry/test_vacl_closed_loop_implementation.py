@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -497,7 +498,7 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
     # Neither side is learned while they contradict each other; the conflict ends when one side is withdrawn
     assert ps.sample_id not in {s.sample_id for s in curator.list_eligible_samples()}
     assert "ps_rev_conflict" not in {s.sample_id for s in curator.list_eligible_samples()}
-    curator.withdraw_feedback(out_other.raw_event.feedback_id, "EDIT_CANCELLED")
+    curator.withdraw_feedback({out_other.raw_event.feedback_id: "EDIT_CANCELLED"})
     assert ps.sample_id in {s.sample_id for s in curator.list_eligible_samples()}
 
     # Protected holdout match by ID or text hash
@@ -851,10 +852,37 @@ def test_the_same_feedback_is_not_promoted_twice(live_runtime, monkeypatch):
     assert (again["executed"], again["reason"]) == (False, "NO_NEW_FEEDBACK_SINCE_PROMOTION")
 
 
-@pytest.mark.parametrize("ending", ["rejected", "cancelled_while_off", "edited_again", "account_deleted", "account_deleted_while_off"])
-def test_feedback_that_no_longer_stands_is_never_trained_on(api, monkeypatch, tmp_path, ending):  # noqa: F811
+def test_a_model_trained_on_withdrawn_feedback_does_not_stay_active(live_runtime, monkeypatch):
+    first = _submit_model2_step_edit(live_runtime)
+    _force_gate_open(monkeypatch)
+    promoted = live_runtime.run_improvement_cycle(epochs=1, allow_promote=True)
+    assert promoted["promoted_in_isolated_registry"] is True
+    live_runtime.revoke_feedback(first["feedback_id"])
+    second = _submit_model2_step_edit(live_runtime, teacher="t2")
+    cycle = live_runtime.run_improvement_cycle(epochs=1)
+    assert cycle["eligible_feedback_ids"] == [second["feedback_id"]]
+    assert cycle["train_receipt"]["parent_weights_sha256"] == FROZEN_REL98_WEIGHTS_SHA256
+    assert cycle["active_entry_id_after"] == "entry_research_baseline_rel98"
+
+
+def test_withdrawing_much_feedback_is_one_step_and_touches_only_its_problems(live_runtime, monkeypatch):
+    for i in range(6):
+        _submit_model2_step_edit(live_runtime, feedback_id=f"fb_many_{i}", revision_id=f"rev-many-{i}")
+    other = _submit_model2_step_edit(live_runtime, teacher="t2")
+    live_runtime.extract_pending_live_samples()
+    settled: list[set[str]] = []
+    real = VACLCuratorStore._settle_samples
+    monkeypatch.setattr(VACLCuratorStore, "_settle_samples", lambda self, conn, groups: (settled.append(set(groups)), real(self, conn, groups))[1])
+    live_runtime.withdraw_actors(["t1"])
+    assert len(settled) == 1 and len(settled[0]) == 1
+    assert {s.feedback_id for s in live_runtime.curator.list_eligible_samples()} == {other["feedback_id"]}
+
+
+@pytest.fixture()
+def live_api(api, monkeypatch, tmp_path):  # noqa: F811
+    """A teacher and an administrator on the real API, and the teacher's edit of one step."""
     from app.accounts import router as accounts_router, service as accounts_service
-    from app.simulation.construction.vacl.runtime import get_vacl_runtime, reset_vacl_runtime_cache
+    from app.simulation.construction.vacl.runtime import reset_vacl_runtime_cache
 
     monkeypatch.delenv("VACL_MODE", raising=False)
     monkeypatch.setenv("AXO_VACL_STATE_DIR", str(tmp_path / "vacl_state"))
@@ -866,7 +894,8 @@ def test_feedback_that_no_longer_stands_is_never_trained_on(api, monkeypatch, tm
     teacher, admin = new_client(api), new_client(api)
     who = register(teacher, email="teacher@example.test", name="Giáo viên", role="teacher", teacher_code="MA-GIAO-VIEN-TEST")
     assert login(admin, email="admin@example.test").status_code == 200
-    session = f"vacl-{ending}"
+
+    session = f"vacl-{tmp_path.name}"  # the router remembers cancelled requests of a session in memory
 
     def edit(text: str, request_id: str) -> dict[str, Any]:
         sent = teacher.post("/api/simulation/steps/edit", json={
@@ -876,6 +905,83 @@ def test_feedback_that_no_longer_stands_is_never_trained_on(api, monkeypatch, tm
         assert sent.status_code == 200, sent.text
         return sent.json()
 
+    yield SimpleNamespace(teacher=teacher, admin=admin, teacher_id=who.json()["user"]["id"], session=session, edit=edit)
+    reset_vacl_runtime_cache()
+
+
+def test_an_edit_replaced_while_its_model_is_evaluated_is_not_promoted(live_api, monkeypatch):
+    live_api.edit("Lấy M là trung điểm của đoạn SB", "r1")
+    _force_gate_open(monkeypatch, lambda: live_api.edit("Lấy M là trung điểm của đoạn SA", "r2"))
+    cycle = live_api.admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 1, "allow_promote": True})
+    assert cycle.status_code == 200, cycle.text
+    assert (cycle.json()["promoted_in_isolated_registry"], cycle.json()["lifecycle_decision"]["reason"]) == (
+        False, "FEEDBACK_CHANGED_DURING_CYCLE")
+
+
+def test_an_edit_saved_while_a_cycle_checks_the_older_ones_is_kept(live_api, monkeypatch):
+    from app.simulation import step_edit_router
+    from app.simulation.construction.vacl.runtime import get_vacl_runtime
+
+    saved: list[dict[str, Any]] = []
+    real = step_edit_router.actor_digests
+
+    def _during_the_check(actor_id: str) -> set[str]:
+        if not saved:
+            saved.append({})  # the edit itself must not come back here
+            saved[0] = live_api.edit("Lấy M là trung điểm của đoạn SB", "r1")
+        return real(actor_id)
+
+    monkeypatch.setattr(step_edit_router, "actor_digests", _during_the_check)
+    live_api.admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 1})
+    assert saved and _eligible(get_vacl_runtime(), saved[0]["feedback_id"])
+
+
+def test_a_new_signing_secret_does_not_erase_what_teachers_sent(live_api, monkeypatch):
+    """Without a fixed secret every restart of a development server has a new one."""
+    from app.simulation.construction.vacl.runtime import reset_vacl_runtime_cache
+
+    sent = live_api.edit("Lấy M là trung điểm của đoạn SB", "r1")
+    monkeypatch.setenv("ALGOSIM_VACL_SECRET", "vacl-live-test-hmac-secret-v2")
+    reset_vacl_runtime_cache()
+    cycle = live_api.admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 1})
+    assert cycle.status_code == 200, cycle.text
+    assert cycle.json()["eligible_feedback_ids"] == [sent["feedback_id"]]
+
+
+@pytest.mark.parametrize("bulk", [False, True])
+def test_an_account_that_could_not_be_deleted_keeps_its_feedback(live_api, bulk):
+    from sqlalchemy import event
+    from sqlalchemy.exc import IntegrityError
+    from sqlalchemy.orm import Session
+
+    from app.persistence.classroom_models import User
+    from app.simulation.construction.vacl.runtime import get_vacl_runtime
+
+    sent = live_api.edit("Lấy M là trung điểm của đoạn SB", "r1")
+
+    def _still_linked(session, *_):
+        if any(isinstance(row, User) for row in session.deleted):
+            raise IntegrityError("DELETE FROM users", {}, Exception("still linked"))
+
+    event.listen(Session, "before_flush", _still_linked)
+    try:
+        refused = (
+            live_api.admin.post("/api/admin/users/bulk", json={"action": "delete", "userIds": [live_api.teacher_id]})
+            if bulk
+            else live_api.admin.delete(f"/api/admin/users/{live_api.teacher_id}")
+        )
+    finally:
+        event.remove(Session, "before_flush", _still_linked)
+    assert refused.status_code == 409, refused.text
+    assert live_api.teacher.get("/api/auth/me").status_code == 200
+    assert _eligible(get_vacl_runtime(), sent["feedback_id"])
+
+
+@pytest.mark.parametrize("ending", ["rejected", "cancelled_while_off", "edited_again", "account_deleted", "account_deleted_while_off"])
+def test_feedback_that_no_longer_stands_is_never_trained_on(live_api, monkeypatch, ending):
+    from app.simulation.construction.vacl.runtime import get_vacl_runtime
+
+    teacher, admin, edit = live_api.teacher, live_api.admin, live_api.edit
     first = edit("Lấy M là trung điểm của đoạn SB", "r1")
     assert first["vacl_ingestion"]["training_extraction"] == "PENDING"
     approve = f"/api/simulation/feedback/{first['feedback_id']}/approve"
@@ -883,7 +989,7 @@ def test_feedback_that_no_longer_stands_is_never_trained_on(api, monkeypatch, tm
         assert admin.post(approve, json={"approved": False}).status_code == 200
     elif ending == "cancelled_while_off":
         monkeypatch.setenv("VACL_MODE", "off")
-        assert teacher.post("/api/simulation/steps/cancel", json={"session_id": session, "client_request_id": "r1"}).json()["rolled_back_commit"]
+        assert teacher.post("/api/simulation/steps/cancel", json={"session_id": live_api.session, "client_request_id": "r1"}).json()["rolled_back_commit"]
         monkeypatch.delenv("VACL_MODE")
         assert admin.post(approve, json={"approved": True, "promote_to_training": True}).status_code == 422
     elif ending == "edited_again":
@@ -893,10 +999,10 @@ def test_feedback_that_no_longer_stands_is_never_trained_on(api, monkeypatch, tm
             conn.execute("UPDATE raw_feedback_events SET source_kind = 'b7b_step_edit'")
             conn.commit()
         monkeypatch.setenv("VACL_MODE", "off")
-        assert admin.delete(f"/api/admin/users/{who.json()['user']['id']}").status_code == 200
+        assert admin.delete(f"/api/admin/users/{live_api.teacher_id}").status_code == 200
         monkeypatch.delenv("VACL_MODE")
     else:
-        assert admin.delete(f"/api/admin/users/{who.json()['user']['id']}").status_code == 200
+        assert admin.delete(f"/api/admin/users/{live_api.teacher_id}").status_code == 200
         with get_vacl_runtime().curator._connect() as conn:  # gone at once, not at the next cycle
             assert conn.execute("SELECT COUNT(*) FROM live_edit_sources WHERE problem_text != ''").fetchone()[0] == 0
 
@@ -904,7 +1010,6 @@ def test_feedback_that_no_longer_stands_is_never_trained_on(api, monkeypatch, tm
     assert (cycle.status_code, cycle.json()["detail"]) == (422, "NO_ELIGIBLE_PREFERENCE_SAMPLES")
     with get_vacl_runtime().curator._connect() as conn:
         assert conn.execute("SELECT COUNT(*) FROM live_edit_sources WHERE problem_text != ''").fetchone()[0] == 0
-    reset_vacl_runtime_cache()
 
 
 def test_a_teacher_never_waits_for_a_running_training_cycle(live_runtime):
@@ -1105,6 +1210,10 @@ def test_d1_d2_d3_lifecycle_pinning_cache_identity_and_all_9_rollbacks(tmp_path:
             res = rt.check_active_integrity_or_rollback(p95_latency_ms=3000.0, max_latency_ms=500.0, contended_host=False)
         elif trig == "INTERRUPTED_PROMOTION_RECOVERY":
             res = rt.check_active_integrity_or_rollback(interrupted_promotion=True)
+        elif trig == "TRAINING_FEEDBACK_WITHDRAWN":
+            assert [row["model_entry_id"] for row in rt.active_lineage()] == ["cand_x"]
+            res = rt.auto_rollback(trigger_code=trig, detail="")
+            assert rt.active_lineage() == []
         else:
             raise AssertionError(trig)
 

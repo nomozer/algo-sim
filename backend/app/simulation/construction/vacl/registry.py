@@ -28,6 +28,7 @@ ROLLBACK_TRIGGER_CODES: tuple[str, ...] = (
     "LATENCY_BREACH",
     "INTERRUPTED_PROMOTION_RECOVERY",
     "CORRUPTED_ACTIVE_POINTER",
+    "TRAINING_FEEDBACK_WITHDRAWN",
 )
 
 
@@ -268,6 +269,16 @@ class IsolatedModelRegistry:
             self._write_pointer_atomic(state_row, self._entry_dict(conn, base_id))
             conn.commit()
             return state_row
+
+    def active_lineage(self) -> list[dict[str, Any]]:
+        """The active model and every model it was trained from, up to the research baseline, which is left out."""
+        with self._connect() as conn:
+            state = conn.execute("SELECT active_entry_id, research_baseline_entry_id FROM registry_state WHERE id = 1").fetchone()
+            entry_id, lineage = state["active_entry_id"], []
+            while entry_id and entry_id != state["research_baseline_entry_id"]:
+                lineage.append(self._entry_dict(conn, entry_id))
+                entry_id = lineage[-1]["parent_model_entry_id"]
+        return lineage
 
     def status_snapshot(self) -> dict[str, Any]:
         with self._connect() as conn:

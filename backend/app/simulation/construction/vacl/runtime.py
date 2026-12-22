@@ -29,7 +29,7 @@ import shutil
 import tempfile
 import threading
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, Callable
 import uuid
 
 from .. import policy as P
@@ -236,6 +236,11 @@ def actor_digests(actor_id: str) -> set[str]:
 def _method_identity(intent: dict[str, Any] | None, text: str) -> str:
     """The parsed construction, or the wording itself when the step was not parsed."""
     return construction_method_key(intent) or f"text:{normalize_vi_text_key(text)}"
+
+
+def _structural_family(verified_facts: dict[str, Any]) -> str:
+    """Training weighs a family down as it fills up, so its name comes from facts the Source Gate checked."""
+    return str(((verified_facts.get("solids") or [{}])[0]).get("solid_type") or "polyhedral")
 
 
 def _file_sha256(path: Path) -> str:
@@ -501,15 +506,28 @@ class VACLRuntimeService:
 
     def revoke_feedback(self, feedback_id: str, *, reason: str = "EDIT_CANCELLED") -> bool:
         """Withdraw one submission: the teacher undid it, a reviewer rejected it, or its account is gone."""
-        with self._lock:
-            return self.curator.withdraw_feedback(feedback_id, reason)
+        return bool(self.withdraw({feedback_id: reason}))
 
-    def withdraw_actor_feedback(self, actor_id: str) -> None:
-        """Withdraw everything one deleted account sent, on either intake path."""
-        digests = actor_digests(actor_id)
-        for feedback_id, _source, actor in self.curator.standing_feedback():
-            if actor in digests:
-                self.revoke_feedback(feedback_id, reason="ACCOUNT_DELETED")
+    def withdraw(self, reasons: dict[str, str]) -> int:
+        with self._lock:
+            return self.curator.withdraw_feedback(reasons)
+
+    def withdraw_actors(self, actor_ids: list[str]) -> None:
+        """Withdraw everything deleted accounts sent, on either intake path."""
+        digests = set().union(*map(actor_digests, actor_ids))
+        self.withdraw({row[0]: "ACCOUNT_DELETED" for row in self.curator.standing_feedback() if row[2] in digests})
+
+    def _drop_models_trained_on_withdrawn_feedback(self) -> None:
+        """What a withdrawn edit taught must neither stay active nor be passed on to the next model."""
+        standing = {row[0] for row in self.curator.standing_feedback()}
+
+        def learned_from_withdrawn(entry: dict[str, Any]) -> bool:
+            artifact = json.loads(Path(entry["artifact_path"]).read_text(encoding="utf-8"))
+            snapshot = self.curator.get_snapshot(str(artifact.get("snapshot_id")))
+            return snapshot is not None and not standing.issuperset(snapshot.eligible_feedback_ids)
+
+        while any(map(learned_from_withdrawn, self.registry.active_lineage())):
+            self.rollback_active(trigger_code="TRAINING_FEEDBACK_WITHDRAWN", detail="Feedback this model learned from was withdrawn.")
 
     def ingest_live_step_edit(
         self,
@@ -846,7 +864,7 @@ class VACLRuntimeService:
             ctx = build_edit_context_from_plan_result(
                 problem_id=row["problem_id"],
                 problem_text=text,
-                structural_family=str(((parsed.payload.get("solids") or [{}])[0]).get("solid_type") or "polyhedral"),
+                structural_family=_structural_family(parsed.payload),
                 frame=bridged.frame,
                 goal_specs=bridged.goal_specs,
                 plan_result=SimpleNamespace(status=planned.status, best_plan=plan),
@@ -887,7 +905,6 @@ class VACLRuntimeService:
         edited_instruction: str,
         actor_role: str,
         actor_id: str,
-        structural_family: str = "polyhedral",
         revision_id: str = "rev-1",
         client_payload: dict[str, Any] | None = None,
         explicit_mode: str | None = None,
@@ -1006,7 +1023,7 @@ class VACLRuntimeService:
         ctx = build_edit_context_from_plan_result(
             problem_id=problem_id,
             problem_text=problem_text,
-            structural_family=structural_family,
+            structural_family=_structural_family(raw_facts_payload),
             frame=bridge_res.frame,
             goal_specs=bridge_res.goal_specs,
             plan_result=plan_res,
@@ -1091,16 +1108,21 @@ class VACLRuntimeService:
         eval_policy: PreregisteredEvaluationPolicy | None = None,
         explicit_mode: str | None = None,
         host_contended: bool = True,
+        recheck_feedback: Callable[[], None] = lambda: None,
     ) -> dict[str, Any]:
         """Train a 98D candidate on verified curated feedback, evaluate vs champion on disjoint cohorts, and promote ONLY if all gates pass.
 
         Uses `_cycle_lock` so training & multi-family evaluation never block concurrent live teacher step edits.
+        `recheck_feedback` withdraws what no longer stands in the main database; it runs before training and again before
+        the decision, because teachers go on editing meanwhile.
         """
         mode = resolve_vacl_mode(explicit_mode)
         if mode == "off":
             return {"executed": False, "vacl_mode": "off", "reason": "VACL_MODE_OFF"}
 
         with self._cycle_lock:
+            recheck_feedback()
+            self._drop_models_trained_on_withdrawn_feedback()
             self.extract_pending_live_samples()
             with self._lock:
                 samples = self.curator.list_eligible_samples()
@@ -1207,6 +1229,7 @@ class VACLRuntimeService:
                 host_contended=host_contended,
             )
 
+            recheck_feedback()
             with self._lock:
                 promoted = False
                 # Teachers and the admin were free to act while the candidate was trained and evaluated

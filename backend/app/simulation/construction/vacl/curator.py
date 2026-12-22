@@ -149,6 +149,10 @@ class VACLCuratorStore:
                     payload_json TEXT NOT NULL,
                     created_at_utc TEXT NOT NULL
                 );
+                CREATE INDEX IF NOT EXISTS ix_verified_feedback ON verified_correction_records (feedback_id);
+                CREATE INDEX IF NOT EXISTS ix_receipts_feedback ON eligibility_receipts (feedback_id);
+                CREATE INDEX IF NOT EXISTS ix_samples_feedback ON preference_samples (feedback_id);
+                CREATE INDEX IF NOT EXISTS ix_samples_group ON preference_samples (problem_group_key);
                 """
             )
             conn.commit()
@@ -370,19 +374,22 @@ class VACLCuratorStore:
             )
         }
 
-    def _settle_samples(self, conn: sqlite3.Connection) -> None:
-        """Derive which samples count from the feedback that still stands: one per action pair, none while two contradict.
-
-        ponytail: reads every sample on each change; limit it to one problem group if the store outgrows a few 10k rows.
-        """
-        rows = conn.execute(
-            """
-            SELECT s.sample_id, s.feedback_id, s.problem_group_key, s.state_sig, s.preferred_action_id, s.comparison_action_id,
-                   s.curation_status, e.eligible, e.exclusion_reason
-            FROM preference_samples s JOIN eligibility_receipts e ON e.feedback_id = s.feedback_id
-            ORDER BY s.rowid
-            """
-        ).fetchall()
+    def _settle_samples(self, conn: sqlite3.Connection, groups: set[str]) -> None:
+        """Derive which samples of these problems count from the feedback that still stands: one per action pair, none
+        while two contradict."""
+        rows = [
+            row
+            for group in sorted(groups)
+            for row in conn.execute(
+                """
+                SELECT s.sample_id, s.feedback_id, s.problem_group_key, s.state_sig, s.preferred_action_id, s.comparison_action_id,
+                       s.curation_status, e.eligible, e.exclusion_reason
+                FROM preference_samples s JOIN eligibility_receipts e ON e.feedback_id = s.feedback_id
+                WHERE s.problem_group_key = ? ORDER BY s.rowid
+                """,
+                (group,),
+            )
+        ]
         first: dict[tuple[str, ...], str] = {}
         for row in rows:
             if row["eligible"]:
@@ -414,20 +421,27 @@ class VACLCuratorStore:
                     payload={"sample_id": row["sample_id"], "conflicting_sample_id": opposite},
                 )
 
-    def withdraw_feedback(self, feedback_id: str, reason: str) -> bool:
-        """Take one submission out: its samples, the conflicts and duplicates it caused, and its stored problem text."""
+    def withdraw_feedback(self, reasons: dict[str, str]) -> int:
+        """Take submissions out, each for its own reason: their samples, the conflicts and duplicates they caused, and
+        their stored problem texts. Returns how many were found."""
+        found, groups = 0, set()
         with self._connect() as conn:
-            found = conn.execute(
-                "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'INELIGIBLE', exclusion_reason = ? WHERE feedback_id = ?",
-                (reason, feedback_id),
-            ).rowcount
-            conn.execute(
-                "UPDATE live_edit_sources SET problem_text = '', extraction_status = 'WITHDRAWN', extraction_detail = ? WHERE feedback_id = ?",
-                (reason, feedback_id),
-            )
-            self._settle_samples(conn)
+            for feedback_id, reason in reasons.items():
+                found += conn.execute(
+                    "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'INELIGIBLE', exclusion_reason = ? WHERE feedback_id = ?",
+                    (reason, feedback_id),
+                ).rowcount
+                conn.execute(
+                    "UPDATE live_edit_sources SET problem_text = '', extraction_status = 'WITHDRAWN', extraction_detail = ? WHERE feedback_id = ?",
+                    (reason, feedback_id),
+                )
+                groups.update(
+                    row[0]
+                    for row in conn.execute("SELECT problem_group_key FROM preference_samples WHERE feedback_id = ?", (feedback_id,))
+                )
+            self._settle_samples(conn, groups)
             conn.commit()
-        return bool(found)
+        return found
 
     def standing_feedback(self) -> list[tuple[str, str, str]]:
         """Feedback that training may still use: (feedback_id, source_kind, actor_digest)."""
@@ -477,7 +491,7 @@ class VACLCuratorStore:
                     ps.created_at_utc,
                 ),
             )
-        self._settle_samples(conn)
+        self._settle_samples(conn, {ps.problem_group_key for ps in preference_samples})
         return quarantined_ids
 
     def pending_live_edits(self) -> list[dict[str, Any]]:
