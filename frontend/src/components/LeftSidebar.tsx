@@ -1072,6 +1072,8 @@ export function LeftSidebar() {
       historyStore.clearDraftText();
       clearRegisteredDraftAttachments();
     }
+    // A guest who opened a sample directly would otherwise be sent to the landing page, which has no input box.
+    curState.setGuestEnteredApp(true);
     goHome();
     closeMobileIfOpen();
     if (typeof window !== "undefined") {
