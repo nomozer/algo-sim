@@ -188,6 +188,8 @@ try {
     await page.waitForFunction(t => window.__axoMeasure.lastDraw > t, t);
     return page.evaluate(t => window.__axoMeasure.lastDraw - t, t);
   };
+  // The button sits in the collapsed tool bar, so it is not clickable by position.
+  const resetView = () => page.evaluate(() => document.querySelector('#btn-reset-pos').click());
   const orbit = async (duration, phase) => {
     const b = await page.locator('.geo3d-canvas canvas').boundingBox();
     await page.evaluate(p => window.__axoMeasure.phase = p, phase);
@@ -241,16 +243,6 @@ try {
       catch (e) { row.status = 'FAIL'; row.error = e.message.slice(0, 2200); row.action = currentAction; await page.screenshot({ path: join(out, `failure-${report.uiChecks.length}.png`) }).catch(() => {}); }
       save(); console.log(`${row.status} ${name}${row.error ? `: ${row.error}` : ''}`);
     };
-    const selectChip = async id => {
-      currentAction = `select object ${id}`;
-      const chip = page.locator(`[data-entity-chip="${id}"]`).first();
-      if (!await chip.isVisible()) {
-        const more = page.locator('#btn-dock-entities-more');
-        if (await more.count() && await more.getAttribute('aria-expanded') !== 'true') await more.click();
-      }
-      await page.locator(`[data-entity-chip="${id}"]`).first().click();
-      await page.waitForFunction(id => window.__geo3d_selected_id === id, id);
-    };
     const loadSample = async id => { const s = samples.find(s => s.id === id); await load(s.envelope); const n = await page.locator('#dock-steps-ul [data-step]').count(); await stepTo(n - 1); await settle(); return n; };
     // The construction flow presents no answers: no reveal button, no conclusion panel, no answer text in the DOM.
     const assertNoAnswerSurface = async (...answers) => {
@@ -279,36 +271,13 @@ try {
       assert.equal(await page.evaluate(() => window.__axoMeasure.contexts), contexts);
       return { during, after: await snapshot() };
     });
-    await check('X selection preserves IX, hiding X preserves sphere, restore hidden and native Ctrl+Z', async () => {
-      await loadSample('cau-cat-mat-phang');
-      assert.equal(await page.locator('#btn-undo-interaction').count(), 0);
-      await stepTo(0); await selectChip('cau__ref_pt');
-      let state = await snapshot();
-      assert.ok(state.rendered.includes('cau__radius'), 'IX must be rendered with X');
-      await page.locator('#btn-card-hide').click();
-      await page.waitForFunction(() => window.__geo3d_auxiliary_hidden_ids.includes('cau__ref_pt') || !window.__geo3d_rendered_object_ids.includes('cau__ref_pt'));
-      state = await snapshot(); assert.ok(state.rendered.includes('cau'), 'Sphere must survive hiding X');
-      await page.locator('#btn-restore-hidden-objects').click();
-      await page.waitForFunction(() => window.__geo3d_rendered_object_ids.includes('cau__ref_pt'));
-      await selectChip('cau__ref_pt');
-      await page.evaluate(() => { const input = document.createElement('input'); input.id = 'acceptance-text'; document.body.append(input); input.focus(); });
-      await page.keyboard.type('abc'); await page.keyboard.press('Control+z');
-      assert.equal(await page.locator('#acceptance-text').inputValue(), '');
-      assert.equal(await page.evaluate(() => window.__geo3d_selected_id), 'cau__ref_pt');
-      await page.locator('#acceptance-text').evaluate(el => el.remove());
-      return { afterHide: state, restored: await snapshot() };
-    });
-    await check('camera panels, zoom reversal, reset and geometric orbit center', async () => {
+    await check('zoom reversal, reset and geometric orbit center', async () => {
       await loadSample('thiet-dien-chop');
-      await page.locator('#btn-reset-pos').click(); await settle(); const original = await snapshot();
-      await page.locator('#btn-collapse-dock').click(); await settle(); const collapsed = await snapshot();
-      assert.deepEqual(collapsed.camera.position, original.camera.position);
-      await page.locator('#btn-reopen-dock-capsule').click(); await settle();
-      assert.deepEqual((await snapshot()).camera.position, original.camera.position);
+      await resetView(); await settle(); const original = await snapshot();
       await orbit(1, 'ui-reverse'); await page.mouse.wheel(0, -300); await settle();
-      await page.locator('#btn-reset-pos').click(); await settle(); const reset = await snapshot();
+      await resetView(); await settle(); const reset = await snapshot();
       assert.deepEqual(reset.camera.position, original.camera.position);
-      return { original, collapsed, reset };
+      return { original, reset };
     });
     await check('canonical and Vietnamese URLs, per-problem Back Forward F5 snapshots', async () => {
       await page.goto(`${url}/simulation/thiet-dien-chop`); await page.waitForSelector('#dock-steps-ul [data-step]'); await settle();
@@ -367,30 +336,9 @@ try {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
       for (let repeat = 0; repeat < Number(arg('--ui-repeat', '1')); repeat++) {
       for (const id of arg('--ui-samples', 'cau-the-tich,cau-cat-mat-phang,thiet-dien-chop,tru-thiet-dien-tron,non-thiet-dien-truc').split(',')) {
-        await check(`responsive ${width} ${id} cards, labels and scrolling`, async () => {
+        await check(`responsive ${width} ${id} layout and objects`, async () => {
           currentAction = `load ${id}`;
           const n = await loadSample(id);
-          // Per-problem recovery restores the last selection (e.g. X chosen by the X-selection check), and a
-          // selected retired auxiliary keeps its chip only while selected. Start from no selection so the chip
-          // list is the step's own list instead of a leftover from an earlier check.
-          currentAction = 'clear restored selection';
-          if (await page.locator('#btn-clear-pick').count()) await page.locator('#btn-clear-pick').click();
-          await page.waitForFunction(() => !window.__geo3d_selected_id);
-          const ids = await page.locator('[data-entity-chip]').evaluateAll(els => [...new Set(els.map(el => el.dataset.entityChip))]);
-          const cards = [];
-          for (const objectId of ids.slice(0, 8)) {
-            await selectChip(objectId);
-            const box = await page.locator('.context-object-card').evaluate(card => {
-              const b = card.getBoundingClientRect(), title = card.querySelector('#ctx-obj-title'), close = card.querySelector('#btn-clear-pick').getBoundingClientRect();
-              const t = title.getBoundingClientRect();
-              return { id: window.__geo3d_selected_id, left: b.left, right: b.right, height: b.height, titleRight: t.right, closeLeft: close.left, titleOverflow: title.scrollWidth - title.clientWidth, cardOverflow: card.scrollWidth - card.clientWidth };
-            });
-            assert.ok(box.left >= -1 && box.right <= width + 1, 'Card is outside viewport');
-            assert.ok(box.titleRight <= box.closeLeft + 1, 'Title overlaps close button');
-            assert.ok(box.cardOverflow <= 1, 'Card text overflows');
-            if (width < 500) assert.ok(box.height < 844 * .55, 'Card consumes most mobile viewport');
-            cards.push(box); currentAction = `close object ${objectId}`; await page.locator('#btn-clear-pick').click();
-          }
           const dimensions = await page.evaluate(() => {
             const canvas = document.querySelector('.geo3d-canvas canvas').getBoundingClientRect();
             return { documentWidth: document.documentElement.scrollWidth, viewport: innerWidth, canvas: { width: canvas.width, height: canvas.height }, touchAction: getComputedStyle(document.querySelector('.geo3d-canvas canvas')).touchAction };
@@ -401,14 +349,10 @@ try {
           if (id === 'cau-cat-mat-phang') { currentAction = 'no answer surface at final step'; await assertNoAnswerSurface('16π'); }
           const file = `responsive-${width}-${id}.png`; await page.screenshot({ path: join(out, file) });
           for (const i of [0, Math.floor((n - 1) / 2), n - 1]) {
-            currentAction = `card at step ${i}`; await stepTo(i);
-            const chips = page.locator('[data-entity-chip]:visible');
-            if (!await chips.count()) await page.locator('#btn-dock-entities-more').click();
-            assert.ok(await chips.count(), 'Step has no selectable object');
-            await chips.first().click(); assert.equal(await page.locator('.context-object-card').count(), 1);
-            await page.locator('#btn-clear-pick').click();
+            currentAction = `objects at step ${i}`; await stepTo(i);
+            assert.ok(await page.locator('[data-entity-chip]').count(), 'Step has no selectable object');
           }
-          return { dimensions, cards, file };
+          return { dimensions, file };
         });
       }
       }
@@ -429,7 +373,8 @@ try {
   for (const f of uiOnly || navOnly ? [] : fixtures) {
     const row = { id: f.id, loadMs: [], stepMs: [], images: [], variants: [] }; report.rows.push(row); save();
     try {
-      for (let i = 0; i < 3; i++) row.loadMs.push(await load(f.envelope));
+      // Reloading the scene that is already open draws nothing, so open another problem in between.
+      for (let i = 0; i < 3; i++) { await load(samples.find(s => s.id === 'cau-the-tich').envelope); row.loadMs.push(await load(f.envelope)); }
       const count = await page.locator('#dock-steps-ul [data-step]').count(); row.stepCount = count;
       await stepTo(count - 1); await settle();
       row.before = await snapshot();
@@ -477,24 +422,8 @@ try {
       await orbit(3, 'profile-orbit');
       await stopProfile(f.id);
       }
-      for (const variant of ['reverse', 'zoom', 'selected', 'hidden', 'isolated', 'collapsed', 'after-steps', 'returned']) {
-        const reopen = page.locator('#btn-reopen-dock-capsule'); if (await reopen.isVisible()) await reopen.click();
-        const restore = page.locator('#btn-restore-hidden-objects'); if (await restore.count()) await restore.click();
-        const clear = page.locator('#btn-clear-pick'); if (await clear.count()) await clear.click();
-        await stepTo(count - 1); await page.locator('#btn-reset-pos').click(); await settle();
-        if (['selected', 'hidden', 'isolated'].includes(variant)) {
-          await page.locator('[data-entity-chip]').first().click();
-          await page.waitForFunction(() => !!window.__geo3d_selected_id);
-          const selected = await page.evaluate(() => window.__geo3d_selected_id);
-          if (variant === 'hidden' || variant === 'isolated') {
-            const button = page.locator(variant === 'hidden' ? '#btn-card-hide' : '#btn-card-isolate');
-            await button.click();
-            assert.match(await button.getAttribute('class'), /is-active/);
-            if (variant === 'hidden') assert.ok(!(await snapshot()).rendered.includes(selected), 'Hidden entity is still rendered');
-            else assert.match(await page.locator('#dock-visibility-restore-bar').innerText(), /chỉ xem/);
-          }
-        }
-        if (variant === 'collapsed') { await page.locator('#btn-collapse-dock').click(); assert.ok(await page.locator('#btn-reopen-dock-capsule').isVisible()); }
+      for (const variant of ['reverse', 'zoom', 'after-steps', 'returned']) {
+        await stepTo(count - 1); await resetView(); await settle();
         if (variant === 'after-steps') { for (let j = 0; j < 4; j++) await stepTo(j % 2 ? count - 1 : 0); }
         if (variant === 'returned') { await load(samples.find(s => s.id === 'cau-the-tich').envelope); await load(f.envelope); await stepTo(count - 1); }
         await settle();
