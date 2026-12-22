@@ -945,6 +945,39 @@ def test_relation_of_a_measured_distance_follows_the_edit():
     assert "witness" not in _find_obj(after, "kc")["annotation"]
 
 
+def _stale_facts(scene: dict) -> list[str]:
+    """Where the names and numbers stated about a measured quantity differ from the quantity as it now is."""
+    by_id, bad = {o["id"]: o for o in scene["objects"]}, []
+    for obj in (o for o in scene["objects"] if o.get("measured_quantity")):
+        facts, event = obj["measured_quantity"], next(e for e in scene["events"] if e.get("object") == obj["id"])
+        subjects = [by_id[i] for i in facts["subject_ids"]]
+        if facts["subject_labels"] != [o.get("reference") or o.get("label") for o in subjects]:
+            bad.append(f"{obj['id']}: names {facts['subject_labels']}")
+        if (facts["value"], facts["exact"]) != (obj["value"], obj["exact"]):
+            bad.append(f"{obj['id']}: value {facts['value']}, not {obj['value']}")
+        if event["measured_quantity"] != facts:
+            bad.append(f"{obj['id']}: its step states other facts")
+        raw = obj["exact"]["value"] if obj["exact"]["kind"] == "rational" else obj["exact"]
+        if event["details"]["value"] != raw or not (obj["value"] in event["explanation"] or event["explanation"] == obj["label"]):
+            bad.append(f"{obj['id']}: its step explains {event['explanation']}")
+    return bad
+
+
+@pytest.mark.parametrize(("sample", "oid", "edit", "quantity", "names", "value", "relation"), [
+    ("mat-cau-cat-mat-phang", "IH", "Dựng đường thẳng NH", "goc_IH_HM", ["NH", "HM"], "0", "perpendicular_lines"),
+    ("goc-nhi-dien-hai-mat-phang", "(ABC)", "Dựng mặt phẳng (ABS)", "cos_nhi_dien", ["(SBC)", "(ABS)"], "9/50", None),
+    ("chop-thiet-dien-ba-diem", "M", "Lấy M là trung điểm của đoạn AB", "S_td", ["ABCD"], "16", None),
+])
+def test_what_is_stated_about_a_quantity_follows_the_edit(advanced_samples_by_id, sample, oid, edit, quantity, names, value, relation):
+    """The caption certifies a relation between the subjects it names, so names, value and relation change together."""
+    scene = advanced_samples_by_id[sample]["envelope"]["scene3d"]
+    assert _stale_facts(scene) == []
+    after = _edit(scene, next(o["id"] for o in scene["objects"] if oid in (o["id"], o.get("notation"))), edit)
+    assert _stale_facts(after) == []
+    facts = _find_obj(after, quantity)["measured_quantity"]
+    assert (facts["subject_labels"], facts["value"], facts["certified_relation"]) == (names, value, relation)
+
+
 def test_marks_keep_their_step_when_an_edit_adds_or_removes_steps(advanced_samples_by_id, monkeypatch):
     cone = advanced_samples_by_id["hinh-non-cat-song-song-day"]["envelope"]["scene3d"]
     helper = next(o["id"] for o in cone["objects"] if o["id"] in _find_obj(cone, "M")["depends"] and o["type"] == "line3")
@@ -963,6 +996,8 @@ def test_marks_keep_their_step_when_an_edit_adds_or_removes_steps(advanced_sampl
         if sign and old:
             shown_with = [oid for oid, step in before.items() if step == old["min_step"] and oid in after]
             assert sign["min_step"] == max(after[oid] for oid in shown_with), obj["id"]
+        if "first_valid_step_index" in (obj.get("point_provenance") or {}):
+            assert obj["point_provenance"]["first_valid_step_index"] == after[obj["id"]], obj["id"]
 
 
 def test_helpers_show_and_hide_with_the_same_steps_after_an_edit(monkeypatch):

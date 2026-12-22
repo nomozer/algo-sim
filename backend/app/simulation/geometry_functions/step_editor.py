@@ -2920,7 +2920,11 @@ def _remeasure_marks(objs: dict[str, dict[str, Any]], mem: dict[str, Any], chang
     for oid, obj in objs.items():
         quantity = str(obj.get("producer") or "").removeprefix("measure.")
         facts = obj.get("measured_quantity") or {}  # scenes saved before this field existed only name what they measure
-        subjects = facts.get("subject_ids") or obj.get("depends") or ()
+        subjects = facts.get("subject_ids") or (obj.get("annotation") or {}).get("subject_ids") or obj.get("depends") or ()
+        if facts:
+            facts.update({k: obj.get(k) for k in ("value", "exact") if k in facts})  # a student scene has neither
+            named = [objs.get(s) or {} for s in subjects]
+            facts["subject_labels"] = [str(o.get("reference") or o.get("label") or s) for s, o in zip(subjects, named)]
         if quantity not in ("distance", "angle_cos_sq", "volume") or not subjects:
             continue
         drawings = ("angle_construction", "altitude_construction")
@@ -2931,7 +2935,6 @@ def _remeasure_marks(objs: dict[str, dict[str, Any]], mem: dict[str, Any], chang
         of, wrt = [*subjects, None][:2]
         mem = {**mem, oid: _reevaluate_object(obj, mem, objs)}
         measured[oid] = SimpleNamespace(expr=SimpleNamespace(kind="measure", quantity=quantity, of=of, wrt=wrt))
-        facts.update({k: obj.get(k) for k in ("value", "exact") if k in facts})  # a student scene has neither
         if facts:
             facts["certified_relation"] = phan_loai_quan_he_do(quantity, mem[oid], mem.get(of), mem.get(wrt))
         if quantity == "volume":  # its label names the solid and holds no position
@@ -2981,6 +2984,8 @@ def _refresh_carried_marks(
 
     for obj in objs.values():
         sign, life = obj.get("perpendicular_witness"), obj.get("visibility_lifecycle")
+        if isinstance((origin := obj.get("point_provenance") or {}).get("first_valid_step_index"), int):
+            origin["first_valid_step_index"] = starts(origin["first_valid_step_index"])
         if isinstance(sign, dict) and isinstance(sign.get("min_step"), int):
             sign["min_step"] = starts(sign["min_step"])
         if not isinstance(life, dict) or life.get("first_step", -1) < 0:
@@ -2990,7 +2995,7 @@ def _refresh_carried_marks(
             life["hide_after_step"] = ends(life["hide_after_step"])
         if life.get("active_windows"):
             life["active_windows"] = [[starts(a), ends(b)] for a, b in life["active_windows"]]
-        life.update({k: [kept[s] for s in life[k] if s in kept] for k in ("active_steps", "reappear_steps") if life.get(k)})
+        life.update({k: sorted(kept[s] for s in life[k] if s in kept) for k in ("active_steps", "reappear_steps") if life.get(k)})
 
     if scene3d.get("equal_segment_marks"):
         marks: list[tuple[Any, dict[str, Any]]] = []
@@ -3032,6 +3037,14 @@ def _refresh_carried_marks(
         ):
             del obj["perpendicular_witness"]
     _remeasure_marks(objs, mem, changed_ids)
+    for ev in scene3d["events"]:  # the step of a quantity repeats what the quantity states
+        facts = (objs.get(ev.get("object") or "") or {}).get("measured_quantity")
+        if not facts or ev.get("measured_quantity") in (None, facts):
+            continue
+        ev["measured_quantity"] = copy.deepcopy(facts)
+        ev["explanation"] = ev.get("learner_text") or ev.get("explanation")
+        if exact := facts.get("exact"):
+            ev["details"] = {**(ev.get("details") or {}), "value": exact["value"] if exact["kind"] == "rational" else exact}
 
 
 def _semantic_equivalence_check(
