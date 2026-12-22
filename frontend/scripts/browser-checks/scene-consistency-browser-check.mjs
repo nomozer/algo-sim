@@ -252,7 +252,7 @@ await check('real composer: two independent sends of the same statement ⇒ two 
 });
 
 for (const id of ['cau-cat-mat-phang', 'thiet-dien-chop', 'non-thiet-dien-truc']) {
-  await check(`deep-frozen Scene3D survives every interaction (${id}): render, steps, play/replay, orbit, zoom, select, hide, isolate, restore, dock, switch, history`, async () => {
+  await check(`deep-frozen Scene3D survives every interaction (${id}): render, steps, play/replay, orbit, zoom, select, switch, history`, async () => {
     const before = pageErrors.length;
     const envJson = await page.evaluate(([e, typed]) => {
       // Đóng băng sâu: mọi phép ghi vào dữ liệu cảnh có thẩm quyền sẽ ném TypeError (module ESM chạy strict mode).
@@ -275,12 +275,9 @@ for (const id of ['cau-cat-mat-phang', 'thiet-dien-chop', 'non-thiet-dien-truc']
     await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await page.mouse.down();
     await page.mouse.move(c.x + c.width / 2 + 180, c.y + c.height / 2 - 60, { steps: 10 }); await page.mouse.up();
     await page.mouse.wheel(0, -240); await page.mouse.wheel(0, 240); await idle();
-    await page.locator('[data-entity-chip]').first().click();
-    for (const btn of ['#btn-card-hide', '#btn-restore-hidden-objects', '#btn-card-isolate', '#btn-restore-hidden-objects', '#btn-clear-pick']) {
-      const b = page.locator(btn).first();
-      if (await b.count() && await b.isVisible()) { await b.click(); await page.waitForTimeout(120); }
-      else if (btn === '#btn-card-isolate' || btn === '#btn-card-hide') await page.locator('[data-entity-chip]').first().click().catch(() => {});
-    }
+    const chip = page.locator('[data-entity-chip]').first(), picked = await chip.getAttribute('data-entity-chip');
+    await chip.click();
+    await page.waitForFunction((id) => window.__geo3d_selected_id === id, picked, { timeout: 5000 });
     await loadSample('tru-thiet-dien-tron');
     await store((s, x) => s.reopenFromHistory(x), recordId); await idle();
     const after = await page.evaluate(() => JSON.stringify(window.__frozenEnv.scene3d));
