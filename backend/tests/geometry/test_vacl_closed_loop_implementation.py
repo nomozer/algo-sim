@@ -62,6 +62,7 @@ from app.simulation.construction.vacl.schema import (  # noqa: E402
 )
 from app.simulation.construction.vacl.trainer import train_continual_rel98_candidate  # noqa: E402
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
+from tests.conftest_classroom import TEST_PASSWORD, api, login, new_client, register  # noqa: E402, F401
 
 
 def _editable_step_ids(ctx: Any) -> list[str]:
@@ -493,6 +494,11 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
     ing_conf = curator.ingest_feedback_and_samples(raw_event=out_other.raw_event, verified_record=out_other.verified_record, eligibility_receipt=out_other.eligibility_receipt, preference_samples=[PreferenceSampleRecord(**d_inv)], problem_text=ctx01.problem_text)
     assert ing_conf["curation_status"] == "CONFLICT_QUARANTINED"
     assert ing_conf["accepted"] is False
+    # Neither side is learned while they contradict each other; the conflict ends when one side is withdrawn
+    assert ps.sample_id not in {s.sample_id for s in curator.list_eligible_samples()}
+    assert "ps_rev_conflict" not in {s.sample_id for s in curator.list_eligible_samples()}
+    curator.withdraw_feedback(out_other.raw_event.feedback_id, "EDIT_CANCELLED")
+    assert ps.sample_id in {s.sample_id for s in curator.list_eligible_samples()}
 
     # Protected holdout match by ID or text hash
     assert curator.is_protected_problem(problem_id=h150_id, problem_text="x", problem_group_key="g") == "PROTECTED_CASE_ID"
@@ -562,7 +568,6 @@ def test_two_teachers_with_different_valid_methods_are_both_kept(live_runtime):
     base = "Dựng mặt phẳng trung trực (α) của cạnh AB"
     first = _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB)
     second = _submit_live(live_runtime, teacher="t2", before=base, after=MIDPOINT_CD)
-    assert second["conflicting_feedback_ids"] == []
     assert second["relation_to_prior"] == "ALTERNATIVE_VALID_METHOD"
     assert first["ingested"] is True and second["ingested"] is True
     assert _eligible(live_runtime, first["feedback_id"]) and _eligible(live_runtime, second["feedback_id"])
@@ -573,41 +578,38 @@ def test_rewording_the_same_method_is_recognised_even_with_another_point_name(li
     _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB)
     reworded = _submit_live(live_runtime, teacher="t2", before=base, after=MIDPOINT_AB_REPHRASED)
     assert reworded["relation_to_prior"] == "EQUIVALENT_PHRASING"
-    assert reworded["conflicting_feedback_ids"] == []
 
 
-def test_two_teachers_undoing_each_other_are_a_true_conflict(live_runtime):
+def test_an_opposite_choice_is_noted_and_silences_nobody(live_runtime):
     first = _submit_live(live_runtime, teacher="t1", before=MIDPOINT_CD, after=MIDPOINT_AB)
     second = _submit_live(live_runtime, teacher="t2", before=MIDPOINT_AB_REPHRASED, after=MIDPOINT_CD)
-    assert second["relation_to_prior"] == "TRUE_CONFLICT"
-    assert second["conflicting_feedback_ids"] == [first["feedback_id"]]
-    assert second["curation_status"] == "CONFLICT_QUARANTINED"
-    assert not _eligible(live_runtime, first["feedback_id"]) and not _eligible(live_runtime, second["feedback_id"])
-
-
-def test_a_different_method_in_nearly_the_same_words_is_not_a_duplicate(live_runtime):
-    tail = " của đoạn thẳng AB rồi dựng mặt phẳng (α) đi qua điểm đó và vuông góc với đường thẳng AB trong hình chóp đã cho"
-    base = "Dựng mặt phẳng trung trực (α) của cạnh AB"
-    methods = [{"clauses": [{"op": "midpoint", "output_symbol": "H", "point_inputs": [a, b]}]} for a, b in (("A", "B"), ("C", "D"))]
-    results = [
-        _submit_live(live_runtime, teacher=f"t{i}", before=base, after=MIDPOINT_AB, edited_intent=method,
-                     edited_instruction=f"Lấy trung điểm {name}{tail}")
-        for i, (method, name) in enumerate(zip(methods, ("H", "K")))
-    ]
-    assert [r["curation_status"] for r in results] != ["VERIFIED_CORRECTION", "DUPLICATE_FEEDBACK"]
-    assert results[1]["ingested"] is True
+    assert second["relation_to_prior"] == "OPPOSITE_CHOICE"
+    assert _eligible(live_runtime, first["feedback_id"]) and _eligible(live_runtime, second["feedback_id"])
 
 
 def test_the_submission_limit_is_a_daily_window_not_a_lifetime_ban(live_runtime):
     live_runtime.curator.max_submissions_per_source_window = 1
     base = "Dựng mặt phẳng trung trực (α) của cạnh AB"
     assert _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB)["ingested"] is True
-    assert _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_CD)["reason"] == "RATE_LIMIT_EXCEEDED"
+    over = _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_CD)
+    assert (over["reason"], over["ingested"], over["eligibility_status"]) == ("RATE_LIMIT_EXCEEDED", False, "INELIGIBLE")
     with live_runtime.curator._connect() as conn:
         conn.execute("UPDATE raw_feedback_events SET created_at_utc = '2020-01-01T00:00:00+00:00'")
         conn.commit()
     later = _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_CD, feedback_id="fb_next_day")
     assert later["ingested"] is True
+
+
+def test_refused_and_withdrawn_edits_leave_the_daily_limit_alone_until_the_abuse_cap(live_runtime):
+    curator = live_runtime.curator
+    curator.max_submissions_per_source_window, curator.max_events_per_source_window = 1, 5
+    base = "Dựng mặt phẳng trung trực (α) của cạnh AB"
+    for i in range(2):
+        _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB, feedback_id=f"fb_bad_{i}", validation_passed=False)
+        _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB, feedback_id=f"fb_undone_{i}")
+        live_runtime.revoke_feedback(f"fb_undone_{i}")
+    assert _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_CD)["ingested"] is True
+    assert _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB, validation_passed=False)["reason"] == "RATE_LIMIT_EXCEEDED"
 
 
 def _served_plan_context(problem_text: str, plan_index: int = 0) -> Any:
@@ -767,9 +769,142 @@ def test_the_same_suggestion_sent_many_times_at_once_counts_once(live_runtime):
     with ThreadPoolExecutor(8) as pool:
         results = list(pool.map(
             lambda i: _submit_model2_step_edit(live_runtime, feedback_id=f"fb_replay_{i}", revision_id=f"rev-replay-{i}"), range(8)))
-    assert sorted(r["curation_status"] for r in results) == ["DUPLICATE_FEEDBACK"] * 7 + ["VERIFIED_CORRECTION"]
-    assert live_runtime.extract_pending_live_samples() == {"extracted": 1, "diagnostic_only": 0}
+    assert all(r["ingested"] for r in results)
+    live_runtime.extract_pending_live_samples()
     assert len({s.feedback_id for s in live_runtime.curator.list_eligible_samples()}) == 1
+
+
+@pytest.mark.parametrize("withdraw_before_extraction", [True, False])
+def test_the_same_edit_of_another_teacher_counts_once_the_first_is_withdrawn(live_runtime, withdraw_before_extraction):
+    first = _submit_model2_step_edit(live_runtime)
+    second = _submit_model2_step_edit(live_runtime, teacher="t2")
+    if not withdraw_before_extraction:
+        live_runtime.extract_pending_live_samples()
+        assert {s.feedback_id for s in live_runtime.curator.list_eligible_samples()} == {first["feedback_id"]}
+    live_runtime.revoke_feedback(first["feedback_id"])
+    live_runtime.extract_pending_live_samples()
+    assert {s.feedback_id for s in live_runtime.curator.list_eligible_samples()} == {second["feedback_id"]}
+
+
+def test_feedback_that_cannot_be_learned_from_does_not_block_the_same_edit_from_another_teacher(live_runtime):
+    _submit_model2_step_edit(live_runtime, has_earlier_edits=True)
+    clean = _submit_model2_step_edit(live_runtime, teacher="t2")
+    live_runtime.extract_pending_live_samples()
+    assert {s.feedback_id for s in live_runtime.curator.list_eligible_samples()} == {clean["feedback_id"]}
+
+
+def test_a_claimed_opposite_edit_cannot_remove_another_teachers_samples(live_runtime):
+    honest = _submit_model2_step_edit(live_runtime)
+    # Sends the plan's own step back unchanged, claiming that it used to say what the other teacher wrote
+    _submit_live(live_runtime, teacher="t2", before="Lấy M là trung điểm của đoạn SB", after="Lấy M là trung điểm của đoạn SA",
+                 step_id="M_S_A", scene_step_text="Lấy M là trung điểm của đoạn SB.", problem_text=LIVE_PROBLEM)
+    live_runtime.extract_pending_live_samples()
+    assert {s.feedback_id for s in live_runtime.curator.list_eligible_samples()} == {honest["feedback_id"]}
+
+
+def test_a_live_edit_is_stored_with_its_problem_or_not_at_all(live_runtime):
+    import sqlite3
+
+    with live_runtime.curator._connect() as conn:
+        conn.execute("DROP TABLE live_edit_sources")
+        conn.commit()
+    with pytest.raises(sqlite3.OperationalError):
+        _submit_model2_step_edit(live_runtime)
+    live_runtime.curator._init_schema()
+    assert live_runtime.curator.eligible_pool_summary()["total_raw_events"] == 0
+    assert _submit_model2_step_edit(live_runtime)["training_extraction"] == "PENDING"
+
+
+def _force_gate_open(monkeypatch, during_evaluation=lambda: None) -> None:
+    """Only timing is under test: the evaluation always passes, after `during_evaluation` ran."""
+    from app.simulation.construction.vacl import runtime as runtime_mod
+
+    real = runtime_mod.evaluate_champion_vs_challenger
+
+    def _evaluate(**kwargs: Any) -> dict[str, Any]:
+        receipt = real(**kwargs)
+        during_evaluation()
+        return {**receipt, "promote_eligible": True, "decision": "PROMOTE_ELIGIBLE", "rejection_reason": None}
+
+    monkeypatch.setattr(runtime_mod, "evaluate_champion_vs_challenger", _evaluate)
+
+
+@pytest.mark.parametrize("happens, reason", [
+    (lambda service, fb: service.revoke_feedback(fb), "FEEDBACK_CHANGED_DURING_CYCLE"),
+    (lambda service, fb: service.rollback_active(), "STALE_GENERATION"),
+])
+def test_nothing_is_promoted_when_its_ground_moved_during_the_cycle(live_runtime, monkeypatch, happens, reason):
+    fb = _submit_model2_step_edit(live_runtime)["feedback_id"]
+    _force_gate_open(monkeypatch, lambda: happens(live_runtime, fb))
+    cycle = live_runtime.run_improvement_cycle(epochs=1, allow_promote=True)
+    assert (cycle["promoted_in_isolated_registry"], cycle["lifecycle_decision"]["reason"]) == (False, reason)
+    assert cycle["verified_improvement_achieved"] is False
+    snapshot = live_runtime.registry.status_snapshot()
+    assert snapshot["active_entry_id"] == snapshot["research_baseline"]["model_entry_id"]
+
+
+def test_the_same_feedback_is_not_promoted_twice(live_runtime, monkeypatch):
+    _submit_model2_step_edit(live_runtime)
+    _force_gate_open(monkeypatch)
+    assert live_runtime.run_improvement_cycle(epochs=1, allow_promote=True)["promoted_in_isolated_registry"] is True
+    again = live_runtime.run_improvement_cycle(epochs=1, allow_promote=True)
+    assert (again["executed"], again["reason"]) == (False, "NO_NEW_FEEDBACK_SINCE_PROMOTION")
+
+
+@pytest.mark.parametrize("ending", ["rejected", "cancelled_while_off", "edited_again", "account_deleted", "account_deleted_while_off"])
+def test_feedback_that_no_longer_stands_is_never_trained_on(api, monkeypatch, tmp_path, ending):  # noqa: F811
+    from app.accounts import router as accounts_router, service as accounts_service
+    from app.simulation.construction.vacl.runtime import get_vacl_runtime, reset_vacl_runtime_cache
+
+    monkeypatch.delenv("VACL_MODE", raising=False)
+    monkeypatch.setenv("AXO_VACL_STATE_DIR", str(tmp_path / "vacl_state"))
+    monkeypatch.setenv("ALGOSIM_VACL_SECRET", "vacl-live-test-hmac-secret-v1")
+    reset_vacl_runtime_cache()
+    with accounts_router.SessionLocal() as db:
+        accounts_service.upsert_or_rotate_admin_credentials(db, password=TEST_PASSWORD, email="admin@example.test", create_if_missing=True)
+        db.commit()
+    teacher, admin = new_client(api), new_client(api)
+    who = register(teacher, email="teacher@example.test", name="Giáo viên", role="teacher", teacher_code="MA-GIAO-VIEN-TEST")
+    assert login(admin, email="admin@example.test").status_code == 200
+    session = f"vacl-{ending}"
+
+    def edit(text: str, request_id: str) -> dict[str, Any]:
+        sent = teacher.post("/api/simulation/steps/edit", json={
+            "session_id": session, "problem_key": "live", "step_id": "M_S_A", "step_index": 5, "client_request_id": request_id,
+            "previous_instruction": "Lấy M là trung điểm của đoạn SA.", "edited_instruction": text, "target_ids": ["M_S_A"],
+            "problem_text": LIVE_PROBLEM, "scene3d": _served_plan_context(LIVE_PROBLEM, 1).scene3d})
+        assert sent.status_code == 200, sent.text
+        return sent.json()
+
+    first = edit("Lấy M là trung điểm của đoạn SB", "r1")
+    assert first["vacl_ingestion"]["training_extraction"] == "PENDING"
+    approve = f"/api/simulation/feedback/{first['feedback_id']}/approve"
+    if ending == "rejected":
+        assert admin.post(approve, json={"approved": False}).status_code == 200
+    elif ending == "cancelled_while_off":
+        monkeypatch.setenv("VACL_MODE", "off")
+        assert teacher.post("/api/simulation/steps/cancel", json={"session_id": session, "client_request_id": "r1"}).json()["rolled_back_commit"]
+        monkeypatch.delenv("VACL_MODE")
+        assert admin.post(approve, json={"approved": True, "promote_to_training": True}).status_code == 422
+    elif ending == "edited_again":
+        edit("Lấy M là trung điểm của đoạn SA", "r2")
+    elif ending == "account_deleted_while_off":
+        with get_vacl_runtime().curator._connect() as conn:  # the other intake path has no row in the main database
+            conn.execute("UPDATE raw_feedback_events SET source_kind = 'b7b_step_edit'")
+            conn.commit()
+        monkeypatch.setenv("VACL_MODE", "off")
+        assert admin.delete(f"/api/admin/users/{who.json()['user']['id']}").status_code == 200
+        monkeypatch.delenv("VACL_MODE")
+    else:
+        assert admin.delete(f"/api/admin/users/{who.json()['user']['id']}").status_code == 200
+        with get_vacl_runtime().curator._connect() as conn:  # gone at once, not at the next cycle
+            assert conn.execute("SELECT COUNT(*) FROM live_edit_sources WHERE problem_text != ''").fetchone()[0] == 0
+
+    cycle = admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 1})
+    assert (cycle.status_code, cycle.json()["detail"]) == (422, "NO_ELIGIBLE_PREFERENCE_SAMPLES")
+    with get_vacl_runtime().curator._connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM live_edit_sources WHERE problem_text != ''").fetchone()[0] == 0
+    reset_vacl_runtime_cache()
 
 
 def test_a_teacher_never_waits_for_a_running_training_cycle(live_runtime):
@@ -1027,7 +1162,7 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
       1. Teacher submits valid construction-step improvement -> verified & ingested into VACL.
       2. Teacher submits mathematically invalid step -> refused 422, negative fixture only, cannot be approved.
       3. Teacher tries to delete a step with downstream dependents -> refused 422 MISSING_DEPENDENCY with blocked_dependents.
-      4. Two teachers' different valid methods are both kept; edits that undo each other are both CONFLICT_QUARANTINED.
+      4. Two teachers' different valid methods are both kept, and no claim about the earlier text can quarantine a colleague.
       5. Valid feedback -> trained challenger causing regression or failing gates -> REJECTED, stable champion untouched.
       6. Integrity regression / admin rollback -> atomically restores stable champion with exact weights SHA-256.
       7. Unauthorized users (guest 401, student 403, non-admin teacher 403 on admin endpoints, forged client fields) -> rejected.
@@ -1051,7 +1186,6 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
         get_vacl_runtime,
         reset_vacl_runtime_cache,
     )
-    from tests.conftest_classroom import TEST_PASSWORD, register
     from tests.frozen_circumsphere_sample import with_frozen_circumsphere
 
     monkeypatch.delenv("VACL_MODE", raising=False)
@@ -1222,7 +1356,7 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
                 fb1_row = db.execute(select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.feedback_id == fb_t1_id)).scalar_one()
                 assert fb1_row.dataset_eligibility != "CONFLICT_QUARANTINED"
 
-            # --- Scenario 4c: Teacher 2 reverts exactly the change teacher 1 made -> BOTH CONFLICT_QUARANTINED ---
+            # --- Scenario 4c: Teacher 2 claims to undo teacher 1's change on an unchanged plan -> nobody is quarantined ---
             r_conflict = teacher2.post(
                 "/api/simulation/steps/edit",
                 json=_edit_body(
@@ -1232,16 +1366,10 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
                 ),
             )
             assert r_conflict.status_code == 200, r_conflict.text
-            d_conf = r_conflict.json()
-            assert d_conf["dataset_eligibility"] == "CONFLICT_QUARANTINED"
-            assert d_conf["vacl_ingestion"]["curation_status"] == "CONFLICT_QUARANTINED"
-            assert d_conf["vacl_ingestion"]["ingested"] is False
-            assert fb_t1_id in d_conf["vacl_ingestion"]["conflicting_feedback_ids"]
+            assert r_conflict.json()["vacl_ingestion"]["relation_to_prior"] != "OPPOSITE_CHOICE"  # the scene says otherwise
             with TestSession() as db:
                 fb1_row = db.execute(select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.feedback_id == fb_t1_id)).scalar_one()
-                assert fb1_row.dataset_eligibility == "CONFLICT_QUARANTINED"
-            # Quarantined records cannot be approved back to ELIGIBLE!
-            assert admin.post(f"/api/simulation/feedback/{fb_t1_id}/approve", json={"approved": True, "promote_to_training": True}).status_code == 422
+                assert fb1_row.dataset_eligibility != "CONFLICT_QUARANTINED"
 
             # --- Scenario 7b: Forged client verification assertions AND nested privilege-escalation keys rejected 403 ---
             r_forge = teacher1.post(

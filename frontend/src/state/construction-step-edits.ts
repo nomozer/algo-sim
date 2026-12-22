@@ -80,7 +80,6 @@ export interface VaclIngestionMetadata {
   curation_status?: string;
   reason?: string | null;
   recorded_for_diagnostics?: boolean;
-  conflicting_feedback_ids?: string[];
   negative_fixture_recorded?: boolean;
 }
 
@@ -259,9 +258,9 @@ function notifyServerCancelStepEdit(
   sessionId: string,
   clientRequestId: string,
   options?: { onlyIfUncommitted?: boolean; signal?: AbortSignal },
-): Promise<void> {
+): Promise<boolean> {
   if (typeof fetch !== "function" || !sessionId || !clientRequestId) {
-    return Promise.resolve();
+    return Promise.resolve(false);
   }
   try {
     return fetch("/api/simulation/steps/cancel", {
@@ -279,12 +278,38 @@ function notifyServerCancelStepEdit(
         only_if_uncommitted: Boolean(options?.onlyIfUncommitted),
       }),
     })
-      .then(() => undefined)
-      .catch(() => undefined);
+      .then((res) => Boolean(res?.ok))
+      .catch(() => false);
   } catch {
     // Best-effort cancellation notification; abort signal also fires synchronously
-    return Promise.resolve();
+    return Promise.resolve(false);
   }
+}
+
+/** The screen keeps the original scene, so the server must too: otherwise the next edit is refused as stale and
+ * reopening the problem shows the changed one. */
+async function isolatePremiseMutation(
+  sessionId: string,
+  clientRequestId: string,
+  committedOnServer: boolean,
+  serverSeq: unknown,
+): Promise<StepEditSubmitRefusal> {
+  const undone =
+    !committedOnServer
+    || (await notifyServerCancelStepEdit(sessionId, clientRequestId))
+    || (await notifyServerCancelStepEdit(sessionId, clientRequestId));
+  const syncedSeq = syncServerClientSeqWatermark(sessionId, serverSeq);
+  return {
+    status: "rolled_back",
+    error_code: "PREMISE_MUTATED_ISOLATED",
+    failed_stage: "premise_guard",
+    learner_error:
+      "Chỉnh sửa này làm thay đổi giả thiết bài toán ban đầu nên được cô lập thử nghiệm, không ghi đè mô hình chuẩn và không đưa vào dữ liệu huấn luyện."
+      + (undone ? "" : " Bản thử nghiệm chưa hoàn tác được trên máy chủ: hãy kiểm tra kết nối và mở lại bài trước khi sửa tiếp."),
+    draft_preserved: true,
+    local_abort: false,
+    ...(syncedSeq > 0 ? { latest_client_seq: syncedSeq } : {}),
+  };
 }
 
 export function cancelInFlightStepEdit(sessionId: string): boolean {
@@ -580,22 +605,7 @@ export async function submitConstructionStepEdit(params: {
       ),
     );
     if (isPremiseMutated) {
-      if (rawData?.status === "committed") {
-        // The screen keeps the original scene, so the server must too: otherwise the next edit is refused as stale and
-        // reopening the problem shows the changed one.
-        await notifyServerCancelStepEdit(sessionId, clientRequestId);
-      }
-      const syncedPremiseSeq = syncServerClientSeqWatermark(sessionId, rawData?.latest_client_seq);
-      return {
-        status: "rolled_back",
-        error_code: "PREMISE_MUTATED_ISOLATED",
-        failed_stage: "premise_guard",
-        learner_error:
-          "Chỉnh sửa này làm thay đổi giả thiết bài toán ban đầu nên được cô lập thử nghiệm, không ghi đè mô hình chuẩn và không đưa vào dữ liệu huấn luyện.",
-        draft_preserved: true,
-        local_abort: false,
-        ...(syncedPremiseSeq > 0 ? { latest_client_seq: syncedPremiseSeq } : {}),
-      };
+      return await isolatePremiseMutation(sessionId, clientRequestId, rawData?.status === "committed", rawData?.latest_client_seq);
     }
     if (res.ok && data?.status === "committed" && data?.scene3d) {
       if (!isVerifiedStepEditCommitResponse(data)) {
@@ -698,6 +708,13 @@ export async function submitConstructionStepEdit(params: {
             && isVerifiedRebuildScene(sData.committed_scene)
           ) {
             pendingRetryKeys.delete(sessionId);
+            const revisions: StepEditRevisionItem[] = Array.isArray(sData.revisions) ? sData.revisions : [];
+            const feedbackItems: StepEditFeedbackItem[] = Array.isArray(sData.feedback_items) ? sData.feedback_items : [];
+            const savedRevision = revisions.filter((r) => r.execution_status === "COMMITTED").at(-1)?.revision_id;
+            const savedFeedback = feedbackItems.find((f) => f.revision_id === savedRevision);
+            if (savedFeedback?.user_acceptance_status === "EXPLORATORY_PREMISE_MUTATED") {
+              return await isolatePremiseMutation(sessionId, clientRequestId, true, sData.latest_client_seq);
+            }
             const recScene = markVerifiedStepEditedScene(sData.committed_scene as Scene3D);
             const recVer =
               typeof sData.committed_version === "number" && sData.committed_version > 0
@@ -708,10 +725,10 @@ export async function submitConstructionStepEdit(params: {
               mode: "POST_COMMIT_RECOVERED",
               equivalence_info: null,
               session_id: sessionId,
-              revision_id: "recovered-from-state",
-              feedback_id: "recovered-from-state",
-              feedback_status: "GEOMETRY_VERIFIED",
-              dataset_eligibility: "ELIGIBLE",
+              revision_id: savedRevision ?? "",
+              feedback_id: savedFeedback?.feedback_id ?? "",
+              feedback_status: savedFeedback?.user_acceptance_status ?? "GEOMETRY_VERIFIED",
+              dataset_eligibility: savedFeedback?.dataset_eligibility ?? "INELIGIBLE",
               version_number: recVer,
               committed_version: recVer,
               primary_target_id: params.stepId,
@@ -745,8 +762,8 @@ export async function submitConstructionStepEdit(params: {
               committedScene: recScene,
               stepOverrides: recResult.step_overrides,
               dependencySummary: recResult.dependency_summary,
-              revisions: Array.isArray(sData.revisions) ? sData.revisions : [],
-              feedbackItems: Array.isArray(sData.feedback_items) ? sData.feedback_items : [],
+              revisions,
+              feedbackItems,
               updatedAt: Date.now(),
             });
             return recResult;

@@ -48,9 +48,13 @@ A teacher's edit goes through the Exact Kernel first; feedback handling never ch
 | Breaks a dependency, a perpendicular or the centre of a sphere | Refused (`422`, for example `DOWNSTREAM_CIRCUMSCRIBED_SPHERE_BROKEN`) | Negative evidence only |
 
 - The client sends `problem_text`. Without it the server assumes the problem defines the edited object.
-- Two teachers who choose different valid methods are both kept. Only edits that undo each other are quarantined (`CONFLICT_QUARANTINED`).
+- Two teachers who choose different valid methods, even opposite ones, are both kept; `relation_to_prior` only describes how they relate. One teacher can never remove another teacher's feedback.
+- A contradiction exists only between samples the server verified itself: opposite preferences for the same construction state are both set aside (`CONFLICT_QUARANTINED`) until one of them is withdrawn. Identical samples count once.
+- At most 25 eligible edits per teacher count in 24 hours (`RATE_LIMIT_EXCEEDED` beyond that); refused and withdrawn edits do not use up the limit. A separate cap of 250 submissions stops abuse.
 - Queued edits are planned and verified again on the server when a training cycle starts, so a teacher never waits for training. Preference pairs come from measured construction cost, not from the teacher's opinion; methods of equal cost give no pair (`ALL_CANDIDATES_COST_EQUIVALENT`).
-- Withdrawing an edit removes its feedback, its samples and its stored problem text.
+- Feedback stops counting, and its stored problem text is cleared, when the teacher undoes or replaces the edit, a reviewer rejects it, or the account is deleted. Before every cycle the server checks this again against the main database, so a withdrawal made while VACL was off still holds. A pseudonymous record of the decision is kept.
+- A candidate is not promoted if feedback it was trained on was withdrawn during the cycle (`FEEDBACK_CHANGED_DURING_CYCLE`), if the active model changed (`STALE_GENERATION`), or if nothing new was learned since the last promotion (`NO_NEW_FEEDBACK_SINCE_PROMOTION`).
+- Changing `ALGOSIM_VACL_SECRET` invalidates all stored feedback: signatures and pseudonyms no longer match.
 
 ## 3. Frontend Build Provenance (`dist/build-provenance.json`)
 

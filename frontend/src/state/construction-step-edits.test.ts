@@ -164,6 +164,64 @@ describe("Teacher Step Editor premise-mutation isolation & verified rollback", (
     }
   });
 
+  function submitTo(answer: (url: string) => { ok: boolean; body: unknown } | null, scene: Scene3D) {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const reply = answer(url);
+      if (!reply) throw new TypeError("connection lost");
+      return { ok: reply.ok, status: reply.ok ? 200 : 503, json: async () => reply.body };
+    }));
+    return submitConstructionStepEdit({
+      sessionId, problemKey, stepId: "pstep_0", stepIndex: 0, previousInstruction: "Dựng hình chóp.",
+      editedInstruction: "Dựng lại hình chóp.", targetIds: ["S"], absorbedIds: [], scene3d: scene, clientRequestId: "req-1",
+    });
+  }
+  const calledUrls = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+
+  function stateAfterLostAnswer(feedback: Record<string, string>, scene: Scene3D) {
+    return {
+      found: true, last_committed_request_id: "req-1", committed_scene: scene, committed_version: 1, revision_count: 2, step_overrides: {},
+      revisions: [
+        { revision_id: "rev-refused", version_number: 1, execution_status: "ROLLED_BACK" },
+        { revision_id: "rev-saved", version_number: 2, execution_status: "COMMITTED" },
+      ],
+      feedback_items: [
+        { feedback_id: "fb-refused", revision_id: "rev-refused", user_acceptance_status: "REJECTED", dataset_eligibility: "INELIGIBLE" },
+        { feedback_id: "fb-saved", revision_id: "rev-saved", ...feedback },
+      ],
+    };
+  }
+
+  it("isolates a premise change even when the answer was lost and the edit is recovered from the session state", async () => {
+    const scene = makeMinimalValidScene();
+    const state = stateAfterLostAnswer({ user_acceptance_status: "EXPLORATORY_PREMISE_MUTATED", dataset_eligibility: "INELIGIBLE_PREMISE_MUTATED" }, scene);
+    const res = await submitTo((url) => (url.endsWith("/steps/edit") ? null : { ok: true, body: url.endsWith("/state") ? state : {} }), scene);
+
+    expect(res).toMatchObject({ status: "rolled_back", error_code: "PREMISE_MUTATED_ISOLATED" });
+    expect(calledUrls().at(-1)).toBe("/api/simulation/steps/cancel");
+    expect(loadCachedStepEditState(sessionId)).toBeNull();
+  });
+
+  it("reports the stored feedback of a recovered edit instead of assuming it can be learned from", async () => {
+    const scene = makeMinimalValidScene();
+    const state = stateAfterLostAnswer({ user_acceptance_status: "GEOMETRY_VERIFIED", dataset_eligibility: "INELIGIBLE" }, scene);
+    const res = await submitTo((url) => (url.endsWith("/steps/edit") ? null : { ok: true, body: state }), scene);
+
+    expect(res).toMatchObject({
+      status: "committed", mode: "POST_COMMIT_RECOVERED", revision_id: "rev-saved", feedback_id: "fb-saved",
+      feedback_status: "GEOMETRY_VERIFIED", dataset_eligibility: "INELIGIBLE",
+    });
+  });
+
+  it("tries again to undo a premise change on the server and says so when it could not", async () => {
+    const scene = makeMinimalValidScene();
+    const committed = { status: "committed", feedback_status: "EXPLORATORY_PREMISE_MUTATED", scene3d: scene };
+    const res = await submitTo((url) => (url.endsWith("/steps/edit") ? { ok: true, body: committed } : { ok: false, body: {} }), scene);
+
+    expect(calledUrls().slice(1)).toEqual(["/api/simulation/steps/cancel", "/api/simulation/steps/cancel"]);
+    expect(res).toMatchObject({ status: "rolled_back", error_code: "PREMISE_MUTATED_ISOLATED" });
+    expect(res.status === "rolled_back" && res.learner_error).toContain("chưa hoàn tác được trên máy chủ");
+  });
+
   it("sends promote_to_training=false by default on teacher approval and fetches 5-state VACL status", async () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (String(url).includes("/feedback/fb-123/approve")) {

@@ -4141,6 +4141,7 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
     db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
     step_edit_router.purge_owner_in_memory_state(user_scope)
+    step_edit_router.forget_actor_in_vacl(str(uid))
     db.delete(u)
     return target_email, target_name
 

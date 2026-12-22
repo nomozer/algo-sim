@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from app.persistence.db import _now
 from app.persistence.step_edit_models import (
     STEP_FEEDBACK_SCHEMA_VERSION,
+    StepEditRevisionRecord,
     VerifiedStepFeedbackRecord,
 )
 from app.simulation.geometry_functions.step_editor import (
@@ -287,6 +288,11 @@ def approve_step_feedback(
         raise ValueError(
             "CANNOT_APPROVE_FAILED_GEOMETRY: Không thể duyệt bản sửa bước chưa vượt qua kiểm chứng hình học."
         )
+
+    if approved and db.scalar(
+        select(StepEditRevisionRecord.error_code).where(StepEditRevisionRecord.revision_id == row.revision_id)
+    ) == "EDIT_CANCELLED":
+        raise ValueError("CANNOT_APPROVE_CANCELLED_EDIT: Giáo viên đã hủy bản sửa bước này nên không thể duyệt.")
 
     if row.dataset_eligibility == "CONFLICT_QUARANTINED" and approved:
         raise ValueError(
