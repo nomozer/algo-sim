@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 import json
 from pathlib import Path
@@ -49,6 +49,7 @@ class VACLCuratorStore:
         protected_text_hashes: set[str] | frozenset[str] = frozenset(),
         protected_group_keys: set[str] | frozenset[str] = frozenset(),
         max_submissions_per_source_window: int = 25,
+        submission_window_hours: float = 24.0,
         max_source_share_in_snapshot: float = 0.50,
     ) -> None:
         self.db_path = Path(db_path)
@@ -57,6 +58,7 @@ class VACLCuratorStore:
         self.protected_text_hashes = set(protected_text_hashes)
         self.protected_group_keys = set(protected_group_keys)
         self.max_submissions_per_source_window = int(max_submissions_per_source_window)
+        self.submission_window_hours = float(submission_window_hours)
         self.max_source_share_in_snapshot = float(max_source_share_in_snapshot)
         self._init_schema()
 
@@ -141,6 +143,13 @@ class VACLCuratorStore:
                     payload_json TEXT NOT NULL,
                     created_at_utc TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS live_edit_sources (
+                    feedback_id TEXT PRIMARY KEY,
+                    problem_text TEXT NOT NULL,
+                    step_text TEXT NOT NULL,
+                    extraction_status TEXT NOT NULL,
+                    extraction_detail TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS training_snapshots (
                     snapshot_id TEXT PRIMARY KEY,
                     dataset_sha256 TEXT NOT NULL,
@@ -150,6 +159,14 @@ class VACLCuratorStore:
                 """
             )
             conn.commit()
+
+    def recent_submission_count(self, conn: sqlite3.Connection, actor_digest: str) -> int:
+        """Submissions of one source inside the current window."""
+        since = (datetime.now(timezone.utc) - timedelta(hours=self.submission_window_hours)).isoformat()
+        return int(conn.execute(
+            "SELECT COUNT(*) FROM raw_feedback_events WHERE actor_digest = ? AND created_at_utc >= ?",
+            (actor_digest, since),
+        ).fetchone()[0])
 
     def is_protected_problem(self, *, problem_id: str, problem_text: str, problem_group_key: str) -> str | None:
         if problem_id in self.protected_case_ids:
@@ -245,23 +262,22 @@ class VACLCuratorStore:
                 return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": prot, "quarantine": q}
 
             # 4. Rate limit per actor digest
-            actor_cnt = conn.execute(
-                "SELECT COUNT(*) FROM raw_feedback_events WHERE actor_digest = ?",
-                (raw_event.actor_digest,),
-            ).fetchone()[0]
-            if int(actor_cnt) >= self.max_submissions_per_source_window:
+            actor_cnt = self.recent_submission_count(conn, raw_event.actor_digest)
+            if actor_cnt >= self.max_submissions_per_source_window:
                 q = self._quarantine(conn, feedback_id=raw_event.feedback_id, reason_code="RATE_LIMIT_EXCEEDED", detail=f"actor_submissions={actor_cnt}", payload={"actor_digest": raw_event.actor_digest})
                 conn.commit()
                 return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": "RATE_LIMIT_EXCEEDED", "quarantine": q}
 
             # 5. Multi-level deduplication (exact hash, same-user+group+step, same-revision+text, paraphrase)
+            # Withdrawn feedback no longer speaks for its text, so it never suppresses a later submission.
+            withdrawn = "feedback_id NOT IN (SELECT feedback_id FROM eligibility_receipts WHERE exclusion_reason = 'EDIT_CANCELLED')"
             dup_row = conn.execute(
-                "SELECT feedback_id FROM raw_feedback_events WHERE normalized_submission_sha256 = ?",
+                f"SELECT feedback_id FROM raw_feedback_events WHERE normalized_submission_sha256 = ? AND {withdrawn}",
                 (raw_event.normalized_submission_sha256,),
             ).fetchone()
             if dup_row is None:
                 dup_row = conn.execute(
-                    "SELECT feedback_id FROM raw_feedback_events WHERE problem_id = ? AND revision_id = ? AND step_id = ? AND actor_digest = ?",
+                    f"SELECT feedback_id FROM raw_feedback_events WHERE problem_id = ? AND revision_id = ? AND step_id = ? AND actor_digest = ? AND {withdrawn}",
                     (raw_event.problem_id, raw_event.revision_id, raw_event.step_id, raw_event.actor_digest),
                 ).fetchone()
             norm_txt = normalize_vi_text_key(raw_event.proposed_instruction)
@@ -269,10 +285,18 @@ class VACLCuratorStore:
             dup_of = str(dup_row[0]) if dup_row is not None else None
             if not is_duplicate:
                 prior_texts = conn.execute(
-                    "SELECT feedback_id, normalized_text FROM raw_feedback_events WHERE problem_group_key = ? AND step_id = ?",
+                    f"""
+                    SELECT r.feedback_id, r.normalized_text, v.payload_json FROM raw_feedback_events r
+                    LEFT JOIN verified_correction_records v ON v.feedback_id = r.feedback_id
+                    WHERE r.problem_group_key = ? AND r.step_id = ? AND r.{withdrawn}
+                    """,
                     (raw_event.problem_group_key, raw_event.step_id),
                 ).fetchall()
+                method = (verified_record.proposed_action or {}).get("after_method")
                 for pr in prior_texts:
+                    prior_method = (json.loads(pr[2] or "{}").get("proposed_action") or {}).get("after_method")
+                    if method and prior_method and method != prior_method:
+                        continue
                     if _paraphrase_similarity(norm_txt, str(pr[1])) >= 0.90:
                         is_duplicate = True
                         dup_of = str(pr[0])
@@ -363,80 +387,12 @@ class VACLCuratorStore:
                     "duplicate_of_feedback_id": dup_of,
                 }
 
-            admitted_ids: list[str] = []
-            quarantined_ids: list[str] = []
-            for ps in preference_samples:
-                # Reject schema mismatch or tampered feature length / non-finite numbers
-                if ps.feature_schema != P.POLICY_FEATURE_SCHEMA_V5 or len(ps.preferred_features_98) != 98 or len(ps.comparison_features_98) != 98 or not ps.training_permission:
-                    q = self._quarantine(conn, feedback_id=ps.feedback_id, reason_code="SCHEMA_OR_PERMISSION_REJECTED", detail=f"schema={ps.feature_schema}, perm={ps.training_permission}", payload={"sample_id": ps.sample_id})
-                    quarantined_ids.append(q["quarantine_id"])
-                    continue
-
-                canon_act_key = canonical_sha256({
-                    "group": ps.problem_group_key,
-                    "state": ps.state_sig,
-                    "pref": ps.preferred_action_id,
-                    "comp": ps.comparison_action_id,
-                })[:24]
-                rev_act_key = canonical_sha256({
-                    "group": ps.problem_group_key,
-                    "state": ps.state_sig,
-                    "pref": ps.comparison_action_id,
-                    "comp": ps.preferred_action_id,
-                })[:24]
-
-                # Conflict detection: opposite strict preference on exact same canonical `(group, state, action_a, action_b)`
-                conflict_row = conn.execute(
-                    "SELECT sample_id FROM preference_samples WHERE canonical_action_key = ? AND curation_status = 'ELIGIBLE'",
-                    (rev_act_key,),
-                ).fetchone()
-                if conflict_row is not None:
-                    # Quarantine both conflicting preference claims!
-                    conn.execute(
-                        "UPDATE preference_samples SET curation_status = 'CONFLICT_QUARANTINED', exclusion_reason = ? WHERE sample_id = ?",
-                        (f"CONFLICT_WITH:{ps.sample_id}", str(conflict_row[0])),
-                    )
-                    q = self._quarantine(
-                        conn,
-                        feedback_id=ps.feedback_id,
-                        reason_code="CONFLICT_QUARANTINED",
-                        detail=f"Contradicts existing sample {conflict_row[0]} on same (state_sig, action_pair)",
-                        payload={"sample_id": ps.sample_id, "conflicting_sample_id": conflict_row[0]},
-                    )
-                    quarantined_ids.append(q["quarantine_id"])
-                    continue
-
-                # Action-pair deduplication inside group
-                same_act_row = conn.execute(
-                    "SELECT sample_id FROM preference_samples WHERE canonical_action_key = ? AND curation_status = 'ELIGIBLE'",
-                    (canon_act_key,),
-                ).fetchone()
-                if same_act_row is not None:
-                    continue
-
-                conn.execute(
-                    "INSERT INTO preference_samples VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (
-                        ps.sample_id,
-                        ps.feedback_id,
-                        ps.problem_id,
-                        ps.problem_group_key,
-                        ps.structural_family,
-                        ps.state_sig,
-                        ps.preferred_action_id,
-                        ps.comparison_action_id,
-                        canon_act_key,
-                        ps.preference_semantic,
-                        ps.source_actor_digest,
-                        1 if ps.training_permission else 0,
-                        "ELIGIBLE" if (eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible) else "INELIGIBLE",
-                        eligibility_receipt.exclusion_reason,
-                        json.dumps(ps.to_dict(), ensure_ascii=False),
-                        ps.created_at_utc,
-                    ),
-                )
-                if eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible:
-                    admitted_ids.append(ps.sample_id)
+            admitted_ids, quarantined_ids = self._admit_samples(
+                conn,
+                preference_samples,
+                eligible=eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible,
+                exclusion_reason=eligibility_receipt.exclusion_reason,
+            )
 
             conn.commit()
             status = "CONFLICT_QUARANTINED" if (quarantined_ids and not admitted_ids) else (
@@ -448,6 +404,127 @@ class VACLCuratorStore:
                 "admitted_sample_ids": admitted_ids,
                 "quarantined_ids": quarantined_ids,
             }
+
+    def _admit_samples(
+        self,
+        conn: sqlite3.Connection,
+        preference_samples: list[PreferenceSampleRecord],
+        *,
+        eligible: bool,
+        exclusion_reason: str | None,
+    ) -> tuple[list[str], list[str]]:
+        """Store verified samples; quarantine opposite preferences and skip pairs already covered."""
+        admitted_ids: list[str] = []
+        quarantined_ids: list[str] = []
+        for ps in preference_samples:
+            # Reject schema mismatch or tampered feature length / non-finite numbers
+            if ps.feature_schema != P.POLICY_FEATURE_SCHEMA_V5 or len(ps.preferred_features_98) != 98 or len(ps.comparison_features_98) != 98 or not ps.training_permission:
+                q = self._quarantine(conn, feedback_id=ps.feedback_id, reason_code="SCHEMA_OR_PERMISSION_REJECTED", detail=f"schema={ps.feature_schema}, perm={ps.training_permission}", payload={"sample_id": ps.sample_id})
+                quarantined_ids.append(q["quarantine_id"])
+                continue
+
+            canon_act_key = canonical_sha256({
+                "group": ps.problem_group_key,
+                "state": ps.state_sig,
+                "pref": ps.preferred_action_id,
+                "comp": ps.comparison_action_id,
+            })[:24]
+            rev_act_key = canonical_sha256({
+                "group": ps.problem_group_key,
+                "state": ps.state_sig,
+                "pref": ps.comparison_action_id,
+                "comp": ps.preferred_action_id,
+            })[:24]
+
+            # Conflict detection: opposite strict preference on exact same canonical `(group, state, action_a, action_b)`
+            conflict_row = conn.execute(
+                "SELECT sample_id FROM preference_samples WHERE canonical_action_key = ? AND curation_status = 'ELIGIBLE'",
+                (rev_act_key,),
+            ).fetchone()
+            if conflict_row is not None:
+                # Quarantine both conflicting preference claims!
+                conn.execute(
+                    "UPDATE preference_samples SET curation_status = 'CONFLICT_QUARANTINED', exclusion_reason = ? WHERE sample_id = ?",
+                    (f"CONFLICT_WITH:{ps.sample_id}", str(conflict_row[0])),
+                )
+                q = self._quarantine(
+                    conn,
+                    feedback_id=ps.feedback_id,
+                    reason_code="CONFLICT_QUARANTINED",
+                    detail=f"Contradicts existing sample {conflict_row[0]} on same (state_sig, action_pair)",
+                    payload={"sample_id": ps.sample_id, "conflicting_sample_id": conflict_row[0]},
+                )
+                quarantined_ids.append(q["quarantine_id"])
+                continue
+
+            # Action-pair deduplication inside group
+            same_act_row = conn.execute(
+                "SELECT sample_id FROM preference_samples WHERE canonical_action_key = ? AND curation_status = 'ELIGIBLE'",
+                (canon_act_key,),
+            ).fetchone()
+            if same_act_row is not None:
+                continue
+
+            conn.execute(
+                "INSERT INTO preference_samples VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    ps.sample_id,
+                    ps.feedback_id,
+                    ps.problem_id,
+                    ps.problem_group_key,
+                    ps.structural_family,
+                    ps.state_sig,
+                    ps.preferred_action_id,
+                    ps.comparison_action_id,
+                    canon_act_key,
+                    ps.preference_semantic,
+                    ps.source_actor_digest,
+                    1 if ps.training_permission else 0,
+                    "ELIGIBLE" if eligible else "INELIGIBLE",
+                    exclusion_reason,
+                    json.dumps(ps.to_dict(), ensure_ascii=False),
+                    ps.created_at_utc,
+                ),
+            )
+            if eligible:
+                admitted_ids.append(ps.sample_id)
+        return admitted_ids, quarantined_ids
+
+    def queue_live_edit(self, feedback_id: str, problem_text: str, step_text: str) -> None:
+        """Keep the problem of an eligible live edit until the next training cycle extracts its samples."""
+        with self._connect() as conn:
+            conn.execute("INSERT OR IGNORE INTO live_edit_sources VALUES (?, ?, ?, 'PENDING', '')", (feedback_id, problem_text, step_text))
+            conn.commit()
+
+    def pending_live_edits(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            return [dict(row) for row in conn.execute(
+                """
+                SELECT s.feedback_id, s.problem_text, s.step_text, r.problem_id, r.step_id, r.actor_role, r.actor_digest,
+                       r.payload_json AS raw_payload, v.verification_id, e.receipt_id
+                FROM live_edit_sources s
+                JOIN raw_feedback_events r ON r.feedback_id = s.feedback_id
+                JOIN verified_correction_records v ON v.feedback_id = s.feedback_id
+                JOIN eligibility_receipts e ON e.feedback_id = s.feedback_id
+                WHERE s.extraction_status = 'PENDING' AND e.eligible = 1 AND e.eligibility_status = 'ELIGIBLE'
+                ORDER BY r.created_at_utc, s.feedback_id
+                """
+            ).fetchall()]
+
+    def settle_live_edit(self, feedback_id: str, samples: list[PreferenceSampleRecord], detail: str) -> bool:
+        """Close a queued live edit and drop its problem text; samples are kept only while the feedback is still eligible."""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT 1 FROM eligibility_receipts WHERE feedback_id = ? AND eligible = 1 AND eligibility_status = 'ELIGIBLE'",
+                (feedback_id,),
+            ).fetchone()
+            admitted, _ = self._admit_samples(conn, samples if row else [], eligible=True, exclusion_reason=None)
+            conn.execute(
+                "UPDATE live_edit_sources SET problem_text = '', extraction_status = ?, extraction_detail = ? WHERE feedback_id = ?",
+                ("EXTRACTED" if admitted else "DIAGNOSTIC_ONLY", detail or ("" if admitted else "NO_NEW_PREFERENCE"), feedback_id),
+            )
+            conn.commit()
+        return bool(admitted)
 
     def list_eligible_samples(self) -> list[PreferenceSampleRecord]:
         with self._connect() as conn:

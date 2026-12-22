@@ -458,6 +458,8 @@ export async function submitConstructionStepEdit(params: {
   absorbedIds: string[];
   priorStepIds?: string[];
   scene3d: Scene3D;
+  /** The problem statement; without it the server treats every edited object as given by the problem. */
+  problemText?: string;
   timeoutMs?: number;
   supersedeInFlight?: boolean;
   clientRequestId?: string;
@@ -534,6 +536,7 @@ export async function submitConstructionStepEdit(params: {
         absorbed_ids: params.absorbedIds,
         prior_step_ids: params.priorStepIds ?? [],
         scene3d: params.scene3d,
+        problem_text: params.problemText ?? "",
         client_request_id: clientRequestId,
         client_seq: seq,
         ...(typeof params.expectedCommittedVersion === "number"
@@ -577,6 +580,11 @@ export async function submitConstructionStepEdit(params: {
       ),
     );
     if (isPremiseMutated) {
+      if (rawData?.status === "committed") {
+        // The screen keeps the original scene, so the server must too: otherwise the next edit is refused as stale and
+        // reopening the problem shows the changed one.
+        await notifyServerCancelStepEdit(sessionId, clientRequestId);
+      }
       const syncedPremiseSeq = syncServerClientSeqWatermark(sessionId, rawData?.latest_client_seq);
       return {
         status: "rolled_back",

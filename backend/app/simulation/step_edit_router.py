@@ -196,6 +196,14 @@ def _scene_objects_digest(scene: dict[str, Any] | None) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
+def _formation_step_text(scene: dict[str, Any] | None, target_id: str) -> str:
+    """Text the plan itself gave to the step that creates `target_id`."""
+    for step in ((scene or {}).get("formation") or {}).get("steps") or ():
+        if target_id in (step.get("created_ids") or ()):
+            return str(step.get("learner_text") or "")
+    return ""
+
+
 def _require_step_editor_actor(
     db: Session,
     session_cookie: str | None,
@@ -275,6 +283,8 @@ class StepEditRequest(BaseModel):
     absorbed_ids: list[str] = Field(default_factory=list, max_length=256)
     prior_step_ids: list[str] = Field(default_factory=list, max_length=256)
     scene3d: dict[str, Any]
+    #: The statement the scene was built from. Only the server's own re-verification ever reads it.
+    problem_text: str = Field(default="", max_length=20000)
     client_request_id: str | None = Field(default=None, max_length=80)
     client_seq: int | None = Field(default=None, ge=1)
     expected_committed_version: int | None = Field(default=None, ge=0)
@@ -655,6 +665,8 @@ def _execute_locked_step_edit(
                     learner_error=learner_error,
                     before_scene_digest=before_digest,
                     target_ids=list(req.target_ids),
+                    problem_text=req.problem_text,
+                    previous_intent=prev_intent_dict,
                 )
             except Exception:
                 vacl_ing = {
@@ -775,6 +787,7 @@ def _execute_locked_step_edit(
             "after_scene_digest": result["after_scene_digest"],
         },
         equivalence_info=result.get("equivalence_info"),
+        problem_text=req.problem_text,
     )
     fb_exe = json.loads(fb.execution_result_json or "{}")
     edit_semantic_class = fb_exe.get("edit_semantic_class", "METHOD_EQUIVALENT_VALID")
@@ -826,6 +839,11 @@ def _execute_locked_step_edit(
                 after_scene_digest=result["after_scene_digest"],
                 registry_operations=list(result.get("registry_operations") or ()),
                 target_ids=list(req.target_ids),
+                problem_text=req.problem_text,
+                scene_step_text=_formation_step_text(working_scene, req.step_id),
+                previous_intent=prev_intent_dict,
+                edited_intent=result["normalized_intent"],
+                has_earlier_edits=bool(existing_overrides),
             )
         except Exception:
             vacl_ing = {

@@ -165,6 +165,7 @@ def gaclq_vacl_fixtures() -> dict[str, Any]:
         goal_specs=it42["goal_specs"],
         plan_result=_dc_replace(res42, plans=(bis42, *(p for p in res42.plans if p is not bis42))),
     )
+    _, _, ctx43 = _mk("P75_43_sph_regtri_area", "Prospective_75")
     _, _, ctx44 = _mk("P75_44_sph_sq_vol", "Prospective_75")
     _, _, ctx46 = _mk("P75_46_mg_cuboid", "Prospective_75")
     _, _, ctx57 = _mk("P75_57_deep_ratio_dpl", "Prospective_75")
@@ -178,6 +179,7 @@ def gaclq_vacl_fixtures() -> dict[str, Any]:
         "ctx01": ctx01,
         "ctx23": ctx23,
         "ctx42": ctx42,
+        "ctx43": ctx43,
         "ctx44": ctx44,
         "ctx46": ctx46,
         "ctx57": ctx57,
@@ -192,6 +194,7 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
     ctx01 = gaclq_vacl_fixtures["ctx01"]
     ctx23 = gaclq_vacl_fixtures["ctx23"]
     ctx42 = gaclq_vacl_fixtures["ctx42"]
+    ctx43 = gaclq_vacl_fixtures["ctx43"]
     ctx44 = gaclq_vacl_fixtures["ctx44"]
     ctx46 = gaclq_vacl_fixtures["ctx46"]
     ctx57 = gaclq_vacl_fixtures["ctx57"]
@@ -297,11 +300,15 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
     # Category (c): Alternative construction plan / corrective action proposal
     # ------------------------------------------------------------------
     # (c1) Unforced (`method_cost_comparison=None`) alternative auxiliary step edit changing intermediate helper geometry while preserving premises & exact goal
-    sid44 = _editable_step_ids(ctx44)[0]
+    out_wrong_centre = apply_verified_b7b_step_edit(
+        ctx44, step_id=_editable_step_ids(ctx44)[0], edited_instruction="Xác định trung điểm O của PQ", actor_role="teacher",
+        actor_id="teacher_cat_c1", revision_id="rev-1", training_permission=True)
+    assert out_wrong_centre.verified_record.diagnostic_code == "DOWNSTREAM_CIRCUMSCRIBED_SPHERE_BROKEN"
+    assert out_wrong_centre.eligibility_receipt.preference_training_eligible is False
     out_c_unforced = apply_verified_b7b_step_edit(
-        ctx44,
-        step_id=sid44,
-        edited_instruction="Xác định trung điểm O của PQ",
+        ctx43,
+        step_id=_editable_step_for_target(ctx43, "M_M'_M"),
+        edited_instruction="Lấy H là trung điểm của đoạn NN'",
         actor_role="teacher",
         actor_id="teacher_cat_c1",
         revision_id="rev-1",

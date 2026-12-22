@@ -960,6 +960,9 @@ def apply_verified_b7b_step_edit(
 
     # Separate exploration (premise/goal mutation) from corrective learning on original problem!
     equiv_info = edit_res.get("equivalence_info") or {}
+    if equiv_info.get("geometrically_equivalent") is False and not equiv_info.get("alternative_auxiliary_ids"):
+        # An equal answer does not make it the same problem: something later steps or the goal rely on has moved.
+        goal_ok = False
     raw_diff = edit_res.get("before_after_diff") or {}
     diff_changed = bool(raw_diff.get("changed")) and not (
         bool(equiv_info.get("primary_equivalent"))

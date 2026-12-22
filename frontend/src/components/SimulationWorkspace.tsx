@@ -4439,6 +4439,7 @@ export function AxoWorkspaceV62({
                           absorbedIds: absorbedHelperIds,
                           priorStepIds: priorStepIdsForEdit,
                           scene3d: sceneKhung,
+                          problemText: hasAuthenticProblemStatement ? rawDe : "",
                           supersedeInFlight: supersede,
                           expectedCommittedVersion: committedVersionRef.current,
                         });

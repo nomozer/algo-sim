@@ -2590,6 +2590,19 @@ def verify_rebuilt_geometry(
                                 "Phép dựng mới làm tâm ở bước sau không còn cách đều mọi đỉnh của khối đa diện, nên mặt cầu ngoại tiếp không còn hợp lệ.",
                             )
                     checks_passed.append(f"circumscribed_sphere_equidistant:{boid}")
+            # The ball is rebuilt from the solid, so it stays right even when the construction no longer reaches its centre.
+            # Whatever located the centre before the edit (a point on it, a line or plane through it) must still do so.
+            for did in bo.get("depends") or ():
+                if (
+                    did in mem
+                    and _passes_through(before_mem.get(did), orig_ball.anchor)
+                    and not _passes_through(mem[did], rebuilt_ball.anchor)
+                ):
+                    raise StepEditRefusal(
+                        "DOWNSTREAM_CIRCUMSCRIBED_SPHERE_BROKEN",
+                        "validation",
+                        "Phép dựng mới không còn xác định đúng tâm mặt cầu ở bước sau, nên mặt cầu đó không còn hợp lệ.",
+                    )
 
         # 3. Special mandatory bisector check when Step 8 defines perpendicular bisector via midpoint + perp plane
         if expected_perpendicular_bisector_for is not None:
@@ -2707,6 +2720,14 @@ def verify_rebuilt_geometry(
     }
 
 
+def _passes_through(value: Any, point: Vec3) -> bool:
+    if isinstance(value, Vec3):
+        return P.same_point(value, point)
+    if isinstance(value, Line3):
+        return P.point_on_line(point, value)
+    return isinstance(value, Plane3) and P.point_on_plane(point, value)
+
+
 def _exact_values_equivalent(v1: Any, v2: Any) -> bool:
     """Compare two hydrated Exact Kernel objects mathematically (ignoring parameterization/sign)."""
     if type(v1) is not type(v2):
@@ -2779,10 +2800,11 @@ def _compute_geometric_equivalence(
                 if v is not None:
                     a_mem[o["id"]] = v
 
-        primary_equiv = all(
-            pid in b_mem and pid in a_mem and _exact_values_equivalent(b_mem[pid], a_mem[pid])
-            for pid in primary_ids
-        )
+        changed_primary_ids = [
+            pid for pid in primary_ids
+            if not (pid in b_mem and pid in a_mem and _exact_values_equivalent(b_mem[pid], a_mem[pid]))
+        ]
+        primary_equiv = not changed_primary_ids
         shared_ids = set(b_mem.keys()) & set(a_mem.keys()) - set(primary_ids)
         mutated_downstream_ids = sorted(
             oid for oid in shared_ids if not _exact_values_equivalent(b_mem[oid], a_mem[oid])
@@ -2799,11 +2821,19 @@ def _compute_geometric_equivalence(
         if not (b_q <= set(a_mem.keys())):
             downstream_invariant = False
         geometrically_equivalent = bool(primary_equiv and downstream_invariant)
+        # Another helper that later steps really use, that nothing measured refers to, and that moves nothing else is a
+        # different way to build the same thing. Whether the problem itself defines it is for the caller to rule out.
+        after_objs = [o for o in (after_scene.get("objects") or ()) if o.get("id")]
+        derived = {o["id"] for o in after_objs if o.get("origin") == "derived"}
+        measured = {d for o in after_objs if o.get("type") == "quantity" for d in (o.get("depends") or ())}
+        used = {d for o in after_objs if o.get("type") != "quantity" for d in (o.get("depends") or ())}
+        is_helper_swap = downstream_invariant and set(changed_primary_ids) <= (derived & used) - measured
         return {
             "geometrically_equivalent": geometrically_equivalent,
             "primary_equivalent": bool(primary_equiv),
             "downstream_invariant": bool(downstream_invariant),
             "mutated_downstream_ids": mutated_downstream_ids,
+            "alternative_auxiliary_ids": changed_primary_ids if is_helper_swap else [],
             "change_classification": "EQUIVALENT_GEOMETRY" if geometrically_equivalent else "GEOMETRY_MUTATED",
         }
 

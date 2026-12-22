@@ -98,6 +98,7 @@ describe("Teacher Step Editor premise-mutation isolation & verified rollback", (
       stepIndex: 0,
       previousInstruction: "Dựng hình chóp.",
       editedInstruction: "Thay SA = 2a thành SA = 99a.",
+      problemText: "Cho hình chóp S.ABC.",
       targetIds: ["S"],
       absorbedIds: [],
       scene3d: canonicalScene,
@@ -113,6 +114,16 @@ describe("Teacher Step Editor premise-mutation isolation & verified rollback", (
       expect(res.learner_error).toContain("cô lập thử nghiệm");
       expect(res.learner_error).toContain("không đưa vào dữ liệu huấn luyện");
     }
+    // The server had committed the changed scene: it must be told to undo it, or the next edit and a reload would use it
+    const calls = vi.mocked(fetch).mock.calls.map(([url, init]) => ({ url, body: JSON.parse(String(init?.body)) }));
+    expect(calls.map((c) => c.url)).toEqual(["/api/simulation/steps/edit", "/api/simulation/steps/cancel"]);
+    expect(calls[1].body).toEqual({
+      session_id: sessionId,
+      client_request_id: calls[0].body.client_request_id,
+      only_if_uncommitted: false,
+    });
+    // Without the problem statement the server cannot tell a premise from a free choice
+    expect(calls[0].body.problem_text).toBe("Cho hình chóp S.ABC.");
     // Canonical snapshot version must remain untouched at 3
     const snap = loadCachedStepEditState(sessionId);
     expect(snap?.versionNumber).toBe(3);

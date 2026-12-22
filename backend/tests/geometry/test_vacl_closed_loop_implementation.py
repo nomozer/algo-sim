@@ -2,7 +2,8 @@
 """VACL (Verified Autonomous Continual Learning) Closed-Loop Implementation Test Suite (§17 Groups A-E)."""
 from __future__ import annotations
 
-from dataclasses import asdict
+import copy
+from dataclasses import asdict, replace
 import hashlib
 import json
 import os
@@ -57,6 +58,7 @@ from app.simulation.construction.vacl.schema import (  # noqa: E402
     AUTHORIZED_TRAINING_ROLES,
     PreferenceSampleRecord,
     issue_trusted_actor_context,
+    source_actor_digest,
 )
 from app.simulation.construction.vacl.trainer import train_continual_rel98_candidate  # noqa: E402
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
@@ -504,6 +506,289 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
 
 
 # ---------------------------------------------------------------------------
+# Group B4: what live step edits of several teachers mean, and how they reach training
+# ---------------------------------------------------------------------------
+
+MIDPOINT_AB = "Xác định trung điểm H của AB, dựng mặt phẳng (α) đi qua H và vuông góc với AB."
+MIDPOINT_AB_REPHRASED = "Gọi M là trung điểm của đoạn thẳng AB, dựng mặt phẳng (α) qua M vuông góc AB."
+MIDPOINT_CD = "Xác định trung điểm K của CD, dựng mặt phẳng (α) đi qua K và vuông góc với AB."
+
+LIVE_PROBLEM = (
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 6, SA vuông góc với (ABCD) và SA = 8. "
+    "Gọi (S) là mặt cầu ngoại tiếp hình chóp S.ABCD. Tính thể tích khối cầu (S)."
+)
+
+
+@pytest.fixture()
+def live_runtime(tmp_path: Path, monkeypatch):
+    from app.simulation.construction.vacl.runtime import VACLRuntimeService
+
+    monkeypatch.delenv("VACL_MODE", raising=False)
+    monkeypatch.setenv("ALGOSIM_VACL_SECRET", "vacl-live-test-hmac-secret-v1")
+    return VACLRuntimeService(tmp_path / "vacl_live_state")
+
+
+def _submit_live(service, *, teacher: str, before: str, after: str, **overrides: Any) -> dict[str, Any]:
+    from app.simulation.geometry_functions.step_editor import parse_vietnamese_construction_step
+
+    fields: dict[str, Any] = {
+        "feedback_id": f"fb_{hashlib.sha256(f'{teacher}{before}{after}'.encode('utf-8')).hexdigest()[:12]}",
+        "revision_id": f"rev-{teacher}-{hashlib.sha256(after.encode('utf-8')).hexdigest()[:8]}",
+        "problem_id": "live-problem",
+        "problem_group_key": "group-live",
+        "step_id": "mp_tt_AB",
+        "previous_instruction": before,
+        "edited_instruction": after,
+        "previous_intent": parse_vietnamese_construction_step(before).to_dict(),
+        "edited_intent": parse_vietnamese_construction_step(after).to_dict(),
+        "actor_role": "teacher",
+        "actor_id": teacher,
+        "validation_passed": True,
+        "premise_preserved": True,
+        "edit_semantic_class": "METHOD_EQUIVALENT_VALID",
+        "before_scene_digest": "scene-before",
+        "after_scene_digest": f"scene-{hashlib.sha256(after.encode('utf-8')).hexdigest()[:8]}",
+    }
+    return service.ingest_live_step_edit(**{**fields, **overrides})
+
+
+def _eligible(service, feedback_id: str) -> bool:
+    with service.curator._connect() as conn:
+        row = conn.execute("SELECT eligible FROM eligibility_receipts WHERE feedback_id = ?", (feedback_id,)).fetchone()
+    return bool(row and row["eligible"])
+
+
+def test_two_teachers_with_different_valid_methods_are_both_kept(live_runtime):
+    base = "Dựng mặt phẳng trung trực (α) của cạnh AB"
+    first = _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB)
+    second = _submit_live(live_runtime, teacher="t2", before=base, after=MIDPOINT_CD)
+    assert second["conflicting_feedback_ids"] == []
+    assert second["relation_to_prior"] == "ALTERNATIVE_VALID_METHOD"
+    assert first["ingested"] is True and second["ingested"] is True
+    assert _eligible(live_runtime, first["feedback_id"]) and _eligible(live_runtime, second["feedback_id"])
+
+
+def test_rewording_the_same_method_is_recognised_even_with_another_point_name(live_runtime):
+    base = "Dựng mặt phẳng trung trực (α) của cạnh AB"
+    _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB)
+    reworded = _submit_live(live_runtime, teacher="t2", before=base, after=MIDPOINT_AB_REPHRASED)
+    assert reworded["relation_to_prior"] == "EQUIVALENT_PHRASING"
+    assert reworded["conflicting_feedback_ids"] == []
+
+
+def test_two_teachers_undoing_each_other_are_a_true_conflict(live_runtime):
+    first = _submit_live(live_runtime, teacher="t1", before=MIDPOINT_CD, after=MIDPOINT_AB)
+    second = _submit_live(live_runtime, teacher="t2", before=MIDPOINT_AB_REPHRASED, after=MIDPOINT_CD)
+    assert second["relation_to_prior"] == "TRUE_CONFLICT"
+    assert second["conflicting_feedback_ids"] == [first["feedback_id"]]
+    assert second["curation_status"] == "CONFLICT_QUARANTINED"
+    assert not _eligible(live_runtime, first["feedback_id"]) and not _eligible(live_runtime, second["feedback_id"])
+
+
+def test_a_different_method_in_nearly_the_same_words_is_not_a_duplicate(live_runtime):
+    tail = " của đoạn thẳng AB rồi dựng mặt phẳng (α) đi qua điểm đó và vuông góc với đường thẳng AB trong hình chóp đã cho"
+    base = "Dựng mặt phẳng trung trực (α) của cạnh AB"
+    methods = [{"clauses": [{"op": "midpoint", "output_symbol": "H", "point_inputs": [a, b]}]} for a, b in (("A", "B"), ("C", "D"))]
+    results = [
+        _submit_live(live_runtime, teacher=f"t{i}", before=base, after=MIDPOINT_AB, edited_intent=method,
+                     edited_instruction=f"Lấy trung điểm {name}{tail}")
+        for i, (method, name) in enumerate(zip(methods, ("H", "K")))
+    ]
+    assert [r["curation_status"] for r in results] != ["VERIFIED_CORRECTION", "DUPLICATE_FEEDBACK"]
+    assert results[1]["ingested"] is True
+
+
+def test_the_submission_limit_is_a_daily_window_not_a_lifetime_ban(live_runtime):
+    live_runtime.curator.max_submissions_per_source_window = 1
+    base = "Dựng mặt phẳng trung trực (α) của cạnh AB"
+    assert _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB)["ingested"] is True
+    assert _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_CD)["reason"] == "RATE_LIMIT_EXCEEDED"
+    with live_runtime.curator._connect() as conn:
+        conn.execute("UPDATE raw_feedback_events SET created_at_utc = '2020-01-01T00:00:00+00:00'")
+        conn.commit()
+    later = _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_CD, feedback_id="fb_next_day")
+    assert later["ingested"] is True
+
+
+def _served_plan_context(problem_text: str, plan_index: int = 0) -> Any:
+    """The edit context of one plan the product serves for a problem."""
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input
+
+    bridged = bridge_verified_facts_to_construction_input(
+        case_id="served", problem_text=problem_text, raw_facts_payload=parse_geometry_problem_locally(problem_text).payload)
+    planned = DynamicConstructionPlanner(mode="v2").plan(
+        frame=bridged.frame, goal_specs=bridged.goal_specs, budget=SearchBudget(max_plans=3))
+    return build_edit_context_from_plan_result(
+        problem_id="served", problem_text=problem_text, structural_family="pyramid",
+        frame=bridged.frame, goal_specs=bridged.goal_specs, plan_result=replace(planned, plans=(planned.plans[plan_index],)))
+
+
+def _edit_on_both_paths(ctx: Any, target_id: str, edited: str) -> tuple[Any, Any]:
+    """The live editor's result (or its refusal) and the B7b outcome for the same edit."""
+    from app.ai.step_edit_route import execute_step_edit
+    from app.simulation.geometry_functions.step_editor import StepEditRefusal
+
+    step = next(s for s in ctx.scene3d["formation"]["steps"] if target_id in s["created_ids"])
+    try:
+        live: Any = execute_step_edit(
+            scene3d=copy.deepcopy(ctx.scene3d), step_id=target_id, step_index=step["step_index"],
+            previous_instruction=step["learner_text"], edited_instruction=edited, target_ids=[target_id], absorbed_ids=[])
+    except StepEditRefusal as refusal:
+        live = refusal
+    outcome = apply_verified_b7b_step_edit(
+        ctx, step_id=step["step_id"], edited_instruction=edited, actor_role="teacher", actor_id="t1", revision_id="rev-1",
+        training_permission=True)
+    return live, outcome
+
+
+@pytest.mark.parametrize("plan_index, target_id, edited", [
+    (0, "M_S_C", "Xác định trung điểm I của SA"),       # I is the centre: the midpoint of SA is not
+    (0, "O_base", "Gọi O là trung điểm của AB"),         # O carries the axis: it would miss the centre
+    (1, "M_S_A", "Lấy M là trung điểm của đoạn CD"),     # M carries the mediator plane: it would miss the centre
+])
+def test_an_edit_that_loses_the_circumscribed_centre_is_refused_on_both_paths(plan_index, target_id, edited):
+    ctx = _served_plan_context(LIVE_PROBLEM, plan_index)
+    live, outcome = _edit_on_both_paths(ctx, target_id, edited)
+    assert getattr(live, "error_code", live) == "DOWNSTREAM_CIRCUMSCRIBED_SPHERE_BROKEN"
+    assert outcome.verified_record.classification == "VERIFIED_INVALID"
+    assert outcome.eligibility_receipt.preference_training_eligible is False
+    assert extract_98d_preference_samples(ctx, outcome)["preference_samples"] == []
+
+
+def test_an_edit_that_moves_what_the_problem_asks_about_is_not_a_correction():
+    ctx = _served_plan_context(
+        "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2 và AA' = 3. Tính khoảng cách từ A đến mặt phẳng (A'BC).")
+    live, outcome = _edit_on_both_paths(ctx, "mp_target", "Dựng mặt phẳng (A'B'C)")
+    assert live["equivalence_info"]["alternative_auxiliary_ids"] == []
+    assert outcome.verified_record.classification == "GEOMETRY_MUTATED"
+    assert outcome.eligibility_receipt.eligible is False
+
+
+def test_another_helper_point_with_the_same_result_is_a_valid_method_on_both_paths():
+    ctx = _served_plan_context(LIVE_PROBLEM, 1)
+    live, outcome = _edit_on_both_paths(ctx, "M_S_A", "Lấy M là trung điểm của đoạn SB")
+    info = live["equivalence_info"]
+    assert (info["primary_equivalent"], info["mutated_downstream_ids"], info["alternative_auxiliary_ids"]) == (False, [], ["M_S_A"])
+    assert outcome.verified_record.classification == "VERIFIED_CORRECTION"
+    assert extract_98d_preference_samples(ctx, outcome)["preference_samples"]
+
+
+@pytest.mark.parametrize("problem_text, semantic_class", [
+    (LIVE_PROBLEM, "METHOD_EQUIVALENT_VALID"),
+    (LIVE_PROBLEM.replace("Tính thể tích", "Mặt cầu (S) cắt đáy theo một đường tròn. Tính thể tích"), "METHOD_EQUIVALENT_VALID"),
+    (f"{LIVE_PROBLEM} Gọi M là trung điểm của SA.", "PREMISE_MUTATING_EXPLORATORY"),
+    (f"{LIVE_PROBLEM} Mặt phẳng (MBC) cắt SD tại N.", "PREMISE_MUTATING_EXPLORATORY"),
+    ("", "PREMISE_MUTATING_EXPLORATORY"),
+])
+def test_a_helper_the_problem_names_is_a_premise_not_a_free_choice(problem_text, semantic_class):
+    from app.simulation.geometry_functions.feedback_dataset import classify_edit_semantic_class, problem_names_object
+
+    live, _ = _edit_on_both_paths(_served_plan_context(LIVE_PROBLEM, 1), "M_S_A", "Lấy M là trung điểm của đoạn SB")
+    assert classify_edit_semantic_class(
+        validation_result=live["validation_result"], execution_result=live,
+        problem_defines_target=problem_names_object(problem_text, "M"))[0] == semantic_class
+
+
+def _submit_model2_step_edit(service, *, teacher: str = "t1", after: str = "Lấy M là trung điểm của đoạn SB", **overrides: Any) -> dict[str, Any]:
+    """The edit a teacher makes on the second plan the product serves for `LIVE_PROBLEM`."""
+    return _submit_live(service, teacher=teacher, before="Lấy M là trung điểm của đoạn SA", after=after,
+                        **{"step_id": "M_S_A", "scene_step_text": "Lấy M là trung điểm của đoạn SA.", "problem_text": LIVE_PROBLEM,
+                           **overrides})
+
+
+def test_a_live_edit_reaches_training_and_only_through_the_server(live_runtime):
+    submitted = _submit_model2_step_edit(live_runtime)
+    assert submitted["training_extraction"] == "PENDING"
+    assert live_runtime.curator.list_eligible_samples() == []
+
+    cycle = live_runtime.run_improvement_cycle(epochs=1)
+    assert cycle["executed"] is True, cycle
+    assert cycle["eligible_feedback_ids"] == [submitted["feedback_id"]]
+    assert cycle["promoted_in_isolated_registry"] is False
+    samples = live_runtime.curator.list_eligible_samples()
+    assert samples and {len(s.preferred_features_98) for s in samples} == {98}
+    assert {s.source_actor_digest for s in samples} == {source_actor_digest("teacher", "t1")}
+
+
+def test_pending_live_edits_survive_a_restart_and_withdrawal_removes_them(live_runtime):
+    from app.simulation.construction.vacl.runtime import VACLRuntimeService
+
+    kept = _submit_model2_step_edit(live_runtime)
+    restarted = VACLRuntimeService(live_runtime.state_dir)
+    assert restarted.extract_pending_live_samples()["extracted"] == 1
+    assert restarted.extract_pending_live_samples() == {"extracted": 0, "diagnostic_only": 0}
+    assert restarted.revoke_feedback(kept["feedback_id"], reason="EDIT_CANCELLED") is True
+    assert restarted.curator.list_eligible_samples() == []
+    assert restarted.run_improvement_cycle(epochs=1)["reason"] == "NO_ELIGIBLE_PREFERENCE_SAMPLES"
+
+
+def test_a_withdrawn_live_edit_is_never_extracted(live_runtime):
+    submitted = _submit_model2_step_edit(live_runtime)
+    live_runtime.revoke_feedback(submitted["feedback_id"])
+    assert live_runtime.extract_pending_live_samples() == {"extracted": 0, "diagnostic_only": 0}
+    assert live_runtime.curator.list_eligible_samples() == []
+
+
+@pytest.mark.parametrize("overrides, reason", [
+    ({"problem_text": ""}, "PROBLEM_TEXT_MISSING"),
+    ({"problem_text": f"{LIVE_PROBLEM} Liên hệ co.giao@example.test"}, "PROBLEM_TEXT_HAS_PII"),
+    ({"has_earlier_edits": True}, "EARLIER_EDIT_IN_SESSION"),
+])
+def test_a_live_edit_without_enough_data_stays_diagnostic(live_runtime, overrides, reason):
+    submitted = _submit_model2_step_edit(live_runtime, **overrides)
+    assert (submitted["training_extraction"], submitted["training_extraction_reason"]) == ("DIAGNOSTIC_ONLY", reason)
+    assert live_runtime.extract_pending_live_samples() == {"extracted": 0, "diagnostic_only": 0}
+
+
+@pytest.mark.parametrize("overrides", [
+    {"step_id": "td_cau_sph_1_1"},
+    {"scene_step_text": "Lấy M là trung điểm của đoạn BD."},
+    {"problem_text": "Cho tam giác ABC. Hãy kể một câu chuyện."},
+    {"after": "Gọi M là trung điểm của SA"},
+    {"after": "Lấy M là trung điểm của đoạn CD"},
+])
+def test_a_live_edit_outside_the_model2_decision_stays_diagnostic(live_runtime, overrides):
+    assert _submit_model2_step_edit(live_runtime, **overrides)["training_extraction"] == "PENDING"
+    assert live_runtime.extract_pending_live_samples() == {"extracted": 0, "diagnostic_only": 1}
+    assert live_runtime.curator.list_eligible_samples() == []
+
+
+def test_a_withdrawn_suggestion_can_be_submitted_again(live_runtime):
+    first = _submit_model2_step_edit(live_runtime)
+    live_runtime.revoke_feedback(first["feedback_id"])
+    again = _submit_model2_step_edit(live_runtime, feedback_id="fb_again", revision_id="rev-again")
+    assert (again["ingested"], again["training_extraction"]) == (True, "PENDING")
+
+
+def test_the_same_suggestion_sent_many_times_at_once_counts_once(live_runtime):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(
+            lambda i: _submit_model2_step_edit(live_runtime, feedback_id=f"fb_replay_{i}", revision_id=f"rev-replay-{i}"), range(8)))
+    assert sorted(r["curation_status"] for r in results) == ["DUPLICATE_FEEDBACK"] * 7 + ["VERIFIED_CORRECTION"]
+    assert live_runtime.extract_pending_live_samples() == {"extracted": 1, "diagnostic_only": 0}
+    assert len({s.feedback_id for s in live_runtime.curator.list_eligible_samples()}) == 1
+
+
+def test_a_teacher_never_waits_for_a_running_training_cycle(live_runtime):
+    from concurrent.futures import ThreadPoolExecutor
+
+    # The lock is re-entrant, so the cycle must be held by another thread than the one that submits
+    with live_runtime._cycle_lock, ThreadPoolExecutor(1) as pool:
+        assert pool.submit(_submit_model2_step_edit, live_runtime).result(timeout=20)["ingested"] is True
+
+
+def test_a_live_edit_on_a_protected_problem_text_writes_nothing(live_runtime):
+    live_runtime.curator.protected_text_hashes.add(
+        hashlib.sha256(" ".join(LIVE_PROBLEM.split()).lower().encode("utf-8")).hexdigest())
+    submitted = _submit_model2_step_edit(live_runtime)
+    assert submitted["eligibility_status"] == "EXCLUDED_PROTECTED"
+    assert live_runtime.curator.eligible_pool_summary()["total_raw_events"] == 0
+
+
+# ---------------------------------------------------------------------------
 # Group C: 98D Preference Bridge, Continual Trainer & Orchestrator Recovery
 # ---------------------------------------------------------------------------
 
@@ -742,14 +1027,13 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
       1. Teacher submits valid construction-step improvement -> verified & ingested into VACL.
       2. Teacher submits mathematically invalid step -> refused 422, negative fixture only, cannot be approved.
       3. Teacher tries to delete a step with downstream dependents -> refused 422 MISSING_DEPENDENCY with blocked_dependents.
-      4. Two teachers submit contradictory corrections on same (problem_group_key, step_id) -> both CONFLICT_QUARANTINED.
+      4. Two teachers' different valid methods are both kept; edits that undo each other are both CONFLICT_QUARANTINED.
       5. Valid feedback -> trained challenger causing regression or failing gates -> REJECTED, stable champion untouched.
       6. Integrity regression / admin rollback -> atomically restores stable champion with exact weights SHA-256.
       7. Unauthorized users (guest 401, student 403, non-admin teacher 403 on admin endpoints, forged client fields) -> rejected.
       8. Verified teacher B7b feedback genuinely updates candidate weights in isolated improvement cycle while preserving
          shipped v5_shipped & frozen Rel98 artifacts byte-for-byte.
     """
-    import copy
     import uuid
     from fastapi.testclient import TestClient
     from sqlalchemy import create_engine, select
@@ -922,12 +1206,30 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
                 fb1_still_ok = db.execute(select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.feedback_id == fb_t1_id)).scalar_one()
                 assert fb1_still_ok.dataset_eligibility != "CONFLICT_QUARANTINED"
 
-            # --- Scenario 4b: Two teachers submit GENUINELY DIFFERENT verified methods on same (group, step) -> BOTH CONFLICT_QUARANTINED ---
-            # Midpoint K of CD (2,4,0) + perp to AB vs midpoint H of AB (2,0,0) + perp to AB: both yield exact plane x=2 (premises preserved), yet distinct intermediate constructions!
+            # --- Scenario 4b: Two teachers submit DIFFERENT verified methods on the same step -> both stay eligible ---
+            # Midpoint K of CD and midpoint H of AB both yield the exact plane x=2: two valid constructions, no contradiction.
             sid_t2 = f"vacl-t2-{uuid.uuid4().hex[:8]}"
-            r_conflict = teacher2.post(
+            r_alt = teacher2.post(
                 "/api/simulation/steps/edit",
                 json=_edit_body(sid_t2, "Xác định trung điểm K của CD, dựng mặt phẳng (α) đi qua K và vuông góc với AB."),
+            )
+            assert r_alt.status_code == 200, r_alt.text
+            d_alt = r_alt.json()
+            assert d_alt["vacl_ingestion"]["relation_to_prior"] == "ALTERNATIVE_VALID_METHOD"
+            assert d_alt["vacl_ingestion"]["ingested"] is True
+            assert d_alt["dataset_eligibility"] != "CONFLICT_QUARANTINED"
+            with TestSession() as db:
+                fb1_row = db.execute(select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.feedback_id == fb_t1_id)).scalar_one()
+                assert fb1_row.dataset_eligibility != "CONFLICT_QUARANTINED"
+
+            # --- Scenario 4c: Teacher 2 reverts exactly the change teacher 1 made -> BOTH CONFLICT_QUARANTINED ---
+            r_conflict = teacher2.post(
+                "/api/simulation/steps/edit",
+                json=_edit_body(
+                    f"vacl-t2-undo-{uuid.uuid4().hex[:8]}",
+                    "Dựng mặt phẳng trung trực (α) của cạnh AB",
+                    extra={"previous_instruction": "Xác định trung điểm H của AB, dựng mặt phẳng (α) đi qua H và vuông góc với AB."},
+                ),
             )
             assert r_conflict.status_code == 200, r_conflict.text
             d_conf = r_conflict.json()
@@ -1026,24 +1328,63 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert d_b7b_phr["preference_samples_extracted"] == 0
             assert d_b7b_phr["diagnostic_code"] == "PHRASING_ONLY_EQUIVALENT"
 
-            # 8b. Genuine geometric B7b correction on step_5 (NO client method_cost_comparison) -> real 98D preference pairs!
-            r_b7b = teacher1.post(
-                "/api/simulation/vacl/feedback/b7b-edit",
-                json={
-                    "problem_id": "vacl_e2e_pyr_tpqru",
-                    "problem_text": b7b_text,
-                    "raw_facts_payload": b7b_facts,
-                    "step_id": "step_5",
-                    "edited_instruction": "Xác định trung điểm I của TP",
-                    "structural_family": "pyramid_circumsphere",
-                },
-            )
-            assert r_b7b.status_code == 200, r_b7b.text
-            d_b7b = r_b7b.json()
-            assert d_b7b["accepted"] is True, d_b7b
-            assert d_b7b["classification"] == "VERIFIED_CORRECTION"
-            assert d_b7b["preference_samples_extracted"] >= 1
-            b7b_fb_id = d_b7b["feedback_id"]
+            # 8b. A centre that is no longer equidistant is refused. Another helper on the best plan is valid, but every such
+            #     helper costs the same there, so it is kept as feedback and never turned into a forced preference.
+            from app.ai.local_geometry_parser import parse_geometry_problem_locally
+
+            equal_cost_text = (
+                "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 6, SA vuông góc với (ABC) và SA = 8. "
+                "Gọi (S) là mặt cầu ngoại tiếp hình chóp S.ABC. Tính thể tích khối cầu (S).")
+            for text, facts, edited, classification, why_nothing_is_learned in (
+                (b7b_text, b7b_facts, "Xác định trung điểm I của TP", "VERIFIED_INVALID", "NEGATIVE_VALIDATION_ONLY_NOT_PREFERENCE_TRAINING"),
+                (equal_cost_text, parse_geometry_problem_locally(equal_cost_text).payload, "Lấy M là trung điểm của đoạn SB",
+                 "VERIFIED_CORRECTION", "ALL_CANDIDATES_COST_EQUIVALENT"),
+            ):
+                r_b7b = teacher1.post(
+                    "/api/simulation/vacl/feedback/b7b-edit",
+                    json={
+                        "problem_id": f"vacl_e2e_{classification.lower()}",
+                        "problem_text": text,
+                        "raw_facts_payload": facts,
+                        "step_id": "step_5",
+                        "edited_instruction": edited,
+                        "structural_family": "pyramid_circumsphere",
+                    },
+                )
+                assert r_b7b.status_code == 200, r_b7b.text
+                d_b7b = r_b7b.json()
+                assert (d_b7b["accepted"], d_b7b["classification"], d_b7b["extraction_excluded_reason"]) == (
+                    False, classification, why_nothing_is_learned), d_b7b
+
+            # 8c. A teacher edits a plan the product serves, through the ordinary editor -> queued, then extracted by the cycle
+            live_text = LIVE_PROBLEM.replace("cạnh 6", "cạnh 4").replace("SA = 8", "SA = 6")
+            live_edit = {
+                "problem_key": "vacl-live-problem",
+                "step_id": "M_S_A",
+                "step_index": 5,
+                "previous_instruction": "Dựng trung điểm M của đoạn SA",
+                "edited_instruction": "Lấy M là trung điểm của đoạn SB",
+                "target_ids": ["M_S_A"],
+                "scene3d": _served_plan_context(live_text, 1).scene3d,
+            }
+            # Without the problem text the server cannot rule out that M is a premise, so nothing may be learned from the edit
+            blind = {"session_id": f"vacl-blind-{uuid.uuid4().hex[:8]}", "client_request_id": f"blind-{uuid.uuid4().hex[:12]}"}
+            r_blind = teacher2.post("/api/simulation/steps/edit", json={**live_edit, **blind})
+            assert r_blind.status_code == 200, r_blind.text
+            assert r_blind.json()["edit_semantic_class"] == "PREMISE_MUTATING_EXPLORATORY"
+            assert r_blind.json()["vacl_ingestion"]["training_extraction"] == "DIAGNOSTIC_ONLY"
+            # The editor withdraws an isolated edit: the original scene stays and the same suggestion can be sent again
+            assert teacher2.post("/api/simulation/steps/cancel", json=blind).json()["rolled_back_commit"] is True
+            assert teacher2.get(f"/api/simulation/sessions/{blind['session_id']}/state").json()["committed_scene"] is None
+
+            r_live = teacher2.post(
+                "/api/simulation/steps/edit",
+                json={**live_edit, "session_id": f"vacl-live-{uuid.uuid4().hex[:8]}", "problem_text": live_text})
+            assert r_live.status_code == 200, r_live.text
+            d_live = r_live.json()
+            assert d_live["edit_semantic_class"] == "METHOD_EQUIVALENT_VALID"
+            assert d_live["vacl_ingestion"]["training_extraction"] == "PENDING", d_live["vacl_ingestion"]
+            assert teacher2.get("/api/simulation/vacl/status").json()["feedback_intake"]["live_edits_awaiting_extraction"] == 1
 
             # Verify multi-family disjoint eval cohorts + structural group-key exclusion + empty-cohort fail-closed!
             ind_items, reg_items = _builtin_disjoint_eval_cohorts()
@@ -1061,7 +1402,8 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert r_cyc.status_code == 200, r_cyc.text
             d_cyc = r_cyc.json()
             assert d_cyc["executed"] is True
-            assert b7b_fb_id in d_cyc["eligible_feedback_ids"]
+            assert d_cyc["eligible_feedback_ids"] == [d_live["feedback_id"]]
+            assert teacher2.get("/api/simulation/vacl/status").json()["feedback_intake"]["live_edits_awaiting_extraction"] == 0
             assert d_cyc["weights_changed"] is True
             assert d_cyc["train_receipt"]["weight_l2_diff_from_parent"] > 0.0
             assert d_cyc["shipped_runtime_champion_preserved"] is True
