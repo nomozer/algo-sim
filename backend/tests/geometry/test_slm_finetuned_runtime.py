@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+import hashlib
+import json
 from pathlib import Path
 import shutil
 
@@ -48,7 +51,7 @@ def test_finetuned_missing_model_fails_closed_when_offline(tmp_path: Path):
     # Create valid runtime manifest pointing at dummy server binary so we reach model check cleanly
     exe = rt_dir / rt_spec.server_binary_name
     exe.write_bytes(b"stub")
-    import json
+    exe.chmod(0o755)
     (rt_dir / ".provision_manifest.json").write_text(
         json.dumps({
             "release_tag": rt_spec.release_tag,
@@ -71,7 +74,7 @@ def test_finetuned_corrupted_gguf_checksum_fails_closed(tmp_path: Path):
     rt_dir.mkdir(parents=True)
     exe = rt_dir / rt_spec.server_binary_name
     exe.write_bytes(b"stub")
-    import json
+    exe.chmod(0o755)
     (rt_dir / ".provision_manifest.json").write_text(
         json.dumps({
             "release_tag": rt_spec.release_tag,
@@ -171,3 +174,56 @@ def test_unprovisioned_model_root_names_the_settings_to_fix(monkeypatch, tmp_pat
     assert exc_info.value.reason_code == "MODEL_RUNTIME_UNAVAILABLE"
     assert "AXO_STORAGE_ROOT" in str(exc_info.value) and "LOCAL_SLM_CACHE_DIR" in str(exc_info.value)
     assert not (tmp_path / "not-there").exists(), "a wrong setting must not create a new root"
+
+
+@pytest.mark.parametrize("state", [
+    "{ not json",
+    json.dumps({"model_key": "some-other-model", "sha256": "0" * 64}),
+    json.dumps({"model_key": V9_LOCAL_SLM_MODEL_KEY, "sha256": "0" * 64}),
+])
+def test_a_wrong_active_model_file_stops_model1_instead_of_picking_another(monkeypatch, tmp_path: Path, state: str):
+    monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(tmp_path))
+    assert resolve_local_slm_model_spec("active").model_key == V9_LOCAL_SLM_MODEL_KEY  # no file: the pinned default
+    (tmp_path / "active_model.json").write_text(state, encoding="utf-8")
+    with pytest.raises(LocalSlmRuntimeError, match="active_model.json") as exc_info:
+        resolve_local_slm_model_spec("active")
+    assert exc_info.value.reason_code == "INVALID_LOCAL_SLM_MODEL"
+
+
+def test_a_missing_model_file_setting_is_named_and_logged_for_the_operator(monkeypatch, tmp_path: Path, caplog):
+    server = tmp_path / "llama-server"
+    server.write_bytes(b"stub")
+    server.chmod(0o755)
+    monkeypatch.setenv("LOCAL_SLM_SERVER_BIN", str(server))
+    monkeypatch.setenv("LOCAL_SLM_MODEL_PATH", str(tmp_path / "gone.gguf"))
+    with pytest.raises(LocalSlmRuntimeError, match="LOCAL_SLM_MODEL_PATH") as exc_info:
+        ensure_local_slm_provisioned(model_key=V9_LOCAL_SLM_MODEL_KEY, allow_download=False)
+    assert exc_info.value.reason_code == "MODEL_RUNTIME_UNAVAILABLE"
+    assert "LOCAL_SLM_MODEL_PATH" in caplog.text and "gone.gguf" in caplog.text
+
+
+def test_a_runtime_that_cannot_be_unpacked_is_reported_as_unavailable(monkeypatch, tmp_path: Path):
+    """For example a read-only Model 1 folder that holds the archive but not the unpacked runtime."""
+    import app.ai.local_slm_runtime as rt
+
+    spec = replace(resolve_llama_cpp_runtime_spec(), size_bytes=4, sha256=hashlib.sha256(b"stub").hexdigest())
+    monkeypatch.setattr(rt, "resolve_llama_cpp_runtime_spec", lambda _platform=None: spec)
+    (tmp_path / "archives").mkdir()
+    (tmp_path / "archives" / spec.asset_name).write_bytes(b"stub")
+    (tmp_path / "runtime").write_text("cannot hold folders", encoding="utf-8")
+    with pytest.raises(LocalSlmRuntimeError) as exc_info:
+        ensure_local_slm_provisioned(model_key=V9_LOCAL_SLM_MODEL_KEY, cache_dir=tmp_path, allow_download=False)
+    assert exc_info.value.reason_code == "MODEL_RUNTIME_UNAVAILABLE"
+    assert str(tmp_path) in exc_info.value.detail
+
+
+def test_the_runtime_manifest_is_readable_on_every_platform(tmp_path: Path):
+    import app.ai.local_slm_runtime as rt
+
+    spec = rt.LLAMA_CPP_RUNTIME_SPECS_BY_PLATFORM["ubuntu-x64"]
+    unpacked, target = tmp_path / "unpacked", tmp_path / "runtime"
+    (unpacked / "llama-b1").mkdir(parents=True)
+    (unpacked / "llama-b1" / spec.server_binary_name).write_bytes(b"stub")
+    rt._finalize_extracted_runtime(unpacked, target, spec, spec.asset_name)
+    manifest = json.loads((target / ".provision_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["server_rel_path"] == f"llama-b1/{spec.server_binary_name}"

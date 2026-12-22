@@ -123,21 +123,19 @@ def test_cleaned_backend_scripts_compile(script_name: str, tmp_path: Path) -> No
 
 
 def test_no_local_worktree_or_drive_tmp_paths_in_active_code_and_eval_tools() -> None:
-    """Product code, frontend src, and `eval_tools` must never hardcode `.superpowers/worktrees/` or `D:/tmp/`."""
+    """Product code, frontend src, tests and scripts must never hardcode `.superpowers/worktrees/` or `D:/tmp/`."""
     scan_roots = (
         BACKEND_ROOT / "app",
-        BACKEND_ROOT / "scripts" / "eval_tools",
+        BACKEND_ROOT / "scripts",
         BACKEND_ROOT / "tests",
         REPO_ROOT / "frontend" / "src",
         REPO_ROOT / "frontend" / "scripts",
     )
-    # Explicit shrink-only exemptions: sanitizer/URL-decoding negative tests and the documented browser-runner Windows fallback.
+    # Explicit shrink-only exemptions: sanitizer and URL-decoding negative tests.
     exempt_rel = {
         "backend/tests/test_finalization_hygiene.py",
         "backend/tests/test_deployment_security.py",
         "backend/tests/geometry/test_model1_runtime_budget_and_bounded_recovery.py",
-        "frontend/scripts/browser-runner.mjs",
-        "frontend/scripts/browser-runner.node-test.mjs",
         "frontend/scripts/full-gate.mjs",
         "frontend/scripts/full-gate.node-test.mjs",
     }

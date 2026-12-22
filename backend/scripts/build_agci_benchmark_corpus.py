@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Cycle 0: Build Zero-Leakage, Independently-Oracle-Validated AGCI Benchmark Corpus.
 
-Constructs and freezes `D:\\tmp\\axo-session2-advanced-construction\\splits\\agci_splits.json`:
+Constructs and freezes `<storage>/training/model2/experiments/advanced-construction/splits/agci_splits.json`:
   - agci_train (~100)
   - agci_dev (~40)
   - agci_eval_representative (60, incl. curriculum-standardized THPT 11-12 structures + neg/unsup)
@@ -38,10 +38,12 @@ os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
+from eval_tools.output_paths import model2_experiment_dir  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
-HARNESS_ROOT = Path(r"D:\tmp\axo-session2-automated-geometry-validation")
+HARNESS_ROOT = model2_experiment_dir("automated-geometry-validation")
 for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(HARNESS_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -84,10 +86,10 @@ import run_model2_multistep_eval as EV  # noqa: E402
 
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
-TMP_ROOT = Path(r"D:\tmp\axo-session2-advanced-construction")
+TMP_ROOT = model2_experiment_dir("advanced-construction")
 SPLITS_OUT = TMP_ROOT / "splits/agci_splits.json"
-AD_SPLITS_PATH = Path(r"D:\tmp\axo-session2-adaptive-adoption\splits\ad_fresh_splits.json")
-CL_DEV_EXT_PATH = Path(r"D:\tmp\axo-session2-closed-loop\datasets\cl_dev_ext.json")
+AD_SPLITS_PATH = model2_experiment_dir("adaptive-adoption") / "splits/ad_fresh_splits.json"
+CL_DEV_EXT_PATH = model2_experiment_dir("closed-loop") / "datasets/cl_dev_ext.json"
 HIST_701_PATH = BAF.HIST_701_PATH
 
 

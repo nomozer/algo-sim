@@ -15,7 +15,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
 import collections
 from dataclasses import replace
@@ -57,7 +57,7 @@ from app.simulation.construction.state import make_initial_search_state  # noqa:
 from app.simulation.geometry import metric as M  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"learnable-multi-step-construction-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-TMP_ROOT = Path(r"D:\tmp\axo-session2-ms-intel")
+TMP_ROOT = model2_experiment_dir("ms-intel")
 SPLITS_PATH = TMP_ROOT / "splits/ms_splits.json"
 DEV_DATASET_PATH = TMP_ROOT / "datasets/ms_dev_counterfactual.json"
 CANDIDATE_ARTIFACT_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json"
@@ -815,7 +815,7 @@ def main() -> int:
     )
 
     # 2. Replay VC57 with V3 & compare collision resolution across V1/V2_Base/V2_Compact/V2_Full/V3_Full
-    hist_dir = Path(r"D:\tmp\axo-session2-model2-experience-learning")
+    hist_dir = model2_experiment_dir("model2-experience-learning")
     assert (hist_dir / "corrections/verified_corrections.jsonl").is_file(), hist_dir
 
     vc57_v3 = _replay_vc57_v3(hist_dir)
@@ -956,7 +956,6 @@ def main() -> int:
         tr_p, _ = _make_pair_examples(tr_g, mode="counterfactual", seed=20261212 + f_id)
         l3_fold_pols.append(_train_linear_policy(tr_v, v3_cmp_cols, tr_p, lr=0.04, epochs=36, l2=1e-3, seed=20261212 + f_id))
 
-    dev_v6_path = Path(r"D:\tmp\axo-session2-ms-intel")  # fallback load via V6 split helper
     sp_data = json.loads((hist_dir / "dataset" / "structured_problems.json").read_text(encoding="utf-8"))
     dev_v6_probs = [p for p in sp_data["problems"] if p.get("family") in DS.DEV_FAMILIES and p["problem_id"] not in forbidden_ids][:84]
     ms_err_recs, dev_v6_err_recs = _mine_policy_error_corrections(ms_groups, folds, l3_fold_pols, v3_cmp_cols, dev_v6_probs, ms_dev_probs)

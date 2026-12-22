@@ -10,6 +10,7 @@ from __future__ import annotations
 from copy import deepcopy
 import json
 from pathlib import Path
+import sys
 from typing import Any
 
 
@@ -1436,7 +1437,11 @@ def run_probe() -> dict[str, Any]:
 
 if __name__ == "__main__":
     report = run_probe()
-    out_path = (Path(__file__).resolve().parents[6] / "backend/tests/fixtures/integration/hybrid-backend-replacement/composite-relations-probe.json")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    from eval_tools.output_paths import resolve_script_out_dir
+
+    out_path = resolve_script_out_dir("composite-relations-probe") / "composite-relations-probe.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         f"Positives: {report['positive_passed']}/{report['positive_total']} | "

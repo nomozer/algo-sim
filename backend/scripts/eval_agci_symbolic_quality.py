@@ -11,7 +11,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
 import collections
 import copy
@@ -36,7 +36,7 @@ os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
-HARNESS_ROOT = Path(r"D:\tmp\axo-session2-automated-geometry-validation")
+HARNESS_ROOT = model2_experiment_dir("automated-geometry-validation")
 for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(HARNESS_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

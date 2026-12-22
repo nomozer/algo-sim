@@ -27,9 +27,19 @@ def resolve_storage_root(repo_root: Path | None = None) -> Path | None:
     return None
 
 
+def model1_training_dir() -> Path:
+    """Model 1 training material (adapters, base weights, datasets, conversion tools). The runtime reads none of it."""
+    return (resolve_storage_root() or Path(tempfile.gettempdir()) / "axo-script-runs") / "training" / "model1"
+
+
 def model2_training_dir() -> Path:
     """Model 2 training material (problems, experience, datasets, trained policies). The shipped policy lives in `app/`."""
-    return (resolve_storage_root() or Path(tempfile.gettempdir()) / "axo-script-runs") / "training" / "model2"
+    return model1_training_dir().with_name("model2")
+
+
+def model2_experiment_dir(name: str) -> Path:
+    """Data, splits and checkpoints of one earlier Model 2 experiment."""
+    return model2_training_dir() / "experiments" / name
 
 
 def resolve_script_out_dir(run_name: str, *, repo_root: Path | None = None) -> Path:

@@ -2,7 +2,7 @@
 """Post-Fix M5 Evaluation: 138 Cases + Independent Oracle + Pedagogical/UI Closure + Regression Suites.
 
 Runs strictly offline (`ALLOW_LIVE_AI=0`, `AXO_MODEL2_ADVISOR_MODE=off`, 0 ports) without mutating
-product code, Session 1 locked files, policy_artifacts, or the read-only baseline directory in D:\tmp.
+product code, Session 1 locked files, policy_artifacts, or the read-only baseline directory.
 """
 from __future__ import annotations
 
@@ -32,10 +32,9 @@ for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "scripts" / "eval_tools")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import common_io as CIO  # noqa: E402
-from output_paths import resolve_script_out_dir  # noqa: E402
+from output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
-BASELINE_TMP_DIR = CIO.resolve_axo_tmp_root("axo-session2-step-quality-audit", repo_root=WORKTREE)
+BASELINE_TMP_DIR = model2_experiment_dir("step-quality-audit")
 CORPUS_42_PATH = BASELINE_TMP_DIR / "corpus" / "additional_42_cases.json"
 WAVE2_EVAL_PATH = Path(os.environ.get("AXO_WAVE2_EVAL_PATH") or "")
 wave2_eval: Any = None
@@ -744,7 +743,7 @@ def main() -> None:
     b1b_reused = exp_b_results["EXP-B1b_dihedral_BC_midpoint_M"]["reused"]
     circ_sd_reused = exp_b_results["EXP-B1_circumsphere_SD_midpoint_M"]["reused"]
 
-    # Read-only baseline metrics from D:\tmp for exact Before/After comparison
+    # Read-only baseline metrics for exact Before/After comparison
     base_prod = json.loads((BASELINE_TMP_DIR / "PRODUCT_ROUTE_BOUNDARY_AUDIT.json").read_text(encoding="utf-8"))
     base_ped = json.loads((BASELINE_TMP_DIR / "PEDAGOGICAL_QUALITY_SCORECARD.json").read_text(encoding="utf-8"))
     base_math = json.loads((BASELINE_TMP_DIR / "MATHEMATICAL_STEP_CORRECTNESS.json").read_text(encoding="utf-8"))

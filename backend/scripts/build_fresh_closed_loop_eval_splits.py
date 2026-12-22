@@ -12,7 +12,7 @@ running final evaluation:
 
 Does NOT use any learned policy outcome to filter problems (strictly M0 exact feasibility / refusal check).
 Locks:
-- `D:\\tmp\\axo-session2-closed-loop\\splits\\cl_fresh_splits.json`
+- `<storage>/training/model2/experiments/closed-loop/splits/cl_fresh_splits.json`
 - `RUN_DIR/manifests/cl_fresh_split_manifest.json`
 - `RUN_DIR/manifests/feature_manifest.json`
 - `RUN_DIR/manifests/preregistered_acceptance_gates.json`
@@ -23,7 +23,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
 from datetime import datetime, timezone
 from fractions import Fraction
@@ -53,7 +53,7 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 from app.simulation.construction.state import make_initial_search_state  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"closed-loop-construction-policy-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-TMP_ROOT = Path(r"D:\tmp\axo-session2-closed-loop")
+TMP_ROOT = model2_experiment_dir("closed-loop")
 SPLITS_DIR = TMP_ROOT / "splits"
 FRESH_SPLITS_PATH = SPLITS_DIR / "cl_fresh_splits.json"
 
@@ -247,11 +247,11 @@ def main() -> int:
         for it in items:
             forbidden_ids.add(it["case_id"])
             forbidden_sigs.add(CT._prob_geom_sig(it))
-    ms_splits = json.loads(Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json").read_text(encoding="utf-8"))
+    ms_splits = json.loads((model2_experiment_dir("ms-intel") / "splits/ms_splits.json").read_text(encoding="utf-8"))
     for it in EV._hydrate_ms(ms_splits["ms_dev"]):
         forbidden_ids.add(it["case_id"])
         forbidden_sigs.add(CT._prob_geom_sig(it))
-    v6_all = json.loads(Path(r"D:\tmp\axo-session2-model2-experience-learning\dataset\structured_problems.json").read_text(encoding="utf-8"))["problems"]
+    v6_all = json.loads((model2_experiment_dir("model2-experience-learning") / "dataset/structured_problems.json").read_text(encoding="utf-8"))["problems"]
     for p in v6_all:
         forbidden_ids.add(str(p["problem_id"]))
         try:

@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass
 import hashlib
 import http.client
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -34,6 +35,7 @@ if os.name == "nt":
     import ctypes
     from ctypes import wintypes
 
+_log = logging.getLogger("algosim.model1")
 
 LOCAL_SLM_RUNTIME_VERSION = "local-slm-runtime/3"
 LOCAL_SLM_RUNTIME_V9_VERSION = "local-slm-runtime/4"
@@ -544,18 +546,29 @@ class LocalSlmRuntimeError(RuntimeError):
 ACTIVE_MODEL_STATE_FILENAME = "active_model.json"
 
 
+def _logged(error: LocalSlmRuntimeError) -> LocalSlmRuntimeError:
+    """The HTTP answer carries only the reason code; the operator finds the file or setting to fix in the server log."""
+    _log.warning("Model 1 is not available: %s", error.detail)
+    return error
+
+
 def read_active_local_slm_model_key(cache_dir: str | Path | None = None) -> str | None:
+    """The model `active_model.json` selects, or None without that file. A file that is there must be right."""
     path = resolve_local_slm_cache_dir(cache_dir) / ACTIVE_MODEL_STATE_FILENAME
     if not path.is_file():
         return None
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return None
-    candidate = str(payload.get("model_key") or "").strip().lower() if isinstance(payload, dict) else ""
-    if candidate in LOCAL_SLM_MODELS:
-        return candidate
-    return None
+        spec = LOCAL_SLM_MODELS[str(payload["model_key"]).strip().lower()]
+        if payload["sha256"] != spec.sha256:
+            raise ValueError(f"sha256 does not belong to {spec.model_key}")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise _logged(LocalSlmRuntimeError(
+            "INVALID_LOCAL_SLM_MODEL",
+            f"{path} does not select a known model ({type(exc).__name__}: {exc}). "
+            "Write it again with scripts/provision_local_slm.py --activate v9.",
+        )) from exc
+    return spec.model_key
 
 
 def write_active_local_slm_model_key(
@@ -917,7 +930,7 @@ def _finalize_extracted_runtime(tmp_dir: Path, runtime_dir: Path, runtime_spec: 
         "size_bytes": runtime_spec.size_bytes,
         "sha256": runtime_spec.sha256,
         "license": runtime_spec.license,
-        "server_rel_path": str(server_exe.relative_to(tmp_dir)),
+        "server_rel_path": server_exe.relative_to(tmp_dir).as_posix(),
     }
     (tmp_dir / ".provision_manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False),
@@ -1048,7 +1061,8 @@ def _verify_runtime_dir(runtime_dir: Path, runtime_spec: LlamaCppRuntimeSpec) ->
         return None
     rel = str(manifest.get("server_rel_path") or runtime_spec.server_binary_name)
     server_exe = (runtime_dir / rel).resolve()
-    if not server_exe.is_file():
+    # A Linux runtime unpacked on Windows has no execute permission: unpack it again from the verified archive
+    if not server_exe.is_file() or (os.name != "nt" and not os.access(server_exe, os.X_OK)):
         return None
     return server_exe
 
@@ -1169,6 +1183,26 @@ def ensure_local_slm_provisioned(
     model_spec = resolve_local_slm_model_spec(model_key)
     runtime_spec = resolve_llama_cpp_runtime_spec(platform_name)
     root_dir = resolve_local_slm_cache_dir(cache_dir)
+    try:
+        return _provision(model_spec, runtime_spec, root_dir, allow_download=allow_download, force_rehash=force_rehash)
+    except LocalSlmRuntimeError as exc:
+        _logged(exc)
+        raise
+    except OSError as exc:
+        raise _logged(LocalSlmRuntimeError(
+            "MODEL_RUNTIME_UNAVAILABLE",
+            f"Cannot prepare Model 1 in {root_dir}: {exc}. A read-only folder must already hold the unpacked runtime.",
+        )) from exc
+
+
+def _provision(
+    model_spec: LocalSlmModelSpec,
+    runtime_spec: LlamaCppRuntimeSpec,
+    root_dir: Path,
+    *,
+    allow_download: bool,
+    force_rehash: bool,
+) -> ProvisionedLocalSlm:
 
     override_server_bin = str(os.getenv("LOCAL_SLM_SERVER_BIN") or "").strip()
     downloaded_runtime = False
@@ -1215,6 +1249,8 @@ def ensure_local_slm_provisioned(
     override_model_path = str(os.getenv("LOCAL_SLM_MODEL_PATH") or "").strip()
     if override_model_path:
         model_path = Path(override_model_path).expanduser().resolve()
+        if not model_path.is_file():
+            raise LocalSlmRuntimeError("MODEL_RUNTIME_UNAVAILABLE", f"LOCAL_SLM_MODEL_PATH names no file: {model_path}")
         _verify_model_file(model_path, model_spec, force_rehash=force_rehash)
     else:
         model_path = root_dir / "models" / model_spec.model_key / model_spec.filename
@@ -1729,9 +1765,9 @@ class LocalSlmRuntime:
             restarted = True
 
         port = _pick_ephemeral_port()
-        log_dir = Path(tempfile.gettempdir()) / SERVER_LOG_DIR_NAME
-        log_path = log_dir / f"llama-server-{spec.model_key}-{os.getpid()}.log"
         try:
+            log_dir = Path(tempfile.gettempdir()) / SERVER_LOG_DIR_NAME
+            log_path = log_dir / f"llama-server-{spec.model_key}-{os.getpid()}.log"
             log_dir.mkdir(parents=True, exist_ok=True)
             log_fh = log_path.open("wb")
         except OSError as exc:

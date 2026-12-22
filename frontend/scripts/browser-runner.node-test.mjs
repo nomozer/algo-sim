@@ -30,10 +30,9 @@ test("laOrphan: chủ sở hữu chết ⇒ DON; Chrome của phiên còn chạy
   assert.equal(laOrphan({ ...o, chrome_pid: null }, { runnerSong: () => false, chromeDungThuMuc: () => true }), "DON");
 });
 
-test("ungVienGoc: biến môi trường trước, D: trên Windows, rồi thư mục tạm của hệ", () => {
-  assert.deepEqual(ungVienGoc({ ALGOSIM_BROWSER_TMP: "X:/r" }, "win32"),
-    ["X:/r", "D:/tmp/algosim-browser", join(tmpdir(), "algosim-browser")]);
-  assert.deepEqual(ungVienGoc({}, "linux"), [join(tmpdir(), "algosim-browser")]);
+test("ungVienGoc: biến môi trường trước, rồi thư mục tạm của hệ", () => {
+  assert.deepEqual(ungVienGoc({ ALGOSIM_BROWSER_TMP: "X:/r" }), ["X:/r", join(tmpdir(), "algosim-browser")]);
+  assert.deepEqual(ungVienGoc({}), [join(tmpdir(), "algosim-browser")]);
 });
 
 test("conSong: tiến trình này sống, tiến trình đã thoát thì không", () => {

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -140,21 +139,3 @@ def tree_size_bytes(path: Path) -> tuple[int, int]:
 
 def free_disk_gib(path: Path) -> float:
     return round(shutil.disk_usage(str(path)).free / float(1024**3), 3)
-
-
-def resolve_axo_tmp_root(subdir: str, *, repo_root: Path | None = None) -> Path:
-    """Resolve optional scratch/dataset root without hardcoding a drive-specific tmp path."""
-    env_tmp = os.environ.get("AXO_TMP_ROOT")
-    if env_tmp:
-        return Path(env_tmp) / subdir
-    candidates: list[Path] = []
-    storage = os.environ.get("AXO_STORAGE_ROOT")
-    if storage:
-        candidates.append(Path(storage) / "evidence" / "legacy-tmp" / subdir)
-    anchor = (repo_root or Path(__file__).resolve()).anchor or "/"
-    anchor_tmp = Path(anchor) / "tmp" / subdir
-    candidates.append(anchor_tmp)
-    for cand in candidates:
-        if cand.exists():
-            return cand
-    return anchor_tmp

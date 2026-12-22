@@ -124,6 +124,8 @@ def test_script_output_check_sees_each_way_of_writing_into_the_checkout(tmp_path
     (py / "acl.py").write_text('IN = ROOT / "docs/evaluation/geometry/runs/old-run" / name\n', encoding="utf-8")
     (py / "write.py").write_text('OUT = ROOT / "tests" / "fixtures"\n(OUT / "x.json").write_text("")\n', encoding="utf-8")
     (py / "default.py").write_text('F = ROOT / "tests/fixtures"\np.add_argument("--out", default=F / "x")\n', encoding="utf-8")
+    (py / "local.py").write_text(
+        'def main():\n    out = ROOT / "tests/fixtures/run.json"\n    out.write_text("")\n', encoding="utf-8")
     (py / "read.py").write_text('F = ROOT / "tests/fixtures"\np.add_argument("--inputs", default=F)\n(F / "x").read_text()\n', encoding="utf-8")
     (js / "gate.mjs").write_text(
         'const HOME = join(FE, "tests", "fixtures");\nconst RA = resolve(CO.ra ?? join(HOME, "v3"));\nwriteFileSync(join(RA, "x"), "");\n',
@@ -131,7 +133,7 @@ def test_script_output_check_sees_each_way_of_writing_into_the_checkout(tmp_path
     (js / "read.mjs").write_text('const HOME = join(FE, "tests", "fixtures");\nreadFileSync(join(HOME, "x"));\n', encoding="utf-8")
 
     found = {Path(v["file"]).name for v in audit_script_outputs(tmp_path)["violations"]}
-    assert found == {"retired.py", "acl.py", "write.py", "default.py", "gate.mjs"}
+    assert found == {"retired.py", "acl.py", "write.py", "default.py", "local.py", "gate.mjs"}
 
 
 def test_evaluation_scripts_can_import_the_output_helper_when_run_directly(tmp_path):

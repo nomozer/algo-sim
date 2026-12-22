@@ -11,7 +11,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
 import argparse
 import collections
@@ -41,9 +41,9 @@ import collect_and_train_closed_loop_policy as CT  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"adaptive-construction-policy-runtime-adoption", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-TMP_CL = Path(r"D:\tmp\axo-session2-closed-loop")
+TMP_CL = model2_experiment_dir("closed-loop")
 CL_SPLITS_PATH = TMP_CL / "splits/cl_fresh_splits.json"
-MS_SPLITS_PATH = Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json")
+MS_SPLITS_PATH = model2_experiment_dir("ms-intel") / "splits/ms_splits.json"
 
 V5_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
 V6_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json"

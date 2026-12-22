@@ -716,7 +716,7 @@ def audit_runtime_docs_decoupling(repo_root: Path) -> dict[str, Any]:
 
 #: Tệp nguồn niêm phong mà chính script có nhiệm vụ cập nhật — không phải kết quả của một lượt chạy.
 _SCRIPT_WRITES_SOURCE: frozenset[str] = frozenset(
-    {"backend/scripts/ingest_holdout_batch.py", "backend/scripts/seal_geometry_holdout.py"}
+    {"backend/scripts/export_semantic_program_schema.py", "backend/scripts/ingest_holdout_batch.py", "backend/scripts/seal_geometry_holdout.py"}
 )
 _TRACKED_OUTPUT_AREAS = ("fixtures", "docs")
 
@@ -751,7 +751,7 @@ def _py_script_path_faults(src: str, repo_root: Path) -> list[tuple[int, str]]:
             faults.append((node.lineno, f"retired path {rel}"))
 
     tracked: set[str] = set()
-    for node in tree.body:
+    for node in ast.walk(tree):
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and isinstance(node.value, (ast.BinOp, ast.Call)):
             used = names(node.value)
             segs = {s for n in ast.walk(node.value) if isinstance(n, ast.Constant) and isinstance(n.value, str) for s in n.value.split("/")}

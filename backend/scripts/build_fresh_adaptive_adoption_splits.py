@@ -11,7 +11,7 @@ Strictly enforces:
       * ad_fresh_structural_holdout (35 positive unseen structural families & oblique Gram metrics)
 
 Emits:
-  D:\tmp\axo-session2-adaptive-adoption\splits\ad_fresh_splits.json
+  <storage>/training/model2/experiments/adaptive-adoption/splits/ad_fresh_splits.json
   RUN_DIR\manifests\evaluation_lock_manifest.json
   RUN_DIR\manifests\preregistered_adoption_gates.json
   RUN_DIR\manifests\fresh_splits_manifest.json
@@ -35,10 +35,12 @@ os.environ["ALLOW_LIVE_AI"] = "0"
 os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
+from eval_tools.output_paths import model2_experiment_dir  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
-HARNESS_ROOT = Path(r"D:\tmp\axo-session2-automated-geometry-validation")
+HARNESS_ROOT = model2_experiment_dir("automated-geometry-validation")
 for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(HARNESS_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -55,9 +57,9 @@ import run_model2_multistep_eval as EV  # noqa: E402
 
 RUN_DIR = C0.RUN_DIR
 MANIFESTS_DIR = RUN_DIR / "manifests"
-TMP_AD = Path(r"D:\tmp\axo-session2-adaptive-adoption")
+TMP_AD = model2_experiment_dir("adaptive-adoption")
 SPLITS_OUT = TMP_AD / "splits/ad_fresh_splits.json"
-HIST_701_PATH = Path(r"D:\tmp\axo-session2-model2-experience-learning\dataset\structured_problems.json")
+HIST_701_PATH = model2_experiment_dir("model2-experience-learning") / "dataset/structured_problems.json"
 
 
 def _sha256_bytes(b: bytes) -> str:

@@ -50,10 +50,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Dấu chủ sở hữu ghi trong `owner.json` của mỗi thư mục phiên. */
 export const CHU_SO_HUU = "algo-sim/frontend/scripts/browser-runner.mjs";
 
-/** Gốc thư mục phiên: `ALGOSIM_BROWSER_TMP` → `D:/tmp/algosim-browser` (Windows, D: ghi được) → `%TEMP%/algosim-browser`. */
-export function ungVienGoc(env = process.env, platform = process.platform) {
-  return [env.ALGOSIM_BROWSER_TMP, platform === "win32" ? "D:/tmp/algosim-browser" : null,
-    join(tmpdir(), "algosim-browser")].filter(Boolean);
+/** Gốc thư mục phiên: `ALGOSIM_BROWSER_TMP`, rồi `algosim-browser` trong thư mục tạm của hệ. */
+export function ungVienGoc(env = process.env) {
+  return [env.ALGOSIM_BROWSER_TMP, join(tmpdir(), "algosim-browser")].filter(Boolean);
 }
 
 let gocDaChon = null;
