@@ -1,28 +1,109 @@
 # Production & Deployment Readiness
 
-> Consolidates frontend deployment on Vercel (`https://hoclieu.tech`) and backend/PostgreSQL VPS readiness. Architecture boundaries live in [`../architecture/overview.md`](../architecture/overview.md); environment and PostgreSQL backup/restore procedures live in [`../reference/configuration.md`](../reference/configuration.md).
+> How to put Axo on one Linux server (4 vCPU / 4 GB RAM) behind Nginx, with the frontend on Vercel (`https://hoclieu.tech`). Architecture boundaries live in [`../architecture/overview.md`](../architecture/overview.md); every environment variable is described in [`../reference/configuration.md`](../reference/configuration.md).
 
-## 1. Current Deployment Status
+## 1. Status
 
-The release status and backend cutover blocker are tracked in [Current state](../CURRENT_STATE.md). The Vercel frontend, local qualification and production backend have separate evidence in [Evaluation results](../evaluation/results.md).
+Nothing in this file says the production backend is running. The release status lives in [Current state](../CURRENT_STATE.md); what was measured, and on which commit, lives in [Evaluation results](../evaluation/results.md). The production backend counts as verified only after the checks in section 6 pass on the real server.
 
-## 2. Deployment Architecture Boundary
+## 2. Parts
 
-- **Frontend (`frontend/vercel.json`):** Vercel Root Directory = `frontend`, Build = `npm run build` (`tsc -b && vite build`), Output = `dist`. Never store backend secrets in `VITE_*` variables.
-- **Backend (`backend/Dockerfile`):** Runs one non-root Uvicorn worker with `DEV_RELOAD=0` and `ALGOSIM_STARTUP_MODE=1`. It runs `migration_preflight.py --startup` and `alembic upgrade head` before listening on port 8000. The VPS must bind the host port to loopback for Nginx. The checked-in Compose file uses development credentials, an application source bind mount and a public host port.
-- **Linux Native SLM Requirement:** Windows bundles use `llama-server.exe`; Linux VPS production requires extracting the verified Ubuntu runtime (`llama-b12470-bin-ubuntu-x64.tar.gz`) directly inside the target Linux image so ELF `.so` symlinks are preserved cleanly.
+| Part | File | Notes |
+|---|---|---|
+| Frontend | [`frontend/vercel.json`](../../frontend/vercel.json) | Vercel root directory `frontend`, build `npm run build`, output `dist`. Never put a backend secret in a `VITE_*` variable. |
+| Backend and PostgreSQL 16 | [`docker-compose.prod.yml`](../../docker-compose.prod.yml) | Used on its own, never together with `docker-compose.yml`, which is for development. |
+| Backend image | [`backend/Dockerfile`](../../backend/Dockerfile), then [`backend/Dockerfile.model1`](../../backend/Dockerfile.model1) | The second adds the checked llama.cpp runtime for Linux. The model file is not in the image. |
+| TLS and public address | [`nginx.conf`](nginx.conf) | Runs on the host. Only `/api/` is published. |
 
-## 3. Remaining Prerequisites Before Production Backend Cutover
+The backend runs as a non-root user on a read-only file system, as one Uvicorn worker. Step editing and VACL keep locks in memory, so do not add workers or a second backend container. PostgreSQL has no published port. The backend port is bound to loopback for Nginx.
 
-1. Complete Owner acceptance for the release subject identified in [Current state](../CURRENT_STATE.md).
-2. Authorize pushing pending finalization/CI fixes to `main` and confirm green GitHub Actions CI run.
-3. Run Docker Linux `4c/4G` Gate E once Docker Desktop Linux engine (`dockerDesktopLinuxEngine`) is started cleanly by host Owner.
-4. Provision the VPS, managed PostgreSQL 16 and DNS for `api.hoclieu.tech`. Stage the backend image by recorded Git SHA and image digest. The [Model 1 Dockerfile](../../backend/Dockerfile.model1) checks the Linux runtime archive and takes the model from a read-only mount.
-5. Stage `ALGOSIM_ENV=production`, the managed `DATABASE_URL`, the HTTPS public app URL, the trusted proxy addresses and the release model flags using the backend's secret store. Keep the backend diagnostics and API docs disabled. Confirm the memory and CPU limits, restricted logs, rotation, and health checks on the staged service. [Configuration reference](../reference/configuration.md)
-6. Route browser `/api/*` requests through the production frontend origin. The Vite proxy supplies that path locally. The Vercel configuration currently excludes `/api/*` from the SPA rewrite and has no upstream mapping. Verify an approved upstream mapping in staging with `/api/health`, session cookies, a role-gated request and a local Model 1 analysis.
+## 3. First installation
 
-## 4. Staging Checks and Rollback
+A layout that works is `/srv/axo/app` for the checkout, `/srv/axo/model1` for the model file and `/srv/axo/axo.env` for the settings. Any other location works too; only `axo.env` knows the paths.
 
-- Run `nginx -t` against the staged configuration. The TLS proxy must preserve the `/api/` path and forward the original scheme. Verify health from the reverse proxy and the frontend origin. The backend health payload should show `dbConnected=true`, `db=postgresql`, `localSlmReady=true` and `routeMode=local-only-scoped`.
-- Take a PostgreSQL backup and rehearse restoration to a separate database before applying migrations. Record the migration head, image digest and previous frontend deployment ID. Verify `alembic current` after startup and run a saved-scene reopen and share flow. [Backup and restore procedure](../reference/configuration.md)
-- If post-cutover checks fail, pause writes and route traffic to the previous verified deployment if its schema is compatible. For an incompatible migration, restore the verified backup to a separate database and confirm the previous backend against it before redirecting traffic. Confirm the restored deployment's health and session flow before reopening writes.
+1. Copy `Qwen3-0.6B-AxoV9-Q4_K_M.gguf` (397 MB) from `<storage_root>/models/model1/models/qwen3-0.6b-axo-v9-q4_k_m/` into `/srv/axo/model1`, and `llama-b12470-bin-ubuntu-x64.tar.gz` from `<storage_root>/models/model1/archives/` into `/srv/axo/build`. Nothing else from the storage root belongs on the server. The build checks the archive, and the backend checks the size and SHA-256 of the model before its first answer.
+2. Build the image and name it by commit, never `latest`:
+
+   ```bash
+   cd /srv/axo/app && SHA=$(git rev-parse --short HEAD)
+   docker build -t axo-backend:base-$SHA --build-arg GIT_SHA=$(git rev-parse HEAD) backend
+   docker build -f backend/Dockerfile.model1 --build-arg BASE_IMAGE=axo-backend:base-$SHA \
+     --build-context llama=/srv/axo/build -t axo-backend:$SHA backend
+   ```
+
+3. Write `/srv/axo/axo.env` and run `chmod 600` on it. A missing required value stops the start.
+
+   | Name | Value |
+   |---|---|
+   | `AXO_BACKEND_IMAGE` | `axo-backend:<sha>` |
+   | `AXO_MODEL1_DIR` | `/srv/axo/model1` |
+   | `POSTGRES_PASSWORD`, `ALGOSIM_OTP_SECRET`, `ALGOSIM_VACL_SECRET` | three different values from `openssl rand -hex 32` |
+   | `ALGOSIM_PUBLIC_APP_URL` | `https://hoclieu.tech` |
+   | `EMAIL_ENABLED`, `EMAIL_FROM`, `RESEND_API_KEY` | optional; without them, features that send mail report that they are unavailable |
+   | `VACL_MODE` | optional; `isolated_test` by default, `off` stops all VACL reads and writes |
+
+   Keep `ALGOSIM_VACL_SECRET` for good. After a change, some stored feedback can no longer be matched to its sender and is withdrawn ([data contracts](../reference/data-contracts.md)).
+
+4. Start it, then create the administrator:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env up -d
+   docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env exec backend python scripts/manage_admin.py --apply --create-if-missing
+   ```
+
+   It asks for the e-mail address and the password. Run it later with `--check` to see the account without changing it.
+
+   The backend checks the database and applies the Alembic migrations before it listens.
+
+5. Install `nginx.conf` with the real host name and certificate paths, then run `nginx -t` and reload.
+6. Connect the frontend. The browser calls `/api/*` on the frontend's own origin, and `vercel.json` has no upstream for it yet. Add a rewrite from `/api/:path*` to `https://api.hoclieu.tech/api/:path*` in staging and check sign-in, cookies, a role-gated request and one analysis. Behind such a rewrite the backend sees Vercel's address instead of the visitor's. The limits per address (240 sign-ins, 40 registrations and 20 password recoveries a minute) would then cover the whole site. Look at the client address in the backend log in staging. If it is Vercel's, either point the frontend's domain at this Nginx for `/api/`, or let Nginx take the visitor's address from a header that only the frontend host can set.
+
+## 4. Backup and restore
+
+Take both backups before every update. Keep copies off the server.
+
+```bash
+C="docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env"
+# Database: consistent while the service runs
+$C exec -T db pg_dump -U axo -d axo -Fc > axo-$(date +%F).dump
+# VACL state: stop the backend first, because the folder holds SQLite files that are being written
+$C stop backend
+docker run --rm -v axo_vacl_state:/s:ro alpine tar -C /s -cf - . > vacl-$(date +%F).tar
+$C start backend
+```
+
+Rehearse a restore into a separate database before you need one:
+
+```bash
+$C exec -T db createdb -U axo axo_restore
+$C exec -T db pg_restore -U axo -d axo_restore --exit-on-error < axo-2026-01-31.dump
+$C exec -T db psql -U axo -d axo_restore -c "select version_num from alembic_version"
+```
+
+To go back to an older image after an incompatible migration, stop the backend, restore the matching dump into a new database, point the backend at it, and check it before opening writes again. A newer schema must not be used with an older image.
+
+## 5. Update and rollback
+
+1. Take both backups. Record the current `AXO_BACKEND_IMAGE` and the migration head (`exec backend alembic current`).
+2. Build the new image, change `AXO_BACKEND_IMAGE` and run `up -d`. Sign-ins survive the restart. The first Model 1 answer after a restart takes longer, because the model has to load.
+3. If a check in section 6 fails, set the previous image name and run `up -d` again. If the migration head changed, follow section 4.
+
+## 6. Checks on the server
+
+- `curl -s https://api.hoclieu.tech/api/health` reports `dbConnected: true` and `db: postgresql`.
+- Plain HTTP redirects to HTTPS. A path outside `/api/` returns 404. Ports 5432 and 8000 are closed from outside.
+- Sign in as a student and as a teacher. The student cannot edit a step; the teacher can.
+- Solve one problem that the parser reads by itself and one that needs Model 1. The recorded texts and answers are in [Evaluation results](../evaluation/results.md).
+- Save a problem, reopen it, share it and open the share link.
+- Restart the backend and repeat one saved problem.
+- `docker stats` stays below the limits: 3 GB for the backend and 512 MB for PostgreSQL.
+
+If Model 1 cannot start, problems that need it get HTTP 503 and the parser keeps answering the rest. `docker compose logs backend` then has a line that starts with `Model 1 is not available:` and names the file or setting to fix. No cloud model is used instead.
+
+One server answers Model 1 problems one after another, so many of them at once wait in a queue. A request that waits longer than 45 seconds gets HTTP 504 with `LOCAL_SLM_TIMEOUT`, and a full queue gets HTTP 503 with `LOCAL_SLM_BUSY`.
+
+## 7. Before the production backend opens
+
+1. Owner acceptance of the release named in [Current state](../CURRENT_STATE.md), and permission to push it.
+2. A server, DNS for `api.hoclieu.tech`, a certificate and a place for backups outside the server.
+3. Section 6 on that server, including the client address check from section 3, step 6.
