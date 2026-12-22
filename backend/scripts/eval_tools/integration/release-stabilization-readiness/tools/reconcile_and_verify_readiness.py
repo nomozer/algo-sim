@@ -2,7 +2,7 @@
 """Release Stabilization, Evidence Integrity & Independent Validation Readiness verifier.
 
 Strictly offline (`ALLOW_LIVE_AI=0`, `0` network calls). Generates machine-readable receipts in
-`backend/tests/fixtures/integration/release-stabilization-readiness/` without modifying
+the storage run folder `release-stabilization-readiness` without modifying
 any frozen historical raw receipt in `backend/tests/fixtures/runs/independent-geometry-and-vision-evaluation/`.
 """
 from __future__ import annotations
@@ -18,8 +18,6 @@ from PIL import Image, ImageDraw
 
 REPO_ROOT = Path(__file__).resolve().parents[6]
 BACKEND_DIR = REPO_ROOT / "backend"
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
-RUN_DIR = _FIXTURES_RUNS_DIR / "integration" / "release-stabilization-readiness"
 PREV_RUN_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "runs" / "independent-geometry-and-vision-evaluation"
 
 if str(REPO_ROOT / "docs" / "evaluation" / "geometry" / "custodian") not in sys.path:
@@ -28,6 +26,8 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 if str(BACKEND_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR / "scripts"))
+
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 
 
 def _sha256_file(path: Path) -> str:
@@ -954,7 +954,8 @@ def build_architecture_gap_decisions() -> dict[str, Any]:
 
 def main() -> int:
     _assert_offline()
-    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = resolve_script_out_dir("release-stabilization-readiness")
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     rec = build_evidence_reconciliation()
     hardening = build_correctness_hardening_receipt()
@@ -971,9 +972,9 @@ def main() -> int:
         "architecture_gap_decisions_receipt.json": gap_dec,
     }
     for fname, payload in outputs.items():
-        out_path = RUN_DIR / fname
+        out_path = out_dir / fname
         out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-        print(f"Wrote {out_path.relative_to(REPO_ROOT).as_posix()} ({_sha256_file(out_path)[:12]})")
+        print(f"Wrote {out_path.as_posix()} ({_sha256_file(out_path)[:12]})")
     return 0
 
 

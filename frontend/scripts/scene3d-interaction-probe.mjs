@@ -27,6 +27,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSy
 import { execFileSync } from "node:child_process";
 import { join, resolve, extname } from "node:path";
 import { BrowserSession, sleep } from "./browser-runner.mjs";
+import { scriptRunDir } from "./evidence.mjs";
 import { phucVu } from "./scene3d-orbit-gate.mjs";
 import { assertDistHasTestHooks } from "./test-hooks-dist.mjs";
 
@@ -45,7 +46,7 @@ const FE = join(GOC, "frontend");
 const DIST = CO.dist ? resolve(String(CO.dist)) : join(FE, "dist");
 const NHAN = CO.nhan ?? "candidate";
 const LAP = Number(CO.lap ?? 5);
-const RA = resolve(CO.ra ?? join(FE, "tests", "fixtures", "probes", "scene3d-interaction-smoothness"));
+const RA = resolve(CO.ra ?? scriptRunDir("scene3d-interaction-smoothness"));
 const TAGS = (CO.ca ?? "p1,p6,p7").split(",");
 
 /* ─────────── móc đo, tiêm TRƯỚC mọi script của trang ───────────

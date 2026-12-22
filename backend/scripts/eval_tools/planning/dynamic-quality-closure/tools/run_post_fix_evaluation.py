@@ -26,8 +26,6 @@ os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
 os.environ["AXO_CONSTRUCTION_EXECUTION"] = "inline"
 
 TOOLS_DIR = Path(__file__).resolve().parent
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
-RUN_DIR = _FIXTURES_RUNS_DIR / "planning" / "dynamic-quality-closure"
 WORKTREE = Path(__file__).resolve().parents[6]
 BACKEND_DIR = WORKTREE / "backend"
 for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "scripts" / "eval_tools")):
@@ -35,6 +33,7 @@ for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "scripts" / "eval_tools")):
         sys.path.insert(0, _p)
 
 import common_io as CIO  # noqa: E402
+from output_paths import resolve_script_out_dir  # noqa: E402
 
 BASELINE_TMP_DIR = CIO.resolve_axo_tmp_root("axo-session2-step-quality-audit", repo_root=WORKTREE)
 CORPUS_42_PATH = BASELINE_TMP_DIR / "corpus" / "additional_42_cases.json"
@@ -750,7 +749,7 @@ def main() -> None:
     base_ped = json.loads((BASELINE_TMP_DIR / "PEDAGOGICAL_QUALITY_SCORECARD.json").read_text(encoding="utf-8"))
     base_math = json.loads((BASELINE_TMP_DIR / "MATHEMATICAL_STEP_CORRECTNESS.json").read_text(encoding="utf-8"))
     auth_inv = json.loads(
-        (WORKTREE / "docs" / "evaluation" / "geometry" / "runs" / "session2-final-evidence-reconciliation" / "AUTHORITATIVE_OPERATOR_INVENTORY.json").read_text(encoding="utf-8")
+        (resolve_script_out_dir("session2-final-evidence-reconciliation") / "AUTHORITATIVE_OPERATOR_INVENTORY.json").read_text(encoding="utf-8")
     )
 
     pos_rows = [r for r in rows if not r["expect_negative"]]
@@ -862,8 +861,10 @@ def main() -> None:
         "circumsphere_sd_priority_ok": circ_sd_reused,
     }
 
-    (RUN_DIR / "CONSTRUCTION_CORRECTNESS_CLOSURE.json").write_text(json.dumps(closure, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (RUN_DIR / "GEOMETRY_REGRESSION_ACCEPTANCE.json").write_text(json.dumps(regression, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out_dir = resolve_script_out_dir("dynamic-quality-closure")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "CONSTRUCTION_CORRECTNESS_CLOSURE.json").write_text(json.dumps(closure, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out_dir / "GEOMETRY_REGRESSION_ACCEPTANCE.json").write_text(json.dumps(regression, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print(json.dumps({
         "pos_solved": f"{len(solved_pos)}/{len(pos_rows)}",

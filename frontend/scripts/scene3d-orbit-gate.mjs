@@ -45,6 +45,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync, readdirSy
 import { execFileSync } from "node:child_process";
 import { join, resolve, extname } from "node:path";
 import { BrowserSession, sleep } from "./browser-runner.mjs";
+import { scriptRunDir } from "./evidence.mjs";
 
 const CO = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, ds) => {
   if (x.startsWith("--")) a.push([x.slice(2), ds[i + 1]?.startsWith("--") ? true : ds[i + 1] ?? true]);
@@ -65,8 +66,7 @@ const FE = join(GOC, "frontend");
 const DIST = CO.dist ? resolve(String(CO.dist)) : join(FE, "dist");
 /** Đo bản dựng ngoài ⇒ `kiemDistMoi` vô nghĩa (nó so với `src/` của kho này). */
 const DIST_NGOAI = Boolean(CO.dist);
-/** v3 ghi vào `scene3d-orbit-gate/v3/` — kết quả v1 ở thư mục cha là lịch sử, không bị ghi đè. */
-const RA = resolve(CO.ra ?? join(FE, "tests", "fixtures", "probes", "scene3d-orbit-gate", "v3"));
+const RA = resolve(CO.ra ?? scriptRunDir("scene3d-orbit-gate"));
 const TAGS = (CO.ca ?? "p1,p6,p7").split(",");
 const TIEM = CO.tiem ? String(CO.tiem) : null;
 

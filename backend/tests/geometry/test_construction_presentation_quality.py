@@ -1379,6 +1379,23 @@ def _assert_svpr_finalization_scene_invariants(scene3d: dict, frame: InitialGeom
         assert 0 <= int(esm["step_index"]) <= last_step_idx
 
 
+@pytest.mark.parametrize("served,confirmed", [("√181/2", True), ("√181", False), ("5", False)])
+def test_negative_label_is_only_overruled_by_an_exact_closed_form(served: str, confirmed: bool) -> None:
+    """A case labelled negative before the capability existed counts as supported only when R² = r² + (h/2)² holds."""
+    from types import SimpleNamespace as NS
+
+    from app.simulation.geometry.exact import Vec3
+    from scripts.audit_pooled_nondev_l4_and_negatives import _closed_form_confirms
+
+    cylinder = NS(kind="cylinder", radius_sq=Fraction(25), anchor=Vec3(Fraction(0), Fraction(0), Fraction(0)),
+                  apex_or_top=Vec3(Fraction(0), Fraction(0), Fraction(9)))
+    goal = NS(goal_kind="curved_circumscribed_sphere_radius", operands={"curved_solid": "s1"})
+    row = {"frame": NS(curved_solids={"s1": cylinder}), "goal_specs": (goal,)}
+    assert _closed_form_confirms(row, NS(answers_exact={"q1": {"coef": served}})) is confirmed
+    cone = NS(kind="cone", radius_sq=cylinder.radius_sq, anchor=cylinder.anchor, apex_or_top=cylinder.apex_or_top)
+    assert _closed_form_confirms({**row, "frame": NS(curved_solids={"s1": cone})}, NS(answers_exact={"q1": {"coef": served}})) is False
+
+
 def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases() -> None:
     """Verify topology, lifecycle, symbol & readout invariants across all pooled positive corpus cases + multi-method plans."""
     from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle

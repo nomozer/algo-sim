@@ -29,8 +29,11 @@ from pathlib import Path
 from typing import Any
 
 GOC = Path(__file__).resolve().parents[1]
-if str(GOC) not in sys.path:
-    sys.path.insert(0, str(GOC))
+for _p in (str(GOC), str(GOC / "scripts")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 
 from app.simulation.semantic_program.contract import (  # noqa: E402
     SemanticProgramSpec,
@@ -41,8 +44,7 @@ from app.simulation.semantic_program.request_contract import (  # noqa: E402
 )
 from app.simulation.semantic_program.route import verify_and_compile  # noqa: E402
 
-RA = GOC.parent / "docs" / "evaluation" / "geometry" / \
-    "curved-section-discoverability-dev-v1"
+RA = resolve_script_out_dir("curved-section-discoverability-dev-v1")
 VB = {"containers": [], "pointers": [], "value_boxes": []}
 
 

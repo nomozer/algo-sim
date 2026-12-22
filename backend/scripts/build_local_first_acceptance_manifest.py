@@ -35,12 +35,7 @@ from app.ai import typed_fact_next_extraction as TFE  # noqa: E402
 from app.ai.local_slm_runtime import shutdown_global_local_slm_runtimes  # noqa: E402
 
 MANIFEST_162 = (
-    REPO_ROOT
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "runs"
-    / "production-runtime-default-cutover"
+    BACKEND_DIR / "tests" / "fixtures" / "integration" / "production-runtime-cutover"
     / "TARGETED_LIVE_ACCEPTANCE_MANIFEST.json"
 )
 

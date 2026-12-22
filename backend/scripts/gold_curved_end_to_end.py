@@ -43,9 +43,6 @@ for _p in (str(BACKEND), str(BACKEND / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-RA = (BACKEND.parent / "docs" / "evaluation" / "geometry"
-      / "curved-end-to-end-fresh-confirmation")
-
 CASE_ID = "cone_section_r"
 
 PROBLEM_TEXT = (

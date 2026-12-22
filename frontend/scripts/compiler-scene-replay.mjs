@@ -26,6 +26,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { BrowserSession, sleep } from "./browser-runner.mjs";
+import { scriptRunDir } from "./evidence.mjs";
 import { kiemDistMoi, phucVu } from "./scene3d-orbit-gate.mjs";
 
 const CO = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, ds) => {
@@ -59,7 +60,7 @@ const DIST = join(FE, "dist");
 const MAC_DINH = join(FE, "tests", "fixtures", "probes", "photo-problem-to-scene",
   "structured-relation-revalidation");
 const ENVELOPE_PATH = resolve(CO.envelope ?? join(MAC_DINH, "REPLAY_ENVELOPE.json"));
-const RA = resolve(CO.ra ?? join(MAC_DINH, "browser"));
+const RA = resolve(CO.ra ?? scriptRunDir("compiler-scene-replay"));
 const TIEM = CO.tiem ? String(CO.tiem) : null;
 
 const ENVELOPE = JSON.parse(readFileSync(ENVELOPE_PATH, "utf-8")).envelope;

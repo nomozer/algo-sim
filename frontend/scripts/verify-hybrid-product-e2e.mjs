@@ -14,6 +14,7 @@ import net from "node:net";
 import os from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "playwright";
+import { scriptRunDir } from "./evidence.mjs";
 import { repoRootOf, resolvePython } from "./full-gate.mjs";
 
 const REPO = repoRootOf(import.meta.url);
@@ -21,10 +22,10 @@ const RUN_DIR = join(REPO, "frontend/tests/fixtures/integration/hybrid-backend-r
 const CORPUS_PATH = join(RUN_DIR, "product-integration-staging-corpus.json");
 const VERIFICATION_PATH = join(RUN_DIR, "product-integration-16-classes-verification.json");
 const DIST_DIR = join(REPO, "frontend/dist");
-// Receipts are frozen evidence (the 123e57da one included): `--out-dir <repo-relative dir>` names a NEW place and the
+// Receipts are frozen evidence (the 123e57da one included): `--out-dir <dir>` names a NEW place and the
 // run refuses to overwrite a receipt that already exists there.
 const OUT_ARG = process.argv.indexOf("--out-dir");
-const OUT_DIR = join(REPO, OUT_ARG > 0 ? process.argv[OUT_ARG + 1] : "frontend/tests/fixtures/presentation/simulation-integration");
+const OUT_DIR = OUT_ARG > 0 ? resolve(REPO, process.argv[OUT_ARG + 1]) : scriptRunDir("hybrid-product-e2e");
 const RECEIPT_OUT = join(OUT_DIR, "pedagogical-e2e-browser-receipt.json");
 const SECRET_CANARY = "SECRET_DO_NOT_LEAK_E2E_999";
 
@@ -352,7 +353,7 @@ async function verifyServedWorkspace(page, expectedAnswers, checkStepping = fals
 
 async function main() {
   assert(existsSync(join(DIST_DIR, "index.html")), "frontend/dist/index.html missing — run `npm run build` first");
-  assert(!existsSync(RECEIPT_OUT), `refusing to overwrite ${RECEIPT_OUT} — pass --out-dir <new repo-relative dir>`);
+  assert(!existsSync(RECEIPT_OUT), `refusing to overwrite ${RECEIPT_OUT} — pass --out-dir <new dir>`);
   assert(existsSync(CORPUS_PATH), `Missing staging corpus: ${CORPUS_PATH}`);
   assert(existsSync(VERIFICATION_PATH), `Missing 16-class verification: ${VERIFICATION_PATH}`);
 
@@ -683,7 +684,7 @@ async function main() {
         ok: true,
         flows_passed: `${receipt.flows_passed}/${receipt.flows_total}`,
         page_errors: receipt.page_errors,
-        receipt: RECEIPT_OUT.slice(REPO.length + 1).replace(/\\/g, "/"),
+        receipt: RECEIPT_OUT.replace(/\\/g, "/"),
       }),
     );
   } finally {

@@ -3,16 +3,14 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import net from "node:net";
-import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { chromium } from "playwright";
+import { scriptRunDir } from "./evidence.mjs";
 
 const FRONTEND_DIR = resolve(import.meta.dirname, "..");
 const REPO_ROOT = resolve(FRONTEND_DIR, "..");
 const BACKEND_DIR = join(REPO_ROOT, "backend");
-const DEFAULT_RUN_DIR = process.env.AXO_STORAGE_ROOT
-  ? join(process.env.AXO_STORAGE_ROOT, "evidence", "script-runs", "dynamic-construction-browser")
-  : join(tmpdir(), "axo-script-runs", "dynamic-construction-browser");
+const DEFAULT_RUN_DIR = scriptRunDir("dynamic-construction-browser");
 const DIST_DIR = join(FRONTEND_DIR, "dist");
 // Optional: run the same flows with the Model 2 trained policy (`trained_policy` + AXO_MODEL2_POLICY_* env). Default "off".
 const E2E_ADVISOR_MODE = process.env.E2E_MODEL2_ADVISOR_MODE || "off";

@@ -36,9 +36,6 @@ for _p in (str(BACKEND), str(BACKEND / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-RA = (BACKEND.parent / "docs" / "evaluation" / "geometry"
-      / "oblique-ellipse-fresh-confirmation")
-
 CASE_ID = "cylinder_oblique_ellipse_area"
 
 PROBLEM_TEXT = (

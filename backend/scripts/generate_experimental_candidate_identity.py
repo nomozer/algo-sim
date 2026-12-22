@@ -40,16 +40,9 @@ from scripts.freeze_evaluation_candidate import (  # noqa: E402
     build as build_candidate_snapshot,
     verify_historical_candidate,
 )
+from scripts.eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 
-DEFAULT_OUT_PATH = (
-    ROOT
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "runs"
-    / "model1-capability-closure-reliability-coordinated-integration"
-    / "EXPERIMENTAL_CANDIDATE_IDENTITY.json"
-)
+DEFAULT_OUT_PATH = resolve_script_out_dir("model1-capability-closure") / "EXPERIMENTAL_CANDIDATE_IDENTITY.json"
 
 
 def _git_lines(*args: str) -> list[str]:

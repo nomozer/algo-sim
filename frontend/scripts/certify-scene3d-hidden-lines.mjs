@@ -32,11 +32,10 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 import { BrowserSession, sleep } from "./browser-runner.mjs";
-import { provenance } from "./evidence.mjs";
+import { provenance, scriptRunDir } from "./evidence.mjs";
 
-const GOC = resolve(new URL("../..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const FIXTURES = join(FE, "tests", "fixtures", "probes", "product-ui-result-rendering", "fixtures");
-const THU_MUC = join(FE, "tests", "fixtures", "probes", "scene3d-hidden-lines");
+const FIXTURES = resolve(import.meta.dirname, "..", "tests", "fixtures", "probes", "product-ui-result-rendering", "fixtures");
+const THU_MUC = scriptRunDir("scene3d-hidden-lines");
 const ANH = join(THU_MUC, "screenshots");
 
 const VIEWPORT = { viewport: 1440, height: 900 };

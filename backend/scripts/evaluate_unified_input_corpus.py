@@ -2,7 +2,7 @@
 """Đánh giá định lượng 20 trường hợp chuẩn bị đầu vào thống nhất (§15, §20–§21).
 
 Chạy hoàn toàn OFFLINE (0 lượt gọi Gemini thật):
-- Ảnh từ kho corpus có sẵn (`docs/evaluation/geometry/photo-problem-to-scene/corpus/*`)
+- Ảnh từ kho corpus có sẵn (`backend/tests/fixtures/probes/photo-problem-to-scene/corpus/*`)
   kết hợp ảnh bố cục sách/bàn học/nghiêng/ký hiệu nhỏ có toạ độ ground-truth độc lập.
 - Tài liệu PDF thật (sinh bằng PyMuPDF: text-layer + hình vector, scan 2 trang, nhiều trang, lỗi font cid, khoá mật khẩu).
 - Tài liệu DOCX thật (gói OpenXML chuẩn chứa đoạn văn, bảng `w:tbl`, hộp nổi `w:txbxContent`,
@@ -49,19 +49,12 @@ from app.ingestion.region_detector import BoundingBox  # noqa: E402
 from app.ingestion.unified_input import prepare_unified_input  # noqa: E402
 from app.main import app  # noqa: E402
 from app.persistence.db import SessionLocal, SimulationCache, init_db  # noqa: E402
+from scripts.eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 from tests.route_client import sign_in  # noqa: E402
 
 CORPUS_DIR = ROOT / "backend" / "tests" / "fixtures" / "probes" / "photo-problem-to-scene" / "corpus"
 CORPUS_JSON = ROOT / "backend" / "tests" / "fixtures" / "probes" / "photo-problem-to-scene" / "CORPUS.json"
-DEFAULT_OUT = (
-    ROOT
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "runs"
-    / "image-capture-crop-extraction"
-    / "unified-input-20-case-metrics.json"
-)
+DEFAULT_OUT = resolve_script_out_dir("image-capture-crop-extraction") / "unified-input-20-case-metrics.json"
 
 
 def _load_font(size: int = 24) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -1604,7 +1597,7 @@ async def run_20_case_evaluation() -> dict[str, Any]:
         "live_gemini_image_extraction_verified": "NO",
         "real_camera_device_verified": "NO",
         "corpus_provenance": (
-            "Kết hợp 5 ảnh từ kho corpus đã kiểm định (docs/evaluation/geometry/photo-problem-to-scene/corpus) "
+            "Kết hợp 5 ảnh từ kho corpus đã kiểm định (backend/tests/fixtures/probes/photo-problem-to-scene/corpus) "
             "với ảnh bố cục sách/bàn học/nghiêng/ký hiệu nhỏ có toạ độ ground-truth độc lập, "
             "tài liệu PDF nhị phân thật (PyMuPDF) và gói OpenXML DOCX thật (OMML, bảng, hộp nổi, media)."
         ),

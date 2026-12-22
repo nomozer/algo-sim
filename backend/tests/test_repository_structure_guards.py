@@ -106,6 +106,34 @@ def test_script_outputs_never_land_in_the_checkout(monkeypatch, tmp_path):
     assert resolve_storage_root(repo) == tmp_path / "configured"
 
 
+def test_scripts_name_no_retired_docs_path_and_write_no_result_into_the_checkout():
+    """One run of an old script used to bring back a retired docs folder or overwrite a tracked fixture."""
+    from scripts.audit_docs_information_architecture import audit_script_outputs
+
+    report = audit_script_outputs(REPO)
+    assert report["scanned_files"] > 150
+    assert report["violations"] == []
+
+
+def test_script_output_check_sees_each_way_of_writing_into_the_checkout(tmp_path):
+    from scripts.audit_docs_information_architecture import audit_script_outputs
+
+    py, js = tmp_path / "backend" / "scripts", tmp_path / "frontend" / "scripts"
+    py.mkdir(parents=True), js.mkdir(parents=True), (tmp_path / "docs").mkdir()
+    (py / "retired.py").write_text('IN = ROOT / "docs" / "evaluation" / "gone.json"\n', encoding="utf-8")
+    (py / "acl.py").write_text('IN = ROOT / "docs/evaluation/geometry/runs/old-run" / name\n', encoding="utf-8")
+    (py / "write.py").write_text('OUT = ROOT / "tests" / "fixtures"\n(OUT / "x.json").write_text("")\n', encoding="utf-8")
+    (py / "default.py").write_text('F = ROOT / "tests/fixtures"\np.add_argument("--out", default=F / "x")\n', encoding="utf-8")
+    (py / "read.py").write_text('F = ROOT / "tests/fixtures"\np.add_argument("--inputs", default=F)\n(F / "x").read_text()\n', encoding="utf-8")
+    (js / "gate.mjs").write_text(
+        'const HOME = join(FE, "tests", "fixtures");\nconst RA = resolve(CO.ra ?? join(HOME, "v3"));\nwriteFileSync(join(RA, "x"), "");\n',
+        encoding="utf-8")
+    (js / "read.mjs").write_text('const HOME = join(FE, "tests", "fixtures");\nreadFileSync(join(HOME, "x"));\n', encoding="utf-8")
+
+    found = {Path(v["file"]).name for v in audit_script_outputs(tmp_path)["violations"]}
+    assert found == {"retired.py", "acl.py", "write.py", "default.py", "gate.mjs"}
+
+
 def test_evaluation_scripts_can_import_the_output_helper_when_run_directly(tmp_path):
     """`python scripts/x.py` puts only `backend/scripts` on the path; the helper must find `app`/`scripts` itself."""
     run = subprocess.run(
@@ -499,7 +527,7 @@ def test_retired_obsolete_paths_do_not_reappear():
 
 def test_root_tests_and_backend_experimental_directories_do_not_exist():
     """Root `tests/` and `backend/experimental/` were permanently eliminated; active fixtures live under `backend/tests/fixtures/` and `frontend/tests/fixtures/`."""
-    forbidden_roots = ("tests", "backend/experimental")
+    forbidden_roots = ("tests", "backend/experimental", "docs/research", ".tmp-script-outputs", "backend/.tmp-script-outputs", "algosim.db")
     present = [rel for rel in forbidden_roots if (REPO / rel).exists()]
     assert present == [], f"Retired top-level directories reappeared: {present}"
 

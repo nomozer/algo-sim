@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Cycle 1: Symbolic Prerequisite Intelligence, Bugfixes, Soundness Audit & K1-K6 Verification.
 
-Emits under `SS2_WT/docs/evaluation/geometry/runs/advanced-geometric-construction-intelligence/`:
+Emits in the storage run folder `advanced-geometric-construction-intelligence`:
   - `SYMBOLIC_PREREQUISITE_INTELLIGENCE_REPORT.json`
   - `PROOF_AND_SCENE_QUALITY_AUDIT.json`
 """

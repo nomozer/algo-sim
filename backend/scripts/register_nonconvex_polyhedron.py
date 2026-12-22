@@ -38,6 +38,7 @@ from app.simulation.semantic_program.request_contract import (  # noqa: E402
 )
 from app.simulation.semantic_program.route import verify_and_compile  # noqa: E402
 
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 from gold_nonconvex_polyhedron import (  # noqa: E402
     CASE_ID, CONTAINER, CONTRACT_GOLD_HASH, DINH, DINH_DAY, GOLD, GOLD_HASH,
     ORACLE, ORACLE_HASH, PROBLEM_HASH, PROBLEM_TEXT, REQUEST_CONTRACT_GOLD,
@@ -46,7 +47,7 @@ from gold_nonconvex_polyhedron import (  # noqa: E402
 from score_nonconvex_polyhedron import cham_synthesis  # noqa: E402
 
 RUN_ID_PREFIX = "nonconvex-polyhedron-model-discoverability"
-RA = BACKEND.parent / "backend" / "tests" / "fixtures" / "probes" / RUN_ID_PREFIX
+RA = resolve_script_out_dir(RUN_ID_PREFIX)
 DAP_SO = "45"
 
 

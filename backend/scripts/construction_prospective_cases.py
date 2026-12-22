@@ -6,7 +6,7 @@ Evaluates ONLY the product package `app.simulation.construction.*` (`ALLOW_LIVE_
 2. Exposed `/2` Independent Holdout Benchmark (`60` cases)
 3. Newly constructed & SHA-256 frozen Class-B Prospective Construction Benchmark (`N=48`: `34` pos + `14` neg)
 
-Outputs under `docs/evaluation/geometry/runs/dynamic-construction-planner-model2/`:
+Outputs in the storage run folder `dynamic-construction-planner-model2` (`eval_tools/output_paths.py`):
 - `prospective-construction-bench/cases.json`
 - `prospective-construction-bench/MANIFEST.json`
 - `DETERMINISTIC_PLANNER_BASELINE.json`

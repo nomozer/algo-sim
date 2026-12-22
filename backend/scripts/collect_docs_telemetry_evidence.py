@@ -23,14 +23,13 @@ from typing import Any
 
 REPO = Path(__file__).resolve().parents[2]
 BACKEND = REPO / "backend"
-OUT_DIR = (
-    REPO
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "photo-problem-to-scene"
-    / "docs-test-telemetry-reconciliation-final"
-)
+for _p in (str(BACKEND), str(BACKEND / "scripts")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+
+OUT_DIR = resolve_script_out_dir("docs-test-telemetry-reconciliation-final")
 
 FROZEN_HISTORICAL_HASHES: dict[str, str] = {
     # Wave 13: DOCS_INFORMATION_ARCHITECTURE_AND_HANDOFF_HARDENING (18 files)
@@ -568,22 +567,7 @@ def collect_candidate_cache_proof() -> dict[str, Any]:
 
 
 def collect_secret_scan() -> dict[str, Any]:
-    target_paths = [
-        REPO / "AGENTS.md",
-        REPO / "docs" / "RULES.md",
-        REPO / "docs" / "ARCHITECTURE_MAP.md",
-        REPO / "docs" / "CURRENT_STATE.md",
-        REPO / "docs" / "STATUS_LEDGER.md",
-        REPO / "docs" / "CODE_INDEX.md",
-        REPO / "docs" / "ROADMAP.md",
-        REPO / "docs" / "OPEN_ISSUES.md",
-        REPO / "docs" / "MIGRATION_CHECKLIST.md",
-        REPO / "docs" / "AI_CONTEXT_BUNDLE.md",
-        REPO / "docs" / "EVIDENCE_INDEX.md",
-        REPO / "docs" / "README.md",
-        REPO / "docs" / "evaluation" / "geometry" / "photo-problem-to-scene"
-        / "docs-test-telemetry-reconciliation-final" / "report.md",
-    ]
+    target_paths = [REPO / "AGENTS.md", *sorted((REPO / "docs").glob("*.md"))]
     # Add evaluation JSON artifacts
     if OUT_DIR.exists():
         target_paths.extend(sorted(OUT_DIR.glob("*.json")))

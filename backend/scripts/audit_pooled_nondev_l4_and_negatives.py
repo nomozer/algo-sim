@@ -81,6 +81,23 @@ def _classify_row_expectation(row: dict[str, Any], cohort: str) -> dict[str, Any
     }
 
 
+def _closed_form_confirms(row: dict[str, Any], plan: Any) -> bool:
+    """The served value equals an independent closed form, so the "negative" label is older than the capability.
+
+    Only one such class exists: the sphere around a cylinder, R² = r² + (h/2)². The label itself is never edited."""
+    from scripts.slm_math_evaluator_v2 import same_value_v2
+
+    goals = tuple(row["goal_specs"])
+    if len(goals) != 1 or goals[0].goal_kind != "curved_circumscribed_sphere_radius":
+        return False
+    solid = row["frame"].curved_solids.get(goals[0].operands.get("curved_solid"))
+    if solid is None or solid.kind != "cylinder":
+        return False
+    axis = [getattr(solid.apex_or_top, c) - getattr(solid.anchor, c) for c in "xyz"]
+    radius_sq = solid.radius_sq + sum(c * c for c in axis) / 4
+    return same_value_v2(plan.answers_exact["q1"]["coef"], f"sqrt({radius_sq})") is True
+
+
 def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
     resolved_storage = _required_storage_root(storage_root)
     os.environ.setdefault("AXO_STORAGE_ROOT", str(resolved_storage))
@@ -333,6 +350,7 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
     # Actually execute all 53 true negatives + 1 out-of-scope boundary to measure exact safe rejection rate!
     neg_safely_rejected = 0
     neg_wrong_served: list[dict[str, Any]] = []
+    neg_supported_since_labelled: list[dict[str, Any]] = []
     oos_safely_rejected = 0
     oos_wrong_served: list[dict[str, Any]] = []
     rejection_statuses: dict[str, int] = {}
@@ -375,6 +393,8 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
             rec = {"case_id": cid, "cohort": row["cohort"], "stratum": row["stratum"], "status": st, "plans": n_plans}
             if row["stratum"] == "out_of_scope_boundary":
                 oos_wrong_served.append(rec)
+            elif _closed_form_confirms(row, res.plans[0]):
+                neg_supported_since_labelled.append({**rec, "answer": res.plans[0].answers["q1"]})
             else:
                 neg_wrong_served.append(rec)
 
@@ -417,6 +437,7 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
             "true_negatives_safely_rejected": neg_safely_rejected,
             "true_negatives_wrong_served_count": len(neg_wrong_served),
             "true_negatives_wrong_served": neg_wrong_served,
+            "labelled_negative_but_now_supported_and_exact": neg_supported_since_labelled,
             "oos_boundaries_tested": oos_total,
             "oos_boundaries_safely_rejected": oos_safely_rejected,
             "oos_boundaries_wrong_served_count": len(oos_wrong_served),

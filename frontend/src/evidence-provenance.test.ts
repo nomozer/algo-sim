@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import {
   PROVENANCE_VERSION,
   SOURCE_PATHS,
   provenanceVerdict,
+  scriptRunDir,
   sourceFingerprint,
 } from "../scripts/evidence.mjs";
 
@@ -28,6 +30,21 @@ const fresh = (over: Record<string, unknown> = {}) => ({
   dirtyRelevantSources: [],
   head: "deadbeef",
   ...over,
+});
+
+describe("kết quả mặc định của script nằm ngoài kho mã", () => {
+  it("theo AXO_STORAGE_ROOT khi có, nếu không thì thư mục tạm của hệ thống", () => {
+    const before = process.env.AXO_STORAGE_ROOT;
+    try {
+      process.env.AXO_STORAGE_ROOT = "/data/storage";
+      expect(scriptRunDir("gate").replace(/\\/g, "/")).toBe("/data/storage/evidence/script-runs/gate");
+      delete process.env.AXO_STORAGE_ROOT;
+      expect(scriptRunDir("gate").startsWith(tmpdir())).toBe(true);
+    } finally {
+      if (before === undefined) delete process.env.AXO_STORAGE_ROOT;
+      else process.env.AXO_STORAGE_ROOT = before;
+    }
+  });
 });
 
 describe("năm trạng thái, không cái nào mặc định thành FRESH", () => {

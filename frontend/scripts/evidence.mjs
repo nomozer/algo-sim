@@ -39,6 +39,8 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Phiên bản HỢP ĐỒNG xuất xứ. Đổi hình dạng khối này thì tăng số. */
@@ -70,6 +72,15 @@ const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 const git = (...a) =>
   execFileSync("git", a, { encoding: "utf-8", cwd: REPO_ROOT, stdio: ["ignore", "pipe", "ignore"] });
+
+/**
+ * Thư mục kết quả mặc định của một script — KHÔNG BAO GIỜ nằm trong kho mã. Cùng quy tắc với bản Python
+ * `backend/scripts/eval_tools/output_paths.py::resolve_script_out_dir`.
+ */
+export function scriptRunDir(run) {
+  const root = process.env.AXO_STORAGE_ROOT;
+  return root ? join(root, "evidence", "script-runs", run) : join(tmpdir(), "axo-script-runs", run);
+}
 
 export function gitHead() {
   return git("rev-parse", "HEAD").trim();

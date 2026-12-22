@@ -4,7 +4,7 @@
 Runs completely offline (`ALLOW_LIVE_AI=0`, `GEMINI_API_KEY=""`).
 Does NOT mutate any `/1` frozen artifact.
 
-Emits under `docs/evaluation/geometry/runs/axo-construction-proof-integrity-independent-evaluation-controlled-integration/`:
+Emits into the storage run folder `construction-proof-integrity-v2` (`eval_tools/output_paths.py`):
 - `CONSTRUCTION_V1_METRIC_RECONCILIATION.json`
 - `FAIR_PLANNER_COMPARISON_RESULTS.json`
 - `CONSTRUCTION_NOVELTY_RECLASSIFICATION.json`
@@ -58,10 +58,10 @@ from app.simulation.construction.state import build_initial_frame  # noqa: E402
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 
 BENCHMARK_EVALUATOR_V2_VERSION = "construction-benchmark-evaluator/2"
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 from slm_math_evaluator_v2 import same_value_v2  # noqa: E402
 
 V1_RUN_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "planning" / "verified-graph-feasibility"
-V2_RUN_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "planning" / "proof-integrity-v2"
 #: Where the `/1` artifacts lived at commit ddf319c79 — historical git lookups must use this path, not the fixture copy.
 V1_HISTORICAL_REL = "docs/evaluation/geometry/runs/axo-construction-verified-graph-dynamic-planner-feasibility"
 
@@ -725,7 +725,8 @@ def run_fair_4arm_comparison_and_novelty(cases: list[dict[str, Any]], v1_results
 
 
 def main() -> int:
-    V2_RUN_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = resolve_script_out_dir("construction-proof-integrity-v2")
+    out_dir.mkdir(parents=True, exist_ok=True)
     v1_results = json.loads((V1_RUN_DIR / "GOLD_CONSTRUCTION_BENCHMARK_RESULTS.json").read_text(encoding="utf-8"))
     v1_novelty = json.loads((V1_RUN_DIR / "DYNAMIC_COMPOSITION_EVALUATION.json").read_text(encoding="utf-8"))
     cases = build_benchmark_cases()
@@ -734,9 +735,9 @@ def main() -> int:
     reconcile_doc = _reconcile_v1_metrics(v1_results, cases_by_id)
     fair_doc, novelty_doc = run_fair_4arm_comparison_and_novelty(cases, v1_novelty)
 
-    (V2_RUN_DIR / "CONSTRUCTION_V1_METRIC_RECONCILIATION.json").write_text(canonical_json_dumps(reconcile_doc), encoding="utf-8")
-    (V2_RUN_DIR / "FAIR_PLANNER_COMPARISON_RESULTS.json").write_text(canonical_json_dumps(fair_doc), encoding="utf-8")
-    (V2_RUN_DIR / "CONSTRUCTION_NOVELTY_RECLASSIFICATION.json").write_text(canonical_json_dumps(novelty_doc), encoding="utf-8")
+    (out_dir / "CONSTRUCTION_V1_METRIC_RECONCILIATION.json").write_text(canonical_json_dumps(reconcile_doc), encoding="utf-8")
+    (out_dir / "FAIR_PLANNER_COMPARISON_RESULTS.json").write_text(canonical_json_dumps(fair_doc), encoding="utf-8")
+    (out_dir / "CONSTRUCTION_NOVELTY_RECLASSIFICATION.json").write_text(canonical_json_dumps(novelty_doc), encoding="utf-8")
 
     print("RECONCILE:", json.dumps(reconcile_doc["reconciled_scores"], ensure_ascii=False))
     print("WITNESS_COUNTS:", json.dumps(reconcile_doc["reconciled_positive_33_classifications"], ensure_ascii=False))

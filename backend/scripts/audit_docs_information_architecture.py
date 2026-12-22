@@ -714,6 +714,100 @@ def audit_runtime_docs_decoupling(repo_root: Path) -> dict[str, Any]:
     }
 
 
+#: Tệp nguồn niêm phong mà chính script có nhiệm vụ cập nhật — không phải kết quả của một lượt chạy.
+_SCRIPT_WRITES_SOURCE: frozenset[str] = frozenset(
+    {"backend/scripts/ingest_holdout_batch.py", "backend/scripts/seal_geometry_holdout.py"}
+)
+_TRACKED_OUTPUT_AREAS = ("fixtures", "docs")
+
+
+def _py_script_path_faults(src: str, repo_root: Path) -> list[tuple[int, str]]:
+    import ast
+
+    def segments(node: ast.AST) -> list[str | None]:
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            return segments(node.left) + segments(node.right)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return [s for s in node.value.split("/") if s]
+        return [None]
+
+    def names(node: ast.AST) -> set[str]:
+        return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+    tree = ast.parse(src)
+    faults: list[tuple[int, str]] = []
+    nested: set[int] = set()
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)) or id(node) in nested:
+            continue
+        nested |= {id(n) for n in ast.walk(node)}
+        segs = segments(node)
+        if "docs" not in segs:
+            continue
+        tail = segs[segs.index("docs"):]
+        rel = "/".join(tail[: tail.index(None)] if None in tail else tail)
+        run = re.match(r"docs/evaluation/geometry/runs/([^/]+)", rel)
+        if (run and run.group(1) != "hybrid-independent-h1") or not (repo_root / rel).exists():
+            faults.append((node.lineno, f"retired path {rel}"))
+
+    tracked: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and isinstance(node.value, (ast.BinOp, ast.Call)):
+            used = names(node.value)
+            segs = {s for n in ast.walk(node.value) if isinstance(n, ast.Constant) and isinstance(n.value, str) for s in n.value.split("/")}
+            if "resolve_script_out_dir" not in used and (segs & set(_TRACKED_OUTPUT_AREAS) or used & tracked):
+                tracked.add(node.targets[0].id)
+    for node in ast.walk(tree):
+        target: ast.AST | None = None
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {"write_text", "write_bytes", "mkdir"}:
+            target = node.func.value
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and "write" in node.func.id and node.args:
+            target = node.args[0]
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add_argument":
+            option = node.args[0].value if node.args and isinstance(node.args[0], ast.Constant) else ""
+            if "out" in str(option):
+                target = next((k.value for k in node.keywords if k.arg == "default"), None)
+        if target is not None and names(target) & tracked:
+            faults.append((target.lineno, f"writes into the checkout via {sorted(names(target) & tracked)[0]}"))
+    return faults
+
+
+def _js_script_path_faults(src: str) -> list[tuple[int, str]]:
+    tracked: set[str] = set()
+    for m in re.finditer(r"^(?:export )?const (\w+) = (.*?);\s*$", src, re.M | re.S):
+        expr = m.group(2)
+        if "=>" in expr or "readFileSync" in expr or "readdirSync" in expr:
+            continue
+        if re.search(r'["\'/](?:%s)["\'/]' % "|".join(_TRACKED_OUTPUT_AREAS), expr) or tracked & set(re.findall(r"\w+", expr)):
+            tracked.add(m.group(1))
+    faults = []
+    for m in re.finditer(r"(?:writeFileSync|mkdirSync|\.screenshot)\(([^;\n]*)", src):
+        hit = tracked & set(re.findall(r"\w+", m.group(1)))
+        if hit:
+            faults.append((src.count("\n", 0, m.start()) + 1, f"writes into the checkout via {sorted(hit)[0]}"))
+    return faults
+
+
+def audit_script_outputs(repo_root: Path) -> dict[str, Any]:
+    """Script không trỏ tới `docs/` đã gỡ và không ghi kết quả vào `docs/` hay fixture được track.
+
+    Kết quả đi qua `eval_tools/output_paths.py` (Python) hoặc `scripts/evidence.mjs::scriptRunDir` (Node)."""
+    violations: list[dict[str, Any]] = []
+    scanned = 0
+    for area, suffix in (("backend/scripts", ".py"), ("frontend/scripts", ".mjs")):
+        for fp in sorted((repo_root / area).rglob(f"*{suffix}")):
+            rel = fp.relative_to(repo_root).as_posix()
+            if "node_modules" in fp.parts or fp.name.endswith(".node-test.mjs"):
+                continue
+            scanned += 1
+            src = fp.read_text(encoding="utf-8-sig")
+            for line, why in _py_script_path_faults(src, repo_root) if suffix == ".py" else _js_script_path_faults(src):
+                if rel in _SCRIPT_WRITES_SOURCE and why.startswith("writes"):
+                    continue
+                violations.append({"file": rel, "line": line, "why": why})
+    return {"valid": not violations, "scanned_files": scanned, "violations": violations}
+
+
 #: Gốc đường dẫn đã di chuyển/hợp nhất: tham chiếu tới chúng trong tài liệu sống phải còn trỏ đúng (trừ tham chiếu lịch sử `<sha>:...`).
 MIGRATED_PATH_ROOTS = (
     "docs/evaluation/geometry/",
@@ -781,6 +875,7 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
     hygiene = audit_docs_hygiene(repo_root)
     decoupling = audit_runtime_docs_decoupling(repo_root)
     path_refs = audit_living_doc_path_refs(repo_root)
+    script_outputs = audit_script_outputs(repo_root)
 
     overall_valid = (
         ownership["valid"]
@@ -793,6 +888,7 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         and hygiene["valid"]
         and decoupling["valid"]
         and path_refs["valid"]
+        and script_outputs["valid"]
     )
 
     return {
@@ -807,6 +903,7 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         "DOCS_HYGIENE": hygiene,
         "RUNTIME_DOCS_DECOUPLING": decoupling,
         "LIVING_DOC_PATH_REFS": path_refs,
+        "SCRIPT_OUTPUTS": script_outputs,
     }
 
 
@@ -844,6 +941,10 @@ def main() -> int:
         )
         print(f"- Runtime docs decoupling: {res['RUNTIME_DOCS_DECOUPLING']['valid']}")
         print(f"- Living doc path refs: {res['LIVING_DOC_PATH_REFS']['valid']} ({res['LIVING_DOC_PATH_REFS']['refs_checked']} checked)")
+        so = res["SCRIPT_OUTPUTS"]
+        print(f"- Script outputs stay outside the checkout: {so['valid']} ({so['scanned_files']} scripts)")
+        for v in so["violations"]:
+            print(f"    {v['file']}:{v['line']} {v['why']}")
 
     return 0 if res["STATUS"] == "PASS" else 1
 

@@ -6,7 +6,7 @@ Strictly geometric/structural generation:
 - Verifies zero overlap (`problem_id`, `problem_text`, `structural_fingerprint`) against all V5 integrated splits
   (`train`, `dev`, `corrective_dev`, `frozen_internal_holdout`, `structural_holdout`) and `S2_34`.
 
-Writes `docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json`.
+Writes `PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json` in the storage run folder `local-native-finalization-learned-policy-adoption`.
 """
 from __future__ import annotations
 

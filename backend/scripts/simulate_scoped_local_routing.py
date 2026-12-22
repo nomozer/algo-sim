@@ -210,8 +210,9 @@ def main() -> int:
     ok_v7, code_v7, sha_v7 = verify_model_integrity(FINETUNED_LOCAL_SLM_MODEL_KEY)
     ok_rb, code_rb, sha_rb = verify_model_integrity(DEFAULT_LOCAL_SLM_MODEL_KEY)
 
-    v7_m = json.loads((ROOT / "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning/SLM_V7_HOLDOUT_MANIFEST.json").read_text(encoding="utf-8"))["cases"]
-    v7_e = json.loads((ROOT / "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning/SLM_V7_HOLDOUT_EVALUATION.json").read_text(encoding="utf-8"))
+    v7_dir = resolve_script_out_dir("deterministic-geometry-language-closure-slm-finetuning")
+    v7_m = json.loads((v7_dir / "SLM_V7_HOLDOUT_MANIFEST.json").read_text(encoding="utf-8"))["cases"]
+    v7_e = json.loads((v7_dir / "SLM_V7_HOLDOUT_EVALUATION.json").read_text(encoding="utf-8"))
     v7_d = {r["id"]: r for r in v7_e["configs"]["config_d_v7_closure_finetuned_slm"]["rows"]}
 
     unseen_eval_p = OUT_DIR / "PERMISSIBLE_UNSEEN_CORPUS_EVALUATION.json"

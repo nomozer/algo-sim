@@ -24,6 +24,7 @@ for p in (str(GOC), str(GOC / "scripts")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 from gold_section_discoverability import (  # noqa: E402
     VB,
     _cau,
@@ -43,8 +44,7 @@ from app.simulation.semantic_program.request_contract import (  # noqa: E402
 )
 from app.simulation.semantic_program.route import verify_and_compile  # noqa: E402
 
-RA = GOC.parent / "docs" / "evaluation" / "geometry" / \
-    "operation-affordance-ab-v1"
+RA = resolve_script_out_dir("operation-affordance-ab-v1")
 FK, FD = "f_kichthuoc", "f_diem"
 
 
