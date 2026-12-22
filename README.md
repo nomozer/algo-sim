@@ -28,7 +28,7 @@ Axo tập trung vào mô phỏng quá trình dựng hình trong phạm vi các k
 
 - **Python:** 3.12 trở lên
 - **Node.js:** 22 trở lên (đi kèm `npm`)
-- **Model cục bộ (Model 1):** Thư mục chứa cấu hình `active_model.json` và trọng số GGUF nội địa, đặt tại `%LOCALAPPDATA%\axo-slm` (hoặc `%SystemDrive%\tmp\axo-slm` trên Windows), hoặc chỉ định qua biến môi trường `LOCAL_SLM_CACHE_DIR`. Hệ thống mặc định vận hành cục bộ và không gọi AI đám mây.
+- **Model cục bộ (Model 1):** Thư mục chứa cấu hình `active_model.json` và trọng số GGUF nội địa, đặt tại `<thư mục lưu trữ>/models/model1/`. Khai báo vị trí bằng biến môi trường `AXO_STORAGE_ROOT` (gốc lưu trữ) hoặc `LOCAL_SLM_CACHE_DIR` (thẳng tới thư mục model). Thiếu model hoặc cấu hình sai thì hệ thống báo lỗi rõ ràng; hệ thống không bao giờ chuyển sang AI đám mây.
 
 ### Cài đặt phụ thuộc (Windows PowerShell)
 
@@ -53,7 +53,7 @@ Mở hai cửa sổ PowerShell riêng tại thư mục gốc dự án:
 ```powershell
 # Terminal 1 — Backend (http://127.0.0.1:8000)
 Set-Location backend
-# $env:LOCAL_SLM_CACHE_DIR = "D:\path\to\axo-slm"   # chỉ cần đặt nếu dùng thư mục tùy chỉnh
+$env:AXO_STORAGE_ROOT = "<thư mục lưu trữ>"   # gốc chứa models/model1/
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 

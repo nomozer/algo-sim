@@ -31,10 +31,11 @@ from typing import Any
 def _ensure_default_axo_storage_root() -> None:
     if os.environ.get("AXO_STORAGE_ROOT"):
         return
-    repo_root = Path(__file__).resolve().parents[1]
-    sibling_storage = repo_root.parents[1] / "axo-storage"
-    if sibling_storage.is_dir():
-        os.environ["AXO_STORAGE_ROOT"] = str(sibling_storage)
+    from scripts.eval_tools.output_paths import resolve_storage_root
+
+    storage = resolve_storage_root()
+    if storage is not None:
+        os.environ["AXO_STORAGE_ROOT"] = str(storage)
 
 
 _ensure_default_axo_storage_root()

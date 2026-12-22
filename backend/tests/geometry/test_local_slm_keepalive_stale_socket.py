@@ -6,6 +6,7 @@ LOCAL_SLM_PROCESS_CRASHED (HTTP 503) and stopped a healthy server, so every othe
 """
 
 import http.client
+from types import SimpleNamespace
 
 import pytest
 
@@ -85,8 +86,30 @@ def test_a_fresh_connection_failure_is_still_raised(monkeypatch):
         r._post_completion_keepalive(4242, b"{}", 5.0)
 
 
+def test_the_model_folder_is_never_written_to_by_a_running_server(monkeypatch, tmp_path):
+    """A deployment mounts the model read-only, so the server log has to live outside the Model 1 folder."""
+    model_root, temp = tmp_path / "model1", tmp_path / "tmp"
+    model_root.mkdir()
+    temp.mkdir()
+    monkeypatch.setattr(rt.tempfile, "gettempdir", lambda: str(temp))
+    monkeypatch.setattr(rt, "ensure_local_slm_provisioned", lambda **_kwargs: SimpleNamespace(
+        server_executable=model_root / "llama-server", model_path=model_root / "model.gguf"))
+    monkeypatch.setattr(rt, "_pick_ephemeral_port", lambda: 4242)
+
+    def refuse_to_spawn(*_args, **_kwargs):
+        raise OSError("spawn is not part of this test")
+
+    monkeypatch.setattr(rt.subprocess, "Popen", refuse_to_spawn)
+    runtime = rt.LocalSlmRuntime(cache_dir=model_root, allow_download=False)
+    with pytest.raises(rt.LocalSlmRuntimeError, match="Failed to spawn"):
+        runtime._ensure_server_running_locked(model_key="v9", ctx_size=2048, threads=2, allow_download=False)
+    assert list(model_root.iterdir()) == []
+    assert runtime._last_log_path.is_relative_to(temp)
+
+
 def test_unwritable_runtime_logs_are_classified_before_spawning(monkeypatch, tmp_path):
-    (tmp_path / "logs").write_text("not a directory", encoding="utf-8")
+    (tmp_path / rt.SERVER_LOG_DIR_NAME).write_text("not a directory", encoding="utf-8")
+    monkeypatch.setattr(rt.tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setattr(rt, "ensure_local_slm_provisioned", lambda **_kwargs: object())
     monkeypatch.setattr(rt, "_pick_ephemeral_port", lambda: 4242)
     runtime = rt.LocalSlmRuntime(cache_dir=tmp_path, allow_download=False)

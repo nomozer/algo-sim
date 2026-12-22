@@ -28,6 +28,7 @@ if str(BACKEND_DIR) not in sys.path:
 if str(BACKEND_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR / "scripts"))
 
+from app.runtime_paths import resolve_local_slm_cache_dir  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 import construction_policy_pipeline as CPP  # noqa: E402
 
@@ -697,7 +698,7 @@ def run_isolated_model2_retraining_smoke(
     end-to-end inside an isolated temp directory without mutating shipped V5 or AxoV9 weights."""
     shipped_v5 = BACKEND_DIR / "app" / "simulation" / "construction" / "policy_artifacts" / "axo-construction-policy-v5.json"
     legacy_v3 = BACKEND_DIR / "app" / "simulation" / "construction" / "policy_artifacts" / "axo-construction-policy-v3_s1.json"
-    axov9_gguf = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "axo-slm" / "models" / "qwen3-0.6b-axo-v9-q4_k_m" / "Qwen3-0.6B-AxoV9-Q4_K_M.gguf"
+    axov9_gguf = resolve_local_slm_cache_dir() / "models" / "qwen3-0.6b-axo-v9-q4_k_m" / "Qwen3-0.6B-AxoV9-Q4_K_M.gguf"
 
     v5_sha_before = _sha256_file_if_exists(shipped_v5)
     axov9_sha_before = _sha256_file_if_exists(axov9_gguf)

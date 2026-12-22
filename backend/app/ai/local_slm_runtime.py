@@ -22,6 +22,7 @@ import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
 import threading
 import time
 from typing import Any
@@ -658,7 +659,10 @@ def resolve_local_slm_model_spec(model_key: str | None = None) -> LocalSlmModelS
     return spec
 
 
-from app.runtime_paths import resolve_local_slm_cache_dir  # noqa: F401
+from app.runtime_paths import MODEL1_ROOT_HINT, resolve_local_slm_cache_dir  # noqa: F401
+
+#: Server logs go to the system temp folder: the Model 1 folder may be a read-only mount.
+SERVER_LOG_DIR_NAME = "axo-model1-logs"
 
 
 def _env_pos_float(var_name: str, default: float) -> float:
@@ -1196,7 +1200,7 @@ def ensure_local_slm_provisioned(
                 if not allow_download:
                     raise LocalSlmRuntimeError(
                         "MODEL_RUNTIME_UNAVAILABLE",
-                        f"Local SLM runtime {runtime_spec.release_tag} ({runtime_spec.platform_key}) is not provisioned in {runtime_dir}.",
+                        f"Local SLM runtime {runtime_spec.release_tag} ({runtime_spec.platform_key}) is not provisioned in {runtime_dir}. {MODEL1_ROOT_HINT}",
                     )
                 _download_verified_file(
                     url=runtime_spec.url,
@@ -1235,7 +1239,7 @@ def ensure_local_slm_provisioned(
                 if not allow_download or not dl_urls:
                     raise LocalSlmRuntimeError(
                         "MODEL_RUNTIME_UNAVAILABLE",
-                        f"Local SLM model {model_spec.model_key} is not provisioned at {model_path}.",
+                        f"Local SLM model {model_spec.model_key} is not provisioned at {model_path}. {MODEL1_ROOT_HINT}",
                     )
                 last_exc: Exception | None = None
                 for dl_url in dl_urls:
@@ -1725,7 +1729,7 @@ class LocalSlmRuntime:
             restarted = True
 
         port = _pick_ephemeral_port()
-        log_dir = self.cache_dir / "logs"
+        log_dir = Path(tempfile.gettempdir()) / SERVER_LOG_DIR_NAME
         log_path = log_dir / f"llama-server-{spec.model_key}-{os.getpid()}.log"
         try:
             log_dir.mkdir(parents=True, exist_ok=True)

@@ -17,6 +17,10 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from scripts.eval_tools.output_paths import resolve_storage_root  # noqa: E402
 
 ROUTE_PROBES = [
     ("pyr_dist", "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = a, BC = 2a, SA vuông góc với (ABC), SA = 2a. Tính khoảng cách từ A đến (SBC)."),
@@ -25,14 +29,11 @@ ROUTE_PROBES = [
 ]
 
 
-def _default_storage_root() -> Path:
-    env_val = str(os.environ.get("AXO_STORAGE_ROOT") or "").strip()
-    if env_val:
-        return Path(env_val)
-    sibling = REPO_ROOT.parents[1] / "axo-storage"
-    if sibling.is_dir():
-        return sibling
-    return REPO_ROOT / ".tmp-storage"
+def _required_storage_root(explicit: Path | None) -> Path:
+    root = explicit or resolve_storage_root()
+    if root is None:
+        raise SystemExit("No storage root: set AXO_STORAGE_ROOT or pass --storage-root.")
+    return root
 
 
 def _percentile(vals: list[float], p: float) -> float:
@@ -261,7 +262,7 @@ def main() -> int:
     parser.add_argument("--json-out", type=Path, default=None)
     args = parser.parse_args()
 
-    storage_root = args.storage_root or _default_storage_root()
+    storage_root = _required_storage_root(args.storage_root)
     if str(BACKEND_DIR) not in sys.path:
         sys.path.insert(0, str(BACKEND_DIR))
 

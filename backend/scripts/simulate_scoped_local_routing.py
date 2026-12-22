@@ -41,6 +41,7 @@ from app.ai.local_slm_extractor import detect_prompt_injection  # noqa: E402
 from app.ai.local_slm_runtime import (  # noqa: E402
     DEFAULT_LOCAL_SLM_MODEL_KEY,
     FINETUNED_LOCAL_SLM_MODEL_KEY,
+    resolve_local_slm_cache_dir,
     resolve_local_slm_model_spec,
 )
 from slm_math_evaluator_v2 import compare_math_expressions, infer_goal_kind_from_text  # noqa: E402
@@ -82,7 +83,7 @@ def verify_model_integrity(
     if not runtime_available:
         return False, "LOCAL_SLM_UNAVAILABLE", "Local llama-server runtime unavailable"
     spec = resolve_local_slm_model_spec(model_key)
-    model_path = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local"))) / "axo-slm/models" / spec.model_key / spec.filename
+    model_path = resolve_local_slm_cache_dir() / "models" / spec.model_key / spec.filename
     exists = override_exists if override_exists is not None else model_path.exists()
     if not exists:
         return False, "MODEL_FILE_MISSING", f"Missing model binary: {spec.filename}"

@@ -5,13 +5,22 @@
 ## 1. Portable Runtime Path Resolution
 
 - Product code **must not** hardcode developer home directories or fixed drive letters.
-- Local SLM model discovery uses `backend/app/runtime_paths.py::resolve_local_slm_cache_dir()`.
-- Test harnesses use `AXO_STORAGE_ROOT` resolved cleanly via `backend/conftest.py` (never embedding personal usernames, enforced by `backend/tests/test_finalization_hygiene.py`).
+- Model 1 is found by `backend/app/runtime_paths.py::resolve_local_slm_cache_dir()` from `LOCAL_SLM_CACHE_DIR` or `AXO_STORAGE_ROOT`; it never searches drives or profiles.
+- Tests and scripts share one resolver, `backend/scripts/eval_tools/output_paths.py`. Script output goes to `<storage_root>/evidence/script-runs/<run>`, or to the system temp folder when no storage root exists, never into the checkout.
 
-## 2. Protected Assets & Junction Compatibility
+| Folder under `<storage_root>` | Holds | Needed on a server |
+|---|---|---|
+| `models/model1/` | `active_model.json`, `models/<key>/*.gguf`, `runtime/`, `archives/` (pinned llama.cpp builds) | Yes: the active GGUF, `active_model.json` and the runtime |
+| `training/model1/`, `training/model2/` | base and merged weights, adapters, datasets, policy experience and labels | No |
+| `research/`, `evidence/`, `archive/` | study inputs and results, acceptance evidence, closed material with manifests | No |
+| `governance/`, `storage-manifest.json` | policy, handoff, asset registry | No |
+
+The shipped Model 2 policy stays in the repository at `backend/app/simulation/construction/policy_artifacts/`; `training/model2/` never feeds the running product.
+
+## 2. Protected Assets
 
 - **Protected Assets:** `.venv`, `frontend/node_modules`, Model 1 GGUF weights, Model 2 policy artifacts, sealed datasets (`94` VMMU unopened), `WT-RESEARCH` / historical evidence packages.
-- **Compatibility Junction (`axo-slm`):** Retained under `JUNCTION_RETAINED_FOR_VENV_AND_RESEARCH_COMPATIBILITY` while downstream `.venv` / research scripts reference it; do not remove without re-verifying all consumers.
+- **Retired roots:** two earlier storage folders were merged into `<storage_root>`; `storage-manifest.json` (`path_migrations`) maps every old location to its new one for frozen research scripts. `backend/tests/test_repository_structure_guards.py` blocks the old names from returning to active code.
 - **ACL-Protected Leftovers:** Legacy tool folders restricted by host ACLs must not be force-deleted with `takeown` or elevated ACL relaxation.
 
 ## 3. Mandatory 11-Step Link-Safe Directory & Worktree Cleanup

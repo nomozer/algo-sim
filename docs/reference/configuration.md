@@ -10,7 +10,7 @@
 |---|---|---|---|
 | `HYBRID_ROUTE_MODE` | `"local-only-scoped"` | `backend/app/main.py` | `0` external cloud calls; cloud/legacy modes fail-closed HTTP `503 INVALID_HYBRID_ROUTE_MODE` |
 | `CACHE_VERSION` | Read dynamically from `backend/app/main.py` (`backend/cache_identity.lock.json`) | `backend/app/main.py` | Tracked sync-lock via `test_finalization_hygiene.py` & `evaluation/reproducibility.md` |
-| Model 1 (default SLM) | `qwen3-0.6b-axo-v9-q4_k_m` (`v9_dict`, profile `b2`) | `<local_slm_cache>/active_model.json`, `runtime_paths.py` | Text-only extraction (`TEXT_ONLY_LOCAL_MODEL1`) |
+| Model 1 (default SLM) | `qwen3-0.6b-axo-v9-q4_k_m` (`v9_dict`, profile `b2`) | `<model1 root>/active_model.json`, `runtime_paths.py` | Text-only extraction (`TEXT_ONLY_LOCAL_MODEL1`) |
 | `AXO_DYNAMIC_CONSTRUCTION_MODE` | `"experimental"` | `backend/app/ai/adapter4_route.py` | Goal-directed symbolic planning active |
 | `AXO_CONSTRUCTION_SEARCH_ENGINE` | `"optimized"` | `backend/app/simulation/construction/` | Multi-plan (`max_plans = 3`) |
 | `AXO_CONSTRUCTION_EXECUTION` | `"process"` | `backend/app/ai/adapter4_route.py` | Worker process isolation |
@@ -27,6 +27,7 @@
 ## 2. Deployment, Security & Research Environment Variables
 
 - **Environment & Fail-Closed Core:** `ALGOSIM_ENV` (`development` | `production`), `ENABLE_API_DOCS` (`0`), `EXPOSE_RUNTIME_DIAGNOSTICS` (`0`), `ALGOSIM_DIAGNOSTICS_TOKEN`, `ALGOSIM_PUBLIC_APP_URL` (HTTPS non-loopback mandatory in production), `CORS_ALLOW_ORIGINS`, `TRUST_PROXY_HEADERS`, `UVICORN_FORWARDED_ALLOW_IPS`.
+- **Storage & Model 1 location:** `AXO_STORAGE_ROOT` (shared storage root; Model 1 is then read from `<root>/models/model1`), `LOCAL_SLM_CACHE_DIR` (direct Model 1 folder, wins over the root), `LOCAL_SLM_MODEL_PATH` (single GGUF file, used by the container image). With none set, the runtime looks in `~/.cache/axo/model1`. A missing or mismatching model answers HTTP `503` and names the setting to fix; no cloud model is tried. The runtime never writes to the Model 1 folder while serving, so it can be a read-only mount; server logs go to `axo-model1-logs` in the system temp folder. Folder layout: [`../development/storage.md`](../development/storage.md).
 - **Database & Pool (PostgreSQL 16 + Alembic):** `DATABASE_URL` (local dev SQLite default; PostgreSQL mandatory when `ALGOSIM_ENV=production`), `DB_POOL_RECYCLE` (`1800`), `DB_POOL_SIZE` (`10`), `DB_MAX_OVERFLOW` (`20`), `ALGOSIM_DISABLE_DOTENV` (`1` in isolated tests/CLI).
 - **Auth, Session, OTP & Quota:** `ALGOSIM_OTP_SECRET`, `COOKIE_SECURE`, `COOKIE_SAMESITE` (`lax`), `AUTH_RATE_LIMIT_MAX_ATTEMPTS` (`15`), `AUTH_RATE_LIMIT_WINDOW_SECONDS` (`60`), `EMAIL_VERIFICATION_TOKEN_TTL_MINUTES` (`1440`), `PASSWORD_RESET_TOKEN_TTL_MINUTES` (`15`), `OTP_MAX_ATTEMPTS`, `PERSONAL_LIBRARY_MAX_ITEMS`.
 - **Transactional Email (Resend & Legacy SMTP):** `EMAIL_PROVIDER` (`resend`), `EMAIL_ENABLED` (`false`), `RESEND_API_KEY` (server secret only), `EMAIL_FROM`, `EMAIL_MAX_PER_RECIPIENT_PER_HOUR` (`5`), `EMAIL_MAX_PER_HOUR` (`100`), `EMAIL_MAX_PER_DAY` (`100`, 1-worker RAM lock), plus legacy `ALGOSIM_SMTP_*`.

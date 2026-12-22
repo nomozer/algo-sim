@@ -14,6 +14,7 @@ import collections
 import hashlib
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -84,6 +85,58 @@ def test_script_outputs_go_to_their_own_run_dir():
     # A run name is a functional multi-word name of its own; a bare directory level ("geometry") collapses runs together.
     bad = {rel: ns for rel, ns in names.items() if any("/" in n or not re.search(r"[-_]", n) for n in ns)}
     assert bad == {}
+
+
+def test_script_outputs_never_land_in_the_checkout(monkeypatch, tmp_path):
+    """AXO_STORAGE_ROOT wins; else a `storage/` holding a manifest beside an ancestor; else the system temp folder."""
+    from scripts.eval_tools.output_paths import resolve_script_out_dir, resolve_storage_root
+
+    repo = tmp_path / "work" / "projects" / "repo"
+    repo.mkdir(parents=True)
+    monkeypatch.delenv("AXO_STORAGE_ROOT", raising=False)
+    (tmp_path / "work" / "storage").mkdir()
+    assert resolve_storage_root(repo) is None, "a folder that merely is called `storage` is not the storage root"
+    assert repo not in resolve_script_out_dir("some-run", repo_root=repo).parents
+
+    (tmp_path / "work" / "storage" / "storage-manifest.json").write_text("{}", encoding="utf-8")
+    assert resolve_storage_root(repo) == tmp_path / "work" / "storage"
+    assert resolve_script_out_dir("some-run", repo_root=repo) == tmp_path / "work" / "storage" / "evidence" / "script-runs" / "some-run"
+
+    monkeypatch.setenv("AXO_STORAGE_ROOT", str(tmp_path / "configured"))
+    assert resolve_storage_root(repo) == tmp_path / "configured"
+
+
+def test_evaluation_scripts_can_import_the_output_helper_when_run_directly(tmp_path):
+    """`python scripts/x.py` puts only `backend/scripts` on the path; the helper must find `app`/`scripts` itself."""
+    run = subprocess.run(
+        [sys.executable, "-c", "import sys; sys.path[0] = sys.argv[1]; import eval_tools.output_paths", str(BACKEND / "scripts")],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    assert run.returncode == 0, run.stderr[-400:]
+
+
+def test_retired_storage_folders_stay_retired():
+    """`axo-storage` and `axo-slm` were merged into one storage root; active code must not name them again.
+
+    Allowed: historical records (changelog, publication exceptions), a schema id, and the tests that prove the old
+    folders are ignored."""
+    allowed = {
+        "backend/scripts/publication_exceptions.json",
+        "backend/tests/geometry/test_slm_finetuned_runtime.py",
+        "backend/tests/test_repository_structure_guards.py",
+        "docs/evaluation/geometry/harness/live-acceptance/aggregate.py",
+        "docs/reference/changelog.md",
+    }
+    hits = {}
+    for area in ("backend/app", "backend/scripts", "backend/tests", "frontend/scripts", "frontend/src", "docs", "README.md",
+                 "AGENTS.md", ".github", "backend/conftest.py", "backend/Dockerfile.model1", "docker-compose.yml"):
+        for rel in _working_files(area):
+            if rel in allowed or rel.startswith("backend/tests/fixtures/") or rel.endswith((".png", ".ico", ".woff2")):
+                continue
+            found = re.findall(r"axo-storage|axo-slm", (REPO / rel).read_text(encoding="utf-8", errors="ignore"))
+            if found:
+                hits[rel] = len(found)
+    assert hits == {}
 
 
 _REMOVED_MODULES = (

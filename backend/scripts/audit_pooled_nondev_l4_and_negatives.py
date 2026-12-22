@@ -18,16 +18,17 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from scripts.eval_tools.output_paths import resolve_storage_root  # noqa: E402
 
 
-def _default_storage_root() -> Path:
-    env_val = str(os.environ.get("AXO_STORAGE_ROOT") or "").strip()
-    if env_val:
-        return Path(env_val)
-    sibling = REPO_ROOT.parents[1] / "axo-storage"
-    if sibling.is_dir():
-        return sibling
-    return REPO_ROOT / ".tmp-storage"
+def _required_storage_root(explicit: Path | None) -> Path:
+    root = explicit or resolve_storage_root()
+    if root is None:
+        raise SystemExit("No storage root: set AXO_STORAGE_ROOT or pass --storage-root.")
+    return root
 
 
 def _classify_row_expectation(row: dict[str, Any], cohort: str) -> dict[str, Any]:
@@ -81,7 +82,7 @@ def _classify_row_expectation(row: dict[str, Any], cohort: str) -> dict[str, Any
 
 
 def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
-    resolved_storage = storage_root or _default_storage_root()
+    resolved_storage = _required_storage_root(storage_root)
     os.environ.setdefault("AXO_STORAGE_ROOT", str(resolved_storage))
 
     if str(BACKEND_DIR) not in sys.path:

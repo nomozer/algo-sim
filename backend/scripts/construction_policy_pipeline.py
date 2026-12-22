@@ -8,7 +8,7 @@
     evaluate   policy-guided search vs M0 on a split (first-plan expansions, tight-budget success, answer invariance)
     corrections  V1 failure attribution on a split + verified corrective groups
 
-Data (problems, experience, datasets, models) lives under --out (default %LOCALAPPDATA%/axo-slm/model2-policy);
+Data (problems, experience, datasets, models) lives under --out (default <storage_root>/training/model2);
 only manifests / reports are written into the run directory.  Re-running any step is deterministic.
 """
 from __future__ import annotations
@@ -38,8 +38,9 @@ from app.simulation.construction.operators import GoalSpec  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 from app.simulation.construction.state import PendingConstruction, build_initial_frame  # noqa: E402
 from app.simulation.geometry import exact as E  # noqa: E402
+from scripts.eval_tools.output_paths import model2_training_dir  # noqa: E402
 
-DEFAULT_OUT = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "axo-slm" / "model2-policy"
+DEFAULT_OUT = model2_training_dir()
 PROBLEM_SCHEMA = "construction-policy-problem/1"
 DATASET_SCHEMA = "construction-policy-dataset/1"
 LABEL_BUDGET = SearchBudget(max_depth=8, max_expanded_states=120, max_graph_nodes=96, max_candidate_operators=900, max_wall_clock_ms=1e9, max_memory_mb=512.0, max_plans=6)
@@ -1093,10 +1094,10 @@ def cmd_report(args: argparse.Namespace) -> None:
     def w(name: str, obj: Any) -> None:
         txt = json.dumps(obj, indent=1, ensure_ascii=False)
         for raw in (str(out.resolve()), str(out)):  # never publish the local user path
-            txt = txt.replace(json.dumps(raw)[1:-1], "%LOCALAPPDATA%/axo-slm/model2-policy")
+            txt = txt.replace(json.dumps(raw)[1:-1], "<storage_root>/training/model2")
         (run / name).write_text(txt + "\n", encoding="utf-8")
 
-    common = {"measurement_class": "INTERNAL_PROSPECTIVE", "external_ai_calls": 0, "allow_live_ai": "0", "generator": "backend/scripts/construction_policy_pipeline.py", "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)"}
+    common = {"measurement_class": "INTERNAL_PROSPECTIVE", "external_ai_calls": 0, "allow_live_ai": "0", "generator": "backend/scripts/construction_policy_pipeline.py", "data_root": "<storage_root>/training/model2 (outside git)"}
     stats = {n: build_dataset_stats(out, n) for n in ("train_v1", "dev_v1", "test_labels")}
     w("VERIFIED_TRAINING_DATASET_MANIFEST.json", {**common, "schema_version": "verified-training-dataset-manifest/1", "problems_manifest": j(out / "problems" / "MANIFEST.json"), "label_budget": LABEL_BUDGET.to_dict(), "label_rule": "PREFERRED_VERIFIED iff child is an ancestor of an L0–L4 kernel-verified solution state in the (union) bounded search tree; cost_to_go = bounded-search distance, not a proven optimum", "datasets": stats, "merged": {n: {"sha256": sha(out / "datasets" / f"{n}.json")} for n in ("train_v2", "train_v2_datactl")}})
     w("DATASET_LEAKAGE_AND_QUALITY_AUDIT.json", {**common, **j(ev / "leakage_audit.json"), "shared_state_signature_note": "PlannerSearchState.canonical_state_signature hashes affine chart coordinates only; the engine charts every tetrahedron/prism in the same affine frame and puts the shape in the Gram metric, so different families can share signatures without sharing a problem. Features are metric-blind as well.", "quality": {n: {k: s[k] for k in ("independent_problems", "structural_fingerprints", "states", "rankable_states", "candidate_actions", "label_counts", "taxonomy_problem_counts")} for n, s in stats.items()}})

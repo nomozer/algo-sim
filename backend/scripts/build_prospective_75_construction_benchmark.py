@@ -14,7 +14,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_training_dir, resolve_script_out_dir  # noqa: E402
 
 from collections import Counter
 from datetime import datetime, timezone
@@ -236,7 +236,7 @@ def _role_fp(solid_bundle: dict[str, Any], goals: list[dict[str, Any]], pending:
 def _load_existing_fingerprints_and_texts() -> tuple[set[str], set[str]]:
     fps: set[str] = set()
     texts: set[str] = set()
-    v5_pdir = Path(os.environ["LOCALAPPDATA"]) / "axo-slm/model2-policy/v5_integrated/problems"
+    v5_pdir = model2_training_dir() / "v5_integrated" / "problems"
     for p in sorted(v5_pdir.glob("*.json")):
         if p.name == "MANIFEST.json":
             continue

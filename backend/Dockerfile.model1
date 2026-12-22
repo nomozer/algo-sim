@@ -16,15 +16,15 @@ FROM ${BASE_IMAGE}
 
 USER root
 # libgomp1 is already installed in the base backend image (`backend/Dockerfile`).
-ENV LOCAL_SLM_CACHE_DIR=/opt/axo-slm
-COPY --from=llama llama-b12470-bin-ubuntu-x64.tar.gz /opt/axo-slm/archives/llama-b12470-bin-ubuntu-x64.tar.gz
-RUN echo "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261  /opt/axo-slm/archives/llama-b12470-bin-ubuntu-x64.tar.gz" | sha256sum -c - \
- && chown -R app:app /opt/axo-slm
+ENV LOCAL_SLM_CACHE_DIR=/opt/axo/model1
+COPY --from=llama llama-b12470-bin-ubuntu-x64.tar.gz /opt/axo/model1/archives/llama-b12470-bin-ubuntu-x64.tar.gz
+RUN echo "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261  /opt/axo/model1/archives/llama-b12470-bin-ubuntu-x64.tar.gz" | sha256sum -c - \
+ && chown -R app:app /opt/axo/model1
 
 USER app
 # Extract with the product code (same checks as a runtime provision) and fail the build if the server cannot start.
 RUN python -c "from pathlib import Path; from app.ai import local_slm_runtime as R; s = R.resolve_llama_cpp_runtime_spec('linux'); \
-exe = R._safe_extract_runtime_archive(Path('/opt/axo-slm/archives') / s.asset_name, Path('/opt/axo-slm/runtime') / f'llama.cpp-{s.release_tag}-{s.platform_key}', s); print(exe)" \
- && /opt/axo-slm/runtime/llama.cpp-b12470-ubuntu-x64/llama-b12470/llama-server --version
+exe = R._safe_extract_runtime_archive(Path('/opt/axo/model1/archives') / s.asset_name, Path('/opt/axo/model1/runtime') / f'llama.cpp-{s.release_tag}-{s.platform_key}', s); print(exe)" \
+ && /opt/axo/model1/runtime/llama.cpp-b12470-ubuntu-x64/llama-b12470/llama-server --version
 
 ENV LOCAL_SLM_MODEL_PATH=/models/Qwen3-0.6B-AxoV9-Q4_K_M.gguf

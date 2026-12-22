@@ -436,7 +436,7 @@ def verify_backup_restore(*, cache_dir: str | Path | None = None) -> dict[str, A
         (backup_dir / "backup_manifest.json").write_text(json.dumps(bundle_manifest, indent=2), encoding="utf-8")
 
         # 5-6. Restore into isolated clean directory & verify SHA-256
-        restored_cache = restore_dir / "axo-slm"
+        restored_cache = restore_dir / "model1"
         (restored_cache / "models" / V9_LOCAL_SLM_MODEL_KEY).mkdir(parents=True)
         (restored_cache / "models" / FINETUNED_LOCAL_SLM_MODEL_KEY).mkdir(parents=True)
         # Reuse existing runtime dir on Windows read-only if needed for loader smoke
