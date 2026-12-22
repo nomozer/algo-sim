@@ -16,12 +16,15 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import itertools
 import json
 import re
 import time
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from fractions import Fraction
+from types import SimpleNamespace
 from typing import Any, Callable
 
 from app.simulation.geometry import (
@@ -57,7 +60,8 @@ from app.simulation.geometry_functions.construction_continuity import (
     validate_construction_continuity,
 )
 from app.simulation.geometry_functions.registry import REGISTRY
-from app.simulation.semantic_program.geometry_exec import area_of, lateral_area_of, volume_of
+from app.simulation.semantic_program import quantity_annotations
+from app.simulation.semantic_program.geometry_exec import area_of, lateral_area_of, phan_loai_quan_he_do, volume_of
 
 
 @dataclass(frozen=True)
@@ -1716,7 +1720,8 @@ def _reevaluate_object(
     raise StepEditRefusal(
         "UNSUPPORTED_DOWNSTREAM_RECOMPUTE",
         "dependency_rebuild",
-        f"Chưa hỗ trợ tính lại tự động phép dựng '{prod or obj.get('id')}' ở bước phụ thuộc.",
+        f"Chưa sửa được bước này: hệ thống chưa dựng lại được «{obj.get('label') or 'hình dựng'}» ở bước phía sau.",
+        details={"object": obj.get("id"), "producer": prod},
     )
 
 
@@ -2717,7 +2722,7 @@ def verify_rebuilt_geometry(
         raise StepEditRefusal(
             issues[0].get("code", "CONTINUITY_VALIDATION_FAILED"),
             "validation",
-            f"Kiểm chứng tính liên tục hình học không đạt: {issues[0].get('detail', 'lỗi chuỗi dựng hình')}.",
+            "Chưa sửa được bước này: hình dựng ở các bước phía sau sẽ không còn khớp với hình mới.",
             details={"continuity_issues": issues},
         )
     checks_passed.append("continuity_invariants_7_of_7")
@@ -2850,42 +2855,56 @@ def _compute_geometric_equivalence(
         }
 
 
+def _names_in(part: Any) -> set[str]:
+    """Every string a mark holds, which includes the ids it was built from."""
+    if isinstance(part, str):
+        return {part}
+    parts = part.values() if isinstance(part, dict) else part if isinstance(part, (list, tuple)) else ()
+    return set().union(*map(_names_in, parts))
+
+
 def _reprove_right_angle(sign: dict[str, Any], owner_id: str, from_id: str | None, mem: dict[str, Any]) -> bool:
     """Move a right-angle sign to where its foot now is; False when the new geometry no longer proves it."""
-    on = mem.get(sign.get("on") or sign.get("plane") or sign.get("target") or "")
-    if isinstance(on, tuple):  # polygon: its first corner fixes the plane
-        on = Plane3.through(*on[:3])
+    on, owner = mem.get(sign.get("on") or sign.get("plane") or sign.get("target") or ""), mem.get(owner_id)
+    if isinstance(on, tuple):  # polygon: any three corners that are not in line fix its plane
+        on = next((Plane3.through(*c) for c in itertools.combinations(on, 3) if not P.collinear(*c)), None)
     elif isinstance(on, Segment3):
         on = Line3.through(on.point_a, on.point_b)
-    foot = mem.get(sign["foot_id"]) if sign.get("foot_id") else Vec3.of(*sign["foot"])
+    if sign.get("foot_id"):
+        foot = mem.get(sign["foot_id"])
+    else:  # a projected point is itself the foot of its sign
+        foot = owner if isinstance(owner, Vec3) else Vec3.of(*sign["foot"])
     # An axis has no second named point: its own direction is the arm.
-    axis, far = mem.get(owner_id) if from_id == f"{owner_id}::direction" else None, mem.get(from_id or "")
+    axis, far = owner if from_id == f"{owner_id}::direction" else None, mem.get(from_id or "")
     arm = axis.direction if axis else far - foot if far and foot else None
     if foot is None or arm is None or arm.is_zero():
         return False
-    marker = sign.get("marker")
     if isinstance(on, Plane3):
-        if not (P.point_on_plane(foot, on) and P.line_perpendicular_plane(Line3(foot, arm), on)):
-            return False
-        carried = [Vec3.of(*d) for d in ([marker["u"]] if marker else []) + list(sign.get("plane_directions") or ())]
-        if any(on.normal.dot(d) != 0 for d in carried):
-            across = next(d for e in ((1, 0, 0), (0, 1, 0)) if not (d := on.normal.cross(Vec3.of(*e))).is_zero())
-            if marker:
-                marker["u"] = _exact_xyz_list(across)
-                marker.pop("u_to", None)
-            if sign.get("plane_directions"):
-                sign["plane_directions"] = [_exact_xyz_list(across), _exact_xyz_list(on.normal.cross(across))]
+        proved = P.point_on_plane(foot, on) and P.line_perpendicular_plane(Line3(foot, arm), on)
+        along = next(d for e in ((1, 0, 0), (0, 1, 0)) if not (d := on.normal.cross(Vec3.of(*e))).is_zero())
     elif isinstance(on, Line3):
-        if not (P.point_on_line(foot, on) and P.perpendicular_vectors(arm, on.direction)):
-            return False
-        if marker and not Vec3.of(*marker["u"]).cross(on.direction).is_zero():
-            marker["u"] = _exact_xyz_list(on.direction)
-            marker.pop("u_to", None)
+        proved = P.point_on_line(foot, on) and P.perpendicular_vectors(arm, on.direction)
+        along = on.direction
     else:
         return False
+    if not proved:
+        return False
+
+    def lies_in(d: Vec3) -> bool:
+        return on.normal.dot(d) == 0 if isinstance(on, Plane3) else d.cross(on.direction).is_zero()
+
     sign["foot"] = _exact_xyz_list(foot)
-    if marker:
+    if marker := sign.get("marker"):
+        tip = mem.get(marker.get("u_to") or "")
+        if isinstance(tip, Vec3) and tip != foot and lies_in(tip - foot):
+            marker["u"] = _exact_xyz_list(tip - foot)
+        else:
+            marker.pop("u_to", None)
+            if not lies_in(Vec3.of(*marker["u"])):
+                marker["u"] = _exact_xyz_list(along)
         marker["v"] = _exact_xyz_list(arm)
+    if not all(lies_in(Vec3.of(*d)) for d in sign.get("plane_directions") or ()):
+        sign["plane_directions"] = [_exact_xyz_list(along), _exact_xyz_list(on.normal.cross(along))]
     if "line_direction" in sign:
         sign["line_direction"] = _exact_xyz_list(arm)
     if "from_point" in sign:
@@ -2893,49 +2912,126 @@ def _reprove_right_angle(sign: dict[str, Any], owner_id: str, from_id: str | Non
     return True
 
 
-def _refresh_carried_marks(scene3d: dict[str, Any], mem: dict[str, Any], changed_ids: set[str]) -> None:
-    """Equal-length ticks and right-angle signs were proved on the scene before the edit: move them with their points
-    and drop those the new geometry no longer proves, as the presentation adapter does when it first draws them."""
+def _remeasure_marks(objs: dict[str, dict[str, Any]], mem: dict[str, Any], changed_ids: set[str]) -> None:
+    """Marks and the certified relation of a measured quantity, rewritten by the code that first derives them."""
+    kinds = {oid: o["type"] for oid, o in objs.items()}
+    drawn = {frozenset(o.get("endpoint_ids") or ()) for o in objs.values() if o["type"] == "segment3"}
+    measured: dict[str, Any] = {}
+    for oid, obj in objs.items():
+        quantity = str(obj.get("producer") or "").removeprefix("measure.")
+        facts = obj.get("measured_quantity") or {}  # scenes saved before this field existed only name what they measure
+        subjects = facts.get("subject_ids") or obj.get("depends") or ()
+        if quantity not in ("distance", "angle_cos_sq", "volume") or not subjects:
+            continue
+        drawings = ("angle_construction", "altitude_construction")
+        if not ({oid, *subjects} | _names_in([obj.get(k) for k in ("annotation", *drawings)])) & changed_ids:
+            continue
+        for k in drawings:
+            obj.pop(k, None)
+        of, wrt = [*subjects, None][:2]
+        mem = {**mem, oid: _reevaluate_object(obj, mem, objs)}
+        measured[oid] = SimpleNamespace(expr=SimpleNamespace(kind="measure", quantity=quantity, of=of, wrt=wrt))
+        facts.update({k: obj.get(k) for k in ("value", "exact") if k in facts})  # a student scene has neither
+        if facts:
+            facts["certified_relation"] = phan_loai_quan_he_do(quantity, mem[oid], mem.get(of), mem.get(wrt))
+        if quantity == "volume":  # its label names the solid and holds no position
+            continue
+        old = obj.pop("annotation", None) or {}
+        new = quantity_annotations._gan_mot(oid, measured[oid], None, kinds, mem, "", True)
+        if isinstance(new, dict) and new["kind"] == "distance" and new["anchor"] == "witness":
+            new = quantity_annotations._bam_doan_da_dung(new, kinds, mem, drawn)
+        if isinstance(new, dict):
+            role = "result" if "target" in (obj.get("display_group") or ()) else "intermediate"
+            obj["annotation"] = {**new, "category": "result" if role == "result" else "measurement", "role": role,
+                                 **{k: old[k] for k in ("category", "role", "same_as") if k in old}}
+    quantity_annotations.gan_dung_goc(measured, list(objs.values()), mem)
+    quantity_annotations.gan_duong_cao(measured, list(objs.values()), mem)
+
+
+def _surviving_steps(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> dict[int, int]:
+    """Old step index -> new one, for every step whose event is still there after the edit."""
+    def named(events: list[dict[str, Any]]) -> dict[Any, int]:
+        seen: Counter[Any] = Counter()
+        out: dict[Any, int] = {}
+        for step, ev in enumerate(events):
+            key = (ev.get("action"), ev.get("object") or tuple(ev.get("objects") or ()))
+            out[key, seen[key]] = step
+            seen[key] += 1
+        return out
+
+    now = named(after)
+    return {step: now[key] for key, step in named(before).items() if key in now}
+
+
+def _refresh_carried_marks(
+    scene3d: dict[str, Any], mem: dict[str, Any], changed_ids: set[str], before_scene: dict[str, Any],
+) -> None:
+    """What a scene states beside its objects was derived before the edit: equal-length ticks, right-angle signs, marks of
+    measured quantities, and the steps at which things show or hide. Move all of it to the edited scene and drop what the
+    new geometry no longer proves, as the presentation adapter does when it first draws them."""
     objs = {o["id"]: o for o in scene3d["objects"]}
     mem = {oid: val for oid, val in mem.items() if oid in objs}  # helpers the edit retired are gone
-    drawn_at = {
-        oid: st["step_index"] for st in reversed(scene3d["formation"]["steps"]) for oid in st.get("created_ids") or ()
-    }
+    kept = _surviving_steps(before_scene.get("events") or [], scene3d["events"])
+
+    def starts(step: int) -> int:
+        return next((kept[s] for s in sorted(kept) if s >= step), len(scene3d["events"]))
+
+    def ends(step: int) -> int:  # steps the edit put before the next one still belong to what was shown until then
+        return max([starts(step + 1) - 1, *(new for old, new in kept.items() if old <= step)])
+
+    for obj in objs.values():
+        sign, life = obj.get("perpendicular_witness"), obj.get("visibility_lifecycle")
+        if isinstance(sign, dict) and isinstance(sign.get("min_step"), int):
+            sign["min_step"] = starts(sign["min_step"])
+        if not isinstance(life, dict) or life.get("first_step", -1) < 0:
+            continue
+        life["first_step"] = starts(life["first_step"])
+        if isinstance(life.get("hide_after_step"), int) and life["hide_after_step"] >= 0:
+            life["hide_after_step"] = ends(life["hide_after_step"])
+        if life.get("active_windows"):
+            life["active_windows"] = [[starts(a), ends(b)] for a, b in life["active_windows"]]
+        life.update({k: [kept[s] for s in life[k] if s in kept] for k in ("active_steps", "reappear_steps") if life.get(k)})
+
     if scene3d.get("equal_segment_marks"):
-        marks: list[dict[str, Any]] = []
-        tick_of: dict[Any, int] = {}
+        marks: list[tuple[Any, dict[str, Any]]] = []
         for mark in scene3d["equal_segment_marks"]:
-            mid_id, ends = mark["midpoint_id"], [mark["endpoint_a_id"], mark["endpoint_b_id"]]
+            mid_id, tips = mark["midpoint_id"], [mark["endpoint_a_id"], mark["endpoint_b_id"]]
             sources = [d for d in objs.get(mid_id, {}).get("depends") or () if isinstance(mem.get(d), Vec3)]
-            if mid_id in changed_ids and len(sources) == 2 and set(sources) != set(ends):
-                ends = sources
-            mid, a, b = (mem.get(i) for i in (mid_id, *ends))
+            if mid_id in changed_ids and len(sources) == 2 and set(sources) != set(tips):
+                tips = sources
+            mid, a, b = (mem.get(i) for i in (mid_id, *tips))
             if not all(isinstance(p, Vec3) for p in (mid, a, b)) or a == b or mid + mid != a + b:
                 continue
-            marks.append({
+            half = _m.norm_sq(mid - a)
+            same = half == _m.norm_sq(Vec3.of(*mark["midpoint"]) - Vec3.of(*mark["point_a"]))
+            marks.append((half, {
                 **mark,
-                "endpoint_a_id": ends[0],
-                "endpoint_b_id": ends[1],
+                "endpoint_a_id": tips[0],
+                "endpoint_b_id": tips[1],
                 "point_a": _exact_xyz_list(a),
                 "midpoint": _exact_xyz_list(mid),
                 "point_b": _exact_xyz_list(b),
-                "tick_count": tick_of.setdefault(_m.norm_sq(mid - a), len(tick_of) % 3 + 1),
-                "step_index": drawn_at.get(mid_id, mark["step_index"]),
-            })
-        scene3d["equal_segment_marks"] = marks
+                "tick_count": mark["tick_count"] if same else None,
+                "step_index": starts(mark["step_index"]),
+            }))
+        tick_of = {half: mark["tick_count"] for half, mark in marks if mark["tick_count"]}
+        for half, mark in marks:  # a length that changed takes the count of an equal one, or one that is free
+            if not mark["tick_count"]:
+                used = {m["tick_count"] for _, m in marks}
+                free = next((n for n in (1, 2, 3) if n not in used), len(tick_of) % 3 + 1)
+                mark["tick_count"] = tick_of.setdefault(half, free)
+        scene3d["equal_segment_marks"] = [mark for _, mark in marks]
 
     for oid, obj in objs.items():
         sign = obj.get("perpendicular_witness")
-        if not isinstance(sign, dict):
+        if not isinstance(sign, dict) or not ({oid} | _names_in(sign)) & changed_ids:
             continue
         second = sign.get("second")
-        named = {oid} | {part.get(k) for part in (sign, second or {}) for k in ("from", "foot_id", "on", "plane", "target")}
-        if not named & changed_ids:
-            continue
         if not _reprove_right_angle(sign, oid, sign.get("from"), mem) or (
             second and not _reprove_right_angle(second, oid, second.get("from") or sign.get("foot_id"), mem)
         ):
             del obj["perpendicular_witness"]
+    _remeasure_marks(objs, mem, changed_ids)
 
 
 def _semantic_equivalence_check(
@@ -4918,7 +5014,7 @@ def execute_step_edit(
         rebuilt_scene.get("free_objects") or [],
     )
     with _m.using(metric):
-        _refresh_carried_marks(rebuilt_scene, mem, {*updated_ids, *recomputed_ids, *retired_helper_ids})
+        _refresh_carried_marks(rebuilt_scene, mem, {*updated_ids, *recomputed_ids, *retired_helper_ids}, before_snapshot)
     enrich_construction_continuity(rebuilt_scene)
     timings["scene3d_build_ms"] = round((time.perf_counter() - t_scene) * 1000.0, 3)
 
