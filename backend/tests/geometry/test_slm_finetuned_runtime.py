@@ -190,6 +190,14 @@ def test_a_wrong_active_model_file_stops_model1_instead_of_picking_another(monke
     assert exc_info.value.reason_code == "INVALID_LOCAL_SLM_MODEL"
 
 
+def test_the_status_command_reports_a_wrong_active_model_file(tmp_path: Path, capsys):
+    from scripts.provision_local_slm import main
+
+    (tmp_path / "active_model.json").write_text("{broken", encoding="utf-8")
+    assert main(["--status", "--cache-dir", str(tmp_path)]) == 2
+    assert "active_model.json" in capsys.readouterr().out
+
+
 def test_a_missing_model_file_setting_is_named_and_logged_for_the_operator(monkeypatch, tmp_path: Path, caplog):
     server = tmp_path / "llama-server"
     server.write_bytes(b"stub")

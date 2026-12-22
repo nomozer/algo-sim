@@ -61,9 +61,14 @@ def _resolve_model_keys(selector: str) -> list[str]:
 
 def _collect_status(*, cache_dir: str | None, verify_hashes: bool) -> dict:
     root = resolve_local_slm_cache_dir(cache_dir)
-    active_key = read_active_local_slm_model_key(cache_dir) or V9_LOCAL_SLM_MODEL_KEY
     models_status: dict[str, dict] = {}
     all_core_ok = True
+    override = problem = None
+    try:
+        override = read_active_local_slm_model_key(cache_dir)
+    except LocalSlmRuntimeError as exc:
+        all_core_ok, problem = False, exc.detail
+    active_key = None if problem else override or V9_LOCAL_SLM_MODEL_KEY
     for key in (DEFAULT_LOCAL_SLM_MODEL_KEY, FINETUNED_LOCAL_SLM_MODEL_KEY, V9_LOCAL_SLM_MODEL_KEY):
         try:
             prov = ensure_local_slm_provisioned(
@@ -90,7 +95,8 @@ def _collect_status(*, cache_dir: str | None, verify_hashes: bool) -> dict:
         "ok": all_core_ok,
         "cache_dir": str(root),
         "active_model_key": active_key,
-        "explicit_active_override": read_active_local_slm_model_key(cache_dir),
+        "explicit_active_override": override,
+        "active_model_problem": problem,
         "models": models_status,
     }
 
@@ -179,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
                 f"[{'OK' if status_payload['ok'] else 'FAIL'}] active={status_payload['active_model_key']} "
                 f"cache={status_payload['cache_dir']}"
             )
+            if status_payload["active_model_problem"]:
+                print(f"  {status_payload['active_model_problem']}")
             for mk, info in status_payload["models"].items():
                 if info.get("provisioned"):
                     print(f"  - {mk}: READY sha256={str(info['sha256'])[:16]}...")
