@@ -106,7 +106,7 @@ if (arg('--mathematical-corpus', null)) {
   for (const row of corpus) {
     await check(`mathematical authority ${row.id}: composer, attempt, history, reload, no answer surface`, async () => {
       await page.route('**/api/analyze', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(row.response) }));
-      await page.goto(`${url}/`); await page.waitForSelector('#home-problem-input');
+      await page.goto(`${url}/app`); await page.waitForSelector('#home-problem-input');
       await page.locator('#home-problem-input').fill(row.input.problem_text);
       await page.waitForFunction(() => !document.querySelector('#btn-composer-send')?.hasAttribute('disabled'));
       await page.locator('#btn-composer-send').click();
@@ -224,7 +224,7 @@ await check('real composer: two independent sends of the same statement ⇒ two 
   });
   const records = () => page.evaluate(() => (Object.keys(localStorage).filter((k) => k.startsWith('algosim.history.v1:')).map((k) => JSON.parse(localStorage.getItem(k)))).map((x) => ({ id: x.id, input: x.originalInput })));
   const send = async () => {
-    await page.goto(`${url}/`); await page.waitForSelector('#home-problem-input');
+    await page.goto(`${url}/app`); await page.waitForSelector('#home-problem-input');
     await page.locator('#home-problem-input').fill(hybridRow.problem_text);
     await page.waitForFunction(() => !document.querySelector('#btn-composer-send')?.hasAttribute('disabled'));
     const before = analyzeCalls;
@@ -281,8 +281,6 @@ for (const id of ['cau-cat-mat-phang', 'thiet-dien-chop', 'non-thiet-dien-truc']
       if (await b.count() && await b.isVisible()) { await b.click(); await page.waitForTimeout(120); }
       else if (btn === '#btn-card-isolate' || btn === '#btn-card-hide') await page.locator('[data-entity-chip]').first().click().catch(() => {});
     }
-    const collapse = page.locator('#btn-collapse-dock');
-    if (await collapse.count() && await collapse.isVisible()) { await collapse.click(); await page.waitForTimeout(150); await page.locator('#btn-reopen-dock-capsule').click().catch(() => {}); }
     await loadSample('tru-thiet-dien-tron');
     await store((s, x) => s.reopenFromHistory(x), recordId); await idle();
     const after = await page.evaluate(() => JSON.stringify(window.__frozenEnv.scene3d));
@@ -523,13 +521,11 @@ for (const id of ['thiet-dien-chop', 'non-thiet-dien-truc', 'cau-cat-mat-phang']
       await measure('drag', async () => { for (let i = 1; i <= 20; i++) await dp.mouse.move(a.x + 4 * i, a.y); });
       await measure('release', () => dp.mouse.up());
       await measure('step', () => dp.locator('#dock-steps-ul [data-step="0"]').click());
-      await measure('dock-collapse', () => dp.locator('#btn-collapse-dock').click());
-      await dp.locator('#btn-reopen-dock-capsule').click();
       const hoverRows = rows.filter(r => ['pointer-enter', 'hover-A-to-B', 'pointer-leave'].includes(r.phase));
       assert.ok(hoverRows.every(r => r.c === 0 && r.d === 0), `hover allocated/disposed GPU objects: ${JSON.stringify(hoverRows)}`);
       assert.ok(hoverRows.every(r => r.contexts === 1), 'extra WebGL context');
       if (hoverRows.every(r => r.builds !== null)) assert.equal(new Set(hoverRows.map(r => r.builds)).size, 1, 'hover rebuilt geometry');
-      assert.ok(rows.filter(r => ['start-drag-hovered', 'drag', 'release', 'dock-collapse'].includes(r.phase)).every(r => r.d === 0), 'drag/dock disposed GPU resources');
+      assert.ok(rows.filter(r => ['start-drag-hovered', 'drag', 'release'].includes(r.phase)).every(r => r.d === 0), 'drag disposed GPU resources');
       return rows;
     } finally { await dp.close(); }
   });

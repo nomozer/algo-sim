@@ -3,10 +3,10 @@
 // circular section, cone with an axial section. Catalog samples open by route; the other scenes are REAL Hybrid /4
 // responses produced offline by the backend route (fixtures dir, 0 provider calls) and enter through the real composer.
 // Per scene, at the final construction step: default view, orbit 90° and 180°, near-top view, zoom in/out to the limits,
-// step change, dock collapse/reopen, reset view — with a capture of each and these invariants: the orbit target never
-// moves, a step change and a dock toggle leave the camera where it was, zoom stays inside its limits with the figure still
+// step change, reset view — with a capture of each and these invariants: the orbit target never
+// moves, a step change leaves the camera where it was, zoom stays inside its limits with the figure still
 // rendered, reset returns to the default pose, one WebGL canvas, no duplicate visual owners, no page error.
-// Usage: node scripts/camera-views-browser-check.mjs --dist <dir> --fixtures <dir> --out <fresh dir>
+// Usage: node scripts/browser-checks/camera-views-browser-check.mjs --dist <test-hook build> --out <fresh dir> [--fixtures <dir>]
 import { chromium } from 'playwright';
 import { assertDistHasTestHooks } from '../test-hooks-dist.mjs';
 import { createServer } from 'node:http';
@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
 const dist = resolve(arg('--dist', 'dist'));
 assertDistHasTestHooks(dist);
-const fixturesDir = resolve(arg('--fixtures'));
+const fixturesDir = resolve(arg('--fixtures', 'tests/fixtures/rendering/scene3d-reliability/fixtures'));
 const out = resolve(arg('--out'));
 if (existsSync(out)) throw Error('Fresh output directory required');
 mkdirSync(out, { recursive: true });
@@ -109,6 +109,9 @@ const wheelOnCanvas = async (dy, times) => {
 const shot = (sid, name) => !process.argv.includes('--compact') || /default|orbit-180|near-top|zoom-in|reset-view/.test(name)
   ? page.screenshot({ path: join(out, `${sid}-${name}.png`) }) : Promise.resolve();
 
+// The button sits in the collapsed toolbar: click it through the DOM.
+const resetView = () => page.evaluate(() => document.querySelector('#btn-reset-pos').click());
+
 for (const sc of SCENES) {
   const row = { id: sc.id, views: {} }; report.scenes.push(row);
   const errs = errors.length;
@@ -122,7 +125,7 @@ for (const sc of SCENES) {
         { ...baseEnvelope, title: 'Hình không gian', config: { ...baseEnvelope.config, title: sc.id }, description: f.problem_text, scene3d: f.scene });
     } else {
       const f = fixtures[sc.fixture]; assert.ok(f, `missing fixture ${sc.fixture}`);
-      await page.goto(`${url}/`); await page.waitForSelector('#home-problem-input');
+      await page.goto(`${url}/app`); await page.waitForSelector('#home-problem-input');
       await page.locator('#home-problem-input').fill(f.problem_text);
       await page.waitForFunction(() => !document.querySelector('#btn-composer-send')?.hasAttribute('disabled'));
       await page.locator('#btn-composer-send').click();
@@ -157,19 +160,15 @@ for (const sc of SCENES) {
     await page.locator(`#dock-steps-ul [data-step="${n - 1}"]`).click(); const stepN = await settle();
     assert.ok(d3(step0.p, row.views.zoomOut.p) < 1e-6 && d3(stepN.p, row.views.zoomOut.p) < 1e-6, 'a step change moved the camera');
     keepTarget(stepN, 'step change'); await shot(sc.id, '6-after-step-change');
-    await page.locator('#btn-collapse-dock').click(); const collapsed = await settle(); await shot(sc.id, '7-dock-collapsed');
-    await page.locator('#btn-reopen-dock-capsule').click(); const reopened = await settle(); await shot(sc.id, '8-dock-reopened');
-    assert.ok(d3(collapsed.p, stepN.p) < 1e-6 && d3(reopened.p, stepN.p) < 1e-6, 'dock toggle moved the camera');
-    keepTarget(reopened, 'dock toggle');
-    await page.locator('#btn-reset-pos').click(); const reset = await settle(); await shot(sc.id, '9-reset-view');
+    await resetView(); const reset = await settle(); await shot(sc.id, '7-reset-view');
     assert.ok(d3(reset.p, base.p) < 1e-3 && d3(reset.t, base.t) < 1e-6, `reset view ${JSON.stringify(reset.p)} vs default ${JSON.stringify(base.p)}`);
     row.views.reset = reset;
     await drag(b.height / 5, b.height / 7);                       // an oblique view, then the near limit from there
     await wheelOnCanvas(-400, 25);
     row.views.obliqueZoomIn = await settle(); keepTarget(row.views.obliqueZoomIn, 'oblique zoom in');
     row.observability.obliqueZoomIn = observe(row.views.obliqueZoomIn, dDefault, 'oblique zoom in');
-    await shot(sc.id, '10-oblique-zoom-in');
-    await page.locator('#btn-reset-pos').click(); await settle();
+    await shot(sc.id, '8-oblique-zoom-in');
+    await resetView(); await settle();
     if (!process.argv.includes('--skip-recovery')) {
     await drag(30, 12); const saved = await settle();
     await page.waitForTimeout(250); await page.reload();

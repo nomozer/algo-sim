@@ -74,7 +74,7 @@ const openTab = async (name) => {
   const p = await ctx.newPage();
   p.on('pageerror', (e) => pageErrors.push(`${name}: ${e.message}`));
   await p.route('**/api/analyze', (r) => r.continue({ headers: { ...r.request().headers(), 'x-test-tab': name } }));
-  await p.goto(`${url}/`);
+  await p.goto(`${url}/app`);
   await p.waitForFunction(() => !!window.__ALGO_SIM_STORE__);
   return p;
 };
@@ -116,7 +116,7 @@ const plain = (s) => s.replace(/\s+/g, ' ').trim();
 
 /** Real composer send; resolves when the tab shows the new attempt. */
 const send = async (p, f) => {
-  if (!(await p.locator('#home-problem-input').count())) { await p.goto(`${url}/`); }
+  if (!(await p.locator('#home-problem-input').count())) { await p.goto(`${url}/app`); }
   await p.waitForSelector('#home-problem-input');
   const before = await p.evaluate(() => window.__ALGO_SIM_STORE__.getState().activeHistoryId);
   await p.locator('#home-problem-input').fill(f.problem_text);

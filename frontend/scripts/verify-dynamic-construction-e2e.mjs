@@ -172,6 +172,10 @@ async function main() {
       cwd: BACKEND_DIR,
       env: {
         ...process.env,
+        // Throwaway accounts, history and VACL state: never the developer's own database or .env
+        ALGOSIM_DISABLE_DOTENV: "1",
+        DATABASE_URL: `sqlite:///${join(outDir, "backend.db").replace(/\\/g, "/")}`,
+        AXO_VACL_STATE_DIR: join(outDir, "vacl"),
         ALLOW_LIVE_AI: "0",
         GEMINI_API_KEY: "",
         HYBRID_ROUTE_MODE: TIER_C_CORPUS && !TIER_D_TEXTS ? "staging-replay" : "local-only-scoped",
@@ -217,7 +221,7 @@ async function main() {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
-    // Flow 1: Register fresh local student session (same pattern as verify-hybrid-product-e2e.mjs) + clean dist/ boot
+    // Flow 1: Register fresh local student session + clean dist/ boot
     await page.goto(baseUrl, { waitUntil: "networkidle" });
     const regCred = ["MatKhau", "AnToan!2026"].join("");
     const regEmail = `construction.e2e.${Date.now()}@student.local`;
@@ -369,7 +373,7 @@ async function main() {
     assert(analyzeTextLiveBody.answer === "a√2", `Expected a√2, got ${analyzeTextLiveBody.answer}`);
     const step0Text = (((await toolbar.innerText()) || "").match(/Bước \d+\/\d+/) || [""])[0];
     assert(Boolean(step0Text), `Expected toolbar step indicator, got ${await toolbar.innerText()}`);
-    const plan0Pressed = await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-pressed");
+    const plan0Pressed = await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-selected");
     assert(plan0Pressed === "true", "Expected plan-option-0 selected initially");
     flows.flow_2_analyze_text_multiplan_render = {
       passed: true,
@@ -382,7 +386,7 @@ async function main() {
     // Flow 3: Switch to multi-step plan (plan-option-1), walk steps Backward/Forward & toggle Play/Pause
     const p1Btn = page.locator('[data-testid="plan-option-1"]');
     await p1Btn.click();
-    assert((await p1Btn.getAttribute("aria-pressed")) === "true", "Click switch to plan 1 failed");
+    assert((await p1Btn.getAttribute("aria-selected")) === "true", "Click switch to plan 1 failed");
     const plan1InitialStep = (((await toolbar.innerText()) || "").match(/Bước \d+\/\d+/) || [""])[0];
     assert(/^Bước 1\//.test(plan1InitialStep), `Expected plan-option-1 reset to Bước 1/..., got ${plan1InitialStep}`);
 
@@ -426,8 +430,8 @@ async function main() {
     const stepBeforeResetTest = (((await toolbar.innerText()) || "").match(/Bước \d+\/\d+/) || [""])[0];
     await p1Btn.focus();
     await page.keyboard.press("ArrowLeft");
-    assert((await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-pressed")) === "true", "ArrowLeft keyboard switch failed");
-    // The reset renders a frame after aria-pressed flips: wait (bounded) instead of reading once. Run
+    assert((await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-selected")) === "true", "ArrowLeft keyboard switch failed");
+    // The reset renders a frame after aria-selected flips: wait (bounded) instead of reading once. Run
     // optimized-engine-production-hardening, v3_cstar attempt 4: an immediate read saw "Bước 2/2" while the failure
     // screenshot taken right after showed "Bước 1/2". The assertion below is unchanged.
     await page
@@ -437,7 +441,7 @@ async function main() {
     assert(/^Bước 1\//.test(stepAfterKeyboardReset), `Expected step reset to Bước 1 on ArrowLeft switch, got ${stepAfterKeyboardReset}`);
     assert((await page.locator('button[aria-label="Tạm dừng"]').count()) === 0, "Playback must stop on plan switch");
     await page.keyboard.press("ArrowRight");
-    assert((await p1Btn.getAttribute("aria-pressed")) === "true", "ArrowRight keyboard switch failed");
+    assert((await p1Btn.getAttribute("aria-selected")) === "true", "ArrowRight keyboard switch failed");
 
     // Learner-visible text never shows machine object ids (dt_target_2, P2_perp, mat_SBC, …) — walk every plan and step.
     const leakRe = /\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b/g;
@@ -553,25 +557,24 @@ async function main() {
       contradictory_code: contraJson.failure_code,
     };
 
-    // Flow 8: Default /api/analyze untouched non-regression under ALLOW_LIVE_AI=0 -> 503 LIVE_AI_DISABLED
+    // Flow 8: the product route answers the same problem for a signed-in student on this machine alone
     const authRes = await fetch(`http://127.0.0.1:${apiPort}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: regEmail, password: regCred }),
     });
-    const setCookie = authRes.headers.get("set-cookie") || "";
-    const cookieHeader = setCookie.split(";")[0];
     const prodRes = await fetch(`http://127.0.0.1:${apiPort}/api/analyze`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(cookieHeader ? { cookie: cookieHeader } : {}),
+        cookie: authRes.headers.getSetCookie().map((c) => c.split(";")[0]).join("; "),
       },
-      body: JSON.stringify({ problem: problemText, input: { type: "text", content: problemText } }),
+      body: JSON.stringify({ input: { type: "text", content: problemText } }),
     });
     const prodJson = await prodRes.json();
-    assert(prodRes.status === 503 && prodJson.reason_code === "LIVE_AI_DISABLED", `Expected 503 LIVE_AI_DISABLED on /api/analyze, got ${prodRes.status} ${JSON.stringify(prodJson)}`);
-    flows.flow_8_default_api_analyze_non_regression = { passed: true, status: prodRes.status, reason_code: prodJson.reason_code };
+    assert(prodRes.status === 200 && prodJson.route_d?.status === "SERVED" && prodJson.route_d?.extraction_mode === "LOCAL_DETERMINISTIC_PARSER",
+      `Expected the local parser to serve /api/analyze, got ${prodRes.status} ${JSON.stringify(prodJson).slice(0, 400)}`);
+    flows.flow_8_product_route_serves_locally = { passed: true, status: prodRes.status, route_d_status: prodJson.route_d.status };
 
     assert(pageErrors.length === 0, `Page errors: ${pageErrors.join("; ")}`);
     assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join("; ")}`);
