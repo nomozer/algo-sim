@@ -57,7 +57,7 @@ A layout that works is `/srv/axo/app` for the checkout, `/srv/axo/model1` for th
    The backend checks the database and applies the Alembic migrations before it listens.
 
 5. Install `nginx.conf` with the real host name and certificate paths, then run `nginx -t` and reload.
-6. Connect the frontend. The browser calls `/api/*` on the frontend's own origin, and `vercel.json` has no upstream for it yet. Add a rewrite from `/api/:path*` to `https://api.hoclieu.tech/api/:path*` in staging and check sign-in, cookies, a role-gated request and one analysis. Behind such a rewrite the backend sees Vercel's address instead of the visitor's. The limits per address (240 sign-ins, 40 registrations and 20 password recoveries a minute) would then cover the whole site. Look at the client address in the backend log in staging. If it is Vercel's, either point the frontend's domain at this Nginx for `/api/`, or let Nginx take the visitor's address from a header that only the frontend host can set.
+6. Connect the frontend. The browser calls `/api/*` on the frontend's own origin, and `vercel.json` has no upstream for it yet. Add a rewrite from `/api/:path*` to `https://api.hoclieu.tech/api/:path*` in staging and check sign-in, cookies, a role-gated request and one analysis. Behind such a rewrite the backend sees Vercel's address instead of the visitor's. The limits per address (240 sign-ins, 240 openings of shared links, 40 registrations and 20 password recoveries a minute) would then cover the whole site. Look at the client address in the backend log in staging. If it is Vercel's, either point the frontend's domain at this Nginx for `/api/`, or let Nginx take the visitor's address from a header that only the frontend host can set.
 
 ## 4. Backup and restore
 

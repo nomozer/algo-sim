@@ -204,7 +204,8 @@ def _scoped_ip_max_attempts(env_name: str, default: int, max_attempts: int, base
     return min(base_ip_max, max(max_attempts, cap))
 
 
-def _consume_auth_rate_limit(action: str, request: Request | None, identifier: str = "") -> None:
+def _consume_auth_rate_limit(action: str, request: Request | None, identifier: str | None = "") -> None:
+    """``identifier=None``: nobody to single out, only the per-address limit applies."""
     max_attempts, window_s = _auth_rate_config()
     if max_attempts <= 0:
         return
@@ -219,10 +220,9 @@ def _consume_auth_rate_limit(action: str, request: Request | None, identifier: s
         ip_limit = _scoped_ip_max_attempts("AUTH_RECOVERY_IP_MAX_ATTEMPTS", 20, max_attempts, base_ip_max)
     else:
         ip_limit = base_ip_max
-    keys_and_limits = [
-        ((action, ip, ident_hash), max_attempts),
-        ((f"{action}:ip", ip, "*"), ip_limit),
-    ]
+    keys_and_limits = [((f"{action}:ip", ip, "*"), ip_limit)]
+    if identifier is not None:
+        keys_and_limits.insert(0, ((action, ip, ident_hash), max_attempts))
     with _AUTH_RATE_LOCK:
         if len(_AUTH_RATE_BUCKETS) >= _AUTH_RATE_MAX_BUCKETS:
             stale = [k for k, dq in _AUTH_RATE_BUCKETS.items() if not dq or dq[-1] <= cutoff]

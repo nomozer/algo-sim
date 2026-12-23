@@ -200,7 +200,8 @@ def api_create_share(
 @router.get("/{share_id}")
 def api_read_public_share(share_id: str, request: Request, caller: Caller = Depends(get_caller)):
     """Public read-only snapshot endpoint. Never returns PII, session data, or runs analyze."""
-    _consume_auth_rate_limit("share_read", request, "public")
+    # Readers are anonymous, so a whole class behind one school address may open the same link: per-address limit only.
+    _consume_auth_rate_limit("share_read", request, None)
     status_kind, payload = read_public_share(caller.db, share_id=share_id)
     if status_kind == "active":
         return _json_response(200, payload)

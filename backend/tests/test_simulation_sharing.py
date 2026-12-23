@@ -278,11 +278,11 @@ class TestSimulationSharingContract:
         assert ver_read.status_code == 422
         assert ver_read.json()["errorCode"] == "UNSUPPORTED_SNAPSHOT_SCHEMA"
 
-        # Rate limiting check
+        # Rate limiting check: a class behind one school address opens the same link, so only the per-address limit counts
         monkeypatch.setenv("AUTH_RATE_LIMIT_MAX_ATTEMPTS", "2")
+        monkeypatch.setenv("AUTH_RATE_LIMIT_IP_MAX_ATTEMPTS", "40")
         accounts_router._AUTH_RATE_BUCKETS.clear()
-        assert client.get(f"/api/shares/{sid}").status_code in (404, 422, 200)
-        assert client.get(f"/api/shares/{sid}").status_code in (404, 422, 200)
+        assert [client.get(f"/api/shares/{sid}").status_code for _ in range(40)] == [422] * 40
         rl_res = client.get(f"/api/shares/{sid}")
         assert rl_res.status_code == 429
         assert "Retry-After" in rl_res.headers
@@ -874,4 +874,3 @@ class TestSimulationSharingContract:
             for ev in (public_snap["scene3d"].get("events") or ())
         ), public_snap["scene3d"]["events"]
         assert isinstance(public_snap.get("alternativePlans"), list) and len(public_snap["alternativePlans"]) == 2
-
