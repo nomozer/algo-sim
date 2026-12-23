@@ -336,5 +336,33 @@ describe("tỉ lệ hình chiếu cao/rộng (mobile-canvas-fit, D5)", () => {
     expect(dCyl[2]).toBeGreaterThanOrEqual(0.25);
     expect(dCyl[2]).toBeLessThanOrEqual(0.46);
   });
+
+  it("chóp có cạnh bên vuông góc với đáy: qua phối cảnh, A không nằm đè lên SB như một điểm của cạnh ấy", () => {
+    // d(A, (SBD)) và góc của SD với (SAC): góc nhìn cũ đạt ngưỡng ở phép chiếu song song mà camera thật thấy S, A, B thẳng hàng.
+    const [A, B, C, D, S]: Diem3[] = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1]];
+    const canh: [number, number][] = [[0, 1], [1, 2], [2, 3], [0, 3], [0, 4], [1, 4], [2, 4], [3, 4]];
+    const mat = [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]];
+    const [r3, r2] = [1 / Math.sqrt(3), 1 / Math.sqrt(2)];
+    for (const [phu, matPhu, matTrongTam] of [
+      [[[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0]], [[1, 3, 4], [0, 2, 4]], [[0, 0, 1], [r3, r3, r3], [r2, -r2, 0]]],
+      [[[0.5, 0.5, 0]], [[0, 2, 4]], [[0, 0, 1], [r2, -r2, 0], [-r3, -r3, -r3]]],
+    ] as [Diem3[], number[][], Diem3[]][]) {
+      const diem = [A, B, C, D, S, ...phu];
+      const huong = chonHuongNhin(diem, canh, [...mat, ...matPhu], { matTrongTam });
+      const kn = khungNhinSuPham(diem, [], [], FOV, 1.3, huong)!;
+      const cam = new THREE.PerspectiveCamera(FOV, 1.3, 0.01, 100);
+      cam.up.set(0, 0, 1);
+      cam.position.set(...kn.viTri);
+      cam.lookAt(...kn.nhinVao);
+      cam.updateMatrixWorld();
+      const [a, b, s] = [A, B, S].map((p) => {
+        const v = new THREE.Vector3(...p).project(cam);
+        return new THREE.Vector2(v.x * 1.3, v.y);
+      });
+      const sb = b.clone().sub(s);
+      const goc = Math.abs(sb.cross(a.clone().sub(s))) / sb.length() / a.distanceTo(s);
+      expect(goc).toBeGreaterThan(Math.sin((4 * Math.PI) / 180));
+    }
+  });
 });
 

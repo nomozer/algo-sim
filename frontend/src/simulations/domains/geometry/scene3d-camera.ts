@@ -208,6 +208,21 @@ function khoangDiemDoan3(p: Diem3, a: Diem3, b: Diem3): number {
   return Math.hypot(...tru(p, [a[0] + t * ab[0], a[1] + t * ab[1], a[2] + t * ab[2]]));
 }
 
+/** Khoảng hở đỉnh ↔ cạnh nhỏ nhất trên hình chiếu `uv` (đơn vị: bán kính `R` của hình). */
+function khoangHoDinhCanh(diem: Diem3[], canh: [number, number][], uv: number[][], R: number): number {
+  let ho = Infinity;
+  for (let i = 0; i < uv.length; i++) {
+    for (const [a, b] of canh) {
+      if (a === i || b === i) continue;
+      // Điểm NẰM TRÊN cạnh trong không gian (đỉnh thiết diện, trung điểm): hình
+      // chiếu nào cũng đặt nó lên cạnh — đó là sự thật hình học, không phải chồng nhãn.
+      if (khoangDiemDoan3(diem[i], diem[a], diem[b]) < 1e-6 * R) continue;
+      ho = Math.min(ho, khoangDiemDoan(uv[i], uv[a], uv[b]));
+    }
+  }
+  return ho;
+}
+
 /** Đo một hướng nhìn. `canh`/`mat` là chỉ số vào `diem`. */
 export function danhGiaGocNhin(
   diem: Diem3[], canh: [number, number][], mat: number[][], huong: Diem3,
@@ -219,16 +234,7 @@ export function danhGiaGocNhin(
       khoangDinhMin = Math.min(khoangDinhMin, Math.hypot(uv[i][0] - uv[j][0], uv[i][1] - uv[j][1]));
     }
   }
-  let khoangDinhCanhMin = Infinity;
-  for (let i = 0; i < uv.length; i++) {
-    for (const [a, b] of canh) {
-      if (a === i || b === i) continue;
-      // Điểm NẰM TRÊN cạnh trong không gian (đỉnh thiết diện, trung điểm): hình
-      // chiếu nào cũng đặt nó lên cạnh — đó là sự thật hình học, không phải chồng nhãn.
-      if (khoangDiemDoan3(diem[i], diem[a], diem[b]) < 1e-6 * R) continue;
-      khoangDinhCanhMin = Math.min(khoangDinhCanhMin, khoangDiemDoan(uv[i], uv[a], uv[b]));
-    }
-  }
+  const khoangDinhCanhMin = khoangHoDinhCanh(diem, canh, uv, R);
   let matNghiengMin = Infinity;
   for (const f of mat) {
     if (f.length < 3) continue;
@@ -380,6 +386,21 @@ function uocLuongCameraPhoiCanh(diem: Diem3[], d: Diem3): Diem3 {
   return [d[0] * 10, d[1] * 10, d[2] * 10];
 }
 
+/** CAMERA PHỐI CẢNH có thấy một đỉnh nằm đè lên cạnh không chứa nó hay không (chóp SA ⊥ đáy: S, A, B thẳng hàng).
+ *  `datNguong` đo bằng phép chiếu song song nên bỏ lọt. Chỉ hạ hạng hướng bị đè: hướng đang được chọn mà không đè
+ *  thì vẫn được chọn. */
+function dinhDeCanhPhoiCanh(diem: Diem3[], canh: [number, number][], huong: Diem3, cam: Diem3): boolean {
+  const { d, R, uv, sau } = chieu(diem, huong);
+  const tam = diem.reduce<Diem3>((s, p) => [s[0] + p[0] / diem.length, s[1] + p[1] / diem.length,
+    s[2] + p[2] / diem.length], [0, 0, 0]);
+  const xa = tich(tru(cam, tam), d) / R;
+  const phai = chuan(Math.abs(d[2]) > 0.999 ? cheo([0, 1, 0], d) : cheo([0, 0, 1], d));
+  const len = cheo(d, phai);
+  const [x0, y0] = [tich(tru(cam, tam), phai) / R, tich(tru(cam, tam), len) / R];
+  const uvPhoiCanh = uv.map(([x, y], i) => [((x - x0) * xa) / (xa - sau[i]), ((y - y0) * xa) / (xa - sau[i])]);
+  return khoangHoDinhCanh(diem, canh, uvPhoiCanh, R) < NGUONG_GOC_NHIN.khoangDinhCanhMin / 3;
+}
+
 function kiemMoPhoiCanhNapDaDien(camEst: Diem3, matCap: readonly [Diem3, Diem3][]): boolean {
   for (const [tamMat, phap] of matCap) {
     const tia = chuan(tru(camEst, tamMat));
@@ -506,7 +527,8 @@ export function chonHuongNhin(
   if (!coTuyChon) {
     let tot: { huong: Diem3; diem: number; dat: boolean } | null = null;
     for (const { huong, q } of cac) {
-      const dat = datNguong(q, tran);
+      const dat = datNguong(q, tran)
+        && !dinhDeCanhPhoiCanh(diem, canh, huong, uocLuongCameraPhoiCanh(diem, chuan(huong)));
       const diemSo = q.dienTichBao / (tran.dienTichBao || 1) + 2 * Math.min(q.khoangDinhCanhMin, 0.2)
         + Math.min(q.khoangDinhMin, 0.38) + 0.5 * q.doSau / (tran.doSau || 1)
         - LUC_KEO_SGK * (1 - tich(huong, quen));
@@ -524,7 +546,8 @@ export function chonHuongNhin(
     const truInfo = diemTachDayTru(huong, camEst, capDayTru);
     const tiepDienInfo = diemTiepDienCau(huong, matTiepDienCau);
     const napMo = kiemMoPhoiCanhNapDaDien(camEst, matCap);
-    const datKhongDetNap = truInfo.hopLe && napMo && tiepDienInfo.hopLe;
+    const datKhongDetNap = truInfo.hopLe && napMo && tiepDienInfo.hopLe
+      && !dinhDeCanhPhoiCanh(diem, canh, huong, camEst);
     const datCoBan = datNguong(q, tran) && datKhongDetNap;
     const datMo = (!mo.coMatDung || mo.minNghieng >= 0.55) && (!mo.coMatDay || mo.minDay >= 0.34) && tiepDienInfo.hopLe;
     return { huong, q, mo, truInfo, tiepDienInfo, datKhongDetNap, datCoBan, datDayDu: datCoBan && datMo };
