@@ -39,6 +39,7 @@ A layout that works is `/srv/axo/app` for the checkout, `/srv/axo/model1` for th
    | `MODEL1_DIR` | `/srv/axo/model1` |
    | `POSTGRES_PASSWORD`, `ALGOSIM_OTP_SECRET`, `ALGOSIM_VACL_SECRET` | three different values from `openssl rand -hex 32` |
    | `ALGOSIM_PUBLIC_APP_URL` | `https://hoclieu.tech` |
+   | `POSTGRES_DB_NAME` | optional; `axo` by default, another name only after a restore (section 4) |
    | `EMAIL_ENABLED`, `EMAIL_FROM`, `RESEND_API_KEY` | optional; without them, features that send mail report that they are unavailable |
    | `VACL_MODE` | optional; `isolated_test` by default, `off` stops all VACL reads and writes |
 
@@ -48,10 +49,10 @@ A layout that works is `/srv/axo/app` for the checkout, `/srv/axo/model1` for th
 
    ```bash
    docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env up -d
-   docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env exec backend python scripts/manage_admin.py --apply --create-if-missing
+   docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env exec backend python scripts/manage_admin.py --apply --create-if-missing --email <address>
    ```
 
-   It asks for the e-mail address and the password. Run it later with `--check` to see the account without changing it.
+   It asks for the password. Without `--email` the account gets a placeholder address. Run it later with `--check` to see the account without changing it.
 
    The backend checks the database and applies the Alembic migrations before it listens.
 
@@ -65,10 +66,10 @@ Take both backups before every update. Keep copies off the server.
 ```bash
 C="docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env"
 # Database: consistent while the service runs
-$C exec -T db pg_dump -U axo -d axo -Fc > axo-$(date +%F).dump
+$C exec -T db pg_dump -U axo -d axo -Fc > axo-$(date +%F-%H%M%S).dump
 # VACL state: stop the backend first, because the folder holds SQLite files that are being written
 $C stop backend
-docker run --rm -v axo_vacl_state:/s:ro alpine tar -C /s -cf - . > vacl-$(date +%F).tar
+docker run --rm -v axo_vacl_state:/s:ro alpine tar -C /s -cf - . > vacl-$(date +%F-%H%M%S).tar
 $C start backend
 ```
 
@@ -76,11 +77,18 @@ Rehearse a restore into a separate database before you need one:
 
 ```bash
 $C exec -T db createdb -U axo axo_restore
-$C exec -T db pg_restore -U axo -d axo_restore --exit-on-error < axo-2026-01-31.dump
+$C exec -T db pg_restore -U axo -d axo_restore --exit-on-error < axo-2026-01-31-020000.dump
 $C exec -T db psql -U axo -d axo_restore -c "select version_num from alembic_version"
 ```
 
-To go back to an older image after an incompatible migration, stop the backend, restore the matching dump into a new database, point the backend at it, and check it before opening writes again. A newer schema must not be used with an older image.
+To go back to an older image after an incompatible migration, stop the backend, restore the matching dump into a new database as above, and put the VACL state of the same time back:
+
+```bash
+$C stop backend
+docker run --rm -i -v axo_vacl_state:/s alpine sh -c 'find /s -mindepth 1 -delete && tar -C /s -xpf -' < vacl-2026-01-31-020000.tar
+```
+
+Then set `POSTGRES_DB_NAME=axo_restore` and the old `BACKEND_IMAGE` in `axo.env`, run `up -d`, and check the service before opening writes again. A newer schema must not be used with an older image. The backup command above names the database `axo`: use the new name from then on.
 
 ## 5. Update and rollback
 

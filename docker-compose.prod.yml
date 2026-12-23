@@ -47,7 +47,7 @@ services:
     environment:
       ALGOSIM_ENV: production
       ALGOSIM_PUBLIC_APP_URL: ${ALGOSIM_PUBLIC_APP_URL:?set ALGOSIM_PUBLIC_APP_URL to the https frontend origin}
-      DATABASE_URL: postgresql+psycopg2://axo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/axo
+      DATABASE_URL: postgresql+psycopg2://axo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB_NAME:-axo}
       ALGOSIM_OTP_SECRET: ${ALGOSIM_OTP_SECRET:?set ALGOSIM_OTP_SECRET}
       ALGOSIM_VACL_SECRET: ${ALGOSIM_VACL_SECRET:?set ALGOSIM_VACL_SECRET}
       COOKIE_SECURE: "1"
