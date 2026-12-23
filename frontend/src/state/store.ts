@@ -5091,6 +5091,7 @@ function syncServerHistoryForUser(nextId: number): void {
 
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   serverHistoryAbort = ctl;
+  const known = historyStore.list().map((x) => x.id);
   void fetchServerHistoryWithStatus(ctl?.signal).then((res) => {
     if (syncSeq !== serverHistorySyncSeq || ctl?.signal.aborted) return;
     if (useAuthStore.getState().user?.id !== nextId) return;
@@ -5127,7 +5128,7 @@ function syncServerHistoryForUser(nextId: number): void {
       return;
     }
 
-    historyStore.replaceAll?.(res.items);
+    historyStore.replaceAll?.(res.items, known);
     const syncedList = historyStore.list();
     const pending = useAppStore.getState().pendingHistoryRoute;
     useAppStore.setState({
@@ -5720,6 +5721,7 @@ export function syncStoreFromStorageKey(changedKey: string | null): void {
 
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
   window.addEventListener("storage", (e: StorageEvent) => {
+    historyStore.forgetRemoved?.(e.key, e.newValue);
     syncStoreFromStorageKey(e.key);
   });
 }

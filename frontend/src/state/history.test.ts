@@ -75,7 +75,7 @@ describe("a full localStorage (a solved problem weighs up to 200 KB)", () => {
   const heavy = (n: number) => envelope("network.packet_routing", { ...NET_CONFIG, notes: "x".repeat(200_000) }, `Bài ${n}`);
   const ids = (s: ReturnType<typeof createHistoryStore>) => s.list().map((x) => x.id);
 
-  for (const [name, quota] of [["the history budget", 5_200_000], ["the browser quota", 1_000_000]] as const) {
+  for (const [name, quota] of [["the history budget (Safari: 2.6 million characters)", 2_600_000], ["the browser quota", 1_000_000]] as const) {
     it(`${name}: the newest problems survive a reload, none is lost before it`, () => {
       const storage = smallStorage(quota);
       const store = createHistoryStore(storage);
@@ -85,8 +85,35 @@ describe("a full localStorage (a solved problem weighs up to 200 KB)", () => {
       expect(reloaded.length).toBeGreaterThan(3);
       expect(reloaded).toEqual([...added].reverse().slice(0, reloaded.length));
       expect(() => storage.setItem("algosim.draft.v1", "đề đang gõ")).not.toThrow();
+      if (quota > 2_000_000) expect(() => storage.setItem("algosim.open_tabs", "x".repeat(300_000))).not.toThrow();
     });
   }
+
+  it("the newest problem is written even when the server's clock runs ahead of this device", () => {
+    const storage = smallStorage(1_000_000);
+    const store = createHistoryStore(storage);
+    const ahead = createHistoryStore(memoryStorage());
+    for (let i = 0; i < 8; i++) ahead.record(heavy(i), `đề ${i}`, `cu-${i}`);
+    store.replaceAll?.(ahead.list().map((x) => ({ ...x, lastViewedAt: x.lastViewedAt + 3_600_000 })));
+    store.record(heavy(9), "đề vừa giải", "vua-giai");
+    expect(ids(createHistoryStore(storage))).toContain("vua-giai");
+  });
+
+  it("a problem deleted in another tab does not come back from this tab's memory", () => {
+    const storage = smallStorage(1_000_000);
+    const [here, there] = [createHistoryStore(storage), createHistoryStore(storage)];
+    const writes: [string, string][] = [];
+    const server = createHistoryStore(memoryStorage());
+    for (let i = 0; i < 8; i++) server.record(heavy(i), `đề ${i}`, `bai-${i}`);
+    for (const tab of [here, there]) tab.replaceAll?.(server.list());
+    expect(ids(createHistoryStore(storage)), "only in memory").not.toContain("bai-0");
+    const set = storage.setItem;
+    storage.setItem = (k, v) => { set(k, v); writes.push([k, v]); };
+    here.remove("bai-0");
+    for (const [k, v] of writes) there.forgetRemoved?.(k, v); // what the browser's `storage` event carries
+    expect(ids(there)).not.toContain("bai-0");
+    expect(ids(there)).toContain("bai-1");
+  });
 
   it("the list of the server replaces a full local one: its newest problem is kept, removed ones are gone", () => {
     const storage = smallStorage(5_200_000);
@@ -97,6 +124,10 @@ describe("a full localStorage (a solved problem weighs up to 200 KB)", () => {
     store.replaceAll?.(other.list());
     expect(ids(store)).toEqual(ids(other));
     expect(ids(createHistoryStore(storage))[0]).toBe(`moi-${HISTORY_MAX_ITEMS - 1}`);
+    const asked = ids(store);
+    store.record(heavy(99), "đề vừa giải", "vua-giai");
+    store.replaceAll?.(other.list(), asked);
+    expect(ids(store), "solved while the list was on its way").toContain("vua-giai");
     store.remove("moi-0");
     expect(ids(store)).not.toContain("moi-0");
     store.clear();

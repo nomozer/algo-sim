@@ -42,12 +42,14 @@ import { hybridViewCua, kiemHybridView, KHOA_HYBRID_VIEW } from "../simulations/
  */
 export const HISTORY_SCHEMA_VERSION = 2;
 export const HISTORY_MAX_ITEMS = 30;
-/** Leaves room for the other keys (draft, open tabs): one origin gets about 5 million characters. */
-const HISTORY_MAX_CHARS = 4_000_000;
+/** Leaves room for the other keys (draft, open tabs): one origin gets about 5 million characters, in Safari half of that. */
+const HISTORY_MAX_CHARS = 2_000_000;
 /** Khoá cũ: cả danh sách trong một mảng JSON — chỉ còn để chuyển sang khoá từng bản ghi. */
 const LEGACY_KEY = "algosim.history.v1";
 /** Khoá của MỘT bản ghi: tiền tố + `id`. */
 export const HISTORY_ITEM_KEY_PREFIX = "algosim.history.v1:";
+/** Written just before a deleted record's key goes, so that other tabs can tell deleting from making room. */
+const REMOVED = "";
 /** Khoá lưu tùy chọn quản lý bài toán cục bộ (ghim / tên tùy chỉnh). */
 export const PROBLEM_META_KEY = "algosim.problem_meta.v1";
 /** Khoá lưu các lượt xử lý bài toán (`needs_attention` / `in_progress`) qua lần tải lại trang (V7/V8 Phase 7). */
@@ -319,7 +321,10 @@ export interface HistoryStore {
   clearDraftText(): void;
   remove(id: string): void;
   clear(): void;
-  replaceAll?(items: HistoryItem[]): void;
+  /** `known`: the ids listed when `items` were asked for; a record made since then is not in `items` and stays. */
+  replaceAll?(items: HistoryItem[], known?: readonly string[]): void;
+  /** Takes a `storage` event: a record deleted in another tab leaves this tab's memory too. */
+  forgetRemoved?(key: string | null, newValue: string | null): void;
 }
 
 function getSessionStorageSafe(): StorageLike | null {
@@ -702,7 +707,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
     }
   }
 
-  function put(item: HistoryItem): void {
+  function put(item: HistoryItem, viewedAt = item.lastViewedAt): void {
     if (!storage) return;
     try {
       const persisted = {
@@ -724,7 +729,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
         ...(item.refreshEligible !== undefined ? { refreshEligible: item.refreshEligible } : {}),
         ...(item.protectedReason !== undefined ? { protectedReason: item.protectedReason } : {}),
       };
-      save(storage, HISTORY_ITEM_KEY_PREFIX + item.id, JSON.stringify(persisted), item.lastViewedAt);
+      save(storage, HISTORY_ITEM_KEY_PREFIX + item.id, JSON.stringify(persisted), viewedAt);
     } catch {
       /* storage bị chặn → lịch sử là tiện ích, không được phá app */
     }
@@ -733,6 +738,11 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
   function drop(id: string): void {
     spilled.delete(HISTORY_ITEM_KEY_PREFIX + id);
     if (!storage) return;
+    try {
+      storage.setItem(HISTORY_ITEM_KEY_PREFIX + id, REMOVED);
+    } catch {
+      /* đầy: các tab khác chỉ biết khi tải lại */
+    }
     try {
       storage.removeItem(HISTORY_ITEM_KEY_PREFIX + id);
     } catch {
@@ -775,7 +785,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
           existing.customTitle = customTitle;
           existing.envelope = customTitle ? { ...cleanEnv, title: customTitle } : cleanEnv;
         }
-        put(existing);
+        put(existing, Infinity);
         return existing;
       }
       const meta = metaMap[id];
@@ -798,7 +808,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
         lastCursor: null,
         visualMode: null,
       };
-      put(item);
+      put(item, Infinity);
       items.push(item);
       // Hạn mức: evict item XEM lâu nhất cho tới khi vừa.
       while (items.length > HISTORY_MAX_ITEMS) {
@@ -1044,11 +1054,15 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
       spilled.clear();
     },
 
-    replaceAll(items) {
+    forgetRemoved(key, newValue) {
+      if (key?.startsWith(HISTORY_ITEM_KEY_PREFIX) && newValue === REMOVED) spilled.delete(key);
+    },
+
+    replaceAll(items, known) {
       const metaMap = readMetaMap();
       const keep = items.slice(0, HISTORY_MAX_ITEMS).map((it) => applyMetaToItem(it, metaMap[it.id]));
       const ids = new Set(keep.map((x) => x.id));
-      for (const old of read()) if (!ids.has(old.id)) drop(old.id);
+      for (const old of read()) if (!ids.has(old.id) && (!known || known.includes(old.id))) drop(old.id);
       for (const it of keep.sort((a, b) => b.lastViewedAt - a.lastViewedAt)) put(it);
     },
   };
