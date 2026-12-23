@@ -660,7 +660,7 @@ export async function runComposerSubmit({
   if (sessionReady) {
     // Before the session is known everyone looks like a guest: sent now, the request would be dropped as soon as the account appears.
     useAppStore.getState().setAnalyzing(true);
-    await sessionReady;
+    await Promise.race([sessionReady, new Promise((stop) => ctl?.signal.addEventListener("abort", stop, { once: true }))]);
     if (ctl?.signal.aborted) {
       if (!abortRef || abortRef.current === ctl) {
         useAppStore.getState().setAnalyzing(false);

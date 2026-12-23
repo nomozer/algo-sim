@@ -140,6 +140,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         method: "GET",
+        signal: AbortSignal.timeout?.(15_000), // a server that never answers must not hold back what waits for the session
       });
       if (seq !== authReconcileSeq) return;
       if (res.status === 401 || res.status === 403) {

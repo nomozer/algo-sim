@@ -90,8 +90,7 @@ describe("submission attempt identity through the real submit path", () => {
       const sending = runComposerSubmit({ canSubmit: true, lockRef, abortRef, problemText: row.problem_text, attachment: null, health: null,
         sessionReady: whenSessionKnown(), analyzeFn });
       cancelComposerSubmit(lockRef, abortRef);
-      useAuthStore.setState({ resolved: true });
-      await sending;
+      await sending; // the server has not answered yet: stopping must not wait for it
       expect(analyzeFn).not.toHaveBeenCalled();
       expect([st().analyzing, lockRef.current]).toEqual([false, false]);
     } finally {
