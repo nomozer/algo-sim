@@ -4482,6 +4482,7 @@ export function compactPlaneAnchorPoints(
       : [...scene.objects];
   const allFinite = diemHuuHan(finiteObjs);
   const zMin = allFinite.length > 0 ? Math.min(...allFinite.map((p) => p[2])) : -Infinity;
+  const zMax = allFinite.length > 0 ? Math.max(...allFinite.map((p) => p[2])) : Infinity;
 
   for (const s of curvedSolids) {
     if (s.curved_kind !== "ball" || !s.anchor) continue;
@@ -4843,7 +4844,9 @@ export function compactPlaneAnchorPoints(
     p0[2] + s * e1[2] + t * e2[2],
   ]);
 
-  return clipConvexPolygonAboveZ(box, zMin);
+  // Khung nhìn vừa theo khối: miền phẳng chỉ được nhô quá đỉnh hình một lề nhỏ, như lề của các mặt phẳng nghiên cứu khác.
+  const lat = (ps: Vec3[]) => ps.map(([x, y, z]): Vec3 => [x, y, -z]);
+  return lat(clipConvexPolygonAboveZ(lat(clipConvexPolygonAboveZ(box, zMin)), -(zMax + dk * 0.10)));
 }
 
 function convexHull2D(pts: { s: number; t: number }[]): { s: number; t: number }[] {
