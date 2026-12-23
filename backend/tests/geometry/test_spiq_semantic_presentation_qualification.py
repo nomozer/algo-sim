@@ -554,22 +554,16 @@ def test_c173_interior_pyramid_altitude_lateral_face_narration_and_projection_pa
     assert canonical_plane_key(E.Plane3(point=_pt(0, 0, 0), normal=_pt(0, 0, 1))) in cap_scene_keys
     assert canonical_plane_key(E.Plane3(point=_pt(0, 0, 9), normal=_pt(0, 0, 1))) not in cap_scene_keys
 
-    # Case B lateral face witness: base is z=0 (M, N, Q, R) with non-equal legs MN=4, MP=8 so I on PR is NOT midpoint.
-    # Here b_vec=P(-2,-2,8) & c_vec=R(-2,2,0) with pt_vec=M(-2,-2,0) lie in LATERAL FACE x=-2 (PMR), NOT base z=0!
-    pts_caseb = {
-        "M": _pt(-2, -2, 0),
-        "N": _pt(2, -2, 0),
-        "Q": _pt(2, 2, 0),
-        "R": _pt(-2, 2, 0),
-        "P": _pt(-2, -2, 8),
-    }
+    # Case B lateral face witness: the edges PM, PN, PR are perpendicular to each other (3, 3 and 6 long), so the
+    # foot on NR lies in the LATERAL FACE (PNR) and is no midpoint; no face through P is the base.
+    pts_caseb = {"M": _pt(2, 1, 0), "N": _pt(-1, -2, 0), "R": _pt(-4, 4, 0), "P": _pt(0, 0, 2)}
     poly_caseb = S.Polyhedron(
-        vertices=(pts_caseb["M"], pts_caseb["N"], pts_caseb["Q"], pts_caseb["R"], pts_caseb["P"]),
-        faces=((0, 3, 2, 1), (4, 0, 1), (4, 1, 2), (4, 2, 3), (4, 3, 0)),
+        vertices=(pts_caseb["M"], pts_caseb["N"], pts_caseb["R"], pts_caseb["P"]),
+        faces=((0, 2, 1), (3, 0, 1), (3, 1, 2), (3, 2, 0)),
     )
     frame_caseb = InitialGeometryFrame(
         case_id="C173_INTERIOR_PYR_CASEB",
-        problem_text="Cho chóp P.MNQR đáy vuông, PM vuông đáy. Tính khoảng cách từ M đến (RNP).",
+        problem_text="Cho tứ diện PMNR có PM, PN, PR đôi một vuông góc. Tính khoảng cách từ P đến (MNR).",
         length_unit="a",
         chart_metric=metric,
         chart_metric_strs=metric_strs,
@@ -582,9 +576,8 @@ def test_c173_interior_pyramid_altitude_lateral_face_narration_and_projection_pa
         source_fact_refs={"solid": ("s1",)},
         pending_constructions=(),
     )
-    # In local coords centered at M: N'=(4,0,0), R'=(0,4,0), P'=(0,0,8) -> H_lat = (-2, -2, 0) + (16/9, 16/9, 8/9) = (-2/9, -2/9, 8/9).
-    h_lat_caseb = E.Vec3(Fraction(-2, 9), Fraction(-2, 9), Fraction(8, 9))
-    face_rnp = E.Plane3.through(pts_caseb["R"], pts_caseb["N"], pts_caseb["P"])
+    h_lat_caseb = _pt(0, 0, 0)
+    face_mnr = E.Plane3.through(pts_caseb["M"], pts_caseb["N"], pts_caseb["R"])
     pg_objs: dict[str, ConstructionObject] = {
         pid: ConstructionObject(
             object_id=pid,
@@ -606,14 +599,14 @@ def test_c173_interior_pyramid_altitude_lateral_face_narration_and_projection_pa
         exact_value=h_lat_caseb,
         metadata={},
     )
-    pg_objs["pl_RNP"] = ConstructionObject(
-        object_id="pl_RNP",
+    pg_objs["pl_MNR"] = ConstructionObject(
+        object_id="pl_MNR",
         object_kind="plane3",
         origin="DERIVED_OBJECT",
-        canonical_geom_key="pl:RNP",
-        label="(RNP)",
-        exact_value=face_rnp,
-        metadata={"depends": ("R", "N", "P")},
+        canonical_geom_key="pl:MNR",
+        label="(MNR)",
+        exact_value=face_mnr,
+        metadata={"depends": ("M", "N", "R")},
     )
     pg = ConstructionProofGraph(
         graph_id="pg_caseb",
@@ -627,23 +620,15 @@ def test_c173_interior_pyramid_altitude_lateral_face_narration_and_projection_pa
     witness_lat = detect_perp_face_altitude_witness(
         frame=frame_caseb,
         proof_graph=pg,
-        point_id="M",
-        plane_id="pl_RNP",
+        point_id="P",
+        plane_id="pl_MNR",
         foot_id="H_lat",
-        names={
-            "P": "P",
-            "M": "M",
-            "N": "N",
-            "Q": "Q",
-            "R": "R",
-            "H_lat": "H",
-            "pl_RNP": "(RNP)",
-        },
+        names={"P": "P", "M": "M", "N": "N", "R": "R", "H_lat": "H", "pl_MNR": "(MNR)"},
     )
     assert witness_lat is not None
     assert "Trong đáy" not in witness_lat.get("step1_text", ""), witness_lat
-    # Case B must name the containing lateral face plane (P, M, N) rather than "Trong đáy"
-    assert "Trong mặt phẳng (" in witness_lat.get("step1_text", ""), witness_lat
+    # Case B must name the containing lateral face plane (P, N, R) rather than "Trong đáy"
+    assert witness_lat["step1_text"].startswith("Trong mặt phẳng (PNR), kẻ "), witness_lat
 
     # Full planner compile on interior pyramid P.MNQR: O_ctr & altitude PO_ctr promoted alongside/before solid_main + projection parity
     vol_frame = InitialGeometryFrame(

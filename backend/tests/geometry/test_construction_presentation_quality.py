@@ -2191,6 +2191,30 @@ def test_every_skew_line_angle_plan_ends_by_showing_the_angle(
             assert not any(re.search(r"dựng đường thẳng \S+ song song", t) for t in texts), texts
 
 
+_REGULAR_PYRAMID = ("Cho hình chóp tứ giác đều {S}.{A}{B}{C}{D} có cạnh đáy bằng 4 và chiều cao bằng 6, O là tâm của đáy. ")
+_RIGHT_CORNER = ("Cho hình chóp {S}.{A}{B}{C} có đáy {A}{B}{C} là tam giác vuông tại {A}, {A}{B} = 3, {A}{C} = 4, "
+                 "{S}{A} vuông góc với ({A}{B}{C}) và {S}{A} = 5. ")
+
+
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("intro,point,plane,base_edge", [
+    (_REGULAR_PYRAMID, "O", "SBC", "BC"),
+    (_SQUARE_PYRAMID, "A", "SBD", "BD"),
+    (_SQUARE_PYRAMID, "C", "SBD", "BD"),
+    (_RIGHT_CORNER, "A", "SBC", "BC"),
+])
+def test_every_distance_to_a_plane_says_where_the_foot_is(names: str, intro: str, point: str, plane: str, base_edge: str) -> None:
+    """"Hạ AH ⊥ (P)" alone cannot be carried out. The first plan drops a perpendicular on the edge of (P) in the base."""
+    ren = dict(zip("SABCD", names))
+    at, pl, edge = ("".join(ren.get(c, c) for c in part) for part in (point, plane, base_edge))
+    plans = _live_steps(intro.format(**ren) + f"Tính khoảng cách từ {at} đến mặt phẳng ({pl}).", f"FOOT-{at}-{pl}")
+    texts = [[st["learner_text"] for st in plan] for plan in plans]
+    for told in texts:
+        assert not any(re.fullmatch(rf"Hạ {at}\S ⊥ \({pl}\)\.", t) for t in told), told
+        assert re.search(rf"[Tt]rong \({ren['S']}{at}\S\)|Trong \(\S+\)", told[-1]), told
+    assert any(re.search(rf"trung điểm của {edge}|trung điểm {edge}|⊥ {edge} tại", t) for t in texts[0]), texts[0]
+
+
 @pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
 @pytest.mark.parametrize("edge,plane", [("AB", "SBC"), ("AD", "SCD")])
 def test_perpendicularity_is_proven_from_known_facts_not_from_its_own_consequence(names: str, edge: str, plane: str) -> None:

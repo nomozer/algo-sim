@@ -3578,8 +3578,9 @@ def detect_perp_face_altitude_witness(
                         }
 
     # Case B: `foot_id` lies strictly inside plane(s_id, b_id, c_id) on segment s_id -> base_foot (3-perp with interior base foot on BC)
+    # When several edges would do, the foot is taken in the level face through the point, where the lengths are given.
     m = frame.chart_metric
-    for s_id in pl_vids:
+    for s_id in sorted(pl_vids, key=lambda k: frame.points[k].z == pt_vec.z):
         if s_id == point_id:
             continue
         s_vec = frame.points[s_id]

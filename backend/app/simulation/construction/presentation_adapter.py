@@ -246,6 +246,7 @@ from .objects import (
     canonical_plane_key,
     vec3_to_rational_list,
 )
+from .planner import unlocated_spatial_feet
 from .state import InitialGeometryFrame
 from .verifier import VerificationReport, verify_full_proof_and_scene
 
@@ -10297,6 +10298,11 @@ def compile_multiplan_scene3d_bundle(
         selected_indices = passing_indices
     else:
         selected_indices = list(range(len(raw_entries)))
+
+    if deduplicate_isomorphic:
+        # A learner cannot carry out "hạ AH ⊥ (P)" without knowing where H is: such a plan is only offered alone.
+        located = [i for i in selected_indices if not unlocated_spatial_feet(plans[i].proof_graph, frame)]
+        selected_indices = located or selected_indices
 
     invalid_filtered_count = len(raw_entries) - len(selected_indices)
     dedup_dropped = 0

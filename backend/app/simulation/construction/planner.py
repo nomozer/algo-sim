@@ -1802,12 +1802,14 @@ def _generate_candidates(
                     }
                 )
             with M.using(frame.chart_metric):
-                edges_in_pl = [
+                edges_in_pl = [  # level lines first: a foot in the base is the one the learner can compute with
                     lid
-                    for lid, lval in sorted(lns.items())
+                    for lid, lval in sorted(lns.items(), key=lambda kv: (kv[1].direction.z != 0, kv[0]))
                     if ("line_in_plane", (state.objects[lid].canonical_geom_key, plk)) in state.relations
                     and MS.distance_sq_point_line(pts[pt_target_id], lval) > 0
                 ]
+            usable_edge = usable_level_edge = False
+            plane_is_level = pls[pl_target_id].normal.x == 0 == pls[pl_target_id].normal.y
             for edge_id in edges_in_pl[:6]:
                 edge_k = state.objects[edge_id].canonical_geom_key
                 edge_ln = lns[edge_id]
@@ -1823,12 +1825,16 @@ def _generate_candidates(
                         alt_vec = pts[third_id] - pts[pt_target_id]
                         if alt_vec.is_zero() or M.dot(alt_vec, edge_ln.direction) != 0:
                             continue
+                    usable_edge = True
+                    usable_level_edge = usable_level_edge or edge_ln.direction.z == 0
                     feet_on_edge = [
                         r[1][2]
                         for r in state.relations
                         if r[0] == "perp_point_line_witness" and r[1][0] == pk and r[1][1] == edge_k
                     ]
                     if not feet_on_edge:
+                        if has_aux_foot_in_pl and usable_level_edge and not plane_is_level:
+                            continue  # the method needs one foot, and the base offers it; a second only multiplies the search
                         candidates.append(
                             {
                                 "operator_id": "op.project_point_to_line",
@@ -1958,6 +1964,35 @@ def _generate_candidates(
                                                 "extra_dep_nids": (req_rel_nid,) if req_rel_nid else (),
                                             }
                                         )
+
+            if not usable_edge and not has_aux_foot_in_pl and existing_pl_foot is None:
+                # No drawn line serves, so join two points of the plane instead (the diagonal BD of the base).
+                src = pts[pt_target_id]
+                in_pl = [p for p, v in sorted(pts.items()) if v != src and pls[pl_target_id].signed_eval(v) == 0]
+                with M.using(frame.chart_metric):
+                    joins = [
+                        (a, b)
+                        for a, b in itertools.combinations(in_pl, 2)
+                        if _resolve_object_by_ref(state, [a, b], "line3", pts=pts, key_cache=key_cache) is None
+                        and any(
+                            M.dot(pts[t] - src, pts[b] - pts[a]) == 0
+                            and not (pts[t] - pts[a]).cross(pts[b] - pts[a]).is_zero()
+                            for t in in_pl
+                        )
+                    ]
+                if joins:
+                    a, b = min(joins, key=lambda ab: pts[ab[0]].z + pts[ab[1]].z)
+                    candidates.append(
+                        {
+                            "operator_id": "op.line_through_points",
+                            "inputs": {"a": a, "b": b},
+                            "params": {},
+                            "overrides": {"line": f"ln_{a}_{b}"},
+                            "pending_id": None,
+                            "origin": "AUXILIARY_CONSTRUCTION",
+                            "hint": f"Nối {a}{b} trong {pl_target_id}",
+                        }
+                    )
 
     # 3b. Point-to-line projection + Three-Perpendiculars 2-step alternative
     if gk == "distance_point_line":
@@ -2677,6 +2712,16 @@ def unlocated_spatial_feet(pg: ConstructionProofGraph, frame: InitialGeometryFra
             continue
         n += 1
     return n
+
+
+def _feet_off_the_base(pg: ConstructionProofGraph) -> int:
+    """Feet dropped on slanted lines; between plans that cost the same, the one that works in the base comes first."""
+    lines = (
+        pg.objects[i].exact_value
+        for node in pg.nodes if node.producing_operation_id == "op.project_point_to_line"
+        for i in node.input_object_ids if i in pg.objects and pg.objects[i].object_kind == "line3"
+    )
+    return sum(line.direction.z != 0 for line in lines)
 
 
 def _plan_footprint(pg: ConstructionProofGraph) -> str:
@@ -4528,7 +4573,9 @@ class DynamicConstructionPlanner:
             # Every collected plan already passed L0–L4 (correctness is a filter, not a score). Among them a plan that
             # leaves a spatial foot unlocated ranks after one that locates it; the cost tuple orders the rest.
             unlocated = {id(item[1]): unlocated_spatial_feet(item[1], frame) for item in collected_solutions}
-            collected_solutions.sort(key=lambda item: (unlocated[id(item[1])], item[0]))
+            collected_solutions.sort(
+                key=lambda item: (unlocated[id(item[1])], item[0][:-1], _feet_off_the_base(item[1]), item[0][-1])
+            )
             ranked_list = [
                 RankedPlan(
                     rank=idx + 1,

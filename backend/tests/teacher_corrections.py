@@ -26,9 +26,13 @@ RIGHT_FOOT_PROBLEM = (
     "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại A, AB = 3, AC = 4, SA vuông góc với (ABC) và SA = 5. "
     "Tính khoảng cách từ A đến mặt phẳng (SBC)."
 )
-REGULAR_FOOT_PROBLEM = (
-    "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 4 và chiều cao bằng 6, O là tâm của đáy. "
-    "Tính khoảng cách từ O đến mặt phẳng (SBC)."
+RIGHT_PRISM_FOOT_PROBLEM = (
+    "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = 3, AC = 4 và AA' = 5. "
+    "Tính khoảng cách từ A đến mặt phẳng (A'BC)."
+)
+RHOMBUS_FOOT_PROBLEM = (
+    "Cho hình chóp S.ABCD có đáy ABCD là hình thoi cạnh 2, góc ABC bằng 60 độ, SA vuông góc với (ABCD) và SA = 3. "
+    "Tính khoảng cách từ A đến mặt phẳng (SBC)."
 )
 # (problem, plan served, object of the step, the teacher's sentence): each of them teaches Model 2 one preference
 CORRECTIONS = (
@@ -36,7 +40,8 @@ CORRECTIONS = (
     (SHARED_FOOT_PROBLEM, 0, "H_A", "Hạ AK vuông góc với BC tại K; hạ AH vuông góc với (SBC) tại H"),
     (PRISM_FOOT_PROBLEM, 0, "H_A", "Hạ AK vuông góc với BC tại K; hạ AH vuông góc với (A'BC) tại H"),
     (RIGHT_FOOT_PROBLEM, 0, "H_A", "Hạ AK vuông góc với BC tại K; hạ AH vuông góc với (SBC) tại H"),
-    (REGULAR_FOOT_PROBLEM, 0, "H_O", "Hạ OK vuông góc với BC tại K; hạ OH vuông góc với (SBC) tại H"),
+    (RIGHT_PRISM_FOOT_PROBLEM, 0, "H_A", "Hạ AK vuông góc với BC tại K; hạ AH vuông góc với (A'BC) tại H"),
+    (RHOMBUS_FOOT_PROBLEM, 0, "H_A", "Hạ AK vuông góc với BC tại K; hạ AH vuông góc với (SBC) tại H"),
 )
 
 

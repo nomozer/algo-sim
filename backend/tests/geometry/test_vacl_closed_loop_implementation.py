@@ -728,7 +728,8 @@ def test_only_a_proven_mistake_is_kept_as_wrong_mathematics(live_runtime, error_
 def test_a_candidate_is_judged_on_problem_structures_it_was_not_taught(live_runtime):
     from app.simulation.construction.vacl.evaluator import PreregisteredEvaluationPolicy
 
-    for index in range(len(CORRECTIONS)):
+    missing_foot = range(1, len(CORRECTIONS))  # one lesson on five structures, whichever of them is held out
+    for index in missing_foot:
         ctx, out = correction(index, actor_id=f"t{index}")
         live_runtime.curator.ingest_feedback_and_samples(
             raw_event=out.raw_event, verified_record=out.verified_record, eligibility_receipt=out.eligibility_receipt,
@@ -737,7 +738,7 @@ def test_a_candidate_is_judged_on_problem_structures_it_was_not_taught(live_runt
     ranking, gates = cycle["eval_receipt"]["preference_ranking_eval"], cycle["eval_receipt"]["learning_gates"]
     # Four structures teach, the fifth judges: the champion ranks the teacher's way last there, the candidate first
     assert (ranking["champion"]["groups"], ranking["champion"]["pair_acc"], ranking["candidate"]["pair_acc"]) == (1, 0.0, 1.0)
-    assert cycle["train_receipt"]["feedback_samples_count"] == len(CORRECTIONS) - 1
+    assert cycle["train_receipt"]["feedback_samples_count"] == len(missing_foot) - 1
     # One structure is no evidence yet, so the champion stays; enough of them would count
     assert gates["L1_meaningful_gain_on_independent_eval"] is False
     judged = live_runtime.run_improvement_cycle(eval_policy=PreregisteredEvaluationPolicy(min_pref_groups=1))

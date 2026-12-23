@@ -334,7 +334,8 @@ def test_dataset_poisoning_guard():
 
 def test_training_updates_weights_and_is_deterministic():
     log = P.ExperienceLog()
-    for goal in GOALS:
+    several_methods = GoalSpec("distance_point_plane", {"point": "A", "plane": ["S", "B", "D"]}, "a")  # better and worse moves to tell apart
+    for goal in (*GOALS, several_methods):
         DynamicConstructionPlanner(mode="v2").plan(frame=_frame(), goal_specs=(goal,), budget=SearchBudget(max_plans=6, max_wall_clock_ms=1e9), experience=log)
     groups = [{"provenance": "deterministic_verified_search", **g} for g in PIPE.label_problem([{"expansions": log.expansions, "solutions": log.solutions, "status": "GOAL_VERIFIED"}])["groups"]]
     a0, _ = PIPE.train_model(groups, hidden=0, lr=0.01, epochs=0, l2=0.0, seed=1)

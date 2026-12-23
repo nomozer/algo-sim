@@ -150,7 +150,8 @@ def test_strategy_aware_prereq_target_resolution_and_historical_preservation():
     # lies on the base axis first (SC here); same answer, same strategy-aware count.
     # 204 → 102 (integrated development): an on-axis midpoint is the centre with no mediator plane, so the historical
     # engine's first plan is one operator shallower; same answer below.
-    assert r_hist.telemetry["first_plan_expanded_states"] == 102
+    # 102 → 99: one foot of the perpendicular per plan when the base offers it; the states with a second one are gone.
+    assert r_hist.telemetry["first_plan_expanded_states"] == 99
     assert r_strat.telemetry["first_plan_expanded_states"] < 40
     assert r_strat.plans[0].answer == r_hist.plans[0].answer
 
