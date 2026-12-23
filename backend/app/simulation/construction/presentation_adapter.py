@@ -8,7 +8,7 @@ from fractions import Fraction as _Frac
 import heapq
 import math
 import re
-from typing import Any
+from typing import Any, Callable
 
 from app.simulation.geometry import exact as E
 from app.simulation.geometry import measure as MS
@@ -235,6 +235,7 @@ from .graph import (
     polyhedron_vertex_ids,
     presentation_sha256,
     project_to_presentation_graph,
+    vertex_name_speller,
 )
 from .objects import (
     Circle3Witness,
@@ -266,7 +267,7 @@ _SPHERE_BASIS_WITNESS_PRODUCERS = frozenset({
 })
 
 
-def _apply_learner_names(scene: dict[str, Any], names: dict[str, str]) -> None:
+def _apply_learner_names(scene: dict[str, Any], names: dict[str, str], spell: Callable[[str], str] = lambda t: t) -> None:
     """Display fields + learner text get `graph.learner_display_names`; `id`, `reference`, edges and step id lists keep
     machine ids (entity id ≠ display label)."""
     if not names:
@@ -274,7 +275,7 @@ def _apply_learner_names(scene: dict[str, Any], names: dict[str, str]) -> None:
     # Prime-aware boundaries: `\b` cannot close after the prime of a vertex id ("ln_A_A' và BD"), so `\b…\b` left every
     # line through a primed vertex as a raw machine id in learner text (run local-first-cutover-acceptance, Tier E).
     pat = re.compile(r"(?<![\w'′])(" + "|".join(re.escape(k) for k in sorted(names, key=len, reverse=True)) + r")(?![\w'′])")
-    sub = lambda t: pat.sub(lambda m: names[m.group(1)], t) if isinstance(t, str) else t  # noqa: E731
+    sub = lambda t: spell(pat.sub(lambda m: names[m.group(1)], t)) if isinstance(t, str) else t  # noqa: E731
     for o in scene["objects"]:
         if o["id"] in names:
             old = o.get("label")
@@ -3523,7 +3524,7 @@ def _derive_step_pedagogical_metadata(
         if not is_bisector_plane:
             return (
                 f"Mặt phẳng {pl_out} đi qua {pt_mid or 'điểm đã cho'} và vuông góc với {ln_sym or 'đường thẳng đã cho'}.",
-                f"Vì {pl_out} vuông góc với {ln_sym or 'đường thẳng đã cho'} tại {pt_mid or 'giao điểm'} nên mọi đường thẳng nằm trong {pl_out} đều vuông góc với {ln_sym or 'đường thẳng đó'}.",
+                f"Vì {pl_out} vuông góc với {ln_sym or 'đường thẳng đã cho'} nên mọi đường thẳng nằm trong {pl_out} đều vuông góc với {ln_sym or 'đường thẳng đó'}.",
             )
         edge_pts = []
         if proof_graph is not None and ln_oid in proof_graph.objects:
@@ -5342,6 +5343,7 @@ def compile_proof_graph_to_scene3d(
                         | set(frame.points.keys())
                         | set(obj_map.keys())
                     )
+                    used_s_sec |= {v[1:-1] for v in used_s_sec if v.startswith("(") and v.endswith(")")}
                     sym_p = next((ch for ch in sym_pool if ch not in used_s_sec), "")
                     if not sym_p:
                         base_ch = sym_pool[0] if sym_pool else "P"
@@ -6703,7 +6705,12 @@ def compile_proof_graph_to_scene3d(
                         if best_tgt_idx < len(events):
                             events[best_tgt_idx]["pedagogical_subtitle"] = ang_wit["parallel_reason"]
                     all_created_ang = [*released_face_pl_ids, *created_ray_ids]
-                    if (created_ray_ids and not can_fold_rays_into_tgt) or tgt_st is None:
+                    # The step that closes the given solid keeps its own text; the angle is read in a step after it.
+                    if (
+                        (created_ray_ids and not can_fold_rays_into_tgt)
+                        or tgt_st is None
+                        or tgt_st.get("pedagogical_category") == "given"
+                    ):
                         pstep_idx += 1
                         for pw_c in newly_certified_pws_ang:
                             pw_c["min_step"] = pstep_idx
@@ -9196,10 +9203,11 @@ def compile_proof_graph_to_scene3d(
         "chart_metric": [list(r) for r in frame.chart_metric_strs],
         "length_unit": eff_unit,
     }
-    _apply_learner_names(scene3d, all_names)
+    spell = vertex_name_speller(frame, all_names)
+    _apply_learner_names(scene3d, all_names, spell)
     construction_continuity.enrich_construction_continuity(scene3d)
     # Re-apply learner names AFTER enrich_construction_continuity so step_summary.what/result/inputs never retain raw tokens
-    _apply_learner_names(scene3d, all_names)
+    _apply_learner_names(scene3d, all_names, spell)
     classify_and_attach_point_provenance(frame, proof_graph, scene3d, all_names)
     return scene3d
 
@@ -10194,7 +10202,7 @@ def compile_multiplan_scene3d_bundle(
             if any(classify_alternative_plan_pair(prev, p) == "symmetric_construction_variant" for prev in plans[1:idx]):
                 alt_cls = "symmetric_construction_variant"
         diag = sc.setdefault("diagnostics", {})
-        diag["method_label"] = mlabel
+        diag["method_label"] = mlabel = vertex_name_speller(frame, {})(mlabel)
         diag["alternative_method_classification"] = alt_cls
         diag["student_presentation_validation"] = val_rep
         diag["validator_overhead_ms"] = val_ms
@@ -10294,7 +10302,7 @@ def compile_multiplan_scene3d_bundle(
                     shared_point_labels_by_coord=shared_coord_labels,
                 )
                 diag_c = sc_c.setdefault("diagnostics", {})
-                diag_c["method_label"] = mlabel_c
+                diag_c["method_label"] = mlabel_c = vertex_name_speller(frame, {})(mlabel_c)
                 diag_c["alternative_method_classification"] = alt_cls_c
                 diag_c["student_presentation_validation"] = val_rep_c
                 diag_c["validator_overhead_ms"] = val_ms_c
@@ -10379,7 +10387,7 @@ def compile_single_verified_plan_payload(
     )
     alt_cls = "primary_verified_method" if plan_index == 1 else "alternative_construction_chain"
     diag = sc.setdefault("diagnostics", {})
-    diag["method_label"] = mlabel
+    diag["method_label"] = mlabel = vertex_name_speller(frame, {})(mlabel)
     diag["alternative_method_classification"] = alt_cls
     diag["student_presentation_validation"] = val_rep
     diag["validator_overhead_ms"] = val_ms

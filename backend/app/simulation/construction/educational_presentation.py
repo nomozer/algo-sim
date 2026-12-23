@@ -3943,11 +3943,29 @@ def detect_reused_foot_perp_witness(
                         None,
                     )
                     u_s, w_s = _norm_disp(u, names), _norm_disp(w, names)
-                    aux_s = _norm_disp(canon_pl_id, names) if canon_pl_id else f"({u_s}{f_s}{w_s})"
+                    aux_s = names.get(canon_pl_id or "") or f"({u_s}{f_s}{w_s})"
+                    legs = [f"{f_s}{u_s}", f"{f_s}{w_s}"]
+                    if point_id in (u, w):
+                        # BC ⊥ SB is the claim itself; the known fact is SA ⊥ (ABCD) ⊃ BC.
+                        q = w if point_id == u else u
+                        host = next(
+                            (
+                                pl_id_h for _pr, pl_id_h, pl_v_h in all_planes
+                                if pl_v_h.signed_eval(f_vec) == 0 and pl_v_h.normal.dot(ln_dir) == 0
+                                and _metric_dot(ln_dir, p_vec - frame.points[q], frame.chart_metric) == 0
+                                and pl_v_h.signed_eval(frame.points[q]) == 0
+                                and _metric_dot(p_vec - frame.points[q], frame.points[q] - f_vec, frame.chart_metric) == 0
+                            ),
+                            None,
+                        )
+                        if host is None:
+                            continue
+                        q_s = _norm_disp(q, names)
+                        legs = [f"{f_s}{q_s}", f"{p_s}{q_s}"]
                     return {
                         "text": f"Xác định {f_s} là hình chiếu vuông góc của {p_s} lên {tgt_s}.",
                         "subtitle": f"{tgt_s} ⊥ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s}.",
-                        "justification": f"Vì {tgt_s} ⊥ {f_s}{u_s} và {tgt_s} ⊥ {f_s}{w_s} cắt nhau trong {aux_s}, suy ra {tgt_s} ⊥ {aux_s}. Do {p_s}{f_s} ⊂ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s} tại {f_s}.",
+                        "justification": f"Vì {tgt_s} ⊥ {legs[0]} và {tgt_s} ⊥ {legs[1]} cắt nhau trong {aux_s}, suy ra {tgt_s} ⊥ {aux_s}. Do {p_s}{f_s} ⊂ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s} tại {f_s}.",
                     }
     return None
 

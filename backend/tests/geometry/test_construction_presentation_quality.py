@@ -2183,6 +2183,63 @@ def test_standalone_sphere_measure_has_no_step_that_draws_nothing(named: str, as
             assert "(I) tâm I" not in st["learner_text"], st["learner_text"]
 
 
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("edge", ["SB", "SD"])
+def test_solid_is_completed_before_a_goal_read_off_it(names: str, edge: str) -> None:
+    """The angle ∠SBA gets its own step; it never replaces the text of the step that closes the pyramid."""
+    ren = dict(zip("SABCD", names))
+    e, base = "".join(ren[c] for c in edge), names[1:]
+    text = _SQUARE_PYRAMID.format(**ren) + f"Tính góc giữa đường thẳng {e} và mặt phẳng ({base})."
+    for steps in _live_steps(text, f"LP-{e}"):
+        closing = next(st for st in steps if "solid_main" in st["created_ids"])
+        assert "hoàn thiện" in closing["learner_text"] and "∠" not in closing["learner_text"], closing["learner_text"]
+        assert "∠" in steps[-1]["learner_text"] and steps[-1]["angle_witness_meta"], steps[-1]["learner_text"]
+
+
+@pytest.mark.parametrize("plane", ["P", "Q", "H", "K"])
+def test_helper_points_never_take_the_letter_of_a_named_plane(plane: str) -> None:
+    """With a cutting plane (H), no helper point is called H; a plane ⊥ SC through A is not "⊥ SC at A"."""
+    text = _SQUARE_PYRAMID.format(**dict(zip("SABCD", "SABCD"))) + (
+        f"Mặt phẳng ({plane}) đi qua A và vuông góc với SC. Xác định thiết diện của hình chóp cắt bởi mặt phẳng ({plane}).")
+    for sc in _live_scenes(text, f"SEC-{plane}"):
+        assert plane not in {str(o.get("notation") or o["id"]) for o in sc["objects"] if o["type"] == "point3"}
+        said = " ".join(str(st.get(k) or "") for st in sc["formation"]["steps"]
+                        for k in ("learner_text", "pedagogical_subtitle", "justification_text"))
+        assert "SC tại A" not in said, said
+
+
+@pytest.mark.parametrize("prompt,wrong", [
+    # S is the apex: SA, SD, (SAD); base edges read alphabetically.
+    (_SQUARE_PYRAMID + "Gọi M là trung điểm của AD. Tính khoảng cách từ M đến mặt phẳng (SCD).", r"[ABCD]S|DA|CB|DC|\\(SDA\\)|\\(SDC\\)"),
+    (_SQUARE_PYRAMID + "Tính khoảng cách giữa hai đường thẳng SA và BC.", r"[ABCD]S|DA|CB|DC|\\(SDA\\)|\\(SBA\\)"),
+    (_CUBE + "Tính góc giữa hai đường thẳng AB' và BD.", r"DA|CB|DC|[A-D]'A'|C'B'|D'C'|([ABCD])'\\1(?!')|\\(DAA'D'\\)"),
+    ("Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = 3, AC = 4 và AA' = 5. "
+     "Tính khoảng cách từ A đến mặt phẳng (BCC'B').", r"BA|CA|CB|B'A'|C'A'|([ABC])'\\1(?!')"),
+    ("Cho hình nón có bán kính đáy bằng 3 và chiều cao bằng 4. Tính diện tích xung quanh của hình nón.", r"OS"),
+])
+def test_edges_and_faces_are_spelled_the_textbook_way_everywhere(prompt: str, wrong: str) -> None:
+    """Texts and drawn labels use one spelling of an edge or a face; ∠ names and rays from a vertex keep their order."""
+    bad = re.compile(r"(?<![A-Z'∠])(?:" + wrong + r")(?![A-Z'])")
+    for sc in _live_scenes(prompt.format(**dict(zip("SABCD", "SABCD"))), "SPELLING"):
+        said = [str(st.get(k) or "") for st in sc["formation"]["steps"] for k in ("learner_text", "pedagogical_subtitle", "justification_text")]
+        said += [str(o.get(k) or "") for o in sc["objects"] for k in ("notation", "display_label")]
+        said.append(str((sc.get("diagnostics") or {}).get("method_label") or ""))
+        found = [t for t in said if bad.search(re.sub(r"[Hh]ai tia \S+ và \S+", "", t).replace("′", "'"))]
+        assert not found, found[:6]
+
+
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+def test_reused_foot_on_an_edge_is_argued_from_the_altitude(names: str) -> None:
+    """d(S, BC) = SB because BC ⊥ AB and BC ⊥ SA; "BC ⊥ SB" may not be its own reason, and no machine id is shown."""
+    ren = dict(zip("SABCD", names))
+    text = _SQUARE_PYRAMID.format(**ren) + f"Tính khoảng cách từ {ren['S']} đến đường thẳng {ren['B']}{ren['C']}."
+    last = _live_steps(text, "PL-EDGE")[0][-1]
+    said = " ".join(str(last.get(k) or "") for k in ("learner_text", "pedagogical_subtitle", "justification_text"))
+    assert "_" not in said, said
+    reason = str(last["justification_text"]).split("suy ra", 1)[0]
+    assert f"{ren['S']}{ren['A']}" in reason and f"{ren['S']}{ren['B']}" not in reason, last["justification_text"]
+
+
 @pytest.mark.parametrize("apex,base", [("S", "ABCD"), ("K", "MNPQ")])
 def test_regular_pyramid_circumsphere_reuses_altitude_as_axis(apex: str, base: str) -> None:
     text = (
