@@ -135,6 +135,7 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
 
         window.__getToastTitles = () => useToastStore.getState().toasts.map((t) => ({ tone: t.tone, title: t.title }));
         window.__clearToasts = () => useToastStore.getState().clearToasts();
+        window.__isMobileRailOpen = () => useAppStore.getState().leftRailMobileOpen;
         window.__getHistoryCount = () => useAppStore.getState().history.length;
         window.__setBlockingModal = (open) => {
           let el = document.getElementById("external-blocking-modal");
@@ -202,7 +203,7 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
             history: historyStore.list(),
             view: "workspace",
             leftRailManualCollapsed: false,
-            leftRailMobileOpen: false,
+            leftRailMobileOpen: mode === "sidebar-mobile",
             leftRailProblemGroupCollapsed: false,
           });
 
@@ -219,7 +220,7 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
                 suppressContentEditableWarning: true,
                 style: { position: "fixed", top: 34, left: 4, width: 80, height: 20, zIndex: 90 },
               }),
-              mode === "sidebar"
+              mode.startsWith("sidebar")
                 ? React.createElement(LeftSidebar)
                 : React.createElement(AxoWorkspaceV62, {
                     scene: SCENE,
@@ -458,7 +459,7 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
         try {
           const tPage = await touchCtx.newPage();
           tPage.on("pageerror", (err) => pageErrors.push(err.message));
-          await tPage.setContent("<!doctype html><html lang='vi'><head><meta charset='utf-8' /></head><body style='margin:0;height:100vh'><div id='root' style='height:100%'></div></body></html>");
+          await tPage.setContent("<!doctype html><html lang='vi'><head><meta charset='utf-8' /><meta name='viewport' content='width=device-width, initial-scale=1' /></head><body style='margin:0;height:100vh'><div id='root' style='height:100%'></div></body></html>");
           await tPage.addStyleTag({ content: `${tokensCss}\n${globalCss}\nhtml, body, #root { margin: 0; height: 100%; }` });
           await tPage.addScriptTag({ content: built.outputFiles[0]!.text });
           await tPage.waitForSelector("#btn-sim-more", { timeout: 6000 });
@@ -482,6 +483,54 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
             expect(it.h).toBeGreaterThanOrEqual(44);
             expect(it.hintVisible).toBe(false);
           }
+
+          // 6. Touch sidebar: no resting three dots; tap opens, hold opens the menu, moving the finger cancels the hold
+          const row = '[data-sidebar-problem-id="hist-menu-test-1"]';
+          const menu = tPage.locator("#sb-problem-action-menu");
+          const railOpen = () => tPage.evaluate(() => (window as unknown as { __isMobileRailOpen: () => boolean }).__isMobileRailOpen());
+          const mount = async () => {
+            await tPage.evaluate(() => (window as unknown as { __mountMenuTestMode: (m: string) => void }).__mountMenuTestMode("sidebar-mobile"));
+            await tPage.waitForSelector(row, { timeout: 6000 });
+            await tPage.waitForTimeout(350); // drawer slide-in
+          };
+          await mount();
+          const cdp = await touchCtx.newCDPSession(tPage);
+          const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+            cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+          const box = (await tPage.locator(row).boundingBox())!;
+          const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+          expect((await tPage.locator('[data-problem-more-btn="hist-menu-test-1"]').boundingBox())?.width ?? 0).toBeLessThan(2);
+          const body = (await tPage.locator(`${row} .sb-item-body`).boundingBox())!;
+          expect(box.x + box.width - (body.x + body.width), "the name uses the freed width").toBeLessThanOrEqual(12);
+
+          await touch("touchStart", at.x, at.y);
+          await touch("touchMove", at.x, at.y + 24);
+          await tPage.waitForTimeout(700);
+          await touch("touchEnd");
+          expect(await menu.count(), "a finger that moves is scrolling, not holding").toBe(0);
+          await mount();
+
+          await touch("touchStart", at.x, at.y);
+          await tPage.waitForTimeout(700);
+          expect(await menu.count(), "holding opens the action menu").toBe(1);
+          await touch("touchEnd");
+          await tPage.waitForTimeout(150);
+          expect(await menu.count(), "lifting the finger keeps the menu").toBe(1);
+          expect(await railOpen(), "lifting the finger does not open the problem").toBe(true);
+          await tPage.tap("#menu-action-rename");
+          await tPage.waitForSelector("#sb-problem-rename-modal", { timeout: 4000 });
+          await mount();
+
+          await tPage.focus('[data-problem-more-btn="hist-menu-test-1"]');
+          expect((await tPage.locator('[data-problem-more-btn="hist-menu-test-1"]').boundingBox())!.width).toBeGreaterThanOrEqual(24);
+          await tPage.keyboard.press("Enter");
+          expect(await menu.count(), "keyboard and screen reader route").toBe(1);
+          await tPage.keyboard.press("Escape");
+
+          await tPage.tap(row);
+          expect(await railOpen(), "one tap opens the problem").toBe(false);
+          expect(await menu.count()).toBe(0);
         } finally {
           await touchCtx.close();
         }

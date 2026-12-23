@@ -370,7 +370,7 @@ export function LeftSidebar() {
   const filterBtnRef = useRef<HTMLButtonElement | null>(null);
   const filterPopoverRef = useRef<HTMLDivElement | null>(null);
   const actionMenuPopoverRef = useRef<HTMLDivElement | null>(null);
-  const actionMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const actionMenuTriggerRef = useRef<HTMLElement | null>(null);
   const renameInputRef = useRef<HTMLInputElement | null>(null);
   const renameModalRef = useRef<HTMLFormElement | null>(null);
   const deleteModalRef = useRef<HTMLDivElement | null>(null);
@@ -1094,18 +1094,56 @@ export function LeftSidebar() {
     }
   };
 
+  // Touch: hold a problem to open its action menu. A tap still opens the problem; a finger that moves is scrolling.
+  const holdRef = useRef<{ timer: number; x: number; y: number; fired: boolean } | null>(null);
+  const cancelHold = () => {
+    if (holdRef.current) window.clearTimeout(holdRef.current.timer);
+  };
+  useEffect(() => cancelHold, []);
+  const holdHandlers = (item: UnifiedSidebarProblemItem) => ({
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      cancelHold();
+      holdRef.current = null;
+      if (e.pointerType === "mouse" || !e.isPrimary) return;
+      const row = e.currentTarget;
+      const hold = { x: e.clientX, y: e.clientY, fired: false, timer: 0 };
+      hold.timer = window.setTimeout(() => {
+        hold.fired = true;
+        openActionMenuAt(row, item);
+      }, 500);
+      holdRef.current = hold;
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
+      const hold = holdRef.current;
+      if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) cancelHold();
+    },
+    onPointerUp: cancelHold,
+    onPointerCancel: cancelHold,
+    // The browser's own long-press menu (Android) and the click it sends after the finger lifts would undo the hold.
+    onContextMenu: (e: React.MouseEvent<HTMLDivElement>) => {
+      if (holdRef.current) e.preventDefault();
+    },
+    onTouchEnd: (e: React.TouchEvent<HTMLDivElement>) => {
+      if (holdRef.current?.fired) e.preventDefault();
+    },
+  });
+
   const handleOpenActionMenu = (
     e: React.MouseEvent<HTMLButtonElement>,
     item: UnifiedSidebarProblemItem,
   ) => {
     e.stopPropagation();
+    openActionMenuAt(e.currentTarget, item);
+  };
+
+  const openActionMenuAt = (trigger: HTMLElement, item: UnifiedSidebarProblemItem) => {
     setFilterMenuOpen(false);
-    actionMenuTriggerRef.current = e.currentTarget;
+    actionMenuTriggerRef.current = trigger;
     if (actionMenuState?.canonicalId === item.canonicalId) {
       setActionMenuState(null);
       return;
     }
-    const btnRect = e.currentTarget.getBoundingClientRect();
+    const btnRect = trigger.getBoundingClientRect();
     const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
     const vh = typeof window !== "undefined" ? window.innerHeight : 900;
     const isCompactViewport = vw <= 768;
@@ -1606,6 +1644,7 @@ export function LeftSidebar() {
                       }${isMenuOpen ? " is-menu-open" : ""} is-status-${item.processingStatus}`}
                       title={item.title}
                       onClick={() => handleSelectProblemItem(item)}
+                      {...holdHandlers(item)}
                       onKeyDown={(e) => {
                         if (e.key !== "Enter" && e.key !== " ") return;
                         const targetEl = e.target as HTMLElement | null;
