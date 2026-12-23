@@ -1346,6 +1346,24 @@ def _append_sphere_and_section_radius_witnesses(
                             existing_seg_by_pair[gen_pair_b] = gen_obj_b
                             extra_by_target.setdefault(oid, []).append(gen_id)
 
+                    # OA carries the given R and is the leg of SA² = SO² + OA².
+                    base_pair_b = frozenset((a_pid_b, r_pid_b))
+                    if base_pair_b not in existing_seg_pairs:
+                        base_rad_id_b = f"seg_cone_base_rad_{oid}"
+                        all_names[base_rad_id_b] = f"{a_sym_b}{r_sym_b}"
+                        existing_seg_by_pair[base_pair_b] = _add_aux_segment_obj(
+                            scene_objs, included_ids, seg_id=base_rad_id_b, ua=a_pid_b, ub=r_pid_b,
+                            va=bis_wit["anchor_vec"], vb=r_vec_b, label=f"Bán kính đáy {a_sym_b}{r_sym_b}",
+                            notation=f"{a_sym_b}{r_sym_b}", role=f"Bán kính đáy {a_sym_b}{r_sym_b}",
+                            producer="cone_circumsphere_bisector_witness",
+                            display_group=["construction", "sphere_bisector"],
+                            formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                            proof_node_id=nd.node_id, authoritative=False,
+                        )
+                        existing_seg_pairs.add(base_pair_b)
+                        extra_by_target.setdefault(oid, []).append(base_rad_id_b)
+                    base_rad_id_b = str(existing_seg_by_pair[base_pair_b]["id"])
+
                     if m_pid_b not in included_ids:
                         all_names[m_pid_b] = m_sym_b
                         points_rat_map[m_pid_b] = [m_vec_b.x, m_vec_b.y, m_vec_b.z]
@@ -1432,6 +1450,7 @@ def _append_sphere_and_section_radius_witnesses(
                         "rim_sym": r_sym_b,
                         "rim_is_synthetic": bool(bis_wit.get("rim_is_synthetic")),
                         "gen_id": gen_id,
+                        "base_rad_id": base_rad_id_b,
                         "midpoint_id": m_pid_b,
                         "midpoint_sym": m_sym_b,
                         "bis_seg_id": bis_seg_id,
@@ -2616,6 +2635,23 @@ def _append_sphere_and_section_radius_witnesses(
                     pass
                 if h_vec + h_vec == a_vec_c + b_vec_c:
                     mid_rec_cyl = (h_pid, a_pid_c, b_pid_c)
+                # OA carries the given R: the half chord AH is a leg of the right triangle OHA.
+                pk_oa = frozenset((o_pid, a_pid_c))
+                if pk_oa not in existing_seg_pairs:
+                    oa_seg_id = f"seg_cyl_rad_{o_pid}_{a_pid_c}"
+                    all_names[oa_seg_id] = f"{o_sym}{rect_syms[0]}"
+                    existing_seg_by_pair[pk_oa] = _add_aux_segment_obj(
+                        scene_objs, included_ids, seg_id=oa_seg_id, ua=o_pid, ub=a_pid_c, va=o_vec, vb=a_vec_c,
+                        label=f"Bán kính đáy {o_sym}{rect_syms[0]}", notation=f"{o_sym}{rect_syms[0]}",
+                        role=f"Bán kính đáy {o_sym}{rect_syms[0]}",
+                        producer="cylinder_parallel_section_witness",
+                        display_group=["construction", "cylinder_section_witness"],
+                        formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        proof_node_id=nd.node_id, authoritative=False,
+                    )
+                    existing_seg_pairs.add(pk_oa)
+                    scene_by_id_cyl[oa_seg_id] = existing_seg_by_pair[pk_oa]
+                    added_cyl.append(oa_seg_id)
 
         if added_cyl:
             extra_by_target.setdefault(csec_id, []).extend(added_cyl)
@@ -2623,11 +2659,11 @@ def _append_sphere_and_section_radius_witnesses(
             rect_name = "".join(rect_syms)
             step_meta_by_target[csec_id] = {
                 "learner_text": f"Hạ {o_sym}{h_sym} ⊥ {pl_sym} tại {h_sym}; {pl_sym} cắt hình trụ theo thiết diện hình chữ nhật {rect_name}.",
-                "pedagogical_subtitle": f"{h_sym} là trung điểm dây cung {rect_syms[0]}{rect_syms[1]} ({o_sym}{h_sym} ⊥ {rect_syms[0]}{rect_syms[1]}); hai cạnh {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]} là hai đường sinh.",
+                "pedagogical_subtitle": f"{h_sym} là trung điểm dây cung {rect_syms[0]}{rect_syms[1]} ({o_sym}{h_sym} ⊥ {rect_syms[0]}{rect_syms[1]}), bán kính đáy {o_sym}{rect_syms[0]} = R; hai cạnh {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]} là hai đường sinh.",
                 "justification_text": f"Vì {pl_sym} ∥ trục {o_sym}{top_sym} nên {pl_sym} cắt hai đáy theo hai dây cung song song bằng nhau {rect_syms[0]}{rect_syms[1]}, {rect_syms[3]}{rect_syms[2]} và cắt mặt xung quanh theo hai đường sinh {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]}; khoảng cách từ trục đến {pl_sym} là {o_sym}{h_sym}.",
                 "reused_foot_id": h_pid,
                 "learner_text_foot_reused": f"{pl_sym} cắt hình trụ theo thiết diện hình chữ nhật {rect_name}.",
-                "pedagogical_subtitle_foot_reused": f"Hai cạnh {rect_syms[0]}{rect_syms[1]}, {rect_syms[3]}{rect_syms[2]} là hai dây cung song song bằng nhau; {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]} là hai đường sinh.",
+                "pedagogical_subtitle_foot_reused": f"Hai cạnh {rect_syms[0]}{rect_syms[1]}, {rect_syms[3]}{rect_syms[2]} là hai dây cung song song bằng nhau, bán kính đáy {o_sym}{rect_syms[0]} = R; {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]} là hai đường sinh.",
                 "justification_text_foot_reused": f"Vì {pl_sym} ∥ trục {o_sym}{top_sym} nên {pl_sym} cắt hai đáy theo hai dây cung song song bằng nhau {rect_syms[0]}{rect_syms[1]}, {rect_syms[3]}{rect_syms[2]} và cắt mặt xung quanh theo hai đường sinh {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]}.",
                 "midpoint_record": mid_rec_cyl,
             }
@@ -7336,23 +7372,24 @@ def compile_proof_graph_to_scene3d(
                 m_id_cc = str(curved_sp["midpoint_id"])
                 m_s_cc = str(curved_sp["midpoint_sym"])
                 gen_id_cc = str(curved_sp["gen_id"])
+                base_rad_id_cc = str(curved_sp["base_rad_id"])
                 bis_id_cc = str(curved_sp["bis_seg_id"])
                 cc_s1_ids = _with_uncreated_deps([
-                    x for x in (rm_id_cc, gen_id_cc)
+                    x for x in (rm_id_cc, base_rad_id_cc, gen_id_cc)
                     if x and x in obj_map and x not in seen_created
                 ])
                 if cc_s1_ids:
                     _emit_init_style_step({
                         "created_ids": cc_s1_ids,
-                        "focus_ids": list(dict.fromkeys([x for x in (rm_id_cc, gen_id_cc) if x and x in obj_map])),
+                        "focus_ids": list(dict.fromkeys([x for x in (rm_id_cc, base_rad_id_cc, gen_id_cc) if x and x in obj_map])),
                         "action": "CREATE",
                         "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
                         "pedagogical_category": "auxiliary",
                         "verification_refs": proof_refs_sp,
                         "learner_text": (
-                            f"Lấy điểm {rm_s_cc} trên đường tròn đáy tâm {a_s_cc}; nối đường sinh {t_s_cc}{rm_s_cc}."
+                            f"Lấy điểm {rm_s_cc} trên đường tròn đáy tâm {a_s_cc}; nối bán kính đáy {a_s_cc}{rm_s_cc} và đường sinh {t_s_cc}{rm_s_cc}."
                             if curved_sp.get("rim_is_synthetic")
-                            else f"Nối đường sinh {t_s_cc}{rm_s_cc} từ đỉnh {t_s_cc} đến điểm {rm_s_cc} trên đường tròn đáy."
+                            else f"Nối bán kính đáy {a_s_cc}{rm_s_cc} và đường sinh {t_s_cc}{rm_s_cc} từ đỉnh {t_s_cc} đến điểm {rm_s_cc} trên đường tròn đáy."
                         ),
                         "pedagogical_subtitle": f"Mặt cầu ngoại tiếp đi qua đỉnh {t_s_cc} và toàn bộ đường tròn đáy tâm {a_s_cc}.",
                         "justification_text": f"Do hình nón đối xứng quanh trục {t_s_cc}{a_s_cc}, xét đường sinh {t_s_cc}{rm_s_cc} trong mặt phẳng qua trục để dựng tâm mặt cầu ngoại tiếp.",

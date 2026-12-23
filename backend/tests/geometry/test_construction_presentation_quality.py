@@ -3855,12 +3855,27 @@ def test_system_consolidation_step_transition_and_completion_retention_invariant
         assert ha is not None and int(ha) < sph_step_11, (retired, sph_step_11, s11_objs[retired].get("visibility_lifecycle"))
 
 
+@pytest.mark.parametrize("prompt, centre, rim", [
+    ("Cho hình nón có bán kính đáy bằng 4 và chiều cao bằng 8. Tính bán kính mặt cầu ngoại tiếp hình nón.", "O", "A"),
+    ("Cho hình trụ có bán kính đáy r = 3a và chiều cao h = 8a. Tính bán kính mặt cầu ngoại tiếp hình trụ đó.", "O", "A"),
+    ("Cho hình trụ có bán kính đáy bằng 5a và chiều cao bằng 8a. Mặt phẳng (α) song song với trục và cách trục một khoảng bằng 3a "
+     "cắt hình trụ theo thiết diện. Tính diện tích thiết diện.", "O", "A"),
+])
+def test_base_radius_is_drawn_once_a_rim_point_is_joined(prompt: str, centre: str, rim: str) -> None:
+    """The given base radius needs a segment of its own: next to IA or OH the label R = 4 reads as their length."""
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 
-
-
-
-
-
-
-
-
+    res = prepare_local_slm_v9_hybrid(prompt, mode_tag="local-only-scoped").run()
+    assert res.response["route_d"]["status"] == "SERVED"
+    sc = res.response["envelope"]["alternative_plans"][0]["scene3d"]
+    names = {o["id"]: o.get("notation") for o in sc["objects"] if o.get("type") == "point3"}
+    segs = {frozenset(names[e] for e in o["endpoint_ids"]): o for o in sc["objects"] if o.get("type") == "segment3"}
+    steps = sc["formation"]["steps"]
+    born = {oid: st["step_index"] for st in steps for oid in st.get("created_ids") or ()}
+    radius = segs.get(frozenset((centre, rim)))
+    assert radius is not None, sorted(map(sorted, segs))
+    others = [o for pair, o in segs.items() if rim in pair and centre not in pair]
+    assert others and born[radius["id"]] <= min(born[o["id"]] for o in others)
+    assert (radius.get("visibility_lifecycle") or {}).get("hide_after_step") is None
+    st = steps[born[radius["id"]]]
+    assert f"{centre}{rim}" in f"{st['learner_text']} {st.get('pedagogical_subtitle')}"
