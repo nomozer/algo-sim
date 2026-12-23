@@ -32,7 +32,7 @@ CPSEQ_ENGINE_NAME = "optimized-s2-cpseq-stage-b-progress"
 class PreregisteredEvaluationPolicy:
     """Frozen preregistered hard & learning promotion gates (§11 G1-G4)."""
 
-    policy_id: str = "vacl-preregistered-eval-policy/2"
+    policy_id: str = "vacl-preregistered-eval-policy/3"
     work_units: int = 4096
     stage_b_progress_window: int = 128
     max_plans: int = 3
@@ -45,7 +45,7 @@ class PreregisteredEvaluationPolicy:
     min_ind_solve_delta_only: int = 2
     min_joint_exp_reduction_pct: float = 5.0
     min_pref_acc_delta: float = 0.03
-    min_pref_groups: int = 10  # problem structures nobody trained on; fewer of them prove nothing
+    min_pref_groups: int = 10  # lessons nobody was taught; fewer of them prove nothing
     max_family_solve_drop: int = 1
     max_retained_rejections: int = 10
 
@@ -432,6 +432,7 @@ def evaluate_champion_vs_challenger(
         # step, so judging it would reward short constructions only; `first_plan_exp_ratio` is reported.
         "L4_search_effort": ind_tot_ratio <= ep.max_ind_exp_ratio,
         "L5_runtime_behavior": True,
+        "L6_teachers_choices_ranked_no_worse": pref_acc_delta >= 0.0,
     }
 
     hard_passed = all(hard_gates.values())

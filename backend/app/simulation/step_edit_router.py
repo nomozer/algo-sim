@@ -225,6 +225,17 @@ def _withdraw_from_vacl(feedback_id: str, reason: str) -> None:
         _log.warning("VACL withdrawal (%s) postponed to the next cycle", reason, exc_info=True)
 
 
+def _withdraw_from_vacl_only(feedback_id: str, actor: User) -> bool:
+    """Withdraw feedback sent straight to VACL, which has no row in the main database; only its sender or an admin may."""
+    if resolve_vacl_mode() == "off":
+        return False
+    runtime = get_vacl_runtime()
+    sender = next((row[2] for row in runtime.curator.standing_feedback() if row[0] == feedback_id), None)
+    if sender is None or not (actor.role == "admin" or sender in actor_digests(str(actor.id))):
+        return False
+    return runtime.revoke_feedback(feedback_id, reason="REVIEW_REJECTED")
+
+
 def forget_actors_in_vacl(actor_ids: list[str]) -> None:
     """Called once accounts are deleted; a storage problem here must not bring them back."""
     if resolve_vacl_mode() == "off":
@@ -1268,6 +1279,14 @@ def cancel_construction_step_edit(
             already_committed = True
             cancelled_result = False
             noop_reason = "SUPERSEDED_BY_NEWER_COMMIT"
+        elif req_rev is not None:  # refused: nothing to roll back, but a report that the step is redundant still teaches
+            report = db.execute(
+                select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.revision_id == req_rev.revision_id)
+            ).scalar_one_or_none()
+            if report is not None:
+                report.user_acceptance_status, report.dataset_eligibility = "REJECTED", "INELIGIBLE"
+                db.commit()
+                _withdraw_from_vacl(report.feedback_id, "EDIT_CANCELLED")
 
         if not cancelled_result:
             with _SESSION_LOCKS_GUARD:
@@ -1419,7 +1438,9 @@ def approve_feedback_endpoint(
         )
         db.commit()
     except KeyError:
-        raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi phản hồi bước dựng.")
+        if req.approved or not _withdraw_from_vacl_only(feedback_id, actor):
+            raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi phản hồi bước dựng.")
+        return {"feedback_id": feedback_id, "user_acceptance_status": "REJECTED", "dataset_eligibility": "INELIGIBLE"}
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     if not req.approved:

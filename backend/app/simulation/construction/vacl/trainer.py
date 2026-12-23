@@ -436,7 +436,7 @@ def train_continual_rel98_candidate(
         snapshot_id=snapshot.snapshot_id,
         dataset_sha256=snapshot.dataset_sha256,
         feature_schema=P.POLICY_FEATURE_SCHEMA_V5,
-        feedback_groups_count=len(snapshot.unique_problem_groups),
+        feedback_groups_count=len(group_counts),
         feedback_samples_count=len(feedback_samples),
         replay_groups_count=replay_groups_used,
         replay_pairs_count=len(replay_pairs),

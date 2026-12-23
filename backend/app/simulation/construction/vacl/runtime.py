@@ -253,21 +253,40 @@ def _file_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def _held_out_feedback(samples: list[PreferenceSampleRecord]) -> list[dict[str, Any]]:
-    """Every fifth problem structure the teachers corrected, kept out of training.
+def _lesson(sample: PreferenceSampleRecord) -> frozenset[tuple[float, ...]]:
+    """All that Model 2 sees of a sample: its two feature vectors."""
+    return frozenset((tuple(sample.preferred_features_98), tuple(sample.comparison_features_98)))
 
-    Whether a candidate chooses as teachers do can only be judged on structures it was not taught.
+
+def _judges_candidates(sample: PreferenceSampleRecord) -> bool:
+    """One lesson in five judges candidates. Its own content decides, so lessons that arrive later do not move it."""
+    return int(canonical_sha256(sorted(_lesson(sample))), 16) % 5 == 0
+
+
+def _held_out_feedback(samples: list[PreferenceSampleRecord]) -> list[dict[str, Any]]:
+    """The lessons kept out of training: whether a candidate chooses as teachers do shows only on those it was not taught.
+
+    Samples of one problem, or with the same content, belong together. Otherwise a problem copied under other lengths would
+    be taught in one copy and judged in the other.
     """
-    groups = sorted({s.problem_group_key for s in samples}, key=lambda key: hashlib.sha256(key.encode("utf-8")).hexdigest())
-    return [
-        {
-            "problem_group_key": key,
-            "candidates": [{"features_98": f} for s in own for f in (s.preferred_features_98, s.comparison_features_98)],
-            "preference_pairs": [{"pref_idx": 2 * i, "other_idx": 2 * i + 1} for i in range(len(own))],
-        }
-        for key in groups[4::5]
-        for own in [[s for s in samples if s.problem_group_key == key]]
-    ]
+    groups: list[tuple[set[Any], list[int]]] = []
+    for i, sample in enumerate(samples):
+        marks, own = {sample.problem_group_key, _lesson(sample)}, [i]
+        for joined in [g for g in groups if g[0] & marks]:
+            groups.remove(joined)
+            marks, own = marks | joined[0], own + joined[1]
+        groups.append((marks, own))
+    held = []
+    for _, own in sorted(groups, key=lambda g: min(g[1])):
+        if not _judges_candidates(samples[min(own)]):
+            continue
+        pairs = sorted({(tuple(samples[i].preferred_features_98), tuple(samples[i].comparison_features_98)) for i in own})
+        held.append({
+            "sample_ids": [samples[i].sample_id for i in own],
+            "candidates": [{"features_98": features} for pair in pairs for features in pair],
+            "preference_pairs": [{"pref_idx": 2 * i, "other_idx": 2 * i + 1} for i in range(len(pairs))],
+        })
+    return held
 
 
 def _builtin_disjoint_eval_cohorts(
@@ -541,9 +560,12 @@ class VACLRuntimeService:
         standing = {row[0] for row in self.curator.standing_feedback()}
 
         def learned_from_withdrawn(entry: dict[str, Any]) -> bool:
-            artifact = json.loads(Path(entry["artifact_path"]).read_text(encoding="utf-8"))
+            try:
+                artifact = json.loads(Path(entry["artifact_path"]).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return True
             snapshot = self.curator.get_snapshot(str(artifact.get("snapshot_id")))
-            return snapshot is not None and not standing.issuperset(snapshot.eligible_feedback_ids)
+            return snapshot is None or not standing.issuperset(snapshot.eligible_feedback_ids)  # unknown lessons may be withdrawn ones
 
         while any(map(learned_from_withdrawn, self.registry.active_lineage())):
             self.rollback_active(trigger_code="TRAINING_FEEDBACK_WITHDRAWN", detail="Feedback this model learned from was withdrawn.")
@@ -830,7 +852,10 @@ class VACLRuntimeService:
             }
 
     def extract_pending_live_samples(self) -> dict[str, int]:
-        """Turn queued live edits into 98D preference samples by re-verifying each one on the server's own plan."""
+        """Turn queued live edits into 98D preference samples by re-verifying each one on the server's own plan.
+
+        An edit whose extraction breaks down gets one more try in the next cycle.
+        """
         counts = {"extracted": 0, "diagnostic_only": 0}
         verified: dict[tuple[str, ...], tuple[list[PreferenceSampleRecord], str]] = {}
         for row in self.curator.pending_live_edits():
@@ -842,6 +867,9 @@ class VACLRuntimeService:
                 except Exception as exc:  # one unusable record must not block every later cycle
                     verified[same_edit] = [], f"EXTRACTION_FAILED:{type(exc).__name__}"
             samples, detail = verified[same_edit]
+            if detail.startswith("EXTRACTION_FAILED") and not row["extraction_detail"]:
+                self.curator.postpone_live_edit(row["feedback_id"], detail)
+                continue
             own = [
                 replace(
                     sample,
@@ -1193,8 +1221,11 @@ class VACLRuntimeService:
 
             if independent_preference_groups is None:
                 independent_preference_groups = _held_out_feedback(fb_samples)
-                kept_out = {g["problem_group_key"] for g in independent_preference_groups}
-                fb_samples = [s for s in fb_samples if s.problem_group_key not in kept_out]
+                kept_out = {sample_id for g in independent_preference_groups for sample_id in g["sample_ids"]}
+                if len(kept_out) < len(fb_samples):
+                    fb_samples = [s for s in fb_samples if s.sample_id not in kept_out]
+                else:  # the first lessons of all: they teach, and nothing judges yet
+                    independent_preference_groups = []
 
             # Evaluate strictly on disjoint cohorts (excluded by BOTH case_id and structural group key; never H-1)
             if independent_items is None or regression_items is None:
@@ -1284,6 +1315,10 @@ class VACLRuntimeService:
                         eval_receipt=eval_rcp,
                     )
                     persist_rejection_receipt(eval_rcp, self.state_dir / "rejections", max_retained=ep.max_retained_rejections)
+                    models = sorted((self.state_dir / "candidates").glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+                    for old in models[ep.max_retained_rejections:]:
+                        if self.registry.can_delete_artifact(old):
+                            old.unlink(missing_ok=True)
 
                 out = {
                     "executed": True,
@@ -1293,7 +1328,7 @@ class VACLRuntimeService:
                     "eligible_sample_ids": list(snap.eligible_sample_ids),
                     "candidate_entry_id": cand_entry["model_entry_id"],
                     "weights_changed": tr_rcp.weights_sha256 != str(active_row["weights_sha256"]),
-                    "train_receipt": tr_rcp.to_dict(),
+                    "train_receipt": {**tr_rcp.to_dict(), "artifact_path": Path(tr_rcp.artifact_path).name},
                     "eval_receipt": eval_rcp,
                     "verified_improvement_achieved": bool(eval_rcp["promote_eligible"]),
                     "promoted_in_isolated_registry": promoted,

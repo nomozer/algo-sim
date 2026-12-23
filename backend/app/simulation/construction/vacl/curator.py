@@ -279,10 +279,13 @@ class VACLCuratorStore:
             # 5. Rate limit per actor digest
             usable = eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible
             over_limit = self._over_limit(conn, raw_event.actor_digest, eligible=usable)
-            if over_limit is not None:
-                q = self._quarantine(conn, feedback_id=raw_event.feedback_id, reason_code="RATE_LIMIT_EXCEEDED", detail=over_limit, payload={"actor_digest": raw_event.actor_digest})
+            if over_limit is not None:  # one note per source, renewed: whoever floods the store must not fill it with notes either
+                conn.execute(
+                    "INSERT OR REPLACE INTO quarantined_records (quarantine_id, feedback_id, reason_code, detail, payload_json, created_at_utc) VALUES (?, ?, 'RATE_LIMIT_EXCEEDED', ?, ?, ?)",
+                    (f"quar_rate_{raw_event.actor_digest}", raw_event.feedback_id, over_limit, json.dumps({"actor_digest": raw_event.actor_digest}), now),
+                )
                 conn.commit()
-                return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": "RATE_LIMIT_EXCEEDED", "quarantine": q}
+                return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": "RATE_LIMIT_EXCEEDED"}
 
             # Insert immutable raw + verified + eligibility logs. The signed receipt in `payload_json` never changes; the
             # columns beside it carry the current state.
@@ -498,7 +501,7 @@ class VACLCuratorStore:
         with self._connect() as conn:
             return [dict(row) for row in conn.execute(
                 """
-                SELECT s.feedback_id, s.problem_text, s.step_text, r.problem_id, r.step_id, r.actor_role, r.actor_digest,
+                SELECT s.feedback_id, s.problem_text, s.step_text, s.extraction_detail, r.problem_id, r.step_id, r.actor_role, r.actor_digest,
                        r.payload_json AS raw_payload, v.verification_id, e.receipt_id
                 FROM live_edit_sources s
                 JOIN raw_feedback_events r ON r.feedback_id = s.feedback_id
@@ -508,6 +511,12 @@ class VACLCuratorStore:
                 ORDER BY r.created_at_utc, s.feedback_id
                 """
             ).fetchall()]
+
+    def postpone_live_edit(self, feedback_id: str, detail: str) -> None:
+        """Keep a queued edit whose extraction failed for the next cycle."""
+        with self._connect() as conn:
+            conn.execute("UPDATE live_edit_sources SET extraction_detail = ? WHERE feedback_id = ? AND extraction_status = 'PENDING'", (detail, feedback_id))
+            conn.commit()
 
     def settle_live_edit(self, feedback_id: str, samples: list[PreferenceSampleRecord], detail: str) -> bool:
         """Close a queued live edit and drop its problem text; samples are kept only while the feedback is still eligible."""

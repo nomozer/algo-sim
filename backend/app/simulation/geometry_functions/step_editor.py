@@ -190,14 +190,19 @@ class ParsedStepIntent:
 
 
 def is_step_deletion_request(text: str) -> bool:
-    """Does the teacher ask to drop the step ("Bỏ bước này") without saying what replaces it?"""
-    norm = _normalize_vi_math(text).lower()
-    if re.search(r"[,;]\s*(?:dựng|vẽ|kẻ|nối|lấy|gọi|thay\s+bằng|tìm|xác\s+định)\b", norm):
-        return False
-    return bool(re.match(
-        r"^(?:xóa|xoá|bỏ|loại\s+bỏ|hủy|huỷ)\s+(?:bước|đối\s+tượng|điểm|đoạn|cạnh|đường|trung\s+điểm|giao\s+điểm|chân\s+đường\s+cao|mặt\s+phẳng|hình)\b",
-        norm,
-    ))
+    """Does the teacher only ask to drop the step, as in "Bỏ bước này" or "Bỏ điểm M vì thừa"?
+
+    VACL learns from such a report that the step is not needed. A sentence that also gives another reason or another
+    construction says something else and is no report.
+    """
+    build = r"dựng|vẽ|kẻ|nối|lấy|gọi|hạ|chọn|tìm|dùng|xác\s+định"
+    bare = re.fullmatch(
+        r"(?:xóa|xoá|bỏ|loại\s+bỏ|hủy|huỷ)\s+"
+        rf"(?:bước(?:\s+(?:{build}))?|đối\s+tượng|điểm|đoạn|cạnh|đường|trung\s+điểm|giao\s+điểm|chân\s+đường\s+cao|mặt\s+phẳng|hình)\b"
+        r"(?P<step>.*?)(?:\s+đi)?(?:\s+(?:vì|do)\s+(?:nó\s+|bước\s+này\s+)?(?:bị\s+)?(?:thừa|dư|không\s+cần(?:\s+thiết)?))?\s*\.?",
+        _normalize_vi_math(text).lower().strip(),
+    )
+    return bare is not None and not re.search(rf"[,;.:]|\b(?:và|rồi|vì|do|nhưng|chứ|thay|để|sang|thành|sai|{build})\b", bare["step"])
 
 
 def _normalize_vi_math(text: str) -> str:

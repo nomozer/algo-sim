@@ -648,6 +648,9 @@ def test_another_helper_point_with_the_same_result_is_a_valid_method_on_both_pat
     assert extract_98d_preference_samples(ctx, outcome)["preference_samples"]
 
 
+REGULAR_BASE_SPHERE_PROBLEM = (
+    "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 6, SA vuông góc với (ABC) và SA = 8. "
+    "Gọi (S) là mặt cầu ngoại tiếp hình chóp S.ABC. Tính thể tích khối cầu (S).")
 BLACK_BOX_FOOT_PROBLEM = (
     "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với (ABCD) và SA = 4. "
     "Tính khoảng cách từ C đến mặt phẳng (SBD).")
@@ -661,8 +664,12 @@ BLACK_BOX_FOOT_PROBLEM = (
     # The planner has no such move here: a gap of the planner, not a ranking mistake of Model 2
     (LIVE_PROBLEM, 1, "O_base", "Lấy O là trung điểm của AC; lấy K là trung điểm của BC", set(), "PLANNER_ADMISSION_GAP"),
     (BLACK_BOX_FOOT_PROBLEM, 0, "mp_target", "Lấy O là trung điểm của BD; dựng mặt phẳng (SBD)", set(), "PLANNER_ADMISSION_GAP"),
-    # A redundant step: the goal is reached from the same state without it
+    # A redundant step: what the plan builds anyway reaches the goal without it
+    (SHARED_FOOT_PROBLEM, 1, "M_A", "Bỏ bước này", {("op.project_point_to_plane(plane=mat_SBC,point=A)", "op.project_point_to_line(line=ln_B_C,point=A)")}, None),
+    # Here the centre is the midpoint of SC, so the plan does without the midpoint of SA
     (LIVE_PROBLEM, 1, "M_S_A", "Bỏ bước này", {("op.midpoint_segment(a=S,b=C)", "op.midpoint_segment(a=S,b=A)")}, None),
+    # Here another midpoint would have to take its place, and the teacher did not say which
+    (REGULAR_BASE_SPHERE_PROBLEM, 0, "M_S_A", "Bỏ bước này", set(), "STEP_STILL_NEEDED_FOR_THE_GOAL"),
     # Every continuation still needs the step, or builds the same foot in another way: the report teaches nothing
     (SHARED_FOOT_PROBLEM, 0, "H_A", "Bỏ bước này", set(), "STEP_STILL_NEEDED_FOR_THE_GOAL"),
     (BLACK_BOX_FOOT_PROBLEM, 0, "mp_target", "Bỏ bước này", set(), "STEP_STILL_NEEDED_FOR_THE_GOAL"),
@@ -725,25 +732,100 @@ def test_only_a_proven_mistake_is_kept_as_wrong_mathematics(live_runtime, error_
     assert live_runtime.extract_pending_live_samples() == {"extracted": 0, "diagnostic_only": 0}
 
 
-def test_a_candidate_is_judged_on_problem_structures_it_was_not_taught(live_runtime):
-    from app.simulation.construction.vacl.evaluator import PreregisteredEvaluationPolicy
+@pytest.mark.parametrize("sentence, is_report", [
+    ("Bỏ bước này", True),
+    ("Xóa bước 3.", True),
+    ("Loại bỏ điểm M", True),
+    ("Bỏ đoạn SM đi", True),
+    ("Bỏ bước này vì thừa", True),
+    ("Xóa bước dựng mặt phẳng trung trực (α) vì không cần thiết", True),
+    ("Bỏ bước này vì hình vẽ sai vị trí điểm M", False),
+    ("Xóa bước này vì đề cho SA = 9 chứ không phải 8", False),
+    ("Bỏ điểm M và lấy N là trung điểm của SB", False),
+    ("Bỏ điểm M rồi lấy N là trung điểm của SB", False),
+    ("Bỏ điểm M. Lấy N là trung điểm của SB", False),
+    ("Bỏ điểm M, dùng N là trung điểm của SB", False),
+])
+def test_only_a_bare_request_to_drop_the_step_is_a_redundancy_report(sentence, is_report):
+    from app.simulation.geometry_functions.step_editor import is_step_deletion_request
 
-    missing_foot = range(1, len(CORRECTIONS))  # one lesson on five structures, whichever of them is held out
-    for index in missing_foot:
-        ctx, out = correction(index, actor_id=f"t{index}")
+    assert is_step_deletion_request(sentence) is is_report
+    if not is_report:
+        ctx = _served_plan_context(SHARED_FOOT_PROBLEM, 1)
+        outcome = teacher_edits(ctx, "M_A", sentence)
+        assert extract_98d_preference_samples(ctx, outcome)["preference_samples"] == []
+
+
+NAMES = str.maketrans("ABCS", "NPQM")
+
+
+@pytest.mark.parametrize("other, same", [
+    (SHARED_FOOT_PROBLEM.translate(NAMES).replace("Qho", "Cho"), True),
+    (SHARED_FOOT_PROBLEM.replace("cạnh 2", "cạnh 4").replace("SA = 3", "SA = 6"), True),
+    (SHARED_FOOT_PROBLEM.replace("cạnh 2", "cạnh 2a").replace("SA = 3", "SA = 3a"), True),
+    (SHARED_FOOT_PROBLEM.replace("SA = 3", "SA = 4"), False),
+    (SHARED_FOOT_PROBLEM.replace("từ A đến mặt phẳng (SBC)", "từ B đến mặt phẳng (SAC)"), False),
+])
+def test_a_problem_under_other_names_or_in_another_size_is_the_same_problem(other, same):
+    key = _served_plan_context(SHARED_FOOT_PROBLEM).problem_group_key
+    assert (_served_plan_context(other).problem_group_key == key) is same
+
+
+def _lesson(sample, number: int, problem: str):
+    """`sample` as another lesson: what Model 2 sees of it depends on `number` only."""
+    return replace(sample, sample_id=f"ps_{number}_{problem}", problem_group_key=problem,
+                   preferred_features_98=(float(number), *sample.preferred_features_98[1:]))
+
+
+def test_copies_of_a_lesson_are_never_taught_in_one_problem_and_judged_in_another():
+    from app.simulation.construction.vacl.runtime import _held_out_feedback
+
+    ctx, outcome = correction(1)
+    sample, = extract_98d_preference_samples(ctx, outcome)["preference_samples"]
+    lessons = {n: [_lesson(sample, n, f"problem-{n}-{copy}") for copy in range(10)] for n in range(40)}
+    held = _held_out_feedback([s for copies in lessons.values() for s in copies])
+    ids = [set(group["sample_ids"]) for group in held]
+    assert 2 <= len(held) <= 16
+    assert all(any(group == {s.sample_id for s in copies} for copies in lessons.values()) for group in ids)
+    assert {len(group["preference_pairs"]) for group in held} == {1}  # ten copies are one judgement, not ten
+    # A new lesson does not move the others to the other side
+    more = _held_out_feedback([_lesson(sample, 99, "problem-99"), *(s for copies in lessons.values() for s in copies)])
+    assert [group for group in map(lambda g: set(g["sample_ids"]), more) if "ps_99_problem-99" not in group] == ids
+    # Two lessons on one problem stay together
+    pair = [_lesson(sample, 1000 + n, f"both-{n // 2}") for n in range(60)]
+    assert {len(group["sample_ids"]) for group in _held_out_feedback(pair)} == {2}
+
+
+def test_a_candidate_is_judged_on_lessons_it_was_not_taught(live_runtime, monkeypatch):
+    from app.simulation.construction.vacl import runtime as runtime_mod
+    from app.simulation.construction.vacl.evaluator import PreregisteredEvaluationPolicy, evaluate_champion_vs_challenger
+
+    taught = {index: correction(index, actor_id=f"t{index}") for index in range(1, len(CORRECTIONS))}
+    prisms = {outcome.verified_record.feedback_id for index, (_, outcome) in taught.items() if index in (2, 4)}
+    monkeypatch.setattr(runtime_mod, "_judges_candidates", lambda sample: sample.feedback_id in prisms)
+    for ctx, out in taught.values():
         live_runtime.curator.ingest_feedback_and_samples(
             raw_event=out.raw_event, verified_record=out.verified_record, eligibility_receipt=out.eligibility_receipt,
             preference_samples=extract_98d_preference_samples(ctx, out)["preference_samples"], problem_text=ctx.problem_text)
     cycle = live_runtime.run_improvement_cycle()
     ranking, gates = cycle["eval_receipt"]["preference_ranking_eval"], cycle["eval_receipt"]["learning_gates"]
-    # Four structures teach, the fifth judges: the champion ranks the teacher's way last there, the candidate first
+    # Pyramids teach, prisms judge: the champion ranks the teacher's way last there, the candidate first
     assert (ranking["champion"]["groups"], ranking["champion"]["pair_acc"], ranking["candidate"]["pair_acc"]) == (1, 0.0, 1.0)
-    assert cycle["train_receipt"]["feedback_samples_count"] == len(missing_foot) - 1
-    # One structure is no evidence yet, so the champion stays; enough of them would count
+    assert cycle["train_receipt"]["feedback_samples_count"] == len(taught) - len(prisms)
+    # One lesson is no evidence yet, so the champion stays; enough of them would count
     assert gates["L1_meaningful_gain_on_independent_eval"] is False
     judged = live_runtime.run_improvement_cycle(eval_policy=PreregisteredEvaluationPolicy(min_pref_groups=1))
     assert judged["eval_receipt"]["decision"] == "PROMOTE_ELIGIBLE", judged["eval_receipt"]["rejection_reason"]
     assert judged["promoted_in_isolated_registry"] is False  # only an administrator promotes
+
+    # Whatever else a model gains, it may not rank the teachers' choices worse than the model it replaces
+    independent, regression = runtime_mod._builtin_disjoint_eval_cohorts()
+    better = P.load_policy_artifact(live_runtime.state_dir / "candidates" / judged["train_receipt"]["artifact_path"])
+    worse = evaluate_champion_vs_challenger(
+        champion_policy=better, champion_entry_id="better", candidate_policy=P.load_policy_artifact(REL98_PATH), candidate_entry_id="worse",
+        independent_items=independent, regression_items=regression,
+        independent_preference_groups=runtime_mod._held_out_feedback(live_runtime.curator.list_eligible_samples()))
+    assert worse["learning_gates"]["L6_teachers_choices_ranked_no_worse"] is False
 
 
 def test_pending_live_edits_survive_a_restart_and_withdrawal_removes_them(live_runtime):
@@ -884,6 +966,54 @@ def test_the_same_feedback_is_not_promoted_twice(live_runtime, monkeypatch):
     assert (again["executed"], again["reason"]) == (False, "NO_NEW_FEEDBACK_SINCE_PROMOTION")
 
 
+@pytest.mark.parametrize("damage", ["feedback_store_lost", "model_file_unreadable"])
+def test_a_model_whose_lessons_cannot_be_checked_does_not_stay_active(live_runtime, monkeypatch, damage):
+    _submit_model2_step_edit(live_runtime)
+    _force_gate_open(monkeypatch)
+    assert live_runtime.run_improvement_cycle(epochs=1, allow_promote=True)["promoted_in_isolated_registry"] is True
+    if damage == "feedback_store_lost":
+        with live_runtime.curator._connect() as conn:
+            conn.execute("DELETE FROM training_snapshots")
+            conn.commit()
+    else:
+        Path(live_runtime.registry.status_snapshot()["active"]["artifact_path"]).write_text("{broken", encoding="utf-8")
+    assert live_runtime.run_improvement_cycle(epochs=1)["executed"] is True
+    assert live_runtime.registry.status_snapshot()["active_entry_id"] == "entry_research_baseline_rel98"
+
+
+def test_a_passing_failure_does_not_lose_the_edit_and_a_lasting_one_does_not_come_back_for_ever(live_runtime, monkeypatch):
+    from app.simulation.construction.vacl import runtime as runtime_mod
+
+    def _out_of_memory(*_: Any, **__: Any):
+        raise MemoryError
+
+    for repaired in (True, False):
+        _submit_model2_step_edit(live_runtime, teacher=f"t{repaired}")
+        with monkeypatch.context() as broken:
+            broken.setattr(runtime_mod.DynamicConstructionPlanner, "plan", _out_of_memory)
+            assert live_runtime.extract_pending_live_samples() == {"extracted": 0, "diagnostic_only": 0}
+            if not repaired:
+                assert live_runtime.extract_pending_live_samples() == {"extracted": 0, "diagnostic_only": 1}
+        assert live_runtime.extract_pending_live_samples()["extracted"] == int(repaired)
+
+
+def test_a_source_over_its_limit_leaves_one_note_not_one_per_message(live_runtime):
+    live_runtime.curator.max_events_per_source_window = 2
+    for i in range(8):
+        _submit_model2_step_edit(live_runtime, feedback_id=f"fb_flood_{i}", revision_id=f"rev-flood-{i}")
+    summary = live_runtime.curator.eligible_pool_summary()
+    assert (summary["total_raw_events"], summary["quarantined_count"]) == (2, 1)
+
+
+def test_only_the_last_rejected_models_are_kept_on_disk(live_runtime):
+    from app.simulation.construction.vacl.evaluator import PreregisteredEvaluationPolicy
+
+    _submit_model2_step_edit(live_runtime)
+    for _ in range(4):
+        live_runtime.run_improvement_cycle(epochs=1, eval_policy=PreregisteredEvaluationPolicy(max_retained_rejections=2))
+    assert len(list((live_runtime.state_dir / "candidates").glob("*.json"))) == 2
+
+
 def test_a_model_trained_on_withdrawn_feedback_does_not_stay_active(live_runtime, monkeypatch):
     first = _submit_model2_step_edit(live_runtime)
     _force_gate_open(monkeypatch)
@@ -929,11 +1059,13 @@ def live_api(api, monkeypatch, tmp_path):  # noqa: F811
 
     session = f"vacl-{tmp_path.name}"  # the router remembers cancelled requests of a session in memory
 
-    def edit(text: str, request_id: str, status: int = 200) -> dict[str, Any]:
+    def edit(text: str, request_id: str, status: int = 200, problem: str = LIVE_PROBLEM, target_id: str = "M_S_A") -> dict[str, Any]:
+        scene3d = _served_plan_context(problem, 1).scene3d
+        step = next(s for s in scene3d["formation"]["steps"] if target_id in s["created_ids"])
         sent = teacher.post("/api/simulation/steps/edit", json={
-            "session_id": session, "problem_key": "live", "step_id": "M_S_A", "step_index": 5, "client_request_id": request_id,
-            "previous_instruction": "Lấy M là trung điểm của đoạn SA.", "edited_instruction": text, "target_ids": ["M_S_A"],
-            "problem_text": LIVE_PROBLEM, "scene3d": _served_plan_context(LIVE_PROBLEM, 1).scene3d})
+            "session_id": session, "problem_key": "live", "step_id": target_id, "step_index": step["step_index"],
+            "client_request_id": request_id, "previous_instruction": step["learner_text"], "edited_instruction": text,
+            "target_ids": [target_id], "problem_text": problem, "scene3d": scene3d})
         assert sent.status_code == status, sent.text
         return sent.json()
 
@@ -941,19 +1073,42 @@ def live_api(api, monkeypatch, tmp_path):  # noqa: F811
     reset_vacl_runtime_cache()
 
 
-def test_a_report_of_a_redundant_step_is_learned_until_it_is_rejected(live_api):
+@pytest.mark.parametrize("ending", ["rejected", "cancelled"])
+def test_a_report_of_a_redundant_step_is_learned_until_it_is_withdrawn(live_api, ending):
     from app.simulation.construction.vacl.runtime import get_vacl_runtime
 
-    sent = live_api.edit("Bỏ bước này", "r1", status=422)["vacl_ingestion"]
+    sent = live_api.edit("Bỏ bước này", "r1", 422, SHARED_FOOT_PROBLEM, "M_A")["vacl_ingestion"]
     assert (sent["classification"], sent["training_extraction"]) == ("REDUNDANT_STEP_REPORT", "PENDING")
     cycle = live_api.admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 1})
     assert cycle.status_code == 200, cycle.text
     assert cycle.json()["eligible_feedback_ids"] == [sent["feedback_id"]]
     assert {s.pair_evidence_kind for s in get_vacl_runtime().curator.list_eligible_samples()} == {"VERIFIED_STEP_NOT_NEEDED"}
 
-    assert live_api.admin.post(f"/api/simulation/feedback/{sent['feedback_id']}/approve", json={"approved": False}).status_code == 200
+    if ending == "rejected":
+        withdrawn = live_api.admin.post(f"/api/simulation/feedback/{sent['feedback_id']}/approve", json={"approved": False})
+    else:
+        withdrawn = live_api.teacher.post("/api/simulation/steps/cancel", json={"session_id": live_api.session, "client_request_id": "r1"})
+    assert withdrawn.status_code == 200, withdrawn.text
+    assert not _eligible(get_vacl_runtime(), sent["feedback_id"])  # at once, not at the next cycle
     cycle = live_api.admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 1})
     assert (cycle.status_code, cycle.json()["detail"]) == (422, "NO_ELIGIBLE_PREFERENCE_SAMPLES")
+
+
+def test_a_correction_sent_without_an_edit_session_can_be_withdrawn_by_its_teacher(live_api, api):  # noqa: F811
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.simulation.construction.vacl.runtime import get_vacl_runtime
+
+    sent = live_api.teacher.post("/api/simulation/vacl/feedback/b7b-edit", json={
+        "problem_id": "x1", "problem_text": SHARED_FOOT_PROBLEM, "edited_instruction": CORRECTIONS[1][3],
+        "raw_facts_payload": parse_geometry_problem_locally(SHARED_FOOT_PROBLEM).payload}).json()
+    assert _eligible(get_vacl_runtime(), sent["feedback_id"]), sent
+    other = new_client(api)
+    register(other, email="other@example.test", name="Giáo viên khác", role="teacher", teacher_code="MA-GIAO-VIEN-TEST")
+    withdraw = f"/api/simulation/feedback/{sent['feedback_id']}/approve"
+    assert other.post(withdraw, json={"approved": False}).status_code == 404
+    assert _eligible(get_vacl_runtime(), sent["feedback_id"])
+    assert live_api.teacher.post(withdraw, json={"approved": False}).status_code == 200
+    assert not _eligible(get_vacl_runtime(), sent["feedback_id"])
 
 
 def test_an_edit_replaced_while_its_model_is_evaluated_is_not_promoted(live_api, monkeypatch):

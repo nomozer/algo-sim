@@ -459,11 +459,18 @@ def extract_98d_preference_samples(
         if not unmet or plan_move not in actions:
             return nothing("NO_BRANCHING_DECISION_CONTEXT")
 
-        def builds_it(cand: dict[str, Any]) -> bool:
-            child = _apply(pre_state, ctx.frame, cand, int(pre_state.depth) + 1)
-            return child is not None and _is(wanted, (o.exact_value for oid, o in child.objects.items() if oid not in pre_state.objects))
+        built = {oid: graph.objects[oid].exact_value for m in moves for oid in m.output_objects if oid in graph.objects}
+        step_builds = [built[oid] for i in step_moves for oid in moves[i].output_objects if oid in built]
 
-        options = [i for i, c in enumerate(cands) if actions[i] != plan_move and (removal or builds_it(c))]
+        def is_an_option(cand: dict[str, Any]) -> bool:
+            """Does this move build what the teacher asks for or, without the step, only what the plan builds anyway?"""
+            child = _apply(pre_state, ctx.frame, cand, int(pre_state.depth) + 1)
+            made = [o.exact_value for oid, o in child.objects.items() if oid not in pre_state.objects] if child is not None else []
+            if not removal:
+                return _is(wanted, made)
+            return bool(made) and all(_is(v, built.values()) and not _is(v, step_builds) for v in made)
+
+        options = [i for i, c in enumerate(cands) if actions[i] != plan_move and is_an_option(c)]
         if not options:
             return nothing("STEP_STILL_NEEDED_FOR_THE_GOAL" if removal else "PLANNER_ADMISSION_GAP")
         rollouts = {
@@ -472,10 +479,11 @@ def extract_98d_preference_samples(
         }
         solved = [i for i in options[:12] if rollouts[i].solved]
         if removal:
-            step_builds = [graph.objects[oid].exact_value for i in step_moves for oid in moves[i].output_objects if oid in graph.objects]
             solved = [i for i in solved if not any(_is(value, rollouts[i].built_values) for value in step_builds)]
             if not solved:
                 return nothing("STEP_STILL_NEEDED_FOR_THE_GOAL")
+            if len(solved) > 1:
+                return nothing("SEVERAL_WAYS_WITHOUT_THE_STEP")
         elif not solved:
             return nothing("NO_SOLVED_COUNTERFACTUAL_WITHIN_BUDGET")
         else:
@@ -487,7 +495,7 @@ def extract_98d_preference_samples(
             pre_state, ctx.frame.chart_metric, ctx.goal_specs, unmet, cands,
             state_heuristic=_compute_heuristic(pre_state, ctx.goal_specs), stage_ctx=dict(_STAGE_CTX),
         )
-    # Several moves can build the same object, or do without the step; the plainest of them speaks for the teacher
+    # Several moves can build the object the teacher asks for; the plainest of them speaks for the teacher
     pi, oi = min(solved, key=lambda i: float(rollouts[i].scalar_obj or 0.0)), actions.index(plan_move)
     feats_98 = {i: [float(feats_v5[i][col]) for col in REL98_COLS] for i in (pi, oi)}
     if feats_98[pi] == feats_98[oi]:

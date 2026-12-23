@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import re
 from typing import Any
 import uuid
 
@@ -115,27 +116,37 @@ class VerifiedFeedbackOutcome:
 
 
 def _compute_frame_group_key(frame: InitialGeometryFrame, goal_specs: tuple[GoalSpec, ...]) -> str:
-    """Structural problem-group key invariant to minor phrasing differences."""
-    pts = {k: [str(v.x), str(v.y), str(v.z)] for k, v in sorted(frame.points.items())}
-    pend = [
-        {
-            "op": p.operator_id,
-            "out": p.output_label,
-            "in": p.input_refs,
-            "params": p.params,
-        }
-        for p in frame.pending_constructions
-    ]
-    gks = [{"gk": g.goal_kind, "ops": g.operands, "u": g.length_unit} for g in goal_specs]
-    digest = canonical_sha256(
-        {
-            "metric": frame.chart_metric_strs,
-            "pts": pts,
-            "pending": pend,
-            "goals": gks,
-        }
-    )[:20]
-    return f"vacl_grp:{digest}"
+    """One key for a figure and its question, whatever the points are called, the unit, or the size of the figure."""
+    points, pending = frame.points, frame.pending_constructions
+    marks: dict[Any, list[list[str]]] = {label: [] for label in (*points, *(c.output_label for c in pending))}
+    rest: list[list[str]] = []
+
+    def mark(value: Any, where: list[str]) -> None:
+        """Note on each point what the question and the constructions of the problem use it for."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                mark(item, [*where, str(key)])
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                mark(item, where)
+        else:
+            names = re.findall(r"[A-Za-z]\d*'*", value) if isinstance(value, str) and value not in marks else [value]
+            if names and all(name in marks for name in names):
+                for name in names:
+                    marks[name].append(where)
+            else:
+                rest.append([*where, str(value)])
+
+    for goal in goal_specs:
+        mark(goal.operands, [goal.goal_kind])
+    for made in reversed(pending):
+        mark([made.input_refs, made.params], [made.operator_id, canonical_sha256(sorted(marks[made.output_label]))])
+    span = {(p, q): frame.chart_metric.dot(b - a, b - a) for p, a in points.items() for q, b in points.items()}
+    largest = max(span.values(), default=0) or 1
+    role = {p: canonical_sha256(sorted(marks[p])) for p in points}
+    for _ in range(2):  # a point is known by its own use and by its distances to the others and their use
+        role = {p: canonical_sha256([role[p], sorted([str(span[p, q] / largest), role[q]] for q in points)]) for p in points}
+    return f"vacl_grp:{canonical_sha256([sorted(role.values()), sorted(rest)])[:20]}"
 
 
 def build_edit_context_from_plan_result(
