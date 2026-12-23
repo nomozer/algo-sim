@@ -61,6 +61,49 @@ const NET_CONFIG = {
   notes: null,
 };
 
+describe("a full localStorage (a solved problem weighs up to 200 KB)", () => {
+  /** Same limit as a browser: a write beyond the quota throws and changes nothing. */
+  const smallStorage = (quota: number) => {
+    const s = memoryStorage(), write = s.setItem;
+    s.setItem = (k, v) => {
+      const used = [...s.raw].reduce((n, [key, value]) => n + (key === k ? 0 : key.length + value.length), 0);
+      if (used + k.length + v.length > quota) throw new DOMException("full", "QuotaExceededError");
+      write(k, v);
+    };
+    return s;
+  };
+  const heavy = (n: number) => envelope("network.packet_routing", { ...NET_CONFIG, notes: "x".repeat(200_000) }, `Bài ${n}`);
+  const ids = (s: ReturnType<typeof createHistoryStore>) => s.list().map((x) => x.id);
+
+  for (const [name, quota] of [["the history budget", 5_200_000], ["the browser quota", 1_000_000]] as const) {
+    it(`${name}: the newest problems survive a reload, none is lost before it`, () => {
+      const storage = smallStorage(quota);
+      const store = createHistoryStore(storage);
+      const added = Array.from({ length: HISTORY_MAX_ITEMS }, (_, i) => store.record(heavy(i), `đề ${i}`, `bai-${i}`).id);
+      expect(ids(store)).toEqual([...added].reverse());
+      const reloaded = ids(createHistoryStore(storage));
+      expect(reloaded.length).toBeGreaterThan(3);
+      expect(reloaded).toEqual([...added].reverse().slice(0, reloaded.length));
+      expect(() => storage.setItem("algosim.draft.v1", "đề đang gõ")).not.toThrow();
+    });
+  }
+
+  it("the list of the server replaces a full local one: its newest problem is kept, removed ones are gone", () => {
+    const storage = smallStorage(5_200_000);
+    const store = createHistoryStore(storage);
+    for (let i = 0; i < HISTORY_MAX_ITEMS; i++) store.record(heavy(i), `đề ${i}`, `cu-${i}`);
+    const other = createHistoryStore(memoryStorage());
+    for (let i = 0; i < HISTORY_MAX_ITEMS; i++) other.record(heavy(i), `đề ${i}`, `moi-${i}`);
+    store.replaceAll?.(other.list());
+    expect(ids(store)).toEqual(ids(other));
+    expect(ids(createHistoryStore(storage))[0]).toBe(`moi-${HISTORY_MAX_ITEMS - 1}`);
+    store.remove("moi-0");
+    expect(ids(store)).not.toContain("moi-0");
+    store.clear();
+    expect(ids(store)).toEqual([]);
+  });
+});
+
 describe("record + list", () => {
   it("(11) mô phỏng validate thành công → tạo history item đủ trường", () => {
     const store = createHistoryStore(fakeStorage());

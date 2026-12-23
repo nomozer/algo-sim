@@ -15,8 +15,9 @@ import { hybridViewCua, kiemHybridView, KHOA_HYBRID_VIEW } from "../simulations/
  * - localStorage (cho phiên khách / bộ đệm cục bộ); đồng bộ `/api/history` khi
  *   đã đăng nhập; node/SSR → shim in-memory.
  * - Schema CÓ VERSION; entry hỏng / version lạ bị bỏ qua êm (không ném).
- * - Tối đa HISTORY_MAX_ITEMS = 30 (≈ nhiều tuần học; mỗi envelope vài KB nên
- *   xa giới hạn ~5MB của localStorage) — evict item xem lâu nhất.
+ * - Tối đa HISTORY_MAX_ITEMS = 30 — evict item xem lâu nhất. Một bài nặng tới 200 KB nên 30 bài có thể vượt giới hạn
+ *   ~5 triệu ký tự của localStorage: quá HISTORY_MAX_CHARS thì bài xem lâu nhất chỉ còn trong bộ nhớ của trang (đã
+ *   đăng nhập thì máy chủ vẫn giữ), bài vừa mở luôn được ghi.
  * - MỖI BẢN GHI MỘT KHOÁ (`algosim.history.v1:<id>`, từ 2026-11-06): hai tab cùng origin thấy localStorage của nhau
  *   TRỄ (mỗi renderer Chromium giữ bản sao, đồng bộ bất đồng bộ), nên đọc-sửa-ghi cả danh sách trong MỘT khoá làm
  *   mất bản ghi của tab kia (đo thật: run axo-hybrid4-final-premerge-hardening, two-tab). Khoá riêng ⇒ hai tab không
@@ -41,6 +42,8 @@ import { hybridViewCua, kiemHybridView, KHOA_HYBRID_VIEW } from "../simulations/
  */
 export const HISTORY_SCHEMA_VERSION = 2;
 export const HISTORY_MAX_ITEMS = 30;
+/** Leaves room for the other keys (draft, open tabs): one origin gets about 5 million characters. */
+const HISTORY_MAX_CHARS = 4_000_000;
 /** Khoá cũ: cả danh sách trong một mảng JSON — chỉ còn để chuyển sang khoá từng bản ghi. */
 const LEGACY_KEY = "algosim.history.v1";
 /** Khoá của MỘT bản ghi: tiền tố + `id`. */
@@ -333,6 +336,8 @@ function getSessionStorageSafe(): StorageLike | null {
 export function createHistoryStore(storage: StorageLike | null): HistoryStore {
   /** khoá → (chuỗi đã đọc, bản ghi đã kiểm) — chỉ parse lại khoá có chuỗi đổi. */
   const cache = new Map<string, { raw: string; item: HistoryItem | null }>();
+  /** khoá → bản ghi không còn chỗ trong localStorage, chỉ giữ cho trang đang mở. */
+  const spilled = new Map<string, string>();
 
   function readMetaMap(): Record<string, ProblemLocalMeta> {
     if (!storage) return {};
@@ -617,6 +622,50 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
     s.removeItem(LEGACY_KEY);
   }
 
+  function rawOf(key: string): string | null {
+    return storage?.getItem(key) ?? spilled.get(key) ?? null;
+  }
+
+  function parsed(key: string, raw: string): HistoryItem | null {
+    let c = cache.get(key);
+    if (!c || c.raw !== raw) {
+      c = { raw, item: parseItem(raw) };
+      cache.set(key, c);
+    }
+    return c.item;
+  }
+
+  /** Writes one record; when there is no room, the records viewed longer ago make way for it. */
+  function save(s: StorageLike, key: string, raw: string, viewedAt: number): void {
+    const written = (): boolean => {
+      try {
+        s.setItem(key, raw);
+        spilled.delete(key);
+        return true;
+      } catch {
+        return false; // full or blocked
+      }
+    };
+    if (s.getItem(key) !== null && written()) return; // same record again (a step, a new name): its size hardly changes
+    const others = itemKeys(s)
+      .filter((k) => k !== key)
+      .map((k) => ({ k, text: s.getItem(k) ?? "" }))
+      .map(({ k, text }) => ({ k, text, at: parsed(k, text)?.lastViewedAt ?? 0 }))
+      .sort((a, b) => a.at - b.at);
+    let room = HISTORY_MAX_CHARS - raw.length - others.reduce((n, o) => n + o.text.length, 0);
+    while (room < 0 || !written()) {
+      const oldest = others.shift();
+      if (!oldest || oldest.at >= viewedAt) {
+        s.removeItem(key);
+        spilled.set(key, raw);
+        return;
+      }
+      s.removeItem(oldest.k);
+      spilled.set(oldest.k, oldest.text);
+      room += oldest.text.length;
+    }
+  }
+
   function read(): HistoryItem[] {
     if (!storage) return [];
     try {
@@ -624,17 +673,13 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
       const metaMap = readMetaMap();
       const items: HistoryItem[] = [];
       const seen = new Set<string>();
-      for (const k of itemKeys(storage)) {
-        const raw = storage.getItem(k);
+      for (const k of new Set([...itemKeys(storage), ...spilled.keys()])) {
+        const raw = rawOf(k);
         if (raw === null) continue;
         seen.add(k);
-        let c = cache.get(k);
-        if (!c || c.raw !== raw) {
-          c = { raw, item: parseItem(raw) };
-          cache.set(k, c);
-        }
-        if (c.item) {
-          items.push(applyMetaToItem({ ...c.item }, metaMap[c.item.id]));
+        const item = parsed(k, raw);
+        if (item) {
+          items.push(applyMetaToItem({ ...item }, metaMap[item.id]));
         }
       }
       for (const k of [...cache.keys()]) if (!seen.has(k)) cache.delete(k);
@@ -647,7 +692,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
   function readOne(id: string): HistoryItem | null {
     if (!storage) return null;
     try {
-      const raw = storage.getItem(HISTORY_ITEM_KEY_PREFIX + id);
+      const raw = rawOf(HISTORY_ITEM_KEY_PREFIX + id);
       const item = raw === null ? null : parseItem(raw);
       if (!item) return null;
       const metaMap = readMetaMap();
@@ -679,13 +724,14 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
         ...(item.refreshEligible !== undefined ? { refreshEligible: item.refreshEligible } : {}),
         ...(item.protectedReason !== undefined ? { protectedReason: item.protectedReason } : {}),
       };
-      storage.setItem(HISTORY_ITEM_KEY_PREFIX + item.id, JSON.stringify(persisted));
+      save(storage, HISTORY_ITEM_KEY_PREFIX + item.id, JSON.stringify(persisted), item.lastViewedAt);
     } catch {
-      /* storage đầy/bị chặn → lịch sử là tiện ích, không được phá app */
+      /* storage bị chặn → lịch sử là tiện ích, không được phá app */
     }
   }
 
   function drop(id: string): void {
+    spilled.delete(HISTORY_ITEM_KEY_PREFIX + id);
     if (!storage) return;
     try {
       storage.removeItem(HISTORY_ITEM_KEY_PREFIX + id);
@@ -995,14 +1041,15 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
         }
       }
       cache.clear();
+      spilled.clear();
     },
 
     replaceAll(items) {
       const metaMap = readMetaMap();
       const keep = items.slice(0, HISTORY_MAX_ITEMS).map((it) => applyMetaToItem(it, metaMap[it.id]));
       const ids = new Set(keep.map((x) => x.id));
-      for (const it of keep) put(it);
       for (const old of read()) if (!ids.has(old.id)) drop(old.id);
+      for (const it of keep.sort((a, b) => b.lastViewedAt - a.lastViewedAt)) put(it);
     },
   };
 }
