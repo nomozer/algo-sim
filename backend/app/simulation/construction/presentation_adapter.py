@@ -9274,7 +9274,7 @@ def compile_proof_graph_to_scene3d(
         "chart_metric": [list(r) for r in frame.chart_metric_strs],
         "length_unit": eff_unit,
     }
-    spell = vertex_name_speller(frame, all_names)
+    spell = vertex_name_speller(frame, all_names, scene3d["objects"])
     _apply_learner_names(scene3d, all_names, spell)
     construction_continuity.enrich_construction_continuity(scene3d)
     # Re-apply learner names AFTER enrich_construction_continuity so step_summary.what/result/inputs never retain raw tokens
@@ -10248,7 +10248,7 @@ def compile_multiplan_scene3d_bundle(
     *,
     deduplicate_isomorphic: bool = False,
 ) -> dict[str, Any]:
-    """Build multi-plan Scene3D response payload ready for `Scene3DExplorer.tsx` consumption."""
+    """Build multi-plan Scene3D response payload for the 3D workspace."""
     plan_payloads = []
     seen_method_labels: set[str] = set()
     base_plan = plans[0] if plans else None

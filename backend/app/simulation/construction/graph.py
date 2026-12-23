@@ -920,12 +920,15 @@ _VERTEX_RUN = re.compile(r"(?<![\w'′∠])((?:[A-Z](?:['′]|[₀-₉]+)?){2,})
 _VERTEX = re.compile(r"[A-Z](?:['′]|[₀-₉]+)?")
 
 
-def vertex_name_speller(frame: Any, names: dict[str, str]) -> Callable[[str], str]:
+def vertex_name_speller(frame: Any, names: dict[str, str], objects: Iterable[dict[str, Any]] = ()) -> Callable[[str], str]:
     """One spelling per edge and face of the given solid: apex first (SD, (SAD)), else unprimed and alphabetical (AA', AD).
 
-    A spelling the problem itself uses wins. Angles (∠SBA), rays ("hai tia BS và BA") and polygon names keep their order.
+    A radius of a ball in the scene's `objects` keeps its centre first (IS). A spelling the problem itself uses wins.
+    Angles (∠SBA), rays ("hai tia BS và BA") and polygon names keep their order.
     """
-    pts, text = frame.points, str(getattr(frame, "problem_text", "") or "")
+    pts, text, objects = frame.points, str(getattr(frame, "problem_text", "") or ""), list(objects)
+    balls = [o.get("anchor") for o in objects if o.get("curved_kind") == "ball"]
+    centres = {names.get(o["id"], o["id"]) for o in objects if o.get("xyz") and o["xyz"] in balls}
     sym_at = {v: names.get(pid, pid) for pid, v in sorted(pts.items(), reverse=True)}
     poly, apex, verts = frame.polyhedron, None, set()
     if poly is not None and poly.vertices:
@@ -942,7 +945,7 @@ def vertex_name_speller(frame: Any, names: dict[str, str]) -> Callable[[str], st
     def _spell(m: re.Match[str]) -> str:
         run, vs = m.group(1), _VERTEX.findall(m.group(1))
         in_plane = m.string[m.start() - 1:m.start()] == "(" and m.string[m.end():m.end() + 1] == ")"
-        if not (set(vs) <= verts or (len(vs) == 2 and apex in vs)) or len(set(vs)) != len(vs) or run.replace("′", "'") in stated:
+        if not (set(vs) <= verts or (len(vs) == 2 and apex in vs and not centres & set(vs))) or len(set(vs)) != len(vs) or run.replace("′", "'") in stated:
             return run
         if len(vs) == 2:
             return run if re.search(r"tia (?:\S+ và )?$", m.string[:m.start()]) else "".join(sorted(vs, key=order))
