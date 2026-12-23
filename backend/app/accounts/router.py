@@ -32,6 +32,7 @@ from typing import Any, Literal
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 import logging
 import uuid
@@ -1718,7 +1719,8 @@ def list_learning_history(caller: Caller = Depends(get_caller)):
     protected_keys = batch_protected_teacher_history_keys(
         caller.db, user.id, [r.history_key for r in rows]
     )
-    return {
+    # Up to 30 whole problems (several MB of plain JSON): FastAPI's own conversion would copy all of it on the event loop.
+    return JSONResponse({
         "items": [
             _history_public(
                 r,
@@ -1732,7 +1734,7 @@ def list_learning_history(caller: Caller = Depends(get_caller)):
             )
             for r in rows
         ]
-    }
+    })
 
 
 @router.post("/history")

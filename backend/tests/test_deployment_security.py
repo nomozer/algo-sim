@@ -730,5 +730,6 @@ def test_nginx_forwards_what_the_backend_needs_and_lets_its_largest_upload_throu
     assert int(re.search(r"client_max_body_size (\d+)m;", conf).group(1)) * 1024 * 1024 >= largest
     assert "X-Forwarded-Proto https;" in conf and "X-Forwarded-For $proxy_add_x_forwarded_for;" in conf
     assert "ssl_protocols TLSv1.2 TLSv1.3;" in conf and "return 301 https://" in conf
+    assert "gzip on;" in conf and "gzip_types application/json;" in conf and "gzip_proxied any;" in conf
 
 
