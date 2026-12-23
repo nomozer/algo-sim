@@ -1,3 +1,4 @@
+import { loadSignal } from "./load-signal";
 import type { SimulationEnvelope, VisualMode } from "../simulations/types";
 import { hopLeScene3D, normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
 export { normalizeCylinderEnvelopeTitle };
@@ -1174,7 +1175,7 @@ export async function fetchServerHistoryWithStatus(
   signal?: AbortSignal,
 ): Promise<ServerHistoryFetchResult> {
   try {
-    const r = await fetch("/api/history", { credentials: "include", signal });
+    const r = await fetch("/api/history", { credentials: "include", signal: loadSignal(signal) });
     if (!r.ok) {
       return { ok: false, status: r.status };
     }

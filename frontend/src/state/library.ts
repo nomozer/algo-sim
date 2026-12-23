@@ -1,3 +1,4 @@
+import { loadSignal } from "./load-signal";
 import { create } from "zustand";
 import {
   resolveSampleMetaByRouteToken,
@@ -346,7 +347,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         const res = await fetch("/api/library/saved?limit=200&offset=0", {
           method: "GET",
           credentials: "include",
-          ...(ctrl ? { signal: ctrl.signal } : {}),
+          signal: loadSignal(ctrl?.signal),
         });
         if (isStale()) {
           cancelResponseBody(res);
@@ -380,7 +381,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           });
           return;
         }
-        if (!res.ok) {
+        // A reply without a list (a proxy's HTML page, say) is a failure, not an empty library.
+        if (!res.ok || !Array.isArray(body?.items)) {
           set({
             status: "error",
             hasFetched: true,
@@ -389,7 +391,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           });
           return;
         }
-        const nextItems = Array.isArray(body?.items) ? (body.items as SavedSimulationItem[]) : [];
+        const nextItems = body.items as SavedSimulationItem[];
         const nextIdSet = new Set(nextItems.map((it) => it.id));
         for (const prev of get().items) {
           if (!nextIdSet.has(prev.id)) {
@@ -716,6 +718,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
       const res = await fetch(`/api/library/saved/${savedId}/open`, {
         method: "GET",
         credentials: "include",
+        signal: loadSignal(),
       });
       if (isStale()) {
         return { ok: false, status: "error", errorMessage: "Phiên đăng nhập đã thay đổi." };

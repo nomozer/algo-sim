@@ -1,3 +1,4 @@
+import { loadSignal } from "./load-signal";
 import { canonicalSlugForSampleId } from "../data/sample-catalog-meta";
 import type { VerifiedAlternativePlan } from "../simulations/domains/geometry/construction-plan-bundle";
 import type { HybridPreviewView } from "../simulations/domains/geometry/hybrid-preview-adapter";
@@ -326,6 +327,7 @@ export async function fetchPublicSharedSnapshot(
       method: "GET",
       credentials: "omit",
       cache: "no-store",
+      signal: loadSignal(),
     });
     const parsed = await parseJsonOrUnavailable<PublicSharedSimulationRecord & Record<string, unknown>>(res);
     if ("unavailable" in parsed) {

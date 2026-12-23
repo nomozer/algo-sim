@@ -1,3 +1,4 @@
+import { loadSignal } from "../state/load-signal";
 import { BRAND_NAME, brandExportFilename } from "../branding";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -1373,7 +1374,7 @@ export function AdminWorkspaceView({
     try {
       const r = await fetch("/api/admin/overview", {
         credentials: "include",
-        signal: controller.signal,
+        signal: loadSignal(controller.signal),
       });
       if (r.status === 401 || r.status === 403) {
         setOverviewError(

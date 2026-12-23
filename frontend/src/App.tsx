@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { loadSignal } from "./state/load-signal";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   AxoErrorExperience,
@@ -140,7 +141,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         method: "GET",
-        signal: AbortSignal.timeout?.(15_000), // a server that never answers must not hold back what waits for the session
+        signal: loadSignal(), // a server that never answers must not hold back what waits for the session
       });
       if (seq !== authReconcileSeq) return;
       if (res.status === 401 || res.status === 403) {
@@ -153,6 +154,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
             trialsLeft: null,
           },
           resolved: true,
+          unreachable: false,
           lastVerificationStatus: null,
           error: null,
         });
@@ -167,7 +169,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
       }
       if (!res.ok) {
         if (!useAuthStore.getState().resolved) {
-          useAuthStore.setState({ resolved: true });
+          useAuthStore.setState({ resolved: true, unreachable: true });
         }
         return;
       }
@@ -178,7 +180,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
       if (seq !== authReconcileSeq) return;
       if (!body || typeof body !== "object") {
         if (!useAuthStore.getState().resolved) {
-          useAuthStore.setState({ resolved: true });
+          useAuthStore.setState({ resolved: true, unreachable: true });
         }
         return;
       }
@@ -195,11 +197,12 @@ export async function reconcileAuthSession(force = false): Promise<void> {
               }
             : (body.entitlement ?? prev.entitlement),
         resolved: true,
+        unreachable: false,
         ...(nextUser === null ? { lastVerificationStatus: null } : {}),
       }));
     } catch {
       if (seq === authReconcileSeq && !useAuthStore.getState().resolved) {
-        useAuthStore.setState({ resolved: true });
+        useAuthStore.setState({ resolved: true, unreachable: true });
       }
     } finally {
       settled = true;

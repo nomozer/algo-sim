@@ -76,6 +76,8 @@ interface AuthState {
   entitlement: Entitlement;
   /** Đã hỏi máy chủ xong chưa — trước đó KHÔNG được vẽ "chưa đăng nhập". */
   resolved: boolean;
+  /** The last question about the session got no usable answer: `user: null` then means "not known", not "guest". */
+  unreachable: boolean;
   busy: boolean;
   error: string | null;
   /** Cửa đăng nhập/đăng ký đang mở ở chế độ nào. `null` = đóng. */
@@ -224,6 +226,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   entitlement: UNKNOWN,
   resolved: false,
+  unreachable: false,
   busy: false,
   error: null,
   lastVerificationStatus: null,
@@ -232,7 +235,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const res = await fetchWithTimeout("/api/auth/me", { ...OPTS, method: "GET" });
       if (!res) {
-        set({ resolved: true });
+        set({ resolved: true, unreachable: true });
         return;
       }
       if (res.status === 401 || res.status === 403) {
@@ -241,17 +244,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           user: null,
           entitlement: UNKNOWN,
           resolved: true,
+          unreachable: false,
           lastVerificationStatus: null,
         });
         return;
       }
       if (!res.ok) {
-        set({ resolved: true });
+        set({ resolved: true, unreachable: true });
         return;
       }
       const body = await safeReadJsonObject(res);
       if (!body) {
-        set({ resolved: true });
+        set({ resolved: true, unreachable: true });
         return;
       }
       const nextUser =
@@ -266,12 +270,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         user: nextUser,
         entitlement: nextEntitlement,
         resolved: true,
+        unreachable: false,
         ...(nextUser === null ? { lastVerificationStatus: null } : {}),
       });
     } catch {
       /* Máy chủ không trả lời: giữ nguyên thứ đang biết và đánh dấu đã hỏi.
          KHÔNG tự đăng xuất người dùng vì một lần mất mạng (`§33`). */
-      set({ resolved: true });
+      set({ resolved: true, unreachable: true });
     }
   },
 

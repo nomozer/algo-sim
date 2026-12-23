@@ -1,3 +1,4 @@
+import { loadSignal } from "../state/load-signal";
 import type { AnalysisUnsupported } from "../core/types";
 import { HYBRID_SIMULATION_SCHEMA, docPhanHoiHybrid } from "../simulations/domains/geometry/hybrid-preview-adapter";
 import type { SimulationEnvelope } from "../simulations/types";
@@ -444,7 +445,7 @@ export async function fetchHealth(
   }
   const pending: Promise<ServerHealth | null> = (async (): Promise<ServerHealth | null> => {
     try {
-      const res = await fetch("/api/health", { credentials: "include" });
+      const res = await fetch("/api/health", { credentials: "include", signal: loadSignal() });
       if (!res.ok) {
         cachedHealthValue = null;
         cachedHealthExpiresAt = 0;

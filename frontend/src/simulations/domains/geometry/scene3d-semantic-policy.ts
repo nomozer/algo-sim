@@ -8755,8 +8755,8 @@ export function verifySceneMathematicalConsistency(
         if (depObj && depObj.authoritative === false) {
           contradictions.push({
             objectId: obj.id,
-            title: "Vi phạm ranh giới đối tượng phụ không thẩm quyền",
-            explanation: `Đối tượng chính thống ${shortSym(obj) || obj.label} không được phụ thuộc ngược vào đối tượng phụ giải thích ${shortSym(depObj) || depObj.label} (authoritative: false).`,
+            title: "Chưa thể hiển thị hình này",
+            explanation: `${shortSym(obj) || obj.label} của đề đang dựa vào ${shortSym(depObj) || depObj.label}, một đối tượng chỉ dùng để giải thích. Hãy dựng lại bài toán.`,
           });
           break;
         }
