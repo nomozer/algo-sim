@@ -770,6 +770,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
 registerAuthPresenceChecker(() => useAuthStore.getState().user !== null);
 
+/** Settles once `/api/auth/me` has answered (or failed): from then on `user === null` really means a guest. */
+export function whenSessionKnown(): Promise<void> {
+  if (useAuthStore.getState().resolved) return Promise.resolve();
+  return new Promise((done) => {
+    const off = useAuthStore.subscribe((s) => {
+      if (!s.resolved) return;
+      off();
+      done();
+    });
+  });
+}
+
 const EDIT_DENIED_STATUSES = new Set([
   "suspended",
   "pending_activation",

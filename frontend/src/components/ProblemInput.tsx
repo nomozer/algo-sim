@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useStat
 import { useAppStore } from "../state/store";
 import { BRAND_NAME, displayBrand } from "../branding";
 import { prefetchSimulationWorkspaceChunks } from "../utils/simulation-prefetch";
-import { useAuthStore } from "../state/auth";
+import { useAuthStore, whenSessionKnown } from "../state/auth";
 import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 import {
   registerDraftAttachmentsClearHandler,
@@ -417,6 +417,8 @@ export interface RunComposerSubmitOptions {
   canSubmit: boolean;
   lockRef: { current: boolean };
   abortRef?: { current: AbortController | null };
+  /** Resolves when the account behind this send is known. */
+  sessionReady?: Promise<void>;
   requestIdRef?: { current: string | null };
   extractedBatchRef?: { current: string | null };
   problemText: string;
@@ -603,6 +605,7 @@ export async function runComposerSubmit({
   canSubmit,
   lockRef,
   abortRef,
+  sessionReady,
   requestIdRef,
   extractedBatchRef,
   problemText,
@@ -654,6 +657,18 @@ export async function runComposerSubmit({
 
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   if (abortRef) abortRef.current = ctl;
+  if (sessionReady) {
+    // Before the session is known everyone looks like a guest: sent now, the request would be dropped as soon as the account appears.
+    useAppStore.getState().setAnalyzing(true);
+    await sessionReady;
+    if (ctl?.signal.aborted) {
+      if (!abortRef || abortRef.current === ctl) {
+        useAppStore.getState().setAnalyzing(false);
+        lockRef.current = false;
+      }
+      return;
+    }
+  }
   const submitUserId = useAuthStore.getState().user?.id ?? null;
   const isStaleAuthOwner = () => (useAuthStore.getState().user?.id ?? null) !== submitUserId;
   const unsubAuthOwner = useAuthStore.subscribe((st) => {
@@ -1880,6 +1895,7 @@ export function ProblemInput({
       canSubmit: Boolean(opts?.overridePreparedText) || canSubmit,
       lockRef: submittingRef,
       abortRef: analyzeAbortRef,
+      sessionReady: whenSessionKnown(),
       requestIdRef: activePrepareRequestIdRef,
       extractedBatchRef,
       problemText,
