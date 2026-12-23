@@ -25,7 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.exc import IntegrityError, OperationalError
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.persistence.db import (
     SessionLocal,
@@ -2048,14 +2048,17 @@ async def _analyze_hybrid_route(
             if plan.cache_key is not None and response["route_d"]["status"] == "SERVED":
                 if _dynamic_construction_deferred(response):
                     return ("served_deferred", response, None)
-                with record_stage("S13_cache_store"):
+                def _store_result() -> None:
                     with SessionLocal() as session:
                         try:
                             _store_route_d(session, plan.cache_key, text, response)
                             bump_metric(session, "compose_new_count")
                             session.commit()
-                        except (IntegrityError, OperationalError):  # the answer is already verified: a missed cache write must not lose it
+                        except SQLAlchemyError:  # the answer is already verified: a missed cache write must not lose it
                             session.rollback()
+
+                with record_stage("S13_cache_store"):
+                    await run_in_threadpool(_store_result)  # may wait for a lock
                 return ("served", response, None)
             return ("refused", response, None)
 
