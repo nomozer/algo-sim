@@ -13,8 +13,7 @@ Covers all 8 required Phase B4 scenarios across isolated SQLite and real Postgre
 7. Repeated `migration_preflight --startup && alembic upgrade head` / simulated restart idempotence.
 8. Unapproved destructive migrations (`op.drop_table`, `drop_column`, `DROP TABLE`, `TRUNCATE`, `DELETE`)
    and destructive downgrades blocked by preflight (`exit 23`) and online `alembic/env.py`.
-9. Phase C entrypoints: `seed_classroom_fixture.py` (clean exit/no ImportError) and
-   `seed_demo_accounts.py` (0 legacy tables created; refuses mutation when Classroom rows exist).
+9. `seed_demo_accounts.py` entrypoint (0 legacy tables created; refuses mutation when Classroom rows exist).
 """
 from __future__ import annotations
 
@@ -34,7 +33,6 @@ from tests.test_postgres_integration import _alembic as _pg_repo_alembic, pg_con
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PREFLIGHT_SCRIPT = BACKEND_DIR / "alembic" / "migration_preflight.py"
-SEED_CLASSROOM_SCRIPT = BACKEND_DIR / "scripts" / "seed_classroom_fixture.py"
 SEED_DEMO_SCRIPT = BACKEND_DIR / "scripts" / "seed_demo_accounts.py"
 
 LEGACY_TABLES = ("classrooms", "class_memberships", "assignments", "practice_sessions", "classroom_sessions")
@@ -373,33 +371,7 @@ def test_b4_8b_destructive_downgrade_on_populated_table_blocked_when_guarded(tmp
     eng.dispose()
 
 
-# ── Phase C Entrypoints: seed_classroom_fixture & seed_demo_accounts ───────────
-
-
-def test_phase_c_retired_seed_classroom_fixture_has_zero_importerror_and_touch_zero_db(tmp_path: Path):
-    r_help = subprocess.run(
-        [sys.executable, str(SEED_CLASSROOM_SCRIPT), "--help"],
-        cwd=BACKEND_DIR,
-        capture_output=True,
-        text=True,
-    )
-    assert r_help.returncode == 0, r_help.stderr
-
-    isolated_db = tmp_path / "should_not_exist.db"
-    env = {**os.environ, "DATABASE_URL": f"sqlite:///{isolated_db.as_posix()}"}
-    r_json = subprocess.run(
-        [sys.executable, "-X", "utf8", str(SEED_CLASSROOM_SCRIPT), "--json"],
-        cwd=BACKEND_DIR,
-        env=env,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
-    assert r_json.returncode == 2
-    payload = json.loads(r_json.stdout)
-    assert payload["status"] == "CLASSROOM_FEATURE_RETIRED"
-    assert payload["legacy_tables_untouched"] is True
-    assert not isolated_db.exists()
+# ── Phase C Entrypoints: seed_demo_accounts ───────────
 
 
 def test_phase_c_seed_demo_accounts_creates_zero_legacy_tables_and_refuses_populated_classroom_db(tmp_path: Path):

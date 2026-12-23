@@ -372,8 +372,8 @@ SECTION_FILL_THRESHOLDS = {"T_ON": 20, "T_ON_MIN": 12, "T_OFF": 3, "margin_px": 
   ΔE76 6.6–9.0; tô vẽ SAU CÙNG ở 0.45 cho ≥ 31.9. Ngưỡng nhận biết ≈ 2.3: `T_ON_MIN` ≈ 5×,
   `T_ON` ≈ 9×; `T_OFF` ≈ 1.3× để chịu nhiễu khử răng cưa bên trong mẫu.
 - Không bao giờ chỉnh theo ảnh sản phẩm: sản phẩm trượt ⇒ đổi hằng độ đục của sản phẩm,
-  không đổi ngưỡng. Khoá: test node đối chiếu `NGUONG_TO_THIET_DIEN` trong
-  `compiler-scene-replay-lib.mjs` với dòng trên.
+  không đổi ngưỡng. Bộ đo cũ của ngưỡng này (`compiler-scene-replay-lib.mjs`) gỡ ngày 2026-12-23
+  cùng khung mô phỏng mà nó điều khiển; bản cuối ở commit `af1d81d0c`.
 
 > **Đính chính 2026-10-03 (W15 Task 10, đo ở trình duyệt).** Mô hình phối màu ở trên giả định
 > phần tô ĐƯỢC VẼ. Lượt trình duyệt có thẩm quyền đầu tiên (`c1638891`) đo ΔE = 0 ở mọi mẫu.

@@ -1511,7 +1511,7 @@ def test_svpr_finalization_vertex_renamed_and_multimethod_variants() -> None:
 
 
 def test_svpr_aux_plane_on_solid_face_and_edge_line_ref_lifecycle() -> None:
-    """SVPR Step 1b (revised under RULES §5.11): the auxiliary plane of the perpendicular-face method coincides with the
+    """SVPR Step 1b (revised under RULES §5.2): the auxiliary plane of the perpendicular-face method coincides with the
     solid face (SAD), so the face itself is named ("Xét mặt …") and no extra AUXILIARY_PLANE sheet is drawn over it;
     newly constructed goal witnesses still precede background face_plane_ref entries in step focus_ids."""
     from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle

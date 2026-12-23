@@ -2,15 +2,14 @@
 """Exact-kernel derivation of `base_right_angles`, `equal_segment_marks`, and
 `certified_given_dimensions` for prebuilt `Scene3D` payloads.
 
-Kept under `app.simulation.geometry` (never inside `semantic_program/scene3d.py`)
-so `scene3d.py` preserves its zero-geometry-import architectural boundary.
+Build-time only: used by `build_advanced_geometry_samples.py` to prepare the shipped sample payloads.
 """
 from __future__ import annotations
 
 from fractions import Fraction
 from typing import Any
 
-from .exact import Vec3
+from app.simulation.geometry.exact import Vec3
 
 
 def enrich_scene3d_symbols_and_givens(

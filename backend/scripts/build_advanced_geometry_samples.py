@@ -46,12 +46,10 @@ from app.simulation.semantic_program.request_contract import (  # noqa: E402
     PyramidTopologySpec,
     RequestContract,
 )
-from app.simulation.geometry.scene_symbol_enrichment import (  # noqa: E402
-    enrich_scene3d_symbols_and_givens,
-)
 from app.simulation.semantic_program.scene3d import build_scene3d  # noqa: E402
 from app.simulation.semantic_program.simulation_state import build_simulation_state  # noqa: E402
 from app.simulation.semantic_program.structured_relations import GeometricRelation  # noqa: E402
+from scripts.scene_symbol_enrichment import enrich_scene3d_symbols_and_givens  # noqa: E402
 
 RA = REPO_DIR / "frontend" / "src" / "data" / "advanced-geometry-samples.json"
 

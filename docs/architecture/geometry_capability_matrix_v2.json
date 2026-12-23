@@ -78,7 +78,7 @@
     {
       "id": "L13",
       "name": "interaction",
-      "authority": "Scene3DExplorer (select, scrub, isolate, explode); interaction = select and scrub, never drag (#31)"
+      "authority": "AxoWorkspaceV62 (select, scrub, isolate, explode); interaction = select and scrub, never drag (#31)"
     },
     {
       "id": "L14",

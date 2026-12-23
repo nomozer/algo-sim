@@ -42,8 +42,6 @@ from tests.test_pre_merge_risk_closure import (
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-SEED_CLASSROOM_SCRIPT = BACKEND_DIR / "scripts" / "seed_classroom_fixture.py"
-ACCEPT_LIVE_CLASSROOM_SCRIPT = REPO_ROOT / "frontend" / "scripts" / "accept-live-classroom.mjs"
 
 # Exhaustive 18 retired Classroom / Live Session HTTP endpoints under V1 Option B
 RETIRED_CLASSROOM_ENDPOINTS: tuple[tuple[str, str, dict | None], ...] = (
@@ -118,51 +116,6 @@ def test_option_b_all_18_classroom_endpoints_404_and_zero_openapi_leaks(api):  #
             resp = client.request(method, path, json=payload)
             assert resp.status_code == 404, f"{role_name} {method} {path} returned {resp.status_code}: {resp.text}"
             assert resp.json() == {"detail": "Not Found"}, f"{role_name} {method} {path} body={resp.text}"
-
-
-def test_option_b_retired_cli_scripts_fail_closed():
-    """Retired Classroom scripts exit 0 on --help and fail closed (exit 2) without mutating DBs or docs."""
-    py_help = subprocess.run(
-        [sys.executable, "-X", "utf8", str(SEED_CLASSROOM_SCRIPT), "--help"],
-        cwd=BACKEND_DIR,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    assert py_help.returncode == 0
-
-    py_json = subprocess.run(
-        [sys.executable, "-X", "utf8", str(SEED_CLASSROOM_SCRIPT), "--json"],
-        cwd=BACKEND_DIR,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    assert py_json.returncode == 2
-    assert json.loads(py_json.stdout)["status"] == "CLASSROOM_FEATURE_RETIRED"
-
-    node_help = subprocess.run(
-        ["node", str(ACCEPT_LIVE_CLASSROOM_SCRIPT), "--help"],
-        cwd=REPO_ROOT / "frontend",
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    assert node_help.returncode == 0
-
-    node_json = subprocess.run(
-        ["node", str(ACCEPT_LIVE_CLASSROOM_SCRIPT), "--json"],
-        cwd=REPO_ROOT / "frontend",
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    assert node_json.returncode == 2
-    assert json.loads(node_json.stdout)["status"] == "CLASSROOM_FEATURE_RETIRED"
 
 
 def test_step_editor_end_to_end_pipeline_persistence_and_conflicts(tmp_path: Path, monkeypatch):

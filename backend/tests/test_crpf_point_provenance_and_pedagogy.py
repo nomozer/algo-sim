@@ -451,7 +451,7 @@ def test_crpf_22_ucpfsq_cases_provenance_and_pedagogical_fidelity() -> None:
     # 4. 3-perp face-altitude decomposition + D4 source fidelity + right-triangle circumcenter
     _, p01_steps, _ = by_id["P75_01_dpp_rect_pyr"]
     assert "EF = 3a" in p01_steps[0]["learner_text"] and "EH = 5a" in p01_steps[0]["learner_text"]
-    # the perpendicular face is the solid face itself: it is named, no extra plane sheet (RULES §5.11, design-system)
+    # the perpendicular face is the solid face itself: it is named, no extra plane sheet (RULES §5.2, design-system)
     assert any(st["learner_text"] == "Xét mặt (KEF)." for st in p01_steps)
     assert not any("mặt phẳng phụ (KEF)" in st["learner_text"] for st in p01_steps)
     _, p47_steps, _ = by_id["P75_47_mg_rtri"]

@@ -42,12 +42,12 @@ Vietnamese Problem (text or learner-verified extracted text from .docx/.pdf)
 2. **Planning & Operators (`construction/planner.py`, `registry.py`, `policy.py`, `operators.py`, `vacl/`):** Goal-directed search (`optimized`, `max_plans=3`, `v5_shipped` serving champion, controlled `VACL_MODE="isolated_test"` isolated continual-learning pipeline with `"off"` zero-I/O kill-switch and immutable `v5_shipped`/`Rel98`/`H-1` boundaries).
 3. **Exact Kernel & Presentation Backend (`geometry_functions/engine.py`, `construction/presentation_adapter.py`, `educational_presentation.py`, `construction_continuity.py`):** Owns exact coordinates, `solid_main` topology (`edge_ownership`/`surfaces`), step-gated witnesses, bounded auxiliary planes, midpoint/base marks, and causal step visibility lifecycles (`hide_after_step`, `reappear_steps`, `active_goal_groups`).
 4. **Security & Student Projection (`app/ai/response_projection.py`, `accounts/`, `sharing/`):** Strips certified numeric answers from Student Mode A & `/s/<share_id>` shares; enforces RBAC (`student`/`teacher`/`admin`), CSRF, and `0` live AI in default tests.
-5. **Renderer Frontend (`scene3d-semantic-policy.ts`, `scene3d-auxiliary.ts`, `scene3d-view.tsx`, `illustration-renderer.ts`):** Pure consumer of backend `Scene3D`; `Scene3D` is the exclusive interactive 3D spatial construction simulator in `SimulationWorkspace.tsx` (no 2D/3D simulation toggle on the workspace toolbar; camera framing, interactive selection/isolation, Single-Stroke Priority deduplication, `SOLID_FACE` visibility classification, step playback), while `illustration-renderer.ts` / `IllustrationSurface` serves read-only 2D illustrations/thumbnails in the library (`LibraryView` / `SamplePreview`).
+5. **Renderer Frontend (`scene3d-semantic-policy.ts`, `scene3d-auxiliary.ts`, `scene3d-view.tsx`, `illustration-renderer.ts`):** Pure consumer of backend `Scene3D`; `Scene3D` is the exclusive interactive 3D spatial construction simulator in `SimulationWorkspace.tsx` (no 2D/3D simulation toggle on the workspace toolbar; camera framing, interactive selection/isolation, Single-Stroke Priority deduplication, `SOLID_FACE` visibility classification, step playback), while `illustration-renderer.ts` / `IllustrationSurface` serves read-only 2D illustrations/thumbnails in the library (`LibraryView` / `CatalogSamplePreview`).
 
 ```text
 # Strict One-Way Dependency Flow:
 typed_fact_next -> typed_fact_next_bridge -> registry -> planner / engine -> presentation_adapter / construction_continuity -> adapter4_route -> main
-Frontend: types -> registry -> store -> components / Scene3DExplorer / IllustrationSurface (read-only state projection)
+Frontend: types -> registry -> store -> components / AxoWorkspaceV62 / IllustrationSurface (read-only state projection)
 ```
 
 ---
