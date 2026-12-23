@@ -25,6 +25,8 @@ SCRIPTS_DIR = REPO_ROOT / "backend/scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+import dcp_eval_core as DC  # noqa: E402
+
 MANIFEST_PATH = (
     REPO_ROOT
     / "backend/tests/fixtures/planning/cross-session-verified-learning"
@@ -46,8 +48,10 @@ def _load_rel98_or_ms() -> tuple[P.ConstructionPolicy, P.ConstructionPolicy]:
     pol_ms = P.load_policy_artifact(REPO_ROOT / "backend" / P.MS_V1_MODEL2_POLICY_PATH, expected_sha256=P.MS_V1_MODEL2_POLICY_SHA256)
     lm = json.loads(LOCKED_CKPT_MANIFEST.read_text(encoding="utf-8"))
     r98_entry = lm["amocl_checkpoints_5"]["Unified_V5_rel98_linear"]
-    r98_path = Path(r98_entry["path"])
-    pol_rel98 = P.load_policy_artifact(r98_path, expected_sha256=r98_entry["file_sha256"]) if r98_path.is_file() else pol_ms
+    try:
+        pol_rel98 = DC.load_locked_policy(r98_entry)
+    except P.PolicyLoadError:  # research checkpoint: only where the research store is mounted
+        pol_rel98 = pol_ms
     return pol_rel98, pol_ms
 
 

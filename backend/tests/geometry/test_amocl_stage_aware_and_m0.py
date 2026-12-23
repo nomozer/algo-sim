@@ -87,10 +87,25 @@ def test_continuation_checkpoint_and_m0_equivalence() -> None:
     assert [p.answer for p in cont_res.plans] == [p.answer for p in full_res.plans]
 
 
+def _locked_policy(name: str) -> P.ConstructionPolicy:
+    entry = json.loads(HIST_MANIFEST_PATH.read_text(encoding="utf-8"))["checkpoints"][name]
+    if not os.environ.get("STORAGE_ROOT") and name != "V5_shipped":
+        pytest.skip("research checkpoints live under STORAGE_ROOT")
+    return DC.load_locked_policy(entry)
+
+
+def test_a_locked_checkpoint_is_found_by_its_hash_not_by_the_folder_it_was_locked_in(tmp_path, monkeypatch) -> None:
+    entry = json.loads(HIST_MANIFEST_PATH.read_text(encoding="utf-8"))["checkpoints"]["V5_shipped"]
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path))
+    moved = {**entry, "path": "Z:\\gone\\axo-construction-policy-v5.json"}
+    assert DC.load_locked_policy(moved).artifact["weights_sha256"] == entry["weights_sha256"]
+    with pytest.raises(P.PolicyLoadError, match="MISSING_MODEL_ARTIFACT"):
+        DC.load_locked_policy({**moved, "file_sha256": "0" * 64})
+
+
 def test_stage_b_switch_rekeys_and_never_sums_cross_schema_scores() -> None:
-    hist_m = json.loads(HIST_MANIFEST_PATH.read_text(encoding="utf-8"))
-    pol_v5 = DC.load_locked_policy(hist_m["checkpoints"]["V5_shipped"])
-    pol_93d = DC.load_locked_policy(hist_m["checkpoints"]["DomainAware_93d"])
+    pol_v5 = _locked_policy("V5_shipped")
+    pol_93d = _locked_policy("DomainAware_93d")
     assert pol_v5.artifact["feature_schema"] != pol_93d.artifact["feature_schema"]
 
     planner = DynamicConstructionPlanner(mode="v2")
@@ -146,8 +161,7 @@ def test_deferred_pending_contradiction_distinguished_from_budget_exhaustion() -
 
 
 def test_mixed_domain_safe_fallback_preserved() -> None:
-    hist_m = json.loads(HIST_MANIFEST_PATH.read_text(encoding="utf-8"))
-    pol_93d = DC.load_locked_policy(hist_m["checkpoints"]["DomainAware_93d"])
+    pol_93d = _locked_policy("DomainAware_93d")
     guide = P.PolicyGuide(
         policy=pol_93d,
         enforce_trained_domain_guard=True,
