@@ -1333,7 +1333,12 @@ def me(request: Request, response: Response, caller: Caller = Depends(get_caller
 
     Đây cũng là nơi phiên KHÁCH ra đời, nên đếm lượt dùng thử có chỗ bám ngay từ
     lần đầu mở trang.
+
+    Mã phiên lạ (hết hạn, hoặc vừa bị đăng nhập ở yêu cầu khác đổi mất) ⇒ trả lời như khách nhưng KHÔNG đặt cookie:
+    câu trả lời tới muộn sẽ đè cookie đăng nhập. Phiên khách mới sinh ở lần gọi `/api/analyze` kế tiếp.
     """
+    if caller.auth is None and service.SESSION_COOKIE in request.cookies:
+        return _me_payload(caller, AuthSession(guest_trials_used=0))
     auth = _ensure_session(caller.db, caller.auth, response, request=request)
     return _me_payload(caller, auth)
 

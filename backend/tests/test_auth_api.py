@@ -695,6 +695,19 @@ class TestAdminUsernameEmailVaBaoMat:
         stale_client.cookies.set("algosim_session", pre_login_tok)
         assert stale_client.get("/api/auth/me").json()["user"] is None
 
+    def test_a_late_me_with_the_token_from_before_the_login_does_not_replace_the_session_cookie(self, api):
+        """The app asks `/me` on focus and on every page; one answered just after the login used to log the user out."""
+        assert register(new_client(api), email="late@truong.edu.vn", name="Đến Sau").status_code == 200
+        c = new_client(api)
+        c.get("/api/auth/me")
+        before = c.cookies["algosim_session"]
+        assert login(c, email="late@truong.edu.vn").status_code == 200
+
+        late = new_client(api).get("/api/auth/me", headers={"Cookie": f"algosim_session={before}"})
+        assert late.status_code == 200 and late.json()["user"] is None
+        assert "set-cookie" not in late.headers
+        assert c.get("/api/auth/me").json()["user"]["email"] == "late@truong.edu.vn"
+
     def test_change_password_rate_limit(self, api, monkeypatch):
         c = new_client(api)
         assert register(c, email="pw.ratelimit@axo.edu.vn", name="PW Rate").status_code == 200
