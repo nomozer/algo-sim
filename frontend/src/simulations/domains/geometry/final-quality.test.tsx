@@ -3,7 +3,6 @@ import { renderToString } from 'react-dom/server';
 import * as THREE from 'three';
 import { describe, it, expect } from 'vitest';
 import { UnsupportedNotice } from '../../../components/SimulationWorkspace';
-import { Scene3DExplorer } from './Scene3DExplorer';
 import { khungNhinSuPham } from './scene3d-camera';
 import { diemVanhCongBiChe } from './scene3d-edge-visibility';
 import { diemHuuHan, phanTichToanHocCuaCanh, type Scene3D } from './scene3d-model';
@@ -77,12 +76,6 @@ describe('final visual quality', () => {
     expect(analysis.givenDimensions.map(x=>x.valueDisplay)).toEqual(['2','6']);
     const unitless=rows.find((r:any)=>r.id==='family09_cylinder_and_sections');
     expect(phanTichToanHocCuaCanh(unitless.scene,null,unitless.route_d).givenDimensions.map(x=>x.valueDisplay)).toEqual(['2','3']);
-  });
-  it('provides entry guidance and a complete-model action without opening analysis', () => {
-    const html=renderToString(<Scene3DExplorer scene={rows[0].scene}/>);
-    expect(html).toContain('Bấm Phát hoặc Bước sau');
-    expect(html).toContain('Xem mô hình đầy đủ');
-    expect(html).not.toContain('data-math-analysis-panel');
   });
 
   it('keeps curved boundary points on the true radius-r surface and supports adaptive safe-area camera framing', () => {

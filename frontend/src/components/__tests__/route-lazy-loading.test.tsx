@@ -33,7 +33,7 @@ describe("Route-level Lazy Loading, Retry & Sample Loading Concurrency", () => {
   beforeEach(() => {
     __resetHistoryForTest();
     useAppStore.getState().reset();
-    useAuthStore.setState({ user: null, resolved: true, authGate: null, error: null });
+    useAuthStore.setState({ user: null, resolved: true, error: null });
     syncStoresForSSR();
   });
 

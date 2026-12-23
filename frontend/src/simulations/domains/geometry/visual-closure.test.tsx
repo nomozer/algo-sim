@@ -1,13 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderToString } from "react-dom/server";
-import { readFileSync } from "node:fs";
 import * as THREE from "three";
-import { Scene3DExplorer } from "./Scene3DExplorer";
 import { buildObject3D } from "./scene3d-view";
 import { PHONG_CACH_SCENE3D } from "./scene3d-roles";
 import { modulateSemanticColor } from "./scene3d-semantic-policy";
 import type { Scene3D, SceneObject } from "./scene3d-model";
-import { tapKetQuaCuoi } from "./scene3d-model";
 import fixture from "./scene3d-section-fixture.json";
 
 // Seed the learner's actual open panels/selection; render the real component without WebGL.
@@ -26,52 +22,6 @@ afterEach(() => { learner.analysis = false; learner.selected = null; });
 
 const scene = fixture as unknown as Scene3D;
 const section = scene.objects.find(o => o.type === "section")!;
-const families = ["triangular_pyramid", "triangular_prism", "rectangular_pyramid", "cuboid", "cube", "regular_square_pyramid", "regular_triangular_pyramid"];
-const officialScene = (family: string): Scene3D => JSON.parse(readFileSync(new URL(
-  `../../../../tests/fixtures/rendering/visual-final-corrections/visual/inputs/fixtures/${family}_positive.json`, import.meta.url), "utf8")).envelope.scene3d;
-
-describe("Owner F1: one formula region per selected quantity", () => {
-  it("a final distance without a formula appears only in analysis after selection", () => {
-    const data = JSON.parse(readFileSync(new URL(
-      "../../../../tests/fixtures/solids/distance-browser-e2e/fixtures.json", import.meta.url), "utf8"));
-    const scene = data.fixtures.find((f: { expected: string }) => f.expected === "SERVE").envelope.scene3d as Scene3D;
-    const result = scene.objects.find(o => tapKetQuaCuoi(scene).has(o.id) && o.value != null)!;
-    expect(result).toBeDefined();
-    expect(result.formula?.references).toEqual([]);
-    learner.analysis = true;
-    learner.selected = result.id;
-    const html = renderToString(<Scene3DExplorer scene={scene} />);
-    expect(html).toContain(`data-analysis-item="${result.id}"`);
-    expect(html).not.toContain(`data-value-entity="${result.id}"`);
-    expect(html).not.toContain(`data-formula-entity="${result.id}"`);
-    // Mode B reveals the selected result's annotation on the canvas: the locked suite's `selection_per_quantity`
-    // fails with ANNOTATION_MISSING otherwise (measured at 3c6d1e65, where this line asserted the opposite).
-    expect(html).toContain(`data-ann-id="${result.id}"`);
-    expect(html).toContain('href="#geo3d-bang-phan-tich"');
-  });
-  it.each(families)("%s keeps the explanation in analysis and links the inspector to it", family => {
-    const scene = officialScene(family);
-    learner.analysis = true;
-    // Use a real backend measurement with a coherent formula.
-    const quantity = scene.objects.find(o => o.formula && o.value != null && tapKetQuaCuoi(scene).has(o.id))!;
-    expect(quantity).toBeDefined();
-    learner.selected = quantity.id;
-    const html = renderToString(<Scene3DExplorer scene={scene} />);
-    expect(html).toContain("data-analysis-formula=");
-    expect(html.includes(`data-formula-entity="${quantity.id}"`)).toBe(false);
-    expect(html.includes('class="geo3d-soi-cong-thuc"')).toBe(false);
-    expect(html).toContain('href="#geo3d-bang-phan-tich"');
-    expect(html).toContain('data-panel="soi"');
-  });
-
-  it("preserves the inspector formula in Mode A for a non-final measurement", () => {
-    const quantity = officialScene("triangular_pyramid").objects.find(o => o.formula && o.value != null && !tapKetQuaCuoi(officialScene("triangular_pyramid")).has(o.id))!;
-    learner.selected = quantity.id;
-    const html = renderToString(<Scene3DExplorer scene={officialScene("triangular_pyramid")} />);
-    expect(html).toContain(`data-formula-entity="${quantity.id}"`);
-    expect(html).not.toContain("data-math-analysis-panel");
-  });
-});
 
 function borderColors(object: THREE.Object3D): number[] {
   const colors: number[] = [];

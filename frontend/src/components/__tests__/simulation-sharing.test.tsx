@@ -30,13 +30,9 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
         const sample = publicCatalog()[0];
         const scene = sample.envelope.scene3d;
         window.__sampleId = sample.id;
-        window.__openAuthGateCalls = [];
         useAuthStore.setState({
           user: null,
           resolved: true,
-          openAuthGate: (mode) => {
-            window.__openAuthGateCalls.push(mode);
-          },
         });
 
         function TestApp() {
@@ -354,7 +350,6 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
         expect(await page.locator(".ws-share-thumb img.ws-share-thumb-img").count()).toBe(0);
         expect(await page.locator(".ws-share-thumb svg").count()).toBe(1);
         await page.click("#btn-share-open-auth-gate");
-        expect(await page.evaluate(() => (window as any).__openAuthGateCalls)).toEqual([]);
         const shareLoginRoute = await page.evaluate(() => (window as any).__readAppViewAndDest?.() ?? null);
         expect(shareLoginRoute).toMatchObject({ view: "login", openShareDialog: true });
 

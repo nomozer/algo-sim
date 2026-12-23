@@ -8,11 +8,11 @@ import {
   runComposerSubmit,
 } from "./ProblemInput";
 import {
-  AuthPageView,
   AdminWorkspaceView,
   buildAdminAnalyticsChartModel,
   formatAdminLatency,
-} from "./AuthGate";
+} from "./AdminWorkspaceView";
+import { AuthPageView } from "./AuthPageView";
 import { ToastContainer, TopNav, TopNavAccount, useToastStore } from "./TopNav";
 import { starterEntries } from "../data/offline-catalog";
 import { registerAllSimulations } from "../simulations";
@@ -37,7 +37,6 @@ describe("Workspace Composer Refusal, Toast Deduplication & Submit State Machine
       resolved: true,
       busy: false,
       error: null,
-      authGate: null,
     });
     useToastStore.getState().clearToasts();
     syncStoreForSSR();
@@ -281,7 +280,6 @@ describe("Admin Workspace Overview, RBAC, Analytics & Sidebar Brand Controls", (
       resolved: true,
       busy: false,
       error: null,
-      authGate: null,
     });
     syncStoreForSSR();
   });

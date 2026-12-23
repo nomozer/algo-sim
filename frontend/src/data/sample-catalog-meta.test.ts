@@ -18,10 +18,11 @@ import {
   stepCountOfEnvelopeLite,
 } from "./sample-catalog-meta";
 import { loadSampleById } from "./sample-loader";
-import { stepCountOfEnvelope } from "../components/SessionCard";
 import { resolveGeometrySolidFamily } from "../components/family-icons";
-import { resolveGeometryIllustration } from "../components/geometry2d/resolver";
+import { resolveGeometryIllustration } from "../components/geometry2d/__tests__/scene-illustration-oracle";
 import type { Scene3D } from "../simulations/domains/geometry/scene3d-model";
+import { buildPedagogicalConstructionPlan } from "../simulations/domains/geometry/scene3d-semantic-policy";
+import { withSubEntities } from "../simulations/domains/geometry/scene3d-subentities";
 
 describe("sample-catalog-meta & on-demand sample-loader parity", () => {
   it("preserves all 22 geometry samples, 11 public entries, and 4 starter entries with exact metadata", () => {
@@ -50,7 +51,8 @@ describe("sample-catalog-meta & on-demand sample-loader parity", () => {
 
       const raw = GEOMETRY_SAMPLES.find((s) => s.id === fullEntry.id)!;
       expect(problemTextForSample(fullEntry.id)).toBe(raw.problemText);
-      expect(meta!.stepCount).toBe(stepCountOfEnvelope(fullEntry.envelope));
+      const scene3d = (fullEntry.envelope as unknown as { scene3d: Scene3D }).scene3d;
+      expect(meta!.stepCount).toBe(buildPedagogicalConstructionPlan(withSubEntities(scene3d)).steps.length);
       expect(stepCountOfEnvelopeLite(fullEntry.envelope)).toBe(meta!.stepCount);
       expect(meta!.solidFamily).toBe(
         resolveGeometrySolidFamily({

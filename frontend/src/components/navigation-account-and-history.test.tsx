@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { describeComposerError } from "./ProblemInput";
 import { LibraryView } from "./LibraryView";
-import { HistoryView } from "./HistoryView";
-import { AuthGate, AuthPageView } from "./AuthGate";
+import { AuthPageView } from "./AuthPageView";
 import {
   HEADER_COMPACT_BREAKPOINT_PX,
   TopNavAccount,
@@ -35,7 +34,6 @@ describe("Navigation Views, Error Localization & Library Controls", () => {
       resolved: true,
       busy: false,
       error: null,
-      authGate: null,
     });
     useToastStore.getState().clearToasts();
     syncStoreForSSR();
@@ -49,21 +47,12 @@ describe("Navigation Views, Error Localization & Library Controls", () => {
     syncStoreForSSR();
   });
 
-  it("5. Sửa lỗi UX nhỏ đã xác minh: AuthGate dùng tên Axo, modal đóng có aria-hidden='true', describeComposerError phân biệt lỗi mạng và dịch vụ tạm ngưng", () => {
-    useAuthStore.setState({ authGate: "register" });
-    syncStoreForSSR();
-    const gateHtml = renderToString(<AuthGate />);
-    expect(gateHtml).toContain("Em/thầy cô dùng Axo với vai trò");
-    expect(gateHtml).not.toContain("AlgoSim");
-
+  it("5. Sửa lỗi UX nhỏ đã xác minh: trang đăng nhập nhận email hoặc tên đăng nhập, describeComposerError phân biệt lỗi mạng và dịch vụ tạm ngưng", () => {
     // Login view hỗ trợ chung Email hoặc tên đăng nhập (cho Admin và người dùng thường)
     const loginHtml = renderToString(<AuthPageView mode="login" />);
     expect(loginHtml).toContain("Email hoặc tên đăng nhập");
     expect(loginHtml).toContain('id="login-email-input"');
     expect(loginHtml).toContain('autoComplete="username"');
-
-    const histHtml = renderToString(<HistoryView />);
-    expect(histHtml).toContain('aria-hidden="true"');
 
     const netInfo = describeComposerError("Không kết nối được máy chủ phân tích.", null);
     expect(netInfo?.title).toBe("Không kết nối được máy chủ");
@@ -126,7 +115,6 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
       resolved: true,
       busy: false,
       error: null,
-      authGate: null,
     });
     syncStoreForSSR();
   });
@@ -321,7 +309,7 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
 
   it("8a. FG-01: AccountSettingsModal mở nút nhập mã /verify-email không tự gửi mail, ẩn với admin/đã xác minh và reset verifyNote", async () => {
     const accModalSrc = readFileSync(new URL("./AccountSettingsModal.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-    const { AccountSettingsModal } = await import("./AuthGate");
+    const { AccountSettingsModal } = await import("./AccountSettingsModal");
     const fetchSpy = vi.fn(async (_input: RequestInfo | URL) => new Response(JSON.stringify({ items: [] }), { status: 200 }));
     vi.stubGlobal("fetch", fetchSpy);
 
@@ -383,20 +371,7 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     expect(accModalSrc).toContain("closeAccountModal();\n                              setView(\"verify\");");
   });
 
-  it("8b. FG-02: AuthGateModal hỗ trợ Escape, xóa password/teacherCode khi đổi tab, link Quên mật khẩu và điều hướng verify/reset/admin đúng RBAC", async () => {
-    const authGateSrc = readFileSync(new URL("./AuthGateModal.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-    useAuthStore.setState({ authGate: "login", user: null });
-    syncStoreForSSR();
-    const gateLoginHtml = renderToString(<AuthGate />);
-    expect(gateLoginHtml).toContain('id="btn-auth-gate-forgot"');
-    expect(gateLoginHtml).toContain("Quên mật khẩu?");
-
-    useAuthStore.setState({ authGate: "register", user: null });
-    syncStoreForSSR();
-    const gateRegHtml = renderToString(<AuthGate />);
-    expect(gateRegHtml).not.toContain('id="btn-auth-gate-forgot"');
-
-    // Kiểm tra hành vi auth store cập nhật verification status & user flags mà AuthGateModal đọc
+  it("8b. FG-02: đăng ký và đăng nhập cập nhật trạng thái xác minh email và cờ bắt buộc đổi mật khẩu", async () => {
     const jsonRes = (body: unknown, status = 200) =>
       new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
     const fetchSpy = vi.fn(async (input: RequestInfo | URL) => {
@@ -427,55 +402,6 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     expect(loginOk).toBe(true);
     expect(useAuthStore.getState().user?.mustChangePassword).toBe(true);
 
-    expect(authGateSrc).toContain('if (e.key === "Escape")');
-    expect(authGateSrc).toContain("setPassword(\"\");\n    setTeacherCode(\"\");");
-    expect(authGateSrc).toContain("role: role === \"admin\" ? \"student\" : role");
-    expect(authGateSrc).toContain("if (curUser.mustChangePassword)");
-    expect(authGateSrc).toContain('useAppStore.getState().setView("reset")');
-    expect(authGateSrc).toContain('verStatus === "queued" || verStatus === "pending"');
-    expect(authGateSrc).toContain('useAppStore.getState().setView("verify")');
-    expect(authGateSrc).toContain('if (curUser.role === "admin")');
-    expect(authGateSrc).toContain('useAppStore.getState().setView("admin")');
-  });
-
-  it("8c. FG-03: clearServerHistory và HistoryView đồng bộ xóa toàn bộ có khóa đồng thời, giữ dữ liệu local và báo lỗi khi HTTP/network thất bại", async () => {
-    const histViewSrc = readFileSync(new URL("./HistoryView.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-    const { clearServerHistory, fetchServerHistory, historyStore } = await import("../state/history");
-
-    const fetchSpy = vi
-      .fn()
-      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
-      .mockRejectedValueOnce(new TypeError("network timeout"))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, deleted: 2 }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ items: [] }), { status: 200 }))
-      .mockRejectedValueOnce(new TypeError("offline during verify"));
-    vi.stubGlobal("fetch", fetchSpy);
-
-    expect(await clearServerHistory()).toBe(false);
-    expect(await clearServerHistory()).toBe(false);
-    expect(await clearServerHistory()).toBe(true);
-    expect(await fetchServerHistory()).toEqual([]);
-    expect(await fetchServerHistory()).toBeNull();
-    expect(fetchSpy).toHaveBeenCalledTimes(5);
-
-    // UI nút Xóa tất cả disable khi trống và bật khi có mục
-    useAppStore.setState({ history: [] });
-    syncStoreForSSR();
-    const emptyHtml = renderToString(<HistoryView />);
-    expect(emptyHtml).toMatch(/id="btn-history-clear-init"[^>]*disabled/);
-
-    historyStore.clear();
-    expect(histViewSrc).toContain("if (clearingAll) return;");
-    expect(histViewSrc).toContain("ok = await clearServerHistory().catch(() => false);");
-    expect(histViewSrc).toContain("if (!ok) {");
-    expect(histViewSrc).toContain("const refreshed = await fetchServerHistory().catch(() => null);");
-    expect(histViewSrc).toContain("if (refreshed === null) {");
-    expect(histViewSrc).toContain("if (refreshed.length > 0) {");
-    expect(histViewSrc).toContain("Chưa xác nhận được trạng thái xóa trên máy chủ do lỗi kết nối");
-    expect(histViewSrc).toContain("Không thể xóa toàn bộ lịch sử trên máy chủ. Vui lòng thử lại.");
-    expect(histViewSrc).toContain("historyStore.clear();");
-    expect(histViewSrc).toContain('id="history-delete-error-banner"');
-    expect(histViewSrc).toContain("disabled={history.length === 0 || clearingAll}");
   });
 
   it("8d. FG-04: logout fail-closed khi server/mạng lỗi (không tạo trạng thái đăng xuất giả), dọn sạch đích/draft khi thành công và /account có quick actions", async () => {

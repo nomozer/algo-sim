@@ -4,7 +4,6 @@ import { GEOMETRY_SAMPLES } from "../../../data/geometry-samples";
 import { chiaTamGiac } from "./polygon-triangulate";
 import { veKhongGian } from "./scene3d-chart";
 import {
-  objectsAt,
   stepCount,
   toVec3,
   type ExactVec3,
@@ -15,10 +14,9 @@ import {
 import {
   auditSceneRepresentationConsistency,
   verifySceneMathematicalInvariants,
-} from "./scene3d-representation-consistency";
+} from "./__tests__/scene3d-representation-consistency";
 import {
   buildPedagogicalConstructionPlan,
-  describePlaneConceptualSeparation,
   registerExactSceneOrigin,
 } from "./scene3d-semantic-policy";
 import circumsphereFixture from "./scene3d-circumsphere-fixture.json";
@@ -193,32 +191,6 @@ function triArea(a: Vec3, b: Vec3, c: Vec3): number {
 
 
 describe("Plane Conceptual Separation, Triangulation & Mathematical Invariants", () => {
-  it("1. Plane Conceptual Separation: separates infinite mathematicalPlane, finite visualPatch, and realized sections", () => {
-    const { scene: raw } = sampleRaw("chop-thiet-dien-ba-diem");
-    const disp = prepareDisplayScene(raw);
-    const lastStep = Math.max(0, stepCount(disp) - 1);
-    const vis = objectsAt(disp, lastStep);
-    const planeMnp = vis.find((o) => o.type === "plane3" && (o.id === "mp_MNP" || (o.label ?? "").includes("MNP")));
-    expect(planeMnp).toBeDefined();
-
-    const sep = describePlaneConceptualSeparation(disp, planeMnp!, vis, {
-      completedPolySectionActive: true,
-      auxiliaryShown: true,
-      directlySelected: true,
-    });
-    expect(sep.planeId).toBe(planeMnp!.id);
-    expect(sep.mathematicalPlane).not.toBeNull();
-    expect(sep.mathematicalPlane!.isInfiniteAuthority).toBe(true);
-    expect(Math.hypot(...sep.mathematicalPlane!.unitNormal)).toBeCloseTo(1, 5);
-    expect(["MINIMAL_GEOMETRY", "COMPACT_PLANE_PATCH", "CONTROLLED_EXTENDED_PATCH"]).toContain(
-      sep.visualPatch.mode,
-    );
-    expect(sep.sections.length).toBeGreaterThanOrEqual(1);
-    for (const sec of sep.sections) {
-      expect(sec.vertexCount).toBeGreaterThanOrEqual(3);
-      expect(sec.onInfinitePlane).toBe(true);
-    }
-  });
 
   it("2. polygon-triangulate handles anisotropic extreme aspect ratios, micro/macro scales, concave notch, and collinear/duplicate degeneracy", () => {
     // Extreme 1000 x 0.01 rectangle

@@ -181,7 +181,6 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
           useAuthStore.setState({
             user: { id: 10, email: "student@axo.edu.vn", displayName: "HS Test", role: "student", mustChangePassword: false },
             resolved: true,
-            authGate: null,
           });
 
           const hist = historyStore.record(

@@ -443,20 +443,6 @@ export type DirectManipulationCapability =
       reason: string;
     };
 
-export function capabilityClassificationOf(
-  cap: DirectManipulationCapability | null | undefined,
-): CapabilityClassification {
-  if (!cap) return "SELECTION_ONLY";
-  if (cap.classification) return cap.classification;
-  if (cap.mode === "selection_only") {
-    return cap.reason.includes("unsupported") ? "UNSUPPORTED_CAPABILITY" : "SELECTION_ONLY";
-  }
-  if (cap.mode === "drag_on_plane" || cap.mode === "translate_sphere_center") {
-    return "DIRECTLY_EDITABLE";
-  }
-  return "CONSTRAINED_EDITABLE";
-}
-
 export function isEditableCapability(
   cap: DirectManipulationCapability | null | undefined,
 ): cap is Exclude<DirectManipulationCapability, { mode: "selection_only" }> {

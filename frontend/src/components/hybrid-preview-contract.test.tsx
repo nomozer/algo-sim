@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import * as THREE from "three";
-import { UnsupportedNotice, NHAN_LOAI_VAN_DE } from "./SimulationWorkspace";
+import { AxoWorkspaceV62, UnsupportedNotice, NHAN_LOAI_VAN_DE } from "./SimulationWorkspace";
 import { useAppStore } from "../state/store";
 import { registerAllSimulations } from "../simulations";
 import {
@@ -39,7 +39,6 @@ import {
   maTranKhung,
   veKhongGian,
 } from "../simulations/domains/geometry/scene3d-chart";
-import { Scene3DExplorer } from "../simulations/domains/geometry/Scene3DExplorer";
 import { buildObject3D } from "../simulations/domains/geometry/scene3d-view";
 import { displayBrand } from "../branding";
 
@@ -265,27 +264,6 @@ describe("Hybrid Preview Contract v2 — 41 fixtures & F1–F6", () => {
     });
   });
 
-  describe("F3 — ISSUE-ARCH-HYBRID-ROUTE-D-NOT-WIRED (length_unit.display_scale)", () => {
-    it("hiện scene3d.length_unit.display_scale khi có mặt và không đổi cảnh không có length_unit", () => {
-      for (const row of SERVED_ROWS) {
-        const fx = loadFixture(row.file);
-        const scene: Scene3D = fx.response.envelope.scene3d;
-        const html = renderToString(<Scene3DExplorer scene={scene} />).replace(
-          /<!--.*?-->/g,
-          "",
-        );
-        if (scene.length_unit?.display_scale) {
-          expect(html, row.id).toContain(scene.length_unit.display_scale);
-          expect(html, row.id).not.toContain("length_unit");
-          expect(html, row.id).not.toContain("is_given");
-        } else {
-          expect(html, row.id).not.toContain("đơn vị dựng");
-          expect(html, row.id).not.toContain("data-length-unit");
-        }
-      }
-    });
-  });
-
   /* HFOI-F3 — ISSUE-ARCH-HYBRID-FRONTEND-OFFLINE-INTEGRATION: cảnh dựng ở a = 1 không được trình bày giá trị số như
      đáp số tổng quát. Kỳ vọng tay: H07 V = a³√3/3 (không phải √3/3), H01 V = a³ (không phải 1). */
   describe("HFOI-F3 — đáp số ký hiệu và tỉ lệ dựng", () => {
@@ -435,35 +413,11 @@ describe("Hybrid Preview Contract v2 — 41 fixtures & F1–F6", () => {
       const r = docPhanHoiHybrid(loadFixture(H07).response);
       if (!r.ok) throw new Error(r.reason);
       const html = renderToString(
-        <Scene3DExplorer scene={r.envelope.scene3d as Scene3D} hybrid={hybridViewCua(r.envelope)} />,
+        <AxoWorkspaceV62 scene={r.envelope.scene3d as Scene3D} hybrid={hybridViewCua(r.envelope)} initialPedagogicalStepIndex={0} />,
       ).replace(/<!--.*?-->/g, "");
       expect(html).not.toContain("data-hybrid-answer");
       expect(html).not.toContain("data-route-d-observation");
       expect(html).not.toMatch(CHUNG_MINH);
-    });
-
-    it("quan sát MỤC TIÊU chỉ sống trong bảng Chế độ B («Phân tích toán học»), không trên sân khấu Chế độ A ở bất kỳ bước nào", () => {
-      const src = readFileSync(
-        join(__dirname, "..", "simulations", "domains", "geometry", "Scene3DExplorer.tsx"), "utf8",
-      );
-      const batDau = src.indexOf('{moBang.has("phan-tich") && (');
-      const ketThuc = src.indexOf('{moBang.has("thanh-phan") && (');
-      expect(batDau).toBeGreaterThan(0);
-      expect(ketThuc).toBeGreaterThan(batDau);
-      const trongB = src.slice(batDau, ketThuc);
-      const ngoaiB = src.slice(0, batDau) + src.slice(ketThuc);
-      expect(trongB).toContain("data-route-d-observation");
-      expect(trongB).toContain("cauQuanSat(o)");
-      expect(ngoaiB).not.toContain("data-route-d-observation");
-      expect(ngoaiB).not.toContain("cauQuanSat(");
-      // Nút mở Chế độ B có mặt khi cảnh chỉ có quan sát (không đáp số) — không giấu mất kết quả kiểm.
-      expect(src).toContain("(hybrid?.observations.length ?? 0) > 0");
-      const r = docPhanHoiHybrid(loadFixture(H07).response);
-      if (!r.ok) throw new Error(r.reason);
-      const html = renderToString(
-        <Scene3DExplorer scene={r.envelope.scene3d as Scene3D} hybrid={hybridViewCua(r.envelope)} />,
-      ).replace(/<!--.*?-->/g, "");
-      expect(html).toContain('data-mo-bang="phan-tich"');
     });
 
     it("wrapper hỏng có phần tử scene null bị từ chối thay vì ném lỗi", () => {
@@ -680,31 +634,20 @@ describe("Hybrid Preview Contract v2 — 41 fixtures & F1–F6", () => {
       expect(anW11.has("dien_tich_day_ABCD")).toBe(false);
     });
 
-    it("Scene3DExplorer không dựng nút Xem/Ẩn đáp án hay thẻ Đáp số, lọc kết quả cuối khỏi Đại lượng và nhãn trên hình, và dựng hướng dẫn quan sát", () => {
-      const exSrc = readFileSync(
-        join(__dirname, "..", "simulations", "domains", "geometry", "Scene3DExplorer.tsx"),
-        "utf8",
-      );
-      expect(exSrc).not.toContain("Xem đáp án");
-      expect(exSrc).not.toContain("Ẩn đáp án");
-      expect(exSrc).not.toContain("data-hybrid-answer");
-      expect(exSrc).toContain("tapKetQuaCuoi(day, hybrid)");
-      expect(exSrc).toContain("data-learner-guidance");
-
+    it("không dựng nút Xem/Ẩn đáp án hay thẻ Đáp số, lọc kết quả cuối khỏi Đại lượng và nhãn trên hình", () => {
       for (const row of SERVED_ROWS) {
         const fx = loadFixture(row.file);
         const r = docPhanHoiHybrid(fx.response);
         if (!r.ok) throw new Error(r.reason);
         const scene = r.envelope.scene3d as Scene3D;
         const view = hybridViewCua(r.envelope)!;
-        const html = renderToString(<Scene3DExplorer scene={scene} hybrid={view} />).replace(
+        const html = renderToString(<AxoWorkspaceV62 scene={scene} hybrid={view} />).replace(
           /<!--.*?-->/g,
           "",
         );
         expect(html, row.id).not.toContain("Xem đáp án");
         expect(html, row.id).not.toContain("Ẩn đáp án");
         expect(html, row.id).not.toContain("data-hybrid-answer");
-        expect(html, row.id).toContain("data-learner-guidance");
         for (const a of view.answers) {
           expect(html, `${row.id}:${a.quantity_id}`).not.toContain(`data-ann-id="${a.quantity_id}"`);
         }

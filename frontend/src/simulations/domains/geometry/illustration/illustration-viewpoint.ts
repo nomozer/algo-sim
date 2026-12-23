@@ -1,5 +1,5 @@
 import { huongTuGoc, danhGiaGocNhin, type Diem3 } from "../scene3d-camera";
-import { toNumber, toVec3, type Scene3D, type SceneObject, type Vec3 } from "../scene3d-model";
+import { toVec3, type Scene3D, type SceneObject, type Vec3 } from "../scene3d-model";
 import { kyHieu } from "../scene3d-presentation";
 import { vaiTroMien } from "../scene3d-roles";
 import {
@@ -884,14 +884,3 @@ export function selectAdaptiveViewpoint(ctx: ViewpointGeometryContext): Illustra
   return best!;
 }
 
-/** Exact helper for computing curved extent points in world frame when radius_sq is present without vertices. */
-export function exactRadiusFromObject(o: Pick<SceneObject, "radius_sq" | "rim_point" | "anchor">, quat: Quat4): number {
-  if (o.radius_sq !== undefined && o.radius_sq !== null) {
-    const r = Math.sqrt(Math.max(0, toNumber(o.radius_sq)));
-    if (r > 1e-6) return r;
-  }
-  if (o.rim_point && o.anchor) {
-    return len3(sub3(rotateByQuat(toVec3(o.rim_point), quat), rotateByQuat(toVec3(o.anchor), quat)));
-  }
-  return 0;
-}

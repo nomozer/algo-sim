@@ -3,7 +3,7 @@
  *
  * (/13) Renderer 2D container (dải ô, ngăn xếp, hàng đợi, đồ thị, bảng ánh xạ, con trỏ, hộp giá trị) là đường lên
  * màn hình của miền Tin học và đã gỡ cùng `visual_bindings` ở backend: khung giờ không mang đối tượng 2D nào. Mọi bài
- * hình học đi bằng `scene3d` (Scene3DExplorer), không tới đây. Sân khấu này chỉ còn khai TRUNG THỰC mức gộp và việc
+ * hình học đi bằng `scene3d` (AxoWorkspaceV62), không tới đây. Sân khấu này chỉ còn khai TRUNG THỰC mức gộp và việc
  * chạm trần thực thi (cấm cắt câm, luật cứng #12) cho một envelope không có cảnh 3D.
  */
 import type { WorkspaceProps } from "../../types";

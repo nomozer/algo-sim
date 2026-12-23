@@ -11,7 +11,7 @@ import {
   type SampleCatalogMeta,
 } from "../data/sample-catalog-meta";
 import { preloadSampleGroup } from "../data/sample-loader";
-import type { Domain, SimulationEnvelope } from "../simulations/types";
+import type { SimulationEnvelope } from "../simulations/types";
 import { useAuthStore } from "../state/auth";
 import { triggerAuthRouteRedirect } from "../state/auth-navigation-context";
 import { historyStore, refreshServerHistoryItem } from "../state/history";
@@ -152,8 +152,6 @@ import { GeometryFamilyIcon, normalizeGeometryFamily } from "./geometry2d/family
  * - `.lib-cards-grid` (`#library-cards-grid`): lưới `.lib-card` với SVG thumbnail đầy đủ chi tiết,
  *   nhãn loại hình, tiêu đề, đề bài và chân thẻ `{stepCount} bước dựng 3D` + `Mở mô phỏng →`.
  */
-
-export const GROUP_ORDER: Domain[] = ["geometry"];
 
 const SAVED_CARDS_MOUNT_SLICE = 12;
 

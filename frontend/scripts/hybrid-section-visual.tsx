@@ -2,7 +2,7 @@
 // `hybrid-semantic-hardening`. Scenes: backend/scripts/export_hybrid_section_scenes.py →
 // docs/.../hybrid-semantic-hardening/visual/scenes.json.
 // Renders with the product component `Scene3DWorkspace` AFTER the product's frame step `veKhongGian` (as
-// `Scene3DExplorer` does; the `hybrid-slice-review` harness skipped it and drew payload coordinates). `frame=payload`
+// the workspace does; the `hybrid-slice-review` harness skipped it and drew payload coordinates). `frame=payload`
 // keeps the old behaviour for comparison. No store, no API, no model call.
 // URL: ?i=<case index>&step=<formation step, default last>&aux=1. Exposes the product step model for the browser check.
 import React, { useState } from "react";
@@ -55,7 +55,7 @@ function Harness() {
     presentAt: (k: number) => scene ? objectsAt(scene, k).map((o: any) => o.id) : [],
     objects: scene ? scene.objects.filter((o: any) => !o.parent).map((o: any) => ({ id: o.id, type: o.type, origin: o.origin, depends: o.depends ?? [],
       label: o.label, role: o.role, source: o.source, endpoint_entities: o.endpoint_entities, render: o.render })) : [],
-    // Learner steps of the product scrubber (`Scene3DExplorer` shows frame `anchor` of each) and the WORLD coordinates
+    // Learner steps of the product scrubber (the workspace shows frame `anchor` of each) and the WORLD coordinates
     // the renderer receives after `veKhongGian` — for the playback audit (`hybrid-section-visual-check.mjs --playback`).
     timeline: timeline.map(({ index: idx, start, end, anchor }) => ({ index: idx, start, end, anchor })),
     world: scene ? Object.fromEntries(scene.objects.filter((o: any) => o.type === "point3" && !o.parent).map((o: any) => [o.id, toVec3(o.xyz)])) : {},

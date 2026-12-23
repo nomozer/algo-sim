@@ -115,17 +115,4 @@ describe("MIRROR — hai bờ khai cùng một hình dạng", () => {
       expect(py).toContain("PI_EXPONENT_DOMAIN = (0, 1)");
     });
   });
-
-  it("giá trị đo KHÔNG được đẩy qua `toNumber`", () => {
-    // `value` nay có thể là `"√2"`. `toNumber` ném khi gặp chuỗi không phải
-    // phân số, và một lần ném trong renderer làm sập cả khung 3D — đúng sự cố
-    // `visual_transform` đã đo được trong Chrome thật.
-    const src = readFileSync(join(__dirname, "scene3d-view.tsx"), "utf-8");
-    expect(src).not.toMatch(/toNumber\([^)]*\.value/);
-    // W12: con số hiện ở BẢNG LỜI GIẢI, không còn dải trên khung. W05: thẻ lời giải gỡ — con số hiện ở bảng
-    // «Đại lượng» và ô soi của xưởng; guard đi theo nó.
-    const bang = readFileSync(join(__dirname, "Scene3DExplorer.tsx"), "utf-8");
-    expect(bang).not.toMatch(/toNumber\([^)]*\.value/);
-    expect(bang).toContain("hienSo(o.exact, o.value)");
-  });
 });

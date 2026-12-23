@@ -84,7 +84,6 @@ describe("AdminWorkspaceView — Functional Refinement & Honesty Gates", () => {
       resolved: true,
       busy: false,
       error: null,
-      authGate: null,
     });
     Object.assign(useAppStore.getInitialState(), useAppStore.getState());
     Object.assign(useAuthStore.getInitialState(), useAuthStore.getState());

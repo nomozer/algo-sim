@@ -980,8 +980,3 @@ async function commitSavePost(params: {
   };
 }
 
-useAuthStore.subscribe((state, prev) => {
-  if (prev.authGate !== null && state.authGate === null && !state.user) {
-    usePersonalLibraryStore.getState().setPendingAuthSave(null);
-  }
-});

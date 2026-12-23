@@ -7,7 +7,7 @@
 ## Tên file và thư mục
 
 - **Tiếng Anh, từ quen thuộc, đúng chức năng.** Folder là danh từ (`fixtures/formation_parity/`); script là động từ
-  + đối tượng (`check-panels.mjs`, `check_publication_safety.py`); test nói hành vi (`test_<hành vi>.py`).
+  + đối tượng (`generate-og-image.mjs`, `check_publication_safety.py`); test nói hành vi (`test_<hành vi>.py`).
 - **Không mã chiến dịch trong tên chính**: không `w10`, `m18`, `phase7`, `wave1`, `session2`, `cycle1`, `candidate_NNN`.
   Mã lượt, ngày, commit nằm trong metadata (`run.json`, header file). Khoá bởi
   `backend/tests/test_repository_structure_guards.py::test_active_files_are_named_by_function_not_campaign`; danh sách

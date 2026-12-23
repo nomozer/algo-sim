@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { GEOMETRY_SAMPLES } from "../../../data/geometry-samples";
-import { auditSceneRepresentationConsistency } from "./scene3d-representation-consistency";
+import { auditSceneRepresentationConsistency } from "./__tests__/scene3d-representation-consistency";
 import {
   clampStep,
   diemHuuHan,

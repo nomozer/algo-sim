@@ -56,7 +56,6 @@ import {
 import { clearLearnerRecoverySnapshot } from "./learner-recovery-snapshot";
 import { usePersonalLibraryStore } from "./library";
 import {
-  clearServerHistory,
   deleteServerHistoryItem,
   fetchServerHistoryWithStatus,
   HISTORY_SCHEMA_VERSION,
@@ -1424,7 +1423,6 @@ interface AppState {
     opts?: { readonly historyMode?: "push" | "replace" | "none" },
   ) => void;
   removeHistoryItem: (id: string) => void;
-  clearHistory: () => void;
 
   /** Tương tác người học → module.apply (what-if, toggle, tham số...). */
   dispatch: (action: SimAction) => void;
@@ -3830,14 +3828,6 @@ export const useAppStore = create<AppState>((set, get) => {
       }
     },
 
-    clearHistory: () => {
-      historyStore.clear();
-      set({ history: [], problemProcessingRecords: {} });
-      if (useAuthStore.getState().user !== null) {
-        void clearServerHistory();
-      }
-    },
-
     loadUnsupported: (u, attemptId, statement) =>
       set((s) => {
         const activeInProgress = Object.values(s.problemProcessingRecords).find(
@@ -5109,7 +5099,6 @@ function syncServerHistoryForUser(nextId: number): void {
         useAuthStore.setState({
           user: null,
           resolved: true,
-          authGate: null,
           lastVerificationStatus: null,
           error: null,
         });

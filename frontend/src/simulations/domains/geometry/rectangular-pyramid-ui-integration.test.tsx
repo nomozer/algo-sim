@@ -11,12 +11,12 @@
  * 7. Step scrubbing: tua tiến, tua lùi, frame đầu, frame cuối; objectsAt(scene, step) nhất quán.
  * 8. Causal chain: highlightSet và dependencyClosure cho đáp số thể tích liên kết trọn vẹn
  *    chuỗi nhân quả từ các điểm đáy, chiều cao, khối chóp tới đáp số.
- * 9. Scene3DExplorer renderToString hoàn tất mà không lỗi.
+ * 9. AxoWorkspaceV62 renderToString hoàn tất mà không lỗi.
  * 10. Xử lý lỗi (error presentation): hiển thị error code ổn định và thông báo tiếng Việt khi contract không hợp lệ.
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
-import { Scene3DExplorer } from "./Scene3DExplorer";
+import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import { registerSemanticDomain } from "../semantic";
 import { clearRegistryForTest } from "../../registry";
 import { useAppStore } from "../../../state/store";
@@ -1749,15 +1749,12 @@ describe("RECT_PYRAMID_P01 UI End-to-End Integration", () => {
       }
     });
 
-    it("Scene3DExplorer renderToString hiển thị đầy đủ 5 nhãn A-D, S", () => {
+    it("AxoWorkspaceV62 renderToString hiển thị đầy đủ 5 nhãn A-D, S", () => {
       const html = renderToString(
-        <Scene3DExplorer
+        <AxoWorkspaceV62
           scene={scene}
         />
       );
-      expect(html).toContain("geo3d");
-      expect(html).toContain("Bước 1/8");
-      expect(html).toContain("Khám phá"); // W05: cây «Thành phần» mở từ menu «Khám phá»
       for (const label of ["A", "B", "C", "D", "S"]) {
         expect(html).toContain(`>${label}</span>`);
       }

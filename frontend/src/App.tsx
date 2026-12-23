@@ -152,7 +152,6 @@ export async function reconcileAuthSession(force = false): Promise<void> {
             trialsLeft: null,
           },
           resolved: true,
-          authGate: null,
           lastVerificationStatus: null,
           error: null,
         });
@@ -1438,7 +1437,7 @@ export default function App() {
         {/* ─── LƯỚI CHẶN TRONG: giữ ĐIỀU HƯỚNG khi nội dung vỡ ──────────────
             Năm miền hỏng — HOME, WORKSPACE, SCENE3D, INSPECTOR, PLAYBACK —
             đều dựng bên trong `<main>`, nên MỘT lưới ở đây phủ cả năm. Đặt
-            hẹp hơn không giữ thêm được gì: với bài hình học, `Scene3DExplorer`
+            hẹp hơn không giữ thêm được gì: với bài hình học, `AxoWorkspaceV62`
             CHÍNH LÀ cả bề mặt workspace (đề bài truyền vào trong nó), nên bọc
             riêng khung 3D vẫn mất đề bài.
 
@@ -1564,7 +1563,7 @@ export default function App() {
  * LƯỚI CHẶN NGOÀI — lưới cuối, và nó cố ý nghèo nàn.
  *
  * Lưới trong (quanh `<main>`) phủ năm miền nội dung. Cái này phủ phần còn lại:
- * thanh trên (`TopNav`), `AuthGate`, `PracticeReporter` — những thứ mà nếu vỡ
+ * thanh trên (`TopNav`) — những thứ mà nếu vỡ
  * thì lưới trong không với tới, và người dùng lại nhìn trang trắng.
  *
  * Vì sao KHÔNG gộp làm một: hai lưới trả lời hai câu khác nhau. Lưới trong nói

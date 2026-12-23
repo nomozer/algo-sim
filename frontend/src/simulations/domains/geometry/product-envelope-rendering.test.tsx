@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { UnsupportedNotice } from "../../../components/SimulationWorkspace";
-import { Scene3DExplorer } from "./Scene3DExplorer";
+import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import { registerSemanticDomain } from "../semantic";
 import { clearRegistryForTest } from "../../registry";
 import { useAppStore } from "../../../state/store";
@@ -160,9 +160,8 @@ describe("adapter nhận envelope thật", () => {
  *      khung đầu tiên. Đó là mục tiêu sư phạm, không phải thiếu sót.
  *
  * Nên ở đây kiểm THẨM QUYỀN ĐỊNH DẠNG (`hienSo` trên `exact` của bước cuối),
- * còn "nó có lên màn hình thật không" là việc của lượt nghiệm thu trình duyệt
- * (`frontend/scripts/certify-product-ui-rendering.mjs`), nơi có WebGL và tua
- * được tới bước cuối.
+ * còn "nó có lên màn hình thật không" là việc của lượt nghiệm thu trình duyệt, nơi có WebGL
+ * và tua được tới bước cuối.
  */
 describe("đáp số giữ nguyên dạng chính xác", () => {
   const soDoCuoi = (f: Fixture) =>
@@ -463,7 +462,7 @@ describe("chuyển ca không rò trạng thái", () => {
     expect(s.active).toBeNull();
     expect(s.unsupported).not.toBeNull();
 
-    /* `active` rỗng ⇒ shell KHÔNG còn đường nào tới `Scene3DExplorer`: nhánh
+    /* `active` rỗng ⇒ shell KHÔNG còn đường nào tới `AxoWorkspaceV62`: nhánh
        3D đọc `active.envelope.scene3d`, và nhánh `unsupported` trả về trước
        cả nó. Kiểm ở store vì SSR không phân biệt được (xem §②). */
     expect(s.active?.envelope).toBeUndefined();
@@ -503,7 +502,7 @@ describe("chuyển ca không rò trạng thái", () => {
 });
 
 // ══ ⑦ RAW JSON KHÔNG LÊN BỀ MẶT HỌC SINH ═══════════════════════════════
-/* Khẳng định trên `Scene3DExplorer` chứ không trên `SimulationWorkspace`:
+/* Khẳng định trên `AxoWorkspaceV62` chứ không trên `SimulationWorkspace`:
    component này nhận cảnh THẲNG qua prop nên nó dựng thật trong SSR, còn
    shell thì không (§②). Một khẳng định "không chứa JSON" trên một chuỗi HTML
    rỗng là một guard không bao giờ đỏ được. */
@@ -511,7 +510,7 @@ describe("raw JSON không nằm trên bề mặt học sinh", () => {
   it.each(DUONG.map((f) => [f.case_id, f] as const))(
     "%s — xưởng dựng thật, và KHÔNG in payload thô",
     (_id, f) => {
-      const html = renderToString(<Scene3DExplorer scene={canhCua(f)} />);
+      const html = renderToString(<AxoWorkspaceV62 scene={canhCua(f)} />);
       // rỗng-là-hỏng: không có mốc này thì mọi `not.toContain` dưới đây vô nghĩa
       expect(html).toContain("geo3d-canvas");
       for (const cam of ["\"simulation_id\"", "\"scene3d\"", "\"free_objects\"",
@@ -602,7 +601,7 @@ describe("tên đại lượng do backend cấp, frontend không tự suy", () =
        ⚠️ KHÔNG khẳng định qua SSR: ô đọc số chỉ hiện ở BƯỚC ĐÃ ĐO nó, còn
        `renderToString` dựng bước đầu (§② ở đầu tệp) — một `toContain` trên
        chuỗi ấy sẽ đỏ vì lý do không liên quan. "Nó có lên màn hình thật không"
-       là việc của `certify-product-ui-rendering.mjs`. */
+       là việc của lượt nghiệm thu trình duyệt. */
     const f = DUONG.find((x) => x.case_id === "p6_thiet_dien_elip_cua_hinh_tru")!;
     const canh = JSON.parse(JSON.stringify(canhCua(f))) as Scene3D;
     const la = "MỘT NHÃN CHƯA TỪNG CÓ 12345";
@@ -615,24 +614,4 @@ describe("tên đại lượng do backend cấp, frontend không tự suy", () =
     for (const o of so) expect(o.label).toBe(la);
   });
 
-  it("tầng vẽ RENDER thẳng `label`, không dựng tên từ `type`/`producer`", () => {
-    /* Guard KIẾN TRÚC — quét mã nguồn. Không có nó, một bản vá "tiện tay" dựng
-       nhãn ở frontend sẽ xanh hết và đẻ ra thẩm quyền đặt tên THỨ HAI, đúng
-       thứ `display_names.py` tồn tại để là duy nhất. */
-    // W12: con số rời dải trên khung, về BẢNG LỜI GIẢI — guard đi theo nó. W05: thẻ lời giải gỡ, mục số nay là
-    // `dongDaiLuong` của bảng «Đại lượng» trong xưởng — guard đi theo lần nữa.
-    const src = readFileSync(join(__dirname, "Scene3DExplorer.tsx"), "utf-8");
-    const i = src.indexOf("const dongDaiLuong = ");
-    expect(i, "không tìm thấy khối dòng số của bảng «Đại lượng»").toBeGreaterThan(0);
-    const oDoc = src.slice(i, i + 1400);
-    /* ⚠️ Khẳng định TRONG khối ô đọc số, không phải trên cả tệp. Bản đầu hỏi
-       `src.toContain("{o.label}")` — và `{o.label}` còn xuất hiện ở chỗ vẽ
-       nhãn điểm, nên phép tiêm *"bỏ nhãn ô đọc số"* KHÔNG bị bắt. Đúng lớp
-       lỗi mà phép tiêm sinh ra để tìm. */
-    expect(oDoc, "ô đọc số không render thẳng `label` của backend")
-      .toContain("{o.label}");
-    for (const cam of ["o.type", "o.producer", "MO_TA_KIEU", "DANH_TU"]) {
-      expect(oDoc, `ô đọc số suy nhãn từ ${cam}`).not.toContain(cam);
-    }
-  });
 });

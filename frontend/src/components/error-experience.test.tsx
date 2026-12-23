@@ -14,7 +14,6 @@ import {
 } from "./AxoErrorExperience";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { describeComposerError } from "./ProblemInput";
-import { SessionCard } from "./SessionCard";
 import { SimulationWorkspace } from "./SimulationWorkspace";
 
 registerAllSimulations();
@@ -331,29 +330,5 @@ describe("AXO Error Experience & Unbreakable Escape Navigation (§7–§8)", () 
       })?.title,
     ).toBe("Máy chủ trả về lỗi khi phân tích");
 
-    // 7D: SessionCard không crash HomeView/HistoryView khi localStorage chứa bản ghi hình học có scene3d hỏng
-    const brokenEntry = {
-      id: "broken-hist-1",
-      title: "Bản ghi 3D lỗi cấu trúc",
-      originalInput: "Cho hình chóp...",
-      domain: "geometry",
-      createdAt: "2026-11-01T10:00:00Z",
-      envelope: {
-        domain: "geometry",
-        title: "Bản ghi 3D lỗi cấu trúc",
-        scene3d: {
-          free_objects: ["A"],
-          objects: [{ id: "A", type: "point3", xyz: "not_a_tuple_crash" }],
-          events: [{ step_index: 0, action: "INIT" }],
-        },
-      },
-    };
-    const cardHtml = renderToString(
-      <SessionCard
-        item={brokenEntry as unknown as Parameters<typeof SessionCard>[0]["item"]}
-        onOpen={() => {}}
-      />,
-    );
-    expect(cardHtml).toContain("Bản ghi 3D lỗi cấu trúc");
   });
 });

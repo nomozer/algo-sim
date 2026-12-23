@@ -1,9 +1,9 @@
-import { GEOMETRY_SAMPLES } from "../../data/geometry-samples";
+import { GEOMETRY_SAMPLES } from "../../../data/geometry-samples";
 import {
   geometryShapeLabel,
   publicCatalog,
   resolveGeometrySampleId,
-} from "../../data/offline-catalog";
+} from "../../../data/offline-catalog";
 import {
   geometryStepCount,
   anchorOfGeometryStep,
@@ -12,26 +12,26 @@ import {
   type Scene3D,
   type SceneObject,
   type Vec3,
-} from "../../simulations/domains/geometry/scene3d-model";
-import { kyHieu, veTrenKhung } from "../../simulations/domains/geometry/scene3d-presentation";
+} from "../../../simulations/domains/geometry/scene3d-model";
+import { kyHieu, veTrenKhung } from "../../../simulations/domains/geometry/scene3d-presentation";
 import {
   buildPedagogicalConstructionPlan,
   ungroundedFreePointIdsAt,
-} from "../../simulations/domains/geometry/scene3d-semantic-policy";
+} from "../../../simulations/domains/geometry/scene3d-semantic-policy";
 import {
   isSubEntity,
   laDiemPhuDungMatPhang,
   withSubEntities,
-} from "../../simulations/domains/geometry/scene3d-subentities";
+} from "../../../simulations/domains/geometry/scene3d-subentities";
 import {
   normalizeGeometryFamily,
   type GeometryFamilyId,
-} from "./family-icons";
+} from "../family-icons";
 import {
   GEOMETRY_TEMPLATES,
   type GeometryTemplateId,
   type VerifiedTemplateLabels,
-} from "./templates";
+} from "../templates";
 
 export type GeometryIllustrationMode =
   | "verified"

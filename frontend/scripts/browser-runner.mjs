@@ -358,7 +358,7 @@ export class BrowserSession {
 
   _send(method, params = {}) {
     // exact-dimensions: mỗi lệnh CDP có hạn (90 s — trên mọi phép đo hợp lệ đã ghi, kể cả giải PNG trong trang); quá
-    // hạn ⇒ `CDP_TIMEOUT` (lớp ENVIRONMENT ở `capture-policy.phanLoaiLoi`), không treo im lặng.
+    // hạn ⇒ `CDP_TIMEOUT`, không treo im lặng.
     return new Promise((res, bad) => {
       const id = ++this._id;
       const t = setTimeout(() => { this._pending.delete(id); bad(new Error(`CDP_TIMEOUT: ${method}`)); }, 90_000);

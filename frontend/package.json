@@ -10,7 +10,6 @@
     "og:check": "node scripts/generate-og-image.mjs --check",
     "preview": "vite preview",
     "test": "vitest run",
-    "audit:layout": "node scripts/audit-layout.mjs",
     "test:impact": "node scripts/impact.mjs",
     "test:domain:geometry": "vitest run src/simulations/domains/geometry/",
     "test:domain:semantic": "vitest run src/simulations/domains/semantic/",

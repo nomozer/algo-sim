@@ -13,7 +13,7 @@
    - **Typography, Radii, Elevation & Layout:** `Inter` system stack, crisp `--rounded-xs/sm/md/lg` (`4/5/8/12 px`, no pill radii on form inputs), multi-layer low-alpha `--shadow-soft` / `--shadow-elevated` (flat hairline at rest), `--transport-max: 1120px`, responsive `stage-3d` `@container` tiers.
 2. **Primary 3D Spatial Simulator vs Read-Only 2D Illustration (`scene3d-roles.ts`, `scene3d-semantic-policy.ts`, `illustration-renderer.ts`):**
    - **3D (`Scene3D` / `scene3d-view.tsx`)** is the sole interactive spatial construction simulator in `SimulationWorkspace.tsx` (no 2D/3D workspace toggle and no parallel 2D simulation pipeline). All acceptance QA visual captures target 3D exclusively.
-   - **2D (`IllustrationRenderer` / `IllustrationSurface`)** serves static read-only library card thumbnails and previews only (`LibraryView`, `SamplePreview`), reusing the same palette and symbol semantics.
+   - **2D (`IllustrationRenderer` / `IllustrationSurface`)** serves static read-only library card thumbnails and previews only (`LibraryView`, `CatalogSamplePreview`), reusing the same palette and symbol semantics.
    - **Unified Live ↔ Library Authority:** Live problems, `11/11` accepted public library samples, saved history, and `/s/<share_id>` links share **one presentation contract** (`certifiedHybridGivenDimensions`, `base_right_angles`, `equal_segment_marks`, `isGivenOrigin`, unified lifecycle). Frontend stays semantic-dumb (`0` internal backend `producer ===` branches, enforced by `semantic-dumb-frontend.test.ts`).
 3. **Pedagogical Interaction Modes (`interaction-state.ts`, `SimulationWorkspace.tsx`):**
    - **Mode A (Simulation — default):** Interactive step playback, isolate, orbit, zoom, inspect without revealing final numeric answers (`response_projection.py`).
@@ -54,7 +54,7 @@ Every visual decision decouples four independent axes:
 
 ## 4. Timeless Construction, Pedagogy & Camera Invariants
 
-- **Official Samples (`RULES.md` §5.11):** `PUBLIC_GEOMETRY_SAMPLES` (`11` curriculum samples in `frontend/src/data/advanced-geometry-samples.json`, built by `backend/scripts/build_advanced_geometry_samples.py`, locked by `ACCEPTED_SAMPLE_CONSTRUCTION_DIGEST` & thumbnail SHA-256) and `LEGACY_GEOMETRY_SAMPLES` (`11` regression fixtures in `frontend/src/data/geometry-samples.json`). Accepted math and methods are preserved; shared visual/lifecycle improvements apply uniformly.
+- **Official Samples (`RULES.md` §5.2, item 11):** `PUBLIC_GEOMETRY_SAMPLES` (`11` curriculum samples in `frontend/src/data/advanced-geometry-samples.json`, built by `backend/scripts/build_advanced_geometry_samples.py`, locked by `ACCEPTED_SAMPLE_CONSTRUCTION_DIGEST` & thumbnail SHA-256) and `LEGACY_GEOMETRY_SAMPLES` (`11` regression fixtures in `frontend/src/data/geometry-samples.json`). Accepted math and methods are preserved; shared visual/lifecycle improvements apply uniformly.
 - **One Operation Per Step & Exact Grounding:**
   - Complete plans rank by `(unlocated_spatial_feet, score_tuple)` (`planner.py`), deduplicating isomorphic alternatives and syncing auxiliary point labels across plans (`shared_point_labels_by_coord`).
   - Dropping a perpendicular draws foot + segment together; intersections/midpoints absorb bare parent-line steps; section circles include their radii; goal readouts fold onto the completing step; no standalone renderer-helper great-circle steps.

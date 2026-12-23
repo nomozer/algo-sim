@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import App from "../App";
 import {
-  NotificationDropdown,
   ToastContainer,
   TopNav,
   TopNavAccount,
@@ -103,37 +102,6 @@ describe("Axo V2.7 Slice 1 — Application Shell, Header, Navigation, Dropdowns 
     for (const removedItem of ["Lớp học của tôi", "Quản lý lớp học", "Bài thực hành", "Bài đã giao", "Quan sát lớp học"]) {
       expect(accHtml).not.toContain(removedItem);
     }
-  });
-
-  it("NotificationDropdown: hiển thị trạng thái trống sạch sẽ hoặc danh sách thông báo thực tế, không có thông báo demo cứng", () => {
-    setAuthForSSR({
-      id: 101,
-      email: "minhanh@axo.edu.vn",
-      displayName: "Nguyễn Minh Anh",
-      role: "student",
-      mustChangePassword: false,
-    });
-
-    const emptyHtml = renderToString(<NotificationDropdown initialOpen />);
-    expect(emptyHtml).toContain("Chưa có thông báo mới.");
-    expect(emptyHtml).not.toContain("DEMO");
-
-    const withItemsHtml = renderToString(
-      <NotificationDropdown
-        initialOpen
-        items={[
-          {
-            id: "notif-1",
-            title: "Thiết diện hình chóp S.ABCD",
-            subtitle: "Đã dựng xong mô hình 3D",
-            targetView: "workspace",
-          },
-        ]}
-      />,
-    );
-    expect(withItemsHtml).toContain("Thiết diện hình chóp S.ABCD");
-    expect(withItemsHtml).toContain("Đã dựng xong mô hình 3D");
-    expect(withItemsHtml).toContain("Đánh dấu đã đọc");
   });
 
   it("ToastContainer: hiển thị thông báo góc trên bên phải đúng chuẩn V2.7 với phân loại tone và nút đóng", () => {

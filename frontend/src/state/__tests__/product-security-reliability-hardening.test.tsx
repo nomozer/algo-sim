@@ -92,7 +92,7 @@ describe("Product Security & Reliability Hardening (Group C)", () => {
     });
     clearIntendedDestination();
     clearClientStateOwner();
-    useAuthStore.setState({ user: null, resolved: true, authGate: null, error: null });
+    useAuthStore.setState({ user: null, resolved: true, error: null });
     usePersonalLibraryStore.getState().resetLibraryState();
     useAppStore.getState().reset();
   });
@@ -173,11 +173,6 @@ describe("Product Security & Reliability Hardening (Group C)", () => {
       "utf8",
     );
     expect(llmClientSrc.toLowerCase()).not.toContain("docker compose");
-    const historyViewSrc = fs.readFileSync(
-      path.resolve(process.cwd(), "src/components/HistoryView.tsx"),
-      "utf8",
-    );
-    expect(historyViewSrc).not.toContain("__axoSimulateHistoryDeleteError");
     expect(typeof DEV_DIAGNOSTICS_ENABLED).toBe("boolean");
   });
 

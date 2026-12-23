@@ -1133,11 +1133,6 @@ export async function fetchServerHistoryWithStatus(
   }
 }
 
-export async function fetchServerHistory(signal?: AbortSignal): Promise<HistoryItem[] | null> {
-  const res = await fetchServerHistoryWithStatus(signal);
-  return res.ok ? res.items : null;
-}
-
 const pendingServerUpserts = new Map<string, Promise<boolean>>();
 
 export async function upsertServerHistory(
@@ -1370,15 +1365,3 @@ export async function refreshServerHistoryItem(
   }
 }
 
-export async function clearServerHistory(): Promise<boolean> {
-  try {
-    const r = await fetch("/api/history", {
-      method: "DELETE",
-      credentials: "include",
-    });
-    return r.ok;
-  } catch {
-    /* mạng lỗi → báo thất bại để UI giữ bản cục bộ */
-    return false;
-  }
-}

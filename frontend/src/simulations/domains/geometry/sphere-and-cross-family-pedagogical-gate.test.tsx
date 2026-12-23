@@ -15,7 +15,6 @@ import {
   buildContractReferenceGroup,
   buildPedagogicalConstructionPlan,
   buildPedagogicalStepNarration,
-  classifyAuxiliaryPlanePedagogicalState,
   inspectAxialCurvedOrthogonality,
   resolveSphereReferenceGreatCirclePolicy,
   resolveStepVisualRoles,
@@ -455,20 +454,9 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
       }
     });
 
-    it("enforces consistent 5-state auxiliary plane lifecycle and retires non-incident foundation ⊥ symbols (§4, §6)", () => {
-      // Sphere cutting plane (P): unborn -> active_primary -> used_for_intersection -> context_only
-      const cutPlan = buildPedagogicalConstructionPlan(loadSampleScene("cau-cat-mat-phang"));
-      const mpP = cutPlan.scene.objects.find((o) => o.id === "P")!;
-      expect(classifyAuxiliaryPlanePedagogicalState(cutPlan.scene, mpP, 0, false, null, 0).state).toBe("unborn");
-      expect(classifyAuxiliaryPlanePedagogicalState(cutPlan.scene, mpP, cutPlan.steps[1].anchor, false, null, cutPlan.steps[1].startAnchor).state).toBe("active_primary");
-      expect(classifyAuxiliaryPlanePedagogicalState(cutPlan.scene, mpP, cutPlan.steps[2].anchor, false, null, cutPlan.steps[2].startAnchor).state).toBe("used_for_intersection");
-      expect(classifyAuxiliaryPlanePedagogicalState(cutPlan.scene, mpP, cutPlan.steps[4].anchor, false, null, cutPlan.steps[4].startAnchor).state).toBe("context_only");
-
-      // Polyhedron cutting plane (UVW) in cuboid hexagon section: retires to retired_hidden after section closes
+    it("retires non-incident foundation ⊥ symbols (§4, §6)", () => {
       const hexPlan = buildPedagogicalConstructionPlan(withSubEntities(HOLDOUT_CUBOID_HEXAGON_SCENE));
-      const mpUvw = hexPlan.scene.objects.find((o) => o.id === "mp_UVW")!;
       const finalHexSt = hexPlan.steps[hexPlan.steps.length - 1];
-      expect(classifyAuxiliaryPlanePedagogicalState(hexPlan.scene, mpUvw, finalHexSt.anchor, false, null, finalHexSt.startAnchor).state).toBe("retired_hidden");
 
       // Foundation altitude PP' ⊥ (PQRS): visible at Step 2 (`canh_PP1`), retired at post-foundation section steps (neither P nor P' touches UVWXYZ!), restored when auxiliaryShown = true
       const pp1Step = hexPlan.steps.find((s) => s.targetIds.includes("canh_PP1"))!;

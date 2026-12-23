@@ -17,8 +17,8 @@ if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {/* `AppRoot` = `App` bọc trong lưới chặn NGOÀI. Điểm vào dựng nó, không
-        dựng `App` trần: bọc ở đây mới phủ được cả vỏ (thanh trên, cột trái,
-        `AuthGate`) — bọc bên trong `App` thì chính chỗ vỡ nằm ngoài lưới. */}
+        dựng `App` trần: bọc ở đây mới phủ được cả vỏ (thanh trên, cột trái)
+        — bọc bên trong `App` thì chính chỗ vỡ nằm ngoài lưới. */}
     <AppRoot />
   </StrictMode>,
 );

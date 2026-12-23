@@ -1,5 +1,5 @@
 /**
- * Verified multi-plan bundle adapter & invariants for `Scene3DExplorer` and `AxoWorkspaceV62`.
+ * Verified multi-plan bundle adapter & invariants for `AxoWorkspaceV62`.
  * Mirrors `backend/app/simulation/construction/presentation_adapter.py`.
  */
 import type { Scene3D } from "./scene3d-model";

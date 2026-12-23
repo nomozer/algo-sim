@@ -10,7 +10,7 @@
  *
  * ─── VÌ SAO CẦN MỘT GUARD, KHÔNG PHẢI MỘT LỜI DẶN ────────────────────────
  *
- * Bảng thứ hai ấy **đã từng tồn tại** ở `Scene3DExplorer.TU_PHEP_DUNG`, sống
+ * Bảng thứ hai ấy **đã từng tồn tại** ở khung 3D cũ (`TU_PHEP_DUNG`), sống
  * sót qua cả wave G1 (wave dựng thẩm quyền tên ở backend), và chỉ lộ ra ở G4:
  * thêm `plane_perpendicular_to_line` thì bảng frontend không có khoá, và ô soi
  * lặng lẽ tụt xuống *"Mặt phẳng"* trong khi backend đã có sẵn câu đầy đủ. Một
@@ -113,7 +113,7 @@ describe("(G1/G4) frontend KHÔNG dịch ngữ nghĩa hình học sang tiếng V
      * này sẽ đỏ trước. Những cụm dưới đây gọi tên THAO TÁC của người dùng, và
      * chúng phải sống. */
     const tatCa = TEP.map((p) => readFileSync(p, "utf8")).join("\n");
-    for (const cum of ["Dựa trên", "Xem cấu tạo", "Thành phần", "Bước sau"]) {
+    for (const cum of ["Dựa trên", "Thành phần", "Bước sau"]) {
       expect(tatCa).toContain(cum);
     }
   });

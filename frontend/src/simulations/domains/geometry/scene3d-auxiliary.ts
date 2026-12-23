@@ -627,41 +627,6 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
 
 export type MucBuoc = { loai: "buoc"; index: number } | { loai: "nhom"; chinh: number; con: number[] };
 
-/**
- * Danh sách «Các bước dựng» có NHÓM: một dãy bước liền nhau chỉ dựng hình phụ loại DỰNG, nối ngay bằng bước dựng
- * vật cần chúng (AC, BD rồi giao điểm O) ⇒ một mục chính (bước của vật ấy) với các bước con theo đúng thứ tự —
- * mỗi bước con vẫn là một bước của thanh bước, giữ nguyên delta hình học. Không bước nào bị gộp mất.
- */
-export function geometryStepGroups(scene: Scene3D): MucBuoc[] {
-  const phu = auxiliaryObjects(scene);
-  const neo = geometryTimeline(scene).map((g) => g.anchor);
-  const moi = (g: number) => {
-    const truoc = g > 0 ? new Set(objectsAt(scene, neo[g - 1]).map((o) => o.id)) : new Set<string>();
-    return objectsAt(scene, neo[g]).filter((o) => o.render !== "readout" && o.render !== "non_visual"
-      && !truoc.has(o.id)).map((o) => o.id);
-  };
-  const laPhu = (g: number) => {
-    const m = moi(g);
-    return g > 0 && m.length > 0 && m.every((id) => phu.get(id)?.loai === "dung");
-  };
-  const ra: MucBuoc[] = [];
-  for (let g = 0; g < neo.length; g += 1) {
-    if (!laPhu(g)) { ra.push({ loai: "buoc", index: g }); continue; }
-    let h = g;
-    while (h + 1 < neo.length && laPhu(h + 1)) h += 1;
-    const xong = Math.max(...Array.from({ length: h - g + 1 }, (_, i) => g + i)
-      .flatMap((x) => moi(x).map((id) => phu.get(id)!.xongTai)));
-    if (h + 1 < neo.length && geometryStepOf(scene, xong) === h + 1) {
-      ra.push({ loai: "nhom", chinh: h + 1, con: Array.from({ length: h - g + 2 }, (_, i) => g + i) });
-      g = h + 1;
-    } else {
-      for (let x = g; x <= h; x += 1) ra.push({ loai: "buoc", index: x });
-      g = h;
-    }
-  }
-  return ra;
-}
-
 export interface ImplicitMidpointHostSegment {
   readonly pointId: string;
   readonly aId: string;

@@ -1,13 +1,8 @@
 /**
  * scene3d-orbit-gate.mjs — CỔNG QUAY: đủ 360°, sáu hướng, trục ổn định.
  *
- * ─── VÌ SAO KHÔNG DÙNG LẠI `scene3d-interaction-probe.mjs` ────────────────
- *
- * Probe đo **độ mượt và độ ổn định của trục** trong một cú kéo ngắn. Cổng này
- * hỏi câu khác hẳn: *người học có quay được hết hình không*. Câu ấy cần tư thế
- * camera TUYỆT ĐỐI (phương vị, góc cực), không chỉ cần biến thiên giữa hai
- * khung. Gộp hai câu vào một script thì mỗi lần sửa câu này lại làm số của câu
- * kia mất giá trị.
+ * Câu hỏi: *người học có quay được hết hình không*. Nó cần tư thế camera TUYỆT ĐỐI (phương vị, góc cực), không chỉ
+ * biến thiên giữa hai khung.
  *
  * ─── LẤY TƯ THẾ CAMERA MÀ KHÔNG ĐỤNG MÃ SẢN PHẨM ─────────────────────────
  *

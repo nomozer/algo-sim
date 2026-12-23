@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -15,7 +14,6 @@ import {
   quantityChoices,
   type Scene3D,
 } from "./scene3d-model";
-import { Scene3DPlayer } from "./scene3d-playback";
 import { quantitySources } from "./scene3d-annotations";
 import { directDependencies } from "./interaction-state";
 
@@ -100,61 +98,10 @@ describe("(5E) tôn trọng giảm chuyển động ở tầng JS", () => {
     });
     expect(prefersReducedMotion()).toBe(false);
   });
-
-  it("bật giảm chuyển động ⇒ KHÔNG có nút Phát, vẫn đi được từng bước", () => {
-    // Tự động chạy các bước là hoạt cảnh do JS phát; khối
-    // `@media (prefers-reduced-motion)` trong CSS không chạm tới được. Bỏ qua
-    // chỗ này thì người đã tắt chuyển động vẫn nhận đúng thứ họ tắt.
-    vi.stubGlobal("window", {
-      matchMedia: (q: string) => ({ matches: q.includes("reduce") }),
-    });
-    const html = renderToString(<Scene3DPlayer scene={scene()} />);
-    expect(html).not.toContain("aria-label=\"Phát lại quá trình dựng\"");
-    expect(html).toContain("Bước trước");
-    expect(html).toContain("Bước sau");
-  });
 });
 
 // ══ VỎ ĐIỀU KHIỂN ═══════════════════════════════════════════════════════
 describe("(5E) vỏ điều khiển", () => {
-  it("có đủ prev · play · next · chọn bước", () => {
-    const html = renderToString(<Scene3DPlayer scene={scene()} />);
-    expect(html).toContain("Bước trước");
-    expect(html).toContain("aria-label=\"Phát lại quá trình dựng\"");
-    expect(html).toContain("Bước sau");
-    expect(html).toContain('type="range"');
-  });
-
-  it("bước cuối ⇒ nút Phát thành Xem lại, bấm được (w10)", () => {
-    // Trước w10 nút Phát bị vô hiệu ở bước cuối: không có đường nào để học
-    // sinh xem lại quá trình ngoài việc kéo thanh bước về đầu.
-    const html = renderToString(<Scene3DPlayer scene={scene()} initialStep={1} />);
-    const nut = /<button[^>]*aria-label="Xem lại quá trình dựng"[^>]*>/.exec(html)?.[0];
-    expect(nut, "thiếu nút Xem lại ở bước cuối").toBeTruthy();
-    expect(nut).not.toContain("disabled");
-    expect(html).not.toContain("aria-label=\"Phát lại quá trình dựng\"");
-  });
-
-  it("bước đầu ⇒ nút lùi bị vô hiệu", () => {
-    const html = renderToString(<Scene3DPlayer scene={scene()} />);
-    expect(html).toMatch(/Bước trước[\s\S]{0,80}/);
-    expect(html).toContain("disabled");
-  });
-
-  /* regular-square-pyramid-w01 · ROADMAP §0.1-8: dải «Đang dựng / Dựa trên» dưới khung đã GỠ — nó lặp dòng
-   * thuyết minh và ô soi. Tên bước nay ở panel «Các bước dựng» (§0.1-3), phụ thuộc số ở «Dựa trên» của lời giải
-   * đầy đủ và ô soi. Các test dưới giữ NỘI DUNG cũ (tên chứ không id IR; bước nhóm không tự nhận là dữ kiện; INIT
-   * nói đúng là dữ kiện; nguồn số của thể tích không kèm khối) trên hai bề mặt mới ấy. */
-  it("§0.1-8 · không còn dải «Đang dựng / Dựa trên» dưới thanh bước", () => {
-    const html = renderToString(<Scene3DPlayer scene={scene()} initialStep={1} />);
-    expect(html).not.toContain("Đang dựng");
-    expect(html).not.toContain("geo3d-focus");
-  });
-
-  it("bước 0 nói rõ đây là dữ kiện đề cho, không phải chỗ trống", () => {
-    const html = renderToString(<Scene3DPlayer scene={scene()} />);
-    expect(html).toContain("dữ kiện đề cho");
-  });
 
   /* ── (G1) DẢI TIÊU ĐIỂM TRA NGƯỢC SANG SIÊU DỮ LIỆU ───────────────────
    *
@@ -165,31 +112,6 @@ describe("(5E) vỏ điều khiển", () => {
    *
    * Cảnh dưới đây dựng đúng hình dạng ấy: id là tên biến IR, còn tên đọc được
    * và ký hiệu nằm ở `label`/`notation` do backend phát. */
-  const canhCoTenXau = (): Scene3D => ({
-    free_objects: ["S_ABCD"],
-    objects: [
-      { id: "S_ABCD", label: "Hình chóp S.ABCD", notation: "S.ABCD",
-        type: "solid", render: "mesh", origin: "free", producer: null,
-        depends: [], vertices: [], faces: [] },
-      { id: "the_tich_sabcd", label: "Thể tích S.ABCD", notation: "V(S.ABCD)",
-        type: "quantity", render: "readout", origin: "derived",
-        producer: "measure.volume", depends: ["S_ABCD"],
-        value: "8/3", exact: { kind: "rational", value: "8/3" } },
-    ],
-    events: [
-      { step_index: 0, action: "INIT", object: null, depends: [],
-        explanation: "Dữ kiện đề cho." },
-      { step_index: 1, action: "MEASURE", object: "the_tich_sabcd",
-        depends: ["S_ABCD"], explanation: "Đo thể tích." },
-    ],
-  });
-
-  it("trình phát (cả panel các bước đang mở) không in tên biến IR", () => {
-    const html = renderToString(
-      <Scene3DPlayer scene={canhCoTenXau()} initialStep={1} stepsOpen />);
-    expect(html).not.toContain("the_tich_sabcd");
-    expect(html).not.toContain("S_ABCD");
-  });
 
   it("nguồn số của một đại lượng (ô soi «Tính trực tiếp từ») tra id sang KÝ HIỆU, không in id IR (payload thật)", () => {
     // W05: thẻ lời giải (nơi dòng «Dựa trên:» từng sống) đã gỡ; nguồn số đọc ở ô soi khi chọn đại lượng, cùng
@@ -232,14 +154,6 @@ describe("(5E) vỏ điều khiển", () => {
         explanation: "Dựng các cạnh bên AD.", display_label: "Các cạnh bên AD",
         semantic_kind: "GEOMETRY_CONSTRUCTION" },
     ],
-  });
-
-  it("bước dựng NHÓM cạnh nói tên hành động, không tự nhận là dữ kiện đề cho", () => {
-    const ds = geometryStepList(canhNhom());
-    expect(ds.at(-1)?.label).toBe("Các cạnh bên AD");
-    expect(ds.at(-1)?.label.toLowerCase()).not.toContain("dữ kiện đề cho");
-    const html = renderToString(<Scene3DPlayer scene={canhNhom()} initialStep={1} stepsOpen />);
-    expect(html).toContain("Các cạnh bên AD");
   });
 
   it("bước INIT vẫn nói đúng là dữ kiện đề cho", () => {
@@ -289,85 +203,7 @@ describe("(5E) vỏ điều khiển", () => {
     expect(directDependencies(s, "dt")).toEqual(["khoi"]);
   });
 
-  it("mọi điều khiển đều có nhãn cho trình đọc màn hình", () => {
-    const html = renderToString(<Scene3DPlayer scene={scene()} />);
-    for (const nhan of ["Bước trước", "Bước sau", "Chọn bước dựng",
-                        "Điều khiển bước dựng"]) {
-      expect(html).toContain(`aria-label="${nhan}`);
-    }
-    expect(html).toContain('role="group"');
-  });
-
   it("nhịp phát đủ chậm để đọc lời kể", () => {
     expect(PLAYBACK_INTERVAL_MS).toBeGreaterThanOrEqual(1000);
-  });
-});
-
-// ══ RANH GIỚI — KHÔNG PHẢI GEOGEBRA ═════════════════════════════════════
-describe("(5E) playback chỉ đổi MỘT SỐ NGUYÊN", () => {
-  const src = readFileSync(join(__dirname, "scene3d-playback.tsx"), "utf8");
-
-  it("KHÔNG có công cụ dựng hình / kéo thả / nhập lệnh", () => {
-    // Hình chỉ có thể đến từ một chương trình đã qua thẩm định. Đó là toàn bộ
-    // khác biệt giữa hệ này và một phần mềm vẽ hình.
-    for (const cam of ["DragControls", "TransformControls", "Raycaster",
-                       "onPointerDown", "onPointerMove", "onDrag",
-                       'type="text"', "textarea", "contentEditable"]) {
-      expect(src, `playback dùng ${cam}`).not.toContain(cam);
-    }
-  });
-
-  it("KHÔNG đụng toạ độ hay đối tượng của cảnh", () => {
-    for (const cam of ["xyz", "normal", "direction", "vertices", "faces",
-                       "polygon", "toNumber", "toVec3"]) {
-      expect(src, `playback đọc ${cam}`).not.toContain(cam);
-    }
-  });
-
-  it("KHÔNG import three — nó không vẽ gì cả", () => {
-    // Danh sách TRẮNG, không phải danh sách đen: thêm một nguồn mới phải là
-    // quyết định được nói ra. `components/icons` có mặt vì `ui-hygiene.test.ts`
-    // CẤM ký tự Unicode làm icon — nó bắt được `▶`/`❚❚` tôi viết ở bản đầu.
-    //
-    // THÊM `./interaction-state` (2026-08-29), và đây là quyết định được nói
-    // ra: trình phát nay nhận CHẾ ĐỘ ĐIỀU KHIỂN NGOÀI để `current_step` sống
-    // cùng một chỗ với `selected_id`. Hai bản `step` là chỗ cây phân rã và
-    // khung nhìn sẽ chỉ về hai bước khác nhau. Nhập ấy chỉ là một `type` —
-    // test dưới vẫn khoá "đúng hai `useState`" và "không đọc trường hình học".
-    //
-    // THÊM `./scene3d-solution` (W12), cũng nói ra: bảng lời giải nằm NGAY
-    // DƯỚI thanh bước và đồng bộ với bước dựng đang xem, nên trình phát là chỗ
-    // đặt nó. Bảng tự giữ trạng thái gập của nó — hai `useState` ở đây không đổi.
-    //
-    // THÊM `./scene3d-annotations` (W17), nói ra: CHỈ một `type` — công tắc Số
-    // đo/Kết quả do xưởng giữ, trình phát chuyển tiếp nguyên xuống khung nhìn.
-    //
-    // THÊM `./scene3d-floating-panel` (regular-square-pyramid-w02 · B), nói ra: bảng «Các bước dựng» nổi trên
-    // khung thay cột lưới W1. Nó chỉ là khung trình bày (kéo, kẹp, đóng) quanh danh sách bước; nó không đọc cảnh.
-    // THÊM `./scene3d-auxiliary` (W2 · D), nói ra: chỉ để NHÓM các bước dựng hình phụ (AC, BD) với bước dùng
-    // chúng (O) trong danh sách — mỗi bước con vẫn là một nút đặt đúng neo, không đổi timeline.
-    // BỎ `./scene3d-solution` (regular-square-pyramid-w05 · E): thẻ lời giải dưới thanh bước đã gỡ.
-    const imports = [...src.matchAll(/from ["']([^"']+)["']/g)].map((m) => m[1]);
-    expect(imports.sort()).toEqual([
-      "../../../components/icons", "./interaction-state", "./scene3d-annotations",
-      "./scene3d-auxiliary", "./scene3d-floating-panel", "./scene3d-model", "./scene3d-view", "react",
-    ]);
-  });
-
-  it("chỉ có ĐÚNG ba `useState`: bước, trạng thái phát, panel các bước mở/đóng", () => {
-    // Thêm state là dấu hiệu playback bắt đầu sở hữu một thứ khác ngoài thời gian — và đó là lúc nó trượt
-    // thành công cụ dựng hình. Cái thứ ba (regular-square-pyramid-w01, §0.1-3) là sở thích TRÌNH BÀY: panel
-    // «Các bước dựng» mở hay đóng, dự phòng khi xưởng không giữ; nó không chạm hình hay bước. Cái thứ tư của W2 · B
-    // (chỗ người học kéo bảng nổi tới) chuyển sang host bảng nổi chung của xưởng ở W4 — trình phát không giữ nó nữa.
-    expect((src.match(/useState/g) ?? []).length).toBe(4); // 1 import + 3 dùng
-    expect(src).toMatch(/const \[moBuocTrong, setMoBuocTrong\] = useState\(false\)/);
-    expect(src).not.toMatch(/viTriBuoc/);
-  });
-
-  it("`scene` đi vào và đi ra NGUYÊN VẸN cùng tham chiếu", () => {
-    const s = scene();
-    const truoc = JSON.stringify(s);
-    renderToString(<Scene3DPlayer scene={s} initialStep={1} />);
-    expect(JSON.stringify(s)).toBe(truoc);
   });
 });

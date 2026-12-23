@@ -79,7 +79,6 @@ interface AuthState {
   busy: boolean;
   error: string | null;
   /** Cửa đăng nhập/đăng ký đang mở ở chế độ nào. `null` = đóng. */
-  authGate: "login" | "register" | null;
   /** Trạng thái thư xác minh của lượt đăng ký gần nhất (`null` = chưa đăng ký trong phiên này). */
   lastVerificationStatus: VerificationStatus | null;
 
@@ -156,8 +155,6 @@ interface AuthState {
     retryAfterSeconds?: number;
     error?: string;
   }>;
-  openAuthGate: (mode: "login" | "register") => void;
-  closeAuthGate: () => void;
   clearError: () => void;
 }
 
@@ -229,7 +226,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   resolved: false,
   busy: false,
   error: null,
-  authGate: null,
   lastVerificationStatus: null,
 
   refresh: async () => {
@@ -245,7 +241,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           user: null,
           entitlement: UNKNOWN,
           resolved: true,
-          authGate: null,
           lastVerificationStatus: null,
         });
         return;
@@ -314,7 +309,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             ? (body.entitlement as Entitlement)
             : UNKNOWN,
         busy: false,
-        authGate: null,
         resolved: true,
         lastVerificationStatus:
           typeof verStatus === "string" ? (verStatus as VerificationStatus) : null,
@@ -365,7 +359,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             ? (body.entitlement as Entitlement)
             : UNKNOWN,
         busy: false,
-        authGate: null,
         resolved: true,
         lastVerificationStatus: typeof status === "string" ? (status as VerificationStatus) : null,
       });
@@ -387,7 +380,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           return get().user === null;
         }
         resetHealthCache();
-        set({ user: null, entitlement: UNKNOWN, authGate: null, lastVerificationStatus: null });
+        set({ user: null, entitlement: UNKNOWN, lastVerificationStatus: null });
         await get().refresh();
         return get().user === null;
       } finally {
@@ -772,15 +765,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return { ok: Boolean(body.ok), status };
   },
 
-  openAuthGate: (mode) => set({ authGate: mode, error: null }),
-  closeAuthGate: () => set({ authGate: null, error: null }),
   clearError: () => set({ error: null }),
 }));
 
 registerAuthPresenceChecker(() => useAuthStore.getState().user !== null);
-
-/** Đang đăng nhập hay không — dùng ở chỗ chỉ cần một boolean. */
-export const isAuthenticated = (s: AuthState): boolean => s.user !== null;
 
 const EDIT_DENIED_STATUSES = new Set([
   "suspended",

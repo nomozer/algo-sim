@@ -71,11 +71,6 @@ export function select(s: InteractionState, id: string | null): InteractionState
   return { ...s, selected_id: id };
 }
 
-/** Bấm lại đúng vật đang chọn ⇒ bỏ chọn. Cách thoát mà không cần nút riêng. */
-export function toggleSelect(s: InteractionState, id: string): InteractionState {
-  return select(s, s.selected_id === id ? null : id);
-}
-
 // ── ẨN / HIỆN / CÔ LẬP ───────────────────────────────────────────────────
 export function hide(s: InteractionState, id: string): InteractionState {
   return s.hidden_ids.includes(id)

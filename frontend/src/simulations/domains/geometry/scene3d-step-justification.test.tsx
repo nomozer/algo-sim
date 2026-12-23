@@ -16,7 +16,6 @@ import {
 const CANH: Scene3D = JSON.parse(readFileSync(fileURLToPath(new URL(
   "../../../../tests/fixtures/presentation/pedagogical-construction/dev-corpus/scene-TP1.canon.area.json",
   import.meta.url)), "utf8")).scene3d;
-const nguon = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const coLyDo = (s: Scene3D) => geometryTimeline(s).map((g) => geometryJustificationsAt(s, g.anchor));
 
 describe("W4 · «Vì sao» chỉ là quan hệ backend đã chứng nhận", () => {
@@ -49,31 +48,9 @@ describe("W4 · «Vì sao» chỉ là quan hệ backend đã chứng nhận", ()
     };
     expect(coLyDo(ro).flat()).toEqual([]);
   });
-
-  it("bảng «Các bước dựng» hiện dòng «Vì sao» ngay dưới mô tả của bước đang xem", () => {
-    const src = nguon("./scene3d-playback.tsx");
-    expect(src).toMatch(/const lyDo = geometryJustificationsAt\(scene, step\);/);
-    expect(src).toMatch(/b\.index === buocHinh && lyDo\.length > 0 &&/);
-    expect(src).toContain('className="geo3d-cac-buoc-vi-sao"');
-    expect(nguon("../../../styles/global.css")).toContain(".geo3d-cac-buoc-vi-sao {");
-  });
 });
 
 describe("W4 · điều hướng bước bằng bàn phím trong trình phát", () => {
-  it("←/→/Home/End đi qua đúng các hàm bước của mô hình và dừng phát tự động", () => {
-    const src = nguon("./scene3d-playback.tsx");
-    expect(src).toContain('<div ref={playerRef} className="geo3d-player" onKeyDown={phimBuoc}>');
-    expect(src).toMatch(/ArrowLeft: \(s\) => prevGeometryStep\(scene, s\)/);
-    expect(src).toMatch(/ArrowRight: \(s\) => nextGeometryStep\(scene, s\)/);
-    expect(src).toMatch(/Home: \(\) => anchorOfGeometryStep\(scene, 0\)/);
-    expect(src).toMatch(/End: \(\) => anchorOfGeometryStep\(scene, tong - 1\)/);
-    expect(src).toMatch(/e\.preventDefault\(\);\n\s*setDangPhat\(false\);\n\s*setStep\(f\);/);
-    // thanh kéo (input range) và ô chọn tự xử lý phím của chúng — không giành phím; trình phát không có ô nhập văn bản
-    expect(src).toMatch(/t\.closest\("input, select"\)\) return;/);
-    // review M2: the floating panel's drag handle consumes arrows (preventDefault) — the player must not also step
-    expect(src).toMatch(/if \(e\.defaultPrevented \|\|/);
-    expect(nguon("./scene3d-floating-panel.tsx")).toMatch(/preventDefault\(\)/);
-  });
 
   it("Home/End rơi đúng neo bước đầu/cuối của cảnh thật", () => {
     expect(anchorOfGeometryStep(CANH, 0)).toBe(geometryTimeline(CANH)[0].anchor);

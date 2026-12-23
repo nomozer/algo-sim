@@ -6,7 +6,7 @@ import { withSubEntities } from "./scene3d-subentities";
 import { veKhongGian } from "./scene3d-chart";
 import { auxiliaryHiddenAt } from "./scene3d-auxiliary";
 import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
-import { stepCountOfEnvelope } from "../../../components/SessionCard";
+import { stepCountOfEnvelopeLite } from "../../../data/sample-catalog-meta";
 import { historyStore } from "../../../state/history";
 
 type ExactScalar = string;
@@ -763,9 +763,9 @@ describe("AXO Hybrid Generalization — Scene3D Mathematical Guard, Curved Famil
       const displayScene = registerExactSceneOrigin(veKhongGian(pedPlan.scene), pedPlan.scene);
       const viewSteps = pedagogicalStepList(displayScene);
 
-      // Step-count parity across SessionCard, SimulationWorkspace, and Scene3DView
-      const cardCount = stepCountOfEnvelope(
-        sample.envelope as unknown as Parameters<typeof stepCountOfEnvelope>[0],
+      // Step-count parity across the sidebar and library cards, SimulationWorkspace, and Scene3DView
+      const cardCount = stepCountOfEnvelopeLite(
+        sample.envelope as unknown as Parameters<typeof stepCountOfEnvelopeLite>[0],
       );
       expect(cardCount).toBe(pedPlan.steps.length);
       expect(viewSteps.map((s) => s.title)).toEqual(pedPlan.steps.map((s) => s.title));

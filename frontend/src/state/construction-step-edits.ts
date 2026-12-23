@@ -8,7 +8,7 @@ import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
 import { verifySceneMathematicalConsistency } from "../simulations/domains/geometry/scene3d-semantic-policy";
 import { registerStepEditsClearHandler } from "./auth-navigation-context";
 
-export const CLIENT_SESSION_HEADER = "X-Axo-Client-Session";
+const CLIENT_SESSION_HEADER = "X-Axo-Client-Session";
 
 const CLIENT_TOKEN_STORAGE_KEY = "axo:client-session-id:v1";
 const STEP_STATE_STORAGE_PREFIX = "axo:step-edits:v1:";
@@ -81,24 +81,6 @@ export interface VaclIngestionMetadata {
   reason?: string | null;
   recorded_for_diagnostics?: boolean;
   negative_fixture_recorded?: boolean;
-}
-
-export interface VaclRuntimeStatus {
-  vacl_core_version: string;
-  vacl_mode: string;
-  supported_modes: string[];
-  states: {
-    vacl_activated: boolean;
-    feedback_accepted_successfully: boolean;
-    verified_improvement_achieved: boolean;
-    candidate_promoted_to_isolated_registry: boolean;
-    candidate_promoted_to_production_runtime: boolean;
-    continual_learning_research_confirmed: boolean;
-  };
-  feedback_intake: Record<string, unknown>;
-  improvement_cycle: Record<string, unknown>;
-  runtime_promotion: Record<string, unknown>;
-  research_effectiveness: Record<string, unknown>;
 }
 
 export interface StepEditSubmitSuccess {
@@ -332,7 +314,7 @@ function fnv1aHex(input: string): string {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-export function getOrCreateClientSessionToken(): string {
+function getOrCreateClientSessionToken(): string {
   try {
     const existing = window.localStorage.getItem(CLIENT_TOKEN_STORAGE_KEY);
     if (existing && existing.trim().length >= 8) {
@@ -830,45 +812,3 @@ export function clearAllPersistedStepEditStates(): void {
 }
 
 registerStepEditsClearHandler(clearAllPersistedStepEditStates);
-
-export async function approveVerifiedStepFeedback(
-  feedbackId: string,
-  approved: boolean,
-  reviewerNote?: string,
-  promoteToTraining: boolean = false,
-): Promise<boolean> {
-  if (!feedbackId) return false;
-  try {
-    const res = await fetch(`/api/simulation/feedback/${encodeURIComponent(feedbackId)}/approve`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        [CLIENT_SESSION_HEADER]: getOrCreateClientSessionToken(),
-      },
-      body: JSON.stringify({
-        approved,
-        promote_to_training: approved && promoteToTraining,
-        reviewer_note: reviewerNote ?? null,
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-export async function fetchVaclStatus(signal?: AbortSignal): Promise<VaclRuntimeStatus | null> {
-  try {
-    const res = await fetch("/api/simulation/vacl/status", {
-      method: "GET",
-      credentials: "include",
-      signal,
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as VaclRuntimeStatus;
-    return data && typeof data.vacl_mode === "string" ? data : null;
-  } catch {
-    return null;
-  }
-}

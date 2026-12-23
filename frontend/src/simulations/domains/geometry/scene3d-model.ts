@@ -2856,10 +2856,6 @@ export function prevGeometryStep(scene: Scene3D, step: number): number {
   return anchorOfGeometryStep(scene, geometryStepOf(scene, step) - 1);
 }
 
-export function isFirstGeometryStep(scene: Scene3D, step: number): boolean {
-  return geometryStepOf(scene, step) <= 0;
-}
-
 export function isLastGeometryStep(scene: Scene3D, step: number): boolean {
   const n = geometryStepCount(scene);
   return n === 0 || geometryStepOf(scene, step) >= n - 1;

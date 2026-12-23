@@ -47,7 +47,6 @@ import { veKhongGian } from "./scene3d-chart";
 import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import { angleConstructionsAt } from "./scene3d-angle-construction";
 import {
-  SEMANTIC_ROLE_SPECS,
   buildContractReferenceGroup,
   buildPedagogicalConstructionPlan,
   buildVerifiedObjectTooltip,
@@ -117,44 +116,19 @@ function hueDistanceDeg(aHex: number, bHex: number): number {
 }
 
 describe("Scene3D Semantic Visualization Policy — Standardized Roles & HTML Reference Palette", () => {
-  it("defines all canonical mathematical semantic roles matching HTML PALETTE with distinct hues", () => {
-    expect(SEMANTIC_ROLE_SPECS.BOUNDARY_AND_INTERSECTION.colorHex.toLowerCase()).toBe("#1e293b");
-    expect(SEMANTIC_ROLE_SPECS.HIDDEN_EDGE.colorHex.toLowerCase()).toBe("#64748b");
-    expect(SEMANTIC_ROLE_SPECS.SOLID_SHELL.colorHex.toLowerCase()).toBe("#7c8b9e");
-    expect(SEMANTIC_ROLE_SPECS.RESULT_SECTION.colorHex.toLowerCase()).toBe("#c85a32");
-    expect(SEMANTIC_ROLE_SPECS.GEOMETRIC_PLANE.colorHex.toLowerCase()).toBe("#6d28d9");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#2563eb");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
-    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex.toLowerCase()).toBe("#7c8b9e");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex,
-    );
-    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex,
-    );
-    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex,
-    );
-    expect(SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex.toLowerCase()).toBe("#0f766e");
-    expect(SEMANTIC_ROLE_SPECS.AUXILIARY_CONSTRUCTION.colorHex.toLowerCase()).toBe("#0f766e");
-    expect(SEMANTIC_ROLE_SPECS.REFERENCE_EQUATOR.colorHex.toLowerCase()).toBe("#64748b");
-
-    // Circumscribed circle cobalt (#2563EB) must remain distinct from perpendicular/circumsphere teal (#0F766E)
-    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex,
-    );
-    // Inscribed amber (#D97706) must remain distinct from terracotta section (#C85A32)
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.RESULT_SECTION.colorHex,
-    );
-    expect(SEMANTIC_ROLE_SPECS.RESULT_SECTION.prominenceTier).toBeLessThan(
-      SEMANTIC_ROLE_SPECS.SOLID_SHELL.prominenceTier,
-    );
-    expect(SEMANTIC_ROLE_SPECS.SOLID_SHELL.prominenceTier).toBeLessThan(
-      SEMANTIC_ROLE_SPECS.AUXILIARY_CONSTRUCTION.prominenceTier,
-    );
+  it("keeps the Owner palette on the one colour source the renderer reads", () => {
+    expect(PHONG_CACH_SCENE3D.colors).toMatchObject({
+      canh: 0x1e293b,
+      hiddenEdge: 0x64748b,
+      mesh: 0x7c8b9e,
+      polygon: 0xc85a32,
+      sectionOutline: 0xc85a32,
+      surface: 0x6d28d9,
+      inscribed: 0xd97706,
+      circumscribedCircle: 0x2563eb,
+      circumscribedSphere: 0x0f766e,
+      line: 0x0f766e,
+    });
   });
 
   it("classifies unseen synthetic scenes purely from verified geometric contract without ID or label hardcoding, and preserves semantic hue on hover & selection", () => {
@@ -1030,7 +1004,7 @@ describe("Independent Step Highlight vs Selection Highlight & Semantic Hue Prese
     const pulseNew = measureAtPulse("new", 1);
     const pulseDep = measureAtPulse("dep", 1);
     const settledAfter650ms = measureAtPulse("new", 0);
-    const sectionHex = Number.parseInt(SEMANTIC_ROLE_SPECS.RESULT_SECTION.colorHex.slice(1), 16);
+    const sectionHex = PHONG_CACH_SCENE3D.colors.polygon;
 
     expect(pulseNew.width / steady.width).toBeCloseTo(1.24, 2);
     expect(pulseDep.width / steady.width).toBeCloseTo(1.11, 2);
@@ -1039,13 +1013,8 @@ describe("Independent Step Highlight vs Selection Highlight & Semantic Hue Prese
   });
 
   it("preserves semantic hue (|Δhue| < 1.5°), keeps selection width ratio in [1.2, 1.4], and keeps hidden lines dashed", () => {
-    const roleHexes = [
-      SEMANTIC_ROLE_SPECS.RESULT_SECTION.colorHex,
-      SEMANTIC_ROLE_SPECS.GEOMETRIC_PLANE.colorHex,
-      SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex,
-      SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex,
-      SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex,
-    ].map((h) => Number.parseInt(h.slice(1), 16));
+    const { polygon, surface, line, inscribed, circumscribedCircle } = PHONG_CACH_SCENE3D.colors;
+    const roleHexes = [polygon, surface, line, inscribed, circumscribedCircle];
     for (const baseHex of roleHexes) {
       expect(hueDistanceDeg(modulateSemanticColor(baseHex, "hover"), baseHex)).toBeLessThan(1.5);
       expect(hueDistanceDeg(modulateSemanticColor(baseHex, "selected"), baseHex)).toBeLessThan(1.5);
@@ -2624,11 +2593,6 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
 
   it("root-cause invariants: semantic sphere colors (inscribed amber #D97706 vs circumscribed teal #0F766E vs standalone porcelain #7C8B9E), non-hardcoded reference/aux visibility, and bounded cutting planes", () => {
     // 1. Official Owner palette: INSCRIBED_SPHERE & INSCRIBED_CIRCLE use Amber (#D97706), distinct from CIRCUMSCRIBED_SPHERE Teal (#0F766E)
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex).not.toBe(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex);
-
     const insSphereScene: Scene3D = {
       free_objects: ["O", "K"],
       objects: [

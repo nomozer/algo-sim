@@ -24,7 +24,7 @@ import { dongBoNetDayManHinh } from "./scene3d-edge-visibility";
  * ─── TEST NÀY KHOÁ GÌ, VÀ CỐ Ý KHÔNG KHOÁ GÌ ─────────────────────────────
  *
  * Câu *"đoạn này có bị che không"* do GPU trả lời theo từng điểm ảnh, và chỉ
- * kiểm được trong trình duyệt thật (`certify-scene3d-hidden-lines.mjs`). Ở đây
+ * kiểm được trong trình duyệt thật (`scripts/scene3d-orbit-gate.mjs`). Ở đây
  * khoá **những mảnh cấu trúc làm cho việc ấy khả thi** — vì thiếu một mảnh thì
  * hidden-line không hỏng ồn ào, nó **biến mất im lặng**, đúng cách nó đã vắng
  * mặt suốt từ đầu: mọi khối khai `depthWrite: false`, nên không gì che được gì

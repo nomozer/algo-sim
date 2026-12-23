@@ -9,8 +9,8 @@
  * rather than using an arbitrary fixed absolute epsilon.
  * Insufficient geometric data resolves cleanly to `UNDETERMINED`.
  */
-import { chiaTamGiac, dienTichCoDau } from "./polygon-triangulate";
-import { veKhongGian } from "./scene3d-chart";
+import { chiaTamGiac, dienTichCoDau } from "../polygon-triangulate";
+import { veKhongGian } from "../scene3d-chart";
 import {
   clampStep,
   diemHuuHan,
@@ -22,11 +22,11 @@ import {
   type Scene3D,
   type SceneObject,
   type Vec3,
-} from "./scene3d-model";
+} from "../scene3d-model";
 import {
   compactPlaneAnchorPoints,
   computeBoundedStudiedPlanePolygon,
-} from "./scene3d-semantic-policy";
+} from "../scene3d-semantic-policy";
 
 export type ConsistencyCheckKind =
   | "point_on_plane"

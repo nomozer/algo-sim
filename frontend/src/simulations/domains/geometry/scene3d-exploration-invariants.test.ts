@@ -822,12 +822,11 @@ describe("Scene3D Exploration Mathematical Invariants (15 Invariants)", () => {
     expect(JSON.stringify(pyr)).toBe(snapBefore);
   });
 
-  it("Invariant 16: Incremental vs Full Rebuild Equivalence (coords, witnesses, veKhongGian, markers, tooltips, relations & 6->5->6 topology transitions)", async () => {
+  it("Invariant 16: Incremental vs Full Rebuild Equivalence (coords, witnesses, veKhongGian, markers, tooltips & 6->5->6 topology transitions)", async () => {
     const {
       verifySceneMathematicalConsistency,
       resolveCertifiedRightAngleMarkers,
       buildVerifiedObjectTooltip,
-      resolveVerifiedObjectRelations,
     } = await import("./scene3d-semantic-policy");
     const { veKhongGian } = await import("./scene3d-chart");
 
@@ -868,9 +867,6 @@ describe("Scene3D Exploration Mathematical Invariants (15 Invariants)", () => {
       for (const targetId of sampleObjectIds) {
         expect(buildVerifiedObjectTooltip(incScene, targetId, incScene.events.length), `${label} tooltip:${targetId}`).toEqual(
           buildVerifiedObjectTooltip(fullScene, targetId, fullScene.events.length),
-        );
-        expect(resolveVerifiedObjectRelations(incScene, targetId, incScene.events.length), `${label} rels:${targetId}`).toEqual(
-          resolveVerifiedObjectRelations(fullScene, targetId, fullScene.events.length),
         );
       }
     };

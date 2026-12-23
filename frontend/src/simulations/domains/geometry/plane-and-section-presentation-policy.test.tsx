@@ -12,7 +12,7 @@ import {
   type Scene3D,
   type Vec3,
 } from "./scene3d-model";
-import { auditSceneRepresentationConsistency } from "./scene3d-representation-consistency";
+import { auditSceneRepresentationConsistency } from "./__tests__/scene3d-representation-consistency";
 import {
   compactPlaneAnchorPoints,
   computeBoundedStudiedPlanePolygon,
@@ -21,7 +21,7 @@ import {
   resolvePlaneSectionVisibility,
 } from "./scene3d-semantic-policy";
 import { buildObject3D } from "./scene3d-view";
-import { Scene3DExplorer } from "./Scene3DExplorer";
+import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 
 function extractScene(id: string): Scene3D {
   const s = GEOMETRY_SAMPLES.find((x) => x.id === id);
@@ -408,8 +408,8 @@ describe("AXO V9.4.14 — Geometry Visualization Simplification & Pedagogical Co
       expect(JSON.stringify(raw)).toBe(beforeJson);
     }
 
-    // Confirm no user-facing plane mode switcher or dropdown was added to Scene3DExplorer
-    const explorerHtml = renderToString(<Scene3DExplorer scene={extractScene("chop-thiet-dien-ba-diem")} />);
+    // Confirm no user-facing plane mode switcher or dropdown was added to the workspace
+    const explorerHtml = renderToString(<AxoWorkspaceV62 scene={extractScene("chop-thiet-dien-ba-diem")} />);
     expect(explorerHtml).not.toMatch(/MINIMAL_GEOMETRY|COMPACT_PLANE_PATCH|CONTROLLED_EXTENDED_PATCH/);
     expect(explorerHtml).not.toMatch(/Chế độ mặt phẳng|Plane Mode/i);
   });

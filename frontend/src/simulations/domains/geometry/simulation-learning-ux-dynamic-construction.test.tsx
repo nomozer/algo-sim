@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { UnsupportedNotice } from "../../../components/SimulationWorkspace";
-import { Scene3DExplorer } from "./Scene3DExplorer";
 import { annotationsAt, DEFAULT_ANNOTATION_VIEW } from "./scene3d-annotations";
 import {
   geometryAnchor,
@@ -48,28 +47,6 @@ const AUDIT_SCENES: AuditRow[] = JSON.parse(
 const SERVED_SCENES = AUDIT_SCENES.filter((r) => r.served && r.scene);
 
 describe("Session 2 (P6–P10) — Simulation-First Learning Experience & Mathematical Analysis", () => {
-  it("P6: Mode A (Simulation) is the default across all 13 served families; Mode B button is present and panel is closed by default", () => {
-    expect(SERVED_SCENES.length).toBe(13);
-    for (const row of SERVED_SCENES) {
-      const scene = row.scene!;
-      const before = JSON.stringify(scene);
-      const html = renderToString(
-        <Scene3DExplorer
-          scene={scene}
-          de={row.problem_text ?? row.category}
-          tieuDe={row.category}
-          routeDSimulation={row.route_d ?? null}
-        />,
-      );
-      expect(html, `${row.id}: Mode B button should exist`).toContain('data-mo-bang="phan-tich"');
-      expect(html, `${row.id}: Mode B button text`).toContain("Phân tích toán học");
-      expect(html, `${row.id}: Mode B panel must be closed by default in Mode A`).not.toContain(
-        "data-math-analysis-panel",
-      );
-      // Scene3D must never be mutated by rendering
-      expect(JSON.stringify(scene)).toBe(before);
-    }
-  });
 
   it("P6 & P7: Mode A hides all requested final results from canvas annotations and quantity choices across all steps", () => {
     for (const row of SERVED_SCENES) {
@@ -91,52 +68,6 @@ describe("Session 2 (P6–P10) — Simulation-First Learning Experience & Mathem
         }
       }
     }
-  });
-
-  it("P6: If a geometry scene has no mathematical results, measurements, or certificates, no analysis panel button is fabricated", () => {
-    const pureScene: Scene3D = {
-      objects: [
-        {
-          id: "A",
-          label: "Điểm A",
-          notation: "A",
-          type: "point3",
-          render: "point_marker",
-          origin: "free",
-          producer: null,
-          depends: [],
-          xyz: ["0", "0", "0"],
-          parent: null,
-          display_group: ["given"],
-          source: {},
-        },
-        {
-          id: "B",
-          label: "Điểm B",
-          notation: "B",
-          type: "point3",
-          render: "point_marker",
-          origin: "free",
-          producer: null,
-          depends: [],
-          xyz: ["2", "0", "0"],
-          parent: null,
-          display_group: ["given"],
-          source: {},
-        },
-      ],
-      events: [
-        { step_index: 0, action: "INIT", object: null, depends: [], explanation: "Khởi tạo hai điểm A, B." },
-      ],
-      free_objects: ["A", "B"],
-    };
-    const pt = phanTichToanHocCuaCanh(pureScene);
-    expect(pt.requestedResults).toEqual([]);
-    expect(pt.derivedMeasurements).toEqual([]);
-    expect(pt.givenDimensions).toEqual([]);
-    expect(pt.certificates).toEqual([]);
-    const html = renderToString(<Scene3DExplorer scene={pureScene} />);
-    expect(html).not.toContain('data-mo-bang="phan-tich"');
   });
 
   it("P7: Semantic classification distinguishes GIVEN_DIMENSION, DERIVED_MEASUREMENT, REQUESTED_RESULT, GEOMETRY_IDENTITY, and MATHEMATICAL_CERTIFICATE structurally", () => {
