@@ -20,8 +20,7 @@ from .. import adopt_renamed_settings
 
 # Nạp backend/.env trước khi đọc biến môi trường (trừ khi CLI/test yêu cầu cô lập --no-dotenv / --env-file)
 if os.getenv("ALGOSIM_DISABLE_DOTENV", "").strip() != "1":
-    load_dotenv(Path(__file__).resolve().parent.parent.parent / ".env")
-    adopt_renamed_settings()
+    adopt_renamed_settings(lambda: load_dotenv(Path(__file__).resolve().parent.parent.parent / ".env"))
 
 # SQLite fallback NEO VÀO backend/ (không phải thư mục đang chạy). Trước đây là
 # "sqlite:///./algosim.db" — tương đối theo CWD, nên chạy một script từ gốc repo

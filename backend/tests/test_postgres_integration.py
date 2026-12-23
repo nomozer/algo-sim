@@ -252,7 +252,7 @@ def pg_container(request):
 
     # A run that was killed never reaches its `finally`: the next one removes what it left, with its data volume.
     for line in _run(["docker", "ps", "-a", "--filter", "name=^algosim-pgtest-", "--format", "{{.Names}} {{.RunningFor}}"]).stdout.splitlines():
-        if any(unit in line for unit in ("hour", "day", "week", "month", "year")):
+        if any(unit in line for unit in ("day", "week", "month", "year")):  # younger ones may be in use
             _run(["docker", "rm", "-f", "-v", line.split()[0]])
     name = f"algosim-pgtest-{uuid.uuid4().hex[:8]}"
     pw = "algosim_test_pw"

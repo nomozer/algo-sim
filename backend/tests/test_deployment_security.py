@@ -40,6 +40,12 @@ def test_settings_keep_working_under_their_axo_names_until_v1_1(monkeypatch):
     adopt_renamed_settings()
     assert os.environ["VACL_STATE_DIR"] == "/new"
 
+    # An old name in the shell and the new one in `backend/.env`, which never overrides what is already set.
+    monkeypatch.delenv("VACL_STATE_DIR")
+    adopt_renamed_settings()
+    adopt_renamed_settings(lambda: os.environ.setdefault("VACL_STATE_DIR", "/file"))
+    assert os.environ["VACL_STATE_DIR"] == "/file"
+
 
 def _fake_request(scheme: str = "http", client_host: str = "203.0.113.10", headers: dict[str, str] | None = None) -> Request:
     raw_headers = [
