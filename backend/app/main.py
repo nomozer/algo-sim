@@ -1380,7 +1380,9 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 # 181 — 2026-12-18 (system-closure-c178, not frozen): a section's intersection point appears with the first trace that
 #       uses it (one trace per step), a dihedral's foot and rays ⊥ edge get their own steps, stated base angles carry a
 #       Gram-verified arc, and the Source Gate reads three more servable wordings; rows `180:route-d*` MISS.
-CACHE_VERSION = "183"
+# 184 — 2026-12-23 (v1.0.0 review): every plan of a line–line angle ends with the angle drawn, perpendicularity is argued
+#       from known facts only, axial sections and lone spheres are worded by what is drawn; rows `183:route-d*` MISS.
+CACHE_VERSION = "184"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

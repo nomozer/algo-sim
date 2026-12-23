@@ -881,6 +881,51 @@ def _add_aux_segment_obj(
     return obj
 
 
+def _add_aux_point_obj(
+    scene_objs: list[dict[str, Any]],
+    included_ids: set[str],
+    *,
+    point_id: str,
+    label: str,
+    vec: E.Vec3,
+    role: str,
+    producer: str,
+    depends: list[str],
+    display_group: list[str],
+    formation_roles: list[str],
+    proof_node_id: str | None = None,
+) -> dict[str, Any]:
+    obj = {
+        "id": point_id,
+        "label": f"Điểm {label}",
+        "notation": label,
+        "reference": point_id,
+        "role": role,
+        "display_label": label,
+        "type": "point3",
+        "render": "point_marker",
+        "origin": "derived",
+        "authoritative": False,
+        "producer": producer,
+        "depends": list(depends),
+        "dependency_edges": [{"source_id": d, "relation": "construction"} for d in depends],
+        "display_group": list(display_group),
+        "formation_roles": list(formation_roles),
+        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+        "source": {
+            "provenance": "PRESENTATION_ANGLE_POINT",
+            "proof_node_id": proof_node_id,
+            "producing_operation_id": producer,
+        },
+        "computational_depends": list(depends),
+        "visible_prerequisites": list(depends),
+        "xyz": vec3_to_rational_list(vec),
+    }
+    scene_objs.append(obj)
+    included_ids.add(point_id)
+    return obj
+
+
 def _is_interior_hinge_foot(
     foot_vec: E.Vec3,
     edge_on_id: str,
@@ -2531,6 +2576,13 @@ def _append_sphere_and_section_radius_witnesses(
                 "pedagogical_subtitle_foot_reused": f"Hai cạnh {rect_syms[0]}{rect_syms[1]}, {rect_syms[3]}{rect_syms[2]} là hai dây cung song song bằng nhau; {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]} là hai đường sinh.",
                 "justification_text_foot_reused": f"Vì {pl_sym} ∥ trục {o_sym}{top_sym} nên {pl_sym} cắt hai đáy theo hai dây cung song song bằng nhau {rect_syms[0]}{rect_syms[1]}, {rect_syms[3]}{rect_syms[2]} và cắt mặt xung quanh theo hai đường sinh {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]}.",
                 "midpoint_record": mid_rec_cyl,
+            }
+        elif rect_syms and (h_vec - o_vec).is_zero():
+            rect_name = "".join(rect_syms)
+            step_meta_by_target[csec_id] = {
+                "learner_text": f"{pl_sym} cắt hình trụ theo thiết diện qua trục là hình chữ nhật {rect_name}.",
+                "pedagogical_subtitle": f"{rect_syms[0]}{rect_syms[1]} là đường kính đáy; {rect_syms[0]}{rect_syms[3]}, {rect_syms[1]}{rect_syms[2]} là hai đường sinh.",
+                "justification_text": f"Vì {pl_sym} chứa trục {o_sym}{top_sym} nên {pl_sym} cắt mỗi đáy theo một đường kính và cắt mặt xung quanh theo hai đường sinh; {rect_name} là hình chữ nhật có cạnh {rect_syms[0]}{rect_syms[1]} = 2R và {rect_syms[0]}{rect_syms[3]} = {o_sym}{top_sym}.",
             }
         elif h_pid and h_sym:
             step_meta_by_target[csec_id] = {
@@ -4977,7 +5029,12 @@ def compile_proof_graph_to_scene3d(
                 parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else ""
             )
             if pl_in_sec and pl_in_sec in deferred_plane_steps:
-                _emit_init_style_step(deferred_plane_steps.pop(pl_in_sec))
+                pl_spec = deferred_plane_steps.pop(pl_in_sec)
+                _emit_init_style_step(pl_spec)
+                sec_out_id = next((o for o in parent_node.output_objects if o in obj_map), "")
+                if sec_out_id and pl_spec.get("section_ids"):
+                    extra_witnesses_by_target.setdefault(sec_out_id, []).extend(pl_spec["section_ids"])
+                    witness_step_meta[sec_out_id] = pl_spec["section_meta"]
         if (pstep.action_type == "MEASURE_GOAL" or (parent_node is not None and parent_node.node_type == "GOAL")) and deferred_plane_steps:
             for rem_pl in list(deferred_plane_steps):
                 _emit_init_style_step(deferred_plane_steps.pop(rem_pl))
@@ -6087,7 +6144,8 @@ def compile_proof_graph_to_scene3d(
             for s_idx in range(len(formation_steps) - 1, -1, -1):
                 cand_st = formation_steps[s_idx]
                 cand_act = str(events[s_idx].get("action") or "") if s_idx < len(events) else ""
-                if cand_act == "INIT":
+                # A lone given sphere is complete in its first step; the measure is read there.
+                if cand_act == "INIT" and "sph_main" not in (cand_st.get("created_ids") or ()):
                     continue
                 completes_given = cand_st.get("pedagogical_category") == "given"
                 # No step only restates the goal: a goal read off the given solid alone folds onto the step that
@@ -6392,34 +6450,13 @@ def compile_proof_graph_to_scene3d(
                                 all_names[h_id] = h_lbl_new
                                 points_rat_map[h_id] = [h_vec.x, h_vec.y, h_vec.z]
                                 coord_to_pid.setdefault(tuple(vec3_to_rational_list(h_vec)), h_id)
-                                h_pt_obj = {
-                                    "id": h_id,
-                                    "label": f"Điểm {h_lbl_new}",
-                                    "notation": h_lbl_new,
-                                    "reference": h_id,
-                                    "role": f"Hình chiếu vuông góc của {_norm_disp(e_id, all_names)} lên {_norm_disp(pl_id_a, all_names)}",
-                                    "display_label": h_lbl_new,
-                                    "type": "point3",
-                                    "render": "point_marker",
-                                    "origin": "derived",
-                                    "authoritative": False,
-                                    "producer": "angle_line_plane_projection_foot",
-                                    "depends": h_deps,
-                                    "dependency_edges": [{"source_id": d, "relation": "construction"} for d in h_deps],
-                                    "display_group": ["construction", "angle_witness"],
-                                    "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
-                                    "visual_transform": {"translate": [0, 0, 0], "scale": 1},
-                                    "source": {
-                                        "provenance": "PRESENTATION_ANGLE_FOOT",
-                                        "proof_node_id": sup_node_id,
-                                        "producing_operation_id": "op.project_line_to_plane",
-                                    },
-                                    "computational_depends": h_deps,
-                                    "visible_prerequisites": h_deps,
-                                    "xyz": vec3_to_rational_list(h_vec),
-                                }
-                                scene_objs.append(h_pt_obj)
-                                included_ids.add(h_id)
+                                h_pt_obj = _add_aux_point_obj(
+                                    scene_objs, included_ids, point_id=h_id, label=h_lbl_new, vec=h_vec,
+                                    role=f"Hình chiếu vuông góc của {_norm_disp(e_id, all_names)} lên {_norm_disp(pl_id_a, all_names)}",
+                                    producer="op.project_point_to_plane", depends=h_deps,
+                                    display_group=["construction", "angle_witness"],
+                                    formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"], proof_node_id=sup_node_id,
+                                )
                                 obj_map[h_id] = h_pt_obj
                                 seen_created.add(h_id)
                                 created_ray_ids.append(h_id)
@@ -6537,6 +6574,22 @@ def compile_proof_graph_to_scene3d(
                         if v_id and ang_wit.get("tip1_id") and ang_wit.get("tip2_id"):
                             t1_id, t2_id = str(ang_wit["tip1_id"]), str(ang_wit["tip2_id"])
                             v_vec, t1_vec, t2_vec = ang_wit["v_vec"], ang_wit["t1_vec"], ang_wit["t2_vec"]
+                            tip_new = ang_wit.get("derived_tip") or {}
+                            if tip_new and tip_new["id"] not in obj_map:
+                                n_id = str(tip_new["id"])
+                                all_names[n_id] = str(tip_new["label"])
+                                points_rat_map[n_id] = [tip_new["vec"].x, tip_new["vec"].y, tip_new["vec"].z]
+                                coord_to_pid.setdefault(tuple(vec3_to_rational_list(tip_new["vec"])), n_id)
+                                obj_map[n_id] = _add_aux_point_obj(
+                                    scene_objs, included_ids, point_id=n_id, label=all_names[n_id], vec=tip_new["vec"],
+                                    role=f"Điểm trên {_norm_disp(str(tip_new['line_id']), all_names)}",
+                                    producer="op.translate_point_by_vector", depends=list(tip_new["translate_ids"]),
+                                    display_group=["construction", "angle_witness"],
+                                    formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"], proof_node_id=g_chk.node_id,
+                                )
+                                seen_created.add(n_id)
+                                created_ray_ids.append(n_id)
+                                cumulative_visible.append(n_id)
                             v_s, t1_s, t2_s = _norm_disp(v_id, all_names), _norm_disp(t1_id, all_names), _norm_disp(t2_id, all_names)
                             ray_ids_ll: list[str] = []
                             for r_tag, tip_id_l, tip_vec_l, tip_s_l in (
@@ -6604,8 +6657,8 @@ def compile_proof_graph_to_scene3d(
                         and tgt_st is not None
                         and best_tgt_idx is not None
                         and best_tgt_idx == len(formation_steps) - 1
-                        and gk_chk == "angle_line_plane"
                         and not ang_wit.get("derived_foot_needed")
+                        and not ang_wit.get("derived_tip")
                         and not tgt_st.get("readout_ids")
                         and not tgt_st.get("angle_witness_meta")
                     ):
@@ -6618,16 +6671,25 @@ def compile_proof_graph_to_scene3d(
                             str(x) for x in (
                                 ang_wit.get("line_id"),
                                 f"ln_proj_{ang_wit.get('line_id')}",
+                                *(
+                                    ln_x for ln_x in (ang_wit.get("line1_id"), ang_wit.get("line2_id"))
+                                    if str(ln_x or "").startswith("par_")
+                                ),
                                 ang_meta.get("ray1_id"),
                                 ang_meta.get("ray2_id"),
                                 ang_meta.get("perp_segment_id"),
                             )
                             if x
                         }
+                        # "Qua A dựng AB ∥ CD" when AB is already an edge draws nothing: it is the reason, not a step.
+                        restates_drawn_parallel = not tgt_created_geom and any(
+                            nd_t.producing_operation_id == "op.line_parallel_through_point"
+                            and f"proof_node:{nd_t.node_id}" in (tgt_st.get("verification_refs") or ())
+                            for nd_t in proof_graph.nodes
+                        )
                         if (
-                            tgt_created_geom
-                            and all(obj_map[cid].get("type") in ("segment3", "line3") for cid in tgt_created_geom)
-                            and any(cid in angle_ref_ids for cid in tgt_created_geom)
+                            all(obj_map[cid].get("type") in ("segment3", "line3") for cid in tgt_created_geom)
+                            and (restates_drawn_parallel or any(cid in angle_ref_ids for cid in tgt_created_geom))
                             and all(
                                 obj_map.get(rid, {}).get("type") == "segment3"
                                 and all(str(ep) in tgt_vis_set for ep in (obj_map[rid].get("endpoint_ids") or ()))
@@ -6635,6 +6697,11 @@ def compile_proof_graph_to_scene3d(
                             )
                         ):
                             can_fold_rays_into_tgt = True
+                    if tgt_st is not None and ang_wit.get("parallel_line_id") in (tgt_st.get("created_ids") or ()):
+                        # The reason to draw the parallel is this very angle, not "a later step".
+                        tgt_st["pedagogical_subtitle"] = ang_wit["parallel_reason"]
+                        if best_tgt_idx < len(events):
+                            events[best_tgt_idx]["pedagogical_subtitle"] = ang_wit["parallel_reason"]
                     all_created_ang = [*released_face_pl_ids, *created_ray_ids]
                     if (created_ray_ids and not can_fold_rays_into_tgt) or tgt_st is None:
                         pstep_idx += 1

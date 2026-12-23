@@ -2607,17 +2607,19 @@ def append_missing_source_planes_and_collect_init_steps(
                             d_sq_cyl = MS.distance_sq_point_plane(anchor_vec, pl_val)
                         if d_sq_cyl > 0:
                             d_cyl_str = format_exact_length_sq(d_sq_cyl, eff_unit)
-                    cyl_pl_sub = (
-                        f"{pl_sym} song song với trục {ctr_sym}{top_sym} và cách trục một khoảng {d_cyl_str}."
+                    cyl_pl_text, cyl_pl_sub = (
+                        (f"Dựng mặt phẳng cắt {pl_sym} ∥ trục {ctr_sym}{top_sym}.",
+                         f"{pl_sym} song song với trục {ctr_sym}{top_sym} và cách trục một khoảng {d_cyl_str}.")
                         if d_cyl_str
-                        else f"{pl_sym} song song với trục {ctr_sym}{top_sym}."
+                        else (f"Dựng mặt phẳng {pl_sym} qua trục {ctr_sym}{top_sym}.",
+                              f"Mọi mặt phẳng chứa trục {ctr_sym}{top_sym} cho thiết diện bằng nhau; hình vẽ chọn một mặt phẳng {pl_sym}.")
                     )
                     _add_step(
                         ids=[pl_id],
                         focus=[pl_id],
                         action="CREATE",
                         roles=["CONSTRUCT_CUTTING_OBJECT"],
-                        text=f"Dựng mặt phẳng cắt {pl_sym} ∥ trục {ctr_sym}{top_sym}.",
+                        text=cyl_pl_text,
                         subtitle=cyl_pl_sub,
                     )
                 explicit_source_plane_ids.remove(pl_id)
@@ -2743,6 +2745,11 @@ def append_missing_source_planes_and_collect_init_steps(
                         pl_sym = _norm_disp(pl_id, names)
                         ax_all_ids = [pl_id, a_id, b_id, *ax_seg_ids, tri_id]
                         ax_focus = [pl_id, tri_id, *ax_seg_ids]
+                        ax_section_meta = {
+                            "learner_text": f"{pl_sym} cắt hình nón theo thiết diện qua trục là tam giác cân {tri_not}.",
+                            "pedagogical_subtitle": f"{a_sym}{b_sym} là đường kính đáy; {top_sym}{a_sym} = {top_sym}{b_sym} là hai đường sinh.",
+                            "justification_text": f"Vì {pl_sym} chứa trục {top_sym}{ctr_sym} nên {pl_sym} cắt đáy theo đường kính {a_sym}{b_sym} và cắt mặt xung quanh theo hai đường sinh {top_sym}{a_sym} = {top_sym}{b_sym}.",
+                        }
                         ax_text = f"Chọn mặt phẳng đại diện {pl_sym} qua trục {top_sym}{ctr_sym}, cắt hình nón theo tam giác cân {tri_not}."
                         ax_sub = f"Có vô số mặt phẳng qua trục {top_sym}{ctr_sym}; chọn một mặt phẳng đại diện {pl_sym} để minh họa thiết diện tam giác cân {tri_not}."
                         ax_just = f"Vì có vô số mặt phẳng chứa trục {top_sym}{ctr_sym}, phép dựng chọn một mặt phẳng đại diện {pl_sym}. Mọi mặt phẳng như vậy đều cắt đáy theo đường kính {a_sym}{b_sym} và cắt mặt xung quanh theo hai đường sinh {top_sym}{a_sym} = {top_sym}{b_sym}, tạo tam giác cân tại {top_sym}."
@@ -2766,13 +2773,15 @@ def append_missing_source_planes_and_collect_init_steps(
                                 break
                         if deferred_out is not None and pl_id in curved_sec_planes_in_pg and not ax_used_earlier:
                             deferred_out["deferred_plane_steps"][pl_id] = {
-                                "created_ids": ax_all_ids,
-                                "focus_ids": ax_focus,
+                                "created_ids": [pl_id, a_id, b_id, ax_seg_ids[0]],
+                                "focus_ids": [pl_id, ax_seg_ids[0]],
                                 "action": "CREATE",
                                 "formation_roles": ["CONSTRUCT_CUTTING_OBJECT"],
-                                "learner_text": ax_text,
-                                "pedagogical_subtitle": ax_sub,
+                                "learner_text": f"Dựng mặt phẳng {pl_sym} qua trục {top_sym}{ctr_sym}, cắt đường tròn đáy tại {a_sym} và {b_sym}.",
+                                "pedagogical_subtitle": f"Mọi mặt phẳng chứa trục {top_sym}{ctr_sym} cho thiết diện bằng nhau; hình vẽ chọn một mặt phẳng {pl_sym}.",
                                 "justification_text": ax_just,
+                                "section_ids": [*ax_seg_ids[1:], tri_id],
+                                "section_meta": ax_section_meta,
                             }
                             released.update(ax_all_ids)
                         else:
@@ -5429,77 +5438,83 @@ def build_line_line_angle_witness(
             elif lv.direction.cross(l2_val.direction) == zero_v:
                 par_cands2.append((oid_l, lv))
 
-    for la_id, la in par_cands1:
-        for lb_id, lb in par_cands2:
-            if (lb.point - la.point).dot(la.direction.cross(lb.direction)) != 0:
-                continue
-            meet_ids = [
-                pid for pid, pv in sorted(pts.items())
-                if (pv - la.point).cross(la.direction) == zero_v and (pv - lb.point).cross(lb.direction) == zero_v
-            ]
-            if not meet_ids:
-                continue
-            v_id = meet_ids[0]
-            v_vec = pts[v_id]
-            c1 = [pid for pid, pv in sorted(pts.items()) if pid != v_id and (pv - la.point).cross(la.direction) == zero_v]
-            c2 = [pid for pid, pv in sorted(pts.items()) if pid != v_id and (pv - lb.point).cross(lb.direction) == zero_v]
-            if not c1 or not c2:
-                continue
-            # Prefer acute or orthogonal ray pair if available
-            best_t: tuple[int, str, str] | None = None
-            for t1 in c1:
-                for t2 in c2:
-                    d_val = _metric_dot(pts[t1] - v_vec, pts[t2] - v_vec, frame.chart_metric)
-                    rk = 0 if d_val >= 0 else 1
-                    if best_t is None or rk < best_t[0]:
-                        best_t = (rk, t1, t2)
-            assert best_t is not None
-            _, t1_id, t2_id = best_t
-            t1_vec, t2_vec = pts[t1_id], pts[t2_id]
-            dot_rays = _metric_dot(t1_vec - v_vec, t2_vec - v_vec, frame.chart_metric)
-            is_perp = dot_rays == 0
-            is_obtuse = dot_rays < 0
-            v_s, t1_s, t2_s = _norm_disp(v_id, names), _norm_disp(t1_id, names), _norm_disp(t2_id, names)
-            ang_sym = f"∠{t1_s}{v_s}{t2_s}"
-            par_note = ""
-            if la_id != l1_id:
-                par_note = f" (do {_norm_disp(la_id, names)} ∥ {l1_lbl})"
-            elif lb_id != l2_id:
-                par_note = f" (do {_norm_disp(lb_id, names)} ∥ {l2_lbl})"
-            if is_perp:
-                return {
-                    "goal_kind": gk,
-                    "degenerate_kind": "perpendicular_90",
-                    "arc_expected": False,
-                    "line1_id": la_id,
-                    "line2_id": lb_id,
-                    "vertex_id": v_id,
-                    "apex_id": v_id,
-                    "foot_id": v_id,
-                    "tip1_id": t1_id,
-                    "tip2_id": t2_id,
-                    "v_vec": v_vec,
-                    "t1_vec": t1_vec,
-                    "t2_vec": t2_vec,
-                    "is_obtuse": False,
-                    "angle_sym": ang_sym,
-                    "learner_text": f"Tại {v_s}, hai đường thẳng {v_s}{t1_s} và {v_s}{t2_s} vuông góc với nhau{par_note}.",
-                    "pedagogical_subtitle": f"{l1_lbl} ⊥ {l2_lbl} tại góc vuông {ang_sym}.",
-                    "justification_text": f"Vì {v_s}{t1_s} ⊥ {v_s}{t2_s} tại {v_s}{par_note} nên hai đường thẳng {l1_lbl} và {l2_lbl} vuông góc với nhau.",
-                }
-            sub_txt = (
-                f"Góc nhọn giữa hai đường thẳng {l1_lbl} và {l2_lbl} là góc kề bù 180° − {ang_sym}{par_note}."
-                if is_obtuse
-                else f"Hai tia {v_s}{t1_s} và {v_s}{t2_s} cắt nhau tại {v_s}{par_note}, tạo góc nhọn {ang_sym}."
+    def _on(ln: E.Line3, skip: str) -> list[str]:
+        return [pid for pid, pv in sorted(pts.items()) if pid != skip and (pv - ln.point).cross(ln.direction) == zero_v]
+
+    meets = [
+        (la_id, la, lb_id, lb, v_id)
+        for la_id, la in par_cands1 for lb_id, lb in par_cands2
+        if (lb.point - la.point).dot(la.direction.cross(lb.direction)) == 0
+        for v_id in [p for p in _on(la, "") if (pts[p] - lb.point).cross(lb.direction) == zero_v][:1]
+    ]
+    # Sides that already join known points come first; a freshly drawn parallel needs a second point to show its side.
+    meets.sort(key=lambda m: not (_on(m[1], m[4]) and _on(m[3], m[4])))
+    for la_id, la, lb_id, lb, v_id in meets:
+        v_vec = pts[v_id]
+        c1, c2 = _on(la, v_id), _on(lb, v_id)
+        derived_tip: dict[str, Any] = {}
+        if not c1 or not c2:
+            bare_id, src_ln, raw_src, seen_tips = (
+                (la_id, l1_val, ops.get("line1"), c2) if not c1 else (lb_id, l2_val, ops.get("line2"), c1)
             )
-            just_txt = (
-                f"Vì {v_s}{t1_s} ⊂ {l1_lbl if la_id == l1_id else _norm_disp(la_id, names)} và {v_s}{t2_s} ⊂ {l2_lbl if lb_id == l2_id else _norm_disp(lb_id, names)}{par_note} tạo góc {ang_sym}, "
-                + ("nên góc giữa hai đường thẳng luôn nằm trong khoảng góc nhọn bằng góc kề bù với nó." if is_obtuse else f"nên góc giữa {l1_lbl} và {l2_lbl} là {ang_sym}.")
-            )
+            src = [str(x) for x in raw_src] if isinstance(raw_src, (list, tuple)) else _on(src_ln, "")
+            if not seen_tips or len(src) < 2 or src[0] not in pts or src[1] not in pts:
+                continue
+            # Fourth vertex of the parallelogram on the asked segment, turned to the acute side.
+            q0, q1 = src[0], src[1]
+            if _metric_dot(pts[q1] - pts[q0], pts[seen_tips[0]] - v_vec, frame.chart_metric) < 0:
+                q0, q1 = q1, q0
+            used_syms = {str(x).strip() for x in names.values() if x} | set(pts)
+            tip_id = f"T_par_{bare_id}"
+            derived_tip = {
+                "id": tip_id,
+                "label": next((c for c in ("E", "F", "K", "T", "N", "E1") if c not in used_syms), "E2"),
+                "vec": v_vec + (pts[q1] - pts[q0]),
+                "translate_ids": [v_id, q0, q1],
+                "line_id": bare_id,
+            }
+            pts = {**pts, tip_id: derived_tip["vec"]}
+            names = {**names, tip_id: derived_tip["label"]}
+            c1, c2 = c1 or [tip_id], c2 or [tip_id]
+        # Prefer acute or orthogonal ray pair if available
+        best_t: tuple[int, str, str] | None = None
+        for t1 in c1:
+            for t2 in c2:
+                d_val = _metric_dot(pts[t1] - v_vec, pts[t2] - v_vec, frame.chart_metric)
+                rk = 0 if d_val >= 0 else 1
+                if best_t is None or rk < best_t[0]:
+                    best_t = (rk, t1, t2)
+        assert best_t is not None
+        _, t1_id, t2_id = best_t
+        t1_vec, t2_vec = pts[t1_id], pts[t2_id]
+        dot_rays = _metric_dot(t1_vec - v_vec, t2_vec - v_vec, frame.chart_metric)
+        is_perp = dot_rays == 0
+        is_obtuse = dot_rays < 0
+        v_s, t1_s, t2_s = _norm_disp(v_id, names), _norm_disp(t1_id, names), _norm_disp(t2_id, names)
+        ang_sym = f"∠{t1_s}{v_s}{t2_s}"
+        par_note = ""
+        if la_id != l1_id:
+            par_note = f" (do {v_s}{t1_s} ∥ {l1_lbl})"
+        elif lb_id != l2_id:
+            par_note = f" (do {v_s}{t2_s} ∥ {l2_lbl})"
+        lead = (
+            f"Lấy {derived_tip['label']} trên {_norm_disp(str(derived_tip['line_id']), names)} sao cho "
+            f"{v_s}{derived_tip['label']} = {l1_lbl if derived_tip['line_id'] == la_id else l2_lbl}. "
+            if derived_tip else ""
+        )
+        par_id, src_lbl, other_lbl = (la_id, l1_lbl, l2_lbl) if la_id != l1_id else (lb_id, l2_lbl, l1_lbl)
+        par_s = _norm_disp(par_id, names)
+        par_reason = (
+            {"parallel_line_id": par_id,
+             "parallel_reason": f"{par_s} ∥ {src_lbl} nên góc giữa {l1_lbl} và {l2_lbl} bằng góc giữa {par_s} và {other_lbl}."}
+            if par_note else {}
+        )
+        if is_perp:
             return {
+                **par_reason,
                 "goal_kind": gk,
-                "degenerate_kind": None,
-                "arc_expected": True,
+                "degenerate_kind": "perpendicular_90",
+                "arc_expected": False,
                 "line1_id": la_id,
                 "line2_id": lb_id,
                 "vertex_id": v_id,
@@ -5510,12 +5525,44 @@ def build_line_line_angle_witness(
                 "v_vec": v_vec,
                 "t1_vec": t1_vec,
                 "t2_vec": t2_vec,
-                "is_obtuse": is_obtuse,
+                "is_obtuse": False,
                 "angle_sym": ang_sym,
-                "learner_text": f"Xác định góc giữa {l1_lbl} và {l2_lbl} qua góc {ang_sym} tại {v_s}{par_note}.",
-                "pedagogical_subtitle": sub_txt,
-                "justification_text": just_txt,
+                **({"derived_tip": derived_tip} if derived_tip else {}),
+                "learner_text": f"{lead}Góc giữa {l1_lbl} và {l2_lbl} là góc vuông {ang_sym} tại {v_s}{par_note}.",
+                "pedagogical_subtitle": f"{v_s}{t1_s} ⊥ {v_s}{t2_s} tại {v_s} nên {l1_lbl} ⊥ {l2_lbl}.",
+                "justification_text": f"Vì {v_s}{t1_s} ⊥ {v_s}{t2_s} tại {v_s}{par_note} nên hai đường thẳng {l1_lbl} và {l2_lbl} vuông góc với nhau.",
             }
+        sub_txt = (
+            f"Góc nhọn giữa hai đường thẳng {l1_lbl} và {l2_lbl} là góc kề bù 180° − {ang_sym}{par_note}."
+            if is_obtuse
+            else f"Hai tia {v_s}{t1_s} và {v_s}{t2_s} cắt nhau tại {v_s}{par_note}, tạo góc nhọn {ang_sym}."
+        )
+        just_txt = (
+            f"Vì {v_s}{t1_s} ⊂ {l1_lbl if la_id == l1_id else _norm_disp(la_id, names)} và {v_s}{t2_s} ⊂ {l2_lbl if lb_id == l2_id else _norm_disp(lb_id, names)}{par_note} tạo góc {ang_sym}, "
+            + ("nên góc giữa hai đường thẳng luôn nằm trong khoảng góc nhọn bằng góc kề bù với nó." if is_obtuse else f"nên góc giữa {l1_lbl} và {l2_lbl} là {ang_sym}.")
+        )
+        return {
+            **par_reason,
+            "goal_kind": gk,
+            "degenerate_kind": None,
+            "arc_expected": True,
+            "line1_id": la_id,
+            "line2_id": lb_id,
+            "vertex_id": v_id,
+            "apex_id": v_id,
+            "foot_id": v_id,
+            "tip1_id": t1_id,
+            "tip2_id": t2_id,
+            "v_vec": v_vec,
+            "t1_vec": t1_vec,
+            "t2_vec": t2_vec,
+            "is_obtuse": is_obtuse,
+            "angle_sym": ang_sym,
+            **({"derived_tip": derived_tip} if derived_tip else {}),
+            "learner_text": f"{lead}Xác định góc giữa {l1_lbl} và {l2_lbl} qua góc {ang_sym} tại {v_s}{par_note}.",
+            "pedagogical_subtitle": sub_txt,
+            "justification_text": just_txt,
+        }
     return None
 
 

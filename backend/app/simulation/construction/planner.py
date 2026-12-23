@@ -1846,7 +1846,21 @@ def _generate_candidates(
                             continue
                         aux_pl_id = _resolve_object_by_ref(state, [third_id, pt_target_id, m_id], "plane3", pts=pts, key_cache=key_cache)
                         slant_id = _resolve_object_by_ref(state, [third_id, m_id], "line3", pts=pts, key_cache=key_cache)
-                        vert_id = _resolve_object_by_ref(state, [third_id, pt_target_id], "line3", pts=pts, key_cache=key_cache)
+                        # BC ⊥ SA is known because SA ⊥ (ABCD) ⊃ BC; BC ⊥ SM would only follow from the claim being proven.
+                        aux_n = (pts[third_id] - pts[m_id]).cross(pts[pt_target_id] - pts[m_id])
+                        vert_id = next(
+                            (
+                                lid for lid, lval in sorted(lns.items())
+                                if (lval.point - pts[m_id]).dot(aux_n) == 0 and lval.direction.dot(aux_n) == 0
+                                and not (pts[pt_target_id] - pts[m_id]).cross(lval.direction).is_zero()
+                                and any(
+                                    rk == "perp_line_plane" and rops[0] == state.objects[lid].canonical_geom_key
+                                    and ("line_in_plane", (edge_k, rops[1])) in state.relations
+                                    for rk, rops in state.relations
+                                )
+                            ),
+                            None,
+                        ) or _resolve_object_by_ref(state, [third_id, pt_target_id], "line3", pts=pts, key_cache=key_cache)
                         am_id = _resolve_object_by_ref(state, [pt_target_id, m_id], "line3", pts=pts, key_cache=key_cache)
                         if aux_pl_id is None:
                             candidates.append(
@@ -2150,44 +2164,46 @@ def _generate_candidates(
             else:
                 k1, k2 = state.objects[target_ln1_id].canonical_geom_key, state.objects[target_ln2_id].canonical_geom_key
 
-                def _anchor_rank(pid: str) -> tuple[int, int, int, str]:
+                def _anchor_rank(pid: str, other: E.Line3) -> tuple[int, int, int, int, int, str]:
                     obj = state.objects.get(pid)
                     ck = obj.canonical_geom_key if obj else ""
                     perp_c = sum(1 for rk, rops in state.relations if ck in rops and rk.startswith("perp_"))
                     tot_c = sum(1 for _, rops in state.relations if ck in rops)
                     not_given = 0 if (obj and obj.origin == "GIVEN_OBJECT") else 1
-                    return (not_given, -perp_c, -tot_c, pid)
+                    # The parallel through this point already joins two known points (AB ∥ CD): nothing new to draw.
+                    new_line = 0 if any(
+                        q != pid and (qv - pts[pid]).cross(other.direction).is_zero() for q, qv in pts.items()
+                    ) else 1
+                    # Next best: the parallel stays in a plane of the figure (through C, parallel to BD, inside the base).
+                    off_plane = 0 if any(
+                        pl.signed_eval(pts[pid]) == 0 and pl.signed_eval(other.point) == 0
+                        and pl.signed_eval(other.point + other.direction) == 0 for pl in pls.values()
+                    ) else 1
+                    return (new_line, off_plane, not_given, -perp_c, -tot_c, pid)
 
-                for pid in sorted(pts, key=_anchor_rank):
-                    pval = pts[pid]
-                    if ("point_on_line", (canonical_point_key(pval), k1)) in state.relations:
-                        candidates.append(
-                            {
-                                "operator_id": "op.line_parallel_through_point",
-                                "inputs": {"point": pid, "line": target_ln2_id},
-                                "params": {},
-                                "overrides": {"line": f"par_{target_ln2_id}_{pid}"},
-                                "pending_id": None,
-                                "origin": "AUXILIARY_CONSTRUCTION",
-                                "hint": f"Qua {pid} ∈ {target_ln1_id} dựng đường thẳng song song với {target_ln2_id}",
-                            }
-                        )
-                        break
-                for pid in sorted(pts, key=_anchor_rank):
-                    pval = pts[pid]
-                    if ("point_on_line", (canonical_point_key(pval), k2)) in state.relations:
-                        candidates.append(
-                            {
-                                "operator_id": "op.line_parallel_through_point",
-                                "inputs": {"point": pid, "line": target_ln1_id},
-                                "params": {},
-                                "overrides": {"line": f"par_{target_ln1_id}_{pid}"},
-                                "pending_id": None,
-                                "origin": "AUXILIARY_CONSTRUCTION",
-                                "hint": f"Qua {pid} ∈ {target_ln2_id} dựng đường thẳng song song với {target_ln1_id}",
-                            }
-                        )
-                        break
+                anchored: list[tuple[tuple[int, int], str, str, str]] = []
+                for on_id, on_key, par_id in ((target_ln1_id, k1, target_ln2_id), (target_ln2_id, k2, target_ln1_id)):
+                    ranks = [
+                        _anchor_rank(pid, lns[par_id]) for pid, pval in pts.items()
+                        if ("point_on_line", (canonical_point_key(pval), on_key)) in state.relations
+                    ]
+                    if ranks:
+                        best = min(ranks)
+                        anchored.append((best[:2], best[-1], on_id, par_id))
+                # When an existing edge is already the parallel, drawing a new one is only a longer way round.
+                anchored = [x for x in anchored if x[0][0] == min(y[0][0] for y in anchored)]
+                for _, pid, on_id, par_id in sorted(anchored, key=lambda x: x[0]):
+                    candidates.append(
+                        {
+                            "operator_id": "op.line_parallel_through_point",
+                            "inputs": {"point": pid, "line": par_id},
+                            "params": {},
+                            "overrides": {"line": f"par_{par_id}_{pid}"},
+                            "pending_id": None,
+                            "origin": "AUXILIARY_CONSTRUCTION",
+                            "hint": f"Qua {pid} ∈ {on_id} dựng đường thẳng song song với {par_id}",
+                        }
+                    )
 
     # 3d. Dihedral / plane-plane angle
     if gk == "angle_plane_plane" and target_pl1_id and target_pl2_id:

@@ -427,7 +427,8 @@ def _build_curved_initial_frame(
             rim_point=rim_pt,
             vertex_count=0,
             sphere_kind="given",
-            source_symbol=raw_sph_sym,
+            # A sphere the problem does not name is keyed by its centre; "(I) tâm I" is not a name.
+            source_symbol=raw_sph_sym if raw_sph_sym != center_lbl else None,
         )
 
     for cp in solid_spec.get("curved_planes") or ():
