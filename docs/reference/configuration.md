@@ -11,16 +11,16 @@
 | `HYBRID_ROUTE_MODE` | `"local-only-scoped"` | `backend/app/main.py` | `0` external cloud calls; cloud/legacy modes fail-closed HTTP `503 INVALID_HYBRID_ROUTE_MODE` |
 | `CACHE_VERSION` | Read dynamically from `backend/app/main.py` (`backend/cache_identity.lock.json`) | `backend/app/main.py` | Tracked sync-lock via `test_finalization_hygiene.py` & `evaluation/reproducibility.md` |
 | Model 1 (default SLM) | `qwen3-0.6b-axo-v9-q4_k_m` (`v9_dict`, profile `b2`) | `<model1 root>/active_model.json`, `runtime_paths.py` | Text-only extraction (`TEXT_ONLY_LOCAL_MODEL1`) |
-| `DYNAMIC_CONSTRUCTION_MODE` | `"experimental"` | `backend/app/ai/adapter4_route.py` | Goal-directed symbolic planning active |
+| `DYNAMIC_CONSTRUCTION_MODE` | `"experimental"` | `backend/app/simulation/construction/integration.py` | Goal-directed symbolic planning active |
 | `CONSTRUCTION_SEARCH_ENGINE` | `"optimized"` | `backend/app/simulation/construction/` | Multi-plan (`max_plans = 3`) |
-| `CONSTRUCTION_EXECUTION` | `"process"` | `backend/app/ai/adapter4_route.py` | Worker process isolation |
-| `MODEL2_ADVISOR_MODE` | `"trained_policy"` | `backend/app/simulation/construction/policy.py` | Uses `v5_shipped` artifact (serving champion protected from unverified VACL mutation) |
+| `CONSTRUCTION_EXECUTION` | `"process"` | `backend/app/simulation/construction/worker_pool.py` | Worker process isolation |
+| `MODEL2_ADVISOR_MODE` | `"trained_policy"` | `backend/app/simulation/construction/model2_advisor.py` | Uses `v5_shipped` artifact (serving champion protected from unverified VACL mutation) |
 | `VACL_MODE` | `"isolated_test"` | `backend/app/simulation/construction/vacl/__init__.py` | Controlled isolated continual learning (`"off"` = zero-I/O kill-switch; unknown values fail closed to `"off"`) |
 | `MODEL2_POLICY_PATH` | `app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json` | `policy.py` | `MODEL2_POLICY_SHA256 = "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"` |
 | `MODEL2_POLICY_FIRST_PLAN_ONLY` | `"1"` | `policy.py` | Guided first-plan convergence |
 | `MODEL2_POLICY_STALL_EXPANSIONS` | `"24"` | `policy.py` | Bounded advisor fallback threshold |
 | `MODEL2_POLICY_SHARE_OPERATOR_RESULTS` | `"1"` | `policy.py` | Operator cache reuse across plans |
-| `CONSTRUCTION_ROUTES` | `"off"` | `backend/app/ai/adapter4_route.py` | Production default route policy |
+| `CONSTRUCTION_ROUTES` | `"off"` | `backend/app/simulation/construction/router.py` | Production default route policy |
 
 Settings lost their `AXO_` prefix in v1.0.0 (`AXO_STORAGE_ROOT` is now `STORAGE_ROOT`, and so on). The backend still accepts an old name when the new one is unset, and logs which names to change. This bridge (`backend/app/__init__.py`) is removed in v1.1.0. Compose variables, scripts and tests read only the new names. Model names, artifact names, browser storage keys and signing domains keep `axo`, because changing them would break published artifacts, saved work or sign-ins.
 
