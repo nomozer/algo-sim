@@ -296,6 +296,25 @@ describe("Product Security & Reliability Hardening (Group C)", () => {
     expect(useAppStore.getState().pendingHistoryRoute?.historyId).toBe("hist-retry-1");
   });
 
+  it("a problem deleted while server history is loading does not come back with the older response", async () => {
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+    let answer: (r: Response) => void = () => {};
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      if (String(input) === "/api/history" && (init?.method ?? "GET") === "GET") return new Promise<Response>((r) => { answer = r; });
+      return new Response("{}", { status: 200 });
+    });
+    useAuthStore.setState({ user: null, resolved: true });
+    useAuthStore.setState({ user: STUDENT, resolved: true });
+    await flush();
+    expect(await useAppStore.getState().deleteProblem("hist-gone")).toEqual({ ok: true });
+    const envelope = { simulation_id: "generic.semantic_program", title: "Bài", domain: "geometry" };
+    answer(new Response(JSON.stringify({ items: ["hist-gone", "hist-kept"].map((id) => ({ id, title: id, envelope })) }), { status: 200 }));
+    await flush();
+    await flush();
+    expect(historyStore.list().map((x) => x.id)).toEqual(["hist-kept"]);
+    useAuthStore.setState({ user: null, resolved: true });
+  });
+
   it("SEC-5: an account-restricted 403 never discards a still-valid identity; forced password change keeps its form and resyncs after", async () => {
     const flush = () => new Promise((r) => setTimeout(r, 0));
     const FORCED: AuthUser = { ...STUDENT, mustChangePassword: true };

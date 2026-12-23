@@ -2120,6 +2120,7 @@ export const useAppStore = create<AppState>((set, get) => {
         }
       }
       historyStore.remove(canonicalId);
+      deletedDuringHistorySync.add(canonicalId);
 
       // Xóa khỏi lịch sử cá nhân KHÔNG xóa Personal Library và KHÔNG thu hồi liên kết chia sẻ.
       // Nếu bài toán đang mở ở bất kỳ tab nào trong Workspace, đóng tab đó để không trỏ tới mục vừa xóa.
@@ -5073,6 +5074,8 @@ registerActiveTabHistorySnapshotResolver((historyId) => {
 });
 
 let serverHistorySyncSeq = 0;
+/** Bài xoá sau khi lượt tải lịch sử hiện tại bắt đầu: phản hồi của lượt ấy có thể còn chứa chúng. */
+const deletedDuringHistorySync = new Set<string>();
 let serverHistoryAbort: AbortController | null = null;
 let crossTabReconcileHandler: (() => void) | null = null;
 let lastAppliedOwnerToken: ClientStateOwnerToken | null = null;
@@ -5091,6 +5094,7 @@ function syncServerHistoryForUser(nextId: number): void {
 
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   serverHistoryAbort = ctl;
+  deletedDuringHistorySync.clear();
   const known = historyStore.list().map((x) => x.id);
   void fetchServerHistoryWithStatus(ctl?.signal).then((res) => {
     if (syncSeq !== serverHistorySyncSeq || ctl?.signal.aborted) return;
@@ -5128,7 +5132,7 @@ function syncServerHistoryForUser(nextId: number): void {
       return;
     }
 
-    historyStore.replaceAll?.(res.items, known);
+    historyStore.replaceAll?.(res.items.filter((x) => !deletedDuringHistorySync.has(x.id)), known);
     const syncedList = historyStore.list();
     const pending = useAppStore.getState().pendingHistoryRoute;
     useAppStore.setState({
