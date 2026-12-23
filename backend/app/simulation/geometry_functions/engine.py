@@ -7336,8 +7336,8 @@ def _dung_cong_ghep(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen
     stmts: list[dict[str, Any]] = []
     pts: dict[str, V3] = {ha.center: (Z, Z, Z)} if ha.center else {}
 
-    def decl(name: str, mtype: str, init: Any = None) -> str:
-        decls.append({"name": name, "type": mtype, "initial_value": init})
+    def decl(name: str, mtype: str, init: Any = None, **source: str) -> str:
+        decls.append({"name": name, "type": mtype, "initial_value": init, **source})
         return name
 
     o_var = decl(ir_name(ha.center), "point3", [0, 0, 0]) if ha.center else None
@@ -7347,9 +7347,9 @@ def _dung_cong_ghep(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen
     if ha.rim and isinstance(r_rad, Fraction):
         rim_var, pts[ha.rim] = decl(ir_name(ha.rim), "point3", [str(r_rad), 0, 0]), (r_rad, Z, Z)
     if rim_var is None:
-        rad_var = decl("R_" + ir_name(host.id), "float", display(r_rad))
+        rad_var = decl("R_" + ir_name(host.id), "float", display(r_rad), source_fact_id=host.id)
     if top_var is None:
-        hgt_var = decl("h_" + ir_name(host.id), "float", display(h_rad))
+        hgt_var = decl("h_" + ir_name(host.id), "float", display(h_rad), source_fact_id=host.id)
     host_var = decl("khoi_" + ir_name(host.id), "curved_solid")
     stmts.append({
         "kind": "construct_curved_solid",
@@ -7448,7 +7448,9 @@ def _dung_cong_ghep(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen
                 tam_sp = ir_name(sa.center)
         else:
             tam_sp = decl("tam_cau_" + ir_name(sc.id), "point3", [str(center_xyz[0]), str(center_xyz[1]), str(center_xyz[2])])
-        rad_sp = decl("R_cau_" + ir_name(sc.id), "float", display(sqrt_rational(r2_sp)))
+        # Computed from the host's size, so never one of the problem's givens (it is often the very answer).
+        rad_sp = decl("R_cau_" + ir_name(sc.id), "float", display(sqrt_rational(r2_sp)),
+                      model_assumption=f"tính từ kích thước của {host_kc.danh_tu.lower()}")
         sp_var = decl("khoi_cong_" + ir_name(sc.id), "curved_solid")
         rel_vi = "ngoại tiếp" if rel_mode == "circumscribes" else "nội tiếp"
         host_ten = host_kc.danh_tu.lower() if ha.solid == "()" else ha.solid

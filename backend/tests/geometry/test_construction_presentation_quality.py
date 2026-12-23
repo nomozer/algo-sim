@@ -2096,6 +2096,59 @@ def _live_steps(text: str, cid: str) -> list[list[dict]]:
     return [sc["formation"]["steps"] for sc in _live_scenes(text, cid)]
 
 
+@pytest.mark.parametrize("solid", ["trụ", "nón"])
+@pytest.mark.parametrize("relation", ["ngoại tiếp", "nội tiếp"])
+def test_the_static_scene_separates_given_sizes_from_the_computed_sphere_radius(solid: str, relation: str) -> None:
+    from app.ai.adaptive_input_router import route_text_input
+
+    height = 6 if (solid, relation) == ("trụ", "nội tiếp") else 4
+    resp = route_text_input(
+        f"Cho hình {solid} có bán kính đáy bằng 3 và chiều cao bằng {height}. Tính bán kính mặt cầu {relation} hình {solid}.",
+        allow_live_ai=False,
+    ).response
+    assert resp["route_d"]["status"] == "SERVED", resp["route_d"]
+    free = {o["id"]: o.get("source") or {} for o in resp["envelope"]["scene3d"]["objects"]
+            if o["type"] == "quantity" and o["origin"] == "free"}
+    computed = {i for i in free if i.startswith("R_cau_")}
+    assert len(computed) == 1 and len(free) == 3, free
+    assert all(free[i].get("fact_id") for i in set(free) - computed), free
+    assert all(free[i].get("assumption") and not free[i].get("fact_id") for i in computed), free
+    assert resp["envelope"]["scene3d"]["events"][0]["learner_text"] == f"Dữ kiện đề cho: R = 3, h = {height}."
+
+
+@pytest.mark.parametrize("text,claimed,cause", [
+    ("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 3, SA vuông góc với mặt phẳng đáy và SA = 4. "
+     "Tính khoảng cách từ D đến mặt phẳng (SBC).", "BD ⊥ SC", "BD ⊥ SA, BD ⊥ AC"),
+    ("Cho hình chóp đều S.ABCD có cạnh đáy bằng 6 và chiều cao SO = 4. Tính khoảng cách từ A đến mặt phẳng (SBC).",
+     "AC ⊥ SB", "AC ⊥ SO, AC ⊥ OB"),
+])
+def test_auxiliary_plane_step_explains_the_second_perpendicular(text: str, claimed: str, cause: str) -> None:
+    """"Vuông góc với hai đường cắt nhau" needs both facts: one is dropped in this very step, the other is argued."""
+    steps = [st for plan in _live_steps(text, "AUX-PLANE") for st in plan if "xét mặt phẳng" in st["learner_text"]]
+    assert steps
+    for st in steps:
+        assert claimed in st["pedagogical_subtitle"] and cause in st["pedagogical_subtitle"], st["pedagogical_subtitle"]
+
+
+_PYR = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với mặt phẳng đáy và SA = 6. "
+
+
+@pytest.mark.parametrize("text,unasked", [
+    (_PYR + "Gọi O là tâm của đáy, M là trung điểm của SC. Tính khoảng cách từ A đến mặt phẳng (SBC).", "OM"),
+    (_PYR + "Gọi M là trung điểm của SB, F là trung điểm của CD. Tính khoảng cách từ A đến mặt phẳng (SCD).", "MF"),
+    (_PYR + "Gọi M là trung điểm của SB. Tính góc giữa hai đường thẳng SC và AB.", "M"),
+    (_PYR + "Gọi K là trung điểm của SD. Tính góc giữa đường thẳng SC và mặt phẳng (ABCD).", "K"),
+])
+def test_no_plan_builds_points_the_text_names_but_the_question_never_uses(text: str, unasked: str) -> None:
+    """A name in the text is not a construction request: only what the asked quantity depends on is drawn or argued."""
+    for sc in _live_scenes(text, "UNASKED"):
+        told = " ".join(st["learner_text"] for st in sc["formation"]["steps"])
+        shown = {i for st in sc["formation"]["steps"] for i in st["visible_ids"]}
+        names = " ".join(str(o.get("notation") or "") for o in sc["objects"] if o["id"] in shown)
+        for name in unasked:
+            assert name not in told and name not in names, (name, told, names)
+
+
 _SQUARE_PYRAMID = "Cho hình chóp {S}.{A}{B}{C}{D} có đáy {A}{B}{C}{D} là hình vuông cạnh 4, {S}{A} vuông góc với mặt phẳng đáy và {S}{A} = 4. "
 _CUBE = "Cho hình lập phương {A}{B}{C}{D}.{A}'{B}'{C}'{D}' cạnh bằng 4. "
 
@@ -2267,14 +2320,19 @@ def test_multi_goal_readouts_fold_without_a_restating_final_step(apex: str, base
 
 
 @pytest.mark.parametrize("center,plane", [("K", "Q"), ("O", "P")])
-def test_sphere_plane_section_takes_radius_from_the_section_not_an_extra_point(center: str, plane: str) -> None:
+def test_sphere_radius_is_drawn_from_the_first_step_without_inventing_a_named_point(center: str, plane: str) -> None:
     text = (
         f"Cho mặt cầu tâm {center} bán kính 10a và mặt phẳng ({plane}) cách {center} một khoảng 6a. "
         f"Tính bán kính của đường tròn giao tuyến."
     )
     for sc in _live_scenes(text, f"SPH_PLANE_{center}"):
         steps = sc["formation"]["steps"]
-        assert not [o["id"] for o in sc["objects"] if o.get("producer") == "sphere_foundation_ref"]
+        ref = {o["id"]: o for o in sc["objects"] if o.get("producer") == "sphere_foundation_ref"}
+        assert set(ref) == {"sph_main__ref_pt", "sph_main__radius"} <= set(steps[0]["created_ids"])
+        assert not [o["id"] for o in ref.values() if o.get("notation")]
+        # It carries the given R until the section draws its own radius, then leaves the figure.
+        own = next(s["step_index"] for s in steps if any(i.startswith("seg_rad_sph_") for i in s["created_ids"]))
+        assert {o["visibility_lifecycle"]["hide_after_step"] for o in ref.values()} == {own - 1}
         plane_step = next(s for s in steps if f"({plane})" in (s.get("learner_text") or ""))
         assert "6a" in (plane_step.get("pedagogical_subtitle") or ""), plane_step
 

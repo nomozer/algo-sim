@@ -19,7 +19,9 @@ describe("projection step titles with unnamed feet", () => {
   it("never splice a description into the sentence; named feet keep their name", () => {
     const env = docPhanHoiPhanTich(fx.response) as unknown as { status: string; scene3d: Parameters<typeof withSubEntities>[0] };
     expect(env.status).toBe("ok");
-    const titles = buildPedagogicalConstructionPlan(withSubEntities(env.scene3d)).steps.map((s) => s.title);
+    const steps = buildPedagogicalConstructionPlan(withSubEntities(env.scene3d)).steps;
+    for (const s of steps) expect(s.subtitle ?? "").not.toMatch(/\p{Lu}Hình chiếu|tại chân vuông góc Hình|Điểm Hình/u);
+    const titles = steps.map((s) => s.title);
     const projections = titles.filter((t) => t.startsWith("Hạ hình chiếu vuông góc"));
     expect(projections.length).toBeGreaterThanOrEqual(2);
     for (const t of projections) {

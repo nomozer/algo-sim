@@ -949,6 +949,58 @@ def _is_interior_hinge_foot(
     return _metric_dot(foot_vec - v0, v1 - foot_vec, chart_metric) > 0
 
 
+def _spatial_perp_reason(
+    frame: InitialGeometryFrame,
+    scene_objs: list[dict[str, Any]],
+    proof_graph: ConstructionProofGraph,
+    line_id: str,
+    edge_id: str,
+    names: dict[str, str],
+) -> dict[str, Any] | None:
+    """Why `line_id` ⊥ `edge_id`: a drawn point X makes both X–edge-end lines perpendicular to `line_id`.
+
+    BD ⊥ SA and BD ⊥ AC give BD ⊥ (SAC), hence BD ⊥ SC. None when no such point is on the figure.
+    """
+    pts = frame.points
+    drawn = {
+        tuple(str(e) for e in o["endpoint_ids"]): str(o.get("notation") or o.get("label") or "") for o in scene_objs
+        if o.get("type") == "segment3" and len(o.get("endpoint_ids") or ()) == 2
+    }
+
+    def ends(oid: str) -> tuple[str, str] | None:
+        obj = proof_graph.objects.get(oid)
+        ln = obj.exact_value if obj is not None and isinstance(obj.exact_value, E.Line3) else None
+        if ln is None:
+            return None
+        on = [p for p, v in pts.items() if (v - ln.point).cross(ln.direction).is_zero()]
+        return next(((a, b) for a, b in drawn if a in on and b in on), (on[0], on[1]) if len(on) == 2 else None)
+
+    ln_ends, edge_ends = ends(line_id), ends(edge_id)
+    if ln_ends is None or edge_ends is None:
+        return None
+    d = pts[ln_ends[1]] - pts[ln_ends[0]]
+    s, c = edge_ends
+    if (pts[c] - pts[s]).cross(d).is_zero():
+        return None
+
+    def pair(a: str, b: str) -> str:
+        return drawn.get((a, b)) or drawn.get((b, a)) or _norm_disp(a, names) + _norm_disp(b, names)
+
+    with M.using(frame.chart_metric):
+        for x, vx in pts.items():
+            if x in edge_ends or (vx - pts[s]).cross(pts[c] - pts[s]).is_zero():
+                continue
+            legs = (pts[s] - vx, pts[c] - vx)
+            # A height and its foot line (SA ⊥ AC, SO ⊥ OB): both perpendiculars are then facts of the figure.
+            if M.dot(*legs) == 0 and all(M.dot(leg, d) == 0 for leg in legs):
+                line, plane = pair(*ln_ends), "".join(_norm_disp(i, names) for i in (s, x, c))
+                return {
+                    "ends": ln_ends,
+                    "text": f"{line} ⊥ {pair(s, x)}, {line} ⊥ {pair(x, c)} nên {line} ⊥ ({plane}), do đó {line} ⊥ {pair(s, c)}.",
+                }
+    return None
+
+
 def _build_dihedral_ray_perp_cert(
     *,
     tip_id: str,
@@ -5241,6 +5293,12 @@ def compile_proof_graph_to_scene3d(
                                 pl2_s = _norm_disp(str(ded_in_2.get("planar_line2") or ""), all_names)
                                 if pl1_s and pl2_s:
                                     r2_sub = f"Suy ra {edge_s} ⊥ {aux_pl_s} vì vuông góc với hai đường cắt nhau {pl1_s} và {pl2_s}."
+                                    # One of the two is dropped in this step; the other needs its own reason.
+                                    for other in ("planar_line1", "planar_line2"):
+                                        why = _spatial_perp_reason(frame, scene_objs, proof_graph, str(ded_in_2.get(other) or ""), proj_ln, all_names)
+                                        if why and proj_foot not in why["ends"]:
+                                            r2_sub = f"{why['text']} {r2_sub}"
+                                            break
                                     r2_just = f"Vì {edge_s} vuông góc với hai đường thẳng cắt nhau {pl1_s} và {pl2_s} cùng nằm trong {aux_pl_s} nên {edge_s} ⊥ {aux_pl_s}."
                             coalesced_override_meta = {
                                 "learner_text": r2_title,
@@ -8619,6 +8677,19 @@ def compile_proof_graph_to_scene3d(
             elif owner_sph_step is not None and owner_sph_step < last_step_idx:
                 hide_after = owner_sph_step
                 lifecycle_reason = "retired_after_sphere_formed"
+        elif prod_name == "sphere_foundation_ref":
+            # The radius carries the given R until the section step draws a named radius (IM) in its place.
+            centre_ids = set(obj_map.get("sph_main__radius", {}).get("endpoint_ids") or ()) - {"sph_main__ref_pt"}
+            named_radius_steps = [
+                obj_creation_step[s_id]
+                for s_id, s_o in obj_map.items()
+                if s_o.get("producer") == "sphere_plane_radius_witness"
+                and s_id in obj_creation_step
+                and centre_ids & set(s_o.get("endpoint_ids") or ())
+            ]
+            if named_radius_steps and min(named_radius_steps) > first_step:
+                hide_after = min(named_radius_steps) - 1
+                lifecycle_reason = "superseded_by_section_radius"
         elif (
             v_role == "construction_helper"
             and sph_built_step is not None

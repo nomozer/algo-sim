@@ -491,7 +491,7 @@ describe("AXO System-Wide Pedagogical Presentation Hardening & Regression Audit 
   });
 
   describe("§4 & §5 — Reference Case 1: Cylinder Section Perpendicular to Axis (`tru-thiet-dien-tron`) & Curved-Solid Distinction", () => {
-    it("retires obsolete foundation OO′ ⊥ (O) witness and fallback R/h badges on Steps 5–6 while keeping OO′ ⊥ (α) at M, Dock givens, and deterministic backward restoration", () => {
+    it("subordinates the foundation OO′ ⊥ (O) witness on Steps 5–6 while keeping OO′ ⊥ (α) at M, the given R on the figure and in the Dock, and deterministic backward restoration", () => {
       const scene = loadSampleScene("tru-thiet-dien-tron");
       const steps = pedagogicalStepList(scene);
       expect(steps.length).toBe(6);
@@ -514,14 +514,14 @@ describe("AXO System-Wide Pedagogical Presentation Hardening & Regression Audit 
         expect(roles.get("tru__axis")?.perpWitnessOpacityScale).toBeLessThanOrEqual(0.5);
         expect(roles.get("P")?.showPerpWitnessSymbol).toBe(true);
 
-        // Fallback R=2 retired from default canvas once cylinder body exists
+        // The given R = 2 stays on the base circle after the cylinder body exists (v1.0.0 review: givens never drop off).
         const annsDefault = annotationsAt(scene, anchor, DEFAULT_ANNOTATION_VIEW, null);
-        expect(annsDefault).toHaveLength(0);
+        expect(annsDefault.map((a) => a.text)).toEqual(["R = 2"]);
 
         // Preserved & clickable in #dock-given-params
         const summary = givenQuantitiesSummary(scene, anchor);
         expect(summary.map((g) => g.text)).toContain("R = 2");
-        expect(summary.every((g) => g.status === "unattached_scalar")).toBe(true);
+        expect(summary.every((g) => g.status === "on_canvas")).toBe(true);
 
         // Clicking R = 2 pill in #dock-given-params reveals R = 2 on base circle
         const rId = summary.find((g) => g.text === "R = 2")!.id;
@@ -1057,8 +1057,8 @@ describe("AXO System-Wide Pedagogical Presentation Hardening & Regression Audit 
       expect(hiddenPrereqRep.violations.some((v) => v.code === "HIDDEN_ACTIVE_PREREQUISITE")).toBe(true);
     });
 
-    it("covers adversarial edge cases: (A) section-boundary GIVEN edge preserved, (B) open EXTEND partial section never leaks future vertex, (C) triangular prism base vs lateral rectangle discrimination, and (D) interior-polygon foot wide-open projection", () => {
-      // (A) Diagonal section SAC on S.ABCD shares GIVEN edge SA = 4 while retiring non-section host edge AB = 2
+    it("covers adversarial edge cases: (A) GIVEN edge lengths preserved when a section closes, (B) open EXTEND partial section never leaks future vertex, (C) triangular prism base vs lateral rectangle discrimination, and (D) interior-polygon foot wide-open projection", () => {
+      // (A) Closing the diagonal section SAC keeps every GIVEN edge length on the figure (SA on the section, AB off it)
       const diagSecRaw: Scene3D = {
         free_objects: ["A", "B", "C", "D", "S", "q_ab", "q_sa"],
         chart_metric: [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
@@ -1090,8 +1090,7 @@ describe("AXO System-Wide Pedagogical Presentation Hardening & Regression Audit 
       const diagAnnsBeforeSec = annotationsAt(diagSec, 3, DEFAULT_ANNOTATION_VIEW, null);
       expect(diagAnnsBeforeSec.map((a) => a.text)).toEqual(expect.arrayContaining(["SA = 4", "AB = 2"]));
       const diagAnnsFinal = annotationsAt(diagSec, 5, DEFAULT_ANNOTATION_VIEW, null);
-      expect(diagAnnsFinal.map((a) => a.text)).toContain("SA = 4");
-      expect(diagAnnsFinal.map((a) => a.text)).not.toContain("AB = 2");
+      expect(diagAnnsFinal.map((a) => a.text)).toEqual(expect.arrayContaining(["SA = 4", "AB = 2"]));
       expect(givenQuantitiesSummary(diagSec, 5).map((g) => g.text)).toEqual(expect.arrayContaining(["SA = 4", "AB = 2"]));
 
       // (B) Open partial EXTEND section step (M, N, P before Q exists) never leaks future vertex Q or (MNPQ)

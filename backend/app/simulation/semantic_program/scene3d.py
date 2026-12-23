@@ -1012,6 +1012,7 @@ def _ke_lai(events: list[dict[str, Any]], objects: list[dict[str, Any]]) -> None
                 and o.get("render") == "readout" and "target" in (o.get("display_group") or [])}
     buoc_do = [e for e in events if by_id.get(e.get("object") or "", {}).get("type") == "quantity"]
     cho = [o for o in objects if o["type"] == "quantity" and o.get("origin") == "free"
+           and not (o.get("source") or {}).get("assumption")
            and o.get("render") == "readout" and o.get("value") is not None]
     for e in events:
         oid = e.get("object")

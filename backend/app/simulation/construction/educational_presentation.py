@@ -2850,32 +2850,17 @@ def append_missing_source_planes_and_collect_init_steps(
                     reused_existing_point = True
                     break
 
-            # A plane cutting this sphere later yields its own radius KM on the section circle (the witness pass): an
-            # invented point X here would be a second, unused radius.
-            section_radius_follows = any(
-                nd.producing_operation_id == "op.sphere_plane_intersection"
-                or str((nd.geometry_context or {}).get("goal_kind") or "").startswith("sphere_plane_")
-                for nd in proof_graph.nodes
-            )
-            if ref_pt_id is None and section_radius_follows and not (sph_wit.rim_point - sph_wit.center).is_zero():
-                rim_vec = sph_wit.rim_point
-            elif ref_pt_id is None and not (sph_wit.rim_point - sph_wit.center).is_zero():
-                used_pts = {
-                    _norm_disp(x, names) for x in (*frame.points.keys(), *names.keys()) if _norm_disp(x, names)
-                }
-                cand_sym = next((ch for ch in ("X", "K", "E", "F", "U", "P") if ch not in used_pts), "X")
+            # The radius carries the given R from the first step, as in the library samples. The problem names no point
+            # on the sphere, so its end stays unnamed; the renderer retires it once a section radius (KM) is drawn.
+            if ref_pt_id is None and not (sph_wit.rim_point - sph_wit.center).is_zero():
                 ref_pt_id = "sph_main__ref_pt"
-                ref_pt_sym = cand_sym
                 rim_vec = sph_wit.rim_point
                 if ref_pt_id not in included_ids:
-                    names[ref_pt_id] = cand_sym
                     scene_objs.append({
                         "id": ref_pt_id,
-                        "label": f"Điểm {cand_sym} trên mặt cầu",
-                        "notation": cand_sym,
+                        "label": "Điểm trên mặt cầu",
                         "reference": ref_pt_id,
-                        "role": f"Điểm {cand_sym} xác định bán kính mặt cầu",
-                        "display_label": cand_sym,
+                        "role": "Điểm trên mặt cầu dùng để vẽ bán kính",
                         "type": "point3",
                         "render": "point_marker",
                         "origin": "derived",
@@ -2913,15 +2898,14 @@ def append_missing_source_planes_and_collect_init_steps(
                     ref_seg_id = "sph_main__radius"
                     if ref_seg_id not in included_ids:
                         ep_rad = [c_ref_id, ref_pt_id] if c_ref_id else [ref_pt_id]
-                        rad_disp = f"{c_syms}{ref_pt_sym}" if (c_ref_id and ref_pt_sym) else (r_str or "R")
+                        rad_disp = f"{c_syms}{ref_pt_sym}" if (c_ref_id and ref_pt_sym) else "R"
                         rim_xyz = obj_map[ref_pt_id].get("xyz") or vec3_to_rational_list(rim_vec)
                         scene_objs.append({
                             "id": ref_seg_id,
                             "label": f"Bán kính {rad_disp}",
-                            "notation": rad_disp,
+                            **({"notation": rad_disp, "display_label": rad_disp} if ref_pt_sym else {}),
                             "reference": ref_seg_id,
                             "role": "Bán kính mặt cầu theo giả thiết",
-                            "display_label": rad_disp,
                             "type": "segment3",
                             "render": "segment",
                             "origin": "derived",

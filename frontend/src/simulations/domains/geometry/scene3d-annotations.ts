@@ -837,77 +837,6 @@ function canvasSpatialAnnotationKey(
   return base;
 }
 
-function activeCompletedPolyhedralSectionEdgeKeys(
-  scene: Scene3D,
-  k: number,
-  vatCoMat: readonly SceneObject[],
-): Set<string> | null {
-  if (!scene.objects.some((x) => x.type === "solid")) return null;
-  const progressById = new Map(
-    (scene.formation?.steps[k]?.geometry_progress ?? []).map((gp) => [gp.object_id, gp]),
-  );
-  const completedSections = vatCoMat.filter((c) => {
-    const isPolySection =
-      c.type === "section"
-      || (
-        c.type === "polygon3"
-        && (c.surface_role === "SECTION_REGION" || (c.formation_roles ?? []).includes("PRODUCE_SECTION_RESULT"))
-      );
-    if (!isPolySection) return false;
-    const prog = progressById.get(c.id);
-    const closedNow = prog ? prog.closed : c.closed !== false;
-    const filledNow = prog ? prog.fill_visible : c.fill_visible !== false;
-    return closedNow && filledNow;
-  });
-  if (completedSections.length === 0) return null;
-  const theoId = new Map(scene.objects.map((o) => [o.id, o]));
-  const namedPoints = scene.objects
-    .filter((o) => o.type === "point3" && !o.parent && Boolean(o.xyz))
-    .map((o) => ({ id: o.id, v: toVec3(o.xyz!) }));
-  const matchPointIdAt = (raw: readonly string[]): string | null => {
-    const p = toVec3(raw as [string, string, string]);
-    const hits = namedPoints.filter(
-      (cand) => Math.hypot(cand.v[0] - p[0], cand.v[1] - p[1], cand.v[2] - p[2]) <= 1e-4,
-    );
-    return hits.length === 1 ? hits[0]!.id : null;
-  };
-  const edgeKeys = new Set<string>();
-  for (const sec of completedSections) {
-    if (sec.endpoint_entities && sec.endpoint_entities.length >= 2) {
-      const ents = sec.endpoint_entities;
-      for (let i = 0; i < ents.length; i += 1) {
-        const u = ents[i]?.entity_id;
-        const v = ents[(i + 1) % ents.length]?.entity_id;
-        if (u && v && u !== v && theoId.get(u)?.type === "point3" && theoId.get(v)?.type === "point3") {
-          edgeKeys.add(capDiem(u, v));
-        }
-      }
-    }
-    if (sec.steps && sec.steps.length > 0) {
-      for (const st of sec.steps) {
-        const u = matchPointIdAt(st.a);
-        const v = matchPointIdAt(st.b);
-        if (u && v && u !== v) edgeKeys.add(capDiem(u, v));
-      }
-    }
-    let cyclicIds: (string | null)[] = [];
-    if (sec.vertex_ids && sec.vertex_ids.length >= 3) {
-      cyclicIds = sec.vertex_ids.map((id) => (theoId.get(id)?.type === "point3" ? id : null));
-    } else {
-      const polyCoords = sec.polygon ?? sec.vertices ?? [];
-      if (polyCoords.length >= 3) {
-        cyclicIds = polyCoords.map((pt) => matchPointIdAt(pt));
-      }
-    }
-    for (let i = 0; i < cyclicIds.length; i += 1) {
-      const u = cyclicIds[i];
-      const v = cyclicIds[(i + 1) % cyclicIds.length];
-      if (u && v && u !== v) edgeKeys.add(capDiem(u, v));
-    }
-  }
-  return edgeKeys;
-}
-
 function rankAnnotationDuplicate(entry: AnnotationEntry): number {
   const roleRank = entry.role === "given" ? 300 : entry.role === "intermediate" ? 200 : 100;
   const kindBonus = entry.kind === "distance" ? 4 : 0;
@@ -969,8 +898,6 @@ export function annotationsAt(
     if (candHidden && !prevHidden) return false;
     return rankAnnotationDuplicate(candidate) > rankAnnotationDuplicate(prev);
   };
-  const completedPolySectionEdges =
-    !view.showAll && chon === null ? activeCompletedPolyhedralSectionEdgeKeys(scene, k, vatCoMat) : null;
   const bySubjectKey = new Map<string, AnnotationEntry>();
   for (const o of scene.objects) {
     if (o.type !== "quantity" || o.annotation?.same_as) continue;
@@ -1009,18 +936,7 @@ export function annotationsAt(
       && !lienQuan
       && ownerSolidId !== null
       && coMat.has(ownerSolidId)
-      && a.anchor !== "segment"
-    ) {
-      continue;
-    }
-    if (
-      vai === "given"
-      && !view.showAll
-      && !lienQuan
-      && completedPolySectionEdges !== null
-      && a.anchor === "segment"
-      && a.subject_ids.length === 2
-      && !completedPolySectionEdges.has(capDiem(a.subject_ids[0], a.subject_ids[1]))
+      && a.anchor === "solid"
     ) {
       continue;
     }
@@ -1083,28 +999,44 @@ export function annotationsAt(
       if (!Number.isFinite(origD) || !Number.isFinite(curD)) return false;
       return Math.abs(curD - origD) <= 1e-3 * Math.max(1, origD);
     };
-    for (const hd of certifiedHybridGivenDimensions(scene)) {
-      if (hd.subjectIds.length !== 2 || hd.anchor === "solid") continue;
-      const [u, v] = hd.subjectIds;
-      if (!coMat.has(u) || !coMat.has(v) || !doan.has(capDiem(u, v))) continue;
-      if (!segmentLengthUnchangedInExploration(u, v)) continue;
-      const lienQuan = chon !== null && (chon === u || chon === v);
-      if (
-        !view.showAll
-        && !lienQuan
-        && completedPolySectionEdges !== null
-        && !completedPolySectionEdges.has(capDiem(u, v))
-      ) {
-        continue;
+    const exactOrigin = exactSceneOriginOf(scene);
+    const exactById = new Map(exactOrigin.objects.map((x) => [x.id, x]));
+    /** Bán kính đề cho: đặt trên đoạn bán kính đang vẽ, chưa có thì trên đường tròn đáy. */
+    const viTriBanKinh = (subjId: string): { ids: string[]; anchor: "segment" | "region" } | null => {
+      for (const cs of scene.objects) {
+        if (cs.type !== "curved_solid") continue;
+        const rSq = parseExactRational((exactById.get(cs.id) ?? cs).radius_sq);
+        const baseId = findCurvedBaseCircleId(cs, rSq, coMat, theoId, exactById);
+        if (cs.id !== subjId && baseId !== subjId) continue;
+        const cu = explorationOrig ? exactSceneOriginOf(explorationOrig).objects.find((x) => x.id === cs.id) : null;
+        if (cu && !sameExactRational(parseExactRational(cu.radius_sq), rSq)) return null;
+        const eps = findCurvedRadiusSegmentEndpoints(cs, rSq, coMat, doan, theoId, exactById, exactOrigin.chart_metric);
+        if (eps && coMat.has(eps[0]) && coMat.has(eps[1]) && doan.has(capDiem(eps[0], eps[1]))) return { ids: eps, anchor: "segment" };
+        return baseId ? { ids: [baseId], anchor: "region" } : null;
       }
+      return null;
+    };
+    for (const hd of certifiedHybridGivenDimensions(scene)) {
+      let viTri: { ids: string[]; anchor: "segment" | "region" } | null = null;
+      if (hd.subjectIds.length === 1 && /^r$/iu.test(hd.notation)) {
+        viTri = viTriBanKinh(hd.subjectIds[0]);
+      } else if (hd.subjectIds.length === 2 && hd.anchor !== "solid") {
+        const [u, v] = hd.subjectIds;
+        if (coMat.has(u) && coMat.has(v) && doan.has(capDiem(u, v)) && segmentLengthUnchangedInExploration(u, v)) {
+          viTri = { ids: [u, v], anchor: "segment" };
+        }
+      }
+      if (!viTri) continue;
+      const lienQuan = chon !== null && viTri.ids.includes(chon);
+      const kind = hd.kind ?? "length";
       const entry: AnnotationEntry = {
         id: hd.id,
-        kind: "length",
+        kind,
         role: "given",
         provenance: "GIVEN",
-        subject_ids: [u, v],
-        anchor: "segment",
-        text: `${hd.notation} = ${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, "length")}`,
+        subject_ids: viTri.ids,
+        anchor: viTri.anchor,
+        text: `${hd.notation} = ${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, kind)}`,
         priority: 1 + (lienQuan ? 10 : 0),
         related: lienQuan,
       };

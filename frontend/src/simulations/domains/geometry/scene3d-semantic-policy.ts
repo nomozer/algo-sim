@@ -3747,6 +3747,12 @@ export function resolveStepVisualRoles(
   const ballsInScene = scene.objects.filter(
     (x) => x.type === "curved_solid" && x.curved_kind === "ball",
   );
+  const ballHasOwnRadiusAtStep = (ball: SceneObject): boolean =>
+    presentObjs.some((x) => {
+      if (x.type !== "segment3" || (x.display_group ?? []).includes("sphere_foundation_ref")) return false;
+      const role = classifyCurvedSegmentRole(scene, x);
+      return role?.kind === "radius" && role.host.id === ball.id;
+    });
   const secantBallIdsAtStep = new Set<string>();
   const witnessedBallIdsAtStep = new Set<string>();
   for (const ball of ballsInScene) {
@@ -4240,7 +4246,8 @@ export function resolveStepVisualRoles(
         );
         continue;
       }
-      if (ownerBall && secantBallIdsAtStep.has(ownerBall.id)) {
+      // Bán kính tham chiếu mang nhãn R: chỉ lui khi mặt cầu bị cắt ĐÃ có một bán kính thật (IM) thay chỗ.
+      if (ownerBall && secantBallIdsAtStep.has(ownerBall.id) && ballHasOwnRadiusAtStep(ownerBall)) {
         const revealCompletedRef = auxiliaryShown || selectedConnectedAuxIds.has(o.id);
         result.set(
           o.id,
@@ -4255,7 +4262,7 @@ export function resolveStepVisualRoles(
         );
         continue;
       }
-      if (ownerBall && witnessedBallIdsAtStep.has(ownerBall.id)) {
+      if (ownerBall && (witnessedBallIdsAtStep.has(ownerBall.id) || secantBallIdsAtStep.has(ownerBall.id))) {
         result.set(
           o.id,
           enrichEntry(o, {
@@ -13676,6 +13683,8 @@ function buildPedagogicalNarrationForRange(
               ? `${sym} là hình chiếu vuông góc của ${shortSym(fromObj)} lên ${onName}.`
               : coincPt
             ? `Chân vuông góc${isCompactPointSym(sym) ? ` ${sym}` : ""} trùng ${shortSym(coincPt)} (${shortSym(fromObj)}${shortSym(coincPt)} ⊥ ${onName}); khoảng cách từ ${shortSym(fromObj)} đến ${onName} được biểu diễn bởi đoạn ${shortSym(fromObj)}${shortSym(coincPt)}`
+            : !isCompactPointSym(sym)
+              ? `Kẻ đoạn vuông góc từ ${shortSym(fromObj)} đến ${onName}; độ dài đoạn ấy là khoảng cách từ ${shortSym(fromObj)} đến ${onName}`
             : hasPerpSegVisibleNow
               ? `Kẻ ${shortSym(fromObj)}${sym} ⊥ ${onName} tại chân vuông góc ${sym}; đoạn vuông góc ${shortSym(fromObj)}${sym} biểu diễn khoảng cách từ ${shortSym(fromObj)} đến ${onName}`
               : `Điểm ${sym} thuộc ${onName} sao cho đường thẳng qua ${shortSym(fromObj)} và ${sym} vuông góc với ${onName}`;
@@ -18731,7 +18740,7 @@ export function buildPedagogicalConstructionPlan(
     );
   }
 
-  if (isDynamicPlannerScene(cleanInput) && (cleanInput.formation?.steps?.length ?? 0) >= 2) {
+  if (isDynamicPlannerScene(cleanInput) && (cleanInput.formation?.steps?.length ?? 0) >= 1) {
     const dynPlan = buildDynamicPresentationPlan(cleanInput, rawScene);
     targetCache.set(rawScene, { plan: dynPlan, hybrid: currentHybrid, sig: rawSig });
     if (cleanInput !== rawScene) {

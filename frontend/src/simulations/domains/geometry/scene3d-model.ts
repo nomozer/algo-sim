@@ -4047,6 +4047,10 @@ export interface CertifiedHybridGivenDimension {
   valueDisplay: string;
 }
 
+/** Chữ cái đề tự đặt cho một số đo ("chiều cao h = 6a" ⇒ "h"); đề không đặt ⇒ null. */
+const kyHieuDeDat = (quotes: unknown, chu: string): string | null =>
+  Array.isArray(quotes) && new RegExp(`(?:^|[^\\p{L}0-9_])${chu}\\s*=`, "u").test(quotes.join(" ")) ? chu : null;
+
 const chuanKyHieuDiem = (s: string): string => s.replace(/″/g, "''").replace(/[′’]/g, "'").trim();
 
 /**
@@ -4193,7 +4197,7 @@ export function certifiedHybridGivenDimensions(
           const key = khoaCapDiem(ptA.id, ptB.id);
           if (!seenSeg.has(key)) {
             seenSeg.add(key);
-            const notation = `${kyHieuDiemNgan(ptA)}${kyHieuDiemNgan(ptB)}`;
+            const notation = kyHieuDeDat(sp.quotes, "h") ?? `${kyHieuDiemNgan(ptA)}${kyHieuDiemNgan(ptB)}`;
             out.push({
               id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:height:${ptA.id}-${ptB.id}`,
               subjectIds: [ptA.id, ptB.id],
@@ -4259,17 +4263,21 @@ export function certifiedHybridGivenDimensions(
         }
       }
       if (hVal) {
-        const promptNamedAxis = Boolean(
+        // Trục đã dựng thì chiều cao đo trên trục (SO, OO'), kể cả khi tên tâm và đỉnh do hình đặt chứ không phải đề.
+        const truc = topPt && centerPt && scene.objects.some(
+          (o) => o.type === "segment3" && o.endpoint_ids?.includes(topPt.id) && o.endpoint_ids.includes(centerPt.id),
+        );
+        const deDatTenTruc = Boolean(
           (typeof args?.top === "string" && args.top.trim())
           || (typeof args?.center === "string" && args.center.trim()),
         );
-        if (promptNamedAxis && topPt && centerPt && topPt.id !== centerPt.id) {
+        if ((truc || deDatTenTruc) && topPt && centerPt && topPt.id !== centerPt.id) {
           const key = khoaCapDiem(topPt.id, centerPt.id);
           if (!seenSeg.has(key)) {
             seenSeg.add(key);
-            const notation = args?.kind === "cylinder"
+            const notation = kyHieuDeDat(sp.quotes, "h") ?? (args?.kind === "cylinder"
               ? `${kyHieuDiemNgan(centerPt)}${kyHieuDiemNgan(topPt)}`
-              : `${kyHieuDiemNgan(topPt)}${kyHieuDiemNgan(centerPt)}`;
+              : `${kyHieuDiemNgan(topPt)}${kyHieuDiemNgan(centerPt)}`);
             out.push({
               id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:height:${topPt.id}-${centerPt.id}`,
               subjectIds: [topPt.id, centerPt.id],
@@ -4314,15 +4322,36 @@ export function certifiedHybridGivenDimensions(
             })
           : null;
         const secKind = typeof args?.kind === "string" ? args.kind : "";
-        let notation = plSym ? `d(trục, ${plSym})` : "d";
+        const topVec = solidObj?.apex_or_top ? _exactVecNums(solidObj.apex_or_top) : null;
+        const topPt = topVec
+          ? scene.objects.find((p) => {
+              const b = p.type === "point3" && p.xyz ? _exactVecNums(p.xyz) : null;
+              return Boolean(b && Math.hypot(topVec[0] - b[0], topVec[1] - b[1], topVec[2] - b[2]) <= 1e-7);
+            })
+          : null;
+        const trucSym = solidObj?.curved_kind === "cylinder" && centerPt && topPt
+          ? `${kyHieuDiemNgan(centerPt)}${kyHieuDiemNgan(topPt)}`
+          : "trục";
+        let notation = plSym ? `d(${trucSym}, ${plSym})` : "d";
         let subjIds: string[] = solidObj ? [solidObj.id] : [];
-        let anchor: "solid" | "pair" = "solid";
+        let anchor: "solid" | "pair" | "segment" = "solid";
+        // Đoạn vuông góc từ trục xuống mặt phẳng cắt đã dựng ⇒ khoảng cách đo trên chính đoạn ấy.
+        const doanVuongGoc = (secKind === "parallel_to_axis_at_distance" || solidObj?.curved_kind === "ball") && plObj
+          ? scene.objects.find((o) => o.type === "segment3" && o.endpoint_ids?.length === 2
+              && [o.perpendicular_witness?.on, o.perpendicular_witness?.second?.on].includes(plObj.id))
+          : null;
         if (solidObj?.curved_kind === "ball" && centerPt && plSym) {
           notation = `d(${kyHieuDiemNgan(centerPt)}, ${plSym})`;
-          if (plObj) {
+          if (doanVuongGoc?.endpoint_ids?.includes(centerPt.id)) {
+            subjIds = [...doanVuongGoc.endpoint_ids];
+            anchor = "segment";
+          } else if (plObj) {
             subjIds = [centerPt.id, plObj.id];
             anchor = "pair";
           }
+        } else if (doanVuongGoc?.endpoint_ids) {
+          subjIds = [...doanVuongGoc.endpoint_ids];
+          anchor = "segment";
         } else if (secKind === "parallel_to_base_at_apex_distance" && plSym) {
           notation = `d(đỉnh, ${plSym})`;
         } else if (secKind === "parallel_to_base_at_distance" && plSym) {

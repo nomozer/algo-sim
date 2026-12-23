@@ -7,12 +7,14 @@
  */
 import { describe, expect, it } from "vitest";
 import advancedSamplesRaw from "../../../data/advanced-geometry-samples.json";
+import geometrySamplesRaw from "../../../data/geometry-samples.json";
 import {
   attachHybridViewToScene, certifiedCuttingPlaneDistanceGivens, formatValueWithSymbolicUnit,
   ghiChuGiaTriDung, phanTichToanHocCuaCanh, registerExactSceneOrigin, registerExplorationOriginScene,
   resolveSceneLengthUnit, type Scene3D,
 } from "./scene3d-model";
 import { canonicalizeExplorationOverrides, evaluateExplorationScene, updateSubEntitiesIncremental } from "./scene3d-exploration";
+import { buildPedagogicalConstructionPlan, resolveStepVisualRoles } from "./scene3d-semantic-policy";
 import { withSubEntities } from "./scene3d-subentities";
 import { MAU_VAI_TRO } from "./scene3d-roles";
 import { mauNhanChung } from "./scene3d-view";
@@ -829,3 +831,90 @@ describe("nhân chứng hình chiếu (review I1)", () => {
     expect(badMetricTexts).not.toContain("SA = 4");
   });
 });
+
+describe("số đo đề cho: một nguồn cho thanh bên và hình, không biến mất giữa chừng", () => {
+  /** Nón/trụ của một đề mới: engine đặt tên tâm, đỉnh; đề chỉ cho số đo. */
+  const curvedScene = (kind: "cone" | "cylinder", provenance: Record<string, unknown>[], extra: unknown[] = []): Scene3D => {
+    const top = kind === "cone" ? "S" : "O'";
+    const axis = kind === "cone" ? "SO" : "OO'";
+    const sc = {
+      free_objects: [],
+      objects: [
+        { ...P("O", ["0", "0", "0"]), origin: "given" },
+        { ...P(top, ["0", "0", "4"]), origin: "given" },
+        { id: "circle_base_bottom", label: "Đường tròn đáy", notation: "(O)", type: "circle3", render: "circle", origin: "given", producer: null, depends: ["O"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "9", surface_role: "BASE_REGION" },
+        { id: "axis", label: `Trục ${axis}`, notation: axis, type: "segment3", render: "segment", origin: "given", producer: null, depends: ["O", top], endpoint_ids: ["O", top], endpoints: [["0", "0", "0"], ["0", "0", "4"]] },
+        { id: "csolid_main", label: "Khối", notation: "Khối", type: "curved_solid", curved_kind: kind, render: "curved_solid", origin: "given", producer: null, depends: ["O", top], anchor: ["0", "0", "0"], apex_or_top: ["0", "0", "4"], radius_sq: "9", height_sq: "16" },
+        ...extra,
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: null, objects: ["O", top], depends: [], explanation: "" },
+        { step_index: 1, action: "CREATE", object: "circle_base_bottom", depends: ["O"], explanation: "" },
+        { step_index: 2, action: "CREATE", object: "axis", depends: ["O", top], explanation: "" },
+        { step_index: 3, action: "CREATE", object: "csolid_main", depends: ["O", top], explanation: "" },
+        ...extra.map((o, i) => ({ step_index: 4 + i, action: "CREATE", object: (o as { id: string }).id, depends: [], explanation: "" })),
+      ],
+    } as unknown as Scene3D;
+    attachHybridViewToScene(sc, { source_provenance: provenance } as Parameters<typeof attachHybridViewToScene>[1]);
+    return sc;
+  };
+  const onCanvas = (sc: Scene3D, step: number) => annotationsAt(sc, step, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text).sort();
+  const curved = (kind: string, radius: string, height: string, quote: string) =>
+    ({ id: "s1", fn: "curved_solid", verified: true, args: { kind, center: null, top: null, radius, height }, quotes: [quote] });
+
+  it("nón và trụ của đề mới: chiều cao nằm trên trục, bán kính nằm trên đáy, ở mọi bước sau khi dựng", () => {
+    for (const [kind, h] of [["cone", "SO = 4"], ["cylinder", "OO' = 4"]] as const) {
+      const sc = curvedScene(kind, [curved(kind, "3", "4", "có bán kính đáy bằng 3 và chiều cao bằng 4")]);
+      expect(onCanvas(sc, 1)).toEqual(["R = 3"]);
+      for (const step of [2, 3]) {
+        expect(onCanvas(sc, step), `${kind} bước ${step}`).toEqual(["R = 3", h].sort());
+        const dock = givenQuantitiesSummary(sc, step);
+        expect(dock.map((g) => g.text).sort()).toEqual(["R = 3", h].sort());
+        expect(dock.every((g) => g.status === "on_canvas")).toBe(true);
+      }
+    }
+  });
+
+  it("dùng đúng ký hiệu của đề khi đề đặt tên bán kính và chiều cao", () => {
+    const sc = curvedScene("cone", [curved("cone", "3a", "4a", "có bán kính đáy r = 3a và chiều cao h = 4a")]);
+    expect(onCanvas(sc, 3)).toEqual(["h = 4a", "r = 3a"]);
+    expect(givenQuantitiesSummary(sc, 3).map((g) => g.text).sort()).toEqual(["h = 4a", "r = 3a"]);
+  });
+
+  it("khoảng cách từ trục đến mặt phẳng cắt nằm trên đoạn vuông góc đã dựng", () => {
+    const sc = curvedScene(
+      "cylinder",
+      [
+        curved("cylinder", "3", "4", "bán kính đáy bằng 3 và chiều cao bằng 4"),
+        { id: "td", fn: "curved_section", verified: true, args: { kind: "parallel_to_axis_at_distance", plane: "α", distance: "2" }, quotes: ["cách trục một khoảng bằng 2"] },
+      ],
+      [
+        { id: "pl_α", label: "(α)", notation: "(α)", type: "plane3", render: "surface", origin: "given", producer: null, depends: [], point: ["2", "0", "0"], normal: ["1", "0", "0"] },
+        { ...P("H", ["2", "0", "0"]), origin: "derived", producer: "foot" },
+        { id: "OH", label: "OH", notation: "OH", type: "segment3", render: "segment", origin: "derived", producer: "seg", depends: ["O", "H"], endpoint_ids: ["O", "H"], endpoints: [["0", "0", "0"], ["2", "0", "0"]], perpendicular_witness: { from: "O", foot: ["2", "0", "0"], foot_id: "H", on: "pl_α", marker: { u: ["0", "1", "0"], v: ["1", "0", "0"] } } },
+      ],
+    );
+    expect(onCanvas(sc, 6)).toContain("d(OO', (α)) = 2");
+    expect(givenQuantitiesSummary(sc, 6).filter((g) => g.text.includes("(α)")).map((g) => `${g.text}|${g.status}`)).toEqual(["d(OO', (α)) = 2|on_canvas"]);
+  });
+
+  it("22 bài thư viện: nhãn dữ kiện đã lên hình thì còn trên hình tới bước cuối", () => {
+    const all = [...(advancedSamplesRaw as unknown as { samples: LibSample[] }).samples, ...(geometrySamplesRaw as unknown as { samples: LibSample[] }).samples];
+    expect(all).toHaveLength(22);
+    const lost: string[] = [];
+    for (const s of all) {
+      const plan = buildPedagogicalConstructionPlan(withSubEntities(structuredClone(s.envelope.scene3d)));
+      const seen = new Set<string>();
+      plan.steps.forEach((st, i) => {
+        const roles = resolveStepVisualRoles(plan.scene, st.anchor, { auxiliaryShown: false, selectedId: null });
+        const hidden = new Set([...roles].filter(([, r]) => !r.visible).map(([id]) => id));
+        const now = new Set(annotationsAt(plan.scene, st.anchor, DEFAULT_ANNOTATION_VIEW, null, hidden).filter((a) => a.role === "given").map((a) => a.text));
+        for (const t of seen) if (!now.has(t)) lost.push(`${s.id} bước ${i + 1}: ${t}`);
+        for (const t of now) seen.add(t);
+      });
+    }
+    expect(lost).toEqual([]);
+  });
+});
+
+interface LibSample { id: string; envelope: { scene3d: Scene3D } }
