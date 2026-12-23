@@ -10842,16 +10842,6 @@ body:has(.app-root.la-tap-trung) {
   }
 }
 
-@media (max-height: 460px) {
-  .tb-popover {
-    max-height: calc(100dvh - 132px);
-  }
-
-  .geo-custom-floating-pop {
-    max-height: calc(100dvh - 132px);
-  }
-}
-
 /* Floating Draggable Popover "Tùy chỉnh hình" (#tb-geo-custom-pop) — Phase C.2 P3 & Phase D P0 */
 .geo-custom-floating-pop {
   position: absolute;
@@ -11128,6 +11118,22 @@ body:has(.app-root.la-tap-trung) {
   .tb-popover {
     width: min(244px, calc(100vw - 24px));
     max-height: min(256px, calc(50dvh - 108px));
+  }
+}
+
+/* Short window (phone held sideways): the whole panel scrolls, so its list never shrinks to nothing. */
+@media (max-height: 460px) {
+  .tb-popover {
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+  }
+
+  .tb-popover .tb-pop-body-scroll {
+    flex-shrink: 0;
+  }
+
+  .axo-body.is-sheet-mode[data-sheet-snap="partial"] .tb-popover {
+    max-height: calc(45dvh - 74px);
   }
 }
 

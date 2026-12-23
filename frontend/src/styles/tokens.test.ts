@@ -434,3 +434,15 @@ describe("tương phản chữ — WCAG AA 4.5:1", () => {
     expect(lech, `màu đã đổi, số ghi trong nợ không còn đúng:\n${lech.join("\n")}`).toEqual([]);
   });
 });
+
+describe("bảng nổi trong cửa sổ thấp (điện thoại xoay ngang)", () => {
+  // Luật theo cỡ cửa sổ cùng độ đặc hiệu với luật gốc: đứng trước là bị ghi đè, danh sách lớp hiển thị co về 0.
+  it("luật cho cửa sổ thấp của .tb-popover đứng sau mọi luật max-height khác của nó", () => {
+    const rules = globalCss.match(/^\s*\.tb-popover \{/gm) ?? [];
+    const short = globalCss.search(/@media \(max-height: 460px\) \{\s*\.tb-popover \{/);
+    expect(rules.length).toBeGreaterThan(2);
+    expect(short).toBeGreaterThan(-1);
+    const before = globalCss.slice(0, short).match(/^\s*\.tb-popover \{/gm) ?? [];
+    expect(before.length, "có luật .tb-popover đứng sau và ghi đè").toBe(rules.length - 1);
+  });
+});
