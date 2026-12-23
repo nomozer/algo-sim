@@ -4,6 +4,7 @@ cho 11 bài toán hình học không gian THPT nâng cao trong Thư viện Axo."
 from __future__ import annotations
 
 import json
+import re
 from fractions import Fraction
 from pathlib import Path
 import pytest
@@ -32,6 +33,51 @@ from scripts.build_advanced_geometry_samples import (
 from scripts.build_geometry_samples import BAI_MAU
 
 SAMPLE_DATA = Path(__file__).resolve().parents[3] / "frontend" / "src" / "data"
+
+
+def _pointless_parts(sample: dict) -> list[str]:
+    """Segments and lengths between the problem's own points that nothing calls for.
+
+    A segment joining two given points earns its place when the text names it, a solid, face or named line of the
+    figure carries it, or it is a radius. A measured length must be named, or be asked as a distance or a generatrix.
+    """
+    scene = sample["envelope"]["scene3d"]
+    by_id = {o["id"]: o for o in scene["objects"]}
+    text = sample["problemText"].replace("′", "'")
+    name = lambda pid: str(by_id[pid].get("notation") or pid).replace("′", "'")
+    named = lambda a, b: name(a) + name(b) in text or name(b) + name(a) in text
+    ends = lambda o: [d for d in o.get("depends") or () if by_id[d]["type"] == "point3"]
+    carried = {
+        frozenset((a, b))
+        for o in scene["objects"] if o["type"] in ("solid", "polygon3")
+        for a in o.get("vertex_ids") or () for b in o.get("vertex_ids") or () if a != b
+    } | {frozenset(ends(o)) for o in scene["objects"] if o["type"] == "line3" and o.get("notation") in ("d", "Δ")}
+    vec = lambda pid: Vec3.of(*(Fraction(x) for x in by_id[pid]["xyz"]))
+    radii = {Fraction(o["radius_sq"]) for o in scene["objects"] if o["type"] == "curved_solid"}
+    out = []
+    for o in scene["objects"]:
+        pts = ends(o)
+        if len(pts) != 2:
+            continue
+        given = all(by_id[p].get("origin") == "free" for p in pts)
+        if o["type"] == "segment3" and given and not named(*pts) and frozenset(pts) not in carried:
+            gap = vec(pts[0]) - vec(pts[1])
+            if gap.dot(gap) not in radii and "đường sinh" not in text:
+                out.append(f"đoạn {name(pts[0])}{name(pts[1])}")
+        if o["type"] == "quantity" and (o.get("annotation") or {}).get("role") == "result" and not named(*pts):
+            asked = "đường sinh" in text or any(
+                re.search(rf"khoảng cách từ [^.]*\b{re.escape(name(a))}\b[^.]* đến [^.]*\b{re.escape(name(b))}\b", text)
+                for a, b in (pts, pts[::-1])
+            )
+            if not asked:
+                out.append(f"số đo {name(pts[0])}{name(pts[1])}")
+    return out
+
+
+@pytest.mark.parametrize("filename", ["advanced-geometry-samples.json", "geometry-samples.json"])
+def test_every_sample_segment_and_length_serves_the_problem(filename: str) -> None:
+    samples = json.loads((SAMPLE_DATA / filename).read_text(encoding="utf-8"))["samples"]
+    assert {s["id"]: _pointless_parts(s) for s in samples if _pointless_parts(s)} == {}
 
 
 @pytest.mark.parametrize("filename", ["advanced-geometry-samples.json", "geometry-samples.json"])
@@ -104,7 +150,7 @@ def test_11_advanced_samples_catalog_completeness_and_schema() -> None:
         "lang-tru-tam-giac-thiet-dien": 21,
         "mat-cau-cat-mat-phang": 14,
         "oxyz-giao-diem-duong-mat": 15,
-        "mat-phang-tiep-xuc-mat-cau": 14,
+        "mat-phang-tiep-xuc-mat-cau": 12,
         "hinh-non-cat-song-song-day": 21,
         # Construction Intelligence: trục Δ qua O ⊥ (ABCD) dựng trước, I = Δ ∩ (α) thay I = SC ∩ (α) rồi OI (17→16).
         "chop-mat-cau-ngoai-tiep": 16,

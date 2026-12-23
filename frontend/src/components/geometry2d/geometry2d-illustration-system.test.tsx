@@ -288,7 +288,7 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
       "lang-tru-tam-giac-thiet-dien": 11,
       "mat-cau-cat-mat-phang": 5,
       "oxyz-giao-diem-duong-mat": 6,
-      "mat-phang-tiep-xuc-mat-cau": 6,
+      "mat-phang-tiep-xuc-mat-cau": 5, // Bỏ đoạn IB: đề chỉ cần IA, AB, AC và d(I, (P)).
       "hinh-non-cat-song-song-day": 10,
       "chop-mat-cau-ngoai-tiep": 10,
     };
