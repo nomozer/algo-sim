@@ -334,7 +334,7 @@ async function main() {
     // Flow 2: Real composer submission bridged directly to live /api/simulation/construction/analyze-text
     const problemText =
       "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, " +
-      "SA vuông góc với (ABCD), SA = 4a. Tính khoảng cách giữa SA và BD.";
+      "SA vuông góc với (ABCD), SA = 4a. Tính khoảng cách giữa BD và SC.";
     let analyzeTextLiveBody = null;
     const tb = { submit: 0, request: 0, backend: 0 };
     await page.route("**/api/analyze", async (route) => {
@@ -370,7 +370,8 @@ async function main() {
 
     assert(analyzeTextLiveBody && analyzeTextLiveBody.status === "SERVED", "Live analyze-text must serve");
     assert(analyzeTextLiveBody.multiplan_bundle.plans_count >= 2, "Expected >= 2 plans");
-    assert(analyzeTextLiveBody.answer === "a√2", `Expected a√2, got ${analyzeTextLiveBody.answer}`);
+    // OH = OC·sin∠SCA = a√2 · 4a / (2a√6)
+    assert(analyzeTextLiveBody.answer === "2a√3/3", `Expected 2a√3/3, got ${analyzeTextLiveBody.answer}`);
     const step0Text = (((await toolbar.innerText()) || "").match(/Bước \d+\/\d+/) || [""])[0];
     assert(Boolean(step0Text), `Expected toolbar step indicator, got ${await toolbar.innerText()}`);
     const plan0Pressed = await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-selected");

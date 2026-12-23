@@ -236,7 +236,8 @@ await check('5. A and B navigate and reopen different records, Back/Forward per 
   }
   await assertOwn(A, ra); await assertOwn(B, rb);
   await A.goto(`${url}/library`); await A.goBack();
-  await A.waitForFunction((x) => window.__ALGO_SIM_STORE__.getState().activeHistoryId === x, ra, { timeout: 15000 });
+  // goBack() can resolve before the page has run its scripts: the store may not exist yet.
+  await A.waitForFunction((x) => window.__ALGO_SIM_STORE__?.getState().activeHistoryId === x, ra, { timeout: 15000 });
   await A.waitForSelector('#dock-steps-ul [data-step]'); await idle(A);
   await assertOwn(A, ra); await assertOwn(B, rb);
   return { ra, rb };
