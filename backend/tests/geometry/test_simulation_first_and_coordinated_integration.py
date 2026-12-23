@@ -52,10 +52,9 @@ def _offline_experimental_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
     monkeypatch.setenv("HYBRID_LOCAL_FIRST", "1")
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION_MODE", "inline")
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "on")
 
 
 def _find_token_hits(node, tokens: tuple[str, ...], path: str = "root") -> list[tuple[str, str]]:
@@ -525,7 +524,7 @@ def test_final_readiness_defects_2_3_4_presentation_and_projection(monkeypatch) 
 
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
     monkeypatch.setattr(M, "_cache_lookup", lambda *a, **k: None)
     monkeypatch.setattr(M, "_store_route_d", lambda *a, **k: None)
 

@@ -2702,7 +2702,7 @@ def load_policy_artifact(path: str | os.PathLike[str], *, expected_sha256: str |
     return ConstructionPolicy(artifact=art, file_sha256=file_sha)
 
 
-#: A relative `AXO_MODEL2_POLICY_PATH` is read from `backend/` (where `policy_artifacts/` ships with the code), never from
+#: A relative `MODEL2_POLICY_PATH` is read from `backend/` (where `policy_artifacts/` ships with the code), never from
 #: the process cwd, so a fresh checkout or the Docker image (`/app`) loads the same pinned bytes.
 _BACKEND_DIR = Path(__file__).resolve().parents[3]
 
@@ -2864,7 +2864,7 @@ MODEL2_POLICY_PROFILES: dict[str, dict[str, Any]] = {
 
 def effective_trained_policy_config() -> dict[str, Any]:
     """Resolve effective Model 2 pin + controller config from env (explicit opt-in profiles; V5 default unchanged)."""
-    raw_profile = os.getenv("AXO_MODEL2_POLICY_PROFILE")
+    raw_profile = os.getenv("MODEL2_POLICY_PROFILE")
     profile = DEFAULT_MODEL2_POLICY_PROFILE if (raw_profile is None or not raw_profile.strip()) else raw_profile.strip().lower()
     if profile not in MODEL2_POLICY_PROFILES:
         return {
@@ -2898,8 +2898,8 @@ def effective_trained_policy_config() -> dict[str, Any]:
     prof_default_path = prof["default_path"]
     prof_default_sha = prof["default_sha256"]
 
-    raw_path = os.getenv("AXO_MODEL2_POLICY_PATH")
-    raw_pin = os.getenv("AXO_MODEL2_POLICY_SHA256")
+    raw_path = os.getenv("MODEL2_POLICY_PATH")
+    raw_pin = os.getenv("MODEL2_POLICY_SHA256")
     configured = True
     path: str | None = None
     pin: str | None = None
@@ -2930,29 +2930,29 @@ def effective_trained_policy_config() -> dict[str, Any]:
     else:
         resolved_path = path
 
-    beta_raw = os.getenv("AXO_MODEL2_POLICY_BETA")
+    beta_raw = os.getenv("MODEL2_POLICY_BETA")
     beta_str = str(prof["beta"]) if (beta_raw is None or not beta_raw.strip()) else beta_raw.strip()
 
-    first_raw = os.getenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY")
+    first_raw = os.getenv("MODEL2_POLICY_FIRST_PLAN_ONLY")
     first_plan_only = (
         bool(prof["first_plan_only"]) if first_raw is None else (first_raw.strip() == "1")
     )
 
-    stall_raw = os.getenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS")
+    stall_raw = os.getenv("MODEL2_POLICY_STALL_EXPANSIONS")
     if stall_raw is None:
         stall_expansions: int | None = prof["stall_expansions"]
     else:
         s = stall_raw.strip()
         stall_expansions = int(s) if s.isdigit() and int(s) > 0 else None
 
-    warm_raw = os.getenv("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS")
+    warm_raw = os.getenv("MODEL2_POLICY_WARMUP_EXPANSIONS")
     warmup_m0_expansions = int(warm_raw.strip()) if warm_raw and warm_raw.strip().isdigit() else int(prof["warmup_m0_expansions"])
 
-    share_raw = os.getenv("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS")
+    share_raw = os.getenv("MODEL2_POLICY_SHARE_OPERATOR_RESULTS")
     share_operator_results = (
         bool(prof["share_operator_results"]) if share_raw is None else (share_raw.strip() == "1")
     )
-    restart_raw = os.getenv("AXO_MODEL2_POLICY_RESTART")
+    restart_raw = os.getenv("MODEL2_POLICY_RESTART")
     restart_on_exhaustion = bool(prof["restart_on_exhaustion"]) if restart_raw is None else (restart_raw.strip() != "0")
 
     return {
@@ -3022,7 +3022,7 @@ def policy_guide_from_env() -> tuple["PolicyGuide | None", str | None]:
         return None, "INVALID_POLICY_BETA"
 
 
-# Search engines of the construction routes (`AXO_CONSTRUCTION_SEARCH_ENGINE`). Owner decision 2026-11-27
+# Search engines of the construction routes (`CONSTRUCTION_SEARCH_ENGINE`). Owner decision 2026-11-27
 # (run `optimized-engine-production-hardening`): the product default is `optimized` = structural guard R1 + per-search
 # operator reuse O2, whose search trajectory equals legacy. O1 (duplicate-plan replay skip) is NOT trajectory-equivalent
 # (a duplicate whose own replay fails is dropped instead of expanded) and stays opt-in.
@@ -3356,9 +3356,9 @@ def select_adaptive_m0_engine_v2(
 
 
 def _apply_search_engine_env(plan_kwargs: dict[str, Any]) -> str:
-    """Apply `AXO_CONSTRUCTION_SEARCH_ENGINE` (default `optimized`; an unknown value also gets the default) to this
+    """Apply `CONSTRUCTION_SEARCH_ENGINE` (default `optimized`; an unknown value also gets the default) to this
     request's budget. Only the engine flags change; depth/expansion/wall-clock bounds are the caller's."""
-    engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
+    engine = (os.getenv("CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
     if engine not in SEARCH_ENGINES:
         engine = DEFAULT_SEARCH_ENGINE
     from dataclasses import replace
@@ -3399,7 +3399,7 @@ _ENGINE_RESET = {
 def plan_for_advisor_mode(planner: Any, advisor_mode: str, **plan_kwargs: Any) -> Any:
     """Single entry used by the construction routes: `trained_policy` ⇒ guided search + M0 fallback.
 
-    Default profile (`v5_shipped` when `AXO_MODEL2_POLICY_PROFILE` unset): `first_plan_only=1`,
+    Default profile (`v5_shipped` when `MODEL2_POLICY_PROFILE` unset): `first_plan_only=1`,
     `stall_expansions=24`, `share_operator_results=1`, `beta=0.5`, shipped V5 artifact (`bd190eae...479abb`).
     Explicit opt-in profile (`ms_v1_scoped`, `domain_aware_93d_scoped_cap8`) enables Option C controller,
     Domain Guard, and coupled `preserve_multigoal_focus_across_plans=True` (only while guide is active)."""
@@ -3482,17 +3482,17 @@ def trained_policy_cache_identity() -> str:
         return ""
     cfg = effective_trained_policy_config()
     pairs: list[tuple[str, str]] = [
-        ("AXO_MODEL2_POLICY_SHA256", str(cfg["sha256"] or "")),
-        ("AXO_MODEL2_POLICY_BETA", str(cfg["beta_str"])),
-        ("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "1" if cfg["first_plan_only"] else "0"),
-        ("AXO_MODEL2_POLICY_STALL_EXPANSIONS", str(cfg["stall_expansions"] or 0)),
-        ("AXO_MODEL2_POLICY_WARMUP_EXPANSIONS", str(cfg["warmup_m0_expansions"])),
-        ("AXO_MODEL2_POLICY_RESTART", "1" if cfg["restart_on_exhaustion"] else "0"),
-        ("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "1" if cfg["share_operator_results"] else "0"),
+        ("MODEL2_POLICY_SHA256", str(cfg["sha256"] or "")),
+        ("MODEL2_POLICY_BETA", str(cfg["beta_str"])),
+        ("MODEL2_POLICY_FIRST_PLAN_ONLY", "1" if cfg["first_plan_only"] else "0"),
+        ("MODEL2_POLICY_STALL_EXPANSIONS", str(cfg["stall_expansions"] or 0)),
+        ("MODEL2_POLICY_WARMUP_EXPANSIONS", str(cfg["warmup_m0_expansions"])),
+        ("MODEL2_POLICY_RESTART", "1" if cfg["restart_on_exhaustion"] else "0"),
+        ("MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "1" if cfg["share_operator_results"] else "0"),
     ]
     if cfg["profile"] != DEFAULT_MODEL2_POLICY_PROFILE or cfg.get("invalid_profile_reason"):
         pairs.extend([
-            ("AXO_MODEL2_POLICY_PROFILE", str(cfg["profile"])),
+            ("MODEL2_POLICY_PROFILE", str(cfg["profile"])),
             ("GOAL_SCOPED_FIRST_PLAN_ONLY", "1" if cfg["goal_scoped_first_plan_only"] else "0"),
             ("REKEY_FRONTIER_ON_STOP", "1" if cfg["rekey_frontier_on_stop"] else "0"),
             ("POST_FIRST_PLAN_MAX_CALLS", str(cfg["post_first_plan_max_calls"] or "")),

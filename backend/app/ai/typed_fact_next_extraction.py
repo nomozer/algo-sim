@@ -1128,7 +1128,7 @@ class TransportExtractor:
         except Exception:
             raise _TuChoiAI("PROVIDER_ERROR", "transport failed") from None
         parsed_wire = parse_response(body, {})
-        if os.getenv('AXO_CAPTURE_WIRE_DIAGNOSTICS') == '1':
+        if os.getenv('CAPTURE_WIRE_DIAGNOSTICS') == '1':
             self.last_wire_diagnostic = summarize_wire_payload_shape(parsed_wire)
         return _normalize_transport_payload(parsed_wire)
 
@@ -1179,7 +1179,7 @@ def extract_typed_fact_next_v2(problem_text: str, extractor: Extractor) -> Extra
     Semantic completeness and geometry verification belong to the existing /4 route's Registry gate.
     """
     diagnostics: dict[str, Any] = {"validation": "NOT_VALIDATED", "semantic_gate": "NOT_EXECUTED"}
-    capture_diag = os.getenv("AXO_CAPTURE_WIRE_DIAGNOSTICS") == "1"
+    capture_diag = os.getenv("CAPTURE_WIRE_DIAGNOSTICS") == "1"
     raw: Any = None
     try:
         raw = extractor.extract(problem_text)

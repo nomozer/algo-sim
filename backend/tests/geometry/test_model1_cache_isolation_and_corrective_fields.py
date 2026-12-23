@@ -68,7 +68,7 @@ def _clean_phase2_env(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setenv("ALGOSIM_DISABLE_DOTENV", "1")
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
     for k in (
         "LOCAL_SLM_RUNTIME_PROFILE",
         "LOCAL_SLM_P2_CLOSURE",

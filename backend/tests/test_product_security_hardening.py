@@ -308,7 +308,7 @@ def test_f04_f09_f10_f11_rbac_projection_maintenance_password_gate_and_diagnosti
     assert api.get("/api/auth/me").json()["user"] is None
 
     # F-10: Logging in again yields session blocked with 403 PASSWORD_CHANGE_REQUIRED across protected routes
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "authenticated")
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "authenticated")
     stu_forced = new_client(api)
     assert login(stu_forced, email=stu_email, password=TEST_PASSWORD).status_code == 200
     for method, url, payload in (

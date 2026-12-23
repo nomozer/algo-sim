@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Controlled feature-flagged integration adapter (`dynamic-construction-integration-adapter/1`).
 
-Implements `AXO_DYNAMIC_CONSTRUCTION_MODE` with 3 isolated modes:
+Implements `DYNAMIC_CONSTRUCTION_MODE` with 3 isolated modes:
 - `"experimental"` (default after Candidate 162 cutover): uses Dynamic Construction Planner ONLY when Source Gate
   accepts, L0–L4 passes, Scene3D passes `validate_construction_continuity`, and execution completes within timeout;
   otherwise fails closed or skips/falls back to verified Hybrid output (Hybrid stays answer authority).
@@ -77,9 +77,9 @@ def dynamic_cache_policy_suffix() -> str:
     from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash, trained_policy_cache_identity
     from app.ai.local_slm_runtime import compute_model1_semantic_fingerprint
 
-    engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
+    engine = (os.getenv("CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
     engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
-    simfirst_mode = (os.getenv("AXO_SIMULATION_FIRST_MODE") or "on").strip().lower()
+    simfirst_mode = (os.getenv("SIMULATION_FIRST_MODE") or "on").strip().lower()
     m1_fp = compute_model1_semantic_fingerprint()
     # Every version that shapes the CACHED envelope: a Scene3D or presentation change without a new suffix served
     # stale broken scenes (same CACHE_VERSION across passes). Model 2 (`trained_policy`) can change which alternative
@@ -119,7 +119,7 @@ def build_effective_vacl_cache_identity(
 ) -> str:
     """Coordinated-integration cache identity helper covering Model 1/2 hashes, work_units, W128 & student projection.
 
-    Does NOT alter `dynamic_cache_policy_suffix()` or `CACHE_VERSION='166'` while `AXO_VACL_MODE='off'`.
+    Does NOT alter `dynamic_cache_policy_suffix()` or `CACHE_VERSION='166'` while `VACL_MODE='off'`.
     """
     from .policy import DEFAULT_SEARCH_ENGINE
     from .vacl.registry import build_effective_vacl_cache_identity as _build_ident
@@ -348,7 +348,7 @@ def verified_construction_for_served_result(
     """`/api/analyze` hook: dynamic construction steps for a result Hybrid ALREADY served (`authority`: its
     `KetQuaTuyen` — answers, exact answers, `ask_*` calls; never modified, never sent to a worker).
 
-    Runs only in `AXO_DYNAMIC_CONSTRUCTION_MODE=experimental` (off ⇒ no slot, no worker, no planner, no Model 2), on
+    Runs only in `DYNAMIC_CONSTRUCTION_MODE=experimental` (off ⇒ no slot, no worker, no planner, no Model 2), on
     the same Source-Gate-verified typed facts (no second extraction, no provider call), under ONE admission slot taken
     without waiting; the search itself runs in a construction worker (`worker_pool`) unless execution is `inline`.
     Returns `{"status": "ATTACHED", ...}` only when the search is verified, final L0–L4 with Scene3D passes, the bundle
@@ -405,7 +405,7 @@ def verified_construction_for_served_result(
 
 
 def resolve_dynamic_construction_mode(explicit_mode: str | None = None) -> DynamicMode:
-    raw = (explicit_mode if explicit_mode is not None else os.environ.get("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")).strip().lower()
+    raw = (explicit_mode if explicit_mode is not None else os.environ.get("DYNAMIC_CONSTRUCTION_MODE", "experimental")).strip().lower()
     if raw not in VALID_DYNAMIC_MODES:
         return "off"
     return raw  # type: ignore[return-value]

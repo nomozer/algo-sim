@@ -10,7 +10,7 @@ planner itself never takes a slot, so a search is admitted exactly once whicheve
 - A slot reflects work that is really running: it is released when the work function returns or raises, inside the
   worker thread — not when the HTTP request is cancelled (the CPU keeps running; see `run_in_threadpool`).
 - `execute` / `execute_async` (run construction-worker-isolation): the same slot, but the work runs in the bounded
-  process pool (`worker_pool`, default) or inline (`AXO_CONSTRUCTION_EXECUTION=inline`). In a worker the slot is
+  process pool (`worker_pool`, default) or inline (`CONSTRUCTION_EXECUTION=inline`). In a worker the slot is
   released by the job's completion callback: when the worker really finished, never because the caller stopped
   waiting (`DeadlineExceeded`) or the request was cancelled.
 """
@@ -64,14 +64,14 @@ class DeadlineExceeded(Exception):
 
 def configured_deadline_s() -> float:
     try:
-        ms = float(os.getenv("AXO_CONSTRUCTION_DEADLINE_MS", ""))
+        ms = float(os.getenv("CONSTRUCTION_DEADLINE_MS", ""))
     except ValueError:
         ms = DEFAULT_DEADLINE_MS
     return (ms if 50 <= ms <= 300_000 else DEFAULT_DEADLINE_MS) / 1000.0
 
 
 def configured_capacity() -> int:
-    raw = os.getenv("AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES", "")
+    raw = os.getenv("CONSTRUCTION_MAX_ACTIVE_SEARCHES", "")
     try:
         n = int(raw)
     except ValueError:

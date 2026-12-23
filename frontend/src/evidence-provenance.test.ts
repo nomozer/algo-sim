@@ -33,16 +33,16 @@ const fresh = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("kết quả mặc định của script nằm ngoài kho mã", () => {
-  it("theo AXO_STORAGE_ROOT khi có, nếu không thì thư mục tạm của hệ thống", () => {
-    const before = process.env.AXO_STORAGE_ROOT;
+  it("theo STORAGE_ROOT khi có, nếu không thì thư mục tạm của hệ thống", () => {
+    const before = process.env.STORAGE_ROOT;
     try {
-      process.env.AXO_STORAGE_ROOT = "/data/storage";
+      process.env.STORAGE_ROOT = "/data/storage";
       expect(scriptRunDir("gate").replace(/\\/g, "/")).toBe("/data/storage/evidence/script-runs/gate");
-      delete process.env.AXO_STORAGE_ROOT;
+      delete process.env.STORAGE_ROOT;
       expect(scriptRunDir("gate").startsWith(tmpdir())).toBe(true);
     } finally {
-      if (before === undefined) delete process.env.AXO_STORAGE_ROOT;
-      else process.env.AXO_STORAGE_ROOT = before;
+      if (before === undefined) delete process.env.STORAGE_ROOT;
+      else process.env.STORAGE_ROOT = before;
     }
   });
 });

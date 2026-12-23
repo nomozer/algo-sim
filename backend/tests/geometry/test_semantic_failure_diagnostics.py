@@ -69,7 +69,7 @@ def test_refusals_are_attributed_to_the_layer_that_owns_them(text, root, detecte
         if rd_on["status"] == "SERVED":
             assert rd_on.get("answers", {}) == {}
             assert (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
-        monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+        monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
         clear_local_geometry_parser_cache()
     rd, _ = _r(text)
     d = rd["local_diagnostics"]

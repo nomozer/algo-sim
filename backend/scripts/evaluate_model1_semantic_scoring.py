@@ -811,7 +811,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-json", default="")
     args = ap.parse_args(argv)
 
-    os.environ.setdefault("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    os.environ.setdefault("DYNAMIC_CONSTRUCTION_MODE", "off")
     _self_verify_scorer()
     print("[4TIER] Self-verification PASSED (cube strict<1.0, entailed==1.0, hallucination rejected).")
 

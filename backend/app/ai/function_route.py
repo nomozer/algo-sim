@@ -602,7 +602,7 @@ def run_function_route(problem_text: str, plan: Any, auxiliary: tuple[dict, ...]
     """`auxiliary` chỉ do `run_fact_route` truyền (điểm phụ của planner); nhánh A không có đường nào đặt nó.
     `read_quotes` cũng vậy: quote của goal / mệnh đề phủ định mà planner giữ và route kiểm trên hình — đã đọc, không là
     giả thiết (cổng phủ tiền đề tính chúng là đã đọc)."""
-    allow_sim_first = os.environ.get("AXO_SIMULATION_FIRST_MODE", "on").strip().lower() != "off"
+    allow_sim_first = os.environ.get("SIMULATION_FIRST_MODE", "on").strip().lower() != "off"
     r = dung_tu_loi_goi(
         problem_text,
         plan,

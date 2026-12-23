@@ -60,8 +60,8 @@ def test_session2_v3_s1_artifact_untouched_and_fails_closed_safely(monkeypatch):
         raise AssertionError("Old v3_s1 artifact should fail closed on expanded feature/operator contract")
 
     # Plan in `trained_policy` mode pointing at v3_s1 -> falls back cleanly to M0 and solves L0-L4
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(V3_S1_PATH))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", current_sha)
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(V3_S1_PATH))
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", current_sha)
     prob = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với đáy và SA = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD."
     parsed = parse_geometry_problem_locally(prob)
     assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None

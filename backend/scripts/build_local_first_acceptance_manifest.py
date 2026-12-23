@@ -565,15 +565,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
-    prev_dc = os.environ.get("AXO_DYNAMIC_CONSTRUCTION_MODE")
-    os.environ["AXO_DYNAMIC_CONSTRUCTION_MODE"] = "off"
+    prev_dc = os.environ.get("DYNAMIC_CONSTRUCTION_MODE")
+    os.environ["DYNAMIC_CONSTRUCTION_MODE"] = "off"
     try:
         return build_and_verify(out_path=Path(args.out))
     finally:
         if prev_dc is None:
-            os.environ.pop("AXO_DYNAMIC_CONSTRUCTION_MODE", None)
+            os.environ.pop("DYNAMIC_CONSTRUCTION_MODE", None)
         else:
-            os.environ["AXO_DYNAMIC_CONSTRUCTION_MODE"] = prev_dc
+            os.environ["DYNAMIC_CONSTRUCTION_MODE"] = prev_dc
         shutdown_global_local_slm_runtimes()
 
 

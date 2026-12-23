@@ -1,11 +1,11 @@
 # Storage Governance & Link-Safe Operations
 
-> Shared datasets, models, evaluation evidence, and runtime caches live outside Git under `<storage_root>` (`AXO_STORAGE_ROOT`), tracked in `<storage_root>/storage-manifest.json` and `governance/STORAGE_POLICY.md`.
+> Shared datasets, models, evaluation evidence, and runtime caches live outside Git under `<storage_root>` (`STORAGE_ROOT`), tracked in `<storage_root>/storage-manifest.json` and `governance/STORAGE_POLICY.md`.
 
 ## 1. Portable Runtime Path Resolution
 
 - Product code **must not** hardcode developer home directories or fixed drive letters.
-- Model 1 is found by `backend/app/runtime_paths.py::resolve_local_slm_cache_dir()` from `LOCAL_SLM_CACHE_DIR` or `AXO_STORAGE_ROOT`; it never searches drives or profiles.
+- Model 1 is found by `backend/app/runtime_paths.py::resolve_local_slm_cache_dir()` from `LOCAL_SLM_CACHE_DIR` or `STORAGE_ROOT`; it never searches drives or profiles.
 - Tests and scripts share one resolver, `backend/scripts/eval_tools/output_paths.py`. Script output goes to `<storage_root>/evidence/script-runs/<run>`, or to the system temp folder when no storage root exists, never into the checkout.
 
 | Folder under `<storage_root>` | Holds | Needed on a server |

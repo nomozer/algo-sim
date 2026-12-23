@@ -293,12 +293,12 @@ def test_nine_model2_fallback_fault_scenarios_and_opt_in_profile(monkeypatch: py
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert_cache_policy_at_least("176")
-    monkeypatch.delenv("AXO_MODEL2_POLICY_PROFILE", raising=False)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_PATH", raising=False)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_SHA256", raising=False)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_BETA", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_PROFILE", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_PATH", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_SHA256", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_BETA", raising=False)
     default_id = P.trained_policy_cache_identity()
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "unified_rel98_consolidated")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "unified_rel98_consolidated")
     cons_id = P.trained_policy_cache_identity()
     assert cons_id != default_id and P.UNIFIED_REL98_MODEL2_POLICY_SHA256 in cons_id
 
@@ -311,8 +311,8 @@ def test_nine_model2_fallback_fault_scenarios_and_opt_in_profile(monkeypatch: py
     assert m2_tel["fallback_classification"] in ("NONE", "PER_STATE_M0_FALLBACK")
 
     # Fault 1: Missing artifact -> ARTIFACT_FALLBACK
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(tmp_path / "does_not_exist.json"))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", P.UNIFIED_REL98_MODEL2_POLICY_SHA256)
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(tmp_path / "does_not_exist.json"))
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", P.UNIFIED_REL98_MODEL2_POLICY_SHA256)
     r1 = P.plan_for_advisor_mode(planner, "trained_policy", frame=frame, goal_specs=goals, budget=SearchBudget(max_plans=1))
     assert r1.status == "GOAL_VERIFIED" and r1.telemetry["model2_policy"]["fallback_classification"] == "ARTIFACT_FALLBACK" and r1.telemetry["model2_policy"]["load_failure"] == "MISSING_MODEL_ARTIFACT"
 
@@ -321,14 +321,14 @@ def test_nine_model2_fallback_fault_scenarios_and_opt_in_profile(monkeypatch: py
     bad_json = tmp_path / "corrupt.json"
     bad_bytes = b"{not valid json"
     bad_json.write_bytes(bad_bytes)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(bad_json))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", hashlib.sha256(bad_bytes).hexdigest())
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(bad_json))
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", hashlib.sha256(bad_bytes).hexdigest())
     r2 = P.plan_for_advisor_mode(planner, "trained_policy", frame=frame, goal_specs=goals, budget=SearchBudget(max_plans=1))
     assert r2.status == "GOAL_VERIFIED" and r2.telemetry["model2_policy"]["fallback_classification"] == "ARTIFACT_FALLBACK" and r2.telemetry["model2_policy"]["load_failure"] == "CORRUPTED_WEIGHTS"
 
     # Fault 3: SHA-256 mismatch -> CHECKSUM_MISMATCH
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(rel98_path))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", "0" * 64)
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(rel98_path))
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", "0" * 64)
     r3 = P.plan_for_advisor_mode(planner, "trained_policy", frame=frame, goal_specs=goals, budget=SearchBudget(max_plans=1))
     assert r3.status == "GOAL_VERIFIED" and r3.telemetry["model2_policy"]["load_failure"] == "CHECKSUM_MISMATCH"
 
@@ -338,21 +338,21 @@ def test_nine_model2_fallback_fault_scenarios_and_opt_in_profile(monkeypatch: py
     bad_schema_art["feature_schema"] = "construction-policy-features/999"
     bad_schema_bytes = json.dumps(bad_schema_art).encode("utf-8")
     bad_schema_p.write_bytes(bad_schema_bytes)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(bad_schema_p))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", hashlib.sha256(bad_schema_bytes).hexdigest())
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(bad_schema_p))
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", hashlib.sha256(bad_schema_bytes).hexdigest())
     r4 = P.plan_for_advisor_mode(planner, "trained_policy", frame=frame, goal_specs=goals, budget=SearchBudget(max_plans=1))
     assert r4.status == "GOAL_VERIFIED" and r4.telemetry["model2_policy"]["load_failure"] == "INCOMPATIBLE_FEATURE_SCHEMA"
 
     # Fault 5: Invalid beta -> INVALID_POLICY_BETA
-    monkeypatch.delenv("AXO_MODEL2_POLICY_PATH", raising=False)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_SHA256", raising=False)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_BETA", "-0.5")
+    monkeypatch.delenv("MODEL2_POLICY_PATH", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_SHA256", raising=False)
+    monkeypatch.setenv("MODEL2_POLICY_BETA", "-0.5")
     r5 = P.plan_for_advisor_mode(planner, "trained_policy", frame=frame, goal_specs=goals, budget=SearchBudget(max_plans=1))
     assert r5.status == "GOAL_VERIFIED" and r5.telemetry["model2_policy"]["load_failure"] == "INVALID_POLICY_BETA"
 
     # Fault 6: Unknown profile -> INVALID_POLICY_PROFILE
-    monkeypatch.delenv("AXO_MODEL2_POLICY_BETA", raising=False)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "unknown_experimental_profile")
+    monkeypatch.delenv("MODEL2_POLICY_BETA", raising=False)
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "unknown_experimental_profile")
     r6 = P.plan_for_advisor_mode(planner, "trained_policy", frame=frame, goal_specs=goals, budget=SearchBudget(max_plans=1))
     assert r6.status == "GOAL_VERIFIED" and r6.telemetry["model2_policy"]["load_failure"] == "INVALID_POLICY_PROFILE"
 
@@ -396,8 +396,8 @@ def test_nine_model2_fallback_fault_scenarios_and_opt_in_profile(monkeypatch: py
     r9 = P.plan_with_policy_fallback(_ExhaustPlanner(), policy_guide=g_ok, frame=frame, goal_specs=goals, budget=SearchBudget(max_plans=1))
     assert r9.status == "GOAL_VERIFIED" and r9.telemetry["policy_fallback"]["reason"] == "GUIDED_SEARCH_EXHAUSTED_BUDGET"
     # Verify plan_for_advisor_mode wrapper classifies full-request restart cleanly too
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "unified_rel98_consolidated")
-    monkeypatch.delenv("AXO_MODEL2_POLICY_PATH", raising=False)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_SHA256", raising=False)
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "unified_rel98_consolidated")
+    monkeypatch.delenv("MODEL2_POLICY_PATH", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_SHA256", raising=False)
     r9b = P.plan_for_advisor_mode(_ExhaustPlanner(), "trained_policy", frame=frame, goal_specs=goals, budget=SearchBudget(max_plans=1))
     assert r9b.status == "GOAL_VERIFIED" and r9b.telemetry["model2_policy"]["fallback_classification"] == "FULL_REQUEST_M0_FALLBACK"

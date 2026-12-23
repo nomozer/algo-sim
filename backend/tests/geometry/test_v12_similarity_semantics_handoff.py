@@ -60,7 +60,7 @@ def test_v12_similarity_policy_serves_1dof_regular_solids_and_refuses_multi_dof(
         out_on = route_text_input(text, allow_live_ai=False)
         assert out_on.status != "SERVED" or (out_on.response["route_d"].get("answers") or {}) == {}, (cid, out_on.response)
 
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     for cid, text, expected_code in (
         ("D01", "Hãy mô phỏng hình chóp S.ABCD có đáy ABCD là hình vuông và SA vuông góc với đáy.", "AMBIGUOUS_FACT"),

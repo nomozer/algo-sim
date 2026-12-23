@@ -29,7 +29,7 @@
 - Ưu tiên tên ngắn như `VACL_MODE` cho biến nội bộ. Giữ tên đã công bố qua cấu hình triển khai, schema, migration và khóa lưu trữ cần tương thích.
 - Kiểm tra nơi đọc và ghi trước khi đổi tên cấu hình. Đồng bộ mã gọi, CI, harness và hướng dẫn vận hành trong cùng thay đổi.
 
-AlgoSim giữ `Axo` trong tên hiển thị, logo và tên model đã phát hành. Các biến `AXO_CONSTRUCTION_*`, `AXO_MODEL2_*`, `AXO_NEEDLE3_*`, `AXO_STORAGE_ROOT` và cờ nghiên cứu đã ghi trong biên nhận cần giữ để cấu hình triển khai và lệnh tái lập tiếp tục chạy. Giữ tên bảng, revision Alembic, giá trị khóa trình duyệt, header API, thành phần nhận dạng cache, ID schema và artifact để dữ liệu hoặc client đã phát hành tiếp tục tương thích. [Cấu hình đang dùng](../reference/configuration.md) · [Hợp đồng tích hợp](../reference/data-contracts.md)
+`Axo` là tên sản phẩm, không phải tiền tố bắt buộc. Tên hiển thị, logo và tên model đã phát hành giữ `Axo`; biến cấu hình thì không (`STORAGE_ROOT`, `CONSTRUCTION_*`, `MODEL2_*`, `VACL_*`). Tên `AXO_*` cũ còn được nhận tới v1.1.0. Giữ tên bảng, revision Alembic, giá trị khóa trình duyệt, header API, thành phần nhận dạng cache, ID schema và artifact để dữ liệu hoặc client đã phát hành tiếp tục tương thích. [Cấu hình đang dùng](../reference/configuration.md) · [Hợp đồng tích hợp](../reference/data-contracts.md)
 
 ## Run và gói bằng chứng
 

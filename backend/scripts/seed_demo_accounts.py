@@ -3,8 +3,8 @@
 
 Nguyên tắc an toàn dữ liệu (§8.3):
 - Tuyệt đối KHÔNG hardcode mật khẩu hoặc thông tin bí mật trong mã nguồn được commit.
-- Mật khẩu đọc từ biến môi trường (`AXO_DEMO_ADMIN_PASSWORD`, `AXO_DEMO_TEACHER_PASSWORD`,
-  `AXO_DEMO_STUDENT_PASSWORD`) hoặc tự sinh ngẫu nhiên an toàn bằng `secrets.token_urlsafe`.
+- Mật khẩu đọc từ biến môi trường (`DEMO_ADMIN_PASSWORD`, `DEMO_TEACHER_PASSWORD`,
+  `DEMO_STUDENT_PASSWORD`) hoặc tự sinh ngẫu nhiên an toàn bằng `secrets.token_urlsafe`.
 - Khi truyền `--receipt-out <path>`, biên nhận cục bộ (nằm ngoài vùng commit) ghi lại thông tin
   đăng nhập vừa sinh để phục vụ kiểm thử E2E/trình diễn mà không lưu vào kho Git.
 - Từ chối ghi đè nếu cơ sở dữ liệu chứa tài khoản không phải dữ liệu seed/kiểm thử trừ khi
@@ -44,9 +44,9 @@ from app.persistence.db import Base  # noqa: E402
 REPRESENTATIVE_ACCOUNTS: tuple[dict[str, str], ...] = (
     {
         "slot": "admin",
-        "env_email": "AXO_DEMO_ADMIN_EMAIL",
+        "env_email": "DEMO_ADMIN_EMAIL",
         "default_email": "admin@axo.edu.vn",
-        "env_password": "AXO_DEMO_ADMIN_PASSWORD",
+        "env_password": "DEMO_ADMIN_PASSWORD",
         "display_name": "Quản trị viên Axo",
         "role": "admin",
         "status": "active",
@@ -56,9 +56,9 @@ REPRESENTATIVE_ACCOUNTS: tuple[dict[str, str], ...] = (
     },
     {
         "slot": "teacher",
-        "env_email": "AXO_DEMO_TEACHER_EMAIL",
+        "env_email": "DEMO_TEACHER_EMAIL",
         "default_email": "giaovien@axo.edu.vn",
-        "env_password": "AXO_DEMO_TEACHER_PASSWORD",
+        "env_password": "DEMO_TEACHER_PASSWORD",
         "display_name": "Cô Nguyễn Thu Hà",
         "role": "teacher",
         "status": "verified",
@@ -68,9 +68,9 @@ REPRESENTATIVE_ACCOUNTS: tuple[dict[str, str], ...] = (
     },
     {
         "slot": "student",
-        "env_email": "AXO_DEMO_STUDENT_EMAIL",
+        "env_email": "DEMO_STUDENT_EMAIL",
         "default_email": "hocsinh@axo.edu.vn",
-        "env_password": "AXO_DEMO_STUDENT_PASSWORD",
+        "env_password": "DEMO_STUDENT_PASSWORD",
         "display_name": "Trần Minh Khoa",
         "role": "student",
         "status": "active",

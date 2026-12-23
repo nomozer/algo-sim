@@ -78,7 +78,7 @@ const git = (...a) =>
  * `backend/scripts/eval_tools/output_paths.py::resolve_script_out_dir`.
  */
 export function scriptRunDir(run) {
-  const root = process.env.AXO_STORAGE_ROOT;
+  const root = process.env.STORAGE_ROOT;
   return root ? join(root, "evidence", "script-runs", run) : join(tmpdir(), "axo-script-runs", run);
 }
 

@@ -32,7 +32,7 @@ ROUTE_PROBES = [
 def _required_storage_root(explicit: Path | None) -> Path:
     root = explicit or resolve_storage_root()
     if root is None:
-        raise SystemExit("No storage root: set AXO_STORAGE_ROOT or pass --storage-root.")
+        raise SystemExit("No storage root: set STORAGE_ROOT or pass --storage-root.")
     return root
 
 
@@ -48,7 +48,7 @@ def _percentile(vals: list[float], p: float) -> float:
 
 
 def _measure_planner_and_scene3d(storage_root: Path) -> dict[str, Any]:
-    os.environ.setdefault("AXO_STORAGE_ROOT", str(storage_root))
+    os.environ.setdefault("STORAGE_ROOT", str(storage_root))
     if str(BACKEND_DIR) not in sys.path:
         sys.path.insert(0, str(BACKEND_DIR))
 

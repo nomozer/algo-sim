@@ -77,19 +77,19 @@ P75_PATH = (
 )
 _CONFIG_ENV_KEYS = (
     "HYBRID_ROUTE_MODE",
-    "AXO_DYNAMIC_CONSTRUCTION_MODE",
-    "AXO_CONSTRUCTION_SEARCH_ENGINE",
-    "AXO_CONSTRUCTION_EXECUTION",
-    "AXO_MODEL2_ADVISOR_MODE",
-    "AXO_MODEL2_POLICY_PATH",
-    "AXO_MODEL2_POLICY_SHA256",
-    "AXO_MODEL2_POLICY_BETA",
-    "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY",
-    "AXO_MODEL2_POLICY_STALL_EXPANSIONS",
-    "AXO_MODEL2_POLICY_WARMUP_EXPANSIONS",
-    "AXO_MODEL2_POLICY_RESTART",
-    "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS",
-    "AXO_CONSTRUCTION_ROUTES",
+    "DYNAMIC_CONSTRUCTION_MODE",
+    "CONSTRUCTION_SEARCH_ENGINE",
+    "CONSTRUCTION_EXECUTION",
+    "MODEL2_ADVISOR_MODE",
+    "MODEL2_POLICY_PATH",
+    "MODEL2_POLICY_SHA256",
+    "MODEL2_POLICY_BETA",
+    "MODEL2_POLICY_FIRST_PLAN_ONLY",
+    "MODEL2_POLICY_STALL_EXPANSIONS",
+    "MODEL2_POLICY_WARMUP_EXPANSIONS",
+    "MODEL2_POLICY_RESTART",
+    "MODEL2_POLICY_SHARE_OPERATOR_RESULTS",
+    "CONSTRUCTION_ROUTES",
     "GEMINI_API_KEY",
 )
 
@@ -371,33 +371,33 @@ def test_dynamic_advisor_cache_isolation_and_checksum_mismatch_fail_closed(
     s_default = dynamic_cache_policy_suffix()
     id_default = trained_policy_cache_identity()
 
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "trained_policy")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", DEFAULT_MODEL2_POLICY_PATH)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", DEFAULT_MODEL2_POLICY_SHA256)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "1")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS", "24")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "1")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "trained_policy")
+    monkeypatch.setenv("MODEL2_POLICY_PATH", DEFAULT_MODEL2_POLICY_PATH)
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", DEFAULT_MODEL2_POLICY_SHA256)
+    monkeypatch.setenv("MODEL2_POLICY_FIRST_PLAN_ONLY", "1")
+    monkeypatch.setenv("MODEL2_POLICY_STALL_EXPANSIONS", "24")
+    monkeypatch.setenv("MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "1")
     assert dynamic_cache_policy_suffix() == s_default
     assert trained_policy_cache_identity() == id_default
 
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "off")
     s_m0 = dynamic_cache_policy_suffix()
     assert trained_policy_cache_identity() == ""
 
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "trained_policy")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "0")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "trained_policy")
+    monkeypatch.setenv("MODEL2_POLICY_FIRST_PLAN_ONLY", "0")
     s_no_fp = dynamic_cache_policy_suffix()
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "1")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS", "0")
+    monkeypatch.setenv("MODEL2_POLICY_FIRST_PLAN_ONLY", "1")
+    monkeypatch.setenv("MODEL2_POLICY_STALL_EXPANSIONS", "0")
     s_no_stall = dynamic_cache_policy_suffix()
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS", "24")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "0")
+    monkeypatch.setenv("MODEL2_POLICY_STALL_EXPANSIONS", "24")
+    monkeypatch.setenv("MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "0")
     s_no_share = dynamic_cache_policy_suffix()
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "1")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", "a" * 64)
+    monkeypatch.setenv("MODEL2_POLICY_SHARE_OPERATOR_RESULTS", "1")
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", "a" * 64)
     s_other_pin = dynamic_cache_policy_suffix()
     assert len({s_default, s_m0, s_no_fp, s_no_stall, s_no_share, s_other_pin}) == 6
 
@@ -523,12 +523,12 @@ def test_adaptive_v5_multiplan_dedup_skew_methods_sphere_shell_and_stall_fallbac
             monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
             monkeypatch.setenv("ALLOW_LIVE_AI", "0")
 
-            # AXO_DYNAMIC_CONSTRUCTION_MODE=off serves without alternative_plans under `{CACHE_VERSION}:route-d`
-            monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+            # DYNAMIC_CONSTRUCTION_MODE=off serves without alternative_plans under `{CACHE_VERSION}:route-d`
+            monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
             assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d"
             r_off = client.post("/api/analyze", json={"input": {"type": "text", "content": multiplan_text}})
             assert r_off.status_code == 200 and "alternative_plans" not in r_off.json()["envelope"]
-            monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
+            monkeypatch.delenv("DYNAMIC_CONSTRUCTION_MODE", raising=False)
 
         with TestClient(M.app) as stu_client:
             sign_in(stu_client, role=Role.STUDENT)
@@ -586,17 +586,17 @@ def test_deployment_and_docker_config_parity() -> None:
     assert "docker-compose.yml" in env_ex
     assert "docs/reference/configuration.md" in env_ex
     for needle in (
-        "AXO_DYNAMIC_CONSTRUCTION_MODE",
-        "AXO_CONSTRUCTION_SEARCH_ENGINE",
-        "AXO_CONSTRUCTION_EXECUTION",
-        "AXO_MODEL2_ADVISOR_MODE",
+        "DYNAMIC_CONSTRUCTION_MODE",
+        "CONSTRUCTION_SEARCH_ENGINE",
+        "CONSTRUCTION_EXECUTION",
+        "MODEL2_ADVISOR_MODE",
         "trained_policy",
         "axo-construction-policy-v5.json",
         DEFAULT_MODEL2_POLICY_SHA256,
-        "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY",
-        "AXO_MODEL2_POLICY_STALL_EXPANSIONS",
-        "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS",
-        "AXO_CONSTRUCTION_ROUTES",
+        "MODEL2_POLICY_FIRST_PLAN_ONLY",
+        "MODEL2_POLICY_STALL_EXPANSIONS",
+        "MODEL2_POLICY_SHARE_OPERATOR_RESULTS",
+        "CONSTRUCTION_ROUTES",
     ):
         assert needle in compose, f"Missing {needle} in docker-compose.yml"
         assert needle in ops_doc, f"Missing {needle} in docs/reference/configuration.md"

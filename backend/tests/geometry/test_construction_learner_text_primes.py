@@ -29,8 +29,8 @@ def _learner_texts(node, path=""):
 ])
 def test_attached_plans_show_no_machine_id_through_a_primed_vertex(monkeypatch, text):
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
     resp = route_text_input(text, allow_live_ai=False).response
     assert resp["route_d"]["status"] == "SERVED"
     plans = resp["envelope"].get("alternative_plans") or []

@@ -153,12 +153,12 @@ def test_missing_and_contradictory_inputs_fail_closed(monkeypatch: pytest.Monkey
         assert (out_on.response["route_d"].get("answers") or {}) == {}
 
     # Missing dimension at parser / route boundary fails closed when Simulation-First is off
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     p_miss = parse_geometry_problem_locally(miss_text)
     assert p_miss.status != LOCAL_PARSE_COMPLETE
     assert p_miss.reason_code in {"AMBIGUOUS_FACT", "MISSING_DIMENSION"}
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "on")
     clear_local_geometry_parser_cache()
 
     # Dropped source premise in typed-fact-next/2 payload still fails closed at Source Gate / Engine

@@ -100,7 +100,7 @@ def resolve_vacl_state_dir(explicit_dir: Path | str | None = None) -> Path:
     global _PYTEST_CLEANUP_REGISTERED
     if explicit_dir is not None and str(explicit_dir).strip():
         return Path(explicit_dir).resolve()
-    env_dir = (os.environ.get("AXO_VACL_STATE_DIR") or "").strip()
+    env_dir = (os.environ.get("VACL_STATE_DIR") or "").strip()
     if env_dir:
         return Path(env_dir).resolve()
     pytest_node = (os.environ.get("PYTEST_CURRENT_TEST") or "").strip()

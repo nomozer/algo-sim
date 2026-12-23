@@ -33,7 +33,7 @@ services:
 
   backend:
     # Built from backend/Dockerfile + backend/Dockerfile.model1; name it by Git SHA or image digest, never `latest`.
-    image: ${AXO_BACKEND_IMAGE:?set AXO_BACKEND_IMAGE}
+    image: ${BACKEND_IMAGE:?set BACKEND_IMAGE}
     restart: unless-stopped
     init: true
     read_only: true
@@ -43,7 +43,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     stop_grace_period: 30s
     ports:
-      - "127.0.0.1:${AXO_BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     environment:
       ALGOSIM_ENV: production
       ALGOSIM_PUBLIC_APP_URL: ${ALGOSIM_PUBLIC_APP_URL:?set ALGOSIM_PUBLIC_APP_URL to the https frontend origin}
@@ -61,7 +61,7 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
     volumes:
       # Folder holding the one GGUF file; its size and SHA-256 are checked before the first answer.
-      - ${AXO_MODEL1_DIR:?set AXO_MODEL1_DIR to the folder with the GGUF file}:/models:ro
+      - ${MODEL1_DIR:?set MODEL1_DIR to the folder with the GGUF file}:/models:ro
       - vacl_state:/app/data/vacl_state
       # Operator tools only (manage_admin.py, cache_clear.py); the image does not carry them.
       - ./backend/scripts:/app/scripts:ro

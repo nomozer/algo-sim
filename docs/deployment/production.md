@@ -35,8 +35,8 @@ A layout that works is `/srv/axo/app` for the checkout, `/srv/axo/model1` for th
 
    | Name | Value |
    |---|---|
-   | `AXO_BACKEND_IMAGE` | `axo-backend:<sha>` |
-   | `AXO_MODEL1_DIR` | `/srv/axo/model1` |
+   | `BACKEND_IMAGE` | `axo-backend:<sha>` |
+   | `MODEL1_DIR` | `/srv/axo/model1` |
    | `POSTGRES_PASSWORD`, `ALGOSIM_OTP_SECRET`, `ALGOSIM_VACL_SECRET` | three different values from `openssl rand -hex 32` |
    | `ALGOSIM_PUBLIC_APP_URL` | `https://hoclieu.tech` |
    | `EMAIL_ENABLED`, `EMAIL_FROM`, `RESEND_API_KEY` | optional; without them, features that send mail report that they are unavailable |
@@ -84,8 +84,8 @@ To go back to an older image after an incompatible migration, stop the backend, 
 
 ## 5. Update and rollback
 
-1. Take both backups. Record the current `AXO_BACKEND_IMAGE` and the migration head (`exec backend alembic current`).
-2. Build the new image, change `AXO_BACKEND_IMAGE` and run `up -d`. Sign-ins survive the restart. The first Model 1 answer after a restart takes longer, because the model has to load.
+1. Take both backups. Record the current `BACKEND_IMAGE` and the migration head (`exec backend alembic current`).
+2. Build the new image, change `BACKEND_IMAGE` and run `up -d`. Sign-ins survive the restart. The first Model 1 answer after a restart takes longer, because the model has to load.
 3. If a check in section 6 fails, set the previous image name and run `up -d` again. If the migration head changed, follow section 4.
 
 ## 6. Checks on the server

@@ -62,8 +62,8 @@ from app.simulation.geometry_functions.construction_continuity import validate_c
 STORAGE_ROOT = resolve_storage_root() or Path("storage-root-not-configured")
 SS1_P10_STORAGE = STORAGE_ROOT / "research" / "SS1" / "semantic-learning-generalization-20261206"
 AMOCL_DATASET_PATH = Path(
-    os.environ.get("AXO_AMOCL_DATASET")
-    or os.environ.get("AXO_AMOCL_DATASET_PATH")
+    os.environ.get("AMOCL_DATASET")
+    or os.environ.get("AMOCL_DATASET_PATH")
     or model2_experiment_dir("amocl") / "datasets" / "amocl_train_dev_v5_multiobjective.json"
 )
 HOLDOUT150_PATH = model2_experiment_dir("sgcci") / "splits" / "sgcci_final_structural_holdout.json"

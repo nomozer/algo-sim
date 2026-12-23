@@ -132,30 +132,30 @@ def test_finetuned_runtime_provision_and_live_cpu_served_smoke(tmp_path: Path):
 
 
 def test_model1_root_comes_from_configuration_only(monkeypatch, tmp_path: Path):
-    """Explicit argument > LOCAL_SLM_CACHE_DIR > AXO_STORAGE_ROOT/models/model1 > neutral per-user folder."""
+    """Explicit argument > LOCAL_SLM_CACHE_DIR > STORAGE_ROOT/models/model1 > neutral per-user folder."""
     import app.ai.local_slm_runtime as rt
     from app.simulation.construction.model2_advisor import _default_needle3_cache_dir
 
     explicit, env_dir, storage = (tmp_path / n for n in ("explicit", "env", "storage"))
     monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(env_dir))
-    monkeypatch.setenv("AXO_STORAGE_ROOT", str(storage))
+    monkeypatch.setenv("STORAGE_ROOT", str(storage))
     assert rt.resolve_local_slm_cache_dir(explicit) == explicit.resolve()
     assert rt.resolve_local_slm_cache_dir() == env_dir.resolve() == _default_needle3_cache_dir()
 
     monkeypatch.delenv("LOCAL_SLM_CACHE_DIR")
     assert rt.resolve_local_slm_cache_dir() == (storage / "models" / "model1").resolve() == _default_needle3_cache_dir()
 
-    monkeypatch.delenv("AXO_STORAGE_ROOT")
+    monkeypatch.delenv("STORAGE_ROOT")
     home = tmp_path / "home"
     monkeypatch.setattr(Path, "home", lambda: home)
-    assert rt.resolve_local_slm_cache_dir() == (home / ".cache" / "axo" / "model1").resolve()
+    assert rt.resolve_local_slm_cache_dir() == (home / ".cache" / "algo-sim" / "model1").resolve()
 
 
 def test_retired_model_folders_are_never_picked_up(monkeypatch, tmp_path: Path):
     """A leftover `<SystemDrive>\\tmp\\axo-slm` or `%LOCALAPPDATA%\\axo-slm` must not come back as a second root."""
     import app.ai.local_slm_runtime as rt
 
-    for var in ("LOCAL_SLM_CACHE_DIR", "AXO_STORAGE_ROOT"):
+    for var in ("LOCAL_SLM_CACHE_DIR", "STORAGE_ROOT"):
         monkeypatch.delenv(var, raising=False)
     drive, local = tmp_path / "drive", tmp_path / "local"
     (drive / "tmp" / "axo-slm" / "models").mkdir(parents=True)
@@ -168,11 +168,11 @@ def test_retired_model_folders_are_never_picked_up(monkeypatch, tmp_path: Path):
 def test_unprovisioned_model_root_names_the_settings_to_fix(monkeypatch, tmp_path: Path):
     """Missing storage fails closed, and the message tells the operator which variables to set."""
     monkeypatch.delenv("LOCAL_SLM_CACHE_DIR", raising=False)
-    monkeypatch.setenv("AXO_STORAGE_ROOT", str(tmp_path / "not-there"))
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "not-there"))
     with pytest.raises(LocalSlmRuntimeError) as exc_info:
         ensure_local_slm_provisioned(model_key=V9_LOCAL_SLM_MODEL_KEY, allow_download=False)
     assert exc_info.value.reason_code == "MODEL_RUNTIME_UNAVAILABLE"
-    assert "AXO_STORAGE_ROOT" in str(exc_info.value) and "LOCAL_SLM_CACHE_DIR" in str(exc_info.value)
+    assert "STORAGE_ROOT" in str(exc_info.value) and "LOCAL_SLM_CACHE_DIR" in str(exc_info.value)
     assert not (tmp_path / "not-there").exists(), "a wrong setting must not create a new root"
 
 

@@ -45,7 +45,7 @@ def test_unified_manifest_contains_all_22_fields() -> None:
 
 def test_inventory_reads_training_material_from_the_storage_root(monkeypatch, tmp_path: Path) -> None:
     """Serving files live in `models/model1`, training files in `training/`; what is absent is reported MISSING."""
-    monkeypatch.setenv("AXO_STORAGE_ROOT", str(tmp_path))
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path))
     monkeypatch.delenv("LOCAL_SLM_CACHE_DIR", raising=False)
     training, hf_dir = tmp_path / "training", tmp_path / "training" / "model1" / "base_hf" / "Qwen3-0.6B"
     inv_missing = MMA.collect_inventory(verify_hashes=False)

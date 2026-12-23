@@ -1315,7 +1315,7 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       before any provider fallback, construction coverage, Model 2 `trained_policy` reaches the `/api/analyze` hook;
 #       row `160:route-d` MISS (`tests/test_cache_semantic_grounding_v4_invalidation.py`).
 # 162 — 2026-11-29 (production-runtime-default-cutover, owner Stage 2 independent cutover): Phase C grounding closure
-#       + Phase E `_cached_regex` parser parity + `AXO_DYNAMIC_CONSTRUCTION_MODE="experimental"` Optimized M0 process-worker
+#       + Phase E `_cached_regex` parser parity + `DYNAMIC_CONSTRUCTION_MODE="experimental"` Optimized M0 process-worker
 #       source default cutover (`HYBRID_ROUTE_MODE="live"` retained pending `typed-fact-next/2` curved/sphere fix);
 #       rows `161:route-d` / `161:route-d:dyn:*` MISS (`tests/test_cache_candidate_162_invalidation.py`).
 # 163 — 2026-11-30 (local-native-default-adoption, Candidate 163): switch `HYBRID_ROUTE_MODE` source default from
@@ -1328,7 +1328,7 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       rows `163:route-d` / `163:route-d:dyn:*` MISS (`tests/test_cache_candidate_164_invalidation.py`).
 # 165 — 2026-12-01 (local-native-finalization-learned-policy-adoption, Candidate 165): complete active Gemini runtime
 #       removal (`gemini.py` removed, legacy live modes HTTP 503), offline-first zero-CDN frontend closure, and Step 21
-#       Owner-approved Option 1 (`Arm_C_Runtime_Adaptive_V5`) selective default (`AXO_MODEL2_ADVISOR_MODE=trained_policy`,
+#       Owner-approved Option 1 (`Arm_C_Runtime_Adaptive_V5`) selective default (`MODEL2_ADVISOR_MODE=trained_policy`,
 #       V5 pin `bd190eae...479abb`, `first_plan_only=1`, `stall_expansions=24`, `share_operator_results=1`);
 #       rows `164:route-d*` MISS (`tests/test_cache_candidate_165_invalidation.py`).
 # 166 — 2026-12-01 (candidate-166-freeze-final-release-gate, Candidate 166): integrated release candidate unifying
@@ -1838,7 +1838,7 @@ def _ngoai_pham_vi(text: str) -> dict | None:
 #: + recorded extraction + Route D surface), a namespace the normalized `LLM_ONLY` key never produces; this tag makes the
 #: isolation two-way: an `LLM_ONLY` lookup wants `CACHE_VERSION[:fp]`, a Route D lookup wants this, so neither reads the
 #: other's row. Bumping `CACHE_VERSION` retires Route D rows too.
-#: A process that attaches dynamic construction plans (`AXO_DYNAMIC_CONSTRUCTION_MODE=experimental`, read at startup) caches
+#: A process that attaches dynamic construction plans (`DYNAMIC_CONSTRUCTION_MODE=experimental`, read at startup) caches
 #: envelopes carrying them: its suffix keeps those rows apart. Off (default) ⇒ suffix `""` ⇒ unchanged `"<CACHE_VERSION>:route-d"`.
 from app.simulation.construction.integration import dynamic_cache_policy_suffix as _dynamic_cache_policy_suffix  # noqa: E402
 
@@ -1957,7 +1957,7 @@ async def _analyze_hybrid_route(
     if mode not in HYBRID_ROUTE_MODES:
         return _hybrid_infra_error("INVALID_HYBRID_ROUTE_MODE")
     is_local_only = mode in LOCAL_ONLY_HYBRID_MODES
-    if mode == "local-only-general" and os.getenv("AXO_ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
+    if mode == "local-only-general" and os.getenv("ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
         return _hybrid_infra_error("LOCAL_ONLY_GENERAL_NOT_APPROVED", local_only=True)
 
     from starlette.concurrency import run_in_threadpool
@@ -2299,7 +2299,7 @@ async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
             },
         )
 
-    if che_do_hybrid == "local-only-general" and os.getenv("AXO_ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
+    if che_do_hybrid == "local-only-general" and os.getenv("ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
         return _hybrid_infra_error("LOCAL_ONLY_GENERAL_NOT_APPROVED", local_only=True)
 
     api_key = None

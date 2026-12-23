@@ -88,12 +88,12 @@ def test_script_outputs_go_to_their_own_run_dir():
 
 
 def test_script_outputs_never_land_in_the_checkout(monkeypatch, tmp_path):
-    """AXO_STORAGE_ROOT wins; else a `storage/` holding a manifest beside an ancestor; else the system temp folder."""
+    """STORAGE_ROOT wins; else a `storage/` holding a manifest beside an ancestor; else the system temp folder."""
     from scripts.eval_tools.output_paths import resolve_script_out_dir, resolve_storage_root
 
     repo = tmp_path / "work" / "projects" / "repo"
     repo.mkdir(parents=True)
-    monkeypatch.delenv("AXO_STORAGE_ROOT", raising=False)
+    monkeypatch.delenv("STORAGE_ROOT", raising=False)
     (tmp_path / "work" / "storage").mkdir()
     assert resolve_storage_root(repo) is None, "a folder that merely is called `storage` is not the storage root"
     assert repo not in resolve_script_out_dir("some-run", repo_root=repo).parents
@@ -102,7 +102,7 @@ def test_script_outputs_never_land_in_the_checkout(monkeypatch, tmp_path):
     assert resolve_storage_root(repo) == tmp_path / "work" / "storage"
     assert resolve_script_out_dir("some-run", repo_root=repo) == tmp_path / "work" / "storage" / "evidence" / "script-runs" / "some-run"
 
-    monkeypatch.setenv("AXO_STORAGE_ROOT", str(tmp_path / "configured"))
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "configured"))
     assert resolve_storage_root(repo) == tmp_path / "configured"
 
 

@@ -168,7 +168,7 @@ def test_true_underdetermined_problems_certified_by_determinacy_audit(label, tex
     rd_on = out_on.response["route_d"]
     assert rd_on["status"] != "SERVED" or (rd_on.get("answers") or {}) == {}, (label, rd_on)
 
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     out = route_text_input(text, allow_live_ai=False)
     rd = out.response["route_d"]

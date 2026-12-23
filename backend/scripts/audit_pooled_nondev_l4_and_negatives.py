@@ -27,7 +27,7 @@ from scripts.eval_tools.output_paths import resolve_storage_root  # noqa: E402
 def _required_storage_root(explicit: Path | None) -> Path:
     root = explicit or resolve_storage_root()
     if root is None:
-        raise SystemExit("No storage root: set AXO_STORAGE_ROOT or pass --storage-root.")
+        raise SystemExit("No storage root: set STORAGE_ROOT or pass --storage-root.")
     return root
 
 
@@ -100,7 +100,7 @@ def _closed_form_confirms(row: dict[str, Any], plan: Any) -> bool:
 
 def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
     resolved_storage = _required_storage_root(storage_root)
-    os.environ.setdefault("AXO_STORAGE_ROOT", str(resolved_storage))
+    os.environ.setdefault("STORAGE_ROOT", str(resolved_storage))
 
     if str(BACKEND_DIR) not in sys.path:
         sys.path.insert(0, str(BACKEND_DIR))
@@ -452,7 +452,7 @@ def run_reconciled_audit(storage_root: Path | None = None) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run reconciled pooled non-dev L4 + safe-rejection audit.")
-    parser.add_argument("--storage-root", type=Path, default=None, help="Optional AXO_STORAGE_ROOT override.")
+    parser.add_argument("--storage-root", type=Path, default=None, help="Optional STORAGE_ROOT override.")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional path to write full JSON receipt.")
     args = parser.parse_args()
 

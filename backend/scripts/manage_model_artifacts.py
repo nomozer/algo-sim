@@ -300,7 +300,7 @@ def build_unified_manifest(inv: dict[str, Any]) -> dict[str, Any]:
         "dataset_sha256": shipped_art.get("training_dataset_sha256"),
         "training_config": shipped_art.get("training_config") or m2_v5_reg.get("selected_candidate"),
         "source_commit": head,
-        "runtime_requirements": {"engine": "DynamicConstructionPlanner", "env_flag": "AXO_MODEL2_ADVISOR_MODE=trained_policy"},
+        "runtime_requirements": {"engine": "DynamicConstructionPlanner", "env_flag": "MODEL2_ADVISOR_MODE=trained_policy"},
         "schema_compatibility": shipped_art.get("feature_schema") or POLICY_FEATURE_SCHEMA,
         "operator_contract": shipped_art.get("operator_contract"),
         "evaluation_status": m2_v5_reg.get("decision") or "PIN_V5_OPT_IN_KEEP_M0_OPTIMIZED_DEFAULT_OFF",
@@ -373,7 +373,7 @@ def build_unified_manifest(inv: dict[str, Any]) -> dict[str, Any]:
         "storage_architecture": "file_storage_weights + sidecar_manifests + env_selection (no_db_migration)",
         "active_model_authority": {
             "model1": f"env LOCAL_SLM_MODEL or {m1_dir / 'active_model.json'} (strictly non-auto-activating)",
-            "model2": "env AXO_MODEL2_ADVISOR_MODE (default='off'; opt-in='trained_policy' with pinned AXO_MODEL2_POLICY_PATH + AXO_MODEL2_POLICY_SHA256)",
+            "model2": "env MODEL2_ADVISOR_MODE (default='off'; opt-in='trained_policy' with pinned MODEL2_POLICY_PATH + MODEL2_POLICY_SHA256)",
         },
         "models": entries,
     }

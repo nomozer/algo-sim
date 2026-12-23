@@ -1394,7 +1394,7 @@ def main() -> int:
         "schema_version": "model2-adoption-decision/2",
         "generated_at_utc": now,
         "decision": decision_code,
-        "runtime_default_preserved": "Arm_C_Runtime_Adaptive_V5 (opt-in V6 via AXO_MODEL2_POLICY_PATH/SHA256 until Owner sign-off)",
+        "runtime_default_preserved": "Arm_C_Runtime_Adaptive_V5 (opt-in V6 via MODEL2_POLICY_PATH/SHA256 until Owner sign-off)",
         "v5_pin_preserved": {"path": PF.V5_REL_PATH, "sha256": PF.V5_SHA256, "untouched": True},
         "v6_candidate": {"path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json", "sha256": matched_doc["v6_candidate_sha256"]},
         "gates": {

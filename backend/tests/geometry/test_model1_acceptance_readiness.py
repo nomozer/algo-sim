@@ -174,10 +174,10 @@ def test_p1_minimal_counterfactual_pairs_all_dimensions(monkeypatch):
     miss_txt = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⊥ (ABCD). Tính thể tích khối chóp S.ABCD."
     missing_on = _run_text(miss_txt, monkeypatch)
     assert missing_on.status != "SERVED" or (missing_on.response["route_d"].get("answers") or {}) == {}
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     missing = _run_text(miss_txt, monkeypatch)
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "on")
     clear_local_geometry_parser_cache()
     complete = _run_text("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 3, SA ⊥ (ABCD), SA = 4. Tính thể tích khối chóp S.ABCD.", monkeypatch)
     assert missing.status != "SERVED"

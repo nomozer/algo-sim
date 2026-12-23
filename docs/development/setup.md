@@ -8,10 +8,10 @@
 - **Node.js:** 22 (same major version as CI) with npm dependencies in `frontend/node_modules`.
 - **Local Model 1 (needed for live SLM extraction and SLM inference tests):** resolved from configuration only by `backend/app/runtime_paths.py::resolve_local_slm_cache_dir()`, in this order:
   1. `LOCAL_SLM_CACHE_DIR`: the Model 1 folder itself.
-  2. `AXO_STORAGE_ROOT`: the storage root; Model 1 is `<storage_root>/models/model1`.
-  3. `~/.cache/axo/model1`, where `backend/scripts/provision_local_slm.py` installs when neither is set.
+  2. `STORAGE_ROOT`: the storage root; Model 1 is `<storage_root>/models/model1`.
+  3. `~/.cache/algo-sim/model1`, where `backend/scripts/provision_local_slm.py` installs when neither is set.
 
-  A missing or unverified model fails closed with `MODEL_RUNTIME_UNAVAILABLE` and names these variables. On Windows, set the root once per user with `setx AXO_STORAGE_ROOT "<storage_root>"` and reopen the terminal. Tests also find a `storage/` folder with a `storage-manifest.json` beside an ancestor of the checkout.
+  A missing or unverified model fails closed with `MODEL_RUNTIME_UNAVAILABLE` and names these variables. On Windows, set the root once per user with `setx STORAGE_ROOT "<storage_root>"` and reopen the terminal. Tests also find a `storage/` folder with a `storage-manifest.json` beside an ancestor of the checkout.
 
 ## 2. Backend Setup (`http://127.0.0.1:8000`)
 

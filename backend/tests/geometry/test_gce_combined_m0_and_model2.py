@@ -230,19 +230,19 @@ def test_g6_route_parity_and_cache_namespace_isolation(monkeypatch: pytest.Monke
     assert kq.status == "SERVED"
 
     # Inline vs worker / engine cache namespace isolation checks
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized-deep-prereq-certified")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "v5_shipped")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", "optimized-deep-prereq-certified")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "v5_shipped")
     ns_a = I.dynamic_cache_policy_suffix()
     out_inline = I.verified_construction_for_served_result(raw_facts_payload=rec["verified_typed_facts"], problem_text=pt, authority=kq, mode="experimental")
     assert out_inline["status"] == "ATTACHED"
     assert out_inline["dynamic_construction"]["answer_agreement"] == "EQUIVALENT"
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "ms_v1_scoped")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "ms_v1_scoped")
     ns_b = I.dynamic_cache_policy_suffix()
     assert ns_a != ns_b
 
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "worker")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "worker")
     out_worker = I.verified_construction_for_served_result(raw_facts_payload=rec["verified_typed_facts"], problem_text=pt, authority=kq, mode="experimental")
     assert out_worker["status"] == "ATTACHED"
     assert out_worker["dynamic_construction"]["answers"] == out_inline["dynamic_construction"]["answers"]

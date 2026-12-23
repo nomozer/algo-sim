@@ -359,8 +359,8 @@ class TestModel2AccessControlMatrix:
         from app.simulation.construction.integration import resolve_dynamic_construction_mode
         from app.simulation.construction.router import routes_mode
 
-        monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
-        monkeypatch.delenv("AXO_CONSTRUCTION_ROUTES", raising=False)
+        monkeypatch.delenv("DYNAMIC_CONSTRUCTION_MODE", raising=False)
+        monkeypatch.delenv("CONSTRUCTION_ROUTES", raising=False)
         assert resolve_dynamic_construction_mode() == "experimental"
         assert routes_mode() == "off"
 

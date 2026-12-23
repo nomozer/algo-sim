@@ -12,15 +12,15 @@ const REPO_ROOT = resolve(FRONTEND_DIR, "..");
 const BACKEND_DIR = join(REPO_ROOT, "backend");
 const DEFAULT_RUN_DIR = scriptRunDir("dynamic-construction-browser");
 const DIST_DIR = join(FRONTEND_DIR, "dist");
-// Optional: run the same flows with the Model 2 trained policy (`trained_policy` + AXO_MODEL2_POLICY_* env). Default "off".
+// Optional: run the same flows with the Model 2 trained policy (`trained_policy` + MODEL2_POLICY_* env). Default "off".
 const E2E_ADVISOR_MODE = process.env.E2E_MODEL2_ADVISOR_MODE || "off";
 // Optional Tier C-offline mode: a staging-replay corpus ({schema, outputs: {text: TypedFactNext payload}}). The backend then
-// runs HYBRID_ROUTE_MODE=staging-replay + AXO_DYNAMIC_CONSTRUCTION_MODE=experimental and the UI's REAL /api/analyze is used
+// runs HYBRID_ROUTE_MODE=staging-replay + DYNAMIC_CONSTRUCTION_MODE=experimental and the UI's REAL /api/analyze is used
 // (no interception): Hybrid answers, the dynamic hook attaches verified plans. Only the Tier C flow runs in this mode.
 const TIER_C_CORPUS = process.env.E2E_TIER_C_CORPUS || "";
 // Optional Tier D/E mode (run local-first-cutover-acceptance): a JSON array of raw Vietnamese texts. The backend runs
 // HYBRID_ROUTE_MODE=local-only-scoped (deterministic parser, verified normalizer, the REAL local Model 1 when needed,
-// no Gemini key) + AXO_DYNAMIC_CONSTRUCTION_MODE=experimental; the UI's real /api/analyze is used, no interception.
+// no Gemini key) + DYNAMIC_CONSTRUCTION_MODE=experimental; the UI's real /api/analyze is used, no interception.
 const TIER_D_TEXTS = process.env.E2E_TIER_D_TEXTS || "";
 
 const MIME = {
@@ -175,15 +175,15 @@ async function main() {
         // Throwaway accounts, history and VACL state: never the developer's own database or .env
         ALGOSIM_DISABLE_DOTENV: "1",
         DATABASE_URL: `sqlite:///${join(outDir, "backend.db").replace(/\\/g, "/")}`,
-        AXO_VACL_STATE_DIR: join(outDir, "vacl"),
+        VACL_STATE_DIR: join(outDir, "vacl"),
         ALLOW_LIVE_AI: "0",
         GEMINI_API_KEY: "",
         HYBRID_ROUTE_MODE: TIER_C_CORPUS && !TIER_D_TEXTS ? "staging-replay" : "local-only-scoped",
         ...(TIER_C_CORPUS && !TIER_D_TEXTS ? { HYBRID_REPLAY_CORPUS: resolve(TIER_C_CORPUS) } : {}),
-        AXO_DYNAMIC_CONSTRUCTION_MODE: TIER_C_CORPUS || TIER_D_TEXTS ? "experimental" : "off",
-        AXO_MODEL2_ADVISOR_MODE: E2E_ADVISOR_MODE,
+        DYNAMIC_CONSTRUCTION_MODE: TIER_C_CORPUS || TIER_D_TEXTS ? "experimental" : "off",
+        MODEL2_ADVISOR_MODE: E2E_ADVISOR_MODE,
         // the experimental construction routes are off (404) by default; this test backend opens them
-        AXO_CONSTRUCTION_ROUTES: "open",
+        CONSTRUCTION_ROUTES: "open",
       },
       stdio: ["ignore", "pipe", "pipe"],
     },

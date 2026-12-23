@@ -85,8 +85,8 @@ def test_cgvis_g1_rel98_effective_config_and_7_drift_detectors(monkeypatch: pyte
     assert all(d["detected"] for d in g1["drift_detectors"])
 
     # Live verification of critical traps: env unset falls back to wall_clock; optimized-s2-cpseq lacks W128
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", REL98_PROFILE)
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", REL98_PROFILE)
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
     guide, err = P.policy_guide_from_env()
     assert guide is not None and err is None
     assert guide.timeout_mode == "wall_clock"
@@ -137,25 +137,25 @@ def test_cgvis_g3_cache_isolation_contracts(monkeypatch: pytest.MonkeyPatch) -> 
     fx = _load_json("fixtures/cgvis_integration_readiness_fixtures.json")
     assert fx["g3_cache_isolation_contracts"]["contracts_passed"] == 8
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
     pol_off = M._effective_route_d_cache_policy()
     assert pol_off == f"{M.CACHE_VERSION}:route-d"
     assert INT.dynamic_cache_policy_suffix() == ""
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "shadow")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "shadow")
     assert M._effective_route_d_cache_policy() == f"{M.CACHE_VERSION}:route-d"
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", REL98_PROFILE)
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", REL98_PROFILE)
     pol_rel98 = M._effective_route_d_cache_policy()
     assert pol_rel98.startswith(f"{M.CACHE_VERSION}:route-d:dyn:") and pol_rel98 != pol_off
 
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized")
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", "optimized")
     assert M._effective_route_d_cache_policy() != pol_rel98
 
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "v5_shipped")
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "v5_shipped")
     assert M._effective_route_d_cache_policy() != pol_rel98
 
     assert M._dynamic_construction_deferred({"envelope": {"dynamic_construction": {"status": "DEFERRED"}}}) is True
@@ -175,10 +175,10 @@ def test_cgvis_g4_and_23_verified_reference_records_live(monkeypatch: pytest.Mon
     assert pkg["positive_records_count"] == 19
     assert pkg["negative_records_count"] == 4
 
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", REL98_PROFILE)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_PATH", raising=False)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_SHA256", raising=False)
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", REL98_PROFILE)
+    monkeypatch.delenv("MODEL2_POLICY_PATH", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_SHA256", raising=False)
     g_obj, g_err = P.policy_guide_from_env()
     assert g_obj is not None and g_err is None
     g_obj.timeout_mode = "work_units"

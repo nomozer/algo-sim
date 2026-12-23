@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Post-Fix M5 Evaluation: 138 Cases + Independent Oracle + Pedagogical/UI Closure + Regression Suites.
 
-Runs strictly offline (`ALLOW_LIVE_AI=0`, `AXO_MODEL2_ADVISOR_MODE=off`, 0 ports) without mutating
+Runs strictly offline (`ALLOW_LIVE_AI=0`, `MODEL2_ADVISOR_MODE=off`, 0 ports) without mutating
 product code, Session 1 locked files, policy_artifacts, or the read-only baseline directory.
 """
 from __future__ import annotations
@@ -22,8 +22,8 @@ from typing import Any
 sys.dont_write_bytecode = True
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 os.environ["ALLOW_LIVE_AI"] = "0"
-os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
-os.environ["AXO_CONSTRUCTION_EXECUTION"] = "inline"
+os.environ["MODEL2_ADVISOR_MODE"] = "off"
+os.environ["CONSTRUCTION_EXECUTION"] = "inline"
 
 TOOLS_DIR = Path(__file__).resolve().parent
 WORKTREE = Path(__file__).resolve().parents[6]
@@ -36,7 +36,7 @@ from output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: 
 
 BASELINE_TMP_DIR = model2_experiment_dir("step-quality-audit")
 CORPUS_42_PATH = BASELINE_TMP_DIR / "corpus" / "additional_42_cases.json"
-WAVE2_EVAL_PATH = Path(os.environ.get("AXO_WAVE2_EVAL_PATH") or "")
+WAVE2_EVAL_PATH = Path(os.environ.get("WAVE2_EVAL_PATH") or "")
 wave2_eval: Any = None
 if WAVE2_EVAL_PATH.is_file():
     spec_w2 = importlib.util.spec_from_file_location("wave2_eval_m5", str(WAVE2_EVAL_PATH))
@@ -765,7 +765,7 @@ def main() -> None:
         "schema_version": "dynamic-construction-correctness-closure/1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "allow_live_ai": os.environ["ALLOW_LIVE_AI"],
-        "advisor_mode": os.environ["AXO_MODEL2_ADVISOR_MODE"],
+        "advisor_mode": os.environ["MODEL2_ADVISOR_MODE"],
         "corpus_counts": {"total": len(rows), "hist_96": 96, "new_42": 42, "positive": len(pos_rows), "negative": len(neg_rows)},
         "before_baseline_read_only": {
             "source_dir": str(BASELINE_TMP_DIR),

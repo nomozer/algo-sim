@@ -740,7 +740,7 @@ def hybrid_route_identity(mode: str, env: Mapping[str, str]) -> dict[str, Any]:
 
     surface = _surface()
     known = ('staging-replay', 'local-slm', 'offline-lab', 'local-only-scoped', 'local-only-general')
-    valid = mode in known and (mode != 'local-only-general' or env.get('AXO_ALLOW_GENERAL_LOCAL_CUTOVER') == '1')
+    valid = mode in known and (mode != 'local-only-general' or env.get('ALLOW_GENERAL_LOCAL_CUTOVER') == '1')
     mode_map = {
         'staging-replay': 'REPLAY_STAGING_SIMULATED',
         'local-slm': 'LOCAL_FIRST_SLM_GROUNDED',

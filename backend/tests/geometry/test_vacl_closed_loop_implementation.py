@@ -885,7 +885,7 @@ def live_api(api, monkeypatch, tmp_path):  # noqa: F811
     from app.simulation.construction.vacl.runtime import reset_vacl_runtime_cache
 
     monkeypatch.delenv("VACL_MODE", raising=False)
-    monkeypatch.setenv("AXO_VACL_STATE_DIR", str(tmp_path / "vacl_state"))
+    monkeypatch.setenv("VACL_STATE_DIR", str(tmp_path / "vacl_state"))
     monkeypatch.setenv("ALGOSIM_VACL_SECRET", "vacl-live-test-hmac-secret-v1")
     reset_vacl_runtime_cache()
     with accounts_router.SessionLocal() as db:
@@ -1298,7 +1298,7 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
     from tests.frozen_circumsphere_sample import with_frozen_circumsphere
 
     monkeypatch.delenv("VACL_MODE", raising=False)
-    monkeypatch.setenv("AXO_VACL_STATE_DIR", str(tmp_path / "vacl_e2e_state"))
+    monkeypatch.setenv("VACL_STATE_DIR", str(tmp_path / "vacl_e2e_state"))
     monkeypatch.setenv("ALGOSIM_VACL_SECRET", "vacl-e2e-test-hmac-secret-v1")
     monkeypatch.setenv("ALGOSIM_TEACHER_SIGNUP_CODE", "MA-GIAO-VIEN-TEST")
     reset_vacl_runtime_cache()
@@ -1748,7 +1748,7 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             # Verify VACL_MODE=off kill-switch performs ZERO disk I/O and fails closed 503 on mutating endpoints!
             off_dir = tmp_path / "vacl_off_must_not_exist"
             monkeypatch.setenv("VACL_MODE", "off")
-            monkeypatch.setenv("AXO_VACL_STATE_DIR", str(off_dir))
+            monkeypatch.setenv("VACL_STATE_DIR", str(off_dir))
             reset_vacl_runtime_cache()
             assert teacher1.get("/api/simulation/vacl/status").json()["vacl_mode"] == "off"
             assert teacher1.post("/api/simulation/vacl/feedback/b7b-edit", json={"problem_id": "x", "problem_text": "p", "raw_facts_payload": {}, "edited_instruction": "e"}).status_code == 503

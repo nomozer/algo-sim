@@ -76,15 +76,15 @@ def test_base_shape_stated_last(length):
     ("Cho tứ diện ABCD. Gọi M là trung điểm của CD. Tính góc giữa hai đường thẳng AC và BM.", "PO-3_UNIQUE_UP_TO_SCALE"),
 ])
 def test_figures_not_fixed_up_to_scale_or_absolute_goals_are_refused(text, obligation, monkeypatch):
-    # Under legacy mode (`AXO_SIMULATION_FIRST_MODE=off`), non-invariant dimension-free specs stay refused.
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    # Under legacy mode (`SIMULATION_FIRST_MODE=off`), non-invariant dimension-free specs stay refused.
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     rd_off = _rd(text)
     assert rd_off["status"] != "SERVED"
     assert rd_off["refusal"]["code"] == "MISSING_DIMENSION"
 
-    # Under Simulation-First (`AXO_SIMULATION_FIRST_MODE=on`), feasible dimension-free specs render an
+    # Under Simulation-First (`SIMULATION_FIRST_MODE=on`), feasible dimension-free specs render an
     # illustrative 3D configuration WITHOUT fabricating numeric answers, while similarity certification stays False.
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "on")
     from app.ai.local_geometry_parser import parse_geometry_problem_locally
     from app.simulation.geometry_functions import engine, planner
     from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2

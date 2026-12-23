@@ -24,9 +24,9 @@ from app.simulation.construction.verifier import VerificationReplayCache, verify
 from app.simulation.geometry import radical as R  # noqa: E402
 
 def _find_amocl_spec(case_id: str) -> dict:
-    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    root = os.environ.get("SESSION2_TMP_ROOT", "").strip()
     if not root:
-        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 AMOCL split tests")
+        pytest.skip("Set SESSION2_TMP_ROOT to run external SS2 AMOCL split tests")
     path = Path(root) / "axo-session2-amocl" / "splits" / "amocl_fresh_eval.json"
     if not path.is_file():
         pytest.skip(f"External AMOCL split not found: {path}")

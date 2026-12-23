@@ -395,7 +395,7 @@ def test_14_weak_device_performance_and_memory_stability_50_requests(monkeypatch
         "SA vuông góc với mặt phẳng (ABCD) và SA = 3. Tính thể tích khối chóp S.ABCD."
     )
     # 1a. Historical parser-only latency gate (DC=off) without tracemalloc hook overhead
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
     latencies_off_ms: list[float] = []
     for _ in range(50):
         t0 = time.perf_counter()
@@ -407,7 +407,7 @@ def test_14_weak_device_performance_and_memory_stability_50_requests(monkeypatch
     assert p50_off_ms < 50.0
 
     # 1b. Candidate 162 source default latency (DC=experimental Optimized M0 process worker)
-    monkeypatch.delenv("AXO_DYNAMIC_CONSTRUCTION_MODE", raising=False)
+    monkeypatch.delenv("DYNAMIC_CONSTRUCTION_MODE", raising=False)
     latencies_exp_ms: list[float] = []
     last_out = None
     for _ in range(50):

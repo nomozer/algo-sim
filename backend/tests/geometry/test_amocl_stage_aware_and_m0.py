@@ -33,9 +33,9 @@ HIST_MANIFEST_PATH = ROOT / "backend/tests/fixtures/planning/deep-compositional-
 
 
 def _load_external_split(subdir: str, filename: str) -> dict[str, Any]:
-    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    root = os.environ.get("SESSION2_TMP_ROOT", "").strip()
     if not root:
-        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 split tests")
+        pytest.skip("Set SESSION2_TMP_ROOT to run external SS2 split tests")
     path = Path(root) / subdir / "splits" / filename
     if not path.is_file():
         pytest.skip(f"External SS2 split not found: {path}")

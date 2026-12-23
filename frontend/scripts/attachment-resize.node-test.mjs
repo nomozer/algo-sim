@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
-// No AXO_TEST_URL: serve the source on an ephemeral port, so the test owns its server and never collides with :3000.
+// No TEST_URL: serve the source on an ephemeral port, so the test owns its server and never collides with :3000.
 async function appUrl() {
-  if (process.env.AXO_TEST_URL) return { url: process.env.AXO_TEST_URL, close: async () => {} };
+  if (process.env.TEST_URL) return { url: process.env.TEST_URL, close: async () => {} };
   const server = await createServer({
     root: fileURLToPath(new URL("..", import.meta.url)),
     server: { host: "127.0.0.1", port: 0 },

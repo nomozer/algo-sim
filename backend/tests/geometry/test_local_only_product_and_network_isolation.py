@@ -93,7 +93,7 @@ def test_default_route_remains_live_and_general_cutover_is_gated(monkeypatch):
     assert_cache_policy_at_least(145)
 
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-general")
-    monkeypatch.delenv("AXO_ALLOW_GENERAL_LOCAL_CUTOVER", raising=False)
+    monkeypatch.delenv("ALLOW_GENERAL_LOCAL_CUTOVER", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
 
     client = route_client(M.app)
@@ -111,7 +111,7 @@ def test_default_route_remains_live_and_general_cutover_is_gated(monkeypatch):
     assert body["reason_code"] == "LOCAL_ONLY_GENERAL_NOT_APPROVED"
     assert body["local_ai_ux"]["ux_state"] == "MODEL_NOT_PROVISIONED"
 
-    monkeypatch.setenv("AXO_ALLOW_GENERAL_LOCAL_CUTOVER", "1")
+    monkeypatch.setenv("ALLOW_GENERAL_LOCAL_CUTOVER", "1")
     r_ok = client.post(
         "/api/analyze",
         json={

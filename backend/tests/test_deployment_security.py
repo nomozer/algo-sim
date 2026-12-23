@@ -27,6 +27,20 @@ def _clear_auth_rate_buckets():
         accounts_router._AUTH_RATE_BUCKETS.clear()
 
 
+def test_settings_keep_working_under_their_axo_names_until_v1_1(monkeypatch):
+    """Existing `.env` files may still say `AXO_X`; the new name wins when both are set. Delete with the bridge."""
+    from app import adopt_renamed_settings
+
+    monkeypatch.setenv("VACL_STATE_DIR", "placeholder")  # so monkeypatch restores what the bridge writes
+    monkeypatch.delenv("VACL_STATE_DIR")
+    monkeypatch.setenv("AXO_VACL_STATE_DIR", "/old")
+    adopt_renamed_settings()
+    assert os.environ["VACL_STATE_DIR"] == "/old"
+    monkeypatch.setenv("VACL_STATE_DIR", "/new")
+    adopt_renamed_settings()
+    assert os.environ["VACL_STATE_DIR"] == "/new"
+
+
 def _fake_request(scheme: str = "http", client_host: str = "203.0.113.10", headers: dict[str, str] | None = None) -> Request:
     raw_headers = [
         (k.lower().encode("latin-1"), v.encode("latin-1"))
@@ -674,7 +688,7 @@ def test_production_stack_has_no_development_shortcut():
     db, backend = stack["services"]["db"], stack["services"]["backend"]
     env = backend["environment"]
 
-    assert "build" not in backend and backend["image"].startswith("${AXO_BACKEND_IMAGE:?")
+    assert "build" not in backend and backend["image"].startswith("${BACKEND_IMAGE:?")
     assert "ports" not in db
     assert all(p.startswith("127.0.0.1:") for p in backend["ports"])
     assert env["ALGOSIM_ENV"] == "production" and env["COOKIE_SECURE"] == "1"
@@ -690,7 +704,7 @@ def test_production_stack_mounts_the_model_read_only_and_keeps_state_in_volumes(
     backend = _production_stack()["services"]["backend"]
     assert backend["read_only"] is True and backend["cap_drop"] == ["ALL"]
     mounts = {m.rsplit(":/", 1)[1].split(":")[0]: m for m in backend["volumes"]}
-    assert mounts["models"].startswith("${AXO_MODEL1_DIR:?") and mounts["models"].endswith(":ro")
+    assert mounts["models"].startswith("${MODEL1_DIR:?") and mounts["models"].endswith(":ro")
     assert mounts["app/data/vacl_state"].startswith("vacl_state:")
     assert all(m.endswith(":ro") for name, m in mounts.items() if name != "app/data/vacl_state")
 

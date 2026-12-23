@@ -84,7 +84,7 @@ def test_similarity_refuses_metric_queries_and_multi_dof_solids(text: str, monke
     assert rd_on.get("answers", {}) == {}
     assert rd_on.get("scale_policy") is None
 
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     out = route_text_input(text, allow_live_ai=False)
     assert out.status == "REFUSED", (text, out.response)
@@ -304,7 +304,7 @@ def test_underdetermined_parser_prompts_surface_clarification_without_capability
     rd_on = out_on.response["route_d"]
     assert rd_on.get("answers", {}) == {}
 
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     out = route_text_input(text, allow_live_ai=False)
     assert out.status == "REFUSED", out.response

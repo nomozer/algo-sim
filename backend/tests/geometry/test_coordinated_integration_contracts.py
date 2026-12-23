@@ -21,8 +21,8 @@ from app.simulation.construction.answer_equivalence import _compare_values
 
 
 def test_p1_runtime_identity_binds_force_recompute_fp_and_dynamic_surface(monkeypatch):
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "off")
     fp_default = semantic_environment_fingerprint()
     h_default = semantic_environment_hash()
     assert fp_default["model1_semantic_fingerprint"] == compute_model1_semantic_fingerprint(force_recompute=True)
@@ -31,8 +31,8 @@ def test_p1_runtime_identity_binds_force_recompute_fp_and_dynamic_surface(monkey
     k_slm_v5_off = prepare_local_slm_hybrid(sample).cache_key
     k_slm_off = prepare_local_slm_v9_hybrid(sample).cache_key
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "feature_ranker")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "feature_ranker")
     fp_dyn = semantic_environment_fingerprint()
     assert semantic_environment_hash() != h_default
     assert fp_dyn["dynamic_construction_surface"] != fp_default["dynamic_construction_surface"]
@@ -40,7 +40,7 @@ def test_p1_runtime_identity_binds_force_recompute_fp_and_dynamic_surface(monkey
     assert prepare_local_slm_v9_hybrid(sample).cache_key != k_slm_off
     assert prepare_local_slm_v9_hybrid(sample, model_key="v7").cache_key != k_slm_off
 
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "needle3")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "needle3")
     assert semantic_environment_fingerprint()["dynamic_construction_surface"] != fp_dyn["dynamic_construction_surface"]
 
 
@@ -55,9 +55,9 @@ def test_p1_staging_replay_rotates_under_dynamic_mode_and_stat_cache_isolated(mo
         json.dumps({"schema": "hybrid-v2-local-replay-corpus/1", "outputs": {sample: lp.payload}}),
         encoding="utf-8",
     )
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
     k_off = prepare_staging_replay(sample, str(corpus)).cache_key
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
     k_on = prepare_staging_replay(sample, str(corpus)).cache_key
     assert k_off != k_on
 
@@ -83,7 +83,7 @@ def test_p2_wire_diagnostics_hook_captures_secret_free_shape_offline(monkeypatch
         ],
         "api_key": "AIzaSySecretTokenShouldBeRedacted",
     }
-    monkeypatch.setenv("AXO_CAPTURE_WIRE_DIAGNOSTICS", "1")
+    monkeypatch.setenv("CAPTURE_WIRE_DIAGNOSTICS", "1")
     ext = extract_typed_fact_next_v2(text, TransportExtractor(lambda _req: raw_wire))
     assert ext.payload is None and ext.code == "INVALID_TYPED_FACT_NEXT"
     diag = ext.diagnostics.get("wire_diagnostic")
@@ -104,7 +104,7 @@ def test_p4_hybrid_offline_typed_fact_next_v2_attaches_plans_and_radical_agreeme
     lp = parse_geometry_problem_locally(text)
     assert lp.status == "LOCAL_PARSE_COMPLETE" and lp.payload is not None
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
     off_res = run_hybrid_offline(
         lp.payload["problem_text"],
         ReplayExtractor({lp.payload["problem_text"]: lp.payload}),
@@ -113,7 +113,7 @@ def test_p4_hybrid_offline_typed_fact_next_v2_attaches_plans_and_radical_agreeme
     assert off_res.response["route_d"]["status"] == "SERVED"
     assert "alternative_plans" not in off_res.response["envelope"]
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
     on_res = run_hybrid_offline(
         lp.payload["problem_text"],
         ReplayExtractor({lp.payload["problem_text"]: lp.payload}),

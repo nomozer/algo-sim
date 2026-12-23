@@ -24,9 +24,9 @@ from app.simulation.semantic_program.geometry_exec import ERR_SAI_LOAI, _do
 
 def _coverage_table() -> str:
     """The table belongs to the research repository, so the tests that read it are opt-in."""
-    root = os.environ.get("AXO_RESEARCH_REPO_ROOT", "").strip()
+    root = os.environ.get("RESEARCH_REPO_ROOT", "").strip()
     if not root:
-        pytest.skip("Set AXO_RESEARCH_REPO_ROOT to check the curriculum coverage table")
+        pytest.skip("Set RESEARCH_REPO_ROOT to check the curriculum coverage table")
     return (Path(root) / "evidence" / "provenance" / "GEOMETRY_CURRICULUM_COVERAGE.md").read_text(encoding="utf-8")
 
 

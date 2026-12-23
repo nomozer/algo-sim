@@ -12,7 +12,7 @@
 export declare const PROVENANCE_VERSION: number;
 export declare const SOURCE_PATHS: string[];
 
-/** Output folder outside the checkout: `<AXO_STORAGE_ROOT>/evidence/script-runs/<run>`, else the system temp folder. */
+/** Output folder outside the checkout: `<STORAGE_ROOT>/evidence/script-runs/<run>`, else the system temp folder. */
 export declare function scriptRunDir(run: string): string;
 
 export declare function gitHead(): string;

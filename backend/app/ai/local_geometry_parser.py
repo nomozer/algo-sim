@@ -6032,7 +6032,7 @@ def _resolve_late_regular_polygon_dimension(builder: "_AstBuilder") -> None:
                     )
                 )
             )
-            simfirst_on = os.environ.get("AXO_SIMULATION_FIRST_MODE", "on").strip().lower() != "off"
+            simfirst_on = os.environ.get("SIMULATION_FIRST_MODE", "on").strip().lower() != "off"
             no_metric_anywhere = (
                 simfirst_on
                 and not has_direct_dim
@@ -6372,7 +6372,7 @@ def parse_geometry_problem_locally(problem_text: str, *, use_cache: bool = True)
         return _parse_geometry_problem_locally_uncached(problem_text, t0)
     from app.ai.local_slm_runtime import resolve_p3_expansion_enabled
 
-    simfirst_suffix = "" if os.environ.get("AXO_SIMULATION_FIRST_MODE", "on").strip().lower() != "off" else ":simfirst=0"
+    simfirst_suffix = "" if os.environ.get("SIMULATION_FIRST_MODE", "on").strip().lower() != "off" else ":simfirst=0"
     cache_ver = (
         f"{LOCAL_GEOMETRY_PARSER_VERSION}{simfirst_suffix}"
         if resolve_p3_expansion_enabled()

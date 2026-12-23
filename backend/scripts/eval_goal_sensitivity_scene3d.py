@@ -32,7 +32,7 @@ from typing import Any
 os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
 os.environ["ALLOW_LIVE_AI"] = "0"
 os.environ["GEMINI_API_KEY"] = ""
-os.environ["AXO_CONSTRUCTION_SEARCH_ENGINE"] = "optimized"
+os.environ["CONSTRUCTION_SEARCH_ENGINE"] = "optimized"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"

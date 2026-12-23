@@ -150,25 +150,25 @@ def test_artifact_missing_corrupt_nan_and_pin(tmp_path):
 
 
 def test_env_loader_fails_closed(monkeypatch, tmp_path):
-    monkeypatch.delenv("AXO_MODEL2_POLICY_PATH", raising=False)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_SHA256", raising=False)
-    monkeypatch.delenv("AXO_MODEL2_POLICY_BETA", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_PATH", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_SHA256", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_BETA", raising=False)
     default_guide, default_reason = P.policy_guide_from_env()
     assert default_reason is None and default_guide is not None and default_guide.policy.file_sha256 == P.DEFAULT_MODEL2_POLICY_SHA256
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", "")
+    monkeypatch.setenv("MODEL2_POLICY_PATH", "")
     assert P.policy_guide_from_env() == (None, "MODEL_ARTIFACT_NOT_CONFIGURED")
     p = _write(tmp_path, _artifact())
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(p))
-    monkeypatch.delenv("AXO_MODEL2_POLICY_SHA256", raising=False)
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(p))
+    monkeypatch.delenv("MODEL2_POLICY_SHA256", raising=False)
     assert P.policy_guide_from_env() == (None, "MODEL_ARTIFACT_NOT_CONFIGURED")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", "f" * 64)
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", "f" * 64)
     assert P.policy_guide_from_env() == (None, "CHECKSUM_MISMATCH")
     import hashlib
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
-    monkeypatch.setenv("AXO_MODEL2_POLICY_BETA", "nan")
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
+    monkeypatch.setenv("MODEL2_POLICY_BETA", "nan")
     assert P.policy_guide_from_env() == (None, "INVALID_POLICY_BETA")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_BETA", "0.5")
+    monkeypatch.setenv("MODEL2_POLICY_BETA", "0.5")
     guide, reason = P.policy_guide_from_env()
     assert reason is None and guide.beta == 0.5
 
@@ -180,9 +180,9 @@ def test_env_loader_reuses_the_verified_artifact_until_the_file_changes(monkeypa
     import os
 
     p = _write(tmp_path, _artifact(), "reuse.json")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(p))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
-    monkeypatch.delenv("AXO_MODEL2_POLICY_BETA", raising=False)
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(p))
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
+    monkeypatch.delenv("MODEL2_POLICY_BETA", raising=False)
     loads = []
     real = P.load_policy_artifact
     monkeypatch.setattr(P, "load_policy_artifact", lambda *a, **k: loads.append(1) or real(*a, **k))
@@ -348,7 +348,7 @@ def test_training_updates_weights_and_is_deterministic():
 
 
 def test_trained_policy_mode_on_plan_endpoint(monkeypatch, tmp_path):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")  # experimental routes are off (404) by default
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")  # experimental routes are off (404) by default
     import hashlib
 
     from app.main import app
@@ -373,13 +373,13 @@ def test_trained_policy_mode_on_plan_endpoint(monkeypatch, tmp_path):
     }
     client = TestClient(app)
     p = _write(tmp_path, _artifact([0.3 * ((i % 5) - 2) for i in range(P.FEATURE_DIM)]))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(p))
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")  # a client cannot switch on a model when server is off
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(p))
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "off")  # a client cannot switch on a model when server is off
     off = client.post("/api/simulation/construction/plan", json={**payload, "advisor_mode": "trained_policy"}).json()
     assert "model2_policy" not in json.dumps(off) and off["status"] == "SERVED"
-    monkeypatch.delenv("AXO_MODEL2_ADVISOR_MODE", raising=False)  # Step 21 default is trained_policy (server-enabled)
+    monkeypatch.delenv("MODEL2_ADVISOR_MODE", raising=False)  # Step 21 default is trained_policy (server-enabled)
     for pin, loaded in ((hashlib.sha256(p.read_bytes()).hexdigest(), True), ("0" * 64, False)):
-        monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", pin)
+        monkeypatch.setenv("MODEL2_POLICY_SHA256", pin)
         r = client.post("/api/simulation/construction/plan", json={**payload, "advisor_mode": "trained_policy"})
         assert r.status_code == 200 and r.headers.get("cache-control") == "no-store"
         body = r.json()

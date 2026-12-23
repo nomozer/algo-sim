@@ -15,7 +15,7 @@ from scripts.eval_tools.legacy_paths import LEGACY_FIXTURE_RUN_MAP  # noqa: E402
 
 
 def resolve_storage_root(repo_root: Path | None = None) -> Path | None:
-    """`AXO_STORAGE_ROOT`, else the nearest `storage/` with a manifest beside an ancestor of the checkout, else None.
+    """`STORAGE_ROOT`, else the nearest `storage/` with a manifest beside an ancestor of the checkout, else None.
 
     The search is a convenience for tests and scripts only; the product reads configuration and nothing else."""
     configured = configured_storage_root()

@@ -311,7 +311,7 @@ def test_local_parser_benchmark_corpora_zero_ai_zero_wrong_served(monkeypatch: p
         r_c06 = run_typed_fact_next_v2_route(p_c06.payload)
         assert r_c06.status != "SERVED" or r_c06.answers == {}
 
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     for fname, expected_total in (
         ("k1-live.jsonl", 16),
@@ -353,7 +353,7 @@ def test_equal_edge_tetrahedron_sphere_of_and_compound_base_center_paraphrases(m
     from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
 
     clear_local_geometry_parser_cache()
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
 
     for text, expected_ans in (
         (

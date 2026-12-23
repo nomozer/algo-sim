@@ -222,7 +222,7 @@ def test_agci_targets_closed_and_contract_defaults_preserved() -> None:
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     assert_cache_policy_at_least("176")
 
-    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    root = os.environ.get("SESSION2_TMP_ROOT", "").strip()
     agci_splits_path = (Path(root) / "axo-session2-advanced-construction" / "splits" / "agci_splits.json") if root else None
     if agci_splits_path is None or not agci_splits_path.is_file():
         return

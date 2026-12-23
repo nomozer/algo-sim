@@ -31,9 +31,9 @@ from app.simulation.construction.planner import (
 from app.simulation.construction.state import make_initial_search_state
 
 def _load_agci_splits() -> dict[str, Any]:
-    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    root = os.environ.get("SESSION2_TMP_ROOT", "").strip()
     if not root:
-        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 AGCI splits tests")
+        pytest.skip("Set SESSION2_TMP_ROOT to run external SS2 AGCI splits tests")
     path = Path(root) / "axo-session2-advanced-construction" / "splits" / "agci_splits.json"
     if not path.is_file():
         pytest.skip(f"External AGCI splits file not found: {path}")

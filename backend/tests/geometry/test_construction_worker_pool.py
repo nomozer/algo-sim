@@ -36,8 +36,8 @@ def _crash(*_a) -> None:
 
 def _env() -> dict:
     return {"in_worker": worker_pool.IN_WORKER, "nested": admission.in_admitted_search(),
-            "keys": sorted(k for k in os.environ if k in ("GEMINI_API_KEY", "DATABASE_URL", "AXO_PROBE", "ALLOW_LIVE_AI")),
-            "probe": os.environ.get("AXO_PROBE"), "allow_live_ai": os.environ.get("ALLOW_LIVE_AI")}
+            "keys": sorted(k for k in os.environ if k in ("GEMINI_API_KEY", "DATABASE_URL", "CONSTRUCTION_PROBE", "ALLOW_LIVE_AI")),
+            "probe": os.environ.get("CONSTRUCTION_PROBE"), "allow_live_ai": os.environ.get("ALLOW_LIVE_AI")}
 
 
 def _modules_after_hook(payload: dict) -> list[str]:
@@ -78,7 +78,7 @@ def ctl(monkeypatch, wp):
     c = admission.AdmissionController(2)
     monkeypatch.setattr(admission, "_CONTROLLER", c)
     monkeypatch.setattr(worker_pool, "_POOL", wp)
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "process")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "process")
     return c
 
 
@@ -102,11 +102,11 @@ def test_worker_output_is_identical_to_inline_for_dict_and_model_payloads(wp, te
 
 
 def test_analyze_hook_attaches_the_same_plans_in_both_modes(ctl, monkeypatch):
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
     model = TypedFactNextPayloadV2.model_validate(_payload(NUMERIC))
     seen = {}
     for execution in ("inline", "process"):
-        monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", execution)
+        monkeypatch.setenv("CONSTRUCTION_EXECUTION", execution)
         dc = adapter4_route.run_typed_fact_next_v2_route(model).details["dynamic_construction"]
         assert dc["status"] == "ATTACHED" and dc["dynamic_construction"]["answer_agreement"] == "EQUIVALENT", dc
         seen[execution] = _no_ms(dc)
@@ -126,7 +126,7 @@ def test_full_capacity_refuses_before_any_job_is_submitted(ctl):
 
 
 def test_deadline_returns_but_the_slot_stays_taken_until_the_worker_ends(ctl, monkeypatch):
-    monkeypatch.setenv("AXO_CONSTRUCTION_DEADLINE_MS", "200")
+    monkeypatch.setenv("CONSTRUCTION_DEADLINE_MS", "200")
     t0 = time.perf_counter()
     with pytest.raises(admission.DeadlineExceeded):
         ctl.execute(_sleep, 1.0)
@@ -151,7 +151,7 @@ def test_a_cancelled_request_does_not_release_a_running_job_slot(ctl):
 
 
 def test_the_hook_maps_overload_deadline_crash_and_bad_output_to_transient_skips(ctl, monkeypatch):
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
     p = _payload(NUMERIC)
     call = lambda: I.verified_construction_for_served_result(raw_facts_payload=p, problem_text=p["problem_text"], authority=None)  # noqa: E731
     held = [ctl.try_acquire(), ctl.try_acquire()]
@@ -171,8 +171,8 @@ def test_the_hook_maps_overload_deadline_crash_and_bad_output_to_transient_skips
 
 
 def test_hook_deadline_is_a_transient_skip_in_process_mode(ctl, monkeypatch):
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
-    monkeypatch.setenv("AXO_CONSTRUCTION_DEADLINE_MS", "200")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("CONSTRUCTION_DEADLINE_MS", "200")
     monkeypatch.setattr(I, "_hook_work", _sleep_hook)
     p = _payload(NUMERIC)
     r = I.verified_construction_for_served_result(raw_facts_payload=p, problem_text=p["problem_text"], authority=None)
@@ -202,12 +202,12 @@ def test_workers_hold_no_secret_mirror_the_construction_env_and_count_as_admitte
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@h/db")
     p = worker_pool.WorkerPool(1)
     try:
-        monkeypatch.setenv("AXO_PROBE", "first")
+        monkeypatch.setenv("CONSTRUCTION_PROBE", "first")
         assert p.submit(_env).result(timeout=60)["probe"] == "first"
-        monkeypatch.setenv("AXO_PROBE", "second")  # changed after the worker started: the job carries it
+        monkeypatch.setenv("CONSTRUCTION_PROBE", "second")  # changed after the worker started: the job carries it
         e = p.submit(_env).result(timeout=60)
-        assert e == {"in_worker": True, "nested": True, "keys": ["ALLOW_LIVE_AI", "AXO_PROBE"], "probe": "second", "allow_live_ai": "0"}
-        monkeypatch.delenv("AXO_PROBE")
+        assert e == {"in_worker": True, "nested": True, "keys": ["ALLOW_LIVE_AI", "CONSTRUCTION_PROBE"], "probe": "second", "allow_live_ai": "0"}
+        monkeypatch.delenv("CONSTRUCTION_PROBE")
         assert p.submit(_env).result(timeout=60)["probe"] is None
     finally:
         p.shutdown()
@@ -221,8 +221,8 @@ def test_a_worker_imports_neither_the_app_nor_a_model_runtime(wp):
 def test_off_never_starts_a_worker(monkeypatch):
     fresh = worker_pool.WorkerPool(2)
     monkeypatch.setattr(worker_pool, "_POOL", fresh)
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "off")
     p = _payload(NUMERIC)
     r = I.verified_construction_for_served_result(raw_facts_payload=p, problem_text=p["problem_text"], authority=None)
     assert r["reason_code"] == "DYNAMIC_CONSTRUCTION_OFF"
@@ -241,9 +241,9 @@ def test_shutdown_reaps_every_worker():
 
 
 def test_unknown_execution_mode_falls_back_to_the_default(monkeypatch):
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "threads")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "threads")
     assert worker_pool.execution_mode() == worker_pool.DEFAULT_EXECUTION
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", " INLINE ")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", " INLINE ")
     assert worker_pool.execution_mode() == "inline"
 
 
@@ -258,12 +258,12 @@ def test_routes_return_the_same_body_from_a_worker_and_map_a_dead_worker_to_503(
     from app.main import app
     from app.simulation.construction import router as R
 
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")
     c = TestClient(app)
     url = "/api/simulation/construction/analyze-text"
     bodies = {}
     for execution in ("inline", "process"):
-        monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", execution)
+        monkeypatch.setenv("CONSTRUCTION_EXECUTION", execution)
         r = c.post(url, json={"problem_text": SYMBOLIC})
         assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
         bodies[execution] = _no_ms(r.json())
@@ -272,7 +272,7 @@ def test_routes_return_the_same_body_from_a_worker_and_map_a_dead_worker_to_503(
     monkeypatch.setattr(R, "_route_work", _route_crash)  # by reference ⇒ the worker exits mid-job
     r = c.post(url, json={"problem_text": SYMBOLIC})
     assert r.status_code == 503 and r.json()["reason_code"] == "CONSTRUCTION_WORKER_FAILURE"
-    monkeypatch.setenv("AXO_CONSTRUCTION_DEADLINE_MS", "100")
+    monkeypatch.setenv("CONSTRUCTION_DEADLINE_MS", "100")
     monkeypatch.setattr(R, "_route_work", _sleep_route)
     r = c.post(url, json={"problem_text": SYMBOLIC})
     assert r.status_code == 504 and r.json()["reason_code"] == "SEARCH_TIMEOUT" and r.headers["cache-control"] == "no-store"

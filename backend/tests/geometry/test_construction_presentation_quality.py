@@ -385,8 +385,8 @@ def test_causal_symbols_no_doubled_nouns_no_generic_fallbacks_and_method_labels(
     from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
 
     doubled = (
         "tâm tâm",
@@ -460,8 +460,8 @@ def test_section_and_circumsphere_composite_decomposition_and_given_plane_P_lock
     from app.simulation.construction.graph import ConstructionObject, ConstructionProofGraph, ConstructionNode, learner_display_names
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
 
     # 1. Section decomposition (`edge_intersections` -> `face_traces` -> `polygon_close`) + populated steps/vertex_sources
     sec_text = (
@@ -2965,7 +2965,7 @@ def test_curved_solid_composite_dynamic_constructions_and_lifecycle(monkeypatch:
     from app.simulation.construction.policy import operator_contract_hash_v2
     from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
     assert operator_contract_hash_v2() == "be5d09cbf387319c"
 
     cases = [
@@ -3090,7 +3090,7 @@ def test_source_notation_and_non_tautological_midpoint_explanations(monkeypatch:
     role-grounded midpoint explanations (never tautological 'chia đôi đoạn thẳng') must hold across live plans."""
     from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
 
     # 1. Lowercase r vs uppercase R preservation and no doubled apex label
     for prompt, expected_r_clause in (
@@ -3168,7 +3168,7 @@ def test_greek_sphere_labels_and_construction_verb_goals(monkeypatch: pytest.Mon
     from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
     from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
 
     # 1. Greek uppercase sphere symbol (Ω) cut by plane (β)
     sph_res = prepare_local_slm_v9_hybrid(
@@ -3222,7 +3222,7 @@ def test_multiplan_symmetric_dedup_cross_plan_labels_and_reused_edge_witnesses(
         normalize_official_sample_semantic_contract,
     )
 
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
 
     # 1. Symmetric circumsphere plans collapse cleanly (regular square pyramid & regular tetrahedron)
     for sym_prompt in (
