@@ -1099,7 +1099,7 @@ export function LeftSidebar() {
   const cancelHold = () => {
     if (holdRef.current) window.clearTimeout(holdRef.current.timer);
   };
-  useEffect(() => cancelHold, []);
+  useEffect(() => cancelHold, [leftRailMobileOpen]);
   const holdHandlers = (item: UnifiedSidebarProblemItem) => ({
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
       cancelHold();
@@ -1120,11 +1120,22 @@ export function LeftSidebar() {
     onPointerUp: cancelHold,
     onPointerCancel: cancelHold,
     // The browser's own long-press menu (Android) and the click it sends after the finger lifts would undo the hold.
+    // There the menu button is hidden, so a mouse gets the menu from its right button.
     onContextMenu: (e: React.MouseEvent<HTMLDivElement>) => {
-      if (holdRef.current) e.preventDefault();
+      if (!holdRef.current && !window.matchMedia?.("(hover: none), (pointer: coarse)").matches) return;
+      e.preventDefault();
+      if (!holdRef.current) openActionMenuAt(e.currentTarget, item);
     },
     onTouchEnd: (e: React.TouchEvent<HTMLDivElement>) => {
-      if (holdRef.current?.fired) e.preventDefault();
+      if (!holdRef.current?.fired) return;
+      e.preventDefault();
+      holdRef.current = null;
+    },
+    // A pen sends the click without a touchend.
+    onClickCapture: (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!holdRef.current?.fired) return;
+      e.stopPropagation();
+      holdRef.current = null;
     },
   });
 

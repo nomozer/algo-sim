@@ -136,6 +136,7 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
         window.__getToastTitles = () => useToastStore.getState().toasts.map((t) => ({ tone: t.tone, title: t.title }));
         window.__clearToasts = () => useToastStore.getState().clearToasts();
         window.__isMobileRailOpen = () => useAppStore.getState().leftRailMobileOpen;
+        window.__closeMobileRail = () => useAppStore.setState({ leftRailMobileOpen: false });
         window.__getHistoryCount = () => useAppStore.getState().history.length;
         window.__setBlockingModal = (open) => {
           let el = document.getElementById("external-blocking-modal");
@@ -519,6 +520,26 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
           expect(await railOpen(), "lifting the finger does not open the problem").toBe(true);
           await tPage.tap("#menu-action-rename");
           await tPage.waitForSelector("#sb-problem-rename-modal", { timeout: 4000 });
+          await mount();
+
+          const pen = (type: "mousePressed" | "mouseReleased") =>
+            cdp.send("Input.dispatchMouseEvent", { type, ...at, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1, pointerType: "pen" });
+          await pen("mousePressed");
+          await tPage.waitForTimeout(700);
+          await pen("mouseReleased");
+          await tPage.waitForTimeout(150);
+          expect([await menu.count(), await railOpen()], "lifting a pen (a click without touchend) keeps the menu too").toEqual([1, true]);
+          await mount();
+
+          await tPage.mouse.click(at.x, at.y, { button: "right" });
+          expect(await menu.count(), "a mouse on a touch-first device has the right button").toBe(1);
+          await mount();
+
+          await touch("touchStart", at.x, at.y);
+          await tPage.evaluate(() => (window as unknown as { __closeMobileRail: () => void }).__closeMobileRail());
+          await tPage.waitForTimeout(700);
+          await touch("touchEnd");
+          expect(await menu.count(), "no menu once the drawer is closed").toBe(0);
           await mount();
 
           await tPage.focus('[data-problem-more-btn="hist-menu-test-1"]');

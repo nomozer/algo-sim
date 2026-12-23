@@ -11128,8 +11128,10 @@ body:has(.app-root.la-tap-trung) {
     overflow-y: auto;
   }
 
+  /* It no longer scrolls itself, so a swipe on it must reach the panel. */
   .tb-popover .tb-pop-body-scroll {
     flex-shrink: 0;
+    overscroll-behavior: auto;
   }
 
   .axo-body.is-sheet-mode[data-sheet-snap="partial"] .tb-popover {

@@ -479,7 +479,7 @@ export async function motCa(sess, fx) {
   const soBuoc = fx.expected_trace_event_count ?? 1;
   for (let i = 0; i < soBuoc + 4; i++) {
     const b = await sess.eval(
-      "(function(){var e=document.querySelector('.geo3d-buoc-so');return e?e.textContent:'';})()");
+      "(function(){var e=document.querySelector('#pa-counter');return e?e.textContent:'';})()");
     const m = /(\d+)\s*\/\s*(\d+)/.exec(b);
     if (m && m[1] === m[2]) break;
     await sess.eval("(function(){var b=document.querySelector('[aria-label=\"Bước sau\"]');"

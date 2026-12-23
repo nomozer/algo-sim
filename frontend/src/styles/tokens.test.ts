@@ -444,5 +444,7 @@ describe("bảng nổi trong cửa sổ thấp (điện thoại xoay ngang)", ()
     expect(short).toBeGreaterThan(-1);
     const before = globalCss.slice(0, short).match(/^\s*\.tb-popover \{/gm) ?? [];
     expect(before.length, "có luật .tb-popover đứng sau và ghi đè").toBe(rules.length - 1);
+    // Danh sách không tự cuộn nữa: `contain` giữ lại cú vuốt, bảng đứng yên (Chromium).
+    expect(globalCss.slice(short, short + 600)).toMatch(/\.tb-pop-body-scroll \{[^}]*overscroll-behavior: auto;/);
   });
 });
