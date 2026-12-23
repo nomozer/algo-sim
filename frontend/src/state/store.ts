@@ -5436,7 +5436,7 @@ export function reconcileHistoryItemInBackground(targetHistoryId: string): Promi
     }
 
     // 3. Bài toán sinh tự động — lịch sử cục bộ của khách (`localStorage`): đối chiếu phiên bản thực tế qua `/api/health`,
-    //    nếu lỗi thời hoặc khác revision cùng `CACHE_VERSION` thì làm mới qua `/api/history/refresh-local` (0 trừ lượt thử khách).
+    //    nếu lỗi thời hoặc khác revision cùng `CACHE_VERSION` thì làm mới qua `/api/history/refresh-local`: không trừ lượt thử, và máy chủ chỉ dựng lại đề nó đã từng giải.
     if (item.domain !== "geometry" || !item.originalInput || item.originalInput.trim().length < 10) {
       return;
     }

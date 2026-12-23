@@ -34,6 +34,7 @@ from sqlalchemy.orm import Session
 
 from app.library.catalog import PUBLIC_SAMPLE_CATALOG, resolve_public_sample
 from app.persistence.classroom_models import LearningHistoryEntry
+from app.persistence.db import SimulationCache
 from app.persistence.step_edit_models import (
     StepEditRevisionRecord,
     StepEditSessionRecord,
@@ -409,6 +410,17 @@ def evaluate_history_refresh_eligibility(
 def extract_prompt_for_refresh(row: LearningHistoryEntry) -> str:
     """Return the validated problem text to feed into the current pipeline on lazy refresh."""
     return _recoverable_prompt_for_row(row)
+
+
+def solved_here_before(db: Session, prompt: str) -> bool:
+    """Whether this server has itself solved exactly this problem, in this release or an older one.
+
+    A refresh is free, and the history record and its versions come from the client, so they prove nothing: without
+    this check a new problem sent as an "old record" would be analysed without counting a trial or the daily quota.
+    `SimulationCache` keeps the rows of older releases, and only `/api/analyze` adds a problem to it.
+    """
+    # ponytail: unindexed text match; add a source-hash column if the cache grows past some 100k rows.
+    return db.scalar(select(SimulationCache.id).where(SimulationCache.problem_text == prompt).limit(1)) is not None
 
 
 def count_scene_steps(envelope: dict[str, Any]) -> int:

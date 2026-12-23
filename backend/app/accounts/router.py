@@ -1870,12 +1870,14 @@ async def refresh_local_guest_history(
 
     - Giới hạn tốc độ chặt theo IP (`history_refresh_local`); chỉ chấp nhận bản ghi hình học cũ
       có `legacyPolicyVersion` khác chính sách hiện hành (hoặc thiếu).
+    - Chỉ dựng lại đề mà chính máy chủ đã từng giải (`solved_here_before`); đề mới phải qua `/api/analyze` để tính lượt.
     - Tái sử dụng `SimulationCache` hợp lệ, kiểm chứng liên tục trước khi trả về, và luôn chiếu
       theo quyền `student` (Mode A zero-leak); trả `preserved_legacy` nếu làm mới thất bại.
     """
     from app.accounts.history_refresh import (
         current_history_versions,
         is_valid_history_key,
+        solved_here_before,
         validate_refreshed_geometry_envelope,
     )
     from app.ai.response_projection import project_api_response_for_role
@@ -1902,6 +1904,14 @@ async def refresh_local_guest_history(
     prompt = body.originalInput.strip()
     if len(prompt) < 10:
         return {"status": "skipped", "reason": "MISSING_ORIGINAL_INPUT"}
+    if not solved_here_before(caller.db, prompt):
+        return {
+            "status": "preserved_legacy",
+            "reason": "NOT_SOLVED_BEFORE",
+            "cacheVersion": cur_cv,
+            "policyVersion": cur_pv,
+        }
+    caller.db.rollback()          # no read snapshot may stay open while the analysis writes the cache
 
     try:
         resp = await _analyze_hybrid_route(
@@ -1981,6 +1991,7 @@ async def refresh_learning_history_entry(
         extract_prompt_for_refresh,
         is_valid_history_key,
         load_canonical_public_sample,
+        solved_here_before,
         validate_refreshed_geometry_envelope,
     )
     from app.ai.response_projection import project_api_response_for_role, resolve_audience_for_user
@@ -2105,6 +2116,13 @@ async def refresh_learning_history_entry(
         return {
             "status": "skipped",
             "reason": "MISSING_ORIGINAL_INPUT",
+            "item": _history_public(row, audience=audience, refresh_meta=meta),
+        }
+
+    if not solved_here_before(caller.db, prompt):
+        return {
+            "status": "preserved_legacy",
+            "reason": "NOT_SOLVED_BEFORE",
             "item": _history_public(row, audience=audience, refresh_meta=meta),
         }
 
