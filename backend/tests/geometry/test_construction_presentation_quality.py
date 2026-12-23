@@ -2308,6 +2308,19 @@ def test_the_question_keeps_its_own_spelling(question: str, kept: str, rewritten
         assert kept in said and rewritten not in said, said
 
 
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+def test_the_three_perpendiculars_close_the_distance_to_a_line(names: str) -> None:
+    """AK ⊥ (SCD) and KH ⊥ SC say why AH ⊥ SC; "the perpendicular gives the distance" does not."""
+    ren = str.maketrans("SABCD", names)
+    plans = _ask(names, _SQUARE_PYRAMID, "Tính khoảng cách từ A đến đường thẳng SC.")
+    closing = [st for steps in plans for st in steps if st["learner_text"].startswith("Nối ") and "⊥" in st["learner_text"]]
+    assert len(closing) == 1, plans
+    said = closing[0]["pedagogical_subtitle"]
+    foot, helper = closing[0]["learner_text"].split()[1][-1], said.split(" ⊥ ")[1][1]
+    a, line = "A".translate(ren), "SC".translate(ren)
+    assert said == f"{line} ⊥ {a}{helper} và {line} ⊥ {helper}{foot} nên {line} ⊥ ({a}{helper}{foot}), do đó {a}{foot} ⊥ {line}."
+
+
 def test_the_helper_point_on_a_parallel_line_is_one_point_not_two() -> None:
     """"E trên d sao cho BE = SC" fits two points; a parallelogram fits one."""
     said = [st["learner_text"] for steps in _ask("SABCD", _SQUARE_PYRAMID, "Tính góc giữa hai đường thẳng SC và BD.") for st in steps]

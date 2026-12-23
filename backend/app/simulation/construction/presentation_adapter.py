@@ -3584,6 +3584,27 @@ def _derive_step_pedagogical_metadata(
             "Đường thẳng đi qua điểm và vuông góc mặt phẳng cho trước xác định duy nhất hình chiếu vuông góc; mọi đường nằm trong mặt phẳng và đi qua hình chiếu đều vuông góc với đoạn hạ này.",
         )
     if op_id == "op.project_point_to_line":
+        def projection(n: Any) -> tuple[str, str, str]:
+            ins = (n.geometry_context or {}).get("inputs") or {}
+            foot = next((o for o in n.object_refs if o != ins.get("point") and o in proof_graph.objects and proof_graph.objects[o].object_kind == "point3"), "")
+            return str(ins.get("point") or ""), str(ins.get("line") or ins.get("plane") or ""), foot
+
+        # Three perpendiculars: AK ⊥ (SCD) and KH ⊥ SC were drawn before, so SC ⊥ (AKH) and AH ⊥ SC.
+        a, line, h = projection(parent_node)
+        ln = proof_graph.objects[line].exact_value if line in proof_graph.objects else None
+        for n in proof_graph.nodes if h and isinstance(ln, E.Line3) else ():
+            if n.producing_operation_id != "op.project_point_to_plane" or projection(n)[0] != a:
+                continue
+            _a, plane, k = projection(n)
+            pl = proof_graph.objects[plane].exact_value
+            if k and pl.signed_eval(ln.point) == 0 == pl.signed_eval(ln.point + ln.direction) and any(
+                m.producing_operation_id == op_id and projection(m) == (k, line, h) for m in proof_graph.nodes
+            ):
+                a_s, k_s, h_s, ln_s = (_norm_disp(x, all_names) for x in (a, k, h, line))
+                return (
+                    f"{ln_s} ⊥ {a_s}{k_s} và {ln_s} ⊥ {k_s}{h_s} nên {ln_s} ⊥ ({a_s}{k_s}{h_s}), do đó {a_s}{h_s} ⊥ {ln_s}.",
+                    f"Vì {a_s}{k_s} vuông góc với mặt phẳng chứa {ln_s} nên {a_s}{k_s} ⊥ {ln_s}; theo định lí ba đường vuông góc, {k_s}{h_s} ⊥ {ln_s} kéo theo {a_s}{h_s} ⊥ {ln_s}.",
+                )
         return (
             "Đoạn vuông góc hạ tới đường thẳng xác định chân hình chiếu và khoảng cách ngắn nhất.",
             "Vì trong mặt phẳng chứa điểm và đường thẳng đã cho luôn tồn tại duy nhất một đường vuông góc kẻ từ điểm đó nên đoạn hạ là khoảng cách ngắn nhất.",
