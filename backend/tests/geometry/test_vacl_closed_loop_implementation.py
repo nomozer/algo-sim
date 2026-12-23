@@ -1305,6 +1305,19 @@ def test_d1_d2_d3_lifecycle_pinning_cache_identity_and_all_9_rollbacks(tmp_path:
         p1 = reg.promote_candidate(candidate_entry_id="cand_d", expected_parent_generation=1, eval_receipt={"promote_eligible": True}, promotion_token="tok_d", caller_role="vacl_orchestrator")
         p2 = reg.promote_candidate(candidate_entry_id="cand_d", expected_parent_generation=1, eval_receipt={"promote_eligible": True}, promotion_token="tok_d", caller_role="vacl_orchestrator")
         assert p1["promoted"] is True and p2["idempotent_replay"] is True
+        # Two generations later nothing points at cand_d any more, but the active model was trained from it.
+        parent, gen = "cand_d", 2
+        for name in ("cand_e", "cand_f"):
+            art["model_version"], art["weights"]["w"][0] = name, float(art["weights"]["w"][0]) + 0.05
+            art["weights_sha256"] = P.weights_payload_sha256(art)
+            child_p = tmp_path / f"{name}.json"
+            child_p.write_text(json.dumps(art), encoding="utf-8")
+            reg.register_candidate(entry_id=name, artifact_path=child_p, parent_entry_id=parent)
+            reg.start_shadow_and_canary(candidate_entry_id=name, shadow_min_sessions=1, canary_duration_s=0.0)
+            reg.record_shadow_and_check_canary(sessions_delta=1, parity_ok=True)
+            reg.promote_candidate(candidate_entry_id=name, expected_parent_generation=gen, eval_receipt={"promote_eligible": True}, promotion_token=f"tok_{name}", caller_role="vacl_orchestrator")
+            parent, gen = name, gen + 1
+        assert reg.can_delete_artifact(cand_p) is False
         assert pin.generation == 1 and pin.weights_sha256 == FROZEN_REL98_WEIGHTS_SHA256
 
     with pytest.raises(RuntimeError, match="STALE_GENERATION"):

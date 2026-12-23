@@ -605,6 +605,9 @@ class IsolatedModelRegistry:
             for pin in self._active_pins.values():
                 if str(Path(pin["artifact_path"]).resolve()) == target:
                     return False
+        # A withdrawn lesson is looked up in every ancestor's file; a missing one counts as withdrawn and rolls back.
+        if any(str(Path(e["artifact_path"]).resolve()) == target for e in self.active_lineage()):
+            return False
         with self._connect() as conn:
             st = dict(conn.execute("SELECT * FROM registry_state WHERE id = 1").fetchone())
             protected_ids = {x for x in (st["research_baseline_entry_id"], st["active_entry_id"], st.get("previous_qualified_entry_id"), st.get("shadow_entry_id")) if x}
