@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import advancedSamplesRaw from "../../../data/advanced-geometry-samples.json";
 import geometrySamplesRaw from "../../../data/geometry-samples.json";
 import {
-  attachHybridViewToScene, certifiedCuttingPlaneDistanceGivens, formatValueWithSymbolicUnit,
+  attachHybridViewToScene, certifiedCuttingPlaneDistanceGivens, certifiedHybridGivenDimensions, formatValueWithSymbolicUnit,
   ghiChuGiaTriDung, phanTichToanHocCuaCanh, registerExactSceneOrigin, registerExplorationOriginScene,
   resolveSceneLengthUnit, type Scene3D,
 } from "./scene3d-model";
@@ -896,6 +896,31 @@ describe("số đo đề cho: một nguồn cho thanh bên và hình, không bi�
     );
     expect(onCanvas(sc, 6)).toContain("d(OO', (α)) = 2");
     expect(givenQuantitiesSummary(sc, 6).filter((g) => g.text.includes("(α)")).map((g) => `${g.text}|${g.status}`)).toEqual(["d(OO', (α)) = 2|on_canvas"]);
+  });
+
+  it("\"chiều cao bằng 4\" chỉ ghi trên đường cao, không ghi trên đường vuông góc do Planner dựng trước đó", () => {
+    const seg = (id: string, a: string, b: string, extra: Record<string, unknown>) =>
+      ({ id, label: id, notation: id, type: "segment3", render: "segment", origin: "derived", producer: null, depends: [a, b], endpoint_ids: [a, b], ...extra });
+    const scene = (altitude: Record<string, unknown> | null): Scene3D => {
+      const sc = {
+        free_objects: [],
+        objects: [
+          P("A", ["0", "0", "0"]), P("M", ["3", "3", "0"]), P("O", ["2", "2", "0"]), P("S", ["2", "2", "4"]),
+          { id: "chop", label: "S.ABC", type: "solid", render: "mesh", origin: "given", producer: null, depends: [], vertices: [], faces: [] },
+          seg("AM", "A", "M", { perpendicular_witness: { from: "A", foot_id: "M", rule: "dynamic_planner_orthogonal_projection" } }),
+          ...(altitude ? [seg("SO", "S", "O", altitude)] : []),
+        ],
+        events: [],
+      } as unknown as Scene3D;
+      attachHybridViewToScene(sc, {
+        source_provenance: [{ id: "h", fn: "height", verified: true, args: { value: "4" }, quotes: ["chiều cao bằng 4"] }],
+      } as Parameters<typeof attachHybridViewToScene>[1]);
+      return sc;
+    };
+    const given = (sc: Scene3D) => certifiedHybridGivenDimensions(sc).map((g) => `${g.notation} = ${g.valueDisplay}`);
+    expect(given(scene({ formation_roles: ["CONSTRUCT_HEIGHT"] }))).toEqual(["SO = 4"]);
+    expect(given(scene({ perpendicular_witness: { from: "S", foot_id: "O", rule: "given_solid_altitude" } }))).toEqual(["SO = 4"]);
+    expect(given(scene(null))).toEqual(["h = 4"]);
   });
 
   it("22 bài thư viện: nhãn dữ kiện đã lên hình thì còn trên hình tới bước cuối", () => {

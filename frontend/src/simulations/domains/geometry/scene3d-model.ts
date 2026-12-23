@@ -4183,7 +4183,6 @@ export function certifiedHybridGivenDimensions(
             (o.formation_roles ?? []).includes("CONSTRUCT_HEIGHT")
             || o.perpendicular_witness?.rule === "given_solid_altitude"
             || o.perpendicular_witness?.rule === "given_prism_altitude"
-            || o.perpendicular_witness?.rule === "dynamic_planner_orthogonal_projection"
           ),
       );
       if (altSeg && altSeg.endpoint_ids?.length === 2) {
