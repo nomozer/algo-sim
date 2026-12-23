@@ -13,7 +13,7 @@ from copy import deepcopy
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app import main as main_module
 from app.ai import hybrid_offline as H
@@ -203,12 +203,14 @@ def test_a_stored_row_that_is_not_a_served_response_is_a_miss_and_is_replaced(en
     assert _post(raw["problem_text"]).headers["x-algosim-cache"] == "hit"
 
 
-def test_a_concurrent_writer_conflict_still_returns_the_verified_result(env, monkeypatch):
+@pytest.mark.parametrize("failure", [IntegrityError("INSERT", {}, Exception("UNIQUE constraint failed")),
+                                     OperationalError("INSERT", {}, Exception("database is locked"))])
+def test_a_failed_cache_write_still_returns_the_verified_result(env, monkeypatch, failure):
     raw, _ = env
     real_commit = main_module._store_route_d
 
     def racing(*a, **k):
-        raise IntegrityError("INSERT", {}, Exception("UNIQUE constraint failed"))
+        raise failure
 
     monkeypatch.setattr(main_module, "_store_route_d", racing)
     r = _post(raw["problem_text"])

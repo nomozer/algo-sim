@@ -59,7 +59,7 @@ def test_sqlite_engine_kwargs_has_no_pool_options(monkeypatch):
     monkeypatch.setattr(db, "IS_SQLITE", True)
     kwargs = db._engine_kwargs()
 
-    assert kwargs == {"connect_args": {"check_same_thread": False}}
+    assert kwargs == {"connect_args": {"check_same_thread": False, "timeout": 30}}
     for pg_only in ("pool_pre_ping", "pool_recycle", "pool_size", "max_overflow"):
         assert pg_only not in kwargs
 

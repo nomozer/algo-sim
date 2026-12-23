@@ -25,7 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.persistence.db import (
     SessionLocal,
@@ -2054,7 +2054,7 @@ async def _analyze_hybrid_route(
                             _store_route_d(session, plan.cache_key, text, response)
                             bump_metric(session, "compose_new_count")
                             session.commit()
-                        except IntegrityError:
+                        except (IntegrityError, OperationalError):  # the answer is already verified: a missed cache write must not lose it
                             session.rollback()
                 return ("served", response, None)
             return ("refused", response, None)

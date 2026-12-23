@@ -80,7 +80,7 @@ def _engine_kwargs() -> dict:
     Chỉnh được qua biến môi trường để tinh chỉnh lúc deploy mà không sửa code.
     """
     if IS_SQLITE:
-        return {"connect_args": {"check_same_thread": False}}
+        return {"connect_args": {"check_same_thread": False, "timeout": 30}}  # one writer at a time: wait for it, 5 s is too short
     return {
         "pool_pre_ping": True,
         "pool_recycle": int(os.getenv("DB_POOL_RECYCLE", "1800")),
