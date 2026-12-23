@@ -39,11 +39,6 @@ from app.simulation.construction.vacl.edit_bridge import (  # noqa: E402
     build_edit_context_from_plan_result,
     inspect_step_editability,
 )
-from app.simulation.construction.vacl.orchestrator import (  # noqa: E402
-    PROPOSED_PRODUCTION_POLICY,
-    TEST_SCHEDULER_POLICY,
-    AutonomousTrainingOrchestrator,
-)
 from app.simulation.construction.vacl.preference_bridge import (  # noqa: E402
     REL98_COLS,
     extract_98d_preference_samples,
@@ -64,6 +59,14 @@ from app.simulation.construction.vacl.schema import (  # noqa: E402
 from app.simulation.construction.vacl.trainer import train_continual_rel98_candidate  # noqa: E402
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
 from tests.conftest_classroom import TEST_PASSWORD, api, login, new_client, register  # noqa: E402, F401
+from tests.teacher_corrections import (  # noqa: E402
+    CORRECTIONS,
+    LIVE_PROBLEM,
+    SHARED_FOOT_PROBLEM,
+    correction,
+    served_plan_context as _served_plan_context,
+    teacher_edits,
+)
 
 
 def _editable_step_ids(ctx: Any) -> list[str]:
@@ -190,17 +193,7 @@ def test_a1_step0_guard_and_b7b_corrective_edit_recomputes_goals_and_student_saf
     assert out0.verified_record.diagnostic_code == "INITIAL_STEP_NOT_EDITABLE"
     assert out0.eligibility_receipt.eligible is False
 
-    ed01 = _first_editable_step_id(ctx01)
-    out1 = apply_verified_b7b_step_edit(
-        ctx01,
-        step_id=ed01,
-        edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
-        actor_role="teacher",
-        actor_id="t_a1",
-        revision_id="rev-1",
-        training_permission=True,
-        method_cost_comparison="strict_better",
-    )
+    _, out1 = correction(0)
     assert out1.verified_record.classification == "VERIFIED_CORRECTION"
     assert out1.verified_record.l0_l4_passed is True
     assert out1.verified_record.downstream_verified is True
@@ -222,7 +215,6 @@ def test_a1b_edit_naming_a_plane_without_exact_value_fails_closed(vacl_fixtures:
         actor_id="t_a1b",
         revision_id="rev-1",
         training_permission=True,
-        method_cost_comparison="strict_better",
     )
     assert out.verified_record is not None
     assert out.verified_record.classification in {"VERIFIED_CORRECTION", "VERIFIED_INVALID", "VERIFICATION_INCONCLUSIVE"}
@@ -262,7 +254,6 @@ def test_a3_equivalent_invalid_and_non_model2_attributions(vacl_fixtures: dict[s
         actor_id="t_a3",
         revision_id="rev-1",
         training_permission=True,
-        method_cost_comparison="equivalent",
     )
     assert eq_out.verified_record.classification == "VERIFIED_EQUIVALENT_ALTERNATIVE"
     eq_ext = extract_98d_preference_samples(ctx01, eq_out)
@@ -392,7 +383,7 @@ def test_b1_client_forgery_hmac_tamper_and_stale_revision(tmp_path: Path, vacl_f
     curator = VACLCuratorStore(tmp_path / "curator_hmac.sqlite3")
     valid = apply_verified_b7b_step_edit(
         ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
-        actor_role="teacher", actor_id="t_ok", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better",
+        actor_role="teacher", actor_id="t_ok", revision_id="rev-1", training_permission=True,
     )
     from dataclasses import replace as _dc_replace
     tampered_vr = _dc_replace(valid.verified_record, server_receipt_sig="0" * 64)
@@ -470,8 +461,7 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
         max_source_share_in_snapshot=0.50,
     )
 
-    ed01 = _first_editable_step_id(ctx01)
-    out1 = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t1", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better")
+    ctx01, out1 = correction(0)
     ext1 = extract_98d_preference_samples(ctx01, out1)
     assert len(ext1["preference_samples"]) >= 1
     ing1 = curator.ingest_feedback_and_samples(raw_event=out1.raw_event, verified_record=out1.verified_record, eligibility_receipt=out1.eligibility_receipt, preference_samples=ext1["preference_samples"], problem_text=ctx01.problem_text)
@@ -490,7 +480,7 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
     d_inv["preferred_features_v5_161"], d_inv["comparison_features_v5_161"] = ps.comparison_features_v5_161, ps.preferred_features_v5_161
     for fk in ("feature_names", "preferred_features_98", "comparison_features_98", "preferred_features_v5_161", "comparison_features_v5_161"):
         d_inv[fk] = tuple(d_inv[fk])
-    out_other = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_conflict", revision_id="rev-1", training_permission=True, method_cost_comparison="non_preferred")
+    _, out_other = correction(0, actor_id="t_conflict")
     d_inv["feedback_id"] = out_other.raw_event.feedback_id
     ing_conf = curator.ingest_feedback_and_samples(raw_event=out_other.raw_event, verified_record=out_other.verified_record, eligibility_receipt=out_other.eligibility_receipt, preference_samples=[PreferenceSampleRecord(**d_inv)], problem_text=ctx01.problem_text)
     assert ing_conf["curation_status"] == "CONFLICT_QUARANTINED"
@@ -506,6 +496,7 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
     assert curator.is_protected_problem(problem_id="new_id", problem_text=h69_txt, problem_group_key="g") == "PROTECTED_HOLDOUT_TEXT_HASH"
 
     # PII & missing permission
+    ctx01, ed01 = vacl_fixtures["ctx01"], _first_editable_step_id(vacl_fixtures["ctx01"])
     pii_out = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_pii", revision_id="rev-1", training_permission=True, client_payload={"email": "a@b.vn"})
     assert pii_out.verified_record.diagnostic_code == "PII_DETECTED"
     perm_out = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_noperm", revision_id="rev-1", training_permission=False)
@@ -519,12 +510,6 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
 MIDPOINT_AB = "Xác định trung điểm H của AB, dựng mặt phẳng (α) đi qua H và vuông góc với AB."
 MIDPOINT_AB_REPHRASED = "Gọi M là trung điểm của đoạn thẳng AB, dựng mặt phẳng (α) qua M vuông góc AB."
 MIDPOINT_CD = "Xác định trung điểm K của CD, dựng mặt phẳng (α) đi qua K và vuông góc với AB."
-
-LIVE_PROBLEM = (
-    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 6, SA vuông góc với (ABCD) và SA = 8. "
-    "Gọi (S) là mặt cầu ngoại tiếp hình chóp S.ABCD. Tính thể tích khối cầu (S)."
-)
-
 
 @pytest.fixture()
 def live_runtime(tmp_path: Path, monkeypatch):
@@ -613,20 +598,6 @@ def test_refused_and_withdrawn_edits_leave_the_daily_limit_alone_until_the_abuse
     assert _submit_live(live_runtime, teacher="t1", before=base, after=MIDPOINT_AB, validation_passed=False)["reason"] == "RATE_LIMIT_EXCEEDED"
 
 
-def _served_plan_context(problem_text: str, plan_index: int = 0) -> Any:
-    """The edit context of one plan the product serves for a problem."""
-    from app.ai.local_geometry_parser import parse_geometry_problem_locally
-    from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input
-
-    bridged = bridge_verified_facts_to_construction_input(
-        case_id="served", problem_text=problem_text, raw_facts_payload=parse_geometry_problem_locally(problem_text).payload)
-    planned = DynamicConstructionPlanner(mode="v2").plan(
-        frame=bridged.frame, goal_specs=bridged.goal_specs, budget=SearchBudget(max_plans=3))
-    return build_edit_context_from_plan_result(
-        problem_id="served", problem_text=problem_text, structural_family="pyramid",
-        frame=bridged.frame, goal_specs=bridged.goal_specs, plan_result=replace(planned, plans=(planned.plans[plan_index],)))
-
-
 def _edit_on_both_paths(ctx: Any, target_id: str, edited: str) -> tuple[Any, Any]:
     """The live editor's result (or its refusal) and the B7b outcome for the same edit."""
     from app.ai.step_edit_route import execute_step_edit
@@ -677,6 +648,33 @@ def test_another_helper_point_with_the_same_result_is_a_valid_method_on_both_pat
     assert extract_98d_preference_samples(ctx, outcome)["preference_samples"]
 
 
+BLACK_BOX_FOOT_PROBLEM = (
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với (ABCD) và SA = 4. "
+    "Tính khoảng cách từ C đến mặt phẳng (SBD).")
+
+
+@pytest.mark.parametrize("problem, plan_index, target_id, edited, learned, reason", [
+    # The teacher chooses SB although SC gives a shorter plan: the choice is learned, the shorter plan is not held against it
+    (*CORRECTIONS[0], {("op.midpoint_segment(a=S,b=B)", "op.midpoint_segment(a=S,b=A)")}, None),
+    # A missing step: the foot on BC comes before the foot on the plane
+    (*CORRECTIONS[1], {("op.project_point_to_line(line=ln_B_C,point=A)", "op.project_point_to_plane(plane=mat_SBC,point=A)")}, None),
+    # The planner has no such move here: a gap of the planner, not a ranking mistake of Model 2
+    (LIVE_PROBLEM, 1, "O_base", "Lấy O là trung điểm của AC; lấy K là trung điểm của BC", set(), "PLANNER_ADMISSION_GAP"),
+    (BLACK_BOX_FOOT_PROBLEM, 0, "mp_target", "Lấy O là trung điểm của BD; dựng mặt phẳng (SBD)", set(), "PLANNER_ADMISSION_GAP"),
+    # A redundant step: the goal is reached from the same state without it
+    (LIVE_PROBLEM, 1, "M_S_A", "Bỏ bước này", {("op.midpoint_segment(a=S,b=C)", "op.midpoint_segment(a=S,b=A)")}, None),
+    # Every continuation still needs the step, or builds the same foot in another way: the report teaches nothing
+    (SHARED_FOOT_PROBLEM, 0, "H_A", "Bỏ bước này", set(), "STEP_STILL_NEEDED_FOR_THE_GOAL"),
+    (BLACK_BOX_FOOT_PROBLEM, 0, "mp_target", "Bỏ bước này", set(), "STEP_STILL_NEEDED_FOR_THE_GOAL"),
+])
+def test_model2_learns_what_the_teacher_meant_and_nothing_else(problem, plan_index, target_id, edited, learned, reason):
+    ctx = _served_plan_context(problem, plan_index)
+    outcome = teacher_edits(ctx, target_id, edited)
+    found = extract_98d_preference_samples(ctx, outcome)
+    pairs = {(s.preferred_action_id, s.comparison_action_id) for s in found["preference_samples"]}
+    assert (pairs, found["excluded_reason"]) == (learned, reason), outcome.verified_record.diagnostic_code
+
+
 @pytest.mark.parametrize("problem_text, semantic_class", [
     (LIVE_PROBLEM, "METHOD_EQUIVALENT_VALID"),
     (LIVE_PROBLEM.replace("Tính thể tích", "Mặt cầu (S) cắt đáy theo một đường tròn. Tính thể tích"), "METHOD_EQUIVALENT_VALID"),
@@ -712,6 +710,39 @@ def test_a_live_edit_reaches_training_and_only_through_the_server(live_runtime):
     samples = live_runtime.curator.list_eligible_samples()
     assert samples and {len(s.preferred_features_98) for s in samples} == {98}
     assert {s.source_actor_digest for s in samples} == {source_actor_digest("teacher", "t1")}
+
+
+@pytest.mark.parametrize("error_code, classification, negative", [
+    ("UNSUPPORTED_STEP_SYNTAX", "UNSUPPORTED_CONTRACT", False),   # the editor cannot read it; its mathematics is unknown
+    ("DOWNSTREAM_CIRCUMSCRIBED_SPHERE_BROKEN", "VERIFIED_INVALID", True),
+])
+def test_only_a_proven_mistake_is_kept_as_wrong_mathematics(live_runtime, error_code, classification, negative):
+    sent = _submit_model2_step_edit(
+        live_runtime, after="Lấy M là trung điểm của đoạn CD", validation_passed=False,
+        edit_semantic_class="GEOMETRICALLY_INVALID_REFUSED", error_code=error_code)
+    assert (sent["classification"], sent["negative_fixture_recorded"], sent["ingested"]) == (classification, negative, False)
+    assert sent["recorded_for_diagnostics"] is True
+    assert live_runtime.extract_pending_live_samples() == {"extracted": 0, "diagnostic_only": 0}
+
+
+def test_a_candidate_is_judged_on_problem_structures_it_was_not_taught(live_runtime):
+    from app.simulation.construction.vacl.evaluator import PreregisteredEvaluationPolicy
+
+    for index in range(len(CORRECTIONS)):
+        ctx, out = correction(index, actor_id=f"t{index}")
+        live_runtime.curator.ingest_feedback_and_samples(
+            raw_event=out.raw_event, verified_record=out.verified_record, eligibility_receipt=out.eligibility_receipt,
+            preference_samples=extract_98d_preference_samples(ctx, out)["preference_samples"], problem_text=ctx.problem_text)
+    cycle = live_runtime.run_improvement_cycle()
+    ranking, gates = cycle["eval_receipt"]["preference_ranking_eval"], cycle["eval_receipt"]["learning_gates"]
+    # Four structures teach, the fifth judges: the champion ranks the teacher's way last there, the candidate first
+    assert (ranking["champion"]["groups"], ranking["champion"]["pair_acc"], ranking["candidate"]["pair_acc"]) == (1, 0.0, 1.0)
+    assert cycle["train_receipt"]["feedback_samples_count"] == len(CORRECTIONS) - 1
+    # One structure is no evidence yet, so the champion stays; enough of them would count
+    assert gates["L1_meaningful_gain_on_independent_eval"] is False
+    judged = live_runtime.run_improvement_cycle(eval_policy=PreregisteredEvaluationPolicy(min_pref_groups=1))
+    assert judged["eval_receipt"]["decision"] == "PROMOTE_ELIGIBLE", judged["eval_receipt"]["rejection_reason"]
+    assert judged["promoted_in_isolated_registry"] is False  # only an administrator promotes
 
 
 def test_pending_live_edits_survive_a_restart_and_withdrawal_removes_them(live_runtime):
@@ -897,16 +928,31 @@ def live_api(api, monkeypatch, tmp_path):  # noqa: F811
 
     session = f"vacl-{tmp_path.name}"  # the router remembers cancelled requests of a session in memory
 
-    def edit(text: str, request_id: str) -> dict[str, Any]:
+    def edit(text: str, request_id: str, status: int = 200) -> dict[str, Any]:
         sent = teacher.post("/api/simulation/steps/edit", json={
             "session_id": session, "problem_key": "live", "step_id": "M_S_A", "step_index": 5, "client_request_id": request_id,
             "previous_instruction": "Lấy M là trung điểm của đoạn SA.", "edited_instruction": text, "target_ids": ["M_S_A"],
             "problem_text": LIVE_PROBLEM, "scene3d": _served_plan_context(LIVE_PROBLEM, 1).scene3d})
-        assert sent.status_code == 200, sent.text
+        assert sent.status_code == status, sent.text
         return sent.json()
 
     yield SimpleNamespace(teacher=teacher, admin=admin, teacher_id=who.json()["user"]["id"], session=session, edit=edit)
     reset_vacl_runtime_cache()
+
+
+def test_a_report_of_a_redundant_step_is_learned_until_it_is_rejected(live_api):
+    from app.simulation.construction.vacl.runtime import get_vacl_runtime
+
+    sent = live_api.edit("Bỏ bước này", "r1", status=422)["vacl_ingestion"]
+    assert (sent["classification"], sent["training_extraction"]) == ("REDUNDANT_STEP_REPORT", "PENDING")
+    cycle = live_api.admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 1})
+    assert cycle.status_code == 200, cycle.text
+    assert cycle.json()["eligible_feedback_ids"] == [sent["feedback_id"]]
+    assert {s.pair_evidence_kind for s in get_vacl_runtime().curator.list_eligible_samples()} == {"VERIFIED_STEP_NOT_NEEDED"}
+
+    assert live_api.admin.post(f"/api/simulation/feedback/{sent['feedback_id']}/approve", json={"approved": False}).status_code == 200
+    cycle = live_api.admin.post("/api/simulation/vacl/cycles/run", json={"epochs": 1})
+    assert (cycle.status_code, cycle.json()["detail"]) == (422, "NO_ELIGIBLE_PREFERENCE_SAMPLES")
 
 
 def test_an_edit_replaced_while_its_model_is_evaluated_is_not_promoted(live_api, monkeypatch):
@@ -1032,17 +1078,11 @@ def test_a_live_edit_on_a_protected_problem_text_writes_nothing(live_runtime):
 # Group C: 98D Preference Bridge, Continual Trainer & Orchestrator Recovery
 # ---------------------------------------------------------------------------
 
-def test_c1_multistep_state_recovery_and_98d_feature_bridge(vacl_fixtures: dict[str, Any]):
-    ctx46 = vacl_fixtures["ctx46"]
-    ed46 = _editable_step_id_for_target(ctx46, "H_M", fallback_idx=0)
-    out = apply_verified_b7b_step_edit(
-        ctx46, step_id=ed46, edited_instruction="Hạ hình chiếu vuông góc H của M lên (M'NQ)",
-        actor_role="teacher", actor_id="t_c1", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better",
-    )
-    ext = extract_98d_preference_samples(ctx46, out)
+def test_c1_multistep_state_recovery_and_98d_feature_bridge():
+    ext = extract_98d_preference_samples(*correction(0))  # the third move of its plan
     assert ext["state_recovered"] is True
     samples = ext["preference_samples"]
-    assert len(samples) >= 2
+    assert len(samples) == 1
     for s in samples:
         assert s.feature_schema == P.POLICY_FEATURE_SCHEMA_V5
         assert len(s.preferred_features_98) == 98
@@ -1050,21 +1090,13 @@ def test_c1_multistep_state_recovery_and_98d_feature_bridge(vacl_fixtures: dict[
         assert tuple(s.feature_names) == tuple(P.V5_RELATIONAL_FEATURE_NAMES)
 
 
-def test_c2_and_c3_continual_trainer_and_orchestrator_crash_recovery(tmp_path: Path, vacl_fixtures: dict[str, Any]):
-    assert TEST_SCHEDULER_POLICY.policy_role == "TEST_QUALIFICATION_POLICY"
-    assert PROPOSED_PRODUCTION_POLICY.policy_role == "PROPOSED_PRODUCTION_HYPOTHESIS"
-
+def test_continual_trainer_changes_weights_and_keeps_the_feature_schema(tmp_path: Path):
     curator = VACLCuratorStore(tmp_path / "c23_curator.sqlite3")
     reg = IsolatedModelRegistry(tmp_path / "c23_reg")
     reg.initialize_with_baseline(REL98_PATH)
 
-    specs = [
-        (vacl_fixtures["ctx01"], _first_editable_step_id(vacl_fixtures["ctx01"]), "Hạ hình chiếu vuông góc I của E lên (KFG)", "tc_1"),
-        (vacl_fixtures["ctx46"], _editable_step_id_for_target(vacl_fixtures["ctx46"], "H_M", fallback_idx=0), "Hạ hình chiếu vuông góc H của M lên (M'NQ)", "tc_2"),
-        (vacl_fixtures["ctx_s2"], _first_editable_step_id(vacl_fixtures["ctx_s2"]), "Hạ hình chiếu vuông góc H của A lên (SBC)", "tc_3"),
-    ]
-    for ctx, sid, instr, actor in specs:
-        out = apply_verified_b7b_step_edit(ctx, step_id=sid, edited_instruction=instr, actor_role="teacher", actor_id=actor, revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better")
+    for index in range(len(CORRECTIONS)):
+        ctx, out = correction(index, actor_id=f"tc_{index}")
         ext = extract_98d_preference_samples(ctx, out)
         res = curator.ingest_feedback_and_samples(raw_event=out.raw_event, verified_record=out.verified_record, eligibility_receipt=out.eligibility_receipt, preference_samples=ext["preference_samples"], problem_text=ctx.problem_text)
         assert res["accepted"] is True
@@ -1083,42 +1115,6 @@ def test_c2_and_c3_continual_trainer_and_orchestrator_crash_recovery(tmp_path: P
     assert tr_rcp.final_objective <= tr_rcp.initial_objective
     assert cand_pol.artifact["feature_schema"] == P.POLICY_FEATURE_SCHEMA_V5
     P.validate_policy_artifact(cand_pol.artifact)
-
-    # Orchestrator pause/resume, low disk, lease contention, & 3 crash points
-    clk = [1000.0]
-    from dataclasses import replace
-    fast_pol = replace(TEST_SCHEDULER_POLICY, min_unique_groups=2, min_distinct_families=2, epochs=2, max_replay_groups=0)
-    orch1 = AutonomousTrainingOrchestrator(work_dir=tmp_path / "orch", curator=curator, registry=reg, parent_artifact_path=REL98_PATH, policy=fast_pol, clock_fn=lambda: clk[0], worker_id="w1")
-    orch2 = AutonomousTrainingOrchestrator(work_dir=tmp_path / "orch", curator=curator, registry=reg, parent_artifact_path=REL98_PATH, policy=fast_pol, clock_fn=lambda: clk[0], worker_id="w2")
-
-    assert orch1.check_trigger_readiness(disk_override_gib=4.0)["should_trigger"] is False
-    orch1.pause()
-    assert orch1.check_trigger_readiness(disk_override_gib=50.0)["reason"] == "SCHEDULER_PAUSED"
-    orch1.resume()
-    assert orch1.check_trigger_readiness(disk_override_gib=50.0)["should_trigger"] is True
-
-    c_pre = orch1.run_tick(independent_items=[], regression_items=[], simulated_crash_stage="before_training")
-    assert c_pre["simulated_crash"] == "before_training"
-    assert orch2.acquire_lease(c_pre["job_id"]) is False  # expired yet
-    clk[0] += 60.0
-    rec_pre = orch2.recover_interrupted_jobs()
-    assert rec_pre[0]["recovered_state"] == "QUEUED"
-
-    c_art = orch1.run_tick(independent_items=[], regression_items=[], simulated_crash_stage="after_artifact_write")
-    assert c_art["simulated_crash"] == "after_artifact_write"
-    clk[0] += 60.0
-    rec_art = orch2.recover_interrupted_jobs()
-    assert rec_art[0]["recovered_state"] == "ARTIFACT_WRITTEN"
-
-    c_eval = orch2.run_tick(independent_items=[], regression_items=[], simulated_crash_stage="during_evaluation")
-    assert c_eval["simulated_crash"] == "during_evaluation"
-    clk[0] += 60.0
-    rec_eval = orch2.recover_interrupted_jobs()
-    assert rec_eval[0]["recovered_state"] == "ARTIFACT_WRITTEN"
-
-    done = orch2.run_tick(independent_items=[], regression_items=[])
-    assert done["tick_executed"] is True
-    assert done["candidate_entry_id"] == c_eval["candidate_entry_id"]
 
 
 # ---------------------------------------------------------------------------
@@ -1411,8 +1407,9 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             d_del = r_del.json()
             assert d_del["error_code"] == "MISSING_DEPENDENCY"
             assert len(d_del["details"].get("blocked_dependents") or ()) > 0
-            assert d_del["vacl_ingestion"]["classification"] == "VERIFIED_INVALID"
-            assert d_del["vacl_ingestion"]["ingested"] is False
+            # The scene stays as it is, but the teacher's opinion about the step is not a mathematical mistake
+            assert d_del["vacl_ingestion"]["classification"] == "REDUNDANT_STEP_REPORT"
+            assert d_del["vacl_ingestion"]["negative_fixture_recorded"] is False
 
             # --- Scenario 1: Teacher submits valid construction-step improvement -> verified & ingested into VACL ---
             sid_t1 = f"vacl-t1-{uuid.uuid4().hex[:8]}"
@@ -1522,7 +1519,7 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert d_prot["eligibility_status"] == "EXCLUDED_PROTECTED"
             assert svc.curator.eligible_pool_summary()["total_raw_events"] == raw_count_before_prot
 
-            # --- Scenario 8: Verified teacher B7b feedback (NO client method_cost_comparison) -> phrasing excluded, real edit yields 98D prefs ---
+            # --- Scenario 8: Verified teacher B7b feedback -> phrasing excluded, real edit yields 98D prefs ---
             b7b_text = (
                 "Cho hình chóp T.PQRU có đáy PQRU là hình vuông cạnh 6a, TP vuông góc với (PQRU) và TP = 8a. "
                 "Gọi (S) là mặt cầu ngoại tiếp hình chóp T.PQRU. Tính thể tích khối cầu (S)."
@@ -1548,7 +1545,7 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
                 "math_goals": [{"goal_id": "q1", "kind": "measurement", "goal_type": "volume", "target": {"solid": "sph"}, "solid_id": "sph", "quote": "Tính thể tích khối cầu (S)"}],
                 "described_points": [],
             }
-            # 8a. Pure phrasing-only B7b edit -> excluded from Model 2 preference training (no client strict_better bypass!)
+            # 8a. Pure phrasing-only B7b edit -> excluded from Model 2 preference training 
             r_b7b_phr = teacher2.post(
                 "/api/simulation/vacl/feedback/b7b-edit",
                 json={
@@ -1565,17 +1562,17 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert d_b7b_phr["preference_samples_extracted"] == 0
             assert d_b7b_phr["diagnostic_code"] == "PHRASING_ONLY_EQUIVALENT"
 
-            # 8b. A centre that is no longer equidistant is refused. Another helper on the best plan is valid, but every such
-            #     helper costs the same there, so it is kept as feedback and never turned into a forced preference.
+            # 8b. A centre that is no longer equidistant is refused. Another helper is learned because the teacher chose it,
+            #     even though both plans are equally long: the length of a plan is not what the teacher judged.
             from app.ai.local_geometry_parser import parse_geometry_problem_locally
 
-            equal_cost_text = (
+            equally_long_text = (
                 "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 6, SA vuông góc với (ABC) và SA = 8. "
                 "Gọi (S) là mặt cầu ngoại tiếp hình chóp S.ABC. Tính thể tích khối cầu (S).")
-            for text, facts, edited, classification, why_nothing_is_learned in (
-                (b7b_text, b7b_facts, "Xác định trung điểm I của TP", "VERIFIED_INVALID", "NEGATIVE_VALIDATION_ONLY_NOT_PREFERENCE_TRAINING"),
-                (equal_cost_text, parse_geometry_problem_locally(equal_cost_text).payload, "Lấy M là trung điểm của đoạn SB",
-                 "VERIFIED_CORRECTION", "ALL_CANDIDATES_COST_EQUIVALENT"),
+            for text, facts, edited, classification, learned, why_nothing_is_learned in (
+                (b7b_text, b7b_facts, "Xác định trung điểm I của TP", "VERIFIED_INVALID", 0, "NEGATIVE_VALIDATION_ONLY_NOT_PREFERENCE_TRAINING"),
+                (equally_long_text, parse_geometry_problem_locally(equally_long_text).payload, "Lấy M là trung điểm của đoạn SB",
+                 "VERIFIED_CORRECTION", 1, None),
             ):
                 r_b7b = teacher1.post(
                     "/api/simulation/vacl/feedback/b7b-edit",
@@ -1590,8 +1587,8 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
                 )
                 assert r_b7b.status_code == 200, r_b7b.text
                 d_b7b = r_b7b.json()
-                assert (d_b7b["accepted"], d_b7b["classification"], d_b7b["extraction_excluded_reason"]) == (
-                    False, classification, why_nothing_is_learned), d_b7b
+                assert (d_b7b["preference_samples_extracted"], d_b7b["classification"], d_b7b["extraction_excluded_reason"]) == (
+                    learned, classification, why_nothing_is_learned), d_b7b
 
             # 8c. A teacher edits a plan the product serves, through the ordinary editor -> queued, then extracted by the cycle
             live_text = LIVE_PROBLEM.replace("cạnh 6", "cạnh 4").replace("SA = 8", "SA = 6")
@@ -1639,12 +1636,12 @@ def test_f_end_to_end_controlled_vacl_eight_scenarios(tmp_path: Path, monkeypatc
             assert r_cyc.status_code == 200, r_cyc.text
             d_cyc = r_cyc.json()
             assert d_cyc["executed"] is True
-            assert d_cyc["eligible_feedback_ids"] == [d_live["feedback_id"]]
+            assert set(d_cyc["eligible_feedback_ids"]) == {d_b7b["feedback_id"], d_live["feedback_id"]}
             assert teacher2.get("/api/simulation/vacl/status").json()["feedback_intake"]["live_edits_awaiting_extraction"] == 0
             assert d_cyc["weights_changed"] is True
             assert d_cyc["train_receipt"]["weight_l2_diff_from_parent"] > 0.0
             assert d_cyc["shipped_runtime_champion_preserved"] is True
-            # Honest learning gate: 1 feedback problem does not pass strict independent gain gate -> REJECTED & champion stays stable!
+            # Honest learning gate: two feedback problems do not pass strict independent gain gate -> REJECTED & champion stays stable!
             assert d_cyc["eval_receipt"]["decision"] == "REJECTED"
             assert d_cyc["promoted_in_isolated_registry"] is False
             assert d_cyc["active_entry_id_after"] == "entry_research_baseline_rel98"

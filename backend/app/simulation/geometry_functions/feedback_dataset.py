@@ -167,6 +167,8 @@ def classify_edit_semantic_class(
     the problem does not define that helper.
     """
     passed = _is_verified_validation_and_execution(validation_result, execution_result)
+    if not passed and explicit_class == "REDUNDANT_OR_NON_MINIMAL_VALID":
+        return explicit_class, "PENDING_VERIFICATION", "INELIGIBLE"  # a report of a redundant step, which changes no scene
     if not passed:
         cls = explicit_class if explicit_class in EDIT_SEMANTIC_CLASSES else "GEOMETRICALLY_INVALID_REFUSED"
         return cls, "REJECTED", "INELIGIBLE"

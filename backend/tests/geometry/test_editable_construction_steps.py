@@ -50,6 +50,7 @@ from app.simulation.geometry_functions.feedback_dataset import (
 )
 from app.ai.step_edit_route import execute_step_edit
 from tests.step_edit_auth_helper import step_editor_auth_headers
+from tests.teacher_corrections import LIVE_PROBLEM, RIGHT_FOOT_PROBLEM, served_plan_context
 from app.simulation.geometry_functions.step_editor import (
     StepEditRefusal,
     build_construction_dependency_graph,
@@ -830,8 +831,8 @@ def _false_marks(scene: dict) -> list[str]:
                     bad.append(f"sign of {oid}: foot is not on {on['id']}")
             if part.get("foot_id") in at and at[part["foot_id"]] != foot:
                 bad.append(f"sign of {oid}: foot is not at {part['foot_id']}")
-            if marker and dot(vec(marker["u"]), vec(marker["v"])) != 0:
-                bad.append(f"sign of {oid}: arms are not perpendicular")
+            if marker and (dot(vec(marker["u"]), vec(marker["v"])) != 0 or not any(vec(marker["u"])) or not any(vec(marker["v"]))):
+                bad.append(f"sign of {oid}: arms are not two perpendicular directions")
             if marker and part.get("from") in at and minus(at[part["from"]], foot) != vec(marker["v"]):
                 bad.append(f"sign of {oid}: arm does not reach {part['from']}")
             if on is not None and on["type"] == "plane3":
@@ -906,6 +907,26 @@ def test_right_angle_signs_are_proved_again_after_an_edit(advanced_samples_by_id
         after = _edit(plan, oid, text)
         assert not _false_marks(after), text
         assert _find_obj(after, "ax_circ")["perpendicular_witness"] == _find_obj(plan, "ax_circ")["perpendicular_witness"]
+
+
+def test_what_a_teacher_adds_is_drawn_and_marked_like_the_rest_of_the_plan():
+    """An edited step stays one step: it draws every segment, right-angle sign and tick that its sentences prove."""
+    scene = served_plan_context(RIGHT_FOOT_PROBLEM).scene3d
+    after = _edit(scene, "H_A", "Hạ AK vuông góc với BC tại K; hạ AH vuông góc với (SBC) tại H")
+    height = next(o for o in after["objects"] if set(o.get("endpoint_ids") or ()) == {"A", "K"})
+    step = _drawn_at(after)["H_A"]
+    assert len(after["formation"]["steps"]) == len(scene["formation"]["steps"])
+    assert {"K", height["id"]} <= set(after["formation"]["steps"][step]["created_ids"])
+    sign = height["perpendicular_witness"]
+    assert (sign["from"], sign["foot_id"], sign["status"], sign["min_step"]) == ("A", "K", "PROVEN", step)
+    assert _find_obj(after, sign["on"])["type"] == "line3" and not _false_marks(after)
+
+    halved = _edit(scene, "H_A", "Lấy K là trung điểm của BC; hạ AH vuông góc với (SBC) tại H")
+    assert _tick_ends(halved, "K") == [{"B", "C"}] and not _false_marks(halved)
+
+    sphere = served_plan_context(LIVE_PROBLEM, 1).scene3d
+    more = _edit(sphere, "M_S_A", "Lấy K là trung điểm của BC; lấy M là trung điểm của đoạn SA")
+    assert {m["midpoint_id"]: m["tick_count"] for m in more["equal_segment_marks"]} == {"M_S_A": 1, "K": 2}  # SA ≠ BC
 
 
 def test_a_right_angle_sign_kept_by_the_foot_itself_moves_with_it(monkeypatch):
@@ -985,12 +1006,16 @@ def test_marks_keep_their_step_when_an_edit_adds_or_removes_steps(advanced_sampl
     assert len(fewer["formation"]["steps"]) < len(cone["formation"]["steps"]) and _tick_ends(fewer, "I")
     assert not _false_marks(fewer)
 
+    section = advanced_samples_by_id["chop-thiet-dien-ba-diem"]["envelope"]["scene3d"]
+    longer = _edit(section, "O", "Lấy K là trung điểm của AB; lấy O là trung điểm của AC")
+    assert len(longer["formation"]["steps"]) == len(section["formation"]["steps"]) + 1
+    assert all(_tick_ends(longer, mid) for mid in "KMNP") and not _false_marks(longer)
+
     plan = _route_d_plans(
         "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với (ABCD) và SA = 6. Gọi (S) là mặt cầu "
         "ngoại tiếp hình chóp S.ABCD. Tính thể tích khối cầu (S).", monkeypatch)[1]
     more = _edit(plan, "bis_S_A", "Xác định trung điểm K của SB, dựng mặt phẳng (α) đi qua K và vuông góc với SB.")
     before, after = _drawn_at(plan), _drawn_at(more)
-    assert len(more["formation"]["steps"]) != len(plan["formation"]["steps"])
     for obj in more["objects"]:
         sign, old = obj.get("perpendicular_witness"), (_find_obj(plan, obj["id"]) or {}).get("perpendicular_witness")
         if sign and old:

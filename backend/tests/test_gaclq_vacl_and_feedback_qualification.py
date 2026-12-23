@@ -30,6 +30,7 @@ for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "tests")):
 
 from scripts.eval_tools import benchmark_workloads as SR  # noqa: E402
 from step_edit_auth_helper import step_editor_auth_headers  # noqa: E402
+from tests.teacher_corrections import CORRECTIONS, correction  # noqa: E402
 from app import main as app_main  # noqa: E402
 from app.persistence.db import Base  # noqa: E402
 from app.simulation import step_edit_router  # noqa: E402
@@ -46,11 +47,6 @@ from app.simulation.construction.vacl.evaluator import (  # noqa: E402
     PreregisteredEvaluationPolicy,
     _verified_compact_box_premises,
     evaluate_champion_vs_challenger,
-)
-from app.simulation.construction.vacl.orchestrator import (  # noqa: E402
-    PROPOSED_PRODUCTION_POLICY,
-    TEST_SCHEDULER_POLICY,
-    AutonomousTrainingOrchestrator,
 )
 from app.simulation.construction.vacl.preference_bridge import extract_98d_preference_samples  # noqa: E402
 from app.simulation.construction.vacl.registry import IsolatedModelRegistry  # noqa: E402
@@ -224,7 +220,6 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
         actor_id="teacher_cat_a",
         revision_id="rev-1",
         training_permission=True,
-        method_cost_comparison=None,
     )
     assert out_bis.verified_record.l0_l4_passed is True
     assert out_bis.verified_record.downstream_verified is True
@@ -241,7 +236,6 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
             actor_id="teacher_cat_a",
             revision_id="rev-1",
             training_permission=True,
-            method_cost_comparison=None,
         )
         assert out_a.verified_record.l0_l4_passed is True
         assert out_a.verified_record.source_premises_preserved is True
@@ -278,7 +272,6 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
         actor_id="teacher_cat_b",
         revision_id="rev-1",
         training_permission=True,
-        method_cost_comparison=None,
     )
     assert out_b.verified_record.l0_l4_passed is True
     assert out_b.verified_record.source_premises_preserved is True
@@ -294,12 +287,12 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
     assert out_b.eligibility_receipt.preference_training_eligible is False
     ext_b = extract_98d_preference_samples(ctx01, out_b)
     assert ext_b["preference_samples"] == []
-    assert ext_b["excluded_reason"] in ("NOT_ELIGIBLE", "EQUIVALENT_ALTERNATIVE_NO_FORCED_PREFERENCE")
+    assert ext_b["excluded_reason"] == "EQUIVALENT_CONSTRUCTION_METHOD"
 
     # ------------------------------------------------------------------
     # Category (c): Alternative construction plan / corrective action proposal
     # ------------------------------------------------------------------
-    # (c1) Unforced (`method_cost_comparison=None`) alternative auxiliary step edit changing intermediate helper geometry while preserving premises & exact goal
+    # (c1) Alternative auxiliary step edit changing intermediate helper geometry while preserving premises & exact goal
     out_wrong_centre = apply_verified_b7b_step_edit(
         ctx44, step_id=_editable_step_ids(ctx44)[0], edited_instruction="Xác định trung điểm O của PQ", actor_role="teacher",
         actor_id="teacher_cat_c1", revision_id="rev-1", training_permission=True)
@@ -313,7 +306,6 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
         actor_id="teacher_cat_c1",
         revision_id="rev-1",
         training_permission=True,
-        method_cost_comparison=None,
     )
     assert out_c_unforced.verified_record.l0_l4_passed is True
     assert out_c_unforced.verified_record.source_premises_preserved is True
@@ -328,20 +320,9 @@ def test_gaclq_s11_five_edit_categories_end_to_end(tmp_path: Path, gaclq_vacl_fi
     assert out_c_unforced.eligibility_receipt.manual_admin_approval_required is False
 
     # (c2) Multi-candidate counterfactual search rollout verification producing 98D preference pairs
-    sid46 = _editable_step_for_target(ctx46, "H_M")
-    out_c_pref = apply_verified_b7b_step_edit(
-        ctx46,
-        step_id=sid46,
-        edited_instruction="Hạ hình chiếu vuông góc H của M lên (M'NQ)",
-        actor_role="teacher",
-        actor_id="teacher_cat_c2",
-        revision_id="rev-1",
-        training_permission=True,
-        method_cost_comparison="strict_better",
-    )
-    ext_c = extract_98d_preference_samples(ctx46, out_c_pref)
+    ext_c = extract_98d_preference_samples(*correction(1, actor_id="teacher_cat_c2"))
     assert ext_c["state_recovered"] is True
-    assert len(ext_c["preference_samples"]) >= 2
+    assert len(ext_c["preference_samples"]) == 1
     for ps in ext_c["preference_samples"]:
         assert len(ps.preferred_features_98) == 98
         assert len(ps.comparison_features_98) == 98
@@ -590,18 +571,9 @@ def test_gaclq_s11_downstream_reverification_pii_dedup_conflict_and_protected_se
     assert prot_out.eligibility_receipt.eligible is False
 
     # 4. Auto-verified ingestion (`manual_admin_approval_required=False`), duplicate suppression & mutual conflict quarantine
-    valid_t1 = apply_verified_b7b_step_edit(
-        ctx01,
-        step_id=sid01,
-        edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
-        actor_role="teacher",
-        actor_id="t_auto_1",
-        revision_id="rev-1",
-        training_permission=True,
-        method_cost_comparison="strict_better",
-    )
+    ctx_ok, valid_t1 = correction(0, actor_id="t_auto_1")
     assert valid_t1.eligibility_receipt.manual_admin_approval_required is False
-    ext_t1 = extract_98d_preference_samples(ctx01, valid_t1)
+    ext_t1 = extract_98d_preference_samples(ctx_ok, valid_t1)
     assert len(ext_t1["preference_samples"]) >= 1
 
     ing_ok = curator.ingest_feedback_and_samples(
@@ -609,7 +581,7 @@ def test_gaclq_s11_downstream_reverification_pii_dedup_conflict_and_protected_se
         verified_record=valid_t1.verified_record,
         eligibility_receipt=valid_t1.eligibility_receipt,
         preference_samples=ext_t1["preference_samples"],
-        problem_text=ctx01.problem_text,
+        problem_text=ctx_ok.problem_text,
     )
     assert ing_ok["accepted"] is True
 
@@ -619,7 +591,7 @@ def test_gaclq_s11_downstream_reverification_pii_dedup_conflict_and_protected_se
         verified_record=valid_t1.verified_record,
         eligibility_receipt=valid_t1.eligibility_receipt,
         preference_samples=ext_t1["preference_samples"],
-        problem_text=ctx01.problem_text,
+        problem_text=ctx_ok.problem_text,
     )
     assert ing_dup["accepted"] is False and ing_dup["curation_status"] == "DUPLICATE_FEEDBACK"
 
@@ -632,23 +604,14 @@ def test_gaclq_s11_downstream_reverification_pii_dedup_conflict_and_protected_se
     rev_dict["preferred_features_v5_161"], rev_dict["comparison_features_v5_161"] = ps0.comparison_features_v5_161, ps0.preferred_features_v5_161
     for tk in ("feature_names", "preferred_features_98", "comparison_features_98", "preferred_features_v5_161", "comparison_features_v5_161"):
         rev_dict[tk] = tuple(rev_dict[tk])
-    valid_t2 = apply_verified_b7b_step_edit(
-        ctx01,
-        step_id=sid01,
-        edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
-        actor_role="admin",
-        actor_id="a_conflict_2",
-        revision_id="rev-1",
-        training_permission=True,
-        method_cost_comparison="non_preferred",
-    )
+    _, valid_t2 = correction(0, actor_role="admin", actor_id="a_conflict_2")
     rev_dict["feedback_id"] = valid_t2.raw_event.feedback_id
     ing_conf = curator.ingest_feedback_and_samples(
         raw_event=valid_t2.raw_event,
         verified_record=valid_t2.verified_record,
         eligibility_receipt=valid_t2.eligibility_receipt,
         preference_samples=[PreferenceSampleRecord(**rev_dict)],
-        problem_text=ctx01.problem_text,
+        problem_text=ctx_ok.problem_text,
     )
     assert ing_conf["accepted"] is False and ing_conf["curation_status"] == "CONFLICT_QUARANTINED"
 
@@ -682,22 +645,8 @@ def test_gaclq_s12_s13_precondition_gate_five_states_and_frozen_invariants(
     reg.initialize_with_baseline(REL98_PATH)
 
     # Ingest 3 isolated fixture groups into temp curator (< PROPOSED_PRODUCTION_POLICY min_unique_groups=25, min_distinct_families=4)
-    seed_specs = [
-        (gaclq_vacl_fixtures["ctx01"], _editable_step_ids(gaclq_vacl_fixtures["ctx01"])[0], "Hạ hình chiếu vuông góc I của E lên (KFG)", "t_s12_1"),
-        (gaclq_vacl_fixtures["ctx46"], _editable_step_for_target(gaclq_vacl_fixtures["ctx46"], "H_M"), "Hạ hình chiếu vuông góc H của M lên (M'NQ)", "t_s12_2"),
-        (gaclq_vacl_fixtures["ctx_s2_04"], _editable_step_ids(gaclq_vacl_fixtures["ctx_s2_04"])[0], "Hạ hình chiếu vuông góc H của A lên (SBC)", "t_s12_3"),
-    ]
-    for ctx_s, sid_s, ins_s, act_s in seed_specs:
-        out_s = apply_verified_b7b_step_edit(
-            ctx_s,
-            step_id=sid_s,
-            edited_instruction=ins_s,
-            actor_role="teacher",
-            actor_id=act_s,
-            revision_id="rev-1",
-            training_permission=True,
-            method_cost_comparison="strict_better",
-        )
+    for index in range(len(CORRECTIONS)):
+        ctx_s, out_s = correction(index, actor_id=f"t_s12_{index}")
         ext_s = extract_98d_preference_samples(ctx_s, out_s)
         ing_s = curator.ingest_feedback_and_samples(
             raw_event=out_s.raw_event,
@@ -707,20 +656,6 @@ def test_gaclq_s12_s13_precondition_gate_five_states_and_frozen_invariants(
             problem_text=ctx_s.problem_text,
         )
         assert ing_s["accepted"] is True
-
-    # State 2 under PROPOSED_PRODUCTION_POLICY: halts honestly due to insufficient eligible feedback (<25 groups, <4 families)
-    prod_orch = AutonomousTrainingOrchestrator(
-        work_dir=tmp_path / "orch_prod",
-        curator=curator,
-        registry=reg,
-        parent_artifact_path=REL98_PATH,
-        policy=PROPOSED_PRODUCTION_POLICY,
-    )
-    readiness_prod = prod_orch.check_trigger_readiness(disk_override_gib=50.0)
-    assert readiness_prod["should_trigger"] is False
-    assert readiness_prod["reason"] == "INSUFFICIENT_UNIQUE_GROUPS"
-    tick_prod = prod_orch.run_tick(independent_items=[], regression_items=[])
-    assert tick_prod["tick_executed"] is False
 
     # State 3 vs States 4 & 5 in isolated test sandbox: weights change, but non-improving challenger fails promotion gate!
     snap = curator.create_training_snapshot(

@@ -32,7 +32,7 @@ CPSEQ_ENGINE_NAME = "optimized-s2-cpseq-stage-b-progress"
 class PreregisteredEvaluationPolicy:
     """Frozen preregistered hard & learning promotion gates (§11 G1-G4)."""
 
-    policy_id: str = "vacl-preregistered-eval-policy/1"
+    policy_id: str = "vacl-preregistered-eval-policy/2"
     work_units: int = 4096
     stage_b_progress_window: int = 128
     max_plans: int = 3
@@ -45,6 +45,7 @@ class PreregisteredEvaluationPolicy:
     min_ind_solve_delta_only: int = 2
     min_joint_exp_reduction_pct: float = 5.0
     min_pref_acc_delta: float = 0.03
+    min_pref_groups: int = 10  # problem structures nobody trained on; fewer of them prove nothing
     max_family_solve_drop: int = 1
     max_retained_rejections: int = 10
 
@@ -420,14 +421,16 @@ def evaluate_champion_vs_challenger(
 
     gain_by_solve = ind_solve_delta >= ep.min_ind_solve_delta_only
     gain_by_effort = (ind_solve_delta >= 0) and (joint_exp_delta_pct <= -ep.min_joint_exp_reduction_pct) and (ind_tot_ratio <= 1.02)
-    gain_by_pref = (ind_solve_delta >= 0) and (pref_acc_delta >= ep.min_pref_acc_delta) and (ind_tot_ratio <= 1.02)
+    gain_by_pref = (ind_solve_delta >= 0) and (cand_pref["groups"] >= ep.min_pref_groups) and (pref_acc_delta >= ep.min_pref_acc_delta) and (ind_tot_ratio <= 1.02)
     l1_gain = bool(gain_by_solve or gain_by_effort or gain_by_pref)
 
     learning_gates = {
         "L1_meaningful_gain_on_independent_eval": l1_gain,
         "L2_historical_preservation": (reg_solve_delta >= 0 and reg_tot_ratio <= ep.max_reg_exp_ratio),
         "L3_family_guard": max_fam_drop <= ep.max_family_solve_drop,
-        "L4_search_effort": (ind_first_ratio <= ep.max_ind_exp_ratio and ind_tot_ratio <= ep.max_ind_exp_ratio),
+        # The whole search is what a learner waits for. The first plan alone comes later as soon as teachers add a missing
+        # step, so judging it would reward short constructions only; `first_plan_exp_ratio` is reported.
+        "L4_search_effort": ind_tot_ratio <= ep.max_ind_exp_ratio,
         "L5_runtime_behavior": True,
     }
 

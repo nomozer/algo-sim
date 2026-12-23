@@ -41,6 +41,7 @@ from app.simulation.geometry_functions.feedback_dataset import (
 from app.ai.step_edit_route import execute_step_edit
 from app.simulation.geometry_functions.step_editor import (
     StepEditRefusal,
+    is_step_deletion_request,
     parse_vietnamese_construction_step,
 )
 from app.simulation.construction.vacl import resolve_vacl_mode
@@ -269,7 +270,7 @@ def _withdraw_feedback_that_no_longer_stands(db: Session) -> None:
             reasons[feedback_id] = "FEEDBACK_DELETED"
         else:
             accepted, executed, version, *edited_step = known[feedback_id]
-            if executed != "COMMITTED":
+            if executed != "COMMITTED" and accepted != "PENDING_VERIFICATION":  # a report changes no scene
                 reasons[feedback_id] = "EDIT_CANCELLED"
             elif accepted == "REJECTED":
                 reasons[feedback_id] = "REVIEW_REJECTED"
@@ -429,7 +430,7 @@ class VaclB7bEditFeedbackRequest(BaseModel):
 
 
 class VaclCycleRunRequest(BaseModel):
-    epochs: int = Field(default=4, ge=1, le=20)
+    epochs: int = Field(default=40, ge=1, le=200)
     lr: float = Field(default=0.012, gt=0.0, le=0.5)
     anchor_lambda: float = Field(default=0.02, ge=0.0, le=10.0)
     feedback_upweight: float = Field(default=2.0, gt=0.0, le=20.0)
@@ -715,6 +716,7 @@ def _execute_locked_step_edit(
             registry_operations=[],
             validation_result={"passed": False, "error_code": error_code, "failed_stage": failed_stage},
             execution_result={"status": "rolled_back", "error_code": error_code, "learner_error": learner_error},
+            edit_semantic_class="REDUNDANT_OR_NON_MINIMAL_VALID" if is_step_deletion_request(req.edited_instruction) else None,
         )
         db.commit()
         if resolve_vacl_mode() == "off":
@@ -739,7 +741,9 @@ def _execute_locked_step_edit(
                     before_scene_digest=before_digest,
                     target_ids=list(req.target_ids),
                     problem_text=req.problem_text,
+                    scene_step_text=scene_step_text,
                     previous_intent=_step_intent(scene_step_text),
+                    has_earlier_edits=bool(existing_overrides),
                 )
             except Exception:
                 vacl_ing = {

@@ -35,10 +35,12 @@ import uuid
 from .. import policy as P
 from ..bridge import bridge_verified_facts_to_construction_input
 from ..planner import DynamicConstructionPlanner, SearchBudget
+from app.simulation.geometry_functions.step_editor import is_step_deletion_request
 from . import VACL_CORE_VERSION, resolve_vacl_mode
 from .curator import VACLCuratorStore
 from .edit_bridge import (
     _PRIVILEGE_ESCALATION_KEYS,
+    _classify_refusal,
     _compute_frame_group_key,
     apply_verified_b7b_step_edit,
     build_edit_context_from_plan_result,
@@ -249,6 +251,23 @@ def _file_sha256(path: Path) -> str:
         for chunk in iter(lambda: fh.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _held_out_feedback(samples: list[PreferenceSampleRecord]) -> list[dict[str, Any]]:
+    """Every fifth problem structure the teachers corrected, kept out of training.
+
+    Whether a candidate chooses as teachers do can only be judged on structures it was not taught.
+    """
+    groups = sorted({s.problem_group_key for s in samples}, key=lambda key: hashlib.sha256(key.encode("utf-8")).hexdigest())
+    return [
+        {
+            "problem_group_key": key,
+            "candidates": [{"features_98": f} for s in own for f in (s.preferred_features_98, s.comparison_features_98)],
+            "preference_pairs": [{"pref_idx": 2 * i, "other_idx": 2 * i + 1} for i in range(len(own))],
+        }
+        for key in groups[4::5]
+        for own in [[s for s in samples if s.problem_group_key == key]]
+    ]
 
 
 def _builtin_disjoint_eval_cohorts(
@@ -630,13 +649,21 @@ class VACLRuntimeService:
         active_model_id = f"{active_row['model_id']}@{active_row['model_version']}"
         active_w_sha = str(active_row["weights_sha256"])
 
-        if not validation_passed:
-            cls = "VERIFIED_INVALID"
-            attribution = "KERNEL_VERIFIER"
+        if is_step_deletion_request(edited_instruction):  # nothing to rebuild; whether the goal can do without the step is checked at extraction
+            cls = "REDUNDANT_STEP_REPORT"
+            attribution = "MODEL2"
+            eligible = effective_perm
+            elig_status = "ELIGIBLE" if effective_perm else "INELIGIBLE"
+            excl_reason: str | None = None if effective_perm else ("PRIVACY_PII_REJECTED" if has_pii else "UNAUTHORIZED_ROLE")
+            neg_eligible = False
+            pref_eligible = effective_perm
+        elif not validation_passed:
+            # A sentence the editor cannot read says nothing about its mathematics: only a proven mistake is a negative
+            cls, attribution = _classify_refusal(error_code or "", learner_error or "", student_proposal=None)
             eligible = False
-            elig_status = "DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY"
-            excl_reason: str | None = error_code or "VERIFIED_INVALID"
-            neg_eligible = True
+            neg_eligible = cls == "VERIFIED_INVALID"
+            elig_status = "DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY" if neg_eligible else "INELIGIBLE"
+            excl_reason = error_code or cls
             pref_eligible = False
         elif not premise_preserved or edit_semantic_class == "PREMISE_MUTATING_EXPLORATORY":
             cls = "GEOMETRY_MUTATED"
@@ -647,11 +674,7 @@ class VACLRuntimeService:
             neg_eligible = False
             pref_eligible = False
         else:
-            cls = (
-                "VERIFIED_CORRECTION"
-                if edit_semantic_class == "METHOD_EQUIVALENT_VALID"
-                else "VERIFIED_VALID_NON_PREFERRED"
-            )
+            cls = "VERIFIED_CORRECTION"
             attribution = "MODEL2"
             eligible = effective_perm
             elig_status = "ELIGIBLE" if effective_perm else "INELIGIBLE"
@@ -751,7 +774,7 @@ class VACLRuntimeService:
             )
 
             neg_fixtures: list[dict[str, Any]] = []
-            if not validation_passed and not has_pii:
+            if neg_eligible and not has_pii:
                 neg_fixtures.append({
                     "fixture_id": f"negfix_{uuid.uuid4().hex[:14]}",
                     "feedback_id": feedback_id,
@@ -788,12 +811,11 @@ class VACLRuntimeService:
             admitted = eligible and cur_reason is None
             if cur_reason is not None:
                 extraction_reason = "FEEDBACK_NOT_ELIGIBLE"
-            recorded_diag = bool(neg_fixtures) or cur_status in ("VERIFIED_CORRECTION", "VERIFIED_INVALID")
             return {
                 "active": True,
                 "vacl_mode": mode,
                 "ingested": admitted,
-                "recorded_for_diagnostics": recorded_diag,
+                "recorded_for_diagnostics": cur_reason is None,
                 "feedback_id": feedback_id,
                 "verification_id": ver_id,
                 "receipt_id": rcp_id,
@@ -908,13 +930,11 @@ class VACLRuntimeService:
         revision_id: str = "rev-1",
         client_payload: dict[str, Any] | None = None,
         explicit_mode: str | None = None,
-        _server_method_cost_comparison: str | None = None,
     ) -> dict[str, Any]:
         """Run full B7b verification + genuine 98D preference extraction (`candidate_features_v5_batch`) + curation.
 
-        `method_cost_comparison` is NEVER accepted from external clients; phrasing-only edits are automatically
-        excluded (`PHRASING_ONLY_NOT_MODEL2_PREFERENCE`), while genuine verified geometric alternatives produce
-        authentic 98D preference pairs.
+        Phrasing-only edits are excluded (`PHRASING_ONLY_NOT_MODEL2_PREFERENCE`); verified changes of construction and
+        reports of a redundant step give 98D preference pairs.
         """
         mode = resolve_vacl_mode(explicit_mode)
         if mode == "off":
@@ -1057,7 +1077,6 @@ class VACLRuntimeService:
             source_kind="vacl_b7b_runtime_api",
             client_payload=client_payload,
             protected_evaluation_match=None,
-            method_cost_comparison=_server_method_cost_comparison,
             auth_context=auth_ctx,
             require_auth_context=True,
         )
@@ -1100,7 +1119,7 @@ class VACLRuntimeService:
         regression_items: list[dict[str, Any]] | None = None,
         independent_preference_groups: list[dict[str, Any]] | None = None,
         amocl_replay_path: Path | None = None,
-        epochs: int = 4,
+        epochs: int = 40,  # with 4 the weights move but no choice of the model does
         lr: float = 0.012,
         anchor_lambda: float = 0.02,
         feedback_upweight: float = 2.0,
@@ -1171,6 +1190,11 @@ class VACLRuntimeService:
                         "reason": "NO_NEW_FEEDBACK_SINCE_PROMOTION",
                         "snapshot_id": snap.snapshot_id,
                     }
+
+            if independent_preference_groups is None:
+                independent_preference_groups = _held_out_feedback(fb_samples)
+                kept_out = {g["problem_group_key"] for g in independent_preference_groups}
+                fb_samples = [s for s in fb_samples if s.problem_group_key not in kept_out]
 
             # Evaluate strictly on disjoint cohorts (excluded by BOTH case_id and structural group key; never H-1)
             if independent_items is None or regression_items is None:

@@ -8,7 +8,7 @@ Isolated continual learning package owned by Session 2:
 - Rel98-compatible pairwise continual trainer (`trainer`)
 - Preregistered champion-challenger evaluator (`evaluator`)
 - Isolated versioned model registry, request pinning & automatic rollback (`registry`)
-- Policy-driven durable autonomous scheduler & crash recovery (`orchestrator`)
+- Admin-triggered improvement cycle, status and rollback (`runtime`)
 
 Controlled VACL activation (`VACL_MODE` defaults to `"isolated_test"`):
 - `"isolated_test"` (default): actively accepts verified Teacher/Admin step-edit feedback,
