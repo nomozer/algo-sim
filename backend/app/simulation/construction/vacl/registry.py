@@ -16,6 +16,7 @@ from typing import Any, Callable, Iterator
 import uuid
 
 from .. import policy as P
+from ..planner import SearchBudget
 from .schema import EffectiveVACLCacheIdentity, canonical_sha256
 
 ROLLBACK_TRIGGER_CODES: tuple[str, ...] = (
@@ -77,7 +78,7 @@ def build_effective_vacl_cache_identity(
     norm_sha = canonical_sha256(art.get("normalization") or {})
     budgets = dict(search_budgets or {
         "max_plans": 3,
-        "max_depth": 8,
+        "max_depth": SearchBudget.max_depth,
         "max_expanded_states": 250,
         "max_candidate_operators": 600,
         "max_wall_clock_ms": 2500.0,

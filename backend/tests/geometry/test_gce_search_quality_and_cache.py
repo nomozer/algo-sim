@@ -78,7 +78,7 @@ def test_action_equivalence_key_soundness_and_provenance_isolation() -> None:
 
 def test_partial_order_reduction_preserves_dependent_and_non_disjoint_steps() -> None:
     p75 = EV.PF._load_p75_items()
-    it70 = next(x for x in p75 if x["case_id"] == "P75_70_m0_regtri_vol")
+    item = next(x for x in p75 if x["case_id"] == "P75_57_deep_ratio_dpl")
     dp = DynamicConstructionPlanner(mode="v2")
     bd_off = SearchBudget(
         max_plans=3,
@@ -98,43 +98,59 @@ def test_partial_order_reduction_preserves_dependent_and_non_disjoint_steps() ->
         **P.SEARCH_ENGINES["optimized-s2-deep-prereq-certified"],
         enable_partial_order_reduction=True,
     )
-    r_off = dp.plan(frame=it70["frame"], goal_specs=it70["goal_specs"], budget=bd_off)
-    r_on = dp.plan(frame=it70["frame"], goal_specs=it70["goal_specs"], budget=bd_on)
+    r_off = dp.plan(frame=item["frame"], goal_specs=item["goal_specs"], budget=bd_off)
+    r_on = dp.plan(frame=item["frame"], goal_specs=item["goal_specs"], budget=bd_on)
     assert r_off.status == "GOAL_VERIFIED" and r_on.status == "GOAL_VERIFIED"
     assert len(r_on.plans) == len(r_off.plans) == 3
-    assert r_on.plans[0].answers == r_off.plans[0].answers == {"q1": "18a³√2"}
+    assert r_on.plans[0].answers == r_off.plans[0].answers == {"q1": "6a√2"}
 
     # Dependent non-commutative step must never satisfy POR pruning predicate
+    it70 = next(x for x in p75 if x["case_id"] == "P75_70_m0_regtri_vol")
     st0 = make_initial_search_state(it70["frame"])
     dep_cand = {"operator_id": "op.project_point_to_plane", "inputs": {"point": "W", "plane": "day_EFG"}, "pending_id": None}
     assert not _should_prune_by_partial_order(st0, dep_cand)
 
 
-def test_p75_70_closure_under_exact_600_cap_and_method_adjudication() -> None:
+def test_p75_70_has_one_plan_as_its_height_is_given() -> None:
+    """The figure is built on WO ⊥ (EFG): a further "method" could only prove that same height again."""
+    it70 = next(x for x in EV.PF._load_p75_items() if x["case_id"] == "P75_70_m0_regtri_vol")
+    for engine in ("optimized", "optimized-deep-prereq-certified", "optimized-s2-deep-prereq-certified"):
+        budget = SearchBudget(max_plans=3, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2500.0, **P.SEARCH_ENGINES[engine])
+        res = DynamicConstructionPlanner(mode="v2").plan(frame=it70["frame"], goal_specs=it70["goal_specs"], budget=budget)
+        assert res.status == "GOAL_VERIFIED" and [pl.answers for pl in res.plans] == [{"q1": "18a³√2"}], engine
+
+
+def test_pruned_search_expands_less_for_the_same_methods() -> None:
     p75 = EV.PF._load_p75_items()
-    it70 = next(x for x in p75 if x["case_id"] == "P75_70_m0_regtri_vol")
+    item = next(x for x in p75 if x["case_id"] == "P75_64_nb_rtrap_dpp")
     dp = DynamicConstructionPlanner(mode="v2")
 
     bd_old = SearchBudget(max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2500.0, **P.SEARCH_ENGINES["optimized-deep-prereq-certified"])
     bd_new = SearchBudget(max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2500.0, **P.SEARCH_ENGINES["optimized-s2-deep-prereq-certified"])
 
-    r_old = dp.plan(frame=it70["frame"], goal_specs=it70["goal_specs"], budget=bd_old)
-    r_new = dp.plan(frame=it70["frame"], goal_specs=it70["goal_specs"], budget=bd_new)
-    assert r_old.status == "GOAL_VERIFIED" and len(r_old.plans) == 1
-    assert r_new.status == "GOAL_VERIFIED" and len(r_new.plans) == 3
+    r_old = dp.plan(frame=item["frame"], goal_specs=item["goal_specs"], budget=bd_old)
+    r_new = dp.plan(frame=item["frame"], goal_specs=item["goal_specs"], budget=bd_new)
+    assert r_old.status == "GOAL_VERIFIED" and len(r_old.plans) == 2
+    assert r_new.status == "GOAL_VERIFIED" and len(r_new.plans) == 2
     assert r_new.telemetry["candidate_operators_evaluated"] < 600
     assert r_new.telemetry["expanded_states"] < r_old.telemetry["expanded_states"]
 
     for pl in r_new.plans:
-        assert pl.answers == {"q1": "18a³√2"}
-        sc = compile_proof_graph_to_scene3d(it70["frame"], pl.proof_graph, pl.presentation_graph)
-        rep = verify_full_proof_and_scene(pl.proof_graph, it70["frame"].chart_metric, scene3d=sc, strict_node_replay=True)
+        assert pl.answers == {"q1": "12a√34/17"}
+        sc = compile_proof_graph_to_scene3d(item["frame"], pl.proof_graph, pl.presentation_graph)
+        rep = verify_full_proof_and_scene(pl.proof_graph, item["frame"].chart_metric, scene3d=sc, strict_node_replay=True)
         assert rep.passed
 
-    eq_01, _ = classify_method_equivalence(r_new.plans[0], r_new.plans[1], goal_specs=it70["goal_specs"])
-    eq_12, _ = classify_method_equivalence(r_new.plans[1], r_new.plans[2], goal_specs=it70["goal_specs"])
-    assert eq_01 == "GENUINELY_DISTINCT_METHOD"
-    assert eq_12 == "EQUIVALENT_AUXILIARY_PERMUTATION"
+
+@pytest.mark.parametrize("case_id,expected", [
+    ("P75_07_skew_sq_pyr", ["EQUIVALENT_AUXILIARY_PERMUTATION", "GENUINELY_DISTINCT_METHOD"]),
+    ("P75_42_sph_rtri_r", ["GENUINELY_DISTINCT_METHOD", "EQUIVALENT_AUXILIARY_PERMUTATION"]),
+])
+def test_method_adjudication_separates_new_methods_from_permutations(case_id: str, expected: list[str]) -> None:
+    item = next(x for x in EV.PF._load_p75_items() if x["case_id"] == case_id)
+    budget = SearchBudget(max_plans=3, max_wall_clock_ms=2500.0, **P.SEARCH_ENGINES["optimized-s2-deep-prereq-certified"])
+    plans = DynamicConstructionPlanner(mode="v2").plan(frame=item["frame"], goal_specs=item["goal_specs"], budget=budget).plans
+    assert [classify_method_equivalence(a, b, goal_specs=item["goal_specs"])[0] for a, b in zip(plans, plans[1:])] == expected
 
 
 def test_curved_hosted_method_labels_and_zero_leakage() -> None:

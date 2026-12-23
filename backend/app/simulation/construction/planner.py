@@ -75,7 +75,7 @@ from .verifier import (
 class SearchBudget:
     """Hard resource bounds enforced at every expansion step."""
 
-    max_depth: int = 8
+    max_depth: int = 9  # a plan that locates its foot takes up to nine moves when no edge of the plane lies in the base
     max_expanded_states: int = 250
     max_graph_nodes: int = 96
     max_candidate_operators: int = 600
@@ -1767,8 +1767,8 @@ def _generate_candidates(
                 )
                 for n in state.nodes
             )
+            existing_pl_foot: str | None = None
             if not has_aux_foot_in_pl:
-                existing_pl_foot: str | None = None
                 with M.using(frame.chart_metric):
                     pt_v = pts[pt_target_id]
                     pl_v = pls[pl_target_id]
@@ -1802,7 +1802,9 @@ def _generate_candidates(
                     }
                 )
             with M.using(frame.chart_metric):
-                edges_in_pl = [  # level lines first: a foot in the base is the one the learner can compute with
+                # Level lines first: a foot in the base is the one the learner can compute with. A foot that is already a
+                # point of the figure needs no edge: whatever is built on one would rest on the perpendicular to be proven.
+                edges_in_pl = [] if existing_pl_foot else [
                     lid
                     for lid, lval in sorted(lns.items(), key=lambda kv: (kv[1].direction.z != 0, kv[0]))
                     if ("line_in_plane", (state.objects[lid].canonical_geom_key, plk)) in state.relations
@@ -1813,18 +1815,16 @@ def _generate_candidates(
             for edge_id in edges_in_pl[:6]:
                 edge_k = state.objects[edge_id].canonical_geom_key
                 edge_ln = lns[edge_id]
-                third_pts = [
-                    pid
-                    for pid, pval in sorted(pts.items())
-                    if pid != pt_target_id
-                    and pls[pl_target_id].signed_eval(pval) == 0
-                    and ("point_on_line", (canonical_point_key(pval), edge_k)) not in state.relations
-                ]
+                with M.using(frame.chart_metric):
+                    third_pts = [
+                        pid
+                        for pid, pval in sorted(pts.items())
+                        if pid != pt_target_id
+                        and pls[pl_target_id].signed_eval(pval) == 0
+                        and ("point_on_line", (canonical_point_key(pval), edge_k)) not in state.relations
+                        and M.dot(pval - pts[pt_target_id], edge_ln.direction) == 0
+                    ]
                 for third_id in third_pts[:2]:
-                    with M.using(frame.chart_metric):
-                        alt_vec = pts[third_id] - pts[pt_target_id]
-                        if alt_vec.is_zero() or M.dot(alt_vec, edge_ln.direction) != 0:
-                            continue
                     usable_edge = True
                     usable_level_edge = usable_level_edge or edge_ln.direction.z == 0
                     feet_on_edge = [

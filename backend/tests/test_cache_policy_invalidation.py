@@ -543,7 +543,7 @@ def test_adaptive_v5_multiplan_dedup_skew_methods_sphere_shell_and_stall_fallbac
 
     # SearchBudget defaults & actual SWITCH_TO_M0_ON_STALL execution
     b = SearchBudget()
-    assert (b.max_depth, b.max_expanded_states, b.max_plans, b.max_wall_clock_ms) == (8, 250, 3, 2000.0)
+    assert (b.max_depth, b.max_expanded_states, b.max_plans, b.max_wall_clock_ms) == (9, 250, 3, 2000.0)
     cases = json.loads(P75_PATH.read_text(encoding="utf-8"))["cases"]
     stall_case = next(c for c in cases if c["case_id"] == "P75_47_mg_rtri")
     pend = [

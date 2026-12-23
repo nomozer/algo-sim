@@ -3808,6 +3808,11 @@ def detect_cylinder_chord_perp_witness(
     return None
 
 
+def _is_normal_to(v: E.Vec3, plane: E.Plane3, metric: M.Metric) -> bool:
+    with M.using(metric):
+        return not v.is_zero() and M.plane_covector(v).cross(plane.normal).is_zero()
+
+
 def detect_reused_foot_perp_witness(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,
@@ -3840,11 +3845,21 @@ def detect_reused_foot_perp_witness(
             # Find two orthogonal lines through frame vertices in `tgt_id` perpendicular to `drop_v`
             in_pl_vids = [k for k, v in sorted(frame.points.items()) if k != foot_id and pl_val.signed_eval(v) == 0]
             # Look for non-parallel pair of segments through foot_id or in pl orthogonal to drop_v
-            cand_dirs: list[tuple[str, E.Vec3]] = []
+            bases = [pl for k, pl in frame.planes.items() if k.startswith("day_") and isinstance(pl, E.Plane3)]
+
+            def is_known(a: E.Vec3, b: E.Vec3) -> bool:
+                """BC ⊥ AB is a right angle of the base and BC ⊥ SA holds as SA ⊥ (ABCD); BC ⊥ SB only follows from the claim."""
+                return any(
+                    pl.signed_eval(p_vec) == 0 == pl.signed_eval(f_vec)
+                    and (pl.signed_eval(a) == 0 == pl.signed_eval(b) or _is_normal_to(b - a, pl, frame.chart_metric))
+                    for pl in bases
+                )
+
+            cand_dirs: list[tuple[str, E.Vec3, bool]] = []
             for a_i, u in enumerate(in_pl_vids):
                 vu = frame.points[u]
                 if _metric_dot(drop_v, vu - f_vec, frame.chart_metric) == 0:
-                    cand_dirs.append((f"{f_s}{_norm_disp(u, names)}", vu - f_vec))
+                    cand_dirs.append((f"{f_s}{_norm_disp(u, names)}", vu - f_vec, is_known(f_vec, vu)))
             # Also allow edge NOT touching foot_id (like KP when foot Q=f_vec and PQ ⊂ plane, KP ⊂ plane!)
             for i, u in enumerate(in_pl_vids):
                 for w in in_pl_vids[i + 1 :]:
@@ -3852,12 +3867,13 @@ def detect_reused_foot_perp_witness(
                     d_uw = vw - vu
                     if not d_uw.is_zero() and _metric_dot(drop_v, d_uw, frame.chart_metric) == 0:
                         pair_s = f"{_norm_disp(u, names)}{_norm_disp(w, names)}"
-                        if all(d.cross(d_uw) != E.Vec3(0, 0, 0) for _, d in cand_dirs):
-                            cand_dirs.append((pair_s, d_uw))
-            # Pick two non-parallel directions (prefer segment attached to foot_id first, then frame height/edge)
-            if len(cand_dirs) >= 2:
-                e1_s, d1 = cand_dirs[0]
-                e2_s, d2 = cand_dirs[1]
+                        if all(d.cross(d_uw) != E.Vec3(0, 0, 0) for _, d, _known in cand_dirs):
+                            cand_dirs.append((pair_s, d_uw, is_known(vu, vw)))
+            # Two non-parallel directions: known right angles first, then segments attached to foot_id, then other edges
+            cand_dirs.sort(key=lambda c: not c[2])
+            second = next((c for c in cand_dirs[1:] if not c[1].cross(cand_dirs[0][1]).is_zero()), None)
+            if second is not None:
+                e1_s, e2_s = cand_dirs[0][0], second[0]
                 # Check if point_id -> foot_id is literally a given pyramid/prism altitude edge of solid_main
                 poly_topo = _analyze_polyhedron_topology(frame.polyhedron, frame, dict(frame.points), names) if frame.polyhedron else None
                 is_prism_height = bool(poly_topo and poly_topo["kind"] == "prism" and poly_topo.get("is_right") and tgt_id.startswith("day_"))
@@ -5442,7 +5458,9 @@ def build_line_line_angle_witness(
                 par_cands2.append((oid_l, lv))
 
     def _on(ln: E.Line3, skip: str) -> list[str]:
-        return [pid for pid, pv in sorted(pts.items()) if pid != skip and (pv - ln.point).cross(ln.direction) == zero_v]
+        """The points of the line, those of the given figure first: the angle is ∠SBA, not ∠HBA."""
+        by_age = sorted(pts.items(), key=lambda kv: (kv[0] not in frame.points, kv[0]))
+        return [pid for pid, pv in by_age if pid != skip and (pv - ln.point).cross(ln.direction) == zero_v]
 
     meets = [
         (la_id, la, lb_id, lb, v_id)
@@ -5502,7 +5520,7 @@ def build_line_line_angle_witness(
             par_note = f" (do {v_s}{t2_s} ∥ {l2_lbl})"
         lead = (
             f"Lấy {derived_tip['label']} trên {_norm_disp(str(derived_tip['line_id']), names)} sao cho "
-            f"{v_s}{derived_tip['label']} = {l1_lbl if derived_tip['line_id'] == la_id else l2_lbl}. "
+            f"{v_s}{derived_tip['label']}{''.join(_norm_disp(p, names) for p in reversed(derived_tip['translate_ids'][1:]))} là hình bình hành. "
             if derived_tip else ""
         )
         par_id, src_lbl, other_lbl = (la_id, l1_lbl, l2_lbl) if la_id != l1_id else (lb_id, l2_lbl, l1_lbl)
@@ -5518,6 +5536,7 @@ def build_line_line_angle_witness(
                 "goal_kind": gk,
                 "degenerate_kind": "perpendicular_90",
                 "arc_expected": False,
+                "asked_line_ids": (l1_id, l2_id),
                 "line1_id": la_id,
                 "line2_id": lb_id,
                 "vertex_id": v_id,
@@ -5541,7 +5560,7 @@ def build_line_line_angle_witness(
             else f"Hai tia {v_s}{t1_s} và {v_s}{t2_s} cắt nhau tại {v_s}{par_note}, tạo góc nhọn {ang_sym}."
         )
         just_txt = (
-            f"Vì {v_s}{t1_s} ⊂ {l1_lbl if la_id == l1_id else _norm_disp(la_id, names)} và {v_s}{t2_s} ⊂ {l2_lbl if lb_id == l2_id else _norm_disp(lb_id, names)}{par_note} tạo góc {ang_sym}, "
+            f"Vì hai tia {v_s}{t1_s} và {v_s}{t2_s} cắt nhau tại {v_s}{par_note} và tạo góc {ang_sym}, "
             + ("nên góc giữa hai đường thẳng luôn nằm trong khoảng góc nhọn bằng góc kề bù với nó." if is_obtuse else f"nên góc giữa {l1_lbl} và {l2_lbl} là {ang_sym}.")
         )
         return {

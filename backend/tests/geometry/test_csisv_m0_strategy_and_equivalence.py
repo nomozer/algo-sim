@@ -155,19 +155,20 @@ def test_strategy_aware_prereq_target_resolution_and_historical_preservation():
     assert r_strat.telemetry["first_plan_expanded_states"] < 40
     assert r_strat.plans[0].answer == r_hist.plans[0].answer
 
-    # 3. P75_70 preserves 3 verified plans spanning 2 distinct theorem families under Strategy-Aware M0 + Rel98
-    p70 = by_id["P75_70_m0_regtri_vol"]
+    # 3. Three verified plans spanning 2 distinct theorem families under Strategy-Aware M0 + Rel98. (Was P75_70: its
+    # height is given, and the two further plans only proved that same height again.)
+    p07 = by_id["P75_07_skew_sq_pyr"]
     gf = S.guide_factory("unified_rel98_consolidated")
-    r70_m0, _ = S.run_case(pl, p70, engine="optimized-s2-strategy-aware-stage-b-progress", guide_fac=None, max_plans=3)
-    r70_rel, _ = S.run_case(
+    r07_m0, _ = S.run_case(pl, p07, engine="optimized-s2-strategy-aware-stage-b-progress", guide_fac=None, max_plans=3)
+    r07_rel, _ = S.run_case(
         pl,
-        p70,
+        p07,
         engine="optimized-s2-strategy-aware-stage-b-progress",
         guide_fac=gf,
         max_plans=3,
         guide_overrides={"timeout_mode": "work_units", "max_call_work_units": 4096},
     )
-    for rr in (r70_m0, r70_rel):
+    for rr in (r07_m0, r07_rel):
         assert rr.status == "GOAL_VERIFIED" and len(rr.plans) == 3
         fams = {_method_theorem_family(p.proof_graph) for p in rr.plans}
         assert len(fams) >= 2

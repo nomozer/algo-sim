@@ -2229,6 +2229,92 @@ def test_perpendicularity_is_proven_from_known_facts_not_from_its_own_consequenc
         assert {ren["S"], ren["A"]} in [set(r) for r in reasons] and not any("T" in r for r in reasons), claim
 
 
+def _ask(names: str, intro: str, question: str) -> list[list[dict]]:
+    """The steps of every plan for a problem whose vertices S, A, B, C, D are called `names`."""
+    ren = {"{" + c + "}": n for c, n in zip("SABCD", names)}
+    text = re.sub(r"\{[SABCD]\}", lambda m: ren[m.group()], intro + re.sub(r"[SABCD](?!\w*[a-z])", r"{\g<0>}", question))
+    return _live_steps(text, f"ASK-{names}-{question}")
+
+
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("intro,question,known,circular", [
+    (_SQUARE_PYRAMID, "Tính khoảng cách từ C đến mặt phẳng (SAB).", ("BC ⊥ AB", "BC ⊥ SA"), "BC ⊥ SB"),
+    (_CUBE, "Tính khoảng cách từ C đến mặt phẳng (ABB'A').", ("BC ⊥ AB", "BC ⊥ BB'"), "BC ⊥ A'B"),
+])
+def test_an_existing_foot_is_argued_from_edges_known_to_be_perpendicular(
+    names: str, intro: str, question: str, known: tuple[str, str], circular: str,
+) -> None:
+    ren = str.maketrans("SABCD", names)
+    for steps in _ask(names, intro, question):
+        said = steps[-1]["pedagogical_subtitle"].replace("′", "'")
+        pairs = {frozenset(re.sub(r"(.)('?)", r"\1\2 ", side).split()) for side in re.findall(r"⊥ ([A-Z]'?[A-Z]'?)", said)}
+        wanted = {frozenset(re.sub(r"(.)('?)", r"\1\2 ", k.translate(ren).split(" ⊥ ")[1]).split()) for k in known}
+        assert pairs == wanted, said
+
+
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+def test_no_plan_proves_what_it_starts_from(names: str) -> None:
+    """DA ⊥ (SAB) is a fact of the figure; a plan that uses it on the way to "DA ⊥ (SAB)" proves nothing."""
+    plans = _ask(names, _SQUARE_PYRAMID, "Tính khoảng cách từ D đến mặt phẳng (SAB).")
+    assert [len(steps) for steps in plans] == [4], [[st["learner_text"] for st in steps] for steps in plans]
+
+
+@pytest.mark.parametrize("intro,question", [
+    (_CUBE, "Tính khoảng cách từ C đến mặt phẳng (A'BD)."),
+    (_CUBE, "Tính khoảng cách từ C' đến mặt phẳng (A'BD)."),
+    (_CUBE, "Tính khoảng cách từ B' đến mặt phẳng (A'BD)."),
+    (_CUBE, "Tính khoảng cách từ D' đến mặt phẳng (A'BD)."),
+    (_CUBE, "Tính khoảng cách từ A đến mặt phẳng (CB'D')."),
+])
+def test_a_plan_that_locates_the_foot_is_found_when_the_plane_is_not_a_face(intro: str, question: str) -> None:
+    for steps in _ask("SABCD", intro, question):
+        told = [st["learner_text"] for st in steps]
+        assert not any(re.fullmatch(r"Hạ \S+ ⊥ \(\S+\)\.", t) for t in told), told
+        assert re.search(r"Trong \(\S+\), hạ", told[-1]), told
+
+
+def test_the_methods_do_not_depend_on_the_letter_of_the_apex() -> None:
+    """B, C, M, N and the apex lie in the plane; whichever letter comes first, the apex is above the foot on BC."""
+    told = {}
+    for apex in "EST":
+        plans = _ask(f"{apex}ABCD", _RIGHT_CORNER + "Gọi M, N lần lượt là trung điểm của {S}{B}, {S}{C}. ",
+                     "Tính khoảng cách từ A đến mặt phẳng (BMN).")
+        told[apex] = [len(steps) for steps in plans]
+    assert told["E"] == told["S"] == told["T"]
+
+
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("intro,question,claim,facts", [
+    (_SQUARE_PYRAMID, "Tính khoảng cách từ C đến mặt phẳng (SBD).", "BD ⊥ SC", ("BD ⊥ SA", "BD ⊥ AC")),
+    (_REGULAR_PYRAMID, "Tính khoảng cách từ O đến mặt phẳng (SBC).", "CO ⊥ SB", ("CO ⊥ SO", "CO ⊥ OB")),
+    (_SQUARE_PYRAMID, "Tính góc giữa hai đường thẳng SC và BD.", "BD ⊥ SC", ("BD ⊥ SA", "BD ⊥ AC")),
+])
+def test_a_perpendicular_that_is_not_drawn_in_the_step_gets_its_reason(
+    names: str, intro: str, question: str, claim: str, facts: tuple[str, str],
+) -> None:
+    ren = str.maketrans("SABCD", names)
+    said = [st.get("pedagogical_subtitle") or "" for steps in _ask(names, intro, question) for st in steps]
+    about = [s for s in said if claim.translate(ren) in s]
+    assert about and all(all(f.translate(ren) in s for f in facts) for s in about), said
+
+
+@pytest.mark.parametrize("question,kept,rewritten", [
+    ("Tính khoảng cách từ A đến mặt phẳng (CB'D').", "(CB'D')", "(B'CD')"),
+    ("Tính góc giữa hai đường thẳng BA' và CB'.", "BA' và CB'", "A'B và B'C"),
+])
+def test_the_question_keeps_its_own_spelling(question: str, kept: str, rewritten: str) -> None:
+    for steps in _ask("SABCD", _CUBE, question):
+        said = " ".join(f"{st['learner_text']} {st.get('pedagogical_subtitle') or ''}" for st in steps).replace("′", "'")
+        assert kept in said and rewritten not in said, said
+
+
+def test_the_helper_point_on_a_parallel_line_is_one_point_not_two() -> None:
+    """"E trên d sao cho BE = SC" fits two points; a parallelogram fits one."""
+    said = [st["learner_text"] for steps in _ask("SABCD", _SQUARE_PYRAMID, "Tính góc giữa hai đường thẳng SC và BD.") for st in steps]
+    helper = [t for t in said if t.startswith("Lấy E")]
+    assert helper and all("là hình bình hành" in t for t in helper), said
+
+
 @pytest.mark.parametrize("solid,r,h,axis,shape", [
     ("nón", 3, 4, "SO", "tam giác cân SAB"),
     ("nón", 5, 12, "SO", "tam giác cân SAB"),
@@ -2287,11 +2373,11 @@ def test_helper_points_never_take_the_letter_of_a_named_plane(plane: str) -> Non
 
 @pytest.mark.parametrize("prompt,wrong", [
     # S is the apex: SA, SD, (SAD); base edges read alphabetically.
-    (_SQUARE_PYRAMID + "Gọi M là trung điểm của AD. Tính khoảng cách từ M đến mặt phẳng (SCD).", r"[ABCD]S|DA|CB|DC|\\(SDA\\)|\\(SDC\\)"),
-    (_SQUARE_PYRAMID + "Tính khoảng cách giữa hai đường thẳng SA và BC.", r"[ABCD]S|DA|CB|DC|\\(SDA\\)|\\(SBA\\)"),
-    (_CUBE + "Tính góc giữa hai đường thẳng AB' và BD.", r"DA|CB|DC|[A-D]'A'|C'B'|D'C'|([ABCD])'\\1(?!')|\\(DAA'D'\\)"),
+    (_SQUARE_PYRAMID + "Gọi M là trung điểm của AD. Tính khoảng cách từ M đến mặt phẳng (SCD).", r"[ABCD]S|DA|CB|DC|\(SDA\)|\(SDC\)"),
+    (_SQUARE_PYRAMID + "Tính khoảng cách giữa hai đường thẳng SA và BC.", r"[ABCD]S|DA|CB|DC|\(SDA\)|\(SBA\)"),
+    (_CUBE + "Tính góc giữa hai đường thẳng AB' và BD.", r"DA|CB|DC|[A-D]'A'|C'B'|D'C'|([ABCD])'\1(?!')|\(DAA'D'\)"),
     ("Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = 3, AC = 4 và AA' = 5. "
-     "Tính khoảng cách từ A đến mặt phẳng (BCC'B').", r"BA|CA|CB|B'A'|C'A'|([ABC])'\\1(?!')"),
+     "Tính khoảng cách từ A đến mặt phẳng (BCC'B').", r"BA|CA|CB|B'A'|C'A'|([ABC])'\1(?!')"),
     ("Cho hình nón có bán kính đáy bằng 3 và chiều cao bằng 4. Tính diện tích xung quanh của hình nón.", r"OS"),
 ])
 def test_edges_and_faces_are_spelled_the_textbook_way_everywhere(prompt: str, wrong: str) -> None:

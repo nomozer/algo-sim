@@ -28,7 +28,8 @@ def _fp(res):
 
 
 def test_legacy_budget_dict_is_unchanged_and_optimized_extras_are_additive():
-    assert SearchBudget().to_dict() == {"max_depth": 8, "max_expanded_states": 250, "max_graph_nodes": 96, "max_candidate_operators": 600, "max_wall_clock_ms": 2000.0, "max_memory_mb": 128.0, "max_plans": 3}
+    # Depth 8 → 9: the plan that locates its foot needs nine moves when no edge of the plane lies in the base.
+    assert SearchBudget().to_dict() == {"max_depth": 9, "max_expanded_states": 250, "max_graph_nodes": 96, "max_candidate_operators": 600, "max_wall_clock_ms": 2000.0, "max_memory_mb": 128.0, "max_plans": 3}
     assert set(SearchBudget(**OPT).to_dict()) - set(SearchBudget().to_dict()) == set(OPT)
 
 

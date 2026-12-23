@@ -2,7 +2,7 @@
 """SBRC mandatory Stage-B controller tests (stage-b-search-budget-runtime-closure).
 
 Covers: Stage A unaffected, Stage B only after verified Plan 1, shared global budget accounting, continuation budget
-exhaustion, progress-aware stopping, max-plans semantics, frontier exhaustion, P75_70 method preservation, same-frontier
+exhaustion, progress-aware stopping, max-plans semantics, frontier exhaustion, method preservation, same-frontier
 resume, learned-policy fallback, cancellation/timeout, partial verified result preservation, deterministic reproducibility,
 student-facing output safety and unchanged product defaults.
 """
@@ -91,23 +91,23 @@ def test_product_defaults_and_frozen_engine_unchanged() -> None:
 
 
 def test_stage_a_trajectory_identical_and_stage_b_bounded_on_p75_47() -> None:
-    # Run on P75_46: since the circumsphere takes an on-axis midpoint as its centre without a mediator plane, P75_47
-    # reaches three plans before Stage B matters (MAX_PLANS_REACHED); P75_46 still drives the frozen engine to the
-    # global budget and the candidate to the progress limit, which is what this test guards. (Name kept for history.)
-    a = _run("P75_46_mg_cuboid", FROZEN, _rel98_guide())
-    b = _run("P75_46_mg_cuboid", CAND, _rel98_guide())
+    # Six plans are asked for and four exist, so the frozen engine runs into the global budget and the candidate stops
+    # 128 expansions after the fourth.
+    wide = {"max_plans": 6, "max_expanded_states": 400, "max_candidate_operators": 5000}
+    a = _run("P75_47_mg_rtri", FROZEN, _rel98_guide(), **wide)
+    b = _run("P75_47_mg_rtri", CAND, _rel98_guide(), **wide)
     ta, tb = a.telemetry, b.telemetry
     assert a.status == b.status == "GOAL_VERIFIED"
     assert (ta["first_plan_expanded_states"], ta["first_plan_candidate_operators_evaluated"]) == (tb["first_plan_expanded_states"], tb["first_plan_candidate_operators_evaluated"])
     assert {graph_sha256(p.proof_graph) for p in a.plans} == {graph_sha256(p.proof_graph) for p in b.plans}
     assert ta["stop_reason"] == "GLOBAL_EXPANSION_BUDGET_EXHAUSTED"
     assert tb["stop_reason"] == "CONTINUATION_PROGRESS_LIMIT"
-    assert tb["stage_b"]["expanded"] == 128 and tb["stage_b"]["expanded"] < ta["stage_b"]["expanded"]
-    assert tb["expanded_states"] <= 250
+    assert tb["expanded_states"] - tb["plan_milestones"][-1]["expanded_states"] == 128
+    assert tb["stage_b"]["expanded"] < ta["stage_b"]["expanded"] and tb["expanded_states"] <= 400
 
 
-def test_p75_70_three_plans_two_theorem_families_preserved() -> None:
-    r = _run("P75_70_m0_regtri_vol", CAND, _rel98_guide())
+def test_three_plans_two_theorem_families_preserved() -> None:
+    r = _run("P75_47_mg_rtri", CAND, _rel98_guide())
     assert r.status == "GOAL_VERIFIED" and len(r.plans) == 3
     assert r.telemetry["stop_reason"] == "MAX_PLANS_REACHED"
     assert len({_method_theorem_family(p.proof_graph) for p in r.plans}) >= 2
@@ -116,8 +116,8 @@ def test_p75_70_three_plans_two_theorem_families_preserved() -> None:
 
 
 def test_stage_b_starts_only_after_verified_plan_one() -> None:
-    full = _run("P75_70_m0_regtri_vol", CAND, _rel98_guide())
-    zero = _run("P75_70_m0_regtri_vol", CAND, _rel98_guide(), stage_b_max_expansions=0)
+    full = _run("P75_47_mg_rtri", CAND, _rel98_guide())
+    zero = _run("P75_47_mg_rtri", CAND, _rel98_guide(), stage_b_max_expansions=0)
     assert zero.status == "GOAL_VERIFIED" and len(zero.plans) == 1
     assert zero.telemetry["stop_reason"] == "CONTINUATION_BUDGET_EXHAUSTED"
     assert zero.telemetry["stage_b"]["expanded"] == 0
@@ -134,7 +134,7 @@ def test_global_budget_is_shared_not_regranted() -> None:
 
 
 def test_fixed_continuation_budget_exhaustion_keeps_plans() -> None:
-    r = _run("P75_70_m0_regtri_vol", CAND, _rel98_guide(), stage_b_max_expansions=50)
+    r = _run("P75_47_mg_rtri", CAND, _rel98_guide(), stage_b_max_expansions=50)
     assert r.status == "GOAL_VERIFIED" and len(r.plans) >= 1
     assert r.telemetry["stop_reason"] == "CONTINUATION_BUDGET_EXHAUSTED"
     assert r.telemetry["stage_b"]["expanded"] == 50
@@ -178,7 +178,7 @@ def test_learned_policy_fault_falls_back_to_m0_under_candidate_engine() -> None:
     bad = copy.deepcopy(g.policy.artifact)
     bad["weights"]["b"] = math.nan
     g.policy = P.ConstructionPolicy(artifact=bad, file_sha256="nan_test")
-    r = _run("P75_70_m0_regtri_vol", CAND, g)
+    r = _run("P75_47_mg_rtri", CAND, g)
     assert r.status == "GOAL_VERIFIED" and len(r.plans) >= 1
     assert g.disabled_reason is not None
 

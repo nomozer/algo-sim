@@ -172,27 +172,23 @@ def test_03_first_plan_vs_post_first_plan_telemetry_counters() -> None:
     assert tel["post_first_plan_search_ms"] >= 0.0
 
 
-def test_04_p75_70_regression_closure_option_c() -> None:
-    p75_70 = next(it for it in EV.PF._load_p75_items() if it["case_id"] == "P75_70_m0_regtri_vol")
+@pytest.mark.parametrize("case_id,plans", [("P75_70_m0_regtri_vol", 1), ("P75_07_skew_sq_pyr", 3)])
+def test_04_option_c_keeps_every_plan_without_policy_calls_after_the_first(case_id: str, plans: int) -> None:
+    """P75_70 has one plan: its height is given, and what used to be plans 2 and 3 only proved that height again."""
+    item = next(it for it in EV.PF._load_p75_items() if it["case_id"] == case_id)
     planner = DynamicConstructionPlanner(mode="v2")
     budget = SearchBudget(max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=10000.0, **P.OPTIMIZED_S2_SEARCH_FLAGS)
 
     pol_ms = P.load_policy_artifact(MS_V1_PATH, expected_sha256=C0.MS_V1_SHA)
     pol_93 = _load_93d_or_synthetic_explicit()
 
-    # Legacy un-scoped guide-all on MS-V1 drops to 1 plan under cand=600 pressure
-    g_leg = P.PolicyGuide(policy=pol_ms, **_opt_c_kw(goal_scoped_first_plan_only=False, max_call_ms=5000.0))
-    r_leg = P.plan_with_policy_fallback(planner, policy_guide=g_leg, frame=p75_70["frame"], goal_specs=p75_70["goal_specs"], budget=budget)
-    assert len(r_leg.plans) == 1
-
-    # Option C closes the regression cleanly for BOTH MS-V1 and 93d with 0 post-Plan-1 calls
     for pol in (pol_ms, pol_93):
         g_c = P.PolicyGuide(policy=pol, **_opt_c_kw(max_call_ms=5000.0))
-        r_c = P.plan_with_policy_fallback(planner, policy_guide=g_c, frame=p75_70["frame"], goal_specs=p75_70["goal_specs"], budget=budget)
+        r_c = P.plan_with_policy_fallback(planner, policy_guide=g_c, frame=item["frame"], goal_specs=item["goal_specs"], budget=budget)
         assert r_c.status == "GOAL_VERIFIED"
-        assert len(r_c.plans) == 3
+        assert len(r_c.plans) == plans
         assert r_c.telemetry["policy_calls_after_first_plan"] == 0
-        assert g_c.disabled_reason == "SWITCH_TO_M0_AFTER_FIRST_PLAN"
+        assert plans == 1 or g_c.disabled_reason == "SWITCH_TO_M0_AFTER_FIRST_PLAN"
 
 
 def test_05_complex_single_goal_alternatives_preserved() -> None:

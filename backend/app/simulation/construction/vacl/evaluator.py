@@ -36,7 +36,7 @@ class PreregisteredEvaluationPolicy:
     work_units: int = 4096
     stage_b_progress_window: int = 128
     max_plans: int = 3
-    max_depth: int = 8
+    max_depth: int = SearchBudget.max_depth
     max_expanded_states: int = 250
     max_candidate_operators: int = 600
     max_wall_clock_ms: float = 2500.0

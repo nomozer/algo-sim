@@ -194,6 +194,7 @@ def _attach_topology(
                 obj["edge_span"] = {"edge_id": edge_id, "t0": tren["t0"], "t1": tren["t1"]}
 from .educational_presentation import (
     _exact_frac_sqrt,
+    _is_normal_to,
     _metric_dot,
     _metric_norm_sq,
     _norm_disp,
@@ -950,6 +951,12 @@ def _is_interior_hinge_foot(
     return _metric_dot(foot_vec - v0, v1 - foot_vec, chart_metric) > 0
 
 
+def _asked_names(proof_graph: ConstructionProofGraph, names: dict[str, str]) -> list[str]:
+    """The lines and planes the question asks about, as it spells them: CB', (CB'D')."""
+    asked = [op for n in proof_graph.nodes if n.node_type == "GOAL" for op in ((n.geometry_context or {}).get("operands") or {}).values()]
+    return ["".join(_norm_disp(str(p), names) for p in op) for op in asked if isinstance(op, (list, tuple)) and len(op) > 1]
+
+
 def _spatial_perp_reason(
     frame: InitialGeometryFrame,
     scene_objs: list[dict[str, Any]],
@@ -958,11 +965,14 @@ def _spatial_perp_reason(
     edge_id: str,
     names: dict[str, str],
 ) -> dict[str, Any] | None:
-    """Why `line_id` ⊥ `edge_id`: a drawn point X makes both X–edge-end lines perpendicular to `line_id`.
+    """Why `line_id` ⊥ `edge_id`: a point X of the figure makes both lines from X to the ends of one perpendicular to the other.
 
-    BD ⊥ SA and BD ⊥ AC give BD ⊥ (SAC), hence BD ⊥ SC. None when no such point is on the figure.
+    BD ⊥ SA and BD ⊥ AC give BD ⊥ (SAC), hence BD ⊥ SC. None when no such point is on the figure, or when `line_id` is
+    the height, which needs no such proof.
     """
-    pts = frame.points
+    # A foot dropped by the plan is perpendicular by what is being argued; every other point may carry the argument.
+    dropped = {o for n in proof_graph.nodes if str(n.producing_operation_id or "").startswith("op.project") for o in n.output_objects}
+    pts = {**{k: o.exact_value for k, o in proof_graph.objects.items() if o.object_kind == "point3" and k not in dropped}, **frame.points}
     drawn = {
         tuple(str(e) for e in o["endpoint_ids"]): str(o.get("notation") or o.get("label") or "") for o in scene_objs
         if o.get("type") == "segment3" and len(o.get("endpoint_ids") or ()) == 2
@@ -974,31 +984,34 @@ def _spatial_perp_reason(
         if ln is None:
             return None
         on = [p for p, v in pts.items() if (v - ln.point).cross(ln.direction).is_zero()]
-        return next(((a, b) for a, b in drawn if a in on and b in on), (on[0], on[1]) if len(on) == 2 else None)
+        pairs = [(a, b) for a in on for b in on if a != b]
+        said = _norm_disp(oid, names)  # the text calls it CO, though A, C and O lie on it
+        return next((p for p in pairs if _norm_disp(p[0], names) + _norm_disp(p[1], names) == said), None) or next(
+            (p for p in pairs if p in drawn), pairs[0] if pairs else None)
 
     ln_ends, edge_ends = ends(line_id), ends(edge_id)
     if ln_ends is None or edge_ends is None:
         return None
-    d = pts[ln_ends[1]] - pts[ln_ends[0]]
-    s, c = edge_ends
-    if (pts[c] - pts[s]).cross(d).is_zero():
+    if any(k.startswith("day_") and _is_normal_to(pts[ln_ends[1]] - pts[ln_ends[0]], pl, frame.chart_metric) for k, pl in frame.planes.items()):
         return None
 
     def pair(a: str, b: str) -> str:
         return drawn.get((a, b)) or drawn.get((b, a)) or _norm_disp(a, names) + _norm_disp(b, names)
 
     with M.using(frame.chart_metric):
-        for x, vx in pts.items():
-            if x in edge_ends or (vx - pts[s]).cross(pts[c] - pts[s]).is_zero():
-                continue
-            legs = (pts[s] - vx, pts[c] - vx)
-            # A height and its foot line (SA ⊥ AC, SO ⊥ OB): both perpendiculars are then facts of the figure.
-            if M.dot(*legs) == 0 and all(M.dot(leg, d) == 0 for leg in legs):
-                line, plane = pair(*ln_ends), "".join(_norm_disp(i, names) for i in (s, x, c))
-                return {
-                    "ends": ln_ends,
-                    "text": f"{line} ⊥ {pair(s, x)}, {line} ⊥ {pair(x, c)} nên {line} ⊥ ({plane}), do đó {line} ⊥ {pair(s, c)}.",
-                }
+        for one, (s, c) in ((ln_ends, edge_ends), (edge_ends, ln_ends)):
+            d = pts[one[1]] - pts[one[0]]
+            for x, vx in pts.items():
+                if (vx - pts[s]).cross(pts[c] - pts[s]).is_zero():
+                    continue
+                legs = (pts[s] - vx, pts[c] - vx)
+                # A height and its foot line (SA ⊥ AC, SO ⊥ OB): both perpendiculars are then facts of the figure.
+                if M.dot(*legs) == 0 and all(M.dot(leg, d) == 0 for leg in legs):
+                    line, plane = pair(*one), "".join(_norm_disp(i, names) for i in (s, x, c))
+                    return {
+                        "ends": ln_ends,
+                        "text": f"{line} ⊥ {pair(s, x)}, {line} ⊥ {pair(x, c)} nên {line} ⊥ ({plane}), do đó {line} ⊥ {pair(s, c)}.",
+                    }
     return None
 
 
@@ -6312,6 +6325,10 @@ def compile_proof_graph_to_scene3d(
                     ang_wit = build_line_plane_angle_witness(frame, proof_graph, g_chk, all_names)
                 elif gk_chk in ("angle_lines", "angle_line_line"):
                     ang_wit = build_line_line_angle_witness(frame, proof_graph, g_chk, all_names)
+                    if ang_wit is not None and ang_wit.get("degenerate_kind") == "perpendicular_90":
+                        why = _spatial_perp_reason(frame, scene_objs, proof_graph, *ang_wit["asked_line_ids"], all_names)
+                        if why:
+                            ang_wit = {**ang_wit, "pedagogical_subtitle": why["text"]}
 
             if best_tgt_idx is not None or ang_wit is not None:
 
@@ -9312,7 +9329,7 @@ def compile_proof_graph_to_scene3d(
         "chart_metric": [list(r) for r in frame.chart_metric_strs],
         "length_unit": eff_unit,
     }
-    spell = vertex_name_speller(frame, all_names, scene3d["objects"])
+    spell = vertex_name_speller(frame, all_names, scene3d["objects"], _asked_names(proof_graph, all_names))
     _apply_learner_names(scene3d, all_names, spell)
     construction_continuity.enrich_construction_continuity(scene3d)
     # Re-apply learner names AFTER enrich_construction_continuity so step_summary.what/result/inputs never retain raw tokens
@@ -10311,7 +10328,7 @@ def compile_multiplan_scene3d_bundle(
             if any(classify_alternative_plan_pair(prev, p) == "symmetric_construction_variant" for prev in plans[1:idx]):
                 alt_cls = "symmetric_construction_variant"
         diag = sc.setdefault("diagnostics", {})
-        diag["method_label"] = mlabel = vertex_name_speller(frame, {})(mlabel)
+        diag["method_label"] = mlabel = vertex_name_speller(frame, {}, stated=_asked_names(p.proof_graph, {}))(mlabel)
         diag["alternative_method_classification"] = alt_cls
         diag["student_presentation_validation"] = val_rep
         diag["validator_overhead_ms"] = val_ms
@@ -10336,12 +10353,14 @@ def compile_multiplan_scene3d_bundle(
     else:
         selected_indices = list(range(len(raw_entries)))
 
+    unlocated_dropped = 0
     if deduplicate_isomorphic:
         # A learner cannot carry out "hạ AH ⊥ (P)" without knowing where H is: such a plan is only offered alone.
         located = [i for i in selected_indices if not unlocated_spatial_feet(plans[i].proof_graph, frame)]
+        unlocated_dropped = len(selected_indices) - len(located) if located else 0
         selected_indices = located or selected_indices
 
-    invalid_filtered_count = len(raw_entries) - len(selected_indices)
+    invalid_filtered_count = len(raw_entries) - len(selected_indices) - unlocated_dropped
     dedup_dropped = 0
     if deduplicate_isomorphic and len(selected_indices) > 1:
         seen_witness_keys: set[tuple[Any, ...]] = set()
@@ -10416,7 +10435,7 @@ def compile_multiplan_scene3d_bundle(
                     shared_point_labels_by_coord=shared_coord_labels,
                 )
                 diag_c = sc_c.setdefault("diagnostics", {})
-                diag_c["method_label"] = mlabel_c = vertex_name_speller(frame, {})(mlabel_c)
+                diag_c["method_label"] = mlabel_c = vertex_name_speller(frame, {}, stated=_asked_names(p.proof_graph, {}))(mlabel_c)
                 diag_c["alternative_method_classification"] = alt_cls_c
                 diag_c["student_presentation_validation"] = val_rep_c
                 diag_c["validator_overhead_ms"] = val_ms_c
@@ -10434,7 +10453,7 @@ def compile_multiplan_scene3d_bundle(
                 if lbl_c:
                     shared_coord_labels.setdefault(tuple(str(x) for x in xyz_c), lbl_c)
 
-    reindexed = (invalid_filtered_count > 0) or (dedup_dropped > 0)
+    reindexed = (invalid_filtered_count > 0) or (unlocated_dropped > 0) or (dedup_dropped > 0)
     kept_plans = tuple(raw_entries[i][0] for i in selected_indices)
     for out_pos, orig_idx in enumerate(selected_indices):
         p, sc, val_rep, _val_ms, mlabel, alt_cls, aux_count, auth_steps = raw_entries[orig_idx]
@@ -10473,6 +10492,7 @@ def compile_multiplan_scene3d_bundle(
         "raw_plans_count": len(raw_entries),
         "deduplicated_isomorphic_count": dedup_dropped,
         "filtered_invalid_plan_count": invalid_filtered_count,
+        "filtered_unlocated_foot_plan_count": unlocated_dropped,
         "plans": plan_payloads,
         "multiplan_validation": validation,
         "student_presentation_validation_summary": val_summaries,
@@ -10501,7 +10521,7 @@ def compile_single_verified_plan_payload(
     )
     alt_cls = "primary_verified_method" if plan_index == 1 else "alternative_construction_chain"
     diag = sc.setdefault("diagnostics", {})
-    diag["method_label"] = mlabel = vertex_name_speller(frame, {})(mlabel)
+    diag["method_label"] = mlabel = vertex_name_speller(frame, {}, stated=_asked_names(plan.proof_graph, {}))(mlabel)
     diag["alternative_method_classification"] = alt_cls
     diag["student_presentation_validation"] = val_rep
     diag["validator_overhead_ms"] = val_ms

@@ -668,7 +668,8 @@ def learner_display_names(
             if cand not in disallowed:
                 return cand
         lead = pid.split("_")[0]
-        if re.fullmatch(r"[A-Z]", lead) and lead not in disallowed:
+        # O reads as the centre of the base, so no foot of a perpendicular is called O.
+        if re.fullmatch(r"[A-Z]", lead) and lead not in disallowed and (lead, sup_op) != ("O", "op.project_point_to_plane"):
             return lead
         return next(
             (c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in disallowed),
@@ -920,10 +921,13 @@ _VERTEX_RUN = re.compile(r"(?<![\w'′∠])((?:[A-Z](?:['′]|[₀-₉]+)?){2,})
 _VERTEX = re.compile(r"[A-Z](?:['′]|[₀-₉]+)?")
 
 
-def vertex_name_speller(frame: Any, names: dict[str, str], objects: Iterable[dict[str, Any]] = ()) -> Callable[[str], str]:
+def vertex_name_speller(
+    frame: Any, names: dict[str, str], objects: Iterable[dict[str, Any]] = (), stated: Iterable[str] = (),
+) -> Callable[[str], str]:
     """One spelling per edge and face of the given solid: apex first (SD, (SAD)), else unprimed and alphabetical (AA', AD).
 
-    A radius of a ball in the scene's `objects` keeps its centre first (IS). A spelling the problem itself uses wins.
+    A radius of a ball in the scene's `objects` keeps its centre first (IS). A spelling the problem itself uses wins:
+    the premises are in the frame, the names in the question come as `stated`.
     Angles (∠SBA), rays ("hai tia BS và BA") and polygon names keep their order.
     """
     pts, text, objects = frame.points, str(getattr(frame, "problem_text", "") or ""), list(objects)
@@ -939,7 +943,7 @@ def vertex_name_speller(frame: Any, names: dict[str, str], objects: Iterable[dic
     for cone in (c for c in frame.curved_solids.values() if c.kind == "cone" and c.apex_or_top is not None):
         apex = sym_at.get(cone.apex_or_top)
         verts = {apex, sym_at.get(cone.anchor)} - {None}
-    stated = {m.group(1).replace("′", "'") for m in _VERTEX_RUN.finditer(text)}
+    stated = {m.group(1).replace("′", "'") for t in (text, *stated) for m in _VERTEX_RUN.finditer(t)}
     order = lambda s: (s != apex, s[0], len(s))  # noqa: E731
 
     def _spell(m: re.Match[str]) -> str:

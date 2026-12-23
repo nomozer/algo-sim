@@ -223,17 +223,18 @@ def test_p75_70_and_por_disabled_across_all_engines() -> None:
     sys.path.insert(0, str(REPO_ROOT / "backend/scripts"))
     import run_model2_multistep_eval as EV
 
-    it70 = next(x for x in EV.PF._load_p75_items() if x["case_id"] == "P75_70_m0_regtri_vol")
+    items = {x["case_id"]: x for x in EV.PF._load_p75_items()}
     planner = DynamicConstructionPlanner(mode="v2")
     for eng in ("optimized", "optimized-s2", "optimized-deep-prereq-certified", "optimized-s2-deep-prereq-certified"):
         bd = SearchBudget(max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2500.0, **P.SEARCH_ENGINES[eng])
         assert not bd.enable_partial_order_reduction
-        res = planner.plan(frame=it70["frame"], goal_specs=it70["goal_specs"], budget=bd)
-        expected_min = 3 if "optimized-s2" in eng else 1
-        assert res.status == "GOAL_VERIFIED" and len(res.plans) >= expected_min
-        for pl in res.plans:
-            sc = compile_proof_graph_to_scene3d(it70["frame"], pl.proof_graph, pl.presentation_graph)
-            assert verify_full_proof_and_scene(pl.proof_graph, it70["frame"].chart_metric, scene3d=sc, strict_node_replay=True).passed
+        for case_id, plans in (("P75_70_m0_regtri_vol", 1), ("P75_07_skew_sq_pyr", 3)):  # the height of P75_70 is given
+            it = items[case_id]
+            res = planner.plan(frame=it["frame"], goal_specs=it["goal_specs"], budget=bd)
+            assert res.status == "GOAL_VERIFIED" and len(res.plans) == plans, (eng, case_id)
+            for pl in res.plans:
+                sc = compile_proof_graph_to_scene3d(it["frame"], pl.proof_graph, pl.presentation_graph)
+                assert verify_full_proof_and_scene(pl.proof_graph, it["frame"].chart_metric, scene3d=sc, strict_node_replay=True).passed
     for cfg in P.SEARCH_ENGINES.values():
         assert not cfg.get("enable_partial_order_reduction", False)
 
