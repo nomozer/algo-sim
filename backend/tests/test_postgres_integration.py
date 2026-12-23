@@ -9,8 +9,8 @@ Mặc định `pytest` KHÔNG chạy file này (marker `postgres` bị addopts l
 nên workflow offline vẫn nhanh, không cần Docker.
 
 CÔ LẬP TUYỆT ĐỐI: spin một container Postgres throwaway tên duy nhất, **KHÔNG
-mount volume** — dữ liệu nằm ở lớp ghi ephemeral của container, `docker rm -f`
-xoá sạch. Vì vậy test này KHÔNG BAO GIỜ đụng `pgdata` của dev. Tự skip (kèm
+mount volume của dự án** — dữ liệu nằm ở volume ẩn danh mà image tự khai, `docker rm -f -v`
+xoá cùng container. Vì vậy test này KHÔNG BAO GIỜ đụng `pgdata` của dev. Tự skip (kèm
 thông báo rõ) nếu thiếu psycopg2 hoặc Docker.
 
 Dùng host port CỐ ĐỊNH (một free port chọn lúc setup) chứ không phải random:
@@ -250,6 +250,10 @@ def pg_container(request):
     if pull.returncode != 0:
         pytest.skip(f"Không pull được image {PG_IMAGE}: {pull.stderr}")
 
+    # A run that was killed never reaches its `finally`: the next one removes what it left, with its data volume.
+    for line in _run(["docker", "ps", "-a", "--filter", "name=^algosim-pgtest-", "--format", "{{.Names}} {{.RunningFor}}"]).stdout.splitlines():
+        if any(unit in line for unit in ("hour", "day", "week", "month", "year")):
+            _run(["docker", "rm", "-f", "-v", line.split()[0]])
     name = f"algosim-pgtest-{uuid.uuid4().hex[:8]}"
     pw = "algosim_test_pw"
     dbname = "algosim_test"
@@ -270,7 +274,7 @@ def pg_container(request):
             pytest.skip("Postgres không sẵn sàng kịp khi khởi tạo.")
         yield {"url": url, "name": name, "port": port, "pw": pw, "db": dbname, "mode": "docker"}
     finally:
-        removed = _run(["docker", "rm", "-f", name])
+        removed = _run(["docker", "rm", "-f", "-v", name])  # -v: the image declares a volume for its data
         # dọn dẹp phải thành công (không để container rác)
         assert removed.returncode == 0, removed.stderr
         assert name not in _run(
