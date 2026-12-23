@@ -745,7 +745,7 @@ def verified_source_base_angles(
     # Match explicit interior angle premise in Vietnamese prose: `góc BAD bằng 120°`, `∠NMQ = 120°`, `∠A'B'C' = 60°`, `∠A1B1C1 = 60°`
     _pt_tok = r"[A-Z][0-9₀-₉]*['′]*"
     ang_re = re.compile(
-        rf"(?:góc\s+|∠)\s*({_pt_tok})({_pt_tok})({_pt_tok})\s*(?:=|bằng)\s*(30|45|60|90|120|135|150)\s*°",
+        rf"(?:góc\s+|∠)\s*({_pt_tok})({_pt_tok})({_pt_tok})\s*(?:=|bằng)\s*(30|45|60|90|120|135|150)\s*(?:°|độ)",
         re.IGNORECASE | re.UNICODE,
     )
     n = len(base_vids)
@@ -5723,6 +5723,168 @@ def normalize_three_tier_step_copy(
         ):
             just = None
     return t, sub, just
+
+
+_NAMED_PT = r"[A-Z](?:['′]|[₀-₉])*"
+_PERP_CLAIM_RE = re.compile(rf"({_NAMED_PT})({_NAMED_PT}) ⊥ (?:\(((?:{_NAMED_PT}){{3,}})\)|({_NAMED_PT})({_NAMED_PT})(?!{_NAMED_PT}))")
+_COMMON_PERP_RE = re.compile(rf"^Xác định đoạn vuông góc chung ({_NAMED_PT})({_NAMED_PT}) của ({_NAMED_PT})({_NAMED_PT}) và ({_NAMED_PT})({_NAMED_PT})\.")
+_TWO_LINES_RE = re.compile(rf"hai đường(?: thẳng)? cắt nhau ({_NAMED_PT})({_NAMED_PT}) và ({_NAMED_PT})({_NAMED_PT})(?!{_NAMED_PT})")
+_RIGHT_ANGLE_ONLY_RE = re.compile(rf"^(?:{_NAMED_PT}){{2}} ⊥ (?:{_NAMED_PT}){{2}} tại {_NAMED_PT} nên ((?:{_NAMED_PT}){{2}} ⊥ (?:{_NAMED_PT}){{2}})\.$")
+_ARGUED_RE = re.compile(r"ba đường vuông góc|tam giác|vuông góc với (?:đáy|\()|⊂")
+_REASONED_RE = re.compile(r"\bnên\b|\bvì\b|\bdo đó\b", re.IGNORECASE)
+
+
+def explain_joined_perpendiculars(frame: InitialGeometryFrame, scene3d: dict[str, Any]) -> None:
+    """Say why a perpendicular holds when a step only joins two points already there ("Nối AM ⊥ (SBC)").
+
+    A segment dropped or erected is perpendicular by construction and needs no reason. Every reason is checked on the
+    exact coordinates and rests only on the right angles of the base, the height, an isosceles triangle, or what an
+    earlier step has established; where none of these is enough, or the step's own justification argues it, nothing changes.
+    """
+    objs = {str(o["id"]): o for o in scene3d["objects"]}
+    spelt = {i: str(o.get("notation") or i) for i, o in objs.items()}
+    bases = [(k, pl) for k, pl in sorted(frame.planes.items()) if k.startswith("day_") and isinstance(pl, E.Plane3)]
+    corners = {spelt.get(k, k) for k in frame.points}
+    at: dict[str, E.Vec3] = {}
+    drawn: dict[frozenset[str], str] = {}
+    said: list[tuple[tuple[str, ...], tuple[str, ...]]] = []  # (line, line or plane) established by an earlier step
+
+    def d(a: tuple[str, ...]) -> E.Vec3:
+        return at[a[1]] - at[a[0]]
+
+    def seg(a: str, b: str) -> str:
+        return drawn.get(frozenset((a, b))) or a + b
+
+    def within(line: tuple[str, ...], plane: tuple[str, ...]) -> bool:
+        n = (at[plane[1]] - at[plane[0]]).cross(at[plane[2]] - at[plane[0]])
+        return all(n.dot(at[p] - at[plane[0]]) == 0 for p in line)
+
+    def fact(m: tuple[str, ...], ln: tuple[str, ...]) -> str | None:
+        """A right angle that needs no argument here: of the base, of the height, or of an earlier step."""
+        if M.dot(d(m), d(ln)) != 0:
+            return None
+        for one, other in ((m, ln), (ln, m)):
+            for k, pl in bases:
+                if M.plane_covector(d(one)).cross(pl.normal).is_zero() and pl.normal.dot(d(other)) == 0:
+                    base = next((b for b, q in bases if all(q.signed_eval(at[x]) == 0 for x in other)), k)
+                    return f"{seg(*one)} ⊥ ({base[4:]}) nên {seg(*one)} ⊥ {seg(*other)}"
+        for one, other in ((m, ln), (ln, m)):
+            if any(len(t) == 2 and d(line).cross(d(one)).is_zero() and d(t).cross(d(other)).is_zero() for line, t in said):
+                return f"{seg(*m)} ⊥ {seg(*ln)}"
+        for one, other in ((m, ln), (ln, m)):
+            for line, tgt in reversed(said):
+                if len(tgt) > 2 and d(line).cross(d(one)).is_zero() and within(other, tgt):
+                    return f"{seg(*line)} ⊥ ({''.join(tgt)}) nên {seg(*line)} ⊥ {seg(*other)}"
+        if {*m, *ln} <= corners and any(all(pl.signed_eval(at[p]) == 0 for p in (*m, *ln)) for _k, pl in bases):
+            return f"{seg(*m)} ⊥ {seg(*ln)}"
+        return None
+
+    def why(m: tuple[str, ...], ln: tuple[str, ...], claimed: tuple[str, ...] = ()) -> str | None:
+        """Why m ⊥ ln, without leaning on the plane `claimed` to be perpendicular to m."""
+        if d(m).is_zero() or d(ln).is_zero() or M.dot(d(m), d(ln)) != 0:
+            return None
+        known = fact(m, ln)
+        if known is not None:
+            return known
+
+        def spans(e: tuple[str, ...]) -> list[tuple[str, ...]]:
+            return [e, *(x for x in sorted(tuple(sorted(s)) for s in drawn) if {*x} & {*e} and {*x} != {*e} and d(x).cross(d(e)).is_zero())]
+
+        for (p, f), (u, v) in ((pf, uv) for one, other in ((m, ln), (ln, m)) for pf in (one, one[::-1]) for uv in spans(other)):
+            pu, pv = at[u] - at[p], at[v] - at[p]
+            if (at[u] - at[f] + at[v] - at[f]).is_zero() and M.dot(pu, pu) == M.dot(pv, pv) and {frozenset((p, u)), frozenset((p, v))} <= drawn.keys():
+                return f"{seg(p, u)} = {seg(p, v)} và {f} là trung điểm của {seg(u, v)} nên {seg(p, f)} ⊥ {seg(u, v)}"
+        for one, other in ((m, ln), (ln, m)):
+            legs = [e for e in (tuple(sorted(x)) for x in drawn) if not d(e).is_zero() and M.dot(d(one), d(e)) == 0]
+            best = None
+            for a, b in ((a, b) for i, a in enumerate(legs) for b in legs[i + 1:] if len({*a, *b}) == 3):
+                x = next(iter({*a} & {*b}))
+                tri = (next(p for p in a if p != x), x, next(p for p in b if p != x))
+                if d(a).cross(d(b)).is_zero() or not within(other, tri) or (claimed and within(tri, claimed)) or fact(one, a) is None or fact(one, b) is None:
+                    continue
+                rank = (-len({*other} & {*tri}), tri)
+                if best is None or rank < best[0]:
+                    best = (rank, a, b, "".join(tri))
+            if best is not None:
+                s1, s2, s3, s4 = seg(*one), seg(*best[1]), seg(*best[2]), seg(*other)
+                return f"{s1} ⊥ {s2}, {s1} ⊥ {s3} nên {s1} ⊥ ({best[3]}), do đó {s1} ⊥ {s4}"
+            for e in ((a, b) for a in sorted(at) for b in sorted(at) if a < b and (frozenset((a, b)) in drawn or {a, b} <= corners)):
+                if not set(e) & set(other) and d(e).cross(d(other)).is_zero() and fact(one, e) is not None:
+                    return f"{seg(*other)} ∥ {seg(*e)}, {seg(*one)} ⊥ {seg(*e)} nên {seg(*one)} ⊥ {seg(*other)}"
+        return None
+
+    def why_plane(m: tuple[str, ...], plane: tuple[str, ...]) -> str | None:
+        n = (at[plane[1]] - at[plane[0]]).cross(at[plane[2]] - at[plane[0]])
+        if any(pl.normal.cross(n).is_zero() for _k, pl in bases) or any(len(t) > 2 and {*t} == {*plane} and d(ln).cross(d(m)).is_zero() for ln, t in said):
+            return f"{seg(*m)} ⊥ ({''.join(plane)})"
+        found: list[tuple[tuple[str, ...], str]] = []
+        flat = [p for p in sorted(at) if within((p,), plane)]
+        pairs = [(a, b) for i, a in enumerate(flat) for b in flat[i + 1:]]
+        pairs.sort(key=lambda e: (frozenset(e) not in drawn, len({*e} & {*plane}) < 2, e))
+        for e in (*(e for e in pairs if frozenset(e) in drawn and not d(e).is_zero() and fact(m, e) is not None), *pairs):
+            if not d(e).is_zero() and all(not d(e).cross(d(o)).is_zero() for o, _t in found):
+                text = why(m, e, plane)
+                if text is not None:
+                    found.append((e, text))
+                    if len(found) == 2:
+                        return f"{found[0][1]}; {found[1][1]}. Suy ra {seg(*m)} ⊥ ({''.join(plane)})"
+        return None
+
+    with M.using(frame.chart_metric):
+        for st in scene3d["formation"]["steps"]:
+            at.clear()
+            drawn.clear()
+            for oid in (*(st.get("visible_ids") or ()), *(st.get("created_ids") or ())):
+                o = objs.get(str(oid)) or {}
+                if o.get("type") == "point3" and o.get("xyz") and not any(isinstance(c, dict) for c in o["xyz"]):
+                    at[spelt[str(oid)]] = E.Vec3(*(Fraction(str(c)) for c in o["xyz"]))
+            for oid in (*(st.get("visible_ids") or ()), *(st.get("created_ids") or ())):
+                o = objs.get(str(oid)) or {}
+                ends = [spelt.get(str(e), str(e)) for e in o.get("endpoint_ids") or ()]
+                if o.get("type") == "line3":
+                    ends = re.findall(_NAMED_PT, str(o.get("notation") or ""))
+                if len(ends) == 2 and ends[0] != ends[1] and {*ends} <= at.keys():
+                    drawn.setdefault(frozenset(ends), str(o.get("notation") or "".join(ends)))
+            title, sub = str(st.get("learner_text") or ""), str(st.get("pedagogical_subtitle") or "")
+
+            def claims(text: str) -> list[tuple[tuple[str, ...], tuple[str, ...]]]:
+                got = [((a, b), tuple(re.findall(_NAMED_PT, pl)) if pl else (u, v)) for a, b, pl, u, v in _PERP_CLAIM_RE.findall(text)]
+                return [(m, t) for m, t in got if {*m, *t} <= at.keys()]
+
+            for m, _t in claims(title):
+                drawn[frozenset(m)] = "".join(m)
+            made = re.search(r"\b(?:[Hh]ạ|[Kk]ẻ|[Dd]ựng)\b", title) and "trung điểm" not in title
+            head, _sep, tail = title.partition("suy ra")
+            if made:
+                said.extend(claims(head))
+            claimed: tuple[str, ...] = ()
+            common, two, loop = _COMMON_PERP_RE.match(title), None if "do đó" in sub else _TWO_LINES_RE.search(sub), _RIGHT_ANGLE_ONLY_RE.match(sub)
+            if two and claims(sub + title) and {*two.groups()} <= at.keys():
+                m, claimed = claims(sub + title)[0]
+                todo = [(m, two.groups()[:2]), (m, two.groups()[2:])]
+            elif loop:
+                todo = claims(loop.group(1))
+            elif common:
+                p = common.groups()
+                todo = [(p[:2], p[2:4]), (p[:2], p[4:])] if {*p} <= at.keys() else []
+            elif made:
+                todo = claims(tail) or claims(sub)
+            else:
+                todo = claims(title) or claims(sub)
+            argued = _ARGUED_RE.search(str(st.get("justification_text") or ""))  # "Xem giải thích" already gives the reason
+            if todo and not argued and (two or loop or not (_REASONED_RE.search(sub) or " trong (" in sub)):
+                reasons = [why(m, t, claimed if len(claimed) > 2 else ()) if len(t) == 2 else why_plane(m, t) for m, t in todo]
+                if all(reasons) and any(_REASONED_RE.search(r) for r in reasons if r):
+                    text = "; ".join(dict.fromkeys(r for r in reasons if r and (not two or _REASONED_RE.search(r)))) + "."
+                    keep = "" if common or loop or re.search(r"^Đoạn vuông góc hạ tới| tại [^ ]+\.$", sub) else sub
+                    if "suy ra" in title:  # the title states the drop and the conclusion; only the other line needs words
+                        text = "; ".join(p for p in text.partition(". Suy ra")[0].split("; ") if _REASONED_RE.search(p)) + "."
+                    _t, text, just = normalize_three_tier_step_copy(title, f"{text} {keep}".strip(), st.get("justification_text"))
+                    if text:
+                        st["pedagogical_subtitle"] = text
+                        if just is None:
+                            st.pop("justification_text", None)
+            said.extend(claims(title) + claims(str(st.get("pedagogical_subtitle") or "")))
 
 
 _VALIDATOR_BANNED_PHRASES_RE = re.compile(

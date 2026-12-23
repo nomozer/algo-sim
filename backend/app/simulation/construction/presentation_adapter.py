@@ -193,6 +193,7 @@ def _attach_topology(
                 obj["boundary_edge_ids"] = [edge_id]
                 obj["edge_span"] = {"edge_id": edge_id, "t0": tren["t0"], "t1": tren["t1"]}
 from .educational_presentation import (
+    _analyze_polyhedron_topology,
     _exact_frac_sqrt,
     _is_normal_to,
     _metric_dot,
@@ -216,6 +217,7 @@ from .educational_presentation import (
     detect_dihedral_linear_angle_witness,
     detect_perp_face_altitude_witness,
     detect_reused_foot_perp_witness,
+    explain_joined_perpendiculars,
     detect_right_triangle_hypotenuse_midpoint,
     format_curved_section_fallback_label,
     format_curved_solid_display_prose,
@@ -248,7 +250,7 @@ from .objects import (
     vec3_to_rational_list,
 )
 from .planner import unlocated_spatial_feet
-from .state import InitialGeometryFrame
+from .state import InitialGeometryFrame, stated_objects
 from .verifier import VerificationReport, verify_full_proof_and_scene
 
 _INTERNAL_LEAK_TOKENS = ("VERIFIED", "UNVERIFIED", "node_id", "schema_version", "n_step_", "n_goal_", "op.")
@@ -4198,6 +4200,24 @@ def _attach_line_plane_construction_witnesses(
         o["perpendicular_witness"] = cert
 
 
+def _with_stated_altitude_foot(frame: InitialGeometryFrame, proof_graph: ConstructionProofGraph) -> InitialGeometryFrame:
+    """The statement gives the altitude ("tâm O, SO ⊥ (ABCD), SO = 4") but the plan never uses its foot: the foot joins
+    the points of the frame, so the altitude is drawn like every other given and its length is not lost."""
+    if frame.polyhedron is None or not frame.pending_constructions:
+        return frame
+    drawn = [*frame.points.values(), *(o.exact_value for o in proof_graph.objects.values() if o.object_kind == "point3")]
+    stated = {
+        k: v for k, v in stated_objects(frame).items()
+        if isinstance(v, E.Vec3) and k not in frame.points and k not in proof_graph.objects and v not in drawn
+    }
+    if not stated:
+        return frame
+    points = {**frame.points, **stated}
+    topo = _analyze_polyhedron_topology(frame.polyhedron, dataclasses.replace(frame, points=points), points, {}) or {}
+    foot = topo.get("interior_perp_foot_id")
+    return dataclasses.replace(frame, points={**frame.points, foot: stated[foot]}) if foot in stated else frame
+
+
 def compile_proof_graph_to_scene3d(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,
@@ -4208,6 +4228,7 @@ def compile_proof_graph_to_scene3d(
     """Compile verified proof & presentation graphs into Scene3D format and run L4 enrichment."""
     from fractions import Fraction
 
+    frame = _with_stated_altitude_foot(frame, proof_graph)
     if shared_point_labels_by_coord is not None:
         presentation_graph = project_to_presentation_graph(
             proof_graph,
@@ -9352,6 +9373,7 @@ def compile_proof_graph_to_scene3d(
     }
     spell = vertex_name_speller(frame, all_names, scene3d["objects"], _asked_names(proof_graph, all_names))
     _apply_learner_names(scene3d, all_names, spell)
+    explain_joined_perpendiculars(frame, scene3d)
     construction_continuity.enrich_construction_continuity(scene3d)
     # Re-apply learner names AFTER enrich_construction_continuity so step_summary.what/result/inputs never retain raw tokens
     _apply_learner_names(scene3d, all_names, spell)
