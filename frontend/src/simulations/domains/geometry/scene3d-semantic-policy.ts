@@ -17527,10 +17527,13 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
     };
   };
 
+  // While a point is dragged the quantity has no annotation (its value is gone): the recomputed witness is on the object.
+  const quantityWitness = (o: SceneObject) => (o.annotation ? o.annotation.witness : o.perpendicular_witness);
+
   // ── 3. Đoạn vuông góc chung của hai đường thẳng chéo nhau (`common_perpendicular`) ────
   const commonPerpQuantities = curScene.objects.filter((o) => {
     if (isSubEntity(o.id) || o.type !== "quantity") return false;
-    const w = o.annotation?.witness;
+    const w = quantityWitness(o);
     return w?.relation === "common_perpendicular";
   });
   for (const q of commonPerpQuantities) {
@@ -17538,8 +17541,8 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
     const exactMap = new Map(exactRef.objects.map((o) => [o.id, o]));
     const curMap = new Map(curScene.objects.map((o) => [o.id, o]));
     const exactQ = exactMap.get(q.id) ?? q;
-    const wEx = exactQ.annotation?.witness;
-    const wDisp = q.annotation?.witness;
+    const wEx = quantityWitness(exactQ);
+    const wDisp = quantityWitness(q);
     if (
       !wEx?.foot
       || !wEx.on
@@ -17727,16 +17730,16 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
   // ── 4. Khoảng cách từ điểm đến mặt phẳng / đường thẳng có witness kiểm chứng ─────────
   const pointDistQuantities = curScene.objects.filter((o) => {
     if (isSubEntity(o.id) || o.type !== "quantity") return false;
-    const w = o.annotation?.witness;
-    return o.annotation?.kind === "distance" && Boolean(w && w.relation !== "common_perpendicular");
+    const w = quantityWitness(o);
+    return (!o.annotation || o.annotation.kind === "distance") && Boolean(w && w.relation !== "common_perpendicular");
   });
   for (const q of pointDistQuantities) {
     if (curScene.objects.some((o) => o.id === `${q.id}__perp_seg`)) continue;
     const exactMap = new Map(exactRef.objects.map((o) => [o.id, o]));
     const curMap = new Map(curScene.objects.map((o) => [o.id, o]));
     const exactQ = exactMap.get(q.id) ?? q;
-    const wEx = exactQ.annotation?.witness;
-    const wDisp = q.annotation?.witness;
+    const wEx = quantityWitness(exactQ);
+    const wDisp = quantityWitness(q);
     if (!wEx?.from || !wEx.foot || !wEx.on || !wEx.marker?.u || !wEx.marker?.v || !wDisp?.foot) continue;
 
     const evIdx = curScene.events.findIndex((ev) => ev.action === "MEASURE" && ev.object === q.id);
@@ -18287,13 +18290,14 @@ export function buildPedagogicalConstructionPlan(
   const normIdSet = new Set(normObjs.map((o) => o.id));
   const hasStaleFormation = !isDynamicPlannerScene(rawScene) && Boolean(
     rawScene.formation
-    && rawScene.events.some(
-      (ev, k) =>
-        ev.action === "CREATE"
-        && typeof ev.object === "string"
-        && normIdSet.has(ev.object)
-        && !(rawScene.formation!.steps[k]?.visible_ids ?? []).includes(ev.object),
-    ),
+    && (rawScene.formation.steps.length > rawScene.events.length
+      || rawScene.events.some(
+        (ev, k) =>
+          ev.action === "CREATE"
+          && typeof ev.object === "string"
+          && normIdSet.has(ev.object)
+          && !(rawScene.formation!.steps[k]?.visible_ids ?? []).includes(ev.object),
+      )),
   );
   const cleanInput: Scene3D = hadSubEntities || didNormalizeCurvedApex || hasStaleFormation
     ? {
