@@ -54,6 +54,7 @@ def _kho_gia(tmp_path: Path, *, entrypoint: bool = False) -> Path:
     (g / "backend" / "Dockerfile").write_text(dockerfile, encoding="utf-8")
     shutil.copy(GOC / "backend" / ".dockerignore", g / "backend" / ".dockerignore")
     (g / "backend" / "requirements.txt").write_text("fastapi\npillow\n", encoding="utf-8")
+    shutil.copy(GOC / "backend" / "constraints.txt", g / "backend" / "constraints.txt")
     (g / "backend" / "alembic.ini").write_text("[alembic]\nscript_location = alembic\n", encoding="utf-8")
     (g / "backend" / "alembic" / "env.py").write_text("# env\n", encoding="utf-8")
     (g / "backend" / "alembic" / "migration_preflight.py").write_text("# preflight\n", encoding="utf-8")

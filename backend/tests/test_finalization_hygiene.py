@@ -151,3 +151,14 @@ def test_no_local_worktree_or_drive_tmp_paths_in_active_code_and_eval_tools() ->
             if _LOCAL_WORKTREE_OR_TMP_RE.search(text):
                 offenders.append(rel)
     assert not offenders, f"Hardcoded local worktree or drive-tmp path found in: {sorted(offenders)}"
+
+
+def test_every_backend_dependency_has_one_exact_version():
+    name = re.compile(r"^([A-Za-z0-9_.-]+)")
+    lines = lambda file: [ln.strip() for ln in (BACKEND_ROOT / file).read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith(("#", "-"))]
+    assert "-c constraints.txt" in (BACKEND_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    pins = lines("constraints.txt")
+    assert all(re.fullmatch(r"[A-Za-z0-9_.-]+==[0-9][A-Za-z0-9.]*", pin) for pin in pins), pins
+    wanted = {name.match(ln).group(1).lower() for file in ("requirements.txt", "requirements-dev.txt") for ln in lines(file)}
+    assert wanted <= {pin.split("==")[0].lower() for pin in pins}
+    assert re.search(r"^FROM python:[\w.-]+@sha256:[0-9a-f]{64}\s*$", (BACKEND_ROOT / "Dockerfile").read_text(encoding="utf-8"), re.M)
