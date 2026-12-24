@@ -1754,6 +1754,10 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
     expect(strokeAt(0)).toBe(classifySceneObjectSemantics(auxSkewScene, segAB, 0).strokeColor);
     expect(strokeAt(0)).not.toBe(PHONG_CACH_SCENE3D.colors.line);
     expect(strokeAt(3)).toBe(PHONG_CACH_SCENE3D.colors.line);
+    // A lateral edge known to be perpendicular from the start is the answer only from the step that reads it off.
+    segAB.perpendicular_witness = { ...segAB.perpendicular_witness!, min_step: 1, goal_step: 3 };
+    expect(strokeAt(1)).not.toBe(PHONG_CACH_SCENE3D.colors.line);
+    expect(strokeAt(3)).toBe(PHONG_CACH_SCENE3D.colors.line);
   });
 
   it("emits dashed diagonal host segments for midpoints of uncovered vertex pairs in both 3D contract references and auxiliary helpers", () => {
@@ -1817,6 +1821,23 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
   });
 });
 
+describe("a joined segment stops at its two named ends", () => {
+  const P = (id: string, xyz: string[], origin = "given", depends: string[] = []) => ({ id, type: "point3", origin, depends, xyz }) as unknown as SceneObject;
+  const co = { id: "ln_C_O", type: "line3", render: "line", origin: "derived", depends: ["C", "O"], point: ["4", "4", "0"], direction: ["-2", "-2", "0"] } as unknown as SceneObject;
+  const solid = { id: "solid_main", type: "solid", origin: "given", depends: ["A", "B", "C", "S"], vertices: [["0", "0", "0"], ["4", "0", "0"], ["4", "4", "0"], ["2", "2", "5"]], faces: [[0, 1, 2]] } as unknown as SceneObject;
+  const objects = [P("A", ["0", "0", "0"]), P("B", ["4", "0", "0"]), P("C", ["4", "4", "0"]), P("S", ["2", "2", "5"]), P("O", ["2", "2", "0"], "derived"), solid, co];
+
+  it("is not pulled out to a vertex that happens to lie on the same line", () => {
+    expect(resolveLineDisplaySpan({ objects }, co).mode).toBe("clamped_segment");
+  });
+
+  it("still reaches a foot constructed on its extension", () => {
+    const span = resolveLineDisplaySpan({ objects: [...objects, P("K", ["1", "1", "0"], "derived", ["ln_C_O"])] }, co);
+    expect(span.mode).toBe("extended_ray");
+    expect(span.tRange?.[1]).toBeCloseTo(1.5);
+  });
+});
+
 describe("studied-line colour follows the step that gives the line its role", () => {
   const ev = (step_index: number, object: string) =>
     ({ step_index, action: "create", object, depends: [], explanation: "" }) as unknown as Scene3D["events"][number];
@@ -1848,6 +1869,29 @@ describe("studied-line colour follows the step that gives the line its role", ()
     const ownLine = { ...line, display_group: ["construction"] };
     const s2 = { ...scene, objects: scene.objects.map((o) => (o.id === line.id ? ownLine : o)) };
     expect(isStudiedSpatialLineOrSegment(s2, ownLine, objectsAt(s2, 2))).toBe(true);
+  });
+
+  it("keeps a given edge in edge ink until the angle that uses it is on screen", () => {
+    const given = { ...edge, origin: "given" } as SceneObject;
+    const s3 = {
+      ...scene,
+      objects: scene.objects
+        .filter((o) => o.id !== "target_line")
+        .map((o) => (o.id === "edge_S_C" ? given : o.id === "angle_q" ? { ...o, depends: ["edge_S_C", "plane_base"] } : o)),
+      events: scene.events.filter((e) => e.object !== "target_line"),
+    } as Scene3D;
+    // Like a served scene: formation steps list what is drawn, and a quantity is never drawn.
+    const drawn = [["S", "C", "A", "B"], ["S", "C", "A", "B", "edge_S_C", "plane_base"]];
+    const served = {
+      ...s3,
+      objects: s3.objects.map((o) => (o.id === "angle_q"
+        ? { ...o, visibility_lifecycle: { first_step: 3, hide_after_step: null, active_steps: [3], active_windows: [[3, 3]], reappear_steps: [] } } : o)),
+      formation: { steps: [0, 1, 1, 1].map((k, step_index) => ({ step_index, visible_ids: drawn[k] })) },
+    } as unknown as Scene3D;
+    expect(isStudiedSpatialLineOrSegment(served, given, objectsAt(served, 2), 2)).toBe(false);
+    expect(isStudiedSpatialLineOrSegment(served, given, objectsAt(served, 3), 3)).toBe(true);
+    expect(classifySceneObjectSemantics(served, given, 2).strokeColor)
+      .not.toBe(classifySceneObjectSemantics(served, given, 3).strokeColor);
   });
 });
 

@@ -10,6 +10,7 @@ import {
   stepCount,
   toVec3,
   type Scene3D,
+  type SceneObject,
   type Vec3,
 } from "./scene3d-model";
 import { auditSceneRepresentationConsistency } from "./__tests__/scene3d-representation-consistency";
@@ -200,15 +201,40 @@ describe("AXO V9.4.14 — Geometry Visualization Simplification & Pedagogical Co
       surface_role: "AUXILIARY_PLANE" as const,
       coincides_with_solid_face: false,
     };
-    const withTwoPlanes = {
-      objects: [...dihedralScene.objects.filter((o) => o.type === "point3" || o.type === "solid"), study, independentPlane],
-    };
+    const twoPlanes = [...dihedralScene.objects.filter((o) => o.type === "point3" || o.type === "solid"), study, independentPlane];
+    const intersection = {
+      id: "giao_tuyen", type: "line3", origin: "derived", depends: [study.id, independentPlane.id],
+      point: ["0", "0", "2"], direction: ["1", "0", "0"],
+    } as unknown as SceneObject;
+    const withTwoPlanes = { objects: [...twoPlanes, intersection] };
     for (const pl of [study, independentPlane]) {
       const dec = resolveAdaptivePlaneVisualization(withTwoPlanes, pl, withTwoPlanes.objects);
       expect(dec.mode, `${pl.id}: ${dec.reason}`).toBe("COMPACT_PLANE_PATCH");
       expect(dec.patchVertices).toHaveLength(4);
       expect(maxDiagonal(dec.patchVertices)).toBeLessThan(10.0);
     }
+
+    // Two planes whose intersection line is never constructed: the studied plane stays its defining triangle.
+    const noLine = resolveAdaptivePlaneVisualization({ objects: twoPlanes }, study, twoPlanes);
+    expect(noLine.patchVertices).toHaveLength(3);
+  });
+
+  it("an auxiliary plane given by a line and a direction hugs the points built on it", () => {
+    const P = (id: string, xyz: string[]) => ({ id, type: "point3", render: "point_marker", origin: "given", depends: [], xyz }) as unknown as SceneObject;
+    const at = { A: ["0", "0", "0"], B: ["4", "0", "0"], C: ["4", "4", "0"], D: ["0", "4", "0"], S: ["0", "0", "6"], M: ["2", "0", "0"], N: ["2", "4", "0"], K: ["2", "0", "3"] };
+    // (α) ⊥ AB through M: contains M, N and K, and no other named point.
+    const alpha = { id: "pl_alpha", type: "plane3", render: "plane_patch", origin: "derived", depends: ["ln_A_B"], point: at.M, normal: ["1", "0", "0"] } as unknown as SceneObject;
+    const base = { id: "day", type: "plane3", render: "plane_patch", origin: "given", depends: ["A", "B", "C"], point: at.A, normal: ["0", "0", "1"] } as unknown as SceneObject;
+    const solid = {
+      id: "solid_main", type: "solid", render: "mesh", origin: "given", depends: ["A", "B", "C", "D", "S"], vertex_ids: ["A", "B", "C", "D", "S"],
+      vertices: [at.A, at.B, at.C, at.D, at.S], faces: [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]],
+    } as unknown as SceneObject;
+    const objects = [...Object.entries(at).map(([id, xyz]) => P(id, xyz)), solid, base, alpha];
+    const dec = resolveAdaptivePlaneVisualization({ objects }, alpha, objects);
+    expect(dec.reason).toBe("auxiliary_plane_around_its_points");
+    // M, N, K span a 4 × 3 triangle (diagonal 5): the patch adds a margin, not a sheet as large as the solid (8.2).
+    expect(maxDiagonal(dec.patchVertices)).toBeLessThan(7);
+    for (const v of dec.patchVertices) expect(distToPlane(v, [2, 0, 0], [1, 0, 0])).toBeLessThan(1e-6);
   });
 
   it("Curved Solids & Sphere Tangent/Secant: MODE B COMPACT_PLANE_PATCH with tight cut/tangent footprint", () => {

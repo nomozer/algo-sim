@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as THREE from "three";
 import {
-  chonHuongNhin, danhGiaGocNhin, datNguong, doLuoiGocNhin, hopBaoCuaDiem, huongLenHienThi, khungGocVuong,
+  chonHuongNhin, danhGiaGocNhin, datNguong, doLuoiGocNhin, doRoDoanDung, hopBaoCuaDiem, huongLenHienThi, khungGocVuong,
   khungNhinSuPham, khungNhinVua, type Diem3, type KhungNhin, tiLeHinhChieu,
 } from "./scene3d-camera";
 import { cauTrucGocNhin, type Scene3D, type SceneObject } from "./scene3d-model";
@@ -363,6 +363,47 @@ describe("tỉ lệ hình chiếu cao/rộng (mobile-canvas-fit, D5)", () => {
       const goc = Math.abs(sb.cross(a.clone().sub(s))) / sb.length() / a.distanceTo(s);
       expect(goc).toBeGreaterThan(Math.sin((4 * Math.PI) / 180));
     }
+  });
+
+  it("góc nhìn mặc định không để hai đoạn dựng thêm đè lên nhau hay một đoạn co thành điểm", () => {
+    const diem: Diem3[] = [[0, 0, 0], [4, 0, 0], [4, 4, 0], [0, 4, 0], [2, 2, 5]];
+    const canhChop: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3]];
+    const mat = [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]];
+    const cu = chonHuongNhin(diem, canhChop, mat);
+    // Hai đoạn chung đầu mút chỉ lệch nhau dọc hướng nhìn cũ, và một đoạn chạy đúng dọc hướng ấy.
+    const ngang: Diem3 = [-cu[1], cu[0], 0];
+    const o: Diem3 = [2, 2, 1];
+    const cam = (h: Diem3) => khungNhinSuPham(diem, [], [], 40, 1.25, h, { tiLeDoc: 0.67 })!.viTri;
+    const tia = cam(cu).map((x, i) => (x - o[i]) / 10) as Diem3;
+    const [dauNgang, dauLech] = [ngang, [ngang[0] + tia[0], ngang[1] + tia[1], ngang[2] + tia[2]]].map((v) => [o[0] + v[0], o[1] + v[1], o[2] + v[2]]);
+    for (const doanDung of [{ doan: [], goc: [[o, dauNgang, dauLech]] }, { doan: [cu], goc: [] }] as { doan: Diem3[]; goc: [Diem3, Diem3, Diem3][] }[]) {
+      const truoc = doRoDoanDung(cu, cam(cu), doanDung);
+      expect(Math.min(truoc.sinGocMin, truoc.tiLeCoMin)).toBeLessThan(0.02);
+      const moi = chonHuongNhin(diem, canhChop, mat, { doanDung });
+      const sau = doRoDoanDung(moi, cam(moi), doanDung);
+      expect(sau.sinGocMin).toBeGreaterThan(Math.sin((10 * Math.PI) / 180) * 0.99);
+      expect(sau.tiLeCoMin).toBeGreaterThan(0.29);
+    }
+  });
+
+  it("cauTrucSuPham đưa đoạn dựng thêm và các cặp đoạn chung đầu mút cho việc chọn góc nhìn, bỏ cạnh trùng", () => {
+    const P = (id: string, xyz: string[]) => ({ id, type: "point3", render: "point_marker", origin: "given", depends: [], xyz }) as unknown as SceneObject;
+    const D = (a: string, b: string, origin: string) =>
+      ({ id: `seg_${origin}_${a}${b}`, type: "segment3", render: "segment", origin, depends: [a, b], endpoint_ids: [a, b] }) as unknown as SceneObject;
+    const objects = [
+      P("S", ["0", "0", "4"]), P("O", ["0", "0", "0"]), P("M", ["2", "0", "0"]), P("H", ["8/5", "0", "4/5"]),
+      D("S", "O", "given"), D("O", "M", "derived"), D("O", "H", "derived"), D("S", "O", "derived"),
+    ];
+    const doanDung = cauTrucSuPham(objects).tuyChon.doanDung!;
+    expect(doanDung.doan).toHaveLength(2);
+    // OM–SO, OM–OH, OH–SO, OH–OM; đoạn dựng trùng cạnh SO có sẵn không tính.
+    expect(doanDung.goc.length).toBeGreaterThanOrEqual(3);
+    expect(cauTrucSuPham(objects.slice(0, 5)).tuyChon.doanDung).toBeUndefined();
+    // Đường thẳng của đề đi qua hai đỉnh (BC') cũng là một nét nối hai đỉnh ấy: không được nằm đè lên cạnh kề nó.
+    const duong = { id: "dt_SM", type: "line3", render: "line", origin: "derived", depends: ["S", "M"], point: ["0", "0", "4"], direction: ["1", "0", "-2"] } as unknown as SceneObject;
+    const coDuong = cauTrucSuPham([...objects.slice(0, 5), duong]).tuyChon.doanDung!;
+    expect(coDuong.doan).toHaveLength(1);
+    expect(coDuong.goc).toHaveLength(1);
   });
 });
 

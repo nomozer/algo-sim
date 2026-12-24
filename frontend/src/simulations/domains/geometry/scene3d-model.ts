@@ -867,6 +867,8 @@ export interface QuantityAnnotation {
     from_point?: ExactVec3;
     second?: { foot: ExactVec3; on: string; foot_id?: string; marker: { u: ExactVec3; v: ExactVec3; u_to?: string } };
     min_step?: number;
+    /** Cạnh có sẵn mà độ dài là khoảng cách được hỏi: mang màu kết quả từ bước chỉ ra điều đó, dấu ⊥ vẫn theo `min_step`. */
+    goal_step?: number;
   };
 }
 

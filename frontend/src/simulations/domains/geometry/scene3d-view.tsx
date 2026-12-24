@@ -2167,7 +2167,7 @@ export function buildObject3D(
     const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
     const laDuongVuongGoc = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
     const laDuongChinh = !vaiNhanChungChuaToi && (sceneContext
-      ? isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects)
+      ? isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects, currentStep)
       : isPrimarySpatialLine(o));
     const mauDuong = laGiaoTuyen
       ? netMien(MAU.sectionOutline)
@@ -2282,7 +2282,7 @@ export function buildObject3D(
     // Given edge reused as a witness: structural stroke until the step that establishes it (same gate as the policy).
     const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
     const laVuongGocChungNhan = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
-    const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects));
+    const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects, currentStep));
     const isSphereRadiusSeg = (o.display_group ?? []).includes("sphere_radius");
     const laCanhBienKhoi = !laGiaoTuyen
       && !isSphereRadiusSeg
@@ -2357,7 +2357,7 @@ export function buildObject3D(
         sceneContext && isCertifiedPerpendicularLinearObject(sceneContext, o),
       );
       const isStudiedPrioritySeg = Boolean(
-        sceneContext && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects),
+        sceneContext && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects, currentStep),
       );
       const segPriorityRank = laGiaoTuyen
         ? 4
@@ -3900,6 +3900,7 @@ function isDefaultSemanticEdgeObject(
   scene: Scene3D,
   vatTheoId: ReadonlyMap<string, SceneObject>,
   hienTai: readonly SceneObject[],
+  buoc: number,
   id: string,
 ): boolean {
   const src = vatTheoId.get(id);
@@ -3912,7 +3913,7 @@ function isDefaultSemanticEdgeObject(
   return (
     isCertifiedPerpendicularLinearObject(scene, src)
     || isSphereRadiusWitness
-    || isStudiedSpatialLineOrSegment(scene, src, hienTai)
+    || isStudiedSpatialLineOrSegment(scene, src, hienTai, buoc)
     || isIntersectionLineOrSegment(src, scene)
     || isPrimarySpatialLine(src, scene)
   );
@@ -6540,7 +6541,7 @@ function applySelectionStylingInPlace(params: {
       ? classifySceneObjectSemantics(scene, src, buoc, id, null).strokeColor
       : modulateSemanticColor(MAU.canh, "selected");
   };
-  const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, id);
+  const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, buoc, id);
   const isActiveAuxCarrierOnSolidEdge = (id: string) => {
     if (hasSelection || !stepHighlightTargets.newIds.has(id)) return false;
     const src = vatTheoId.get(id);
@@ -11276,7 +11277,7 @@ export function Scene3DWorkspace({
         && !ungroundedPts.has(o.id)
         && (neutralAnPhu.has(o.id) || neutralStepVisualRoles.get(o.id)?.visible === false),
     );
-    const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, id);
+    const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, buoc, id);
     const hangUuTienCanhNguNghia = (o: SceneObject): number => {
       if (isIntersectionLineOrSegment(o, scene)) return 4;
       if (
@@ -11285,7 +11286,7 @@ export function Scene3DWorkspace({
       ) {
         return 3;
       }
-      if (isStudiedSpatialLineOrSegment(scene, o, hienTai) || isPrimarySpatialLine(o, scene)) return 2;
+      if (isStudiedSpatialLineOrSegment(scene, o, hienTai, buoc) || isPrimarySpatialLine(o, scene)) return 2;
       return 1;
     };
     const { ca: defaultEdgeColors, khuc: defaultKhuc } = toSangCanhChuan(

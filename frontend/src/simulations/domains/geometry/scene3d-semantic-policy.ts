@@ -1827,7 +1827,7 @@ export function classifySceneObjectSemantics(
   }
 
   const stepObjects = scene.formation || scene.events ? objectsAt(scene as Scene3D, _step) : undefined;
-  if (!pwGatedInactive && isStudiedSpatialLineOrSegment(scene, o, stepObjects)) {
+  if (!pwGatedInactive && isStudiedSpatialLineOrSegment(scene, o, stepObjects, _step)) {
     return {
       role: "BOUNDARY_AND_INTERSECTION",
       epistemicStatus: isSelected || isHovered
@@ -5155,6 +5155,16 @@ function buildControlledExtendedConvexPatch(
   return out;
 }
 
+/** Giao tuyến của mặt phẳng này với một mặt phẳng khác có được dựng hay không. Chỉ khi ấy miền vẽ mới cần vượt ra ngoài
+ *  tam giác xác định để thấy hai mặt cắt nhau; hai mặt song song hay một mặt phẳng phụ thì không. */
+function coGiaoTuyenVoiMatKhac(scene: Pick<Scene3D, "objects">, planeObj: SceneObject): boolean {
+  const matPhang = new Set(scene.objects.filter((o) => o.type === "plane3").map((o) => o.id));
+  return scene.objects.some((o) =>
+    (o.type === "line3" || o.type === "segment3")
+    && (o.depends ?? []).includes(planeObj.id)
+    && (o.depends ?? []).some((id) => id !== planeObj.id && matPhang.has(id)));
+}
+
 /**
  * Resolves the internal adaptive visualization mode for a mathematical plane:
  * - `MINIMAL_GEOMETRY`: minimal defining triangle / retired plane once completed section dominates.
@@ -5279,7 +5289,7 @@ export function resolveAdaptivePlaneVisualization(
   if (
     !hasCutResult
     && defTriInfo
-    && (style.coexistingCount === 1 || planeObj.coincides_with_solid_face === true)
+    && (style.coexistingCount === 1 || planeObj.coincides_with_solid_face === true || !coGiaoTuyenVoiMatKhac(scene, planeObj))
   ) {
     const triTol = Math.max(1e-3, dk * 0.015);
     const exteriorRelPts: Vec3[] = [];
@@ -5316,6 +5326,18 @@ export function resolveAdaptivePlaneVisualization(
       suppressPlaneSurface: false,
       patchVertices: [...defTriInfo.tri],
     };
+  }
+
+  if (!coGiaoTuyenVoiMatKhac(scene, planeObj)) {
+    // Mặt phẳng phụ như (α) ⊃ CD, (α) ∥ AB: không có ba đỉnh xác định, vẽ gọn quanh các điểm của hình nằm trên nó.
+    const trenMat = scene.objects.flatMap((o) => {
+      const p = o.type === "point3" && o.xyz ? toVec3(o.xyz) : null;
+      return p && Math.abs((p[0] - p0[0]) * u[0] + (p[1] - p0[1]) * u[1] + (p[2] - p0[2]) * u[2]) <= epsPlane * 3 ? [p] : [];
+    });
+    const patchVertices = buildControlledExtendedConvexPatch(trenMat, [], p0, u, 0.08);
+    if (patchVertices.length >= 3) {
+      return { mode: "CONTROLLED_EXTENDED_PATCH", reason: "auxiliary_plane_around_its_points", suppressPlaneSurface: false, patchVertices };
+    }
   }
 
   return {
@@ -5815,6 +5837,34 @@ export function cauTrucSuPham(
     }
   }
 
+  // Đoạn dựng thêm, đường thẳng qua hai điểm (không trùng một cạnh của khối) và các đoạn khác chung đầu mút với nó.
+  const doanVe = objects.flatMap((o) => {
+    const dauMut = o.type === "segment3" ? o.endpoint_ids : o.type === "line3" ? o.depends : undefined;
+    const [a, b] = dauMut?.length === 2 ? dauMut : [];
+    const [pA, pB] = [a && pointById.get(a), b && pointById.get(b)];
+    return a && b && pA && pB ? [{ a, b, pA, pB, them: o.origin === "derived" }] : [];
+  });
+  const cungDauMut = (x: (typeof doanVe)[number], y: (typeof doanVe)[number]) =>
+    (x.a === y.a && x.b === y.b) || (x.a === y.b && x.b === y.a);
+  const doanThem = doanVe.filter((x, i) => x.them && !doanVe.some((y, j) => cungDauMut(x, y) && (!y.them || j < i)));
+  const vecTo = (p: Diem3, q: Diem3): Diem3 => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+  const doan = doanThem.map((x) => vecTo(x.pA, x.pB));
+  for (const o of objects) {
+    if (o.type === "line3" && o.visual_role === "goal_witness" && o.direction) doan.push(rotateVec(toVec3(o.direction), qHienThi));
+  }
+  const goc: [Diem3, Diem3, Diem3][] = [];
+  for (const x of doanThem) {
+    for (const y of doanVe) {
+      const chung = [x.a, x.b].find((id) => id === y.a || id === y.b);
+      if (!chung || cungDauMut(x, y)) continue;
+      const [dinh, p] = x.a === chung ? [x.pA, x.pB] : [x.pB, x.pA];
+      const q = y.a === chung ? y.pB : y.pA;
+      const [u, v] = [vecTo(dinh, p), vecTo(dinh, q)];
+      const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (Math.hypot(...c) > 0.05 * Math.hypot(...u) * Math.hypot(...v)) goc.push([dinh, p, q]);
+    }
+  }
+
   return {
     diem,
     canh,
@@ -5825,6 +5875,7 @@ export function cauTrucSuPham(
       matCap,
       coKhoiCong,
       ...(matTiepDienCau.length > 0 ? { matTiepDienCau } : {}),
+      ...(doan.length > 0 ? { doanDung: { doan, goc } } : {}),
     },
   };
 }
@@ -8504,7 +8555,11 @@ export function resolveLineDisplaySpan(
           if (tExact && fIsZero(tExact)) coincidentEndpointId = uObj.id;
           else if (tExact && fEq(tExact, [1n, 1n])) coincidentEndpointId = vObj.id;
         }
+        // Đỉnh có sẵn tình cờ thẳng hàng (A trên CO) không kéo dài đoạn "nối CO": chỉ giao điểm, chân dựng trên chính nó.
+        const dinhCoSan = visObjs.flatMap((o) =>
+          o.type === "point3" && o.xyz && isGivenOrigin(o) && !(o.depends ?? []).includes(lineObj.id) ? [toVec3(o.xyz)] : []);
         for (const p of ptsForLine) {
+          if (dinhCoSan.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) <= tol)) continue;
           const apx = p[0] - a[0];
           const apy = p[1] - a[1];
           const apz = p[2] - a[2];
@@ -11329,10 +11384,10 @@ function exactDirectionOfLinear(
  * Fail-closed: trả về `false` nếu nguồn `UNVERIFIED` hoặc tích vô hướng khác `0`.
  */
 /** A given object reused as a perpendicular witness keeps its structural style until `perpendicular_witness.min_step`,
- * the step that establishes the relation — one gate for the policy and the renderer's stroke colour (the ⊥ mark reads
- * the same `min_step`). `step` undefined = no step context. */
+ * the step that establishes the relation, or `goal_step`, the step that reads the asked distance off it — one gate for
+ * the policy and the renderer's stroke colour (the ⊥ mark reads `min_step`). `step` undefined = no step context. */
 export function isPerpendicularWitnessRoleGated(o: SceneObject, step: number | undefined): boolean {
-  const minStep = o.perpendicular_witness?.min_step;
+  const minStep = o.perpendicular_witness?.goal_step ?? o.perpendicular_witness?.min_step;
   return typeof minStep === "number" && step !== undefined && step < minStep && isGivenOrigin(o);
 }
 
@@ -11465,8 +11520,10 @@ export function isCertifiedPerpendicularLinearObject(
 export function isStudiedSpatialLineOrSegment(
   scene: Pick<Scene3D, "objects" | "chart_metric">,
   o: SceneObject,
-  /** Objects drawn at the current step. When given, a line studied only through ANOTHER object (a matching target line, a witness carrier) waits until that object is on screen; goal quantities count from the start. */
+  /** Objects drawn at the current step. When given, a line studied only through ANOTHER object (a matching target line, a witness carrier) waits until that object is on screen; goal quantities count from the start, except for a given edge of an angle. */
   visibleAtStep?: readonly SceneObject[],
+  /** The current step: a quantity is never drawn, so its own lifecycle says whether the angle has been reached. */
+  step?: number,
 ): boolean {
   if (o.type !== "line3" && o.type !== "segment3") return false;
   if (hasUncertifiedObjectSource(o)) return false;
@@ -11514,6 +11571,8 @@ export function isStudiedSpatialLineOrSegment(
       if (
         cand.annotation?.kind === "angle"
         && !planePlaneAngle
+        // A given edge of the solid stays an edge until the angle that uses it is on screen.
+        && (step === undefined || !(o.type === "segment3" && isGivenOrigin(o)) || isObjectActiveAtStepByContract(scene as Scene3D, cand, step) !== false)
         && cand.value !== "0"
         && qDeps.some((id) => matchingLineIds.has(id))
       ) {
