@@ -7,12 +7,12 @@
 ## 1. Vấn Đề Kỹ Thuật Đang Mở (Nhỏ / Không Chặn Nghiệm Thu Sản Phẩm Cục Bộ)
 
 ### ISSUE-EVAL-FROZEN-CANDIDATE-IDENTITY — Kiểm thử danh tính Candidate `177` đóng băng
-- `6` kiểm thử thuần so sánh `HEAD == C177` (`tree_hash` / `product_commit_sha` / `CACHE_VERSION = 180` / `test_schema_khong_troi`) đã được tách sạch khỏi `pytest` mặc định qua marker `@pytest.mark.candidate_freeze` (`backend/pytest.ini`) và tích hợp chạy trực tiếp trên commit đóng băng thật `db8a9d873` trong `backend/scripts/run_historical_freeze_verification.py` (`100%` PASS). Toàn bộ kiểm thử chống giả mạo và kiểm thử sản phẩm sống vẫn chạy trong `pytest` mặc định (`15,721` PASS, `0` failed; PG16 `22/22 PASS`). Chỉ cập nhật manifest `EVALUATION_CANDIDATE.json` khi Owner phê duyệt đợt đóng băng Candidate mới.
+- `6` kiểm thử thuần so sánh `HEAD == C177` (`tree_hash` / `product_commit_sha` / `CACHE_VERSION = 180` / `test_schema_khong_troi`) đã được tách sạch khỏi `pytest` mặc định qua marker `@pytest.mark.candidate_freeze` (`backend/pytest.ini`) và tích hợp chạy trực tiếp trên commit đóng băng thật `db8a9d873` trong `backend/scripts/run_historical_freeze_verification.py` (`100%` PASS). Toàn bộ kiểm thử chống giả mạo và kiểm thử sản phẩm sống vẫn chạy trong `pytest` mặc định (số liệu ở [`evaluation/results.md`](evaluation/results.md)). Chỉ cập nhật manifest `EVALUATION_CANDIDATE.json` khi Owner phê duyệt đợt đóng băng Candidate mới.
 
 ### ISSUE-EVAL-VACL-STEP-EDITOR — VACL chạy có kiểm soát (`isolated_test`); hiệu quả học liên tục chưa được xác nhận
 - Năm trạng thái, không gộp: **đã kích hoạt** — có (`isolated_test` mặc định, `off` là kill-switch không đọc/ghi đĩa) · **tiếp nhận phản hồi** — có · **cải thiện được kiểm chứng** — mới ở phép đo có kiểm soát: ứng viên học từ các hình khác chọn đúng bước của giáo viên trên `7/7` hình chưa gặp; cổng của sản phẩm chưa chấp nhận vì chưa đủ bài học để chấm, nên champion được giữ nguyên · **promote vào kho cách ly / vào production** — chưa / chưa · **hiệu quả nghiên cứu** — `CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`. Không có đường promote tự động; `v5_shipped`, `Rel98` và `H-1` không bị chạm.
 - Giới hạn đã biết của việc sửa bước dựng:
-  - Sửa một bước nằm **trước** thiết diện của bài dựng trực tiếp (hoặc trước nhân chứng của mặt cầu nội tiếp, nón, trụ) bị từ chối có kiểm soát bằng `UNSUPPORTED_DOWNSTREAM_RECOMPUTE`: trình sửa chưa dựng lại được các vết mặt phía sau.
+  - Sửa một bước nằm **trước** thiết diện của bài dựng trực tiếp (hoặc trước nhân chứng của mặt cầu nội tiếp, nón, trụ), hay chính điểm nhân chứng không thuộc một mặt hoặc đường đã đặt tên, bị từ chối có kiểm soát bằng `UNSUPPORTED_DOWNSTREAM_RECOMPUTE`: trình sửa chưa dựng lại được các vết mặt phía sau.
   - Bản sửa tạo ra một quan hệ vuông góc **mới** thì hình không tự thêm ký hiệu góc vuông; ký hiệu cũ không còn đúng thì được gỡ.
   - Chưa hiểu bằng chữ: đổi thứ tự bước, xóa thẳng một bước (chỉ có "Báo bước dư"), nối nhiều đoạn trong một câu ("nối AM và BM"), vừa bỏ điểm cũ vừa đặt điểm mới, và "trực tâm". Các câu này bị từ chối với lý do, không đoán.
 - Giới hạn đã biết của việc học:
@@ -23,21 +23,11 @@
 - Giới hạn đã biết của kho phản hồi: rút lại phản hồi là vĩnh viễn; bản sửa đã bị thay thế vẫn tính vào hạn mức ngày của giáo viên cho tới chu kỳ sau; đổi `ALGOSIM_VACL_SECRET` làm một phần phản hồi không còn đối chiếu được người gửi và bị rút.
 
 ### ISSUE-EVAL-CONSTRUCTION-STEP-LIMITS — Giới hạn đã biết của chuỗi bước dựng
-Đáp số và hình của các dạng dưới đây đúng; phần còn thiếu là lời dựng chi tiết.
-- Bước "Hạ … ⊥ (…)" chưa chỉ ra chân đường cao khi cần dời điểm theo đường song song, điều Planner chưa làm: khoảng cách từ B đến (SCD) khi AB ∥ CD và SA ⊥ đáy; giữa SC và BD trong hình chóp đáy vuông; giữa AB và SC trong hình chóp tứ giác đều; giữa hai mặt phẳng song song (AB'D') và (BC'D) của hình lập phương. Phương án như vậy chỉ được đưa ra khi không còn phương án nào xác định được chân.
-- Một quan hệ vuông góc được giải thích khi nó suy ra từ góc vuông của đáy, đường cao, tam giác cân, đường song song hoặc một bước trước đó. Quan hệ chỉ đúng nhờ tính đối xứng (chẳng hạn hai mặt bên của hình chóp đều) thì được nêu mà chưa có lý do.
-- Thiết diện của hình chóp đều cắt bởi mặt phẳng qua trung điểm các cạnh có thể chỉ có một lời giải, không có phương án thứ hai để so sánh.
-- Vài điểm phụ xuất hiện mà lời kể chưa giới thiệu: điểm Q′ trong thiết diện, trục Δ của hình chóp, đường song song dựng thêm khi góc giữa hai đường bằng 90°.
-- Cách viết tên chưa thống nhất ở vài bước: DC′ và C′D, mặt (A′B′C) và (A′B′CD), tiêu đề "Chứng minh B′D ⊥ …" trong khi chứng minh cho B′H, "tứ diện S.ABC" ở đề hỏi khối chóp S.ABC.
-- Dữ kiện phụ của đáy (hình thang vuông, độ dài đường chéo, mặt bên vuông góc đáy) không phải lúc nào cũng được nhắc lại ở bước dựng đáy.
-- Mặt phẳng phụ có thể mang tên theo thứ tự điểm dựng, như (BAM), (DAK).
+Đáp số và hình của các dạng dưới đây đúng; phần còn thiếu là lời dựng hoặc năng lực đọc đề.
+- Tên mặt phẳng phụ do phép dựng tạo ra có thể theo thứ tự điểm dựng, như (DAK), (BCO), (ABO). Mặt có trong đề và mặt của khối được gọi như trong đề.
 - Góc cho sẵn hiện ở bảng thông số, không ghi trên hình.
-- Tâm đáy chỉ được nhắc ngay trong câu hỏi ("khoảng cách từ tâm O của đáy đến …") thì bị từ chối; viết "Gọi O là tâm của đáy" thành câu riêng thì giải được.
+- "Khoảng cách từ tâm của đáy đến …" mà không đặt tên cho tâm thì bị từ chối; "tâm O của đáy" trong câu hỏi đã đọc được.
 - `11` dạng đề trong bộ kiểm tra bị từ chối có kiểm soát: hình nón và hình trụ gọi tên đỉnh, tâm đáy (`2`); hình nón hỏi hai đại lượng trong một câu; mặt phẳng song song đáy cắt hình nón; mặt cầu cho bằng tâm và một điểm; mặt cầu tiếp xúc (ABC) tại A (`2`); mặt cầu bị cắt bởi mặt phẳng cách tâm một khoảng cho trước; và ba đề tọa độ `Oxyz`.
-
-### ISSUE-OPS-GUEST-REFRESH-QUOTA — Khách có thể giải thêm bài qua đường làm mới lịch sử
-- `POST /api/history/refresh-local` làm mới bản ghi cũ lưu trong trình duyệt của khách mà không trừ lượt thử. Máy chủ không có gì để đối chiếu bản ghi ấy, nên một khách cố ý gọi thẳng API với đề mới vẫn được giải. Giao diện không tạo ra lời gọi như vậy.
-- Thiệt hại có giới hạn: chỉ tốn CPU cục bộ, không gọi dịch vụ trả phí, và bị giới hạn theo địa chỉ. Muốn đóng hẳn thì phải trừ lượt hoặc bỏ việc làm mới cho khách; đó là quyết định sản phẩm của Owner.
 
 ### ISSUE-EVAL-READER-CAPABILITY-BOUNDARY — Biên năng lực đọc đề, toán tử & tập nghiệm chính xác (`7` ca còn lại)
 - Kiểm toán nguyên nhân gốc xác nhận `0/7` ca `FAIL_CLOSED_ON_SERVABLE` còn lại là lỗi trong năng lực đã hỗ trợ:
@@ -46,7 +36,7 @@
 
 ### ISSUE-OPS-WINDOWS-ACL-LEGACY-DIRS — Thư mục lịch sử khóa ACL Windows, cần Owner chạy một lệnh
 - Còn `18` thư mục run cũ dưới `docs/evaluation/geometry/runs/` (`27` thư mục lá rỗng, `4` tệp `.pyc`, `42` tệp JSON preview v174) và `backend/.tmp/pytest-05045731f8a046b9ba317bc970ecca11/`. Chúng không được Git theo dõi, không mã nào đọc, và cả `42` tệp JSON khôi phục được từ lịch sử Git. Chủ sở hữu NTFS là tài khoản sandbox `CodexSandboxOffline`, nên phiên người dùng thường không xóa được (`WinError 5`).
-- **Việc Owner cần làm:** mở PowerShell bằng quyền Administrator và chạy `<storage_root>\governance\remove-acl-leftovers.ps1`. Lượt đầu xóa các thư mục run và liệt kê nội dung thư mục pytest, nơi không tài khoản thường nào đọc được; xem danh sách rồi chạy lại với `-PytestFolderReviewed`. Script chỉ xóa đúng danh sách trên, không đổi quyền diện rộng và không chạm `hybrid-independent-h1/`. Sau đó gỡ allowlist tương ứng trong `backend/scripts/audit_docs_information_architecture.py` và dòng `.gitignore` cuối cùng còn che `fixtures-hybrid-preview-v174/`.
+- **Việc Owner cần làm:** mở PowerShell bằng quyền Administrator và chạy `<storage_root>\governance\remove-acl-leftovers.ps1`. Lượt đầu xóa các thư mục run và liệt kê nội dung thư mục pytest, nơi không tài khoản thường nào đọc được. Xem danh sách, thoát Docker Desktop rồi chạy lại với `-PytestFolderReviewed -RemoveApprovedFolders -CompactDocker` để xóa thư mục đó, phần còn lại của `.superpowers/` mà Owner đã duyệt ngày 2026-12-24, và nén đĩa ảo Docker. Script chỉ xóa đúng danh sách, không đổi quyền, không đi xuyên junction và không chạm `hybrid-independent-h1/`. Sau đó gỡ allowlist tương ứng trong `backend/scripts/audit_docs_information_architecture.py` và dòng `.gitignore` cuối cùng còn che `fixtures-hybrid-preview-v174/`.
 - Cho tới lúc đó `audit_docs_information_architecture.py` báo đúng thực tế: Git sạch, `filesystem_clean = False`.
 
 ---
@@ -55,9 +45,18 @@
 
 ### ISSUE-OPS-THIRD-PARTY-LICENSE-AUDIT — Giấy phép `LICENSE`, `pymupdf` (AGPL-3.0) & Bản quyền ngữ liệu SGK
 - Kho chưa tạo tệp `LICENSE` tự động do cần quyết định Owner trên 2 ràng buộc pháp lý đã kiểm toán đầy đủ:
-  1. **`pymupdf` `1.28.2` (`Dual Licensed: AGPL-3.0 / Artifex Commercial`):** dùng trong `backend/app/ingestion/document_reader.py` (`extract_pdf_structured`: `fitz.open`, `page.rect`, `get_text("blocks")`, `get_images`, `get_drawings`; `render_pdf_page_normalized`: `get_pixmap`) cùng `evaluate_unified_input_corpus.py` và 2 bài test. Các thư viện backend còn lại gồm `psycopg2-binary 2.9.13` (`LGPL with exceptions`, copyleft yếu, tương thích khi dùng nguyên trạng), `certifi` (`MPL-2.0`, copyleft yếu cấp tệp), còn lại và toàn bộ `frontend/package.json` (`pdfjs-dist` Apache-2.0, `react`/`three`/`zustand` MIT) đều permissive. Lưu ý kỹ thuật: thay `pymupdf` sang permissive cần đồng thời một thư viện đọc chữ/layout/đồ họa (`pypdf`/`pdfplumber`) và một thư viện raster (`pypdfium2` Apache-2.0/BSD) vì `pypdf` không có `get_drawings()` và `get_pixmap()`.
-  2. **Ngữ liệu đề bài SGK Toán 11–12** trong `docs/evaluation/` thuộc bản quyền NXB Giáo dục Việt Nam — bắt buộc tách ngoài mọi giấy phép mã nguồn mở.
-  - **3 phương án trình Owner chọn:** (A) Phát hành mã nguồn theo **AGPL-3.0** + tách riêng điều khoản dữ liệu SGK; (B) Mua **giấy phép thương mại Artifex** cho PyMuPDF + chọn giấy phép mã độc quyền/MIT/Apache-2.0 + tách dữ liệu SGK; (C) Phê duyệt lộ trình thay `pymupdf` bằng `pypdf` + `pypdfium2` trước phát hành để dùng giấy phép permissive (**MIT / Apache-2.0**) + tách dữ liệu SGK.
+  1. **`pymupdf` `1.28.2` (AGPL-3.0 hoặc giấy phép thương mại Artifex).** Sản phẩm dùng nó ở đúng hai hàm của `backend/app/ingestion/document_reader.py`: `extract_pdf_structured` (đọc chữ, vị trí khối chữ, đếm ảnh và nét vẽ của PDF) và `render_pdf_page_normalized` (vẽ một trang thành ảnh). Ngoài ra chỉ có `evaluate_unified_input_corpus.py` và 2 tệp kiểm thử dùng nó để tạo PDF mẫu. Điều kiện của AGPL áp dụng cả khi chỉ mở dịch vụ qua mạng, nên phải quyết định **trước khi mở backend production**, không đợi tới lúc công bố mã.
+  2. **Ngữ liệu đề bài SGK Toán 11–12** trong `docs/evaluation/` thuộc bản quyền NXB Giáo dục Việt Nam: phải tách khỏi mọi giấy phép mã nguồn mở, và cần quyền công bố nếu kho được mở công khai.
+  - Các thư viện còn lại không cản: `psycopg2-binary` (LGPL có ngoại lệ) và `certifi` (MPL-2.0) dùng nguyên trạng; `pdfjs-dist` là Apache-2.0; `react`, `three`, `zustand` là MIT.
+
+  | Phương án | Được | Phải chấp nhận |
+  |---|---|---|
+  | **A.** Phát hành cả sản phẩm theo AGPL-3.0 | Không đổi mã | Người dùng dịch vụ có quyền lấy toàn bộ mã nguồn đang chạy; người khác khó dùng lại trong sản phẩm đóng |
+  | **B.** Mua giấy phép Artifex | Không đổi mã, tự chọn giấy phép | Chi phí theo báo giá của Artifex |
+  | **C.** Thay bằng `pypdfium2` (Apache-2.0/BSD) | Tự chọn MIT hoặc Apache-2.0 | Viết lại hai hàm trên và phần tạo PDF mẫu của kiểm thử, rồi đo lại việc đọc PDF. Chưa thử nên chưa biết thứ tự khối chữ có giữ được như cũ không |
+  | **D.** Tạm tắt nhập PDF | Bỏ hẳn `pymupdf`; nhập chữ và `.docx` không đổi | Mất một cách nhập đề đang hoạt động |
+
+  Đây là phân tích kỹ thuật, không phải ý kiến pháp lý.
 - **Module không có nơi gọi trong sản phẩm** đã được phân loại xong; chỉ còn một module giữ lại: `backend/app/simulation/product_capability.py` là sổ khai báo năng lực đã đo bằng chứng (đổi trạng thái một họ hình phải kèm phép đo), do kiểm thử khóa. Oracle nằm trong `__tests__/`, công cụ dựng bài mẫu nằm trong `backend/scripts/`; giao diện 3D cũ, `#view-history` cũ, bộ điều phối VACL thứ hai và các cổng không còn chạy đã gỡ (xem [`reference/changelog.md`](reference/changelog.md)).
 
 ### ISSUE-RESEARCH-H1-SEALED — Kiểm định độc lập `H-1` (`NOT_MEASURED`)
@@ -67,16 +66,10 @@
 - Nghiệm thu kỹ thuật không đồng nghĩa xác nhận hiệu quả học tập trên lớp hay hiệu quả nghiên cứu của học liên tục (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED` ngay cả khi `VACL_MODE = "isolated_test"` đã được kích hoạt có kiểm soát); `3` template C21 trong `backend/tests/fixtures/integration/hybrid-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
 
 ### ISSUE-OPS-OLD-STORAGE-COPIES — Bản sao lưu trữ cũ ngoài `<storage_root>`
-- Dữ liệu đã chuyển hết về một `<storage_root>`; ứng dụng, script và kiểm thử chỉ dùng gốc mới, không tiến trình nào còn mở bản cũ. Các bản cũ dưới đây **vẫn còn trên đĩa** (`deletion_permission: DENY` trong `<storage_root>/storage-manifest.json`); gỡ chúng là quyết định của Owner. Đường dẫn chính xác nằm trong manifest và `<storage_root>/evidence/system-consolidation-release/old-storage-copies/sha256-comparison.json`:
-
-| Đối tượng | Dung lượng | Đối chiếu SHA-256 ngày 2026-12-24 |
-|---|---:|---|
-| Thư mục nguồn cũ của Model 1 (trên `C:`) | `17.1 GB` | Cả `620` tệp model và dữ liệu có bản trùng trong kho mới. Phần không có: `1,156` tệp nhật ký máy chủ (`15 MB`) và hai môi trường Python cài lại được (`4.6 GB`). |
-| Junction cũ của Model 1 (trong `%LOCALAPPDATA%`) | `0` | Chỉ là junction trỏ tới thư mục trên; gỡ junction trước, không xóa xuyên qua nó. |
-| Vỏ của gốc lưu trữ cũ (trên `D:`) | `0.16 GB` | Chỉ còn `temp/` gồm tệp thử và một môi trường Python cũ, cùng các thư mục rỗng. |
-
-- `.superpowers/` (khoảng `44 GB`, ngoài Git): bản lưu trữ `22.7 GB`, ba worktree nghiên cứu còn đăng ký với Git và phần còn lại của worktree cũ `16.5 GB`, workspace `2.5 GB`, sao lưu `1.3 GB`, còn lại dưới `1 GB`. Chưa xóa gì; ba worktree phải gỡ bằng `git worktree remove`.
-- Docker: volume `0b7ce6185fc0…` giữ một cơ sở dữ liệu `algosim` cũ có tài khoản người dùng thật; đã giữ nguyên. Tệp đĩa ảo của Docker chiếm `21.6 GB` trên `C:` cho khoảng `2.2 GB` dữ liệu; muốn thu lại phải nén bằng quyền Administrator khi Docker đã tắt.
+- Dữ liệu nằm hết trong một `<storage_root>`; ứng dụng, script và kiểm thử không đọc nơi nào khác. Biến môi trường cũ của người dùng đã gỡ.
+- Owner đã duyệt xóa ngày 2026-12-24: junction cũ của Model 1, thư mục nguồn của nó (`17.1 GB` trên `C:`, cả `620` tệp model và dữ liệu có bản trùng SHA-256 trong kho mới), vỏ của gốc lưu trữ cũ, tệp tạm của các phiên trong `D:\tmp`, và các worktree đã nghỉ cùng tệp tạm kiểm thử trong `.superpowers/`. Mục nào còn trên đĩa thì xem `owner_approved_removals_2026_12_24` trong `<storage_root>/storage-manifest.json`.
+- Còn chờ Owner: tám git bundle trong `.superpowers/archives/` (`24 GB`). Các bản sao lưu, `sdd/`, `reviews/` và `evidence/` trong `.superpowers/` được giữ.
+- Docker: volume `0b7ce6185fc0…` giữ một cơ sở dữ liệu `algosim` cũ có tài khoản người dùng thật; đã giữ nguyên. Tệp đĩa ảo của Docker chiếm khoảng `21.6 GB` trên `C:` dù dữ liệu chỉ vài GB; phải nén bằng quyền Administrator khi Docker đã tắt.
 
 ### ISSUE-OPS-PRODUCTION-DEPLOY — Triển khai backend production và phát hành `v1.0.0`
 - `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`). Stack Linux đã đạt Gate E trên Docker cục bộ (4 CPU / 4 GB), nhưng chưa có máy chủ, DNS, chứng chỉ hay nơi giữ bản sao lưu. Trình tự nằm ở [`deployment/production.md`](deployment/production.md).

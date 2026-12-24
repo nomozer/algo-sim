@@ -2,6 +2,19 @@
 
 Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`../evaluation/results.md`](../evaluation/results.md); candidate verification identities live in [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).
 
+## Final Cleanup (`2026-12-24`, `HEAD 7eb64efed`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Construction steps:** the planner can move a point along a parallel, so every distance in the known list now shows where the foot of the perpendicular is, also for `d(SC, BD)`, `d(AB, SC)`, parallel planes of a cube and trapezoid bases. Solids, edges and planes keep the names of the problem. A figure that uses almost every letter gets numbered names, and an object that two plans share is drawn once. A perpendicular that follows from symmetry says so.
+- **3D view:** an object the problem gives never depends on a helper point. One such scene (two side faces perpendicular to the base) was refused by the view; the backend now checks the same rule.
+- **Reading problems:** a point may be defined inside the question ("khoảng cách từ tâm O của đáy đến …", "trung điểm M của SC").
+- **Busy server:** a learner who arrives while both construction searches are taken waits up to 3 seconds for a slot instead of getting the plainer steps.
+- **Step editor:** a refusal names objects as the figure does.
+- **Interface:** the loading message is centred, and a server that does not answer, answers with an error or sends something else than data is reported with a way to retry. The library no longer looks empty or signed out in that case.
+- **Quota:** refreshing history only rebuilds problems this server has solved, so a guest can no longer get new problems solved through it.
+- **Repository:** the geometry oracle and the live-acceptance harness moved from `docs/` to `backend/scripts/eval_tools/` and `frontend/scripts/`. [Resource hygiene](../development/storage.md) before, during and after every task is now a rule, and the docs audit reports leftovers in the checkout.
+
+- **Qualification:** backend `15,759` PASS / `0` failed, PostgreSQL 16 `22/22`, Vitest `2,504/2,504`, Node `27/27`, Orbit Gate `3/3`, Gate E `117/117`, pooled `370/370`, planner `170/170`, frozen research PASS ([`../evaluation/results.md`](../evaluation/results.md)).
+
 ## Final System Review (`2026-12-23`, `HEAD a6d0192dc`, `CACHE_VERSION = 184`, unpushed / unfrozen)
 
 - **Construction steps:** a perpendicular to a plane says where its foot is when the planner can locate it. A step argues only from what is already known, so plans that proved the given height again are gone, and a step that only joins two points says why the segment is perpendicular ("AB = SA and M is the midpoint of SB, so AM ⊥ SB"). The given height is always drawn, also when the question does not use its foot. The asked angle or distance is what the steps are about: the tangent-plane sample no longer draws the unused `IB`.

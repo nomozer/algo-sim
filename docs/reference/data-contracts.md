@@ -34,6 +34,10 @@
 | Outside the domain, or an unavailable operation | `GATE_OUT_OF_SCOPE` with `status="unsupported"` for the domain gate. `capability_gap` for an unavailable operation within the domain. |
 | Infrastructure failure | HTTP `502`, `503` or `504` with `Cache-Control: no-store` and no cache write |
 
+A history refresh (`/api/history/{history_key}/refresh`, `/api/history/refresh-local`) costs no trial or daily quota, so it only rebuilds a problem this server has solved before. Anything else is returned unchanged with `status="preserved_legacy"`, `reason="NOT_SOLVED_BEFORE"`; the reader solves it through `/api/analyze`, which counts.
+
+Two construction searches run at the same time in one process. `/api/analyze` waits up to 3 seconds for a free slot; after that it still answers, with the direct construction steps and one plan. `/api/simulation/construction/*` answers `503` at once instead of waiting.
+
 Teacher-step requests use `X-Axo-Client-Session`. Browser auth and save flows use `axo_auth_sync_v1`, `axo_intended_destination_v1` and `axo_pending_auth_save_v1`. These literals identify the HTTP session scope and persisted or cross-tab browser data. Internal TypeScript names can change while their values stay fixed.
 
 ### Step edit outcomes
