@@ -1071,3 +1071,10 @@ def test_corners_of_a_cylinder_section_cannot_be_moved_off_it(monkeypatch):
     for name, oid in drawn.items():
         with pytest.raises(StepEditRefusal):
             _edit(plan, oid, f"Lấy {name} là trung điểm của đoạn OO'")
+
+
+def test_a_refusal_names_objects_as_the_figure_does():
+    from app.simulation.step_edit_router import _name_objects
+
+    scene = {"objects": [{"id": "foot_line_F", "notation": "F"}, {"id": "A"}]}
+    assert _name_objects("Điểm 'foot_line_F' và 'A', ví dụ 'Lấy M'", scene) == "Điểm «F» và 'A', ví dụ 'Lấy M'"

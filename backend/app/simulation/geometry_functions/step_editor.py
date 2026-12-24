@@ -1422,10 +1422,9 @@ def _reevaluate_object(
     if prod == "perp_face_altitude_witness" and otype == "point3":
         pt_deps = [d for d in deps if isinstance(mem.get(d), Vec3)]
         tgt_id = next((d for d in deps if isinstance(mem.get(d), (Plane3, Line3))), None)
-        if not pt_deps or tgt_id is None:
-            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Chân đường cao '{obj['id']}' thiếu điểm nguồn hoặc đối tượng chiếu.")
-        tgt = mem[tgt_id]
-        return K.project_point_onto_plane(mem[pt_deps[0]], tgt) if isinstance(tgt, Plane3) else K.project_point_onto_line(mem[pt_deps[0]], tgt)
+        if pt_deps and tgt_id is not None:
+            tgt = mem[tgt_id]
+            return K.project_point_onto_plane(mem[pt_deps[0]], tgt) if isinstance(tgt, Plane3) else K.project_point_onto_line(mem[pt_deps[0]], tgt)
 
     if prod in ("construct_plane", "op.plane_through_three_points"):
         pts = [d for d in deps if isinstance(mem.get(d), Vec3)]

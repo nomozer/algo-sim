@@ -453,6 +453,12 @@ class VaclRollbackRequest(BaseModel):
     detail: str = Field(default="Admin-triggered controlled VACL rollback.", max_length=500)
 
 
+def _name_objects(message: str, scene: dict[str, Any]) -> str:
+    """The message with every quoted object id replaced by the name the teacher sees in the figure."""
+    names = {str(o.get("id")): str(o.get("notation") or o.get("label") or "") for o in scene.get("objects") or () if isinstance(o, dict)}
+    return re.sub(r"'([^']+)'", lambda m: f"«{names[m[1]]}»" if names.get(m[1]) else m[0], message)
+
+
 def _assert_verified_step_edit_result(result: dict[str, Any]) -> None:
     """Enforce explicit positive validation, continuity, and target presence before DB commit."""
     if result.get("status") != "committed":
@@ -679,6 +685,7 @@ def _execute_locked_step_edit(
             failed_stage = "kernel"
             learner_error = str(exc) or "Không thể dựng hình với dữ kiện đã chỉnh."
             details = {}
+        learner_error = _name_objects(learner_error, req.scene3d)
 
         if _is_request_cancelled(owner_scope, req.session_id, req.client_request_id):
             db.rollback()
