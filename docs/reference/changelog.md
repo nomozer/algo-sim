@@ -2,6 +2,12 @@
 
 Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`../evaluation/results.md`](../evaluation/results.md); candidate verification identities live in [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).
 
+## Geometry Quality (`2026-12-24`, `HEAD fa65f9fce`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Construction steps:** the two feet of a common perpendicular are dropped one after the other or placed by a ratio, never both at once. Feet, legs and planes that several questions share are drawn once. A step that considers a plane shows it, and a step that adds nothing is gone. An altitude is marked against the base that is drawn. Two plans that draw the same construction are offered once, and a plan that cannot say where the feet of a common perpendicular are is offered only when there is no other.
+- **3D view:** the first view avoids directions in which two constructed segments fall on each other. A plane that nothing cuts is a compact patch, and a joined segment ends at its own ends. The arms of an angle and an asked distance take their colour at the step that uses them.
+- **Qualification:** backend `15,608` PASS, PostgreSQL 16 `22/22`, Vitest `2,510/2,510`, Node `27/27`, Orbit Gate `3/3`, Gate E `117/117`, pooled `370/370`, planner `170/170`, frozen research PASS ([`../evaluation/results.md`](../evaluation/results.md)).
+
 ## Repository and Test Cleanup (`2026-12-24`, `CACHE_VERSION = 185`, unpushed / unfrozen)
 
 - **Removed:** 16 superseded audit files of the photo-problem runs, the unused capability matrix, the pilot, scorer and telemetry scripts that nothing calls, their tests, and fixtures that no test or script reads. All of it stays in Git history (`7eb64efed`).

@@ -26,6 +26,8 @@
 Đáp số và hình của các dạng dưới đây đúng; phần còn thiếu là lời dựng hoặc năng lực đọc đề.
 - Tên mặt phẳng phụ do phép dựng tạo ra có thể theo thứ tự điểm dựng, như (DAK), (BCO), (ABO). Mặt có trong đề và mặt của khối được gọi như trong đề.
 - Góc cho sẵn hiện ở bảng thông số, không ghi trên hình.
+- Góc cần tìm bằng 90° không có ký hiệu góc vuông trên hình (quy tắc cũ: hình không lộ đáp số), dù lời dựng đã nói là góc vuông. Chờ Owner chọn.
+- Ở phương án 2 của hai bài lập phương trong bộ kiểm tra, góc nhìn đầu tiên để đoạn dựng AK gần trùng cạnh AD (lệch 6,8°). Xoay hình là tách ra; nới ngưỡng của bộ chọn góc nhìn sẽ hết nhưng cần duyệt.
 - "Khoảng cách từ tâm của đáy đến …" mà không đặt tên cho tâm thì bị từ chối; "tâm O của đáy" trong câu hỏi đã đọc được.
 - `11` dạng đề trong bộ kiểm tra bị từ chối có kiểm soát: hình nón và hình trụ gọi tên đỉnh, tâm đáy (`2`); hình nón hỏi hai đại lượng trong một câu; mặt phẳng song song đáy cắt hình nón; mặt cầu cho bằng tâm và một điểm; mặt cầu tiếp xúc (ABC) tại A (`2`); mặt cầu bị cắt bởi mặt phẳng cách tâm một khoảng cho trước; và ba đề tọa độ `Oxyz`.
 
@@ -53,7 +55,7 @@
   |---|---|---|
   | **A.** Phát hành cả sản phẩm theo AGPL-3.0 | Không đổi mã | Người dùng dịch vụ có quyền lấy toàn bộ mã nguồn đang chạy; người khác khó dùng lại trong sản phẩm đóng |
   | **B.** Mua giấy phép Artifex | Không đổi mã, tự chọn giấy phép | Chi phí theo báo giá của Artifex |
-  | **C.** Thay bằng `pypdfium2` (Apache-2.0/BSD) | Tự chọn MIT hoặc Apache-2.0 | Viết lại hai hàm trên và phần tạo PDF mẫu của kiểm thử, rồi đo lại việc đọc PDF. Chưa thử nên chưa biết thứ tự khối chữ có giữ được như cũ không |
+  | **C.** Thay bằng `pypdfium2` (Apache-2.0/BSD) | Tự chọn MIT hoặc Apache-2.0 | Viết lại hai hàm trên và phần tạo PDF mẫu của kiểm thử. Đã đo thử `5.16.0` ngoài sản phẩm trên 56 trang: trong 44 trang tiếng Việt, 34 trang cho chữ trùng hệt, 10 trang phiếu chấm chỉ khác thứ tự nhãn trong hình; 12 trang bài báo tiếng Anh khác ở gạch nối cuối dòng và số trang. Vẽ trang nhanh hơn 3–6 lần. Ngưỡng đếm nét vẽ phải chỉnh lại; chưa đo trong Docker |
   | **D.** Tạm tắt nhập PDF | Bỏ hẳn `pymupdf`; nhập chữ và `.docx` không đổi | Mất một cách nhập đề đang hoạt động |
 
   Đây là phân tích kỹ thuật, không phải ý kiến pháp lý.
@@ -75,4 +77,6 @@
 ### ISSUE-OPS-PRODUCTION-DEPLOY — Triển khai backend production và phát hành `v1.0.0`
 - `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`). Stack Linux đã đạt Gate E trên Docker cục bộ (4 CPU / 4 GB), nhưng chưa có máy chủ, DNS, chứng chỉ hay nơi giữ bản sao lưu. Trình tự nằm ở [`deployment/production.md`](deployment/production.md).
 - Cần kiểm tra trên hạ tầng thật: địa chỉ IP của khách sau lớp rewrite của Vercel (giới hạn theo địa chỉ có thể gộp cả trang). Các lệnh sao lưu, khôi phục và quản trị trong runbook đã chạy nguyên văn trên image cuối với dữ liệu thử.
+- Trên 4 CPU, Model 1 trả lời kịp khoảng bảy đề gửi cùng lúc; đề thứ tám có thể hết 45 giây chờ và nhận `504` kèm lời mời thử lại. Đề mà bộ đọc trên máy tự hiểu được không bị ảnh hưởng.
+- Một cảnh báo mức vừa ở gói chỉ dùng lúc dựng (`semver` `6.3.1`, GHSA-rfgr-cjwv-66j6): `npm audit fix` sửa được. Gói này không có trong bản người dùng tải về.
 - Chưa `push`, `merge`, `tag` hay phát hành. Số phiên bản trong `frontend/package.json` vẫn là `0.1.0`; nâng lên `1.0.0` khi phát hành.
