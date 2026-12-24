@@ -20,6 +20,7 @@ import binascii
 import contextlib
 import ctypes
 import io
+import itertools
 import math
 import posixpath
 import re
@@ -55,6 +56,9 @@ MAX_DOCX_MEDIA_COUNT = 32
 MAX_OMML_DEPTH = 64
 _ALLOWED_ZIP_COMPRESSION_METHODS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
 _ZIP_READ_CHUNK_BYTES = 65_536
+# A full page of small print holds under 10,000 characters. A few KB of PDF can unpack to millions of them.
+MAX_PDF_PAGE_CHARS = 40_000
+MAX_PDF_PAGE_MARKS = 2_000
 PDF_SCAN_RENDER_DPI = 200
 _PDFIUM_LOCK = threading.Lock()  # PDFium is not thread-safe: every call into it, closing included, holds this lock
 
@@ -825,7 +829,7 @@ def _pdf_page_lines(page: pdfium.PdfPage) -> tuple[list[_PdfTextBox], float]:
     box = pdfium_c.FS_RECTF()
     spaced = False
     with contextlib.closing(page.get_textpage()) as textpage:
-        count = textpage.count_chars()
+        count = min(textpage.count_chars(), MAX_PDF_PAGE_CHARS)
         angles = [pdfium_c.FPDFText_GetCharAngle(textpage, i) for i in range(0, count, count // 64 + 1)]
         turn = statistics.mode(round(a / (math.pi / 2)) % 4 for a in angles) if angles else 0  # số góc vuông chữ bị xoay
         for i in range(count):
@@ -884,13 +888,16 @@ def _pdf_figure_marks(page: pdfium.PdfPage) -> tuple[int, int]:
     """Đếm ảnh và nét vẽ nhìn thấy được trên trang (một hình chữ nhật hoặc một đường cong tính là một nét)."""
     images = strokes = 0
     fill, stroke, x, y = ctypes.c_int(), ctypes.c_int(), ctypes.c_float(), ctypes.c_float()
-    for obj in page.get_objects(max_depth=8):
+    for obj in itertools.islice(page.get_objects(max_depth=8), MAX_PDF_PAGE_CHARS):
+        if strokes >= MAX_PDF_PAGE_MARKS:
+            break
         if obj.type == pdfium_c.FPDF_PAGEOBJ_IMAGE:
             images += 1
         elif obj.type == pdfium_c.FPDF_PAGEOBJ_PATH:
             if not pdfium_c.FPDFPath_GetDrawMode(obj, fill, stroke) or not (fill.value or stroke.value):
                 continue
-            segments = [pdfium_c.FPDFPath_GetPathSegment(obj, i) for i in range(pdfium_c.FPDFPath_CountSegments(obj))]
+            count = min(pdfium_c.FPDFPath_CountSegments(obj), MAX_PDF_PAGE_MARKS)
+            segments = [pdfium_c.FPDFPath_GetPathSegment(obj, i) for i in range(count)]
             kinds = [pdfium_c.FPDFPathSegment_GetType(s) for s in segments]
             straight = kinds.count(pdfium_c.FPDF_SEGMENT_LINETO)
             curves = kinds.count(pdfium_c.FPDF_SEGMENT_BEZIERTO) // 3

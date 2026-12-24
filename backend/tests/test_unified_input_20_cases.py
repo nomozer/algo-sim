@@ -12,6 +12,7 @@ import base64
 import io
 import re
 import sys
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -28,6 +29,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from app.ingestion.document_reader import (  # noqa: E402
     DOCX_MIME,
+    MAX_PDF_PAGE_CHARS,
     PDF_MIME,
     InputPrepareRejected,
     extract_docx_structured,
@@ -282,6 +284,23 @@ def test_pdf_reading_from_several_threads_gives_the_same_answer_every_time() -> 
         sizes = [pool.submit(render_pdf_page_normalized, raw, 1) for _ in range(8)]
         assert {f.result() for f in texts} == {text}
         assert {f.result().width for f in sizes} == {size}
+
+
+def test_pdf_a_small_file_that_unpacks_to_a_huge_page_does_not_hold_the_reader() -> None:
+    """Mọi người học dùng chung một khoá PDFium, nên một trang phình to không được giữ khoá hàng phút."""
+
+    def stuffed(stream: bytes) -> bytes:
+        with pymupdf.open(stream=_pdf(lambda p: p.insert_text((9, 9), "x"))) as doc:
+            doc.update_stream(doc[0].get_contents()[0], stream)
+            return doc.tobytes(deflate=True)
+
+    text = stuffed(b"BT /helv 1 Tf 1 0 0 1 9 9 Tm " + b"(abcdefghij abcdefghi) Tj " * 50_000 + b"ET")
+    paths = stuffed(b"1 1 m 9 9 l S " * 200_000)
+    assert max(len(text), len(paths)) < 60_000
+    started = time.perf_counter()
+    assert len(_page_text(text)) <= MAX_PDF_PAGE_CHARS
+    assert extract_pdf_structured(paths).pages[0].has_figure
+    assert time.perf_counter() - started < 10
 
 
 def test_product_code_does_not_import_the_agpl_pdf_library() -> None:
