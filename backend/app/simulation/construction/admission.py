@@ -6,7 +6,9 @@ routes, the `/api/analyze` hook (`integration.verified_construction_for_served_r
 planner itself never takes a slot, so a search is admitted exactly once whichever path calls it.
 
 - Per PROCESS: a `threading.BoundedSemaphore`. With N uvicorn workers the deployment-wide limit is N × capacity.
-- No queue: `try_acquire` never blocks. Full ⇒ the caller refuses (route: 503) or skips (hook: Hybrid served as is).
+- No queue for the routes: full ⇒ 503 at once. The `/api/analyze` hook (`execute`) already runs in its own thread, so it
+  waits up to `SYNC_WAIT_S` for a slot before it skips and Hybrid is served as is: a search takes a fraction of a second,
+  and without the wait a third learner in the same moment got the plainer steps.
 - A slot reflects work that is really running: it is released when the work function returns or raises, inside the
   worker thread — not when the HTTP request is cancelled (the CPU keeps running; see `run_in_threadpool`).
 - `execute` / `execute_async` (run construction-worker-isolation): the same slot, but the work runs in the bounded
@@ -28,6 +30,8 @@ _MAX_CAPACITY = 64
 #: How long a caller waits for a worker job (scheduling + IPC + search + L0–L4 + bundle + return). Run
 #: construction-worker-isolation, PREREGISTRATION §6.
 DEFAULT_DEADLINE_MS = 10000.0
+#: How long a sync caller waits for a free slot before `CapacityExhausted`.
+SYNC_WAIT_S = 3.0
 T = TypeVar("T")
 
 
@@ -100,8 +104,8 @@ class AdmissionController:
         self._lock = threading.Lock()
         self._active = self._accepted = self._rejected = 0
 
-    def try_acquire(self) -> Slot | None:
-        if not self._sem.acquire(blocking=False):
+    def try_acquire(self, wait_s: float = 0.0) -> Slot | None:
+        if not self._sem.acquire(timeout=wait_s):
             with self._lock:
                 self._rejected += 1
             return None
@@ -119,9 +123,9 @@ class AdmissionController:
         with self._lock:
             return {"version": ADMISSION_VERSION, "capacity": self.capacity, "active": self._active, "accepted": self._accepted, "rejected": self._rejected}
 
-    def run(self, fn: Callable[[], T]) -> T:
+    def run(self, fn: Callable[[], T], wait_s: float = 0.0) -> T:
         """Run `fn` in THIS thread under a slot (used where we already are in a worker thread, e.g. the analyze hook)."""
-        slot = self.try_acquire()
+        slot = self.try_acquire(wait_s)
         if slot is None:
             raise CapacityExhausted()
         _enter()
@@ -159,10 +163,10 @@ class AdmissionController:
                 slot.release()
 
 
-    def _submit(self, fn: Callable[..., T], args: tuple[Any, ...]) -> Any:
+    def _submit(self, fn: Callable[..., T], args: tuple[Any, ...], wait_s: float = 0.0) -> Any:
         from . import worker_pool
 
-        slot = self.try_acquire()
+        slot = self.try_acquire(wait_s)
         if slot is None:
             raise CapacityExhausted()
         try:
@@ -179,8 +183,8 @@ class AdmissionController:
         from .worker_pool import execution_mode
 
         if execution_mode() == "inline":
-            return self.run(lambda: fn(*args))
-        fut = self._submit(fn, args)
+            return self.run(lambda: fn(*args), SYNC_WAIT_S)
+        fut = self._submit(fn, args, SYNC_WAIT_S)
         try:
             return fut.result(timeout=configured_deadline_s())
         except TimeoutError:

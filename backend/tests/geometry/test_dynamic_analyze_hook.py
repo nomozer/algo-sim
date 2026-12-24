@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from copy import copy
 
 import pytest
@@ -84,12 +85,19 @@ def test_hook_never_raises_and_a_fault_is_transient(served, monkeypatch, fresh_g
     assert fresh_gate.snapshot()["active"] == 0  # the slot came back despite the exception
 
 
-def test_hook_skips_without_waiting_when_capacity_is_exhausted_then_recovers(served, fresh_gate):
+def test_hook_skips_when_no_slot_frees_up_in_time_then_recovers(served, fresh_gate):
     raw, kq = served
     held = fresh_gate.try_acquire()
     out = hook(raw, kq)
     assert out == {"status": "SKIPPED", "reason_code": "CONSTRUCTION_CAPACITY_EXHAUSTED", "transient": True}
     held.release()
+    assert hook(raw, kq)["status"] == "ATTACHED"
+
+
+def test_a_learner_who_comes_while_all_slots_are_taken_waits_for_one(served, fresh_gate):
+    """A search takes a fraction of a second: the next learner gets the same steps, not the plainer ones."""
+    raw, kq = served
+    threading.Timer(0.3, fresh_gate.try_acquire().release).start()
     assert hook(raw, kq)["status"] == "ATTACHED"
 
 
