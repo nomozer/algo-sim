@@ -1971,10 +1971,12 @@ class LocalSlmRuntime:
                     status_code=504,
                 )
 
-        eff_profile = resolve_runtime_profile()
-        deadline_admission = eff_profile in ("p2", "p3", "p4") and os.getenv("LOCAL_SLM_DEADLINE_ADMISSION", "1").strip() != "0"
+        # Work that cannot end before its deadline is refused, not started: a timeout stops llama-server, and everybody
+        # behind it then waits for the model to load again.
+        deadline_admission = os.getenv("LOCAL_SLM_DEADLINE_ADMISSION", "1").strip() != "0"
 
         with self._queue_lock:
+            had_queue = self._pending_count > 0
             if self._pending_count >= eff_max_queue:
                 raise LocalSlmRuntimeError(
                     "LOCAL_SLM_BUSY",
@@ -1989,9 +1991,10 @@ class LocalSlmRuntime:
             ):
                 slots = max(1, self.parallel_slots)
                 batches_ahead = (self._pending_count + slots - 1) // slots
-                est_wait_and_margin_s = (float(batches_ahead) + 0.5) * (float(self._ema_infer_ms) / 1000.0)
+                # Everything ahead of it, then its own answer.
+                est_finish_s = (batches_ahead + 1) * (float(self._ema_infer_ms) / 1000.0)
                 rem_now = deadline_monotonic - time.perf_counter()
-                if rem_now <= est_wait_and_margin_s:
+                if rem_now <= est_finish_s:
                     raise LocalSlmRuntimeError(
                         "LOCAL_SLM_BUSY",
                         (
@@ -2031,6 +2034,15 @@ class LocalSlmRuntime:
                         "LOCAL_SLM_TIMEOUT",
                         f"Local SLM request deadline exhausted after queue wait ({queue_wait_ms:.1f} ms).",
                         status_code=504,
+                    )
+                # Only after a real wait: an idle server always tries, so one slow answer cannot lock everybody out.
+                ema_ms = self._ema_infer_ms
+                if deadline_admission and had_queue and ema_ms is not None and rem_after_acq * 1000.0 <= ema_ms:
+                    raise LocalSlmRuntimeError(
+                        "LOCAL_SLM_BUSY",
+                        f"Local SLM queue wait ({queue_wait_ms:.1f} ms) left too little time for one inference "
+                        f"(ema_ms={ema_ms:.0f}, rem_s={rem_after_acq:.2f}).",
+                        status_code=503,
                     )
                 eff_req_timeout = min(eff_timeout, rem_after_acq)
             infer_res = self._run_single_inference(

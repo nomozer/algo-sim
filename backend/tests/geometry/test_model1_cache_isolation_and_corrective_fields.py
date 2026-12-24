@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import json
 from pathlib import Path
+import threading
 import time
 from typing import Any
 
@@ -304,6 +305,63 @@ def test_phase2_runtime_sticky_ctx_warmup_and_deadline_busy(monkeypatch: pytest.
             allow_download=False,
         )
     assert ei.value.reason_code in ("LOCAL_SLM_BUSY", "LOCAL_SLM_TIMEOUT")
+
+
+def test_default_profile_refuses_work_it_cannot_finish_before_the_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A request that cannot finish in time is told so at once and never reaches llama-server.
+
+    Starting it anyway ends in a client timeout, and a timeout stops the server for everybody behind it.
+    """
+    monkeypatch.delenv("LOCAL_SLM_RUNTIME_PROFILE", raising=False)
+    monkeypatch.delenv("LOCAL_SLM_DEADLINE_ADMISSION", raising=False)
+    started: list[int] = []
+    monkeypatch.setattr(
+        LSR.LocalSlmRuntime,
+        "_run_single_inference",
+        lambda self, **kw: started.append(1) or _make_inf_res(model_key="stub", raw_obj={}),
+    )
+
+    def ask(rt: LSR.LocalSlmRuntime, seconds_left: float) -> Any:
+        return rt.chat_completion_json(
+            messages=[{"role": "user", "content": "x"}],
+            deadline_monotonic=time.perf_counter() + seconds_left,
+            allow_download=False,
+        )
+
+    # Seven requests ahead at 6 s each: this one would end after 48 s, so 45 s is not enough and 60 s is.
+    rt = LSR.LocalSlmRuntime()
+    rt._ema_infer_ms = 6000.0
+    rt._pending_count = 7
+    with pytest.raises(LSR.LocalSlmRuntimeError) as busy:
+        ask(rt, 45.0)
+    assert (busy.value.reason_code, busy.value.status_code) == ("LOCAL_SLM_BUSY", 503)
+    assert (started, rt._pending_count) == ([], 7)
+    assert ask(rt, 60.0) is not None
+    assert (len(started), rt._pending_count) == (1, 7)
+
+    # Nothing was measured yet when it joined the queue; by the time it got the slot too little time was left.
+    late = LSR.LocalSlmRuntime()
+    late._pending_count = 1
+    assert late._infer_semaphore.acquire(blocking=False)
+
+    def first_request_ends() -> None:
+        late._ema_infer_ms = 6000.0
+        late._infer_semaphore.release()
+
+    timer = threading.Timer(0.2, first_request_ends)
+    timer.start()
+    with pytest.raises(LSR.LocalSlmRuntimeError) as late_err:
+        ask(late, 3.0)
+    timer.join()
+    assert late_err.value.reason_code == "LOCAL_SLM_BUSY"
+    assert (len(started), late._pending_count) == (1, 1)
+    assert late._infer_semaphore.acquire(blocking=False), "the slot is given back"
+
+    # An idle server always tries: one slow answer in the past must not lock everybody out for good.
+    idle = LSR.LocalSlmRuntime()
+    idle._ema_infer_ms = 44_000.0
+    assert ask(idle, 40.0) is not None
+    assert idle._ema_infer_ms < 44_000.0
 
 
 def test_phase2_12field_corrective_quarantine_and_promotion_gate() -> None:
