@@ -193,6 +193,8 @@ def _attach_topology(
                 obj["boundary_edge_ids"] = [edge_id]
                 obj["edge_span"] = {"edge_id": edge_id, "t0": tren["t0"], "t1": tren["t1"]}
 from .educational_presentation import (
+    _NAMED_PT,
+    _PERP_CLAIM_RE,
     _analyze_polyhedron_topology,
     _exact_frac_sqrt,
     _is_normal_to,
@@ -2882,13 +2884,14 @@ def _append_sphere_and_section_radius_witnesses(
         pl1_sym = str(dih_wit["plane1_sym"])
         pl2_sym = str(dih_wit["plane2_sym"])
         ang_sym = f"∠{tip1_sym}{m_sym}{tip2_sym}"
+        d_title_drawn = f"Tại {m_sym} trên {edge_lbl}, xét tia {m_sym}{tip1_sym} ⊂ {pl1_sym} và tia {m_sym}{tip2_sym} ⊂ {pl2_sym} cùng vuông góc {edge_lbl}, tạo góc {ang_sym}."
         if dih_wit.get("foot_existing_id") is None:
             if dih_wit.get("foot_is_midpoint"):
                 d_title = f"Gọi {m_sym} là trung điểm {edge_lbl}; dựng tia {m_sym}{tip1_sym} ⊥ {edge_lbl} và tia {m_sym}{tip2_sym} ⊥ {edge_lbl}, tạo góc {ang_sym}."
             else:
                 d_title = f"Lấy {m_sym} trên {edge_lbl}; kẻ tia {m_sym}{tip1_sym} ⊥ {edge_lbl} trong {pl1_sym} và tia {m_sym}{tip2_sym} ⊥ {edge_lbl} trong {pl2_sym}, tạo góc {ang_sym}."
         else:
-            d_title = f"Tại {m_sym} trên {edge_lbl}, xét tia {m_sym}{tip1_sym} ⊂ {pl1_sym} và tia {m_sym}{tip2_sym} ⊂ {pl2_sym} cùng vuông góc {edge_lbl}, tạo góc {ang_sym}."
+            d_title = d_title_drawn
 
         r1_reason_raw = str(dih_wit.get("ray1_reason") or "").strip()
         r1_reason_fmt = (
@@ -2923,7 +2926,7 @@ def _append_sphere_and_section_radius_witnesses(
             if len(ep_raw) == 2:
                 edge_ep_pair = (str(ep_raw[0]), str(ep_raw[1]))
         # When foot and rays are already drawn no substep is emitted, and the angle step keeps this one-step title.
-        d_title_unsplit = d_title
+        d_title_unsplit = d_title_drawn
         dih_substeps: list[dict[str, Any]] = []
         if r1_seg and r2_seg:
             if dih_wit.get("foot_existing_id") is None:
@@ -2934,6 +2937,7 @@ def _append_sphere_and_section_radius_witnesses(
                 dih_substeps.append({
                     "ids": [str(foot_id), r2_seg],
                     "learner_text": s1_txt,
+                    "learner_text_foot_drawn": f"Trong {pl2_sym}, dựng {m_sym}{tip2_sym} ⊥ {edge_lbl}.",
                     "pedagogical_subtitle": None,
                     "justification_text": r2_reason_fmt or None,
                     "midpoint_record": (
@@ -3767,7 +3771,7 @@ def _derive_step_pedagogical_metadata(
         pl_s = _sym(in_ctx.get("plane") or (in_ids[3] if len(in_ids) > 3 else ""))
         pair_desc = f"hai đường thẳng cắt nhau {l1_s} và {l2_s}" if (l1_s and l2_s) else "hai đường thẳng cắt nhau"
         return (
-            f"{ln_s or 'Đường thẳng'} vuông góc với {pair_desc} cùng nằm trong {pl_s or 'mặt phẳng'}.",
+            f"{ln_s or 'Đường thẳng'} vuông góc với {pair_desc} nên {ln_s or 'đường thẳng đó'} ⊥ {pl_s or 'mặt phẳng'}.",
             "Theo định lý đường thẳng vuông góc với mặt phẳng, nếu một đường thẳng vuông góc với hai đường thẳng cắt nhau cùng thuộc một mặt phẳng thì vuông góc với toàn bộ mặt phẳng đó.",
         )
     if op_id == "op.deduce_planar_perp_from_perp_plane":
@@ -3783,7 +3787,7 @@ def _derive_step_pedagogical_metadata(
         pl_s = _sym(in_ctx.get("plane") or (in_ids[1] if len(in_ids) > 1 else ""))
         pt_s = _sym(in_ctx.get("sample_point") or in_ctx.get("point") or (in_ids[2] if len(in_ids) > 2 else ""))
         return (
-            f"Chuyển khoảng cách từ đường thẳng {ln_s} về khoảng cách từ điểm {pt_s} tới mặt phẳng {pl_s}.".strip(),
+            f"{ln_s} ∥ {pl_s} nên d({ln_s}, {pl_s}) = d({pt_s}, {pl_s}).",
             f"Vì {ln_s or 'đường thẳng'} song song với mặt phẳng {pl_s} nên mọi điểm thuộc {ln_s or 'nó'} đều có khoảng cách tới {pl_s or 'mặt phẳng'} bằng nhau.",
         )
     if op_id == "op.polyhedron_plane_section":
@@ -4520,33 +4524,13 @@ def compile_proof_graph_to_scene3d(
             pl_id = (src_node.geometry_context.get("inputs") or {}).get("plane") if src_node else None
             if pl_id and pl_id in proof_graph.objects and isinstance(proof_graph.objects[pl_id].exact_value, E.Plane3):
                 pl_obj = proof_graph.objects[pl_id].exact_value
-                avail_pl_pts = _causally_available_point_ids(src_node.node_id if src_node else None)
-                in_pl_ids = [
-                    pid for pid, pval in sorted(points_rat_map.items())
-                    if pid in avail_pl_pts and pl_obj.signed_eval(E.Vec3(*pval)) == 0
-                ]
-                if len(in_pl_ids) < 3:
-                    in_pl_ids = [
-                        pid for pid, pval in sorted(points_rat_map.items())
-                        if pl_obj.signed_eval(E.Vec3(*pval)) == 0
-                    ]
                 foot_id = pb_id if pl_obj.signed_eval(E.Vec3(*points_rat_map[pb_id])) == 0 else pa_id
-                from_id = pa_id if foot_id == pb_id else pb_id
-                if len(in_pl_ids) >= 3:
-                    try:
-                        cert = certificates.certify_line_plane_perpendicularity(
-                            from_id=from_id,
-                            foot_id=foot_id,
-                            plane_id=pl_id,
-                            plane_vertex_ids=plane_spanning_triple(in_pl_ids, points_rat_map),
-                            points_by_id=points_rat_map,
-                            chart_metric=frame.chart_metric,
-                            provenance_status="PROVEN",
-                            rule="dynamic_planner_orthogonal_projection",
-                        )
-                        o["perpendicular_witness"] = cert
-                    except certificates.CertificateError:
-                        pass
+                cert = _certify_drop_onto_plane(
+                    frame, points_rat_map, _causally_available_point_ids(src_node.node_id if src_node else None),
+                    pa_id if foot_id == pb_id else pb_id, foot_id, pl_id, pl_obj,
+                )
+                if cert is not None:
+                    o["perpendicular_witness"] = cert
         elif o.get("type") == "segment3" and o.get("producer") in ("op.project_point_to_line",) and len(o.get("endpoint_ids") or ()) == 2:
             pa_id, pb_id = o["endpoint_ids"]
             src_node = node_map.get((o.get("source") or {}).get("proof_node_id") or "")
@@ -4868,37 +4852,16 @@ def compile_proof_graph_to_scene3d(
             _pl_pr_id = str(_ctx_pr.get("plane") or (_nd_pr.input_object_ids[1] if len(_nd_pr.input_object_ids) > 1 else ""))
             _pl_pg = proof_graph.objects.get(_pl_pr_id)
             if _pl_pg and isinstance(_pl_pg.exact_value, E.Plane3):
-                _pl_val_pr = _pl_pg.exact_value
-                _avail_pr = _causally_available_point_ids(_nd_pr.node_id)
-                _in_pl_pr = [
-                    pid for pid, pval in sorted(points_rat_map.items())
-                    if pid in _avail_pr and _pl_val_pr.signed_eval(E.Vec3(*pval)) == 0
-                ]
-                if len(_in_pl_pr) < 3:
-                    _in_pl_pr = [
-                        pid for pid, pval in sorted(points_rat_map.items())
-                        if _pl_val_pr.signed_eval(E.Vec3(*pval)) == 0
-                    ]
-                if len(_in_pl_pr) >= 3:
-                    try:
-                        _cert_pr = certificates.certify_line_plane_perpendicularity(
-                            from_id=_from_pr,
-                            foot_id=_foot_pr,
-                            plane_id=_pl_pr_id,
-                            plane_vertex_ids=plane_spanning_triple(_in_pl_pr, points_rat_map),
-                            points_by_id=points_rat_map,
-                            chart_metric=frame.chart_metric,
-                            provenance_status="PROVEN",
-                            rule="dynamic_planner_orthogonal_projection",
-                        )
-                        _seg_pr_obj["perpendicular_witness"] = _cert_pr
-                        deferred_perp_min_step_targets.append((_cert_pr, f"proof_node:{_nd_pr.node_id}"))
-                        _dg_pr = list(_seg_pr_obj.get("display_group") or [])
-                        if "perp_witness" not in _dg_pr:
-                            _dg_pr.append("perp_witness")
-                            _seg_pr_obj["display_group"] = _dg_pr
-                    except certificates.CertificateError:
-                        pass
+                _cert_pr = _certify_drop_onto_plane(
+                    frame, points_rat_map, _causally_available_point_ids(_nd_pr.node_id), _from_pr, _foot_pr, _pl_pr_id, _pl_pg.exact_value
+                )
+                if _cert_pr is not None:
+                    _seg_pr_obj["perpendicular_witness"] = _cert_pr
+                    deferred_perp_min_step_targets.append((_cert_pr, f"proof_node:{_nd_pr.node_id}"))
+                    _dg_pr = list(_seg_pr_obj.get("display_group") or [])
+                    if "perp_witness" not in _dg_pr:
+                        _dg_pr.append("perp_witness")
+                        _seg_pr_obj["display_group"] = _dg_pr
         else:
             _ln_pr_id = str(_ctx_pr.get("line") or (_nd_pr.input_object_ids[1] if len(_nd_pr.input_object_ids) > 1 else ""))
             _ln_pg = proof_graph.objects.get(_ln_pr_id)
@@ -5188,6 +5151,7 @@ def compile_proof_graph_to_scene3d(
     psteps_list = list(presentation_graph.steps)
     p_iter_idx = 0
     aux_plane_by_slant_line: dict[str, str] = {}
+    unlocated_perp_feet: list[str] = []
 
     def _edge_halved_by(foot: str, line: str) -> tuple[str, str] | None:
         """End points of the drawn segment on `line` whose midpoint is `foot`."""
@@ -5206,6 +5170,209 @@ def compile_proof_graph_to_scene3d(
             ):
                 return ends[0], ends[1]
         return None
+
+    edge_for_leg: dict[str, str] = {}
+
+    def _base_edge_in(line_id: Any, plane_id: Any) -> str | None:
+        """A drawn base edge lying in the plane, when the plane is perpendicular to the line: its right angle is given."""
+        ln, pl = (getattr(proof_graph.objects.get(str(i or "")), "exact_value", None) for i in (line_id, plane_id))
+        if not isinstance(ln, E.Line3) or not isinstance(pl, E.Plane3) or not _is_normal_to(ln.direction, pl, frame.chart_metric):
+            return None
+        for lid, edge in sorted(frame.lines.items(), key=lambda kv: (kv[1].point.z != ln.point.z, kv[0])):
+            if edge.direction.z != 0 or pl.signed_eval(edge.point) != 0 or pl.signed_eval(edge.point + edge.direction) != 0:
+                continue
+            for so in scene_objs:
+                ends = [str(e) for e in so.get("endpoint_ids") or ()]
+                if so.get("type") == "segment3" and so.get("origin") == "given" and so["id"] in seen_created and len(ends) == 2 and all(
+                    e in points_rat_map and (E.Vec3(*points_rat_map[e]) - edge.point).cross(edge.direction).is_zero() for e in ends
+                ):
+                    all_names.setdefault(lid, str(so.get("notation") or "".join(_norm_disp(e, all_names) for e in ends)))
+                    return lid
+        return None
+
+    def _edge_serves_as_leg(node: Any, step: Any) -> bool:
+        """T on SA, CD ⊥ AD at the corner D: AD already is the leg of the right angle, so TD is not joined as well."""
+        made = {str(o) for o in step.object_ids if str(o) not in seen_created}
+        leg = next((o for o in made if getattr(proof_graph.objects.get(o), "object_kind", "") == "line3"), "")
+        users = [n for n in proof_graph.nodes if made & {str(i) for i in n.input_object_ids}]
+        if not leg or not ((node.geometry_context or {}).get("reused_outputs") or {}).get("foot") or [n.producing_operation_id for n in users] != ["op.deduce_line_perp_plane_two_lines"]:
+            return False
+        ins = users[0].geometry_context.get("inputs") or {}
+        edge = _base_edge_in(ins.get("line"), ins.get("plane"))
+        if edge is not None:
+            edge_for_leg[leg] = edge
+        return edge is not None
+
+    def _is_asked_distance(node: Any) -> bool:
+        """The solid was drawn with this perpendicular, and its length is the question: the last step still points it out."""
+        ctx = node.geometry_context or {}
+        ends = {str((ctx.get(k) or {}).get(name) or "") for k, name in (("inputs", "point"), ("reused_outputs", "foot"))}
+        return any(
+            n.producing_operation_id in ("goal.distance_point_plane", "goal.distance_planes") and ends <= set(n.input_object_ids)
+            for n in proof_graph.nodes
+        )
+
+    def _perp_already_argued(node: Any) -> bool:
+        """An earlier step already states that this line, or a parallel one, is perpendicular to this plane."""
+        ins = (node.geometry_context or {}).get("inputs") or {}
+        ln, pl = (getattr(proof_graph.objects.get(str(ins.get(k) or "")), "exact_value", None) for k in ("line", "plane"))
+        if not isinstance(ln, E.Line3) or not isinstance(pl, E.Plane3):
+            return False
+        return any(all(pl.signed_eval(c) == 0 for c in corners) for corners in _planes_claimed_perp_to(ln))
+
+    def _planes_claimed_perp_to(line: E.Line3) -> list[list[E.Vec3]]:
+        """Named corners of every plane that an earlier step says is perpendicular to this line, or to a parallel one."""
+        at = {
+            _norm_disp(p, all_names): E.Vec3(*(Fraction(str(c)) for c in obj_map[p]["xyz"]))
+            for p in seen_created if (obj_map.get(p) or {}).get("type") == "point3"
+        }
+        found: list[list[E.Vec3]] = []
+        for st in formation_steps:
+            for a, b, plane, _u, _v in _PERP_CLAIM_RE.findall(f"{st.get('learner_text') or ''} {st.get('pedagogical_subtitle') or ''}"):
+                corners = re.findall(_NAMED_PT, plane)
+                if corners and {a, b, *corners} <= at.keys() and (at[b] - at[a]).cross(line.direction).is_zero():
+                    found.append([at[c] for c in corners])
+        return found
+
+    def _drop_already_drawn(node: Any) -> bool:
+        """H on SM, BC ⊥ (SOM) at M: "hạ HM ⊥ BC" adds nothing to the figure, unless d(H, BC) itself is asked."""
+        ins = (node.geometry_context or {}).get("inputs") or {}
+        ln = getattr(proof_graph.objects.get(str(ins.get("line") or "")), "exact_value", None)
+        pt = str(ins.get("point") or "")
+        foot = next((o for o in (*node.output_objects, *node.object_refs) if o != pt and (obj_map.get(o) or {}).get("type") == "point3"), "")
+        if not isinstance(ln, E.Line3) or not {pt, foot} <= seen_created or not _on_drawn_segment(pt, foot):
+            return False
+        if any(n.producing_operation_id == "goal.distance_point_line" and {pt, foot} <= set(n.input_object_ids) for n in proof_graph.nodes):
+            return False
+        u, v = (E.Vec3(*points_rat_map[x]) for x in (pt, foot))
+        return any(all((c[1] - c[0]).cross(c[2] - c[0]).dot(x - c[0]) == 0 for x in (u, v)) for c in _planes_claimed_perp_to(ln))
+
+    def _aux_plane_to_draw(spec: dict[str, Any], node_id: str) -> dict[str, Any]:
+        """The auxiliary plane of a foot; when a later question constructs the same plane, that certified one is drawn now."""
+        plane = _synthesize_aux_plane_obj(spec, all_names, node_id)
+        pt, nrm = (E.Vec3(*(Fraction(str(c)) for c in spec[k])) for k in ("point", "normal"))
+        for oid, o in obj_map.items():
+            pl = getattr(proof_graph.objects.get(oid), "exact_value", None)
+            if (
+                o.get("type") == "plane3" and oid not in seen_created | superseded_dihedral_helpers and isinstance(pl, E.Plane3)
+                and pl.signed_eval(pt) == 0 and pl.normal.cross(nrm).is_zero()
+            ):
+                all_names[oid] = plane["notation"]
+                o.update({k: plane[k] for k in ("label", "notation", "display_label") if plane.get(k)})
+                # A certified plane may not rest on a point that only the presentation adds.
+                rests = [v for v in plane["depends"] if v in proof_graph.objects or v in frame.points]
+                return {
+                    **plane, "id": oid, "depends": rests, "visible_prerequisites": rests,
+                    "dependency_edges": [{"source_id": v, "relation": "construction"} for v in rests],
+                }
+        return plane
+
+    def _on_drawn_segment(p: str, q: str) -> bool:
+        """Both points lie on one drawn segment between two points of the plan (not one that only the presentation adds)."""
+        u, v = (E.Vec3(*points_rat_map[x]) for x in (p, q))
+        for oid in cumulative_visible:
+            if any(str(e) not in proof_graph.objects and str(e) not in frame.points for e in obj_map[oid].get("endpoint_ids") or ()):
+                continue
+            ends = [E.Vec3(*(Fraction(str(c)) for c in obj_map[oid][k])) for k in ("point_a", "point_b") if obj_map[oid].get(k)]
+            if len(ends) == 2 and all(
+                (x - ends[0]).cross(ends[1] - ends[0]).is_zero() and (x - ends[0]).dot(x - ends[1]) <= 0 for x in (u, v)
+            ):
+                return True
+        return False
+
+    def _drop_common_perp_foot(feet: tuple[tuple[str, str], tuple[str, str]], refs: tuple[str, ...]) -> tuple[str, str, str] | None:
+        """Common perpendicular of two perpendicular skew lines a, b: drop a point X of a on b at E, then E on a.
+
+        Every point of a falls on the same E, so the drop locates the foot. Emits that step and returns the title, the
+        subtitle and the dropped segment of the closing one; None when the lines are not perpendicular or no drawn point
+        of either can be dropped.
+        """
+        lines = {ln: proof_graph.objects[ln].exact_value for _f, ln in feet if ln in proof_graph.objects}
+        if len(lines) != 2 or any(not isinstance(v, E.Line3) for v in lines.values()):
+            return None
+        if _metric_dot(*(v.direction for v in lines.values()), frame.chart_metric) != 0:
+            return None
+        faces = [set(map(str, o.get("vertex_ids") or ())) for o in scene_objs if o.get("type") == "polygon3" and o["id"] in seen_created]
+        drawn_pts = [p for p in cumulative_visible if p in points_rat_map and obj_map[p].get("type") == "point3"]
+
+        def on(p: str, ln: str) -> bool:
+            return (E.Vec3(*points_rat_map[p]) - lines[ln].point).cross(lines[ln].direction).is_zero()
+
+        options = []
+        for order, ((foot, ln), (_far, other)) in enumerate((feet, feet[::-1])):
+            on_ln, on_other = ([p for p in drawn_pts if on(p, x)] for x in (ln, other))
+            for x in on_other if len(on_ln) > 1 and len(on_other) > 1 else ():
+                in_face = any({x, *on_ln[:2]} <= f for f in faces)
+                options.append((_edge_halved_by(foot, ln) is None, not in_face, order, x, foot, ln, other, on_ln, on_other))
+        if not options:
+            return None
+        _mid, _face, _order, x, foot, ln, other, on_ln, on_other = min(options)
+        far = next(f for f, _l in feet if f != foot)
+        x_s, foot_s, far_s, ln_s, other_s = (_norm_disp(i, all_names) for i in (x, foot, far, ln, other))
+        v_foot, v_x = E.Vec3(*points_rat_map[foot]), E.Vec3(*points_rat_map[x])
+        seg_id = f"seg_drop_{x}_{foot}"
+        obj_map[seg_id] = _add_aux_segment_obj(
+            scene_objs, included_ids, seg_id=seg_id, ua=x, ub=foot, va=v_x, vb=v_foot, label=f"Đoạn {x_s}{foot_s}",
+            notation=f"{x_s}{foot_s}", role=f"Hạ {x_s}{foot_s} ⊥ {ln_s}", producer="presentation.common_perpendicular_foot",
+            display_group=["auxiliary", "perp_witness"], formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"], proof_node_id=refs[0] if refs else None,
+        )
+        toward = next(p for p in on_ln if points_rat_map[p] != points_rat_map[foot])
+        witness = _build_dihedral_ray_perp_cert(
+            tip_id=x, foot_id=foot, foot_vec=v_foot, ray_vec=v_x - v_foot, edge_dir=E.Vec3(*points_rat_map[toward]) - v_foot,
+            edge_on_id=ln if ln in obj_map else (_find_visible_edge_segment_for_line(ln, seen_created) or ""),
+            chart_metric=frame.chart_metric, rule="common_perpendicular_foot_drop",
+        )
+        if witness is not None:
+            obj_map[seg_id]["perpendicular_witness"] = {**witness, "min_step": pstep_idx + 1}
+        halved = _edge_halved_by(foot, ln)
+        plane_s = "".join(sorted((_norm_disp(p, all_names) for p in on_other), key=lambda p: (p not in other_s, other_s.find(p)))[:2]) + foot_s
+        why = _spatial_perp_reason(frame, scene_objs, proof_graph, ln, other, all_names)
+        why_s = why["text"] if why else f"{ln_s} ⊥ {other_s}."
+        _emit_init_style_step({
+            "created_ids": _collect_uncreated_deps_topo([ln, foot, seg_id], obj_map, seen_created, deferred_ids=set(deferred_sec_pt_to_seg)),
+            "focus_ids": [foot, seg_id, ln],
+            "action": "CREATE",
+            "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+            "pedagogical_category": "auxiliary",
+            "verification_refs": [f"proof_node:{r}" for r in refs],
+            "learner_text": f"Hạ {x_s}{foot_s} ⊥ {ln_s} tại {foot_s}" + (f" ({foot_s} là trung điểm của {ln_s})." if halved else "."),
+            "pedagogical_subtitle": f"{why_s} Kết hợp {ln_s} ⊥ {x_s}{foot_s} nên {ln_s} ⊥ ({plane_s}).",
+        })
+        return (
+            f"Trong ({plane_s}), kẻ {foot_s}{far_s} ⊥ {other_s} tại {far_s}.",
+            f"{ln_s} ⊥ ({plane_s}) nên {foot_s}{far_s} ⊥ {ln_s}; {foot_s}{far_s} là đoạn vuông góc chung của {_norm_disp(feet[0][1], all_names)} và {_norm_disp(feet[1][1], all_names)}.",
+            seg_id,
+        )
+
+    def _place_common_perp_feet(feet: tuple[tuple[str, str], tuple[str, str]], seg_s: str) -> tuple[str, str] | None:
+        """Where the feet lie when no perpendicular can be dropped: BK = 1/3 AB. None when a ratio is too odd to draw by hand."""
+        told = []
+        for foot, ln in feet:
+            pair = next((
+                e for o in scene_objs if o.get("type") == "segment3" and o["id"] in seen_created
+                for e in ([str(x) for x in o.get("endpoint_ids") or ()],)
+                if len(e) == 2 and _norm_disp(e[0], all_names) + _norm_disp(e[1], all_names) == _norm_disp(ln, all_names)
+            ), None)
+            ln_val = proof_graph.objects[ln].exact_value if ln in proof_graph.objects else None
+            if pair is None and isinstance(ln_val, E.Line3):
+                ends = [p for p in frame.points if (frame.points[p] - ln_val.point).cross(ln_val.direction).is_zero()]
+                pair = ends if len(ends) == 2 else None
+            if pair is None or any(p not in points_rat_map for p in pair):
+                return None
+            near, far = (E.Vec3(*points_rat_map[p]) for p in pair)
+            d, w = far - near, E.Vec3(*points_rat_map[foot]) - near
+            t = next(b / a for a, b in ((d.x, w.x), (d.y, w.y), (d.z, w.z)) if a != 0)
+            if t > _Frac(1, 2):
+                pair, t = pair[::-1], 1 - t
+            if not 0 < t or t.denominator > 12:
+                return None
+            f_s, ln_s = _norm_disp(foot, all_names), _norm_disp(ln, all_names)
+            told.append(f"{f_s} trên {ln_s} với {_norm_disp(pair[0], all_names)}{f_s} = {t} {ln_s}")
+        l1_n, l2_n = (_norm_disp(ln, all_names) for _f, ln in feet)
+        return (
+            f"Lấy {', '.join(told)}; nối {seg_s}.",
+            f"Đây là vị trí duy nhất để {seg_s} ⊥ {l1_n} và {seg_s} ⊥ {l2_n}; {seg_s} là đoạn vuông góc chung của {l1_n} và {l2_n}.",
+        )
 
     while p_iter_idx < len(psteps_list):
         pstep = psteps_list[p_iter_idx]
@@ -5247,8 +5414,29 @@ def compile_proof_graph_to_scene3d(
                 and oid not in deferred_face_plane_ids
                 and obj_map[oid].get("type") != "quantity"
             ]
-            if not rem_node_objs:
+            if not rem_node_objs and not _is_asked_distance(parent_node):
                 continue
+
+        if parent_node is not None and parent_node.producing_operation_id == "op.deduce_line_perp_plane_two_lines":
+            if _perp_already_argued(parent_node):
+                continue
+            ded_in = (parent_node.geometry_context or {}).get("inputs") or {}
+            legs = {k: getattr(proof_graph.objects.get(str(ded_in.get(k) or "")), "exact_value", None) for k in ("planar_line1", "planar_line2")}
+            slanted = [k for k, v in legs.items() if isinstance(v, E.Line3) and v.direction.z != 0 and (v.direction.x, v.direction.y) != (0, 0)]
+            upright = [k for k, v in legs.items() if isinstance(v, E.Line3) and (v.direction.x, v.direction.y) == (0, 0)]
+            if slanted and upright and (base_edge := _base_edge_in(ded_in.get("line"), ded_in.get("plane"))):
+                edge_for_leg[str(ded_in[slanted[0]])] = base_edge  # BC ⊥ SB only follows from BC ⊥ (SAB); BC ⊥ AB is given
+            if any(str(i) in edge_for_leg for i in parent_node.input_object_ids):
+                parent_node = _dc_replace(
+                    parent_node,
+                    input_object_ids=tuple(edge_for_leg.get(str(i), i) for i in parent_node.input_object_ids),
+                    geometry_context={
+                        **parent_node.geometry_context,
+                        "inputs": {k: edge_for_leg.get(str(v), v) for k, v in parent_node.geometry_context["inputs"].items()},
+                    },
+                )
+        if parent_node is not None and parent_node.producing_operation_id == "op.project_point_to_line" and _edge_serves_as_leg(parent_node, pstep):
+            continue
 
         # Coalescing Rule 1: Common perpendicular feet + segment for the same skew-lines operation -> ONE cohesive step
         if comp_phase == "common_perp_feet" and parent_node is not None and p_iter_idx < len(psteps_list):
@@ -5314,9 +5502,22 @@ def compile_proof_graph_to_scene3d(
                         f"Dựng đoạn vuông góc chung {seg_s} của {l1_s} và {l2_s} "
                         f"({f1_s} là trung điểm của {l1_s}, {f2_s} là trung điểm của {l2_s})."
                     )
+                cp_sub = f"{seg_s} ⊥ {l1_s} và {seg_s} ⊥ {l2_s}." if seg_s else None
+                if f1_cp and f2_cp and not f1_vis and not f2_vis and not all(cp_mids):
+                    cp_feet = ((f1_cp, l1_cp), (f2_cp, l2_cp))
+                    cp_drop = _drop_common_perp_foot(cp_feet, pstep.construction_graph_refs)
+                    cp_placed = None if cp_drop else _place_common_perp_feet(cp_feet, seg_s)
+                    if cp_drop:
+                        cp_title, cp_sub, cp_dropped_seg = cp_drop
+                        seg_s = "".join(reversed(re.findall(_NAMED_PT, seg_s))) if f"{seg_s} ⊥" not in cp_title else seg_s
+                        pstep = _dc_replace(pstep, visual_emphasis=(*pstep.visual_emphasis, cp_dropped_seg))
+                    elif cp_placed:
+                        cp_title, cp_sub = cp_placed
+                    else:
+                        unlocated_perp_feet.append(seg_cp)
                 coalesced_override_meta = {
                     "learner_text": cp_title,
-                    "pedagogical_subtitle": f"{seg_s} ⊥ {l1_s} và {seg_s} ⊥ {l2_s}." if seg_s else None,
+                    "pedagogical_subtitle": cp_sub,
                     "justification_text": f"Đoạn {seg_s} cắt và đồng thời vuông góc với cả hai đường thẳng chéo nhau {l1_s}, {l2_s} nên d({l1_s}, {l2_s}) = {seg_s}." if seg_s else None,
                 }
 
@@ -5376,6 +5577,10 @@ def compile_proof_graph_to_scene3d(
                                         ded_ps = psteps_list[end_scan]
                                         ded_nd = cand_ded_nd
                                         end_scan += 1
+                            if {proj_foot, aux_pl_id} <= seen_created and _on_drawn_segment(proj_pt, proj_foot) and (ded_nd is None or _perp_already_argued(ded_nd)):
+                                # Another question already dropped this foot and drew this plane: nothing is left to construct.
+                                p_iter_idx = end_scan
+                                continue
                             matched_rule2 = True
                             consumed_chain = [ps_l for ps_l, _ in chain_line_steps] + [pl_ps] + ([ded_ps] if ded_ps is not None else [])
                             p_iter_idx = end_scan
@@ -5486,6 +5691,27 @@ def compile_proof_graph_to_scene3d(
                             "pedagogical_subtitle": r3_sub,
                             "justification_text": r3_just,
                         }
+
+        if (
+            not coalesced_override_meta and parent_node is not None and parent_node.node_type == "CONSTRUCTION"
+            and parent_node.producing_operation_id == "op.project_point_to_line" and _drop_already_drawn(parent_node)
+        ):
+            # What reads the undrawn segment reads its two drawn ends instead.
+            undrawn = set(parent_node.output_objects) - seen_created
+            ends = [e for o in parent_node.output_objects for e in (obj_map.get(o) or {}).get("endpoint_ids") or ()]
+            for o in scene_objs:
+                if o.get("type") == "quantity" and undrawn & set(o.get("depends") or ()):
+                    o["depends"] = list(dict.fromkeys([*(d for d in o["depends"] if d not in undrawn), *ends]))
+                    o["dependency_edges"] = [
+                        *(e for e in o.get("dependency_edges") or () if e.get("source_id") not in undrawn),
+                        *({"source_id": e, "relation": "construction"} for e in dict.fromkeys(ends)),
+                    ]
+            continue
+        if (
+            not coalesced_override_meta and parent_node is not None and parent_node.node_type == "CONSTRUCTION"
+            and parent_node.producing_operation_id == "op.plane_through_three_points" and set(parent_node.output_objects) <= seen_created
+        ):
+            continue  # the plane is on screen since the question before this one
 
         # Avoid emitting redundant zero-object highlight for `edge_intersections` & build causal operation-grouped wave
         if comp_phase == "edge_intersections" and parent_node is not None and parent_node.output_objects:
@@ -6191,7 +6417,7 @@ def compile_proof_graph_to_scene3d(
 
         _release_face_plane_rel = (
             parent_node is not None
-            and parent_node.producing_operation_id == "op.plane_through_line_parallel_line"
+            and parent_node.producing_operation_id in ("op.plane_through_line_parallel_line", "op.deduce_line_perp_plane_two_lines")
         )
         raw_vis_objs = [
             oid for oid in pstep.object_ids
@@ -7031,7 +7257,15 @@ def compile_proof_graph_to_scene3d(
             pl_c = in_ctx.get("plane") or (parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else "")
             foot_c = next((oid for oid in raw_vis_objs if obj_map[oid].get("type") == "point3"), "")
             pf_args = (frame, proof_graph, str(pt_c), str(pl_c), str(foot_c), all_names)
-            pf_wit = (detect_perp_face_altitude_witness(*pf_args) or locate_perpendicular_foot(*pf_args)) if (pt_c and pl_c and foot_c) else None
+            pf_pts = {
+                p: E.Vec3(*(Fraction(str(c)) for c in o["xyz"])) for p, o in obj_map.items()
+                if o.get("type") == "point3" and o.get("notation") and p != foot_c
+            }
+            pf_drawn = {p: v for p, v in pf_pts.items() if p in cumulative_visible}
+            pf_later = {p: v for p, v in pf_pts.items() if p not in pf_drawn}
+            pf_wit = (
+                detect_perp_face_altitude_witness(*pf_args, pf_drawn, pf_later) or locate_perpendicular_foot(*pf_args, pf_drawn, pf_later)
+            ) if (pt_c and pl_c and foot_c) else None
             if pf_wit is not None:
                 prior_aux = set(cumulative_visible)
                 pf_step1_helpers: list[str] = []
@@ -7045,7 +7279,7 @@ def compile_proof_graph_to_scene3d(
                     ec_oid = str(ibf["edge_c"])
                     far_pt = pf_wit.get("far_point")
                     if far_pt is not None:
-                        obj_map[ap_oid] = far_pt
+                        obj_map.setdefault(ap_oid, far_pt)
                         all_names[ap_oid] = far_pt["notation"]
                     pt_xyz = obj_map[pt_oid]["xyz"] if pt_oid in obj_map else vec3_to_rational_list(frame.points[pt_oid])
                     ap_xyz = obj_map[ap_oid]["xyz"] if ap_oid in obj_map else vec3_to_rational_list(frame.points[ap_oid])
@@ -7158,12 +7392,14 @@ def compile_proof_graph_to_scene3d(
                     if far_pt is not None:
                         new_ibf_objs.insert(1, far_pt)
                     if pf_wit.get("aux_plane_spec"):
-                        new_ibf_objs.append(_synthesize_aux_plane_obj(pf_wit["aux_plane_spec"], all_names, parent_node.node_id))
+                        new_ibf_objs.append(_aux_plane_to_draw(pf_wit["aux_plane_spec"], parent_node.node_id))
                     created_ibf: list[str] = []
                     reused_seg_ids: list[str] = []
                     for n_obj in new_ibf_objs:
                         nid_x = str(n_obj["id"])
-                        if nid_x in seen_created:  # an existing point reused as the foot is not created twice
+                        if nid_x in seen_created:  # an existing point or segment reused here is not created twice
+                            if n_obj.get("type") == "segment3":
+                                reused_seg_ids.append(nid_x)
                             continue
                         if n_obj.get("type") == "segment3":
                             # A segment the plan already drew is reused (with this step's ⊥ witness), never redrawn.
@@ -7174,7 +7410,7 @@ def compile_proof_graph_to_scene3d(
                             )
                             if ex_seg is not None and str(ex_seg["id"]) in seen_created:
                                 if n_obj.get("perpendicular_witness") and not ex_seg.get("perpendicular_witness"):
-                                    ex_seg["perpendicular_witness"] = n_obj["perpendicular_witness"]
+                                    ex_seg["perpendicular_witness"] = {**n_obj["perpendicular_witness"], "min_step": pstep_idx + 1}
                                 reused_seg_ids.append(str(ex_seg["id"]))
                                 continue
                             if ex_seg is not None:
@@ -7212,55 +7448,59 @@ def compile_proof_graph_to_scene3d(
                     if reused_seg_ids or legs_on_line:  # a leg the plan already drew is not "joined" again: name only the new ones
                         legs_new = [sym for sym, seg in zip((pf_wit["leg1_sym"], pf_wit["hyp_edge_sym"]), leg_objs)
                                     if seg["id"] in created_ibf and seg["id"] not in legs_on_line]
-                        s1_text = " ".join(filter(None, (
+                        s1_text = (
+                            pf_wit.get("step1_text_leg1_drawn") if legs_new == [pf_wit["hyp_edge_sym"]]
+                            else pf_wit.get("step1_text_leg2_drawn") if legs_new == [pf_wit["leg1_sym"]] else None
+                        ) or " ".join(filter(None, (
                             f"Nối {' và '.join(legs_new)}." if legs_new else "",
                             f"Xét mặt phẳng {pf_wit['aux_plane_label']} chứa {pf_wit['leg1_sym']} và {pf_wit['hyp_edge_sym']}.",
                         )))
                     s1_title, s1_sub, s1_just = normalize_three_tier_step_copy(
                         s1_text, pf_wit["step1_sub"], pf_wit["step1_just"]
                     )
-                    pstep_idx += 1
-                    if ibf.get("is_midpoint") and foot_oid in created_ibf:
-                        midpoint_witness_records.append((foot_oid, eb_oid, ec_oid, pstep_idx))
                     pf_step1_helpers = list(created_ibf)
-                    events.append(
-                        {
-                            "step_index": pstep_idx,
-                            "action": "CREATE",
-                            "object": created_ibf[0] if created_ibf else None,
-                            "objects": list(created_ibf),
-                            "depends": list(deps_step1),
-                            "explanation": s1_title,
-                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
-                            **({"pedagogical_subtitle": s1_sub} if s1_sub else {}),
-                            **({"justification_text": s1_just} if s1_just else {}),
-                            "learner_text": s1_title,
-                        }
-                    )
-                    formation_steps.append(
-                        {
-                            "step_index": pstep_idx,
-                            "step_id": f"{pstep.step_id}_aux_perp",
-                            "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
-                            "visible_ids": list(cumulative_visible),
-                            "readout_ids": [],
-                            "focus_ids": list(created_ibf),
-                            "depends_on": list(deps_step1),
-                            "visible_prerequisites": list(deps_step1),
-                            "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
-                            "created_ids": list(created_ibf),
-                            "reused_ids": list(deps_step1),
-                            "highlighted_ids": [*created_ibf, *deps_step1],
-                            "retired_ids": [],
-                            "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
-                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
-                            "presentation_role": "CONSTRUCTION",
-                            "pedagogical_category": "auxiliary",
-                            **({"pedagogical_subtitle": s1_sub} if s1_sub else {}),
-                            **({"justification_text": s1_just} if s1_just else {}),
-                            "learner_text": s1_title,
-                        }
-                    )
+                    if created_ibf:  # a plane that an earlier step considered, with nothing new in it, is not considered again
+                        pstep_idx += 1
+                        if ibf.get("is_midpoint") and foot_oid in created_ibf:
+                            midpoint_witness_records.append((foot_oid, eb_oid, ec_oid, pstep_idx))
+                        events.append(
+                            {
+                                "step_index": pstep_idx,
+                                "action": "CREATE",
+                                "object": created_ibf[0],
+                                "objects": list(created_ibf),
+                                "depends": list(deps_step1),
+                                "explanation": s1_title,
+                                "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                                **({"pedagogical_subtitle": s1_sub} if s1_sub else {}),
+                                **({"justification_text": s1_just} if s1_just else {}),
+                                "learner_text": s1_title,
+                            }
+                        )
+                        formation_steps.append(
+                            {
+                                "step_index": pstep_idx,
+                                "step_id": f"{pstep.step_id}_aux_perp",
+                                "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                                "visible_ids": list(cumulative_visible),
+                                "readout_ids": [],
+                                "focus_ids": list(created_ibf),
+                                "depends_on": list(deps_step1),
+                                "visible_prerequisites": list(deps_step1),
+                                "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
+                                "created_ids": list(created_ibf),
+                                "reused_ids": list(deps_step1),
+                                "highlighted_ids": [*created_ibf, *deps_step1],
+                                "retired_ids": [],
+                                "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
+                                "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                                "presentation_role": "CONSTRUCTION",
+                                "pedagogical_category": "auxiliary",
+                                **({"pedagogical_subtitle": s1_sub} if s1_sub else {}),
+                                **({"justification_text": s1_just} if s1_just else {}),
+                                "learner_text": s1_title,
+                            }
+                        )
                 else:
                     created_aux_a: list[str] = []
                     for ex_aux_id in pf_wit.get("aux_plane_ids") or ():
@@ -7535,7 +7775,7 @@ def compile_proof_graph_to_scene3d(
                         if is_vol_sp
                         else f"Mặt cầu ngoại tiếp {sph_sym_sp} đi qua đỉnh {t_s_cc} và chứa đường tròn đáy tâm {a_s_cc}."
                     ),
-                    "justification_text": f"Vì tâm {c_sym_sp} thuộc trục {t_s_cc}{a_s_cc} và {c_sym_sp}{t_s_cc} = {c_sym_sp}{rm_s_cc} = {rad_sym_sp} nên mặt cầu {sph_sym_sp} ngoại tiếp hình nón.",
+                    "justification_text": f"Vì tâm {c_sym_sp} thuộc trục {t_s_cc}{a_s_cc} và {' = '.join(dict.fromkeys((f'{c_sym_sp}{t_s_cc}', f'{c_sym_sp}{rm_s_cc}', rad_sym_sp)))} nên mặt cầu {sph_sym_sp} ngoại tiếp hình nón.",
                 }
             elif curved_sp is not None and curved_sp.get("mode") == "cone_insphere":
                 a_s_ci = str(curved_sp["anchor_sym"])
@@ -7807,7 +8047,7 @@ def compile_proof_graph_to_scene3d(
                     "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
                     "pedagogical_category": "derived",
                     "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs] or ["derived:dihedral"],
-                    "learner_text": sub["learner_text"],
+                    "learner_text": sub["learner_text"] if sub["ids"][0] in seed else sub["learner_text_foot_drawn"],
                     "pedagogical_subtitle": sub.get("pedagogical_subtitle"),
                     **({"justification_text": sub["justification_text"]} if sub.get("justification_text") else {}),
                 })
@@ -7860,6 +8100,15 @@ def compile_proof_graph_to_scene3d(
         ev_deps = sorted({dep for oid in [*new_vis_objs, *new_read_objs] for dep in (obj_map[oid].get("depends") or ())})
         reused = [d for d in ev_deps if d in prior_set]
         hi_ids = [eid for eid in pstep.visual_emphasis if eid in prior_set]
+        if parent_node is not None and parent_node.producing_operation_id == "op.deduce_line_perp_plane_two_lines" and all(obj_map[i]["type"] == "plane3" for i in new_vis_objs):
+            # The step argues about one line and two lines of a plane: point at exactly those.
+            argued = [frame.lines.get(str(i)) or getattr(proof_graph.objects.get(str(i)), "exact_value", None) for i in parent_node.input_object_ids]
+            hi_ids = list(dict.fromkeys(
+                oid for ln in argued if isinstance(ln, E.Line3) for oid in cumulative_visible
+                if obj_map[oid].get("type") == "segment3" and len(obj_map[oid].get("endpoint_ids") or ()) == 2 and all(
+                    str(e) in points_rat_map and (E.Vec3(*points_rat_map[str(e)]) - ln.point).cross(ln.direction).is_zero() for e in obj_map[oid]["endpoint_ids"]
+                )
+            ))
         extra_reused_step2 = [
             str(x) for x in (curved_pt_override_meta.get("extra_reused_ids") or ())
             if str(x) in prior_set
@@ -7918,17 +8167,26 @@ def compile_proof_graph_to_scene3d(
         if parent_node is not None and not curved_pt_override_meta and not coalesced_override_meta:
             p_op = parent_node.producing_operation_id
             in_ctx = (parent_node.geometry_context or {}).get("inputs") or {}
+            reused_foot = str(((parent_node.geometry_context or {}).get("reused_outputs") or {}).get("foot") or "")
             # Foot reused and its segment already on screen (e.g. the altitude SO): the step adds only the relation.
             relation_only_projection = (
                 parent_node.node_type == "CONSTRUCTION"
                 and p_op in ("op.project_point_to_plane", "op.project_point_to_line")
-                and bool(((parent_node.geometry_context or {}).get("reused_outputs") or {}).get("foot"))
-                and not any((obj_map.get(o) or {}).get("type") in ("point3", "segment3") for o in new_vis_objs)
+                and bool(reused_foot)
+                and not any(
+                    (obj_map.get(o) or {}).get("type") == "point3" or (
+                        (obj_map.get(o) or {}).get("type") == "segment3"
+                        and not any(set(obj_map[p].get("endpoint_ids") or ()) == set(obj_map[o].get("endpoint_ids") or ("",)) for p in prior_set)
+                    )
+                    for o in new_vis_objs
+                )
             )
-            if parent_node.node_type == "CONSTRUCTION" and p_op == "op.project_point_to_plane" and new_vis_objs and not relation_only_projection:
+            if parent_node.node_type == "CONSTRUCTION" and p_op == "op.project_point_to_plane" and new_vis_objs and not relation_only_projection and not (
+                reused_foot and frame.polyhedron is not None
+            ):
                 pt_c = in_ctx.get("point") or (parent_node.input_object_ids[0] if parent_node.input_object_ids else "")
                 pl_c = in_ctx.get("plane") or (parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else "")
-                foot_c = next((oid for oid in new_vis_objs if obj_map[oid].get("type") == "point3"), "")
+                foot_c = next((oid for oid in new_vis_objs if obj_map[oid].get("type") == "point3"), reused_foot)
                 cyl_wit = detect_cylinder_chord_perp_witness(frame, proof_graph, str(pt_c), str(pl_c), str(foot_c), all_names) if (pt_c and pl_c and foot_c) else None
                 if cyl_wit is not None:
                     step_learner_text = cyl_wit["text"]
@@ -7947,7 +8205,8 @@ def compile_proof_graph_to_scene3d(
                 )
                 rf_wit = detect_reused_foot_perp_witness(frame, proof_graph, str(pt_c), str(tgt_c), str(foot_c), all_names) if (pt_c and tgt_c and foot_c) else None
                 if rf_wit is not None:
-                    step_learner_text = rf_wit["text"]
+                    if parent_node.node_type == "DERIVED_RELATION" or relation_only_projection:
+                        step_learner_text = rf_wit["text"]
                     step_sub = rf_wit["subtitle"]
                     step_just = rf_wit["justification"]
             elif parent_node.node_type == "CONSTRUCTION" and p_op == "op.triangle_circumcenter" and len(parent_node.input_object_ids) >= 3:
@@ -9361,6 +9620,30 @@ def compile_proof_graph_to_scene3d(
                     else matching_sidxs[0]
                 )
 
+    # The ⊥ mark waits for its plane to be drawn: a hidden mathematical base plane never is, the base polygon always is.
+    bases_d = [o for o in scene_objs if o.get("type") == "polygon3" and str(o["id"]).startswith("base_poly_")]
+    for o_d in scene_objs:
+        pw_d = o_d.get("perpendicular_witness") or {}
+        plane_d = getattr(proof_graph.objects.get(str(pw_d.get("on") or "")), "exact_value", None)
+        if isinstance(plane_d, E.Plane3) and (obj_map.get(pw_d["on"]) or {}).get("visual_role") == "superseded_math_helper":
+            pw_d["on"] = next(
+                (b["id"] for b in bases_d if all(plane_d.signed_eval(E.Vec3(*points_rat_map[str(v)])) == 0 for v in b["vertex_ids"])), pw_d["on"],
+            )
+
+    # An edge of the solid whose length is the asked distance takes the result colour at the step that reads it off.
+    for q_d in scene_objs:
+        if q_d.get("type") != "quantity" or (q_d.get("annotation") or {}).get("kind") != "distance":
+            continue
+        used_d = {*(q_d.get("depends") or ()), *(q_d.get("computational_depends") or ())}
+        for o_d in scene_objs:
+            pw_d = o_d.get("perpendicular_witness") or {}
+            if o_d.get("type") != "segment3" or not o_d.get("boundary_edge_ids") or not {pw_d.get("from"), pw_d.get("foot_id"), pw_d.get("on")} <= used_d:
+                continue
+            read_at = next((k for k, ev in enumerate(events) if {o_d["id"], q_d["id"]} <= set(ev.get("objects") or ())), None)
+            if read_at is not None and "target" not in o_d["display_group"]:
+                o_d["display_group"] = [*o_d["display_group"], "target", "distance_witness"]
+                pw_d["goal_step"] = read_at
+
     _attach_topology(scene_objs)
     for idx_sync in range(min(len(events), len(formation_steps))):
         events[idx_sync]["step_index"] = idx_sync
@@ -9422,6 +9705,7 @@ def compile_proof_graph_to_scene3d(
             "dynamic_planner_used": True,
             "suppressed_redundant_auxiliary_ids": sorted(suppressed_ids),
             "omitted_unnecessary_points": sorted(orphan_point_ids),
+            "unlocated_common_perpendicular_ids": unlocated_perp_feet,
             "unit_diagnostics": unit_diag,
             "dependency_layers": pres_layers,
         },
@@ -10180,15 +10464,15 @@ def _infer_plan_method_label(
             ctx_aux = (dnodes[0].geometry_context or {}).get("inputs") or {}
             aux_pl = ctx_aux.get("plane") or (dnodes[0].input_object_ids[3] if len(dnodes[0].input_object_ids) > 3 else "")
             if ln and pl and aux_pl:
-                base_lbl = f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua mp phụ {sym(aux_pl)}"
+                base_lbl = f"Dựng {sym(ln)} ⊥ {sym(pl)} qua mặt phẳng phụ {sym(aux_pl)}"
             elif ln and pl and l1 and l2:
-                base_lbl = f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
+                base_lbl = f"Dựng {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
             else:
-                base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
+                base_lbl = "Dựng đường vuông góc nhờ hai đường cắt nhau"
         elif ln and pl and l1 and l2:
-            base_lbl = f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
+            base_lbl = f"Dựng {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
         else:
-            base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
+            base_lbl = "Dựng đường vuông góc nhờ hai đường cắt nhau"
     elif "op.project_point_to_plane" in ops and "op.project_point_to_line" in ops:
         base_lbl = "Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc"
     elif "op.project_line_to_plane" in ops:
@@ -10397,6 +10681,65 @@ def _canonical_student_method_witness_key(
     )
 
 
+def _certify_drop_onto_plane(
+    frame: InitialGeometryFrame,
+    points: dict[str, Any],
+    available: Any,
+    from_id: str,
+    foot_id: str,
+    plane_id: str,
+    plane: E.Plane3,
+) -> dict[str, Any] | None:
+    """Exact certificate of a perpendicular dropped onto `plane`, or None when it cannot be certified."""
+    on_plane = [k for k, v in sorted(points.items()) if plane.signed_eval(E.Vec3(*v)) == 0]
+    ids = [k for k in on_plane if k in available]
+    ids = ids if len(ids) >= 3 else on_plane
+    span: tuple[E.Vec3, E.Vec3] | None = None
+    if len(ids) < 3:
+        # (α) through AA' parallel to BC holds two named points only: the parallel edge gives the second direction.
+        if foot_id not in ids:
+            return None
+        given = sorted(k for k in frame.points if k in points)
+        pairs = [(foot_id, k) for k in ids if k != foot_id] + [(a, b) for i, a in enumerate(given) for b in given[i + 1:]]
+        dirs = [d for d in (E.Vec3(*points[b]) - E.Vec3(*points[a]) for a, b in pairs) if not d.is_zero() and plane.normal.dot(d) == 0]
+        span = next(((dirs[0], d) for d in dirs[1:] if not d.cross(dirs[0]).is_zero()), None)
+        if span is None:
+            return None
+    try:
+        return certificates.certify_line_plane_perpendicularity(
+            from_id=from_id,
+            foot_id=foot_id,
+            plane_id=plane_id,
+            plane_vertex_ids=[] if span else plane_spanning_triple(ids, points),
+            points_by_id=points,
+            chart_metric=frame.chart_metric,
+            provenance_status="PROVEN",
+            rule="dynamic_planner_orthogonal_projection",
+            direction_vectors=tuple([d.x, d.y, d.z] for d in span) if span else None,
+        )
+    except certificates.CertificateError:
+        return None
+
+
+def _drawn_construction_key(scene: dict[str, Any]) -> tuple[frozenset[tuple[Any, ...]], ...]:
+    """What each step adds to the figure (points, segments, auxiliary planes), by coordinates: equal keys look the same."""
+    by_id = {str(o.get("id")): o for o in scene.get("objects") or ()}
+
+    def look(o: dict[str, Any]) -> tuple[Any, ...] | None:
+        if o.get("origin") == "given" or o.get("visual_role") == "superseded_math_helper":
+            return None
+        if o.get("type") == "point3":
+            return ("point3", *map(str, o.get("xyz") or ()))
+        if o.get("type") == "segment3":
+            return ("segment3", *sorted(tuple(map(str, o.get(k) or ())) for k in ("point_a", "point_b")))
+        if o.get("type") in ("line3", "plane3", "quantity") and o.get("visual_role") != "construction_helper":
+            return None
+        return (o.get("type"), str(o.get("notation") or o.get("id")))
+
+    steps = [frozenset(filter(None, (look(by_id[c]) for c in st.get("created_ids") or () if c in by_id))) for st in scene["formation"]["steps"]]
+    return tuple(s for s in steps if s)
+
+
 def compile_multiplan_scene3d_bundle(
     frame: InitialGeometryFrame,
     plans: tuple[Any, ...],
@@ -10456,7 +10799,8 @@ def compile_multiplan_scene3d_bundle(
     unlocated_dropped = 0
     if deduplicate_isomorphic:
         # A learner cannot carry out "hạ AH ⊥ (P)" without knowing where H is: such a plan is only offered alone.
-        located = [i for i in selected_indices if not unlocated_spatial_feet(plans[i].proof_graph, frame)]
+        placed = [i for i in selected_indices if not raw_entries[i][1]["diagnostics"].get("unlocated_common_perpendicular_ids")]
+        located = [i for i in placed if not unlocated_spatial_feet(plans[i].proof_graph, frame)] or placed
         unlocated_dropped = len(selected_indices) - len(located) if located else 0
         selected_indices = located or selected_indices
 
@@ -10464,12 +10808,14 @@ def compile_multiplan_scene3d_bundle(
     dedup_dropped = 0
     if deduplicate_isomorphic and len(selected_indices) > 1:
         seen_witness_keys: set[tuple[Any, ...]] = set()
+        seen_drawn_keys: set[tuple[Any, ...]] = set()
         kept_plans_dedup: list[Any] = []
         deduped_indices: list[int] = []
         for idx in selected_indices:
             p, sc, *_ = raw_entries[idx]
             wkey = _canonical_student_method_witness_key(p, sc, p.proof_graph)
-            if wkey in seen_witness_keys:
+            drawn_key = _drawn_construction_key(sc)
+            if wkey in seen_witness_keys or (drawn_key and drawn_key in seen_drawn_keys):
                 dedup_dropped += 1
                 continue
             is_sym_dup = any(
@@ -10481,6 +10827,7 @@ def compile_multiplan_scene3d_bundle(
                 dedup_dropped += 1
                 continue
             seen_witness_keys.add(wkey)
+            seen_drawn_keys.add(drawn_key)
             kept_plans_dedup.append(p)
             deduped_indices.append(idx)
         selected_indices = deduped_indices

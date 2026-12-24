@@ -1462,6 +1462,8 @@ def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases()
         for p_entry in mb["plans"]:
             _assert_svpr_finalization_scene_invariants(p_entry["scene3d"], fr, case_id=f"{cid}#rank{p_entry['rank']}")
             assert construction_continuity.validate_construction_continuity(p_entry["scene3d"]) == [], f"{cid}#rank{p_entry['rank']}"
+            for st in p_entry["scene3d"]["formation"]["steps"]:
+                assert any(st[k] for k in ("created_ids", "readout_ids", "highlighted_ids", "focus_ids")), (cid, st["learner_text"])
         checked += 1
     assert checked >= 365
 
@@ -1470,8 +1472,15 @@ def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases()
     res, _ms = BW.run_case(DynamicConstructionPlanner(), row, engine=BW.RECONCILED_ENGINE, guide_fac=BW.guide_factory("v5_shipped"), max_plans=3)
     scenes = [p["scene3d"] for p in compile_multiplan_scene3d_bundle(row["frame"], res.plans)["plans"]]
     assert len(scenes) == 3
+    # ... and here a third plan uses a face it already considered: no step may only say so again.
+    row = next(r for r in positives if r["case_id"] == "CQ_17_PROJ_FOOT")
+    res, _ms = BW.run_case(DynamicConstructionPlanner(), row, engine=BW.RECONCILED_ENGINE, guide_fac=BW.guide_factory("v5_shipped"), max_plans=3)
+    scenes += [p["scene3d"] for p in compile_multiplan_scene3d_bundle(row["frame"], res.plans)["plans"]]
+    assert len(scenes) == 6
     for sc in scenes:
         assert construction_continuity.validate_construction_continuity(sc) == []
+        for st in sc["formation"]["steps"]:
+            assert any(st[k] for k in ("created_ids", "readout_ids", "highlighted_ids", "focus_ids")), st["learner_text"]
         ends = [frozenset(o["endpoint_ids"]) for o in sc["objects"] if o["type"] == "segment3" and o.get("endpoint_ids")]
         assert len(ends) == len(set(ends)), "a segment is drawn twice"
 
@@ -2245,6 +2254,76 @@ def test_every_distance_to_a_plane_says_where_the_foot_is(names: str, intro: str
     assert any(re.search(rf"trung điểm của {edge}|trung điểm {edge}|⊥ {edge} tại", t) for t in texts[0]), texts[0]
 
 
+_MIDPOINTS = [
+    (_SQUARE_PYRAMID, "Gọi T là trung điểm của {A}{B}. Tính khoảng cách từ T đến mặt phẳng ({S}{B}{C})."),
+    (_SQUARE_PYRAMID, "Gọi T là trung điểm của {S}{A}. Tính khoảng cách từ T đến mặt phẳng ({S}{C}{D})."),
+    (_SQUARE_PYRAMID, "Gọi T là trung điểm của {S}{B}. Tính khoảng cách từ T đến mặt phẳng ({A}{B}{C}{D})."),
+    (_CUBE, "Tính góc giữa đường thẳng {A}{C}' và mặt phẳng ({A}{B}{C}{D})."),
+    (_CUBE, "Tính khoảng cách từ {A}' đến mặt phẳng ({B}{C}{D})."),
+    ("Cho hình chóp {S}.{A}{B}{C}{D} có đáy {A}{B}{C}{D} là hình chữ nhật, {A}{B} = 3, {A}{D} = 4, {S}{A} vuông góc với đáy, {S}{A} = 5. ",
+     "Tính khoảng cách giữa đường thẳng {B}{C} và mặt phẳng ({S}{A}{D})."),
+]
+
+
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("intro,question", _MIDPOINTS)
+def test_steps_that_draw_nothing_new_are_told_as_construction_not_as_a_proof(names: str, intro: str, question: str) -> None:
+    """A face or an existing edge is examined, not "proved" or "joined" again, and the step points at what it talks about."""
+    ren = dict(zip("SABCD", names))
+    for sc in _live_scenes((intro + question).format(**ren), f"TOLD-{question}"):
+        objs = {o["id"]: o for o in sc["objects"]}
+        joined: set[frozenset[str]] = set()
+        for st in sc["formation"]["steps"]:
+            title = st["learner_text"]
+            assert not re.search(r"Chứng minh|điểm quy đổi", title), title
+            assert "Đoạn vuông góc hạ tới" not in (st.get("pedagogical_subtitle") or ""), (title, st["pedagogical_subtitle"])
+            m = re.match(r"Nối (\w'?)(\w'?) ⊥", title)
+            assert not (m and frozenset(m.groups()) in joined), title
+            assert title != "Nối TD ⊥ CD.", "AD already is the leg of the right angle at D"
+            for oid in st["created_ids"]:
+                if objs[oid]["type"] == "segment3":
+                    joined.add(frozenset(objs[e]["notation"] for e in objs[oid]["endpoint_ids"]))
+            if title.startswith("Xét mặt"):
+                named = set(re.findall(r"\w'?", re.search(r"\((.+?)\)", title)[1]))
+                lit = {
+                    p for oid in (*st["highlighted_ids"], *st["focus_ids"])
+                    for p in ([objs[e]["notation"] for e in objs[oid].get("endpoint_ids") or objs[oid].get("vertex_ids") or ()] or re.findall(r"[A-Z]'?", objs[oid]["notation"]))
+                }
+                said = re.search(r"(\w'?)(\w'?) vuông góc với hai đường thẳng cắt nhau", st["pedagogical_subtitle"])
+                assert lit <= named | {"T", *(said.groups() if said else ())}, (title, lit)
+
+
+def test_the_axial_section_of_a_cone_is_one_face() -> None:
+    """The exact section already is the triangle; a second face laid over it blends two colours."""
+    for sc in _live_scenes(
+        "Cho hình nón đỉnh T có bán kính đáy bằng 5a và chiều cao bằng 12a. "
+        "Mặt phẳng qua trục cắt hình nón theo thiết diện là tam giác. Tính diện tích thiết diện đó.", "AXIAL",
+    ):
+        faces = [o["id"] for o in sc["objects"] if o.get("surface_role") == "SECTION_REGION" or o["id"].startswith("csec_")]
+        assert len(faces) == 1, faces
+
+
+def test_the_radius_of_the_sphere_around_a_cone_is_named_once() -> None:
+    steps = _live_steps("Cho hình nón đỉnh K có chiều cao h = 8a và bán kính đáy r = 4a. Tính bán kính mặt cầu ngoại tiếp hình nón đó.", "CONE-R")
+    told = " ".join(str(st.get(k) or "") for plan in steps for st in plan for k in ("learner_text", "pedagogical_subtitle", "justification_text"))
+    assert not re.search(r"= (\w+) = \1\b", told), told
+
+
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("intro,given,point,plane,last", [
+    (_SQUARE_PYRAMID, "Gọi T là trung điểm của {S}{C}. ", "T", "ABCD", r"^Trong \({S}{A}{C}\), kẻ T(\w) ∥ {S}{A}, \1 thuộc {A}{C}"),
+    (_RIGHT_CORNER, "Gọi T là trọng tâm của tam giác {S}{B}{C}. ", "T", "ABC", r"^Trong \({S}{A}(\w)\), kẻ T(\w) ∥ {S}{A}, \2 thuộc {A}\1"),
+    (_RIGHT_CORNER, "Gọi T là trọng tâm của tam giác {S}{A}{B}. ", "T", "SBC", r"^Trong \(\w+\), (?:kẻ|hạ) T(\w) ⊥ \w\w tại \1"),
+])
+def test_the_foot_of_a_derived_point_is_located_too(names: str, intro: str, given: str, point: str, plane: str, last: str) -> None:
+    """A midpoint or a centroid has no face of its own; its foot is found beside the altitude, or by three perpendiculars."""
+    ren = dict(zip("SABCD", names))
+    text = (intro + given).format(**ren) + f"Tính khoảng cách từ {point} đến mặt phẳng ({''.join(ren[c] for c in plane)})."
+    for steps in _live_steps(text, f"DERIVED-{plane}"):
+        titles = [st["learner_text"] for st in steps]
+        assert re.search(re.sub(r"\{([SABCD])\}", lambda m: ren[m[1]], last), titles[-1]), titles
+
+
 @pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
 @pytest.mark.parametrize("edge,plane", [("AB", "SBC"), ("AD", "SCD")])
 def test_perpendicularity_is_proven_from_known_facts_not_from_its_own_consequence(names: str, edge: str, plane: str) -> None:
@@ -2252,10 +2331,11 @@ def test_perpendicularity_is_proven_from_known_facts_not_from_its_own_consequenc
     ren = dict(zip("SABCD", names))
     text = (_SQUARE_PYRAMID + "Gọi T là trung điểm của {e}. Tính khoảng cách từ T đến mặt phẳng ({p}).").format(
         **ren, e="".join(ren[c] for c in edge), p="".join(ren[c] for c in plane))
-    claims = [st["learner_text"] for steps in _live_steps(text, f"MID-{edge}") for st in steps if " qua " in st["learner_text"]]
+    claims = [m[1] for steps in _live_steps(text, f"MID-{edge}") for st in steps
+              for m in [re.search(r"hai đường thẳng cắt nhau (\w+ và \w+) nên", st.get("pedagogical_subtitle") or "")] if m]
     assert claims
     for claim in claims:
-        reasons = re.findall(r"[A-Z]{2}\b", claim.split(" qua ", 1)[1])
+        reasons = re.findall(r"[A-Z]{2}\b", claim)
         assert {ren["S"], ren["A"]} in [set(r) for r in reasons] and not any("T" in r for r in reasons), claim
 
 
@@ -4146,6 +4226,48 @@ def test_the_feet_of_a_common_perpendicular_are_located_when_they_are_midpoints(
     assert told and all("trung điểm của AB" in t and "trung điểm của CD" in t for t in told), told
 
 
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("intro,question,edge,foot_line", [
+    (_SQUARE_PYRAMID, "Tính khoảng cách giữa hai đường thẳng SC và BD.", "SC", "BD"),
+    ("Cho hình chóp tam giác đều {S}.{A}{B}{C} có cạnh đáy bằng 6, cạnh bên bằng 5. ", "Tính khoảng cách giữa hai đường thẳng AB và SC.", "SC", "AB"),
+])
+def test_the_feet_of_a_common_perpendicular_are_dropped_one_after_the_other(names: str, intro: str, question: str, edge: str, foot_line: str) -> None:
+    """Two perpendicular skew lines: a point of one is dropped on the other, and its foot is dropped back on the first."""
+    ren = dict(zip("SABCD", names))
+    edge, foot_line = ("".join(ren[c] for c in x) for x in (edge, foot_line))
+    for steps in _ask(names, intro, question):
+        titles = [s["learner_text"] for s in steps]
+        assert not any("∈" in t and "vuông góc chung" in t for t in titles), titles
+        if not any(o.startswith("seg_common_perp") for s in steps for o in s["created_ids"]):
+            continue
+        first = next(i for i, t in enumerate(titles) if re.search(rf"^Hạ (\w)(\w) ⊥ {foot_line} tại \2", t))
+        foot = re.search(r"tại (\w)", titles[first]).group(1)
+        assert re.search(rf"^Trong \(\w+\), kẻ {foot}(\w) ⊥ {edge} tại \1\.", titles[first + 1]), titles
+        assert foot_line in steps[first]["pedagogical_subtitle"] and "nên" in steps[first]["pedagogical_subtitle"]
+        assert "vuông góc chung" in steps[first + 1]["pedagogical_subtitle"], steps[first + 1]
+        break
+    else:
+        pytest.fail("no plan draws the common perpendicular itself")
+
+
+@pytest.mark.parametrize("names", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("sides", ["{A}{B} = 3, {A}{D} = 4", "{A}{B} = 5, {A}{D} = 2"])
+def test_the_distance_between_an_edge_and_a_base_diagonal_is_drawn_from_the_altitude(names: str, sides: str) -> None:
+    """d(SB, AC), SA ⊥ (ABCD): SA is already perpendicular to AC, so the foot on the parallel plane is found from A."""
+    intro = "Cho hình chóp {S}.{A}{B}{C}{D} có đáy {A}{B}{C}{D} là hình chữ nhật, " + sides + ", {S}{A} vuông góc với đáy, {S}{A} = 5. "
+    s, a, _b, c, _d = names
+    for steps in _ask(names, intro, "Tính khoảng cách giữa hai đường thẳng SB và AC."):
+        titles = [st["learner_text"] for st in steps]
+        assert not any(re.search(r"^Hạ \S+ ⊥ \(\S+\)\.|∈", t) for t in titles), titles
+        assert re.search(rf"^Trong \(α\), kẻ {a}\w ⊥ {a}{c};", titles[-2]) and re.search(rf"^Trong \({s}{a}(\w)\), kẻ {s}\w ⊥ {a}\1 tại", titles[-1]), titles
+
+
+def test_the_feet_of_a_common_perpendicular_of_oblique_lines_are_placed_on_the_edges() -> None:
+    scenes = _live_steps("Cho hình lập phương ABCD.A'B'C'D' cạnh 6. Tính khoảng cách giữa hai đường thẳng AB' và BC'.", "COMMON-PERP-OBLIQUE")
+    told = [t for steps in scenes for t in _told(steps) if "vuông góc chung" in t]
+    assert told and all(re.search(r"B'\w = 1/3 AB'", t) and re.search(r"B\w = 1/3 BC'", t) for t in told), told
+
+
 _DROPS = [
     "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và B, AB = BC = 3, AD = 6, SA vuông góc với đáy, SA = 3. Tính khoảng cách từ B đến mặt phẳng (SCD).",
     "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với đáy, SA = 4. Tính khoảng cách giữa hai đường thẳng SC và BD.",
@@ -4197,3 +4319,137 @@ def test_a_figure_that_uses_almost_every_letter_still_gets_names_for_two_new_poi
     names = _unused_letters({"E1": "E1"}, frame, graph, "EFIJMNPQ")
     assert len(names) >= 2 and len(set(names)) == len(names)
     assert not {"E", "F", "I", "J", "M", "N", "P", "E1"} & set(names)
+
+
+_SHARED = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 6, SA vuông góc với đáy, SA = 6. "
+
+
+@pytest.mark.parametrize("ren", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("text", [
+    _SHARED + "Tính góc giữa mặt phẳng (SBD) và mặt phẳng (ABCD) và tính khoảng cách từ A đến mặt phẳng (SBD).",
+    _SHARED + "Tính khoảng cách từ A đến mặt phẳng (SBD) và tính góc giữa mặt phẳng (SBD) và mặt phẳng (ABCD).",
+    _SHARED + "Tính góc giữa mặt phẳng (SBC) và mặt phẳng (ABCD) và tính khoảng cách từ A đến mặt phẳng (SBC).",
+    _SHARED + "Tính khoảng cách giữa hai đường thẳng SC và BD và tính khoảng cách từ A đến mặt phẳng (SBD).",
+    "Cho hình chóp đều S.ABCD có cạnh đáy bằng 6 và chiều cao SO = 4. Tính góc giữa mặt phẳng (SBC) và mặt phẳng (ABCD) và tính khoảng cách từ O đến mặt phẳng (SBC).",
+])
+def test_two_questions_share_one_construction(text: str, ren: str) -> None:
+    """What the first question draws is used again by the second: one name per place, one step per construction."""
+    for sc in _live_scenes(_renamed(text, "SABCDO", ren + "O"), "SHARED-CONSTRUCTION"):
+        steps = sc["formation"]["steps"]
+        made = {i for s in steps for i in s["created_ids"]}
+        points = [o for o in sc["objects"] if o["type"] == "point3" and o["id"] in made]
+        assert len({tuple(o["xyz"]) for o in points}) == len(points), [(o["notation"], o["xyz"]) for o in points]
+        planes = [o["notation"] for o in sc["objects"] if o["type"] == "plane3" and o["id"] in made]
+        assert len(set(planes)) == len(planes), planes
+        titles = [s["learner_text"] for s in steps]
+        assert len(set(titles)) == len(titles), titles
+        # "Hạ HM ⊥ BC" with H on the drawn SM and M already placed adds nothing.
+        spans = [(frozenset(map(tuple, (o["point_a"], o["point_b"]))), o["notation"]) for o in sc["objects"] if o["type"] == "segment3" and o["id"] in made]
+        assert len({k for k, _n in spans}) == len(spans), spans
+        assert not any(re.fullmatch(r"(?:Hạ|Nối) [A-Z]{2} ⊥ [A-Z]{2}\.", t) for t in titles), titles
+        at = {o["notation"]: s["step_index"] for s in steps for o in points if o["id"] in s["created_ids"]}
+        for s in steps:
+            for a, b in re.findall(r"(?<![\w'(])([A-Z])([A-Z]) ⊥", s["learner_text"]):
+                assert max(at[a], at[b]) <= s["step_index"], (s["learner_text"], at)
+
+
+def test_a_textbook_point_id_is_shown_as_a_letter_with_its_number() -> None:
+    from app.simulation.construction.graph import _obj_sym
+
+    assert _obj_sym("M_1") == "M1"
+
+
+def test_plans_that_draw_the_same_figure_step_by_step_are_offered_once() -> None:
+    import copy
+
+    from app.simulation.construction.presentation_adapter import _drawn_construction_key
+
+    text = "Cho lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4 và AA' = 6. Tính góc giữa hai đường thẳng AB' và BC'."
+    scenes = _live_scenes(text, "SAME-FIGURE")
+    keys = [_drawn_construction_key(sc) for sc in scenes]
+    assert len(scenes) > 1 and all(keys) and len(set(keys)) == len(keys), keys
+    reworded = copy.deepcopy(scenes[0])
+    for s in reworded["formation"]["steps"]:
+        s["learner_text"] = "…"
+    assert _drawn_construction_key(reworded) == keys[0]
+
+
+@pytest.mark.parametrize("ren", ["ABC", "MNP"])
+def test_a_drop_onto_a_plane_through_a_parallel_line_is_argued_and_marked(ren: str) -> None:
+    """(α) ⊃ AA', (α) ∥ BC: only AA' is drawn in (α), the second perpendicular direction is the edge BC ∥ (α)."""
+    a, b, c = ren
+    text = f"Cho lăng trụ đứng {a}{b}{c}.{a}'{b}'{c}' có đáy {a}{b}{c} là tam giác vuông tại {b}, {a}{b} = 3, {b}{c} = 4 và {a}{a}' = 5. Tính khoảng cách giữa hai đường thẳng {a}{a}' và {b}{c}."
+    found = [sc for sc in _live_scenes(text, "PARALLEL-PLANE-DROP") if "(α)" in sc["formation"]["steps"][-1]["learner_text"]]
+    assert found
+    for sc in found:
+        last = sc["formation"]["steps"][-1]
+        assert last["pedagogical_subtitle"] == f"{a}{b} ⊥ {a}{a}'; {a}{b} ⊥ {b}{c} và {b}{c} ∥ (α).", last
+        drop = next(o for o in sc["objects"] if o["type"] == "segment3" and set(o.get("endpoint_ids") or ()) == {a, b})
+        assert drop["id"] in last["highlighted_ids"] and drop["perpendicular_witness"]["foot_id"] == a, drop
+
+
+@pytest.mark.parametrize("text, said", [
+    ("Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 3. Tính khoảng cách từ A' đến mặt phẳng (BCD).", "AA' ⊥ (ABCD)"),
+    ("Cho hình lập phương MNPQ.M'N'P'Q' cạnh bằng 3. Tính khoảng cách từ M' đến mặt phẳng (NPQ).", "MM' ⊥ (MNPQ)"),
+    ("Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 3. Tính khoảng cách giữa hai mặt phẳng (ABCD) và (A'B'C'D').", "AA' ⊥ (ABCD)"),
+])
+def test_a_distance_read_off_a_lateral_edge_ends_on_that_edge(text: str, said: str) -> None:
+    for sc in _live_scenes(text, "DISTANCE-ON-EDGE"):
+        last = sc["formation"]["steps"][-1]
+        edge = next(o for o in sc["objects"] if o["type"] == "segment3" and o.get("notation") == said[:3])
+        assert said in last["pedagogical_subtitle"] and edge["id"] in last["highlighted_ids"], last
+
+
+@pytest.mark.parametrize("text, edges", [
+    ("Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 3. Tính khoảng cách từ A' đến mặt phẳng (BCD).", [{"A", "A'"}]),
+    ("Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 3. Tính khoảng cách giữa hai mặt phẳng (ABCD) và (A'B'C'D').", [{"A", "A'"}]),
+    ("Cho hình lập phương MNPQ.M'N'P'Q' cạnh bằng 4. Tính khoảng cách giữa hai đường thẳng MN và PP'.", [{"N", "P"}, {"M", "Q"}]),
+])
+def test_an_edge_that_is_the_asked_distance_takes_the_result_colour_at_the_step_that_says_so(text: str, edges: list[set[str]]) -> None:
+    """The same edge must not be green in one plan and plain in the next, nor green before the step that reads it off."""
+    found = _live_scenes(text, "DISTANCE-ON-EDGE")
+    assert len(found) == len(edges)
+    for sc, ends in zip(found, edges):
+        last = len(sc["events"]) - 1
+        marked = [o for o in sc["objects"] if o["type"] == "segment3" and "target" in o["display_group"]]
+        assert [set(o["endpoint_ids"]) for o in marked] == [ends]
+        witness = marked[0]["perpendicular_witness"]
+        assert witness.get("goal_step", witness["min_step"]) == last, witness
+
+
+@pytest.mark.parametrize("text", [
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với đáy, SA = 4. Gọi M là trung điểm của AD. Tính khoảng cách từ M đến mặt phẳng (SCD).",
+    "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 6, BC = 8, SA vuông góc với đáy, SA = 8. Gọi M là trung điểm của AB. Tính khoảng cách từ M đến mặt phẳng (SBC).",
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với đáy, SA = 6. Tính khoảng cách từ A đến mặt phẳng (SBC).",
+])
+def test_a_step_that_considers_a_face_shows_that_face(text: str) -> None:
+    for sc in _live_scenes(text, "FACE-SHOWN"):
+        planes = {o["id"] for o in sc["objects"] if o["type"] == "plane3"}
+        said = [e for e in sc["events"] if e["learner_text"].startswith("Xét mặt")]
+        assert said and all(planes & set(e["objects"]) for e in said), [(e["learner_text"], e["objects"]) for e in said]
+
+
+@pytest.mark.parametrize("text", [
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, mặt bên SAB là tam giác đều và nằm trong mặt phẳng vuông góc với đáy. Tính khoảng cách từ A đến mặt phẳng (SCD).",
+    "Cho hình chóp S.MNPQ có đáy MNPQ là hình chữ nhật, MN = 3, MQ = 4, SM vuông góc với mặt phẳng đáy và SM = 5. Tính khoảng cách từ N đến mặt phẳng (SPQ).",
+])
+def test_a_base_edge_reused_as_a_leg_is_coloured_at_the_step_that_uses_it(text: str) -> None:
+    for sc in _live_scenes(text, "EDGE-AS-LEG"):
+        legs = [o for o in sc["objects"] if o["type"] == "segment3" and (o.get("perpendicular_witness") or {}).get("rule") == "foot_perp_edge" and o["origin"] == "given"]
+        used_at = next(k for k, e in enumerate(sc["events"]) if "xét mặt phẳng" in e["learner_text"])
+        assert legs and all(o["perpendicular_witness"]["min_step"] == used_at for o in legs), [o["perpendicular_witness"] for o in legs]
+
+
+@pytest.mark.parametrize("text", [
+    "Cho hình chóp lục giác đều S.ABCDEF có cạnh đáy bằng 2 và chiều cao SO = 3. Tính thể tích khối chóp.",
+    "Cho tứ diện đều ABCD cạnh 6. Tính thể tích khối tứ diện.",
+    "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 6 và chiều cao SO = 4. Tính thể tích khối chóp.",
+])
+def test_an_altitude_is_marked_against_the_base_that_is_drawn(text: str) -> None:
+    """The mark waits for its plane: a witness on the hidden mathematical base would leave SO unmarked until the solid is closed."""
+    for sc in _live_scenes(text, "ALTITUDE-MARK"):
+        at = {o["id"]: o for o in sc["objects"]}
+        marks = [o["perpendicular_witness"] for o in sc["objects"] if o["type"] == "segment3" and "CONSTRUCT_HEIGHT" in (o.get("formation_roles") or ()) and o.get("perpendicular_witness")]
+        assert marks
+        for w in marks:
+            assert any(a <= w["min_step"] <= b for a, b in at[w["on"]]["visibility_lifecycle"]["active_windows"]), w

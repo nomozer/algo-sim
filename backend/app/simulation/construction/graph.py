@@ -1196,6 +1196,8 @@ def _obj_sym(oid: str, names: dict[str, str] | None = None) -> str:
         return n
     if oid == "delta_inter":
         return "Δ"
+    if _TEXTBOOK_POINT.match(oid):
+        return oid.replace("_", "")
     return oid if not MACHINE_ID_RE.search(oid) else "đối tượng phụ"
 
 
@@ -1878,13 +1880,13 @@ def _friendly_learner_text(
         l1 = inputs_dict.get("planar_line1") or (in_ids[1] if len(in_ids) > 1 else "")
         l2 = inputs_dict.get("planar_line2") or (in_ids[2] if len(in_ids) > 2 else "")
         pl = inputs_dict.get("plane") or (in_ids[3] if len(in_ids) > 3 else "")
-        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)} và {sym(l2)}.")
+        return _normalize_vi_math_prose(f"Xét mặt phẳng {sym(pl)}." if pl else f"Xét {sym(ln)} vuông góc với {sym(l1)} và {sym(l2)}.")
 
     if op_id == "op.deduce_parallel_line_plane_transfer":
         ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
         pt = inputs_dict.get("sample_point") or inputs_dict.get("point") or (in_ids[2] if len(in_ids) > 2 else "")
-        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ∥ {sym(pl)} (điểm quy đổi {sym(pt)}).")
+        return _normalize_vi_math_prose(f"Chọn điểm {sym(pt)} trên {sym(ln)} để dựng khoảng cách tới {sym(pl)}.")
 
     if op_id == "op.deduce_planar_perp_from_perp_plane":
         pl_ln = inputs_dict.get("perp_line") or (in_ids[0] if len(in_ids) > 0 else "")
