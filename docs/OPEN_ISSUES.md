@@ -67,7 +67,8 @@
 
 ### ISSUE-OPS-OLD-STORAGE-COPIES — Bản sao lưu trữ cũ ngoài `<storage_root>`
 - Dữ liệu nằm hết trong một `<storage_root>`; ứng dụng, script và kiểm thử không đọc nơi nào khác. Biến môi trường cũ của người dùng đã gỡ.
-- Owner đã duyệt xóa ngày 2026-12-24: junction cũ của Model 1, thư mục nguồn của nó (`17.1 GB` trên `C:`, cả `620` tệp model và dữ liệu có bản trùng SHA-256 trong kho mới), vỏ của gốc lưu trữ cũ, tệp tạm của các phiên trong `D:\tmp`, và các worktree đã nghỉ cùng tệp tạm kiểm thử trong `.superpowers/`. Mục nào còn trên đĩa thì xem `owner_approved_removals_2026_12_24` trong `<storage_root>/storage-manifest.json`.
+- Đã xóa ngày 2026-12-24 theo phê duyệt của Owner: junction cũ của Model 1, thư mục nguồn của nó trên `C:`, tệp tạm của các phiên trong `D:\tmp`, và phần lớn các worktree đã nghỉ. Model 1 thật chạy đạt sau khi xóa.
+- **Còn trên đĩa:** khoảng `3.1 GB` trong năm thư mục worktree đã nghỉ, `18 MB` của gốc lưu trữ cũ và một thư mục trong `D:\tmp`, cùng tệp tạm kiểm thử đã duyệt trong `.superpowers/`. Phần lớn thuộc tài khoản sandbox nên chỉ Administrator xóa được; `-RemoveApprovedFolders` của script ở mục ACL phía trên xóa hết.
 - Còn chờ Owner: tám git bundle trong `.superpowers/archives/` (`24 GB`). Các bản sao lưu, `sdd/`, `reviews/` và `evidence/` trong `.superpowers/` được giữ.
 - Docker: volume `0b7ce6185fc0…` giữ một cơ sở dữ liệu `algosim` cũ có tài khoản người dùng thật; đã giữ nguyên. Tệp đĩa ảo của Docker chiếm khoảng `21.6 GB` trên `C:` dù dữ liệu chỉ vài GB; phải nén bằng quyền Administrator khi Docker đã tắt.
 
