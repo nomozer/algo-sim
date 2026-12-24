@@ -69,7 +69,7 @@ SCHEMA_AUDIT = "axo-model1-independence-audit/1"
 SCHEMA_FREEZE = "axo-model1-prospective-freeze/1"
 SCHEMA_FOUR_ARM_RESULTS = "axo-model1-four-arm-acceptance-results/1"
 
-SCENE_ORACLE_PATH = REPO_ROOT / "docs/evaluation/geometry/harness/live-acceptance/scene_oracle.py"
+SCENE_ORACLE_PATH = REPO_ROOT / "backend/scripts/eval_tools/live_acceptance/scene_oracle.py"
 FREEZE_SCRIPT_PATH = BACKEND_DIR / "scripts/freeze_evaluation_candidate.py"
 
 REQUIRED_STRATA_10: tuple[str, ...] = (

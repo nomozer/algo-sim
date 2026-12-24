@@ -21,7 +21,7 @@ import subprocess
 import unicodedata
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[5]
+ROOT = Path(__file__).resolve().parents[4]
 _GEOM = re.compile(r"hình|hinh|tứ diện|tu dien|lăng trụ|lang tru|lập phương|lap phuong|chóp|chop|hộp|hop|mặt phẳng|mat phang|khoảng cách|khoang cach|góc|goc|cạnh|canh|thể tích|the tich", re.I)
 
 

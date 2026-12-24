@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 export const HARNESS_VERSION = "axo-live-acceptance-harness/1";
 
 const HERE = resolve(dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1")));
-export const ROOT = resolve(HERE, "../../../../..");
+export const ROOT = resolve(HERE, "../../..");
 export const FE = join(ROOT, "frontend");
 
 export function loadPlaywright() {

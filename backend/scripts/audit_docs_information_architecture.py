@@ -619,10 +619,31 @@ def audit_docs_hygiene(
     }
 
 
+def audit_workspace_resources(repo_root: Path) -> dict[str, Any]:
+    """Tàn dư và dung lượng mà `docs/development/storage.md §4` buộc báo cáo sau mỗi nhiệm vụ.
+
+    Chỉ báo cáo: đây là trạng thái của máy, không phải của commit, nên không làm audit đỏ."""
+    import shutil
+
+    stray = [n for n in ("algosim.db", "node_modules", ".pytest_cache", "test-results") if (repo_root / n).exists()]
+    listing = subprocess.run(
+        ["git", "worktree", "list", "--porcelain"], cwd=repo_root, capture_output=True, text=True, encoding="utf-8"
+    ).stdout
+    registered = {Path(ln[9:]).resolve() for ln in listing.splitlines() if ln.startswith("worktree ")}
+    for home in (repo_root / ".superpowers" / "worktrees", repo_root / ".worktrees"):
+        if home.is_dir():
+            stray += [p.relative_to(repo_root).as_posix() for p in home.iterdir() if p.resolve() not in registered]
+    return {
+        "clean": not stray and "\nprunable" not in listing,
+        "stray": sorted(stray),
+        "registered_worktrees": len(registered),
+        "prunable_worktrees": listing.count("\nprunable"),
+        "free_gb": round(shutil.disk_usage(repo_root).free / 1024**3, 1),
+    }
+
+
 _DECOUPLING_ALLOWED_PREFIXES: tuple[str, ...] = (
     "docs/evaluation/geometry/holdout",
-    "docs/evaluation/geometry/harness",
-    "docs/evaluation/geometry/custodian",
     "docs/evaluation/geometry/HOLDOUT_PROTOCOL.md",
     "docs/evaluation/geometry/runs/hybrid-independent-h1",
     "docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-provenance-repair",
@@ -662,8 +683,6 @@ def audit_runtime_docs_decoupling(repo_root: Path) -> dict[str, Any]:
     allowed_roots_only = {
         "docs/evaluation/geometry",
         "docs/evaluation/geometry/holdout",
-        "docs/evaluation/geometry/harness",
-        "docs/evaluation/geometry/custodian",
         "docs/evaluation/geometry/HOLDOUT_PROTOCOL.md",
     }
     # `backend/*.py` too: top-level test helpers (geometry_regression_fixtures.py) are imported by tests (C176 takeover).
@@ -901,6 +920,7 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         "SECRET_SCAN": secrets,
         "DOCS_LAYOUT": layout,
         "DOCS_HYGIENE": hygiene,
+        "WORKSPACE_RESOURCES": audit_workspace_resources(repo_root),
         "RUNTIME_DOCS_DECOUPLING": decoupling,
         "LIVING_DOC_PATH_REFS": path_refs,
         "SCRIPT_OUTPUTS": script_outputs,
@@ -939,6 +959,9 @@ def main() -> int:
             f"(run_dirs={acl['run_dirs_count']}, empty_dirs={acl['empty_dirs_count']}, "
             f"pyc={acl['pyc_files_count']}, ignored_files={acl['ignored_files_count']})"
         )
+        wr = res["WORKSPACE_RESOURCES"]
+        print(f"- Workspace resources clean: {wr['clean']} (free {wr['free_gb']} GB, worktrees {wr['registered_worktrees']}, "
+              f"stray {wr['stray']})")
         print(f"- Runtime docs decoupling: {res['RUNTIME_DOCS_DECOUPLING']['valid']}")
         print(f"- Living doc path refs: {res['LIVING_DOC_PATH_REFS']['valid']} ({res['LIVING_DOC_PATH_REFS']['refs_checked']} checked)")
         so = res["SCRIPT_OUTPUTS"]

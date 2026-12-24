@@ -2,7 +2,7 @@
 """Run `hybrid-reasoning-generalization`: gaps found by the development matrix (`tools/reasoning_matrix.py` in the run
 directory), each driven through the real offline product path (`run_hybrid_offline`: verbatim quotes → bridge_v2 →
 Source Gate → planner → engine → Adapter /4). Expected values are the case's independent-oracle values
-(`docs/evaluation/geometry/custodian/geometry_oracle.py`, hand rational coordinates) — never product output.
+(`backend/scripts/eval_tools/oracles/geometry_oracle.py`, hand rational coordinates) — never product output.
 
 Fixed here:
 - G1a  a triangle base side from Pythagoras over a right angle stated OUTSIDE the base, or stated as two perpendicular

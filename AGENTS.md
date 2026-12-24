@@ -70,6 +70,7 @@
 ## 5. Storage Governance & Link-Safe Cleanup
 
 - Tài sản dùng chung tham chiếu qua `<storage_root>` ([`docs/development/storage.md`](docs/development/storage.md)); giải quyết đường dẫn runtime SLM qua `resolve_local_slm_cache_dir()`, không phụ thuộc junction/user path cứng.
+- **Vệ sinh tài nguyên là một phần của mọi nhiệm vụ** ([`docs/development/storage.md`](docs/development/storage.md) §4): *trước* — đo dung lượng trống, kiểm worktree/nhánh/tiến trình/container và tái sử dụng cái đã có; *trong* — theo dõi mức tăng, không nhân bản model/môi trường, không ghi đầu ra kiểm thử vào kho, dừng an toàn khi ổ sắp đầy; *sau* — dừng tiến trình do mình tạo, gỡ thư mục tạm/worktree/volume thử nghiệm, đo lại và báo cáo trước/sau, chỉ giữ bằng chứng được tài liệu sống trích dẫn. Mục cần quyền quản trị phải ghi là bị chặn, không đưa vào allowlist hay `.gitignore`.
 - **Quy trình an toàn liên kết (11 bước):** Không `rm -rf`, `Remove-Item -Recurse`, `shutil.rmtree` hay `git worktree remove` trên cây chưa kiểm tra/tháo NTFS junction (`os.scandir`/`lstat`, tháo link trước khi xóa cây rỗng, xác minh protected targets còn nguyên vẹn trước và sau khi dọn).
 
 ---

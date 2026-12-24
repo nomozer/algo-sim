@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "docs/evaluation/geometry/harness/live-acceptance"))
+sys.path.insert(0, str(ROOT / "backend/scripts/eval_tools/live_acceptance"))
 import scene_oracle  # noqa: E402
 
 from app.ai.adaptive_input_router import route_text_input_local_slm  # noqa: E402

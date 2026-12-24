@@ -13,7 +13,7 @@ lệch im lặng, vì cả hai đều "chạy".
 
 RANH GIỚI VỚI ORACLE: đây **không** phải oracle. Đây là cổng **nội bộ** (C₂):
 nó hỏi *"chương trình có tự mâu thuẫn với nghĩa vụ nó tự khai không"*. Oracle
-độc lập (`docs/evaluation/geometry/custodian/geometry_oracle.py`) hỏi câu khác:
+độc lập (`backend/scripts/eval_tools/oracles/geometry_oracle.py`) hỏi câu khác:
 *"kết quả có khớp ground truth do người ngoài dựng không"*. Hai câu, hai tầng —
 gộp lại là mất tính độc lập.
 """

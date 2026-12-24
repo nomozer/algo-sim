@@ -51,7 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 GEO = ROOT / "docs" / "evaluation" / "geometry"
 DEV = GEO / "dev" / "cases.json"
-ORACLE_PY = GEO / "custodian" / "geometry_oracle.py"
+ORACLE_PY = Path(__file__).resolve().parent / "eval_tools" / "oracles" / "geometry_oracle.py"
 
 #: Skill hình học. Ép vào chỗ `pipeline` đang gọi `"semantic_program"`.
 SKILL_HINH_HOC = "geometry_program_generator"

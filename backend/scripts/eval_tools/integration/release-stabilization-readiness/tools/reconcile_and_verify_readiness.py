@@ -20,8 +20,8 @@ REPO_ROOT = Path(__file__).resolve().parents[6]
 BACKEND_DIR = REPO_ROOT / "backend"
 PREV_RUN_DIR = REPO_ROOT / "backend" / "tests" / "fixtures" / "runs" / "independent-geometry-and-vision-evaluation"
 
-if str(REPO_ROOT / "docs" / "evaluation" / "geometry" / "custodian") not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT / "docs" / "evaluation" / "geometry" / "custodian"))
+if str(BACKEND_DIR / "scripts" / "eval_tools" / "oracles") not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR / "scripts" / "eval_tools" / "oracles"))
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 if str(BACKEND_DIR / "scripts") not in sys.path:
@@ -516,7 +516,7 @@ def build_h1_readiness() -> dict[str, Any]:
 
     pre_receipt = S.build_h1_corpus_integrity_receipt(None, repo_root=REPO_ROOT)
 
-    # Verify docs/evaluation/geometry/custodian/geometry_oracle.py exact helpers
+    # Verify backend/scripts/eval_tools/oracles/geometry_oracle.py exact helpers
     verts = [GO.V(0, 0, 0), GO.V(4, 0, 0), GO.V(4, 4, 0), GO.V(0, 4, 0), GO.V(0, 0, 3)]
     faces = [[0, 1, 2, 3], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]]
     oracle_smoke_vol = GO.volume_from_interior_point(verts, faces)
@@ -586,7 +586,7 @@ def build_h1_readiness() -> dict[str, Any]:
             },
         },
         "custodian_oracle_verifier": {
-            "module": "docs/evaluation/geometry/custodian/geometry_oracle.py",
+            "module": "backend/scripts/eval_tools/oracles/geometry_oracle.py",
             "smoke_check_pyramid_volume_square_4_h_3": oracle_smoke_str,
             "status": "VERIFIED",
         },

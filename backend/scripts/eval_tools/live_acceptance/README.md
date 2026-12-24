@@ -14,7 +14,7 @@ default output**. Every tool refuses to write into an existing file or a non-emp
 | `perf_bench.py` | `--base-url --manifest --browser-checks --freeze --stack-csv` | `--out` (new file) |
 | `egress_blackhole_proxy.py`, `tcp_egress_sampler.ps1`, `stack_memory_sampler.ps1` | — | path arguments, as in the /12 run |
 
-Browser scripts run from `frontend/` so that Playwright resolves (`node ../docs/evaluation/geometry/harness/live-acceptance/<tool>.mjs …`).
+The three browser modules (`*.mjs`) are in `frontend/scripts/live-acceptance/`; run them from `frontend/` (`node scripts/live-acceptance/<tool>.mjs …`).
 
 Historical equivalence with the /12 run (`runs/axo-hybrid-compositional-geometry-language-grounded-simulation/`) was verified at commit `1e73a6d12`:
 

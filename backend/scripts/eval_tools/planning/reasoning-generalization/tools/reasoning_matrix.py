@@ -6,7 +6,7 @@ The cases were authored by the same agent that reads the planner; they are a dev
 
 Every case is a hand-authored gold TypedFactNext /2 extraction driven through the real offline product path
 (`run_hybrid_offline`: verbatim quotes → bridge_v2 → Source Gate → planner → engine → Adapter /4 → Scene3D).
-Expected values come from the independent oracle (`docs/evaluation/geometry/custodian/geometry_oracle.py`, which imports
+Expected values come from the independent oracle (`backend/scripts/eval_tools/oracles/geometry_oracle.py`, which imports
 no product code) on hand-written rational coordinates recorded in the case, or from a hand derivation written in the
 case's `oracle` note — never from product output.
 
@@ -34,7 +34,7 @@ RUN = Path(__file__).resolve().parents[1]
 #: A/B timing on the same corpus and machine state: point at an exported copy of the base `backend/app` (git archive).
 BACKEND = Path(os.environ.get("BENCHMARK_BACKEND_ROOT", str(ROOT / "backend")))
 sys.path.insert(0, str(BACKEND))
-sys.path.insert(0, str(ROOT / "docs" / "evaluation" / "geometry" / "custodian"))
+sys.path.insert(0, str(ROOT / "backend" / "scripts" / "eval_tools" / "oracles"))
 
 import geometry_oracle as O  # noqa: E402  (independent: imports only `fractions`)
 

@@ -39,4 +39,14 @@ When retiring temporary directories, worktrees, or caches, execute the link-safe
 10. Re-verify canonical protected targets remain byte-intact after cleanup.
 11. Update `<storage_root>/storage-manifest.json` and cleanup receipt.
 
+## 4. Resource Hygiene for Every Task
+
+**Before:** measure free space on each drive the task will write to; list worktrees, branches, containers and running servers (`git worktree list`, `docker ps`); reuse a suitable one instead of making another. Below 10 GB free, clean up or ask the Owner before starting builds, model copies or full test runs.
+
+**During:** watch growth in long runs. Never copy a model, dataset, `.venv` or `node_modules` that `<storage_root>` or the main checkout already has. Send test output to `<storage_root>/evidence/` or the session's scratch folder, never to the checkout. If the disk fills up, stop the run you started, keep its log, and report it.
+
+**After:** stop the processes you started; remove your temporary folders, worktrees (§3), test containers and throwaway volumes; never delete a database volume that holds real users without an Owner decision. Measure again and report before and after. Keep only evidence that a living document cites, update `storage-manifest.json` and the living documents in place, and add no report file.
+
+`python scripts/audit_docs_information_architecture.py` (from `backend/`) prints `Workspace resources clean` with free space, registered worktrees and stray items. An item that needs administrator rights is reported as blocked, never added to an ignore list.
+
 For operational database backup/restore and Docker cache procedures, see [`../reference/configuration.md`](../reference/configuration.md).

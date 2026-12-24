@@ -556,6 +556,17 @@ def test_docs_hygiene_guard_passes_and_rejects_injected_bloat():
                 shutil.rmtree(d)
 
 
+def test_workspace_resources_report_leftovers_in_the_checkout(tmp_path: Path):
+    """A stray database or a worktree folder git no longer knows makes the checkout not clean; a fresh one is clean."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    assert A.audit_workspace_resources(tmp_path)["clean"] is True
+    (tmp_path / "algosim.db").write_bytes(b"")
+    (tmp_path / ".worktrees" / "forgotten").mkdir(parents=True)
+    res = A.audit_workspace_resources(tmp_path)
+    assert res["clean"] is False
+    assert res["stray"] == [".worktrees/forgotten", "algosim.db"]
+
+
 def test_docs_hygiene_ceiling_fault_injections():
     """Trần số tệp và tổng dung lượng dưới docs/ phải chặn phình mới khi vượt ngưỡng."""
     baseline = A.audit_docs_hygiene(REPO)

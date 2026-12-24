@@ -154,7 +154,7 @@ def test_retired_storage_folders_stay_retired():
         "backend/scripts/publication_exceptions.json",
         "backend/tests/geometry/test_slm_finetuned_runtime.py",
         "backend/tests/test_repository_structure_guards.py",
-        "docs/evaluation/geometry/harness/live-acceptance/aggregate.py",
+        "backend/scripts/eval_tools/live_acceptance/aggregate.py",
         "docs/reference/changelog.md",
     }
     hits = {}
@@ -466,6 +466,8 @@ _RETIRED_OBSOLETE_PATHS = (
     "docs/research/thesis/THESIS_REFERENCE_NEEDS.md",
     "docs/research/paper/PUBLICATION_READINESS_ASSESSMENT.md",
     "backend/scripts/eval_tools/research/compositional-language-grounded/tools/scene_oracle.py",
+    "docs/evaluation/geometry/custodian/geometry_oracle.py",
+    "docs/evaluation/geometry/harness/live-acceptance",
     "backend/app/ai/local_semantic_wire.py",
     "backend/app/simulation/construction/research_contracts_c1_c5.py",
     "backend/app/simulation/semantic_program/purpose_analysis.py",
