@@ -47,7 +47,7 @@ Every visual decision decouples four independent axes:
 ## 3. Single-Stroke Multi-Role Priority & `Oxyz` Policy
 
 - **Single-Stroke Priority (`doanNhuongCanh` / `yieldColinear`, never double-painted):**
-  `4` Section edge (`#C85A32`) → `3` Altitude / Certified distance `⊥` (`#0F766E`) → `2` Active studied / skew line (`#2563EB`) → `1` Structural solid edge (`#1E293B`) → `0` Positive `Oxyz` axis ray (`#475569`).
+  `4` Section edge (`#C85A32`) → `3.5` Sphere radius (colour of its sphere, drawn over the solid's edges) → `3` Altitude / Certified distance `⊥` (`#0F766E`) → `2` Active studied / skew line (`#2563EB`) → `1` Structural solid edge (`#1E293B`) → `0` Edge or section-line extension and positive `Oxyz` axis ray (`#475569`). The rank is `segPriorityRank` in `scene3d-view.tsx`.
 - **Explicit `Oxyz` Axes (`isExplicitOxyzCoordinateScene`):** Enabled only when the problem declares an explicit `Oxyz` coordinate frame; infinite rays (`voHan = true`) excluded from camera bounds; uses textbook elevation `22.4°` (`HUONG_SGK`).
 
 ---

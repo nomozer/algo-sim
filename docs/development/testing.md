@@ -51,12 +51,12 @@ backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py 
 backend/.venv/Scripts/python.exe backend/scripts/run_historical_freeze_verification.py
 backend/.venv/Scripts/python.exe backend/scripts/lock_cache_identity.py --verify
 backend/.venv/Scripts/python.exe -m pytest -q backend/tests/test_finalization_hygiene.py backend/tests/test_cache_identity.py backend/tests/test_current_state_identity.py backend/tests/geometry/test_docs_information_architecture.py
-cd frontend && npm test && npx tsc --noEmit && npm run build
+cd frontend && npm test && npm run build   # the build runs `tsc -b`, the only type check
 cd frontend && node scripts/scene3d-orbit-gate.mjs --ra <storage_root>/evidence/<run>/orbit-gate   # touches domains/geometry/**
 
 # --- Full Release Qualification (`T3`, PG16 Gate C & Reconciled Audits) ---
 node frontend/scripts/full-gate.mjs
-cd backend && .venv\Scripts\python.exe -m pytest -m postgres -v   # Real PostgreSQL 16 Gate C (e.g., isolated .superpowers/pgsql16)
+cd backend && .venv\Scripts\python.exe -m pytest -m postgres -v   # Real PostgreSQL 16 Gate C (needs Docker)
 backend/.venv/Scripts/python.exe backend/scripts/audit_pooled_nondev_l4_and_negatives.py
 backend/.venv/Scripts/python.exe backend/scripts/benchmark_planner_latency.py --phase final
 ```

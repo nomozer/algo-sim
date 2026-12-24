@@ -20,7 +20,6 @@ from scripts.freeze_evaluation_candidate import (
     build as build_candidate_snapshot,
     verify_historical_candidate,
 )
-from scripts.generate_experimental_candidate_identity import build_experimental_identity
 from scripts.verified_corrective_lifecycle import (
     MODEL1_PHASE2_REQUIRED_FIELDS,
     MODEL1_QUARANTINE_STATUS,
@@ -176,17 +175,11 @@ def test_phase2_simulated_freeze_dry_run_in_tmp_path(
     )
 
     dry_snap = build_candidate_snapshot()
-    dry_exp = build_experimental_identity()
     (tmp_path / "EVALUATION_CANDIDATE_DRYRUN.json").write_text(
         json.dumps(dry_snap, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    (tmp_path / "EXPERIMENTAL_IDENTITY_DRYRUN.json").write_text(
-        json.dumps(dry_exp, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
     assert dry_snap["cache_version"] == __import__("app.main", fromlist=["CACHE_VERSION"]).CACHE_VERSION
-    assert dry_exp["status"] == "DEVELOPMENT_PENDING_COORDINATED_FREEZE"
     assert HISTORICAL_C166_PATH.read_bytes() == before_bytes
 
 

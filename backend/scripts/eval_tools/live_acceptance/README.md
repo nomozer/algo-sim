@@ -10,16 +10,11 @@ default output**. Every tool refuses to write into an existing file or a non-emp
 | `live_browser_acceptance.mjs` | `--manifest`, `--base` (default `http://127.0.0.1:4173`), `--filter all\|valid\|negative`, `--batch-size`, `--label` | `--out-dir`: `responses.jsonl`, `browser_checks.json`, `screenshots/` |
 | `ui_scenarios.mjs` | `--manifest`, `--browser-checks`, `--base` | `--out-dir`: `ui_scenarios.json`, `screenshots/` |
 | `scene_oracle.py` | `<manifest> <responses.jsonl>` (independent exact validator; `--selfcheck`) | `<out.json>` (new file) |
-| `aggregate.py` | `--run-dir` + `--layout v12\|generic` (input file names) | `--out-dir`: `LIVE_ACCEPTANCE_RESULTS`, `SLM_LIVE_CONTRIBUTION_AUDIT`, `VISUAL_AND_INTERACTION_ACCEPTANCE`, `NETWORK_ISOLATION_PROOF` |
+| `aggregate.py` | `--run-dir` | `--out-dir`: `LIVE_ACCEPTANCE_RESULTS`, `SLM_LIVE_CONTRIBUTION_AUDIT`, `VISUAL_AND_INTERACTION_ACCEPTANCE`, `NETWORK_ISOLATION_PROOF` |
 | `perf_bench.py` | `--base-url --manifest --browser-checks --freeze --stack-csv` | `--out` (new file) |
-| `egress_blackhole_proxy.py`, `tcp_egress_sampler.ps1`, `stack_memory_sampler.ps1` | — | path arguments, as in the /12 run |
+| `egress_blackhole_proxy.py`, `tcp_egress_sampler.ps1`, `stack_memory_sampler.ps1` | — | path arguments |
 
 The three browser modules (`*.mjs`) are in `frontend/scripts/live-acceptance/`; run them from `frontend/` (`node scripts/live-acceptance/<tool>.mjs …`).
 
-Historical equivalence with the /12 run (`runs/axo-hybrid-compositional-geometry-language-grounded-simulation/`) was verified at commit `1e73a6d12`:
-
-- the oracle replay on /12 responses reproduces `SCENE_ORACLE_VERIFICATION.json` (139 results);
-- the aggregate replay (`--layout v12`) reproduces the four /12 deliverables, and only the `schema` and `harness_version` keys differ;
-- the proxy and both samplers are byte copies of the /12 tools.
-
-The validation record is `runs/axo-hybrid-local-model1-finalization-test-consolidation/SHARED_LIVE_HARNESS_VALIDATION.json`.
+To replay the /12 run, check out commit `b3173a02e`: it holds the run, its file names and the record that this harness
+reproduces it.

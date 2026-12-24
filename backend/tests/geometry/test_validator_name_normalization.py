@@ -38,7 +38,7 @@ import pytest
 from app.simulation.semantic_program.contract import SemanticProgramSpec
 from app.simulation.semantic_program.obligations import Obligation
 from app.simulation.semantic_program.request_contract import RequestContract
-from scripts.evidence_identity_collector import get_git_revision_bytes
+from scripts.eval_tools.legacy_paths import git_show_at
 from tests.nguon_fixture import verify_and_compile  # W14 5a: ISOLATED (artifact pilot không lưu đề)
 
 GOC = Path(__file__).resolve().parents[3]
@@ -187,7 +187,7 @@ def _moi_luot_da_served() -> list:
         path = PurePosixPath(rel)
         if not path.match("docs/evaluation/geometry/*/[0-9]*-lan*.json"):
             continue
-        d = json.loads(get_git_revision_bytes(GOC, RENAME_CORPUS_REVISION, rel))
+        d = json.loads(git_show_at(GOC, RENAME_CORPUS_REVISION, rel))
         if d["ban_ghi"].get("servable") and d.get("generated_program"):
             cases.append(pytest.param(d, id=f"{path.parent.name}/{path.stem}"))
     assert len(cases) == 62

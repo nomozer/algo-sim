@@ -68,7 +68,6 @@ jobs:
           backend/.venv/bin/python -m pip install --upgrade pip &&
           backend/.venv/bin/pip install -r backend/requirements.txt
       - run: npm ci
-      - run: npx tsc --noEmit
       - env:
           VITE_PUBLIC_SITE_URL: https://hoclieu.tech
         run: npm run build

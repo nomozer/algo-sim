@@ -1,9 +1,8 @@
 """Deterministically aggregate one live-acceptance run into LIVE_ACCEPTANCE_RESULTS, SLM_LIVE_CONTRIBUTION_AUDIT,
 VISUAL_AND_INTERACTION_ACCEPTANCE and NETWORK_ISOLATION_PROOF (axo-live-acceptance-harness/1).
 
-Inputs are read from `--run-dir` under a named `--layout` (`v12`: the frozen /12 file names, kept so that run can be
-replayed; `generic`: the names the shared harness writes). Outputs go ONLY to a fresh `--out-dir`: the /12 copy of this
-script wrote into the run directory it read, so re-running it overwrote frozen evidence."""
+Inputs are read from `--run-dir` under the names the shared harness writes. Outputs go ONLY to a fresh `--out-dir`, so a
+run directory is never overwritten."""
 
 from __future__ import annotations
 
@@ -16,18 +15,11 @@ from pathlib import Path
 HARNESS_VERSION = "axo-live-acceptance-harness/1"
 
 #: input name -> file, relative to --run-dir
-LAYOUTS = {
-    "v12": {"manifest": "V12_ACCEPTANCE_MANIFEST.json", "evaluation_freeze": "V12_EVALUATION_FREEZE.json",
-            "candidate_freeze": "V12_CANDIDATE_FREEZE.json", "oracle": "SCENE_ORACLE_VERIFICATION.json",
-            "browser_checks": "evidence/v12_browser_checks.json", "ui_scenarios": "evidence/v12_ui_scenarios.json",
-            "responses": "evidence/v12_responses.jsonl", "egress_proxy": "evidence/egress_proxy.jsonl",
-            "tcp_egress": "evidence/tcp_egress.jsonl"},
-    "generic": {"manifest": "ACCEPTANCE_MANIFEST.json", "evaluation_freeze": "EVALUATION_FREEZE.json",
-                "candidate_freeze": "CANDIDATE_FREEZE.json", "oracle": "SCENE_ORACLE_VERIFICATION.json",
-                "browser_checks": "evidence/browser_checks.json", "ui_scenarios": "evidence/ui_scenarios.json",
-                "responses": "evidence/responses.jsonl", "egress_proxy": "evidence/egress_proxy.jsonl",
-                "tcp_egress": "evidence/tcp_egress.jsonl"},
-}
+INPUTS = {"manifest": "ACCEPTANCE_MANIFEST.json", "evaluation_freeze": "EVALUATION_FREEZE.json",
+          "candidate_freeze": "CANDIDATE_FREEZE.json", "oracle": "SCENE_ORACLE_VERIFICATION.json",
+          "browser_checks": "evidence/browser_checks.json", "ui_scenarios": "evidence/ui_scenarios.json",
+          "responses": "evidence/responses.jsonl", "egress_proxy": "evidence/egress_proxy.jsonl",
+          "tcp_egress": "evidence/tcp_egress.jsonl"}
 
 
 def _fresh_out_dir(path: Path) -> Path:
@@ -44,14 +36,13 @@ def _sha(p: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", required=True, type=Path, help="read-only inputs")
-    ap.add_argument("--layout", required=True, choices=sorted(LAYOUTS))
     ap.add_argument("--out-dir", required=True, type=Path, help="fresh (missing or empty) output directory")
     ap.add_argument("--proxy-probe-port", type=int, default=18999)
     ap.add_argument("--proxy-selfcheck-records", type=int, default=0)
     ap.add_argument("--proxy-selfcheck-ok", action="store_true")
     args = ap.parse_args()
 
-    src = {k: args.run_dir / v for k, v in LAYOUTS[args.layout].items()}
+    src = {k: args.run_dir / v for k, v in INPUTS.items()}
     run = _fresh_out_dir(args.out_dir)
     manifest = json.loads(src["manifest"].read_text(encoding="utf-8"))
     p2_freeze = json.loads(src["evaluation_freeze"].read_text(encoding="utf-8"))
