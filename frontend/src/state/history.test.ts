@@ -14,6 +14,7 @@ import {
   upsertServerHistory,
   type StorageLike,
 } from "./history";
+import { sampleMetaById } from "../data/sample-catalog-meta";
 import { resolveCanonicalPublicSampleIdForHistoryItem } from "./workspace-tab-identity";
 import type { SimulationEnvelope } from "../simulations/types";
 import { normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
@@ -566,6 +567,16 @@ describe("Safe lazy refresh for outdated historical simulations (§VIII)", () =>
         envelope: legacySampleEnv,
       }),
     ).toBeNull();
+
+    // A saved copy of an unlisted sample is that sample when the row says so (own id or bundle key), so it gets the
+    // current bundled scene too; a learner's own submission of the same wording stays the learner's.
+    const coneText = sampleMetaById("non-thiet-dien-truc")!.problemText;
+    const cone = { title: "Thiết diện qua trục của hình nón", envelope: { ...envelope("generic.semantic_program", { spec_version: "1.0" }, "Thiết diện qua trục của hình nón"), problem_statement: coneText } };
+    expect(resolveCanonicalPublicSampleIdForHistoryItem({ ...cone, id: "h_other", sampleId: "non-thiet-dien-truc", originalInput: null })).toBe("non-thiet-dien-truc");
+    expect(resolveCanonicalPublicSampleIdForHistoryItem({ ...cone, id: "hzcl43p", sampleId: null, originalInput: null })).toBe("non-thiet-dien-truc");
+    expect(resolveCanonicalPublicSampleIdForHistoryItem({ ...cone, id: "hzcl43p", sampleId: null, originalInput: coneText })).toBeNull();
+    const reworded = { ...cone, envelope: { ...cone.envelope, problem_statement: "Hình nón của em, em viết đề khác." } };
+    expect(resolveCanonicalPublicSampleIdForHistoryItem({ ...reworded, id: "hzcl43p", sampleId: null, originalInput: null })).toBeNull();
 
     // sampleId persists cleanly across put() -> list() -> updateInPlace()
     const store = createHistoryStore(memoryStorage());

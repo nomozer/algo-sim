@@ -3501,7 +3501,11 @@
         "visual_role": "goal_witness"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:A-B", "subjectIds": ["A", "B"], "kind": "length", "anchor": "segment", "notation": "AB", "label": "Cạnh đáy AB", "valueDisplay": "2"},
+      {"id": "sample_given:1:S-A", "subjectIds": ["S", "A"], "kind": "length", "anchor": "segment", "notation": "SA", "label": "Cạnh bên SA", "valueDisplay": "4"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",
@@ -6059,7 +6063,11 @@
         "visual_role": "goal_witness"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:A-B", "subjectIds": ["A", "B"], "kind": "length", "anchor": "segment", "notation": "AB", "label": "Cạnh đáy AB", "valueDisplay": "2"},
+      {"id": "sample_given:1:S-A", "subjectIds": ["S", "A"], "kind": "length", "anchor": "segment", "notation": "SA", "label": "Cạnh bên SA", "valueDisplay": "4"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",
@@ -8276,7 +8284,11 @@
         "visual_role": "goal_witness"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:A-B", "subjectIds": ["A", "B"], "kind": "length", "anchor": "segment", "notation": "AB", "label": "Cạnh đáy AB", "valueDisplay": "2"},
+      {"id": "sample_given:1:S-A", "subjectIds": ["S", "A"], "kind": "length", "anchor": "segment", "notation": "SA", "label": "Cạnh bên SA", "valueDisplay": "4"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",
@@ -10661,7 +10673,11 @@
         "visual_role": "goal_witness"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:A-B", "subjectIds": ["A", "B"], "kind": "length", "anchor": "segment", "notation": "AB", "label": "Cạnh đáy AB", "valueDisplay": "2"},
+      {"id": "sample_given:1:S-A", "subjectIds": ["S", "A"], "kind": "length", "anchor": "segment", "notation": "SA", "label": "Cạnh bên SA", "valueDisplay": "4"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",
@@ -12837,7 +12853,11 @@
         "visual_role": "goal_witness"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:A-B", "subjectIds": ["A", "B"], "kind": "length", "anchor": "segment", "notation": "AB", "label": "Cạnh đáy AB", "valueDisplay": "2"},
+      {"id": "sample_given:1:S-A", "subjectIds": ["S", "A"], "kind": "length", "anchor": "segment", "notation": "SA", "label": "Cạnh bên SA", "valueDisplay": "4"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",
@@ -13473,7 +13493,10 @@
         "visual_role": "primary_solid"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:I-A", "subjectIds": ["I", "A"], "kind": "length", "anchor": "segment", "notation": "IA", "label": "Bán kính IA", "valueDisplay": "3"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",
@@ -15276,7 +15299,11 @@
         "visual_role": "primary_solid"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:O-O_prime", "subjectIds": ["O", "O_prime"], "kind": "length", "anchor": "segment", "notation": "OO′", "label": "Trục OO′", "valueDisplay": "3"},
+      {"id": "sample_given:1:O-A", "subjectIds": ["O", "A"], "kind": "length", "anchor": "segment", "notation": "OA", "label": "Bán kính đáy OA", "valueDisplay": "√5"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",
@@ -17564,7 +17591,11 @@
         "visual_role": "goal_witness"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:S-O", "subjectIds": ["S", "O"], "kind": "length", "anchor": "segment", "notation": "SO", "label": "Chiều cao SO", "valueDisplay": "4"},
+      {"id": "sample_given:1:O-A", "subjectIds": ["O", "A"], "kind": "length", "anchor": "segment", "notation": "OA", "label": "Bán kính đáy OA", "valueDisplay": "3"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",
@@ -18494,7 +18525,11 @@
         "visual_role": "goal_witness"
        }
       }
-     }
+     },
+     "certified_given_dimensions": [
+      {"id": "sample_given:0:S-O", "subjectIds": ["S", "O"], "kind": "length", "anchor": "segment", "notation": "SO", "label": "Chiều cao SO", "valueDisplay": "4"},
+      {"id": "sample_given:1:non", "subjectIds": ["non"], "kind": "length", "anchor": "solid", "notation": "R", "label": "Bán kính đáy", "valueDisplay": "3"}
+     ]
     },
     "source": "geometry_sample",
     "audience": "student",

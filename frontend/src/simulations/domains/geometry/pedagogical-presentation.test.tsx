@@ -632,14 +632,14 @@ describe("AXO System-Wide Pedagogical Presentation Hardening & Regression Audit 
       expect(joinedEvidence).toContain("NP ∥ BC");
       expect(joinedEvidence).toContain("PQ ∥ CD");
 
-      // Consolidated plane (MNP) attenuated & host pyramid edge dimension pills retired on final section canvas
+      // Consolidated plane (MNP) attenuated; the lengths the problem states stay on the final section canvas, nothing else
       const finalRoles = resolveStepVisualRoles(scene, finalStep.anchor, { auxiliaryShown: false, selectedId: null });
       const cutPlaneEntry = [...finalRoles.values()].find((r) => r.semanticRole === "CUTTING_PLANE");
       expect(cutPlaneEntry).toBeDefined();
       expect(cutPlaneEntry!.opacityScale).toBeLessThanOrEqual(0.32);
 
       const annsFinal = annotationsAt(scene, finalStep.anchor, DEFAULT_ANNOTATION_VIEW, null);
-      expect(annsFinal).toHaveLength(0);
+      expect(annsFinal.map((a) => a.text)).toEqual(["AB = 2", "SA = 4"]);
 
       // SSR workspace renders concise rationale + collapsed "Xem giải thích" button, NOT dumping detailedEvidence inline
       const ssrHtml = renderToString(

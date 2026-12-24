@@ -940,6 +940,26 @@ describe("số đo đề cho: một nguồn cho thanh bên và hình, không bi�
     }
     expect(lost).toEqual([]);
   });
+
+  it("22 bài thư viện: mọi độ dài nêu ở câu dữ kiện đều có nhãn trên hình ở bước cuối, tắt nhãn thì vẫn còn trong đề", () => {
+    const missing: string[] = [];
+    for (const s of [...(advancedSamplesRaw as unknown as { samples: LibSample[] }).samples, ...(geometrySamplesRaw as unknown as { samples: LibSample[] }).samples]) {
+      const premise = s.problemText.split(/\. /u)[0]!;
+      const stated = new Set([...premise.matchAll(/(?:=|bằng|cạnh|bán kính)\s+(√?[1-9]\d*)(?![\d;/])/gu)].map((m) => m[1]!));
+      if (s.id !== "oxyz-giao-diem-duong-mat") expect(stated.size, s.id).toBeGreaterThan(0); // đề cho toạ độ, không cho độ dài
+      const raw = structuredClone(s.envelope.scene3d);
+      const sub = registerExactSceneOrigin(withSubEntities(raw), raw);
+      const plan = buildPedagogicalConstructionPlan(sub);
+      const last = plan.steps.at(-1)!.anchor;
+      const labels = (hideGiven: boolean) => annotationsAt(plan.scene, last, { ...DEFAULT_ANNOTATION_VIEW, hideGiven }, null)
+        .filter((a) => a.role === "given").map((a) => a.text);
+      const values = new Set(labels(false).map((t) => t.split(" = ")[1]));
+      const dock = new Set(givenQuantitiesSummary(plan.scene, last).map((g) => g.text.split(" = ")[1]));
+      expect(labels(true), s.id).toEqual([]);
+      for (const v of stated) if (!values.has(v) || !dock.has(v)) missing.push(`${s.id}: ${v}`);
+    }
+    expect(missing).toEqual([]);
+  });
 });
 
-interface LibSample { id: string; envelope: { scene3d: Scene3D } }
+interface LibSample { id: string; problemText: string; envelope: { scene3d: Scene3D } }

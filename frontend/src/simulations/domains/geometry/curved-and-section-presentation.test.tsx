@@ -419,9 +419,9 @@ describe("AXO — Final Pedagogical Geometry Hardening & Acceptance Gate (§1–
       expect(new Set(radSeg!.endpoint_ids)).toEqual(new Set(["I", "A"]));
       expect(step0.visibleIds).toEqual(expect.arrayContaining(["I", "A", "cau__radius", "cau"]));
 
-      // R = 3 and V = 36π are FINAL_RESULT targets in cau-the-tich — never leaked onto canvas
+      // R = 3 and V = 36π are FINAL_RESULT targets in cau-the-tich — never leaked onto canvas; IA = 3 is stated by the problem
       const anns = annotationsAt(plan.scene, step0.anchor, DEFAULT_ANNOTATION_VIEW, null);
-      expect(anns).toHaveLength(0);
+      expect(anns.map((a) => [a.text, a.role])).toEqual([["IA = 3", "given"]]);
     });
 
     it("1c. Sphere cut by plane (cau-cat-mat-phang) keeps X distinct from H and M, keeps coordinates invariant across all steps, and never duplicates R = 5", () => {
