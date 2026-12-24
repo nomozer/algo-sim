@@ -298,7 +298,14 @@ export interface TuyChonHuongNhin {
   coKhoiCong?: boolean;
   /** Các đoạn dựng thêm (đường phụ, đoạn kết quả) và mọi góc [đỉnh chung, đầu này, đầu kia] của hai đoạn chung đầu mút có
    *  mặt chúng: không để góc nhìn làm hai đoạn đè lên nhau (OH trên SO) hay làm một đoạn co lại thành điểm. */
-  doanDung?: { doan: Diem3[]; goc: [Diem3, Diem3, Diem3][] };
+  doanDung?: {
+    doan: Diem3[];
+    goc: [Diem3, Diem3, Diem3][];
+    /** [điểm, hai đầu một đoạn không chứa điểm ấy], ít nhất một trong hai là vật dựng thêm: điểm không được trông như nằm trên đoạn. */
+    ho?: [Diem3, Diem3, Diem3][];
+    /** Điểm neo các nhãn số đo của đề: hai nhãn không được đè lên nhau. */
+    nhan?: Diem3[];
+  };
   /** Mặt phẳng tiếp xúc mặt cầu: ưu tiên góc nhìn nghiêng tiếp tuyến để tiếp điểm nằm sát vành cầu và các điểm phụ trên mặt phẳng nằm ngoài đĩa cầu. */
   matTiepDienCau?: {
     tamCau: Diem3;
@@ -513,9 +520,25 @@ function diemTiepDienCau(
 }
 
 /** Hình ảnh của các đoạn dựng thêm: góc nhỏ nhất giữa hai đoạn chung đầu mút (sin, đo theo tia nhìn từ `cam` vì ở rìa
- *  hình phối cảnh lệch hẳn phép chiếu song song) và tỉ lệ co nhỏ nhất của một đoạn. */
-export function doRoDoanDung(huong: Diem3, cam: Diem3, doanDung: NonNullable<TuyChonHuongNhin["doanDung"]>): { sinGocMin: number; tiLeCoMin: number } {
+ *  hình phối cảnh lệch hẳn phép chiếu song song), tỉ lệ co nhỏ nhất của một đoạn, và khoảng hở phối cảnh nhỏ nhất của
+ *  một điểm với đoạn không chứa nó, của hai nhãn số đo (bề ngang chia 2.5 vì nhãn rộng hơn cao chừng ấy) — đơn vị:
+ *  chiều cao khung nhìn 40° của `uocLuongCameraPhoiCanh`. */
+export function doRoDoanDung(
+  huong: Diem3, cam: Diem3, doanDung: NonNullable<TuyChonHuongNhin["doanDung"]>,
+): { sinGocMin: number; tiLeCoMin: number; khoangHoMin: number; khoangNhanMin: number } {
   const d = chuan(huong);
+  const phai = chuan(Math.abs(d[2]) > 0.999 ? cheo([0, 1, 0], d) : cheo([0, 0, 1], d));
+  const len = cheo(d, phai);
+  const caoKhung = 2 * Math.tan((20 * Math.PI) / 180);
+  const manHinh = (p: Diem3) => {
+    const v = tru(p, cam);
+    const xa = Math.max(1e-6, -tich(v, d)) * caoKhung;
+    return [tich(v, phai) / xa, tich(v, len) / xa];
+  };
+  const khoangHoMin = Math.min(1, ...(doanDung.ho ?? []).map(([p, a, b]) => khoangDiemDoan(manHinh(p), manHinh(a), manHinh(b))));
+  const nhan = (doanDung.nhan ?? []).map(manHinh);
+  const khoangNhanMin = Math.min(1, ...nhan.flatMap((p, i) =>
+    nhan.slice(i + 1).map((q) => Math.max(Math.abs(p[0] - q[0]) / 2.5, Math.abs(p[1] - q[1])))));
   const chieuVec = (v: Diem3, tia = d): Diem3 => { const k = tich(v, tia); return [v[0] - k * tia[0], v[1] - k * tia[1], v[2] - k * tia[2]]; };
   let sinGocMin = 1;
   let tiLeCoMin = 1;
@@ -525,18 +548,31 @@ export function doRoDoanDung(huong: Diem3, cam: Diem3, doanDung: NonNullable<Tuy
     const [a, b] = [chieuVec(tru(p, o), tia), chieuVec(tru(q, o), tia)];
     sinGocMin = Math.min(sinGocMin, Math.hypot(...cheo(a, b)) / (Math.hypot(...a) * Math.hypot(...b) || 1));
   }
-  return { sinGocMin, tiLeCoMin };
+  return { sinGocMin, tiLeCoMin, khoangHoMin, khoangNhanMin };
 }
 
-const SIN_GOC_DOAN_DUNG = Math.sin((10 * Math.PI) / 180);
-const TI_LE_CO_DOAN_DUNG = 0.3;
+/** Mỗi số đo của `doRoDoanDung`: mức đọc thoải mái (dưới mức này điểm chấm giảm dần) và mức coi như đã chập. Khoảng hở
+ *  0.03 là một nhãn điểm (≈18px trên khung cao 600px); nhãn số đo cao chừng 0.04, đè nhau thì xấu chứ không sai hình
+ *  nên không có mức chập. */
+const MUC_DOC_DOAN_DUNG = {
+  sinGocMin: { thoaiMai: Math.sin((16 * Math.PI) / 180), chap: Math.sin((5 * Math.PI) / 180) },
+  tiLeCoMin: { thoaiMai: 0.4, chap: 0.15 },
+  khoangHoMin: { thoaiMai: 0.045, chap: 0.01 },
+  khoangNhanMin: { thoaiMai: 0.065, chap: 0 },
+} as const;
 
-/** `chap`: hai đoạn dựng gần như trùng nhau, hay một đoạn gần như thành điểm — thua mọi hướng đạt các ngưỡng cơ bản. */
-function phatGocNhinDoanDung(huong: Diem3, cam: Diem3, doanDung: TuyChonHuongNhin["doanDung"]): { chap: boolean; phat: number } {
-  if (!doanDung) return { chap: false, phat: 0 };
-  const { sinGocMin, tiLeCoMin } = doRoDoanDung(huong, cam, doanDung);
-  const [g, t] = [sinGocMin / SIN_GOC_DOAN_DUNG, tiLeCoMin / TI_LE_CO_DOAN_DUNG];
-  return { chap: Math.min(g, t) < 0.5, phat: 1.5 * Math.max(0, 1 - g) + 1.5 * Math.max(0, 1 - t) };
+/** `chap`: hai đoạn dựng gần như trùng nhau, một đoạn gần như thành điểm, hay một điểm trông như nằm trên đoạn không
+ *  chứa nó — thua mọi hướng đạt các ngưỡng cơ bản. `kem`: có số đo dưới ba phần tư mức thoải mái — chỉ thua hướng đọc
+ *  rõ hơn cùng hạng hoặc kém một hạng (cảnh nào cũng kém thì mức thoải mái không quyết định gì). */
+function phatGocNhinDoanDung(huong: Diem3, cam: Diem3, doanDung: TuyChonHuongNhin["doanDung"]): { chap: boolean; kem: boolean; phat: number } {
+  if (!doanDung) return { chap: false, kem: false, phat: 0 };
+  const do_ = doRoDoanDung(huong, cam, doanDung);
+  const khoa = ["sinGocMin", "tiLeCoMin", "khoangHoMin", "khoangNhanMin"] as const;
+  return {
+    kem: khoa.some((k) => do_[k] < 0.75 * MUC_DOC_DOAN_DUNG[k].thoaiMai),
+    chap: khoa.some((k) => do_[k] < MUC_DOC_DOAN_DUNG[k].chap),
+    phat: khoa.reduce((s, k) => s + 1.5 * Math.max(0, 1 - do_[k] / MUC_DOC_DOAN_DUNG[k].thoaiMai), 0),
+  };
 }
 
 /** Hướng nhìn tốt nhất trên lưới. Đạt ngưỡng trước; trong số đạt, cân diện
@@ -589,8 +625,8 @@ export function chonHuongNhin(
   let tot: { huong: Diem3; diem: number; hang: number } | null = null;
   for (const item of danhSach) {
     const { huong, camEst, q, mo, truInfo, tiepDienInfo, datKhongDetNap, datCoBan, datDayDu } = item;
-    const { chap, phat: phatDoanDung } = phatGocNhinDoanDung(huong, camEst, tuyChon?.doanDung);
-    const hang = (chap ? -2 : 0) + (coUngVienMo
+    const { chap, kem, phat: phatDoanDung } = phatGocNhinDoanDung(huong, camEst, tuyChon?.doanDung);
+    const hang = (chap ? -2 : kem ? -1 : 0) + (coUngVienMo
       ? (datDayDu ? 3 : datCoBan ? 2 : datKhongDetNap ? 1 : 0)
       : coUngVienCoBan
         ? (datCoBan ? 2 : datKhongDetNap ? 1 : 0)

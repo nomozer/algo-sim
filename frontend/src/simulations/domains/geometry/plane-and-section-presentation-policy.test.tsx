@@ -219,6 +219,29 @@ describe("AXO V9.4.14 — Geometry Visualization Simplification & Pedagogical Co
     expect(noLine.patchVertices).toHaveLength(3);
   });
 
+  it("a plane through three vertices is drawn as their triangle unless it cuts a section or meets another plane outside it", () => {
+    const P = (id: string, xyz: string[]) => ({ id, type: "point3", render: "point_marker", origin: "given", depends: [], xyz }) as unknown as SceneObject;
+    const at = { A: ["0", "0", "0"], B: ["4", "0", "0"], C: ["4", "4", "0"], D: ["0", "4", "0"], S: ["0", "0", "4"] };
+    // The backend gives every plane the role CUTTING_PLANE; only a section object says that it really cuts the solid.
+    const plane = (id: string, depends: string[], point: string[], normal: string[]) =>
+      ({ id, type: "plane3", render: "surface", origin: "derived", surface_role: "CUTTING_PLANE", depends, point, normal }) as unknown as SceneObject;
+    const sbd = plane("mp_SBD", ["S", "B", "D"], at.S, ["1", "1", "1"]);
+    const day = plane("mp_ABCD", ["A", "B", "C"], at.A, ["0", "0", "1"]);
+    const solid = {
+      id: "solid_main", type: "solid", render: "mesh", origin: "given", depends: ["A", "B", "C", "D", "S"], vertex_ids: ["A", "B", "C", "D", "S"],
+      vertices: [at.A, at.B, at.C, at.D, at.S], faces: [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]],
+    } as unknown as SceneObject;
+    const base = [...Object.entries(at).map(([id, xyz]) => P(id, xyz)), solid, sbd, day];
+    const giaoTuyen = { id: "bd", type: "line3", origin: "derived", depends: [sbd.id, day.id], point: at.B, direction: ["-1", "1", "0"] } as unknown as SceneObject;
+    for (const objects of [base, [...base, giaoTuyen]]) {
+      const dec = resolveAdaptivePlaneVisualization({ objects }, sbd, objects);
+      expect(dec.patchVertices, dec.reason).toHaveLength(3);
+      expect(maxDiagonal(dec.patchVertices)).toBeLessThan(5.7);
+    }
+    const section = { id: "td", type: "section", origin: "derived", render: "polygon", depends: ["solid_main", sbd.id], polygon: [at.S, at.B, at.D], closed: true } as unknown as SceneObject;
+    expect(resolveAdaptivePlaneVisualization({ objects: [...base, section] }, sbd, base).reason).toBe("section_collar_patch");
+  });
+
   it("an auxiliary plane given by a line and a direction hugs the points built on it", () => {
     const P = (id: string, xyz: string[]) => ({ id, type: "point3", render: "point_marker", origin: "given", depends: [], xyz }) as unknown as SceneObject;
     const at = { A: ["0", "0", "0"], B: ["4", "0", "0"], C: ["4", "4", "0"], D: ["0", "4", "0"], S: ["0", "0", "6"], M: ["2", "0", "0"], N: ["2", "4", "0"], K: ["2", "0", "3"] };

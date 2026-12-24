@@ -386,6 +386,60 @@ describe("tỉ lệ hình chiếu cao/rộng (mobile-canvas-fit, D5)", () => {
     }
   });
 
+  it("góc nhìn mặc định không để một điểm dựng thêm nằm lên cạnh không chứa nó", () => {
+    const diem: Diem3[] = [[0, 0, 0], [4, 0, 0], [4, 4, 0], [0, 4, 0], [2, 2, 5]];
+    const canhChop: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3]];
+    const mat = [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]];
+    const cu = chonHuongNhin(diem, canhChop, mat);
+    const cam = (h: Diem3) => khungNhinSuPham(diem, [], [], 40, 1.25, h, { tiLeDoc: 0.67 })!.viTri;
+    // Điểm nằm trước cạnh SA đúng theo tia nhìn cũ: trên màn hình nó trông như một điểm của SA.
+    const giua: Diem3 = [1, 1, 2.5];
+    const truoc = cam(cu).map((x, i) => giua[i] + (x - giua[i]) / 8) as Diem3;
+    const doanDung = { doan: [], goc: [], ho: [[truoc, diem[4], diem[0]]] as [Diem3, Diem3, Diem3][] };
+    expect(doRoDoanDung(cu, cam(cu), doanDung).khoangHoMin).toBeLessThan(0.01);
+    const moi = chonHuongNhin(diem, canhChop, mat, { doanDung });
+    // Ít nhất một nhãn điểm: 0.03 chiều cao khung.
+    expect(doRoDoanDung(moi, cam(moi), doanDung).khoangHoMin).toBeGreaterThan(0.03);
+  });
+
+  it("cauTrucSuPham đo khoảng hở của điểm dựng thêm với cạnh không chứa nó, và của đỉnh với đoạn dựng thêm", () => {
+    const P = (id: string, xyz: string[], origin = "given") => ({ id, type: "point3", render: "point_marker", origin, depends: [], xyz }) as unknown as SceneObject;
+    const D = (a: string, b: string, origin: string) =>
+      ({ id: `seg_${a}${b}`, type: "segment3", render: "segment", origin, depends: [a, b], endpoint_ids: [a, b] }) as unknown as SceneObject;
+    const objects = [
+      P("A", ["0", "0", "0"]), P("B", ["4", "0", "0"]), P("C", ["0", "4", "0"]), P("M", ["2", "0", "0"], "derived"),
+      D("A", "B", "given"), D("B", "C", "given"), D("C", "M", "derived"),
+    ];
+    // M–BC, A–CM, B–CM; M nằm trên AB và là đầu mút của CM nên không tính.
+    expect(cauTrucSuPham(objects).tuyChon.doanDung!.ho).toHaveLength(3);
+  });
+
+  it("góc nhìn mặc định không để hai nhãn số đo của đề chồng lên nhau", () => {
+    const P = (id: string, xyz: string[], origin = "given") =>
+      ({ id, type: "point3", render: "point_marker", origin, depends: [], xyz, notation: id, label: `Điểm ${id}` }) as unknown as SceneObject;
+    const D = (a: string, b: string, origin = "given") =>
+      ({ id: `seg_${a}${b}`, type: "segment3", render: "segment", origin, depends: [a, b], endpoint_ids: [a, b], label: `Đoạn ${a}${b}` }) as unknown as SceneObject;
+    const objects = [
+      P("A", ["0", "0", "0"]), P("B", ["4", "0", "0"]), P("C", ["4", "4", "0"]), P("D", ["0", "4", "0"]),
+      P("O", ["2", "2", "0"]), P("S", ["2", "2", "4"]), P("I", ["2", "2", "1"], "derived"),
+      D("A", "B"), D("B", "C"), D("C", "D"), D("D", "A"), D("S", "A"), D("S", "B"), D("S", "C"), D("S", "D"), D("S", "O"),
+      D("I", "A", "derived"),
+    ];
+    const kich = (a: string, b: string) => ({ id: `g_${a}${b}`, subjectIds: [a, b], notation: `${a}${b}`, label: `Độ dài ${a}${b}`, valueDisplay: "4" });
+    const scene = {
+      objects, events: [{ step_index: 0, objects: objects.map((o) => o.id) }], certified_given_dimensions: [kich("A", "B"), kich("S", "O")],
+    } as unknown as Scene3D;
+    const ct = cauTrucSuPham(objects, undefined, scene);
+    const doanDung = ct.tuyChon.doanDung!;
+    expect(doanDung.nhan).toEqual([[2, 0, 0], [2, 2, 2]]);
+    const cam = (h: Diem3) => khungNhinSuPham(ct.diem, [], [], 40, 1.25, h, { tiLeDoc: 0.67 })!.viTri;
+    // Nhìn chính diện từ phía CD: trung điểm AB nằm ngay dưới trung điểm SO.
+    const chinhDien: Diem3 = [0, 0.77, 0.64];
+    expect(doRoDoanDung(chinhDien, cam(chinhDien), doanDung).khoangNhanMin).toBeLessThan(0.045);
+    const moi = chonHuongNhin(ct.diem, ct.canh, ct.mat, ct.tuyChon);
+    expect(doRoDoanDung(moi, cam(moi), doanDung).khoangNhanMin).toBeGreaterThan(0.048);
+  });
+
   it("cauTrucSuPham đưa đoạn dựng thêm và các cặp đoạn chung đầu mút cho việc chọn góc nhìn, bỏ cạnh trùng", () => {
     const P = (id: string, xyz: string[]) => ({ id, type: "point3", render: "point_marker", origin: "given", depends: [], xyz }) as unknown as SceneObject;
     const D = (a: string, b: string, origin: string) =>

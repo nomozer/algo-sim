@@ -71,6 +71,7 @@ import {
 import { angleConstructionQuantitiesAt } from "./scene3d-angle-construction";
 export { isObjectActiveAtStepByContract, normalizeOfficialSampleSemanticContract };
 import {
+  annotationAnchor,
   annotationsAt,
   DEFAULT_ANNOTATION_VIEW,
   isCoplanarOrRedundantRightAngleMarker,
@@ -5102,12 +5103,12 @@ function pointInsideOrOnTriangle3D(
   return true;
 }
 
+/** Bao lồi của các điểm cần thấy trên mặt phẳng, không thêm lề: biên của miền đi đúng qua các đỉnh ấy. */
 function buildControlledExtendedConvexPatch(
   corePts: readonly Vec3[],
   exteriorPts: readonly Vec3[],
   origin: Vec3,
   unitNormal: Vec3,
-  padRatio = 0.04,
 ): Vec3[] {
   const [b1, b2] = orthonormalBasisOnPlane(unitNormal);
   const pts2D: { s: number; t: number }[] = [];
@@ -5119,50 +5120,33 @@ function buildControlledExtendedConvexPatch(
     }
   }
   const hull = convexHull2D(pts2D);
-  if (hull.length < 3) return [];
-  let hullDiag = 0;
-  for (let i = 0; i < hull.length; i += 1) {
-    for (let j = i + 1; j < hull.length; j += 1) {
-      hullDiag = Math.max(hullDiag, Math.hypot(hull[i].s - hull[j].s, hull[i].t - hull[j].t));
-    }
-  }
-  const pad = Math.max(1e-3, hullDiag * padRatio);
-  const m = hull.length;
-  const out: Vec3[] = [];
-  for (let i = 0; i < m; i += 1) {
-    const prev = hull[(i - 1 + m) % m];
-    const curr = hull[i];
-    const next = hull[(i + 1) % m];
-    const inS = curr.s - prev.s, inT = curr.t - prev.t;
-    const outS = next.s - curr.s, outT = next.t - curr.t;
-    const inLen = Math.hypot(inS, inT) || 1;
-    const outLen = Math.hypot(outS, outT) || 1;
-    const nInS = inT / inLen, nInT = -inS / inLen;
-    const nOutS = outT / outLen, nOutT = -outS / outLen;
-    const bisS = nInS + nOutS, bisT = nInT + nOutT;
-    const bisLen = Math.hypot(bisS, bisT);
-    const uS = bisLen > 1e-6 ? bisS / bisLen : nOutS;
-    const uT = bisLen > 1e-6 ? bisT / bisLen : nOutT;
-    const denom = Math.max(0.35, uS * nOutS + uT * nOutT);
-    const ps = curr.s + uS * (pad / denom);
-    const pt = curr.t + uT * (pad / denom);
-    out.push([
-      origin[0] + ps * b1[0] + pt * b2[0],
-      origin[1] + ps * b1[1] + pt * b2[1],
-      origin[2] + ps * b1[2] + pt * b2[2],
-    ]);
-  }
-  return out;
+  return hull.length < 3 ? [] : hull.map(({ s, t }) => [
+    origin[0] + s * b1[0] + t * b2[0],
+    origin[1] + s * b1[1] + t * b2[1],
+    origin[2] + s * b1[2] + t * b2[2],
+  ]);
 }
 
 /** Giao tuyến của mặt phẳng này với một mặt phẳng khác có được dựng hay không. Chỉ khi ấy miền vẽ mới cần vượt ra ngoài
- *  tam giác xác định để thấy hai mặt cắt nhau; hai mặt song song hay một mặt phẳng phụ thì không. */
-function coGiaoTuyenVoiMatKhac(scene: Pick<Scene3D, "objects">, planeObj: SceneObject): boolean {
+ *  tam giác xác định để thấy hai mặt cắt nhau; hai mặt song song, một mặt phẳng phụ, hay giao tuyến chính là một cạnh
+ *  của tam giác ấy (BD của (SBD) và đáy) thì không. */
+function coGiaoTuyenVoiMatKhac(scene: Pick<Scene3D, "objects">, planeObj: SceneObject, tamGiac: readonly Vec3[] = []): boolean {
   const matPhang = new Set(scene.objects.filter((o) => o.type === "plane3").map((o) => o.id));
+  const laCanhTamGiac = (o: SceneObject): boolean => {
+    if (!o.point || !o.direction) return false;
+    const [p, d] = [toVec3(o.point), toVec3(o.direction)];
+    const dl = Math.hypot(...d) || 1;
+    return tamGiac.filter((v) => {
+      const w = [v[0] - p[0], v[1] - p[1], v[2] - p[2]];
+      const xa = Math.hypot(w[1] * d[2] - w[2] * d[1], w[2] * d[0] - w[0] * d[2], w[0] * d[1] - w[1] * d[0]) / dl;
+      return xa <= 1e-6 * (1 + Math.hypot(...w));
+    }).length >= 2;
+  };
   return scene.objects.some((o) =>
     (o.type === "line3" || o.type === "segment3")
     && (o.depends ?? []).includes(planeObj.id)
-    && (o.depends ?? []).some((id) => id !== planeObj.id && matPhang.has(id)));
+    && (o.depends ?? []).some((id) => id !== planeObj.id && matPhang.has(id))
+    && !laCanhTamGiac(o));
 }
 
 /**
@@ -5245,7 +5229,7 @@ export function resolveAdaptivePlaneVisualization(
           mode: "CONTROLLED_EXTENDED_PATCH",
           reason: "standalone_exterior_witness_extension",
           suppressPlaneSurface: false,
-          patchVertices: buildControlledExtendedConvexPatch(defTriInfo.tri, exteriorWitnessFeet, p0, u, 0.04),
+          patchVertices: buildControlledExtendedConvexPatch(defTriInfo.tri, exteriorWitnessFeet, p0, u),
         };
       }
       return {
@@ -5271,7 +5255,9 @@ export function resolveAdaptivePlaneVisualization(
         || (x.type === "polygon3" && vaiTroMien(x) === "section" && !isCoordinatePlaneInterceptPolygon(scene, x)))
       && (x.depends ?? []).includes(planeObj.id),
   );
-  const hasCutResult = cutSections.length > 0 || planeObj.surface_role === "CUTTING_PLANE";
+  // Backend gán `CUTTING_PLANE` cho mọi mặt phẳng, kể cả mặt chỉ để đo khoảng cách hay góc: dấu hiệu cắt khối thật là có
+  // thiết diện, hoặc vai trò dựng thiết diện.
+  const hasCutResult = cutSections.length > 0 || (planeObj.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT");
   const defTriInfo = extractExplicitDefiningTriangle(scene, planeObj, p0, u, epsPlane, false);
 
   const style = resolveStudiedPlaneVisualStyle(scene, planeObj, scene.objects);
@@ -5289,7 +5275,7 @@ export function resolveAdaptivePlaneVisualization(
   if (
     !hasCutResult
     && defTriInfo
-    && (style.coexistingCount === 1 || planeObj.coincides_with_solid_face === true || !coGiaoTuyenVoiMatKhac(scene, planeObj))
+    && (style.coexistingCount === 1 || planeObj.coincides_with_solid_face === true || !coGiaoTuyenVoiMatKhac(scene, planeObj, defTriInfo.tri))
   ) {
     const triTol = Math.max(1e-3, dk * 0.015);
     const exteriorRelPts: Vec3[] = [];
@@ -5317,7 +5303,7 @@ export function resolveAdaptivePlaneVisualization(
         mode: "CONTROLLED_EXTENDED_PATCH",
         reason: "studied_plane_exterior_witness_extension",
         suppressPlaneSurface: false,
-        patchVertices: buildControlledExtendedConvexPatch(defTriInfo.tri, exteriorRelPts, p0, u, 0.04),
+        patchVertices: buildControlledExtendedConvexPatch(defTriInfo.tri, exteriorRelPts, p0, u),
       };
     }
     return {
@@ -5334,7 +5320,7 @@ export function resolveAdaptivePlaneVisualization(
       const p = o.type === "point3" && o.xyz ? toVec3(o.xyz) : null;
       return p && Math.abs((p[0] - p0[0]) * u[0] + (p[1] - p0[1]) * u[1] + (p[2] - p0[2]) * u[2]) <= epsPlane * 3 ? [p] : [];
     });
-    const patchVertices = buildControlledExtendedConvexPatch(trenMat, [], p0, u, 0.08);
+    const patchVertices = buildControlledExtendedConvexPatch(trenMat, [], p0, u);
     if (patchVertices.length >= 3) {
       return { mode: "CONTROLLED_EXTENDED_PATCH", reason: "auxiliary_plane_around_its_points", suppressPlaneSurface: false, patchVertices };
     }
@@ -5864,6 +5850,23 @@ export function cauTrucSuPham(
       if (Math.hypot(...c) > 0.05 * Math.hypot(...u) * Math.hypot(...v)) goc.push([dinh, p, q]);
     }
   }
+  // Điểm dựng thêm với mọi đoạn, điểm bất kỳ với đoạn dựng thêm; bỏ cặp mà điểm thật sự nằm trên đoạn.
+  const ho: [Diem3, Diem3, Diem3][] = [];
+  for (const o of objects) {
+    const p = o.type === "point3" ? pointById.get(o.id) : undefined;
+    if (!p) continue;
+    for (const y of doanVe) {
+      if ((o.origin === "derived" || doanThem.includes(y)) && !segmentContainsBoth(y.pA, y.pB, p, p)) ho.push([p, y.pA, y.pB]);
+    }
+  }
+  // Hai nhãn số đo của đề (ở trung điểm đoạn mang nó) cũng không được chiếu trùng nhau.
+  const canhNhan = sceneContext as Scene3D | undefined;
+  const nhan = canhNhan?.events
+    ? annotationsAt(canhNhan, canhNhan.events.length - 1, DEFAULT_ANNOTATION_VIEW, null).flatMap((a) => {
+      const p = a.role === "given" && a.anchor === "segment" ? annotationAnchor(canhNhan, a) : null;
+      return p ? [rotateVec(p, qHienThi)] : [];
+    })
+    : [];
 
   return {
     diem,
@@ -5875,7 +5878,7 @@ export function cauTrucSuPham(
       matCap,
       coKhoiCong,
       ...(matTiepDienCau.length > 0 ? { matTiepDienCau } : {}),
-      ...(doan.length > 0 ? { doanDung: { doan, goc } } : {}),
+      ...(doan.length > 0 ? { doanDung: { doan, goc, ho, nhan } } : {}),
     },
   };
 }
