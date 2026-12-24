@@ -12,5 +12,5 @@ python-dotenv
 psycopg2-binary
 python-docx
 pillow>=13.0.0
-pymupdf>=1.24,<2
+pypdfium2>=5.16,<6
 lxml
