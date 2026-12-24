@@ -30,9 +30,15 @@ Run the historical spot-check and classroom acceptance scripts from their measur
 ## 2. Verification Commands (Read-Only)
 
 ```bash
-# Verify current Candidate freeze against working tree & git history:
-backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify --json
+# Run the freeze-bound tests at the frozen commits C166 and C177 (read from Git into a temporary folder, no worktree):
+backend/.venv/Scripts/python.exe backend/scripts/run_historical_freeze_verification.py
+
+# Check the sealed candidate record against Git history:
 backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify-historical --json
+
+# Compare the working tree with the sealed candidate. This passes only at the freeze commit; on `main` or a later branch
+# it reports the product changes made since then, which is not a failure of the frozen result.
+backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify --json
 
 # Verify cache identity lock against live surface hashes & local active_model.json:
 backend/.venv/Scripts/python.exe backend/scripts/lock_cache_identity.py --verify
