@@ -23,7 +23,7 @@ CASES = {
     "face_perp_altitude": ("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, tam giác SAB đều và nằm trong mặt phẳng "
                            "vuông góc với mặt phẳng đáy. Tính thể tích khối chóp S.ABCD."),
 }
-out = {"_generated_by": f"docs/evaluation/geometry/runs/verified-section-intersection-dihedral-local/tools/make_angle_fixture.py at CACHE_VERSION {CACHE_VERSION}",
+out = {"_generated_by": f"backend/scripts/eval_tools/geometry/verified-section-dihedral/tools/make_angle_fixture.py at CACHE_VERSION {CACHE_VERSION}",
        "cases": {k: {"text": t, "scene3d": route_text_input(t, allow_live_ai=False).response["envelope"]["scene3d"]} for k, t in CASES.items()}}
 target = ROOT / "frontend/src/simulations/domains/geometry/scene3d-angle-construction-fixtures.json"
 target.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")

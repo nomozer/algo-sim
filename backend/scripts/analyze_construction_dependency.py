@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """PHASE 6.7.2 — AI DỰNG HÌNH hay KHAI KẾT QUẢ? **0 API call.**
 
-    python scripts/analyze_construction_dependency.py docs/evaluation/geometry/stability-6.7
+    python scripts/analyze_construction_dependency.py tests/fixtures/probes/stability-6.7
 
 Đọc artifact của một lượt đo (`*-lan*.json`) và trả lời **một** câu hỏi:
 

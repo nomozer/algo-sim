@@ -3,7 +3,7 @@ audit (run axo-hybrid4-final-premerge-hardening). The merge had deleted the whol
 Adapter /3; the tests below still hold on main's route. Not restored, and why:
 - `test_mandatory_regression_5_2_oblique_or_unproven_cylinder_never_fabricates_15pi`: needs the `/1` `oblique_cylinder` fact main does not have (not added on purpose); ported as `test_hybrid4_cylinder_never_assumed_right.py`
 - `test_certified_right_cylinder_sqrt5_radius_exact_rim_and_given_dimensions`: `/1` payload without sections ⇒ converter KeyError (see above); certified right cylinder served exactly: `test_hybrid4_cylinder_never_assumed_right.py::test_control_…`, `test_curved_foundation.py`
-- `test_polyhedra_given_dimensions_and_renamed_families_adapter3_v2`: converter KeyError (no sections); renamed families covered by `test_source_gate_hardening.py`
+- `test_polyhedra_given_dimensions_and_renamed_families_adapter3_v2`: converter KeyError (no sections); renamed families covered by `test_source_gate_binding.py`
 - `test_curved_families_sphere_cut_and_renamed_cone_invariants`: sphere `plane_equation` section refused on /4 (`BRIDGE_UNSUPPORTED_CURVED`)
 """
 """Kiểm thử hồi quy toàn diện Backend cho nhiệm vụ:

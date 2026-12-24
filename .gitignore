@@ -55,11 +55,9 @@ backend/algosim.db.*.bak
 # Graphify local code-intelligence derived graph (reproducible locally)
 graphify-out/
 
-# Local pytest scratch / telemetry / JUnit XML outputs (never commit)
+# Local pytest scratch and policy state (never commit)
 backend/.tmp/
 backend/data/vacl_state/
-backend/junit*.xml
-backend/pytest_session_telemetry.json
 
 # Legacy Windows ACL-locked untracked snapshot directory (preserved on disk without takeown)
 docs/evaluation/geometry/runs/system-finalization/fixtures-hybrid-preview-v174/

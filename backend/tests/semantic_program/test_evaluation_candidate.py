@@ -227,6 +227,13 @@ def test_ma_san_pham_bao_trum_dung_cac_module_cua_route():
         assert bat_buoc in phu, f"cổng mã sản phẩm KHÔNG phủ {bat_buoc}"
 
 
+def test_chi_luoc_do_dung_chung_duoc_dem_hai_lan():
+    """Băm hệ được đo đếm lược đồ xuất ở cả hai gốc của nó; tệp khác lặp lại là lỗi quét."""
+    rel = [f.relative_to(ROOT).as_posix() for f in _freeze_module()._measured_system_files()]
+    assert sorted(p for p in rel if rel.count(p) > 1) == [
+        "frontend/src/simulations/domains/semantic/semantic_program.schema.json"] * 2
+
+
 def test_khong_quet_pycache():
     fz = _freeze_module()
     assert not any("__pycache__" in str(f) for f in fz._measured_system_files()), (

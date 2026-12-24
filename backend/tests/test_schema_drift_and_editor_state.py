@@ -32,7 +32,7 @@ from app.main import app
 from app.persistence import db as db_mod
 from app.persistence.step_edit_models import StepEditRevisionRecord, ensure_step_edit_tables
 from app.simulation import step_edit_router
-from tests.test_database_safety_closure import (
+from tests.test_database_migration_safety import (
     LEGACY_TABLES,
     _seed_populated_classroom_graph,
     _stage_alembic_workspace,

@@ -1268,34 +1268,34 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       unit similarity representative policy `UNIT_SIMILARITY_REPRESENTATIVE` for unitless similarity-determined
 #       `SIMULATE_ONLY` solids (§17), explicit geometric construction of derived polygon center `O` without
 #       `LAYOUT_DERIVED` (§19), and missing-data `route-d-clarification/1` surfacing across parser & SLM refusals
-#       (§6.G); `150:route-d` rows MISS (`tests/geometry/test_v13_similarity_and_provenance.py`).
+#       (§6.G); `150:route-d` rows MISS (`tests/geometry/test_unit_similarity_and_center_provenance.py`).
 # 152 — 2026-11-21 (axo-hybrid-local-model1-finalization-test-consolidation, T3 gate fix): tighten `_VAT_MO_PHONG` to
 #       role-verified segment terms only so calling diagonals edges returns `REFUSED` (`test_route_d_student_language`),
 #       and restore clause-level `cent` GBNF rule emission in `local-slm-extractor/6` when `c_segs` is empty
-#       (`test_slm_v9_language_closure_and_security`); `151:route-d` rows MISS.
+#       (`test_slm_normalizer_composition_and_security`); `151:route-d` rows MISS.
 # 153 — 2026-11-21 (local-model1-recovery-offline-vision): local domain and source-role parsing,
 #       underdetermined-prism clarification, and OCR/document source provenance changed.
 # 154 — 2026-11-21 (local-model1-recovery-offline-vision, takeover): "⟂" (U+27C2) is read as "⊥" by
 #       `normalize_problem_text`; the Source Gate closed grammar reads "trong đó" as a data lead, a sentence opening with a
 #       request for a quantity of the solid itself ("Tính thể tích khối chóp … biết / có …") and a locative solid after the
 #       asked object. A sentence that bound no role before may now bind one ⇒ `153:route-d` rows MISS
-#       (`tests/geometry/test_model1_residual_phrasings.py::test_v14_cache_policy_isolates_cache_153_rows`).
+#       (`tests/geometry/test_model1_phrase_families.py::test_v14_cache_policy_isolates_cache_153_rows`).
 # 155 — 2026-11-21 (grounded-geometry-language-recovery): `slm-verified-normalizer` composition rules `VN12`–`VN17`
 #       (pairwise perpendicular edges from a vertex / three right angles, one segment with length and perpendicularity,
 #       named altitude, ordered list-value alignment, prism height form, bare drawing request, question-first sentence
 #       reordered premises-first) and the Source Gate reading "không đôi một / cùng … vuông góc" as a negation. A
 #       `154:route-d` row may hold a scene served from a negated pairwise perpendicularity ⇒ MISS
-#       (`tests/geometry/test_model1_residual_phrasings.py::test_v15_cache_policy_isolates_cache_154_rows`).
+#       (`tests/geometry/test_model1_phrase_families.py::test_v15_cache_policy_isolates_cache_154_rows`).
 # 156 — 2026-11-21 (semantic-grounding-slm-recovery): two-layer semantic rewrite safety checks against original source
 #       spans, deferring incomplete non-base `perpendicular_line_plane` checks in `engine._mot_buoc` (B18), reading bare
 #       prism height + 3-vertex unnamed right prism base (E02), polite `"Hãy cho biết …"` questions (G08), exam header
 #       prefixes (`"Đề bài: / Yêu cầu:"`), and `local-slm-extractor/6` dense clause splitting / carrier grammar / 3-pair
-#       closure ⇒ MISS (`tests/geometry/test_model1_residual_phrasings.py::test_cache_156_policy_isolates_cache_155_rows`).
+#       closure ⇒ MISS (`tests/geometry/test_model1_phrase_families.py::test_cache_156_policy_isolates_cache_155_rows`).
 # 157 — 2026-11-21 (semantic-grounding-slm-recovery, T3 alignment): restore 4 Source Gate (`registry.py`) invariants:
 #       remove imperative `đừng/chớ` from `_KHONG_KHANG_DINH` so `_LOAI_TRU_YEU_CAU` returns `NEGATED_CLAUSE`; scope
 #       `liệu` in `_HOI_QUAN_HE` with `(?![^,;:?]*\?)` so endswith(`?`) remains load-bearing; check `ambiguous_base`
 #       before `SOURCE_OBJECT_MISMATCH` in `_kiem_mat_chung`; move `"trong không gian,"` lead strip from `_GIAN_DAN`
-#       into `_kiem_vung_tien_de` ⇒ MISS (`tests/geometry/test_model1_residual_phrasings.py::test_cache_157_policy_isolates_cache_156_rows`).
+#       into `_kiem_vung_tien_de` ⇒ MISS (`tests/geometry/test_model1_phrase_families.py::test_cache_157_policy_isolates_cache_156_rows`).
 # 158 — 2026-11-21 (model1-integration-readiness, routing integrity): `local_geometry_parser.py` reads "Độ dài XY = v"
 #       as a premise (the length-goal rule no longer fires on an assignment) and the pairwise-perpendicular synonym
 #       "… vuông góc (với nhau) từng đôi (một)"; texts the SLM served are now served by the parser ⇒ the extraction
@@ -1305,7 +1305,7 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       `runtime_identity` (P1), add sanitized wire diagnostics in `typed_fact_next_extraction.py` (P2), generalize
 #       cube-from-diagonal derivation in Planner/Kernel (P3), and complete `/api/analyze` dynamic construction hook
 #       with unified unit `'1'` handling (P4, dormant default off); row `158:route-d` MISS
-#       (`tests/geometry/test_coordinated_integration_contracts.py`, `tests/geometry/test_cube_from_diagonal.py`).
+#       (`tests/geometry/test_dynamic_cache_identity_and_plan_attachment.py`, `tests/geometry/test_cube_from_diagonal.py`).
 # 160 — 2026-11-28 (local-first-cutover-acceptance, owner decision): verified normalizer v3 reads elliptical classroom
 #       forms and the scope gate reads through whitespace / a bare cube (Model 1 semantic fingerprint changes);
 #       construction learner names replace ids ending in a prime (`construction-scene3d-bridge/3`); row `159:route-d`

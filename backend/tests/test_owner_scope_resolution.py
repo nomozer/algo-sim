@@ -25,16 +25,16 @@ from app.persistence.step_edit_models import (
 from app.simulation import step_edit_router
 from tests.conftest_classroom import api, new_client, register  # noqa: F401
 from tests.step_edit_auth_helper import step_editor_auth_headers
-from tests.test_database_safety_closure import (
+from tests.test_database_migration_safety import (
     LEGACY_TABLES,
     _seed_populated_classroom_graph,
     _stage_alembic_workspace,
     _table_digest,
 )
 from tests.test_postgres_integration import pg_container  # noqa: F401
-from tests.test_pre_merge_release_acceptance import _load_sample
+from tests.test_schema_drift_and_editor_state import _load_sample
 from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
-from tests.test_pre_merge_risk_closure import (
+from tests.test_schema_stamp_and_semantic_identity import (
     _assert_scene_identity_invariants,
     _run_alembic,
     _run_preflight,

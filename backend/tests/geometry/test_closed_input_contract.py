@@ -12,7 +12,7 @@ from app.simulation.geometry_functions import TuChoi
 from app.simulation.geometry_functions import typed_fact_next as T
 from app.simulation.geometry_functions import typed_fact_next_bridge as B
 import scope_field_census as C
-import test_scope_census_closure as F
+import test_scope_census as F
 
 OUT = F.RUN / 'closed-input-contract'
 POLICY = json.loads((OUT / 'allowed-fields.json').read_text(encoding='utf-8'))
@@ -109,7 +109,7 @@ def legacy_m():
 
 
 # CIC-D1 amendment (cic-d1-contract-recovery/n2-amendment.md): the in-target `solid_id`/`solid` forms violate the locked
-# V2 target grammar; their ownership coverage moved to test_cic_d1_locked_contract.py (N2 v2), inputs kept in cases.json.
+# V2 target grammar; their ownership coverage moved to test_locked_target_grammar.py (N2 v2), inputs kept in cases.json.
 @pytest.mark.parametrize('scope', ['goal'])
 @pytest.mark.parametrize('qualified', [False,True])
 def test_legacy_constructed_ownership_precedes_capability(scope, qualified):

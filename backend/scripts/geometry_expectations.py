@@ -3,10 +3,10 @@
 
     from geometry_expectations import nap, khop_dung, khop_kiem
 
-Trước pha này kỳ vọng nằm ngay trong `measure_geometry_stability.BAI`, tức
+Trước pha này kỳ vọng nằm ngay trong mã bộ đo, tức
 **người viết bộ đo sửa được thước ngay trong lượt đang đo**, và không ai tra
 ngược được kỳ vọng đã đổi lúc nào. Nay chúng nằm ở
-`docs/evaluation/geometry/expectations/*.json`, có lịch sử Git, có `ly_do` cho
+`backend/tests/fixtures/probes/expectations/*.json`, có lịch sử Git, có `ly_do` cho
 từng nghĩa vụ, và có khai báo ai là người phán.
 
 ─── HAI TẬP RỜI NHAU, VÀ VÌ SAO GỘP CHÚNG LÀ MỘT LỖI ĐO ───────────────────

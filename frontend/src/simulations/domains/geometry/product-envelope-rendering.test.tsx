@@ -191,8 +191,8 @@ describe("đáp số giữ nguyên dạng chính xác", () => {
   /* ⚠️ ĐÍNH CHÍNH MỘT CON SỐ CỦA WAVE TRƯỚC — 11 → 12.
      `THESIS_FINAL_ACCEPTANCE_EXECUTION` và hai chương ghi *"11/11 đại lượng"*.
      Artifact nói **12** (p1 ba · p2 một · p3 hai · p4 hai · p5 hai · p6 một ·
-     p7 một), và bộ đối chiếu `doi_chieu_ket_qua_cuoi.py` vốn đã chấm `12/12`
-     mà không ai đối chiếu lại con số kể ra bằng chữ. Test này neo nó vào
+     p7 một), và bộ đối chiếu của lượt đo ấy vốn đã chấm `12/12` mà không ai
+     đối chiếu lại con số kể ra bằng chữ. Test này neo nó vào
      ARTIFACT để nó không trôi lần nữa. */
   it("12 đại lượng — khớp bản chấm đã đính chính của lượt đo", () => {
     const tat_ca = DUONG.flatMap((f) => f.expected_exact_display).sort();

@@ -1,21 +1,13 @@
 # -*- coding: utf-8 -*-
-"""WAVE 3 — bảng manh mối phải PHỦ tập đề, và oracle phải BẤT BIẾN THANG.
+"""Bảng manh mối của cổng phạm vi phải PHỦ tập đề.
 
-Hai lỗi do lượt xác nhận POSTFIX_V1 chỉ ra, cả hai đều ở phía hệ/bộ đo.
+`hp_a03_007` từng chết ở cổng phạm vi **2/2 lượt**. Đề nói *"Chứng minh MPNQ là
+**hình bình hành**"* — không có chữ "song song" nào — nên bảng manh mối không
+tới được nghĩa vụ `parallel`, `co_duong_thuc_thi` trả False, và cổng chặn. Trớ
+trêu: chính bài ấy đã mang `phep_chuyen` ghi rõ
+`parallelogram(M,P,N,Q) ⇒ MP ∥ NQ và PN ∥ MQ`.
 
-① `hp_a03_007` chết ở cổng phạm vi **2/2 lượt**. Đề nói *"Chứng minh MPNQ là
-   **hình bình hành**"* — không có chữ "song song" nào — nên bảng manh mối
-   không tới được nghĩa vụ `parallel`, `co_duong_thuc_thi` trả False, và cổng
-   chặn. Trớ trêu: chính bài ấy đã mang `phep_chuyen` ghi rõ
-   `parallelogram(M,P,N,Q) ⇒ MP ∥ NQ và PN ∥ MQ`. **Bộ đo biết phép tương
-   đương, còn cổng thì không.**
-
-② `hp_a11_027-lan2` bị chấm *"hệ nhận một diễn giải SAI"* — cáo buộc nặng
-   nhất có thể. Đọc trạng thái cuối thì chương trình ĐÚNG: nó chọn thang
-   `a = 25` (thang nhỏ nhất làm cả `a` lẫn `3a/5` nguyên), và `12/25 = 12/25`.
-   Đề để `a` TỰ DO; `a = 1` là quy ước sống trong `phep_chuyen` của bộ đo.
-
-─── VÌ SAO TEST ① DẪN TỪ POOL, KHÔNG CHÉP TAY ────────────────────────────
+─── VÌ SAO DẪN TỪ POOL, KHÔNG CHÉP TAY ───────────────────────────────────
 
 Một danh sách manh mối viết tay sẽ lệch khỏi tập đề đúng ở bài tiếp theo.
 Test dưới quét **mọi bài `accepted` của pool** và đòi manh mối tới được đúng
@@ -88,83 +80,3 @@ def test_tu_vung_MOI_khong_keo_de_TIN_HOC_sang_hinh_hoc(de):
 def test_moi_khoa_manh_moi_deu_co_CHECKER():
     """Thêm manh mối cho nghĩa vụ không có checker là MỞ NĂNG LỰC lén."""
     assert set(_MANH_MOI_NGHIA_VU) <= set(GEOMETRY_CHECKERS)
-
-
-# ══ ② ORACLE BẤT BIẾN THANG ══════════════════════════════════════════════
-def _dev():
-    import importlib.util
-    import sys
-    if "_devrun" in sys.modules:
-        return sys.modules["_devrun"]
-    d = ROOT / "backend" / "scripts" / "run_geometry_dev_evaluation.py"
-    spec = importlib.util.spec_from_file_location("_devrun", d)
-    m = importlib.util.module_from_spec(spec)
-    sys.modules["_devrun"] = m
-    spec.loader.exec_module(m)
-    return m
-
-
-def _bo(kind: str, container: str, witness: str, fact_id: str, gt: str):
-    from app.simulation.semantic_program.obligations import Obligation
-    from app.simulation.semantic_program.request_contract import (
-        InputFact, RequestContract,
-    )
-    return RequestContract(
-        obligations=(Obligation(kind=kind, container=container,
-                                params={"witness": witness}),),
-        input_facts=(InputFact(fact_id=fact_id, label=fact_id, values=[gt]),))
-
-
-def _hien_truong(thang: int) -> dict:
-    """Đúng hình của `hp_a11_027` ở một thang bất kỳ: tam giác SAB vuông tại
-    S với AB = thang, SA = 3·thang/5 ⇒ d(S,(ABC)) = 12·thang/25."""
-    from fractions import Fraction as F
-    from app.simulation.geometry.exact import Plane3, Vec3
-    V = Vec3.of
-    s = F(thang, 25)
-    return {"A": V(-9 * s, 0, 0), "B": V(16 * s, 0, 0), "S": V(0, 0, 12 * s),
-            "ABC": Plane3(V(0, 0, 0), V(0, 0, 1)),
-            "kq": 12 * s}
-
-
-@pytest.mark.parametrize("thang", [25, 50, 5])
-def test_thang_KHAC_a1_van_duoc_cham_DUNG(thang):
-    """Đề để `a` tự do, prompt bảo mô hình tự chọn hệ trục — nên nó cũng tự
-    chọn thang. So giá trị tuyệt đối là chấm *mô hình có tình cờ chọn a = 1
-    không*, không chấm hình học."""
-    DEV = _dev()
-    case = {"oracle_result": {"distance": "12/25"}}
-    hd = _bo("distance", "ABC", "kq", "ab_length", "a")
-    r = DEV.cham_oracle(case, hd, _hien_truong(thang))
-    assert r["verdict"] == "PASS", r
-
-
-def test_thang_a1_van_dung_nhu_cu():
-    DEV = _dev()
-    from fractions import Fraction as F
-    case = {"oracle_result": {"distance": "12/25"}}
-    hd = _bo("distance", "ABC", "kq", "ab_length", "a")
-    fm = _hien_truong(25)
-    fm["kq"] = F(12, 25) * 1          # thang a = 1 ⇒ giá trị đúng bằng đáp án
-    fm |= {k: v for k, v in _hien_truong(1).items() if k != "kq"}
-    assert DEV.cham_oracle(case, hd, fm)["verdict"] == "PASS"
-
-
-def test_SAI_THAT_van_bi_bat():
-    """Phép chuẩn hoá thang KHÔNG được nuốt một kết quả sai thật."""
-    DEV = _dev()
-    case = {"oracle_result": {"distance": "12/25"}}
-    hd = _bo("distance", "ABC", "kq", "ab_length", "a")
-    fm = _hien_truong(25)
-    fm["kq"] = 13                      # sai, không phải chuyện thang
-    assert DEV.cham_oracle(case, hd, fm)["verdict"] == "FAIL"
-
-
-def test_KHONG_suy_duoc_thang_thi_UNGRADED_khong_phai_FAIL():
-    """Không chấm được ≠ sai. Gộp hai cái là biến giới hạn của bộ đo thành
-    cáo buộc về mô hình — đã xảy ra ba lần trong dự án này."""
-    DEV = _dev()
-    case = {"oracle_result": {"distance": "12/25"}}
-    hd = _bo("distance", "ABC", "kq", "khong_ro", "a")   # fact_id không nêu đoạn
-    fm = _hien_truong(25)
-    assert DEV.cham_oracle(case, hd, fm)["verdict"] == "UNGRADED"

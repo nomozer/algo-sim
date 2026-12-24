@@ -35,8 +35,8 @@ MỘT miền (hình học không gian); miền Tin học đã gỡ hẳn (/13: n
 nghĩa vụ và schema `analyze` riêng của nó không còn). Các dấu hiệu lập trình bên
 dưới vẫn giữ — chúng là bằng chứng một đề KHÔNG phải bài hình học.
 
-Đường đo (`run_geometry_dev_evaluation.py`) **không dùng** bộ nhận miền — nó
-truyền `domain` thẳng. Phép đo không được phụ thuộc vào một suy đoán.
+Đường đo **không dùng** bộ nhận miền — nó truyền `domain` thẳng. Phép đo không
+được phụ thuộc vào một suy đoán.
 """
 from __future__ import annotations
 

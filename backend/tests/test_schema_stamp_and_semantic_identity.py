@@ -17,14 +17,14 @@ from app.ai.step_edit_route import DEFAULT_SCENE3D_HOOKS
 from app.persistence.db import Base
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
 from app.simulation.geometry_functions.step_editor import StepEditRefusal, execute_step_edit
-from tests.test_database_safety_closure import (
+from tests.test_database_migration_safety import (
     LEGACY_TABLES,
     _seed_populated_classroom_graph,
     _stage_alembic_workspace,
     _table_digest,
 )
 from tests.test_postgres_integration import pg_container  # noqa: F401
-from tests.test_pre_merge_release_acceptance import _fcross, _fdot, _fnorm_sq, _fsub, _fvec, _load_sample
+from tests.test_schema_drift_and_editor_state import _fcross, _fdot, _fnorm_sq, _fsub, _fvec, _load_sample
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 

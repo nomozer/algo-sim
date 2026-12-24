@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-import test_scope_census_closure as F
+import test_scope_census as F
 
 PENDING = json.loads((F.RUN / 'closed-input-contract/source-grammar-adjudication/pending-source-grammar-controls.json')
                      .read_text(encoding='utf-8'))

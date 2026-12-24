@@ -9,8 +9,8 @@ import pytest
 from app.simulation.geometry_functions import typed_fact_next as T
 from app.simulation.geometry_functions import typed_fact_next_bridge as B
 from app.ai.adapter4_route import run_typed_fact_next_v2_route
-import test_scope_census_closure as F
-import test_cic_d1_locked_contract as D
+import test_scope_census as F
+import test_locked_target_grammar as D
 import test_closed_input_contract as C
 
 OUT = D.D1 / 'target-grammar-identity-recovery'

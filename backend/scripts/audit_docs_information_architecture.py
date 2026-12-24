@@ -463,9 +463,9 @@ _HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset()
 
 _HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset()
 
-# Trần kích thước / số lượng tệp dưới `docs/` (nền sau tách `docs/research/` = 143 tệp trên đĩa / 2,660,640 B gồm 97 tracked + 46 tệp khóa ACL Windows, +12 tệp / ~440 KiB headroom)
-_HYGIENE_MAX_DOCS_FILES: int = 155
-_HYGIENE_MAX_DOCS_BYTES: int = 3_100_000
+# Trần của `docs/`: 113 tệp trên đĩa / 2,459,667 B (67 tracked + 46 tệp khóa ACL Windows), chừa 12 tệp / ~440 KB.
+_HYGIENE_MAX_DOCS_FILES: int = 125
+_HYGIENE_MAX_DOCS_BYTES: int = 2_900_000
 
 
 def audit_docs_hygiene(
@@ -646,7 +646,6 @@ _DECOUPLING_ALLOWED_PREFIXES: tuple[str, ...] = (
     "docs/evaluation/geometry/holdout",
     "docs/evaluation/geometry/HOLDOUT_PROTOCOL.md",
     "docs/evaluation/geometry/runs/hybrid-independent-h1",
-    "docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-provenance-repair",
 )
 
 _DECOUPLING_SKIP_FILES: frozenset[str] = frozenset(

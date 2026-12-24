@@ -1,4 +1,4 @@
-"""AXO HYBRID /13 tests for §17 Unit Similarity and §19 Polygon Center & Point O Provenance."""
+"""Unit-similarity solids drawn without sizes, and where a polygon centre or an unnamed point O comes from."""
 from __future__ import annotations
 
 import pytest
@@ -64,19 +64,21 @@ def test_similarity_serves_1dof_simulate_only_with_representative_policy(text: s
 
 
 @pytest.mark.parametrize(
-    "text",
+    "text,code",
     [
-        "Vẽ hình lập phương ABCD.A'B'C'D' và tính thể tích khối lập phương đó.",
-        "Cho tứ diện đều ABCD. Tính khoảng cách từ A đến mặt phẳng (BCD).",
-        "Cho hình chóp tứ giác đều S.ABCD có các cạnh bằng nhau. Tính diện tích toàn phần.",
-        "Cho hình lập phương ABCD.A'B'C'D'. Tính diện tích một mặt.",
-        "Hãy mô phỏng hình chóp S.ABCD có đáy ABCD là hình vuông và SA vuông góc với đáy.",
-        "Mô phỏng hình lăng trụ đứng ABC.A'B'C' có đáy là tam giác đều.",
-        "Cho hình chóp S.ABC có đáy là tam giác vuông tại B và SA vuông góc với (ABC). Hãy vẽ hình.",
-        "Mô phỏng hình chóp tứ giác đều S.ABCD có các cạnh bên bằng nhau.",
+        ("Vẽ hình lập phương ABCD.A'B'C'D' và tính thể tích khối lập phương đó.", "MISSING_DIMENSION"),
+        ("Cho tứ diện đều ABCD. Tính khoảng cách từ A đến mặt phẳng (BCD).", "MISSING_DIMENSION"),
+        ("Cho hình chóp tứ giác đều S.ABCD có các cạnh bằng nhau. Tính diện tích toàn phần.", None),
+        ("Cho hình lập phương ABCD.A'B'C'D'. Tính diện tích một mặt.", None),
+        ("Hãy mô phỏng hình chóp S.ABCD có đáy ABCD là hình vuông và SA vuông góc với đáy.", "AMBIGUOUS_FACT"),
+        ("Mô phỏng hình lăng trụ đứng ABC.A'B'C' có đáy là tam giác đều.", "AMBIGUOUS_FACT"),
+        ("Cho hình chóp S.ABC có đáy là tam giác vuông tại B và SA vuông góc với (ABC). Hãy vẽ hình.", "MISSING_DIMENSION"),
+        ("Mô phỏng hình chóp tứ giác đều S.ABCD có các cạnh bên bằng nhau.", None),
     ],
 )
-def test_similarity_refuses_metric_queries_and_multi_dof_solids(text: str, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_similarity_refuses_metric_queries_and_multi_dof_solids(
+    text: str, code: str | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
 
     out_on = route_text_input(text, allow_live_ai=False)
@@ -90,6 +92,7 @@ def test_similarity_refuses_metric_queries_and_multi_dof_solids(text: str, monke
     assert out.status == "REFUSED", (text, out.response)
     rd = out.response["route_d"]
     assert rd.get("scale_policy") is None
+    assert code is None or rd["refusal"]["code"] == code, rd["refusal"]
 
 
 def test_similarity_unitless_tetrahedron_slm_lowering() -> None:

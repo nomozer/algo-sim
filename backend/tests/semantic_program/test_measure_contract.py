@@ -158,25 +158,6 @@ def test_the_hinh_hoc_mang_kieu_toan_hang():
 # (/13) `test_the_TIN_HOC_khong_mang_bang_phep_do` đã gỡ cùng thẻ Tin học (bản đầy đủ của `grammar_card`).
 
 
-def test_bang_chung_offline_replay_con_nguyen_trong_the():
-    """§11 — mỗi `CAN_NGAN` phải chỉ được ra một chuỗi CÓ THẬT trong thẻ.
-
-    Không có test này thì báo cáo replay là lời tự khen: sửa thẻ làm mất
-    `through:danh sách TÊN` thì script lặng lẽ hạ cấp và con số 22 tụt, nhưng
-    không ai chạy lại nó để thấy. Ở đây thì ĐỎ.
-    """
-    import sys
-    from pathlib import Path as _P
-
-    sys.path.insert(0, str(_P(__file__).resolve().parents[2] / "scripts"))
-    from replay_contract_effect import thu_thap
-
-    d = thu_thap()
-    assert not d["thieu_bang_chung"], (
-        "thẻ mất bằng chứng mà offline replay dựa vào: "
-        f"{d['thieu_bang_chung']}")
-
-
 def test_mo_ta_nghia_KHONG_nhac_dang_bai():
     """§2 — mô hình phải chọn theo NGỮ NGHĨA, không theo từ khoá đề.
 

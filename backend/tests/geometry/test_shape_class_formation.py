@@ -403,7 +403,7 @@ def _bo_to_po_va_quan_he(payload: dict) -> dict:
 
 def _mo_ho() -> list[tuple[str, object, dict]]:
     """Tứ diện, lăng trụ tam giác, lập phương — không tô-pô hợp đồng, không quan hệ đường cao."""
-    from tests.geometry import test_source_grounding_closure as T
+    from tests.geometry import test_given_measurement_grounding as T
 
     ra = []
     t, p = W.CHOP_TAM_GIAC_TEXT, W.chop_tam_giac_payload()

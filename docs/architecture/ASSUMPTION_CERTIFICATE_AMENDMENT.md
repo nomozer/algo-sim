@@ -396,8 +396,8 @@ mặt mô hình (prompt, lược đồ, thẻ văn phạm, bảng năng lực); 
 
 ## 13. Tác động lên ma trận năng lực (ghi 2026-10-03, sau w15)
 
-Ma trận theo tầng [`geometry_capability_matrix_v2.json`](geometry_capability_matrix_v2.json)
-là kiểm kê w13 (`as_of_head` `bf5a7907`) và không bị sửa. W15 đổi các tầng sau:
+Ma trận theo tầng (`git show 7eb64efed:docs/architecture/geometry_capability_matrix_v2.json`)
+là kiểm kê w13 (`as_of_head` `bf5a7907`), nay chỉ còn trong lịch sử Git. W15 đổi các tầng sau:
 
 | Tầng | Trước w15 | Sau w15 |
 |---|---|---|

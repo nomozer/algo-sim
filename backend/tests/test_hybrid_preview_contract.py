@@ -28,7 +28,7 @@ def corpus(case_id, group='negative'):
 
 
 def proof_only():
-    """The committed derivation of `test_hybrid_safety_readiness.test_proof_only_request_without_certificate_refuses`."""
+    """The committed derivation of `test_object_binding_safety.test_proof_only_request_without_certificate_refuses`."""
     case = HOLD['H07_PROOF_GOAL_NOT_PREMISE_BUT_CHECKED']
     text = case['text']
     for fact in case['b_facts']:

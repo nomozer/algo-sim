@@ -14,7 +14,7 @@ import pytest
 from app.simulation.geometry_functions import TuChoi
 from app.simulation.geometry_functions import typed_fact_next as T
 from app.simulation.geometry_functions import typed_fact_next_bridge as B
-import test_scope_census_closure as F
+import test_scope_census as F
 
 D1 = F.RUN / 'closed-input-contract/cic-d1-contract-recovery'
 REG = json.loads((D1 / 'registration.json').read_text(encoding='utf-8'))
@@ -23,7 +23,7 @@ OBSERVED = json.loads((D1 / REG['controls_observed_at_red']).read_text(encoding=
 ROUTES = ('pl', 'a4')
 def names(cls): return [k for k, c in CASES.items() if c['class'] == cls]
 def v1(p): return {**deepcopy(p), 'schema_version': 'typed-fact-next/1'}
-def route(name, p): return F.ROUTES[name](v1(p))       # a4 relabels /1 back to /2 (test_scope_census_closure.a4)
+def route(name, p): return F.ROUTES[name](v1(p))       # a4 relabels /1 back to /2 (test_scope_census.a4)
 def answer(r): return {k: [v.get('coef'), v.get('dim'), v.get('unit')] for k, v in (r.answer_exact or {}).items()} \
     if r.status == 'SERVED' else {}
 

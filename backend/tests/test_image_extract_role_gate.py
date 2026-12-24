@@ -1,11 +1,7 @@
 # -*- coding: utf-8 -*-
-"""`POST /api/image/extract` per role (run production-runtime-default-cutover, Phase L).
+"""`POST /api/image/extract` per role: a guest needs a session, every signed-in role reaches the local-only stop.
 
-Pre-existing defect, present on `main` (`d482ae988`, main.py:1363) and WT3: `_cong_luot_thu` calls `Role(user.role)` and
-the closed signup enum `Role` has no `admin` (admins are server-owned, `manage_admin.py`), so an admin's image upload
-raises `ValueError` → HTTP 500. Not fixed here: the accounts/admin code is owned by another session; this strict xfail
-is the reproducer and turns red (XPASS) as soon as the owner's fix lands, so it cannot be forgotten.
-Correction proposal: backend/tests/fixtures/integration/production-runtime-cutover/ADMIN_IMAGE_EXTRACTION_PROPOSAL.md
+`admin` is server-owned and not a member of the signup enum `Role`; an admin upload once raised `ValueError` → HTTP 500.
 """
 from __future__ import annotations
 

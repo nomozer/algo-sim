@@ -17,8 +17,8 @@
 - Theo chuẩn ngôn ngữ: Python `snake_case`; TS/MJS `kebab-case`; component React `PascalCase`.
 - **Không đổi**: tên framework (`AGENTS.md`, `CLAUDE.md`, `package.json`, `conftest.py`), giao diện công khai, **run ID và
   schema ID đã phát hành** (`"w04-panels-probe/1"`), revision Alembic — đó là danh tính bằng chứng/lịch sử schema.
-- **Giữ tên có chủ đích**: phiên bản của dữ liệu/chính sách/chỉ số (`reliability_v2.py`,
-  `policies/curved_v3_*.json`), tên khái niệm trong mã (`test_coverage_gate_c1a.py`, `run_stability_k3.py`), mã một đề
+- **Giữ tên có chủ đích**: phiên bản của dữ liệu/chính sách/chỉ số (`reliability_v2.py`),
+  tên khái niệm trong mã (`test_coverage_gate_c1a.py`), mã một đề
   (`test_gm10_*`). Kiểm tra vô hiệu hóa `CACHE_VERSION` gom tập trung tại `backend/tests/test_cache_policy_invalidation.py`.
 - Đổi tên phần đang hoạt động bằng thay đổi riêng không đổi logic: cập nhật import, script, CI, tài liệu sống, mọi nơi gọi;
   `git grep` tham chiếu cũ còn sót; không chụp lại ảnh vì đổi tên.

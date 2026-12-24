@@ -147,39 +147,6 @@ def test_ky_vong_TU_KHAI_khong_sinh_tu_dau_ra_mo_hinh(GE, PILOT, tmp_path):
         GE.nap("pilot", thu_muc=tmp_path)
 
 
-@pytest.mark.parametrize("ten", ["measure_geometry_stability", "run_holdout_pilot"])
-def test_runner_KHONG_con_giu_ky_vong_trong_ma_nguon(ten):
-    """Hồi quy trực tiếp: kỳ vọng quay lại nằm cạnh đề là quay lại tình trạng
-    người viết bộ đo sửa được thước ngay trong lượt đang đo."""
-    src = (SCRIPTS / f"{ten}.py").read_text(encoding="utf-8")
-    # Bắt KHAI BÁO (`"nghia_vu_mong_doi": [...]`), không bắt việc GHI LẠI giá
-    # trị đã nạp vào bản ghi artifact — bản ghi phải giữ khoá ấy thì ba vòng đo
-    # trước mới còn đọc được.
-    assert '"nghia_vu_mong_doi": [' not in src, (
-        f"{ten}: kỳ vọng lại được khai trong mã — phải nằm ở expectations/*.json")
-
-
-def test_MOI_de_cua_pilot_deu_co_ky_vong_TRUOC_khi_chay():
-    """Cổng chống *"đo rồi mới soạn"*.
-
-    Thiếu kỳ vọng thì `_ky_vong_cua` nổ — nhưng nó nổ **giữa lượt live**, sau
-    khi đã tiêu call. Test này bắt cùng lỗi ấy với 0 call, ở chỗ rẻ.
-    """
-    pilot = _nap("run_holdout_pilot")
-    ge = _nap("geometry_expectations")
-    co = {c["case_id"] for c in ge.nap("pilot")["cases"]}
-    thieu = [b["id"] for b in pilot.BAI_PILOT if b["id"] not in co]
-    assert not thieu, f"đề chưa có kỳ vọng: {thieu}"
-
-
-def test_runner_KHONG_tu_dat_mac_dinh_khi_thieu_ky_vong():
-    """Thiếu ⇒ DỪNG. Chấm bằng tập rỗng thì `verification_match` tự động False
-    cho mọi lượt, và con số ấy đổ lỗi cho mô hình một thiếu sót của bộ đo."""
-    m = _nap("measure_geometry_stability")
-    with pytest.raises(KeyError, match="soạn kỳ vọng TRƯỚC khi đo"):
-        m._ky_vong_cua("de-khong-ton-tai")
-
-
 def test_bo_do_KHONG_ghi_vao_thu_muc_ky_vong():
     """Bộ đo chỉ ĐỌC kỳ vọng. Một runner ghi được vào đó là một runner sửa được
     thước sau khi thấy số."""

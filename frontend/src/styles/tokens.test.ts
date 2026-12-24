@@ -352,7 +352,7 @@ describe("tương phản chữ — WCAG AA 4.5:1", () => {
        chuyển sang `--primary-active`. Dòng này ở lại vì luật vẫn đúng: một
        đoạn chữ `--primary` đặt MỚI lên thẻ `--canvas-soft` sẽ lại trượt.
        (Nợ `--accent-orange` & `--accent-green` trong global.css đã trả hết
-       bằng `--accent-orange-deep` và `--accent-green-deep` ở frontend-readiness-closure.) */
+       bằng `--accent-orange-deep` và `--accent-green-deep` ở `seo-and-accessibility.test.tsx`.) */
     "--primary@--canvas-soft": 4.19,
   };
 

@@ -168,7 +168,7 @@ def _p01_voi_quan_he(bien_the: str, de_im_lang: bool = False):
     _t, ct = W.lang_tru_tam_giac()
     raw = W.chuong_trinh(ct)
     if de_im_lang:   # W15: cùng payload, đề KHÔNG nói "đứng" — chỉ hợp đồng còn AD ⊥ (ABC)
-        from tests.geometry import test_source_grounding_closure as T
+        from tests.geometry import test_given_measurement_grounding as T
 
         ct = W.hop_dong(T.PRISM_TEXT.replace("lăng trụ đứng", "lăng trụ"), T._prism_payload())
     rels = []
@@ -273,7 +273,7 @@ def test_yeu_cau_san_pham_khong_bat_duoc_bypass(monkeypatch, tmp_path):
 # ── GUARD: không từ chối oan (xanh hôm nay, phải xanh sau cổng) ─────────────
 
 def test_chuyen_dong_cung_khong_doi_dap_so():
-    from tests.geometry import test_source_grounding_closure as T
+    from tests.geometry import test_given_measurement_grounding as T
 
     ct = T._contract(T.PRISM_TEXT, T._prism_payload())
 

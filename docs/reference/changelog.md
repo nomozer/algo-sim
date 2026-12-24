@@ -2,6 +2,11 @@
 
 Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`../evaluation/results.md`](../evaluation/results.md); candidate verification identities live in [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).
 
+## Repository and Test Cleanup (`2026-12-24`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Removed:** 16 superseded audit files of the photo-problem runs, the unused capability matrix, the pilot, scorer and telemetry scripts that nothing calls, their tests, and fixtures that no test or script reads. All of it stays in Git history (`7eb64efed`).
+- **Test files are named by what they check:** 56 backend and 13 frontend files lost their campaign names. The tests inside are unchanged.
+
 ## Final Cleanup (`2026-12-24`, `HEAD 7eb64efed`, `CACHE_VERSION = 185`, unpushed / unfrozen)
 
 - **Construction steps:** the planner can move a point along a parallel, so every distance in the known list now shows where the foot of the perpendicular is, also for `d(SC, BD)`, `d(AB, SC)`, parallel planes of a cube and trapezoid bases. Solids, edges and planes keep the names of the problem. A figure that uses almost every letter gets numbered names, and an object that two plans share is drawn once. A perpendicular that follows from symmetry says so.

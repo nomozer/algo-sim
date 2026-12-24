@@ -1,21 +1,11 @@
 # -*- coding: utf-8 -*-
-"""WAVE 2 — cổng phạm vi có HAI vế, và bộ chấm mệnh đề phải hỏi checker.
+"""Cổng phạm vi có HAI vế.
 
-Canary V2 (2026-08-29, live) để lộ hai lỗi mà test tất định của wave 1 không
-bắt được, vì chúng dừng ở `detect_domain`:
-
-① Bài A10 (góc đường–mặt) chết ở **vế thứ hai** của cổng phạm vi,
-   `GATE_NOT_SIMULATION_SUITABLE`. Wave 1 chỉ miễn vế `domain_scope`.
-   Cùng một bệnh: `REQUIRES_SIMULATION` = {INTERACTIVE_MODEL,
-   INTERACTIVE_ARTIFACT, MEANINGFUL_TRACE} — không nhãn nào cho một bài hình
-   học tĩnh, nên phán quyết của mô hình KHÔNG mang thông tin. Chỉ lộ ở A10
-   chứ không ở A09: cùng dạng đề, mô hình khai hai nhãn khác nhau.
-
-② Bộ chấm DEV tìm một giá trị `True` trong `final_memory` cho nghĩa vụ MỆNH
-   ĐỀ. Sai hợp đồng: mệnh đề được chứng minh bằng **checker phía server**,
-   quy ước `None` ⇒ thoả, và `final_memory` chỉ chứa `Vec3`/`Line3`/`Plane3`.
-   Bài `w1-phay` bị chấm sai trong khi nó đã `served` với
-   `verification_match = True` — lỗi của bộ đo, nghiêng đúng chiều nguy hiểm.
+Bài A10 (góc đường–mặt) từng chết ở **vế thứ hai** của cổng phạm vi,
+`GATE_NOT_SIMULATION_SUITABLE`, vì chỉ vế `domain_scope` được miễn.
+`REQUIRES_SIMULATION` = {INTERACTIVE_MODEL, INTERACTIVE_ARTIFACT,
+MEANINGFUL_TRACE} không có nhãn nào cho một bài hình học tĩnh, nên phán quyết
+của mô hình KHÔNG mang thông tin.
 
 ─── LUẬT MIỄN LÀ LUẬT DƯƠNG ──────────────────────────────────────────────
 
@@ -157,68 +147,3 @@ def test_khong_manh_moi_thi_KHONG_mien():
                                  DOMAIN_HINH_HOC)
     assert not co_duong_thuc_thi(
         "Cho hình chóp S.ABC. Tính thể tích.", DOMAIN_NGOAI_PHAM_VI)
-
-
-# ══ BỘ CHẤM MỆNH ĐỀ: HỎI CHECKER, KHÔNG TÌM `True` ═══════════════════════
-def _hd(kind: str, container: str, witness: str):
-    from app.simulation.semantic_program.obligations import Obligation
-    from app.simulation.semantic_program.request_contract import RequestContract
-    return RequestContract(
-        obligations=(Obligation(kind=kind, container=container,
-                                params={"witness": witness}),))
-
-
-def _cube(canh: int = 2) -> dict:
-    from app.simulation.geometry.exact import Line3, Vec3
-    V = Vec3.of
-    p = {"A": V(0, 0, 0), "B": V(canh, 0, 0), "C": V(canh, canh, 0),
-         "D": V(0, canh, 0)}
-    p |= {f"{k}'": V(v.x, v.y, canh) for k, v in list(p.items())}
-    p["AC"] = Line3.through(p["A"], p["C"])
-    p["B'D'"] = Line3.through(p["B'"], p["D'"])
-    p["AB"] = Line3.through(p["A"], p["B"])
-    return p
-
-
-def _mgs():
-    """Nạp bộ đo một lần, dùng chung cho ba ca."""
-    import importlib.util
-    import sys
-    from pathlib import Path
-    if "_mgs" in sys.modules:
-        return sys.modules["_mgs"]
-    d = Path(__file__).resolve().parents[2] / "scripts" / "measure_geometry_stability.py"
-    spec = importlib.util.spec_from_file_location("_mgs", d)
-    m = importlib.util.module_from_spec(spec)
-    sys.modules["_mgs"] = m
-    spec.loader.exec_module(m)
-    return m
-
-
-def test_predicate_THOA_thi_True():
-    M = _mgs()
-    fm = _cube()
-    dat, vi_sao = M.cham_predicate(fm, _hd("perpendicular", "AC", "B'D'"),
-                                   "perpendicular")
-    assert dat is True, vi_sao
-    # `final_memory` KHÔNG chứa một `True` nào — đó là toàn bộ lý do bản cũ sai.
-    assert not any(v is True for v in fm.values())
-
-
-def test_predicate_VI_PHAM_thi_False():
-    M = _mgs()
-    fm = _cube()
-    dat, vi_sao = M.cham_predicate(fm, _hd("perpendicular", "AC", "AB"),
-                                   "perpendicular")
-    assert dat is False, vi_sao
-
-
-def test_predicate_HOP_DONG_khong_khai_thi_None_khong_phai_False():
-    """Không chấm được ≠ sai. Gộp hai cái là ghi một lượt không đo được thành
-    một lượt mô hình hỏng."""
-    M = _mgs()
-    dat, _ = M.cham_predicate(_cube(), _hd("parallel", "AC", "B'D'"),
-                              "perpendicular")
-    assert dat is None
-    dat2, _ = M.cham_predicate(_cube(), None, "perpendicular")
-    assert dat2 is None

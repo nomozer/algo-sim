@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
-"""DOCS_INFORMATION_ARCHITECTURE_AND_HANDOFF_HARDENING Test Suite.
+"""Cổng cấu trúc tài liệu.
 
-Kiểm tra 22 bất biến và 14 kịch bản fault injection (F1–F14) theo Mục 18 và 19 của đặc tả:
-- 22 Invariants: ownership, links, code index, status ledger, evidence index, acyclic correction chains,
-  single next action, stable/mutable separation, handoff line limit, secret scan, test reconciliation.
-- 14 Fault Injections: F1–F14 với kiểm chứng phát hiện lỗi và hoàn nguyên toàn vẹn.
+- `test_inv_*`: bất biến của cây `docs/` — chủ sở hữu, link, issue, một việc kế tiếp, tách luật bền
+  với trạng thái sống, dữ liệu nghiên cứu đã niêm phong, quét bí mật, gốc `docs/` đóng.
+- `test_fi_*`: tiêm lỗi để chứng minh cổng bắt được, rồi hoàn nguyên.
 """
 from __future__ import annotations
 
@@ -15,9 +14,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
-
-import pytest
 
 GOC = Path(__file__).resolve().parents[2]
 REPO = GOC.parent
@@ -29,7 +25,7 @@ import audit_docs_information_architecture as A  # noqa: E402
 
 
 # ==============================================================================
-# SECTION 1: 22 INVARIANTS
+# BẤT BIẾN
 # ==============================================================================
 
 def test_inv_01_ownership_matrix_complete_and_valid():
@@ -140,8 +136,11 @@ def test_inv_18_claim_bearing_artifacts_unmutated():
     diff_cmd = subprocess.run(
         [
             "git", "diff", "--name-only", "HEAD", "--",
-            "docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-provenance-repair/",
-            ":(exclude)docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-provenance-repair/report.md",
+            "docs/evaluation/geometry/HOLDOUT_PROTOCOL.md",
+            "docs/evaluation/geometry/holdout/",
+            "docs/evaluation/geometry/runs/hybrid-independent-h1/",
+            "docs/evaluation/semantic-benchmark/sealed/",
+            "docs/evaluation/semantic-benchmark/results/",
         ],
         cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
@@ -276,70 +275,8 @@ def test_inv_24_navigation_hubs_links_resolve():
 
 
 # ==============================================================================
-# SECTION 2: 16 RED-BEFORE / GREEN-AFTER FAULT INJECTIONS (R8)
+# TIÊM LỖI
 # ==============================================================================
-
-def test_fi_01_hardcoded_pass_rejected():
-    """FI-01: Hardcode PASS khi pytest exit code khác 0 phải bị collector từ chối."""
-    import collect_docs_telemetry_evidence as C
-
-    res = C.collect_final_decision({"exit_code_zero": False, "links_valid": True})
-    assert res["all_predicates_satisfied"] is False
-    assert res["verdict"] != "PASS"
-
-
-def test_fi_02_missing_junit_xml_rejected(tmp_path: Path):
-    """FI-02: Thiếu JUnit/XML evidence phải bị `collect_junit_identity` từ chối."""
-    import collect_docs_telemetry_evidence as C
-
-    fake_path = tmp_path / "_non_existent_junit.xml"
-    res = C.collect_junit_identity(fake_path)
-    assert res["exists"] is False
-    assert res["verdict"] == "FAIL"
-
-
-def test_fi_03_unbalanced_outcomes_rejected():
-    """FI-03: selected không cân bằng outcome phải bị `evaluate_telemetry_arithmetic` từ chối."""
-    import collect_docs_telemetry_evidence as C
-
-    res = C.evaluate_telemetry_arithmetic({
-        "initial_collected": 5985,
-        "selected": 5984,
-        "deselected": 1,
-        "passed": 5984,
-        "skipped": 1,
-        "failed": 0,
-        "errors": 0,
-    })
-    assert res["execution_balanced"] is False
-    assert res["arithmetic_result"] == "INVALID"
-
-
-def test_fi_04_conflated_skipped_deselected_rejected():
-    """FI-04: Gộp skipped với deselected khiến collection mất cân bằng phải bị từ chối."""
-    import collect_docs_telemetry_evidence as C
-
-    res = C.evaluate_telemetry_arithmetic({
-        "initial_collected": 5985,
-        "selected": 5984,
-        "deselected": 0,
-        "passed": 5983,
-        "skipped": 1,
-        "failed": 0,
-        "errors": 0,
-    })
-    assert res["collection_balanced"] is False
-    assert res["arithmetic_result"] == "INVALID"
-
-
-def test_fi_05_skipped_injection_rejected():
-    """FI-05: Fault injection chưa đủ CAUGHT không được kết luận PASS."""
-    import collect_docs_telemetry_evidence as C
-
-    res = C.collect_final_decision({"fi_01_caught": True, "fi_02_caught": False})
-    assert res["all_predicates_satisfied"] is False
-    assert res["verdict"] == "MEASUREMENT_INVALID"
-
 
 def test_fi_06_ownership_collision_rejected():
     """FI-06: Ownership collision giữa 2 domain -> bị phát hiện."""
@@ -436,7 +373,7 @@ def test_fi_12_unmapped_report_rejected():
 
 def test_fi_13_historical_byte_mutation_rejected():
     """FI-13: Historical claim-bearing artifact thay đổi một byte phải bị bắt (SHA-256 mismatch)."""
-    target = REPO / "docs/evaluation/geometry/photo-problem-to-scene/model-variance-evidence-provenance-repair/SOURCE_EVIDENCE_INTEGRITY.json"
+    target = REPO / "docs/evaluation/geometry/runs/hybrid-independent-h1/H1_CORPUS_INTEGRITY.json"
     assert target.is_file()
     raw = target.read_bytes().replace(b"\r\n", b"\n")
     expected_sha = hashlib.sha256(raw).hexdigest()
