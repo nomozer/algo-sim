@@ -41,7 +41,7 @@ A layout that works is `/srv/axo/app` for the checkout, `/srv/axo/model1` for th
    | `ALGOSIM_PUBLIC_APP_URL` | `https://hoclieu.tech` |
    | `POSTGRES_DB_NAME` | optional; `axo` by default, another name only after a restore (section 4) |
    | `EMAIL_ENABLED`, `EMAIL_FROM`, `RESEND_API_KEY` | optional; without them, features that send mail report that they are unavailable |
-   | `VACL_MODE` | optional; `isolated_test` by default, `off` stops all VACL reads and writes |
+   | `VACL_MODE` | optional; `off` by default, so the server keeps no VACL data. `isolated_test` stores teacher feedback and lets an administrator train a trial model; it never changes the model that serves learners |
 
    Keep `ALGOSIM_VACL_SECRET` for good. After a change, some stored feedback can no longer be matched to its sender and is withdrawn ([data contracts](../reference/data-contracts.md)).
 

@@ -15,7 +15,7 @@
 | `CONSTRUCTION_SEARCH_ENGINE` | `"optimized"` | `backend/app/simulation/construction/` | Multi-plan (`max_plans = 3`) |
 | `CONSTRUCTION_EXECUTION` | `"process"` | `backend/app/simulation/construction/worker_pool.py` | Worker process isolation |
 | `MODEL2_ADVISOR_MODE` | `"trained_policy"` | `backend/app/simulation/construction/model2_advisor.py` | Uses `v5_shipped` artifact (serving champion protected from unverified VACL mutation) |
-| `VACL_MODE` | `"isolated_test"` | `backend/app/simulation/construction/vacl/__init__.py` | Controlled isolated continual learning (`"off"` = zero-I/O kill-switch; unknown values fail closed to `"off"`) |
+| `VACL_MODE` | `"isolated_test"` | `backend/app/simulation/construction/vacl/__init__.py` | Controlled isolated continual learning (`"off"` = zero-I/O kill-switch; unknown values fail closed to `"off"`). `docker-compose.prod.yml` sets `"off"` unless the server settings name another value |
 | `MODEL2_POLICY_PATH` | `app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json` | `policy.py` | `MODEL2_POLICY_SHA256 = "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"` |
 | `MODEL2_POLICY_FIRST_PLAN_ONLY` | `"1"` | `policy.py` | Guided first-plan convergence |
 | `MODEL2_POLICY_STALL_EXPANSIONS` | `"24"` | `policy.py` | Bounded advisor fallback threshold |

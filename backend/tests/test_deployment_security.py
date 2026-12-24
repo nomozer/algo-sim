@@ -702,7 +702,7 @@ def test_production_stack_has_no_development_shortcut():
         assert env[name].startswith("${" + name + ":?"), f"{name} must stop the start when unset"
     assert db["environment"]["POSTGRES_PASSWORD"].startswith("${POSTGRES_PASSWORD:?")
     assert env["HYBRID_ROUTE_MODE"] == "local-only-scoped"
-    assert env["VACL_MODE"] == "${VACL_MODE:-isolated_test}"
+    assert env["VACL_MODE"] == "${VACL_MODE:-off}", "learning on the server is the Owner's choice, never a default"
     assert "DEV_RELOAD" not in env and "env_file" not in backend
 
 
