@@ -1382,7 +1382,10 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       Gram-verified arc, and the Source Gate reads three more servable wordings; rows `180:route-d*` MISS.
 # 184 — 2026-12-23 (v1.0.0 review): every plan of a line–line angle ends with the angle drawn, perpendicularity is argued
 #       from known facts only, axial sections and lone spheres are worded by what is drawn; rows `183:route-d*` MISS.
-CACHE_VERSION = "184"
+# 185 — 2026-12-24 (final cleanup): feet of perpendiculars are located in more solids, solids, edges and planes keep the
+#       problem's names, points defined inside the question are read, and no main object hangs on a helper; rows
+#       `184:route-d*` MISS.
+CACHE_VERSION = "185"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

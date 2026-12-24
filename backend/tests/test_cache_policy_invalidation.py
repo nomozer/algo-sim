@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Consolidated cache-policy invalidation guard across CACHE_VERSION bumps (130 -> 184).
+"""Consolidated cache-policy invalidation guard across CACHE_VERSION bumps (130 -> 185).
 
 Consolidates the individual single-bump invalidation modules so every policy transition and its
 substantive Route D / Scene3D contract stays locked without maintaining one 40-80 line file per bump:
@@ -133,6 +133,7 @@ def _clear_config_env(monkeypatch: pytest.MonkeyPatch) -> None:
         pytest.param(182, 181, id="pedagogy-lifecycle-ranking-parity-181-to-182"),
         pytest.param(183, 182, id="step-retention-and-color-parity-182-to-183"),
         pytest.param(184, 183, id="construction-step-reasons-183-to-184"),
+        pytest.param(185, 184, id="located-feet-and-problem-names-184-to-185"),
     ],
 )
 def test_superseded_route_d_cache_rows_miss(min_version: int, superseded_version: int) -> None:

@@ -144,7 +144,7 @@ def _build_hybrid_provenance_context(hybrid_calls: list[Any]) -> dict[str, Any]:
             der_id = str(args.get("derived") or "")
             if der_id:
                 curved_subsolids[der_id] = dict(args)
-        elif fn == "pyramid":
+        elif fn in ("pyramid", "regular_pyramid"):
             ap = _label(args.get("apex"))
             base = [_label(x) for x in (args.get("base") or ()) if _label(x)]
             if ap and len(base) >= 3:

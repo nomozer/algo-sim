@@ -4043,3 +4043,133 @@ def test_a_given_base_angle_is_told_whether_written_with_a_sign_or_a_word(unit: 
     steps = _live_steps(f"Cho hình chóp S.ABCD có đáy ABCD là hình thoi cạnh 4, góc BAD bằng 60{unit}, SA vuông góc với mặt phẳng đáy và SA = 6. "
                         "Tính góc giữa hai đường thẳng SC và BD.", "GIVEN-ANGLE")
     assert all("60°" in s[0]["learner_text"] for s in steps), [s[0]["learner_text"] for s in steps]
+
+
+def _renamed(text: str, old: str, new: str) -> str:
+    tr = str.maketrans(old, new)
+    return re.sub(rf"(?<![^\W\d_])[{old}'.]+(?![^\W\d_])", lambda m: m.group().translate(tr), text)
+
+
+def _told(steps: list[dict]) -> list[str]:
+    return [" ".join(filter(None, (s["learner_text"], s.get("pedagogical_subtitle"), s.get("justification_text")))) for s in steps]
+
+
+@pytest.mark.parametrize("ren", ["SABCD", "KMNPQ"])
+@pytest.mark.parametrize("face, shape", [
+    ("là tam giác đều và", "đều"),
+    ("là tam giác vuông cân tại S và", "vuông cân tại S"),
+])
+def test_an_apex_above_a_base_edge_is_raised_from_its_foot(face: str, shape: str, ren: str) -> None:
+    """A side face perpendicular to the base: its altitude is drawn before the solid is closed, the apex is not just placed."""
+    text = _renamed("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, mặt bên SAB " + face + " nằm trong mặt phẳng vuông góc với đáy. "
+                    "Tính khoảng cách từ A đến mặt phẳng (SCD).", "SABCD", ren)
+    s, a, b = ren[0], ren[1], ren[2]
+    for sc in _live_scenes(text, "FACE-ALTITUDE"):
+        told = _told(sc["formation"]["steps"])
+        foot = next((m.group(1) for t in told for m in [re.search(rf"Lấy (\w) là trung điểm của {a}{b}", t)] if m), None)
+        assert foot, told
+        raised = next(i for i, t in enumerate(told) if f"dựng {s}{foot} ⊥ ({ren[1:]})" in t)
+        closed = next(i for i, t in enumerate(told) if "hoàn thiện" in t)
+        assert raised < closed and _renamed(shape, "SABCD", ren) in told[raised] and f"({s}{a}{b}) ⊥ ({ren[1:]})" in told[raised], told
+        names = [o["notation"] for o in sc["objects"] if o["type"] == "point3"]
+        assert len(names) == len(set(names)), names
+
+
+@pytest.mark.parametrize("ren", ["OABC", "KMNP"])
+def test_three_mutually_perpendicular_edges_are_built_as_given(ren: str) -> None:
+    text = _renamed("Cho tứ diện OABC có OA, OB, OC đôi một vuông góc, OA = 3, OB = 4, OC = 4. Tính khoảng cách từ O đến mặt phẳng (ABC).", "OABC", ren)
+    o, a, b, c = ren
+    for steps in _live_steps(text, "TRIRECTANGULAR"):
+        told = _told(steps)
+        assert f"vuông tại {o}" in told[0] or f"vuông cân tại {o}" in told[0], told
+        assert re.search(rf"Từ {o} dựng (?:{o}[{a}{b}{c}]|[{a}{b}{c}]{o}) ⊥", told[1]), told
+        assert any(f"hoàn thiện tứ diện {ren}" in t for t in told), told
+
+
+@pytest.mark.parametrize("text, wanted, wrong", [
+    ("Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 3, BC = 4, SA vuông góc với đáy, SA = 5. Tính khoảng cách từ A đến mặt phẳng (SBC).",
+     "hình chóp S.ABC", "tứ diện"),
+    ("Cho tứ diện đều ABCD cạnh 6. Tính khoảng cách từ A đến mặt phẳng (BCD).", "tứ diện ABCD", "A.BCD"),
+])
+def test_the_solid_keeps_the_name_the_problem_gives_it(text: str, wanted: str, wrong: str) -> None:
+    for steps in _live_steps(text, "SOLID-NAME"):
+        told = " ".join(s["learner_text"] for s in steps)
+        assert f"hoàn thiện {wanted}" in told and wrong not in told, told
+
+
+def test_a_given_object_never_hangs_on_a_presentation_helper() -> None:
+    """The renderer refuses such a scene as a whole, so the backend must refuse it first and serve the plainer one."""
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    [sc, *_] = _live_scenes("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, mặt bên SAB là tam giác đều và nằm trong mặt phẳng "
+                            "vuông góc với đáy. Tính khoảng cách từ A đến mặt phẳng (SCD).", "HELPER-BOUNDARY")
+    assert validate_construction_continuity(sc) == []
+    foot = next(o for o in sc["objects"] if o["id"].startswith("altitude_foot"))
+    foot["authoritative"] = False
+    assert any("presentation helper" in i["detail"] for i in validate_construction_continuity(sc))
+
+
+@pytest.mark.parametrize("data, wanted", [
+    ("là hình thang vuông tại A và B, AB = BC = 3, AD = 6", "hình thang ABCD vuông tại A và B"),
+    ("là hình thang vuông tại A và D, AB = 6, AD = CD = 3", "hình thang ABCD vuông tại A và D"),
+])
+def test_a_trapezoid_base_is_called_a_trapezoid(data: str, wanted: str) -> None:
+    text = f"Cho hình chóp S.ABCD có đáy ABCD {data}, SA vuông góc với đáy, SA = 3. Tính thể tích khối chóp S.ABCD."
+    for steps in _live_steps(text, "TRAPEZOID"):
+        assert wanted in steps[0]["learner_text"], steps[0]["learner_text"]
+
+
+def test_the_section_of_a_regular_pyramid_is_built_like_any_other_section() -> None:
+    text = ("Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 4, cạnh bên bằng 6. Gọi M, N lần lượt là trung điểm của SB, SD. "
+            "Dựng thiết diện của hình chóp cắt bởi mặt phẳng (AMN).")
+    for steps in _live_steps(text, "REGULAR-SECTION"):
+        told = [s["learner_text"] for s in steps]
+        assert not any("giao điểm thuộc cạnh" in t or "Đặt các điểm" in t for t in told), told
+        assert "Hoàn thiện thiết diện" in told[-1], told
+
+
+def test_the_feet_of_a_common_perpendicular_are_located_when_they_are_midpoints() -> None:
+    scenes = _live_steps("Cho tứ diện đều ABCD cạnh 6. Tính khoảng cách giữa hai đường thẳng AB và CD.", "COMMON-PERP")
+    told = [t for steps in scenes for t in _told(steps) if "vuông góc chung" in t]
+    assert told and all("trung điểm của AB" in t and "trung điểm của CD" in t for t in told), told
+
+
+_DROPS = [
+    "Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và B, AB = BC = 3, AD = 6, SA vuông góc với đáy, SA = 3. Tính khoảng cách từ B đến mặt phẳng (SCD).",
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với đáy, SA = 4. Tính khoảng cách giữa hai đường thẳng SC và BD.",
+    "Cho hình lập phương ABCD.A'B'C'D' cạnh 6. Tính khoảng cách giữa hai mặt phẳng (AB'D') và (BC'D).",
+    "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 4, cạnh bên bằng 6. Tính khoảng cách giữa hai đường thẳng AB và SC.",
+    "Cho tứ diện đều ABCD cạnh 6. Tính khoảng cách giữa hai đường thẳng AB và CD.",
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, mặt bên SAB là tam giác đều và nằm trong mặt phẳng vuông góc với đáy. Tính khoảng cách từ A đến mặt phẳng (SCD).",
+]
+
+
+@pytest.mark.parametrize("text", _DROPS)
+def test_a_perpendicular_to_a_plane_is_dropped_on_a_located_foot(text: str) -> None:
+    """"Hạ BH ⊥ (SCD)" alone does not say where H is: the foot lies on a drawn line of the plane."""
+    for sc in _live_scenes(text, "LOCATED-FOOT"):
+        steps = sc["formation"]["steps"]
+        told = [s["learner_text"] for s in steps]
+        assert not any(re.fullmatch(r"Hạ \w'?\w'? ⊥ \([^)]*\)\.", t) for t in told), told
+        with M.using(M.Metric(tuple(tuple(Fraction(x) for x in row) for row in sc["chart_metric"]))):
+            at = {o["notation"]: E.Vec3(*(Fraction(x) for x in o["xyz"])) for o in sc["objects"] if o["type"] == "point3"}
+            for t in _told(steps):
+                for p, q, u, v in re.findall(r"(?<![\w'])([A-Z]'?)([A-Z]'?) ⊥ ([A-Z]'?)([A-Z]'?)(?![\w'(])", t):
+                    if {p, q, u, v} <= set(at):
+                        assert M.dot(at[q] - at[p], at[v] - at[u]) == 0, (t, p, q, u, v)
+                for letter in re.findall(r"(?<![\w'])([A-Z]'?) (?:∈|là trung điểm)", t):
+                    assert letter in at, (letter, t)
+
+
+def test_lateral_edges_of_a_prism_are_listed_in_the_order_of_the_base() -> None:
+    for steps in _live_steps("Cho hình lập phương ABCD.A'B'C'D' cạnh 6. Tính khoảng cách giữa hai mặt phẳng (AB'D') và (BC'D).", "PRISM-ORDER"):
+        assert any("AA', BB', CC', DD'" in s["learner_text"] for s in steps), [s["learner_text"] for s in steps]
+
+
+def test_both_rays_of_a_plane_angle_on_a_parallel_edge_are_argued() -> None:
+    """(SAB) and (SCD) meet in a line through S parallel to AB and CD: say where it is and why the second ray is perpendicular."""
+    text = "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 6, cạnh bên bằng 6. Tính góc giữa hai mặt phẳng (SAB) và (SCD)."
+    for steps in _live_steps(text, "PARALLEL-HINGE"):
+        why = " ".join(s.get("justification_text") or "" for s in steps)
+        assert "đi qua S và song song với AB, CD" in why, why
+        assert "Δ ∥ CD và AD ⊥ CD nên Δ ⊥ AD" in why, why

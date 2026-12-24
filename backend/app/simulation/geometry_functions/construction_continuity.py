@@ -414,6 +414,9 @@ def validate_construction_continuity(
         for dep in o.get("depends") or ():
             if dep not in objects:
                 issues.append({"code": "MISSING_OBJECT_PROVENANCE", "detail": f"object {oid!r} depends on missing {dep!r}"})
+            elif o.get("authoritative") is not False and objects[dep].get("authoritative") is False:
+                # The renderer refuses the whole scene for this (`verifySceneMathematicalConsistency`): refuse it here first.
+                issues.append({"code": "MISSING_OBJECT_PROVENANCE", "detail": f"object {oid!r} depends on the presentation helper {dep!r}"})
 
     steps = (scene3d.get("formation") or {}).get("steps")
     if not isinstance(steps, list) or not steps:

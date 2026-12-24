@@ -216,6 +216,7 @@ from .educational_presentation import (
     detect_cylinder_insphere_witness,
     detect_dihedral_linear_angle_witness,
     detect_perp_face_altitude_witness,
+    locate_perpendicular_foot,
     detect_reused_foot_perp_witness,
     explain_joined_perpendiculars,
     detect_right_triangle_hypotenuse_midpoint,
@@ -3467,6 +3468,35 @@ def _find_section_vertex_strategy(
     return best_b
 
 
+def _parallel_intersection_reason(
+    proof_graph: ConstructionProofGraph, obj_map: dict[str, dict[str, Any]], in_ids: list[str], out_ids: list[str], sym: Any,
+) -> tuple[str, str] | None:
+    """Where the intersection line of two planes is, when they share one given point and contain parallel edges."""
+    planes = [getattr(proof_graph.objects.get(i), "exact_value", None) for i in in_ids[:2]]
+    line = getattr(proof_graph.objects.get(out_ids[0] if out_ids else ""), "exact_value", None)
+    if len(planes) != 2 or not all(isinstance(p, E.Plane3) for p in planes) or not isinstance(line, E.Line3):
+        return None
+    at = {oid: E.Vec3(*(_Frac(x) for x in o["xyz"])) for oid, o in obj_map.items() if o.get("type") == "point3" and o.get("xyz")}
+    shared = [oid for oid, v in at.items() if obj_map[oid].get("origin") == "given" and all(p.signed_eval(v) == 0 for p in planes)]
+    if len(shared) != 1:
+        return None
+    edges = []
+    for p in planes:
+        on = [oid for oid, v in at.items() if p.signed_eval(v) == 0 and oid not in shared]
+        edges.append(next((
+            "".join(sorted((sym(u), sym(w)))) for o in obj_map.values() if o.get("type") == "segment3"
+            for u, w in [tuple(o.get("endpoint_ids") or ("", ""))[:2]]
+            if u in on and w in on and (at[u] - at[w]).cross(line.direction).is_zero()
+        ), ""))
+    s, ln, p1, p2 = sym(shared[0]), sym(out_ids[0]), sym(in_ids[0]), sym(in_ids[1])
+    if not all((*edges, s, ln, p1, p2)):
+        return None
+    return (
+        f"{ln} đi qua {s} và song song với {edges[0]}, {edges[1]}.",
+        f"{s} là điểm chung của {p1} và {p2}; {edges[0]} ⊂ {p1}, {edges[1]} ⊂ {p2} và {edges[0]} ∥ {edges[1]} nên giao tuyến {ln} đi qua {s} và song song với {edges[0]}, {edges[1]}.",
+    )
+
+
 def _derive_step_pedagogical_metadata(
     pstep: Any,
     parent_node: Any,
@@ -3861,6 +3891,9 @@ def _derive_step_pedagogical_metadata(
     if op_id == "op.intersect_coplanar_lines":
         return (None, None)
     if op_id == "op.intersect_planes":
+        located = _parallel_intersection_reason(proof_graph, obj_map, in_ids, out_ids, _sym)
+        if located is not None:
+            return located
         return (
             "Đường thẳng giao tuyến chứa mọi điểm chung của hai mặt phẳng phân biệt cắt nhau.",
             "Theo tính chất giao tuyến, nếu hai mặt phẳng phân biệt có một điểm chung thì chúng cắt nhau theo một đường thẳng duy nhất chứa mọi điểm chung đó.",
@@ -5155,6 +5188,25 @@ def compile_proof_graph_to_scene3d(
     psteps_list = list(presentation_graph.steps)
     p_iter_idx = 0
     aux_plane_by_slant_line: dict[str, str] = {}
+
+    def _edge_halved_by(foot: str, line: str) -> tuple[str, str] | None:
+        """End points of the drawn segment on `line` whose midpoint is `foot`."""
+        if foot not in points_rat_map:
+            return None
+        mid = E.Vec3(*points_rat_map[foot])
+        ln_obj = proof_graph.objects.get(line)
+        ln_val = ln_obj.exact_value if ln_obj is not None and isinstance(ln_obj.exact_value, E.Line3) else None
+        for seg in scene_objs:
+            ends = [str(x) for x in (seg.get("endpoint_ids") or ())] if seg.get("type") == "segment3" else []
+            if len(ends) != 2 or any(x not in points_rat_map for x in ends):
+                continue
+            va, vb = (E.Vec3(*points_rat_map[x]) for x in ends)
+            if mid + mid == va + vb and (
+                ln_val is None or all((v - ln_val.point).cross(ln_val.direction).is_zero() for v in (va, vb))
+            ):
+                return ends[0], ends[1]
+        return None
+
     while p_iter_idx < len(psteps_list):
         pstep = psteps_list[p_iter_idx]
         p_iter_idx += 1
@@ -5256,6 +5308,12 @@ def compile_proof_graph_to_scene3d(
                     cp_title = f"Dựng đoạn vuông góc chung {seg_s} của {l1_s} và {l2_s} ({f1_s} ∈ {l1_s}, {f2_s} ∈ {l2_s})."
                 else:
                     cp_title = f"Dựng đoạn vuông góc chung {seg_s} của {l1_s} và {l2_s}."
+                cp_mids = [_edge_halved_by(f, ln) for f, ln in ((f1_cp, l1_cp), (f2_cp, l2_cp))]
+                if all(cp_mids) and not (f1_vis and f2_vis):
+                    cp_title = (
+                        f"Dựng đoạn vuông góc chung {seg_s} của {l1_s} và {l2_s} "
+                        f"({f1_s} là trung điểm của {l1_s}, {f2_s} là trung điểm của {l2_s})."
+                    )
                 coalesced_override_meta = {
                     "learner_text": cp_title,
                     "pedagogical_subtitle": f"{seg_s} ⊥ {l1_s} và {seg_s} ⊥ {l2_s}." if seg_s else None,
@@ -5352,26 +5410,10 @@ def compile_proof_graph_to_scene3d(
                                 if nd_l.output_objects
                             ]
                             # Detect if foot M is the exact midpoint of an existing segment on proj_ln
-                            foot_is_mid_r2 = False
-                            if proj_foot in points_rat_map:
-                                m_v_r2 = E.Vec3(*points_rat_map[proj_foot])
-                                ln_pg_r2 = proof_graph.objects.get(proj_ln)
-                                ln_val_r2 = ln_pg_r2.exact_value if (ln_pg_r2 and isinstance(ln_pg_r2.exact_value, E.Line3)) else None
-                                for so_e in scene_objs:
-                                    if so_e.get("type") == "segment3" and len(so_e.get("endpoint_ids") or ()) == 2:
-                                        ea_r, eb_r = str(so_e["endpoint_ids"][0]), str(so_e["endpoint_ids"][1])
-                                        if ea_r in points_rat_map and eb_r in points_rat_map:
-                                            va_r, vb_r = E.Vec3(*points_rat_map[ea_r]), E.Vec3(*points_rat_map[eb_r])
-                                            if m_v_r2 + m_v_r2 == va_r + vb_r and (
-                                                ln_val_r2 is None
-                                                or (
-                                                    (va_r - ln_val_r2.point).cross(ln_val_r2.direction).is_zero()
-                                                    and (vb_r - ln_val_r2.point).cross(ln_val_r2.direction).is_zero()
-                                                )
-                                            ):
-                                                foot_is_mid_r2 = True
-                                                coalesced_mid_rec = (proj_foot, ea_r, eb_r)
-                                                break
+                            halved_r2 = _edge_halved_by(proj_foot, proj_ln)
+                            foot_is_mid_r2 = halved_r2 is not None
+                            if halved_r2:
+                                coalesced_mid_rec = (proj_foot, *halved_r2)
                             conn_clause = f", nối {', '.join(conn_syms)}" if conn_syms else ""
                             if foot_is_mid_r2:
                                 r2_title = f"Gọi {m_s} là trung điểm {edge_s} ({pt_s}{m_s} ⊥ {edge_s}){conn_clause} và xét mặt phẳng {aux_pl_s}."
@@ -6988,7 +7030,8 @@ def compile_proof_graph_to_scene3d(
             pt_c = in_ctx.get("point") or (parent_node.input_object_ids[0] if parent_node.input_object_ids else "")
             pl_c = in_ctx.get("plane") or (parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else "")
             foot_c = next((oid for oid in raw_vis_objs if obj_map[oid].get("type") == "point3"), "")
-            pf_wit = detect_perp_face_altitude_witness(frame, proof_graph, str(pt_c), str(pl_c), str(foot_c), all_names) if (pt_c and pl_c and foot_c) else None
+            pf_args = (frame, proof_graph, str(pt_c), str(pl_c), str(foot_c), all_names)
+            pf_wit = (detect_perp_face_altitude_witness(*pf_args) or locate_perpendicular_foot(*pf_args)) if (pt_c and pl_c and foot_c) else None
             if pf_wit is not None:
                 prior_aux = set(cumulative_visible)
                 pf_step1_helpers: list[str] = []
@@ -7000,6 +7043,10 @@ def compile_proof_graph_to_scene3d(
                     ap_oid = str(ibf["apex_id"])
                     eb_oid = str(ibf["edge_b"])
                     ec_oid = str(ibf["edge_c"])
+                    far_pt = pf_wit.get("far_point")
+                    if far_pt is not None:
+                        obj_map[ap_oid] = far_pt
+                        all_names[ap_oid] = far_pt["notation"]
                     pt_xyz = obj_map[pt_oid]["xyz"] if pt_oid in obj_map else vec3_to_rational_list(frame.points[pt_oid])
                     ap_xyz = obj_map[ap_oid]["xyz"] if ap_oid in obj_map else vec3_to_rational_list(frame.points[ap_oid])
                     f_xyz = list(ibf["xyz"])
@@ -7107,6 +7154,9 @@ def compile_proof_graph_to_scene3d(
                             )
                             if pw_aux is not None:
                                 seg_obj["perpendicular_witness"] = pw_aux
+                    leg_objs = (new_ibf_objs[1], new_ibf_objs[2])
+                    if far_pt is not None:
+                        new_ibf_objs.insert(1, far_pt)
                     if pf_wit.get("aux_plane_spec"):
                         new_ibf_objs.append(_synthesize_aux_plane_obj(pf_wit["aux_plane_spec"], all_names, parent_node.node_id))
                     created_ibf: list[str] = []
@@ -7151,9 +7201,9 @@ def compile_proof_graph_to_scene3d(
                                 return True
                         return False
 
-                    legs_on_line = [seg["id"] for seg in (new_ibf_objs[1], new_ibf_objs[2]) if seg["id"] in created_ibf and _on_drawn_line(seg)]
+                    legs_on_line = [seg["id"] for seg in leg_objs if seg["id"] in created_ibf and _on_drawn_line(seg)]
                     if reused_seg_ids or legs_on_line:  # a leg the plan already drew is not "joined" again: name only the new ones
-                        legs_new = [sym for sym, seg in ((pf_wit["leg1_sym"], new_ibf_objs[1]), (pf_wit["hyp_edge_sym"], new_ibf_objs[2]))
+                        legs_new = [sym for sym, seg in zip((pf_wit["leg1_sym"], pf_wit["hyp_edge_sym"]), leg_objs)
                                     if seg["id"] in created_ibf and seg["id"] not in legs_on_line]
                         s1_text = " ".join(filter(None, (
                             f"Nối {' và '.join(legs_new)}." if legs_new else "",

@@ -319,6 +319,11 @@ def _classify_polygon_face_vi(verts: list[E.Vec3], chart: M.Metric) -> str:
             return "hình thoi"
         if opp_par and e[1] + e[3] == E.Vec3(Fraction(0), Fraction(0), Fraction(0)):
             return "hình bình hành"
+        if e[0].cross(e[2]).is_zero() != e[1].cross(e[3]).is_zero():
+            legs = (1, 3) if e[0].cross(e[2]).is_zero() else (0, 2)
+            if any(_metric_dot(e[i], e[(i + 1) % 4], chart) == 0 for i in legs):
+                return "hình thang vuông"
+            return "hình thang cân" if lens[legs[0]] == lens[legs[1]] else "hình thang"
         return "tứ giác"
     e = [verts[(i + 1) % n] - verts[i] for i in range(n)]
     if (
@@ -371,6 +376,16 @@ def _ancestors_touch_any(
     return False
 
 
+def _source_pyramid_name(problem_text: str, vertex_syms: list[str]) -> tuple[str, str]:
+    """`("tứ diện", "ABCD")` / `("hình chóp", "S.ABC")` as the problem names this very solid; `("", "")` when it does not."""
+    want = sorted(vertex_syms)
+    for m in re.finditer(r"(tứ\s+diện|chóp)(?:\s+[a-zà-ỹ]+)*\s+((?:[A-Z]['′]?\d?\.?)+)(?!\w)", problem_text or ""):
+        name = m.group(2).rstrip(".")
+        if sorted(re.findall(r"[A-Z]['′]?\d?", name)) == want:
+            return ("hình chóp" if m.group(1) == "chóp" else "tứ diện"), name
+    return "", ""
+
+
 def _analyze_polyhedron_topology(
     poly: S.Polyhedron,
     frame: InitialGeometryFrame,
@@ -379,8 +394,12 @@ def _analyze_polyhedron_topology(
     *,
     proof_graph: ConstructionProofGraph | None = None,
     problem_text: str = "",
+    base_face: list[int] | None = None,
 ) -> dict[str, Any] | None:
-    """Classify `S.Polyhedron` deterministically as pyramid or prism without hardcoding labels."""
+    """Classify `S.Polyhedron` deterministically as pyramid or prism without hardcoding labels.
+
+    `base_face` fixes the base of a pyramid (vertex indices in the wanted order) instead of choosing one.
+    """
     if not poly.vertices or not poly.faces:
         return None
 
@@ -421,6 +440,7 @@ def _analyze_polyhedron_topology(
                                     lat_pairs.append((w, u))
                                     seen_u.add(w)
                     if len(lat_pairs) == len(bot_idx):
+                        lat_pairs.sort(key=lambda uw: bot_idx.index(uw[0]))
                         b_vecs = [poly.vertices[k] for k in bot_idx]
                         b_shape = _classify_polygon_face_vi(b_vecs, frame.chart_metric)
                         e_b1 = b_vecs[1] - b_vecs[0]
@@ -503,7 +523,7 @@ def _analyze_polyhedron_topology(
                         }
 
     # Try Pyramid detection: 1 base face (highest vertex count, or containing lowest-z vertices) + 1 apex
-    candidate_bases = sorted(
+    candidate_bases = [base_face] if base_face else sorted(
         faces,
         key=lambda f: (-len(f), sum(poly.vertices[k].z for k in f) / max(1, len(f))),
     )
@@ -560,10 +580,29 @@ def _analyze_polyhedron_topology(
                 except E.GeometryError:
                     interior_foot_id = None
                     interior_foot_derived_nid = None
-            kind_vi = "tứ diện" if n_verts == 4 else "hình chóp"
+            if n_verts == 4 and base_face is None and perp_foot_idx is None and interior_foot_id is None:
+                # Any face of a tetrahedron can be its base: take one whose altitude is an edge (OA ⊥ (OBC) when OA, OB,
+                # OC are mutually perpendicular), so the given right angles are built instead of an apex placed by eye.
+                _, named = _source_pyramid_name(problem_text, [_norm_disp(v, names) for v in v_ids])
+                order = sorted(range(4), key=lambda k: named.find(_norm_disp(v_ids[k], names)) if named else k)
+                for top in order:
+                    others = [k for k in order if k != top]
+                    if any(
+                        all(
+                            _metric_dot(poly.vertices[top] - poly.vertices[f], poly.vertices[k] - poly.vertices[f], frame.chart_metric) == 0
+                            for k in others
+                        )
+                        for f in others
+                    ):
+                        return _analyze_polyhedron_topology(
+                            poly, frame, point_coords, names, proof_graph=proof_graph, problem_text=problem_text, base_face=others,
+                        )
+            src_kind, src_name = _source_pyramid_name(problem_text, [_norm_disp(v, names) for v in v_ids])
             return {
                 "kind": "pyramid",
-                "kind_vi": kind_vi,
+                "kind_vi": src_kind or ("tứ diện" if n_verts == 4 else "hình chóp"),
+                "source_name": src_name,
+                "base_is_chosen": base_face is not None,
                 "vertex_ids": v_ids,
                 "apex_index": apex_i,
                 "base_indices": f_base,
@@ -828,6 +867,12 @@ def _format_base_given_phrase(
             return (f"Dựng hình thoi {base_sym}{side_clause}{ang_suffix}.", "")
         if shape_vi == "hình chữ nhật":
             return (f"Dựng hình chữ nhật {base_sym}{_with(given_parts)}.", "")
+        if shape_vi == "hình thang vuông":
+            right_at = sorted(
+                _norm_disp(base_vids[i], names) for i in range(4)
+                if _metric_dot(base_pts[i - 1] - base_pts[i], base_pts[(i + 1) % 4] - base_pts[i], chart) == 0
+            )
+            return (f"Dựng hình thang {base_sym} vuông tại {' và '.join(right_at)}{_with(given_parts)}.", "")
         return (
             f"Dựng {shape_vi} {base_sym}{_with(given_parts)}{ang_suffix}.",
             "",
@@ -970,6 +1015,100 @@ def _describe_interior_base_foot(
                 [],
             )
     return None, None, []
+
+
+def _unused_letters(names: dict[str, str], frame: InitialGeometryFrame, proof_graph: ConstructionProofGraph, order: str) -> list[str]:
+    """Letters of `order` that name no point, line or plane of this problem (a plane "(P)" keeps its P)."""
+    used = {ch for v in names.values() for ch in re.findall(r"[A-Z]", str(v))}
+    used |= {str(k)[:1] for k in (*frame.points, *proof_graph.objects) if re.fullmatch(r"[A-Z]['′]?\d?", str(k))}
+    return [ch for ch in order if ch not in used] or [f"{order[0]}{k}" for k in range(1, 9)]
+
+
+def _aux_point_obj(
+    oid: str, sym: str, vec: E.Vec3, depends: list[str], role: str, *, producer: str, roles: list[str], helper: bool = True,
+) -> dict[str, Any]:
+    """A point the presentation adds; `helper=False` when given objects are drawn from it (the foot of the altitude)."""
+    return {
+        "id": oid,
+        "label": f"Điểm {sym}",
+        "notation": sym,
+        "reference": oid,
+        "role": role,
+        "display_label": sym,
+        "type": "point3",
+        "render": "point_marker",
+        "origin": "derived",
+        **({"authoritative": False} if helper else {}),
+        "producer": producer,
+        "depends": list(depends),
+        "visible_prerequisites": list(depends),
+        "computational_depends": list(depends),
+        "dependency_edges": [{"source_id": d, "relation": "construction"} for d in depends],
+        "display_group": ["construction"],
+        "formation_roles": list(roles),
+        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+        "source": {"provenance": "DERIVED_OBJECT", "proof_node_id": None, "producing_operation_id": producer},
+        "xyz": vec3_to_rational_list(vec),
+    }
+
+
+def _altitude_foot_on_base_edge(
+    apex_vec: E.Vec3,
+    base_vids: list[str],
+    base_pts: list[E.Vec3],
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    names: dict[str, str],
+) -> dict[str, Any] | None:
+    """Foot of the altitude when it lies inside a base edge, i.e. a side face is perpendicular to the base.
+
+    None when the plan itself creates a point there (it would be drawn twice) or the foot is elsewhere.
+    """
+    m = frame.chart_metric
+    n = len(base_vids)
+    for i in range(n):
+        u, w = base_pts[i], base_pts[(i + 1) % n]
+        t = Fraction(_metric_dot(apex_vec - u, w - u, m), _metric_dot(w - u, w - u, m))
+        if not 0 < t < 1:
+            continue
+        foot = u + (w - u).scale(t)
+        if any(_metric_dot(apex_vec - foot, p - foot, m) != 0 for p in base_pts):
+            continue
+        if any(ob.object_kind == "point3" and ob.exact_value == foot for ob in proof_graph.objects.values()):
+            return None
+        u_id, w_id = base_vids[i], base_vids[(i + 1) % n]
+        if _norm_disp(w_id, names) < _norm_disp(u_id, names):
+            u_id, w_id, u, w = w_id, u_id, w, u
+        edge = f"{_norm_disp(u_id, names)}{_norm_disp(w_id, names)}"
+        sym = _unused_letters(names, frame, proof_graph, "HIKMNEF")[0]
+        is_mid = t == Fraction(1, 2)
+        apex_id = next(pid for pid, pv in sorted(frame.points.items()) if pv == apex_vec)
+        face_kind = _classify_polygon_face_vi([apex_vec, u, w], m)
+        right_or_top = f" tại {_norm_disp(apex_id, names)}"
+        face_shape = {
+            "tam giác đều": "đều",
+            "tam giác vuông cân": f"vuông cân{right_or_top}" if _metric_dot(u - apex_vec, w - apex_vec, m) == 0 else "",
+            "tam giác vuông": f"vuông{right_or_top}",
+            "tam giác cân": f"cân{right_or_top}" if is_mid else "",
+        }.get(face_kind, "")
+        face = f"{_norm_disp(apex_id, names)}{edge}"
+        base = "".join(_norm_disp(v, names) for v in base_vids)
+        why = f"{{apex}}{sym} là trung tuyến của tam giác {face} có {{apex}}{edge[0]} = {{apex}}{edge[-1]} nên {{apex}}{sym} ⊥ {edge}. " if is_mid and len(edge) == 2 else ""
+        oid = f"altitude_foot_{u_id}_{w_id}"
+        return {
+            "id": oid,
+            "symbol": sym,
+            "vec": foot,
+            "object": _aux_point_obj(
+                oid, sym, foot, [u_id, w_id], f"Chân đường cao {sym} thuộc cạnh {edge}",
+                producer="presentation.altitude_foot", roles=["CONSTRUCT_BASE"], helper=False,
+            ),
+            "text": f"Lấy {sym} là trung điểm của {edge}." if is_mid else f"Trên cạnh {edge}, lấy {sym} là chân đường cao của hình chóp.",
+            "midpoint_record": (oid, u_id, w_id) if is_mid else None,
+            "face_shape": f"tam giác {face} {face_shape}" if face_shape else "",
+            "altitude_reason": f"{why}({face}) ⊥ ({base}) theo giao tuyến {edge} và {{apex}}{sym} ⊥ {edge} nên {{apex}}{sym} ⊥ ({base}).",
+        }
+    return None
 
 
 def plane_spanning_triple(ids: list[str], coords: dict[str, Any]) -> list[str]:
@@ -1469,6 +1608,16 @@ def append_missing_source_planes_and_collect_init_steps(
             # Altitude step ONLY if exact Gram metric proves perpendicularity!
             perp_bi = topo["perp_foot_index"]
             int_foot_id = topo.get("interior_perp_foot_id")
+            edge_foot: dict[str, Any] | None = None
+            if perp_bi is None and not int_foot_id:
+                edge_foot = _altitude_foot_on_base_edge(poly.vertices[apex_i], base_vids, base_pts, frame, proof_graph, names)
+            if edge_foot is not None:
+                int_foot_id = edge_foot["id"]
+                names[int_foot_id] = edge_foot["symbol"]
+                points_coords[int_foot_id] = edge_foot["vec"]
+                scene_objs.append(edge_foot["object"])
+                included_ids.add(int_foot_id)
+                obj_map[int_foot_id] = edge_foot["object"]
             rem_base_indices = list(base_idx)
             if perp_bi is not None:
                 foot_id = v_ids[perp_bi]
@@ -1516,15 +1665,16 @@ def append_missing_source_planes_and_collect_init_steps(
                 show_h_len = _is_segment_length_explicitly_given(
                     problem_text, apex_sym, foot_sym, is_altitude=True
                 )
-                h_len_clause = f", {apex_sym}{foot_sym} = {h_len}" if show_h_len else ""
+                h_name = _edge_symbol_in_problem_text(problem_text, apex_sym, foot_sym) or f"{apex_sym}{foot_sym}"
+                h_len_clause = f", {h_name} = {h_len}" if show_h_len else ""
                 _add_step(
                     ids=[apex_id, h_seg_id],
                     focus=[apex_id, foot_id, h_seg_id],
                     action="CREATE",
                     roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
-                    text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}){h_len_clause}.",
+                    text=f"Từ {foot_sym} dựng {h_name} ⊥ ({base_sym}){h_len_clause}.",
                     subtitle="",
-                    explanation=f"Vì {apex_sym}{foot_sym} ⊥ ({base_sym}) tại hình chiếu {foot_sym} nên {apex_sym}{foot_sym} vuông góc với mọi đường thẳng nằm trong ({base_sym}).",
+                    explanation=f"Vì {h_name} ⊥ ({base_sym}) tại hình chiếu {foot_sym} nên {h_name} vuông góc với mọi đường thẳng nằm trong ({base_sym}).",
                 )
                 rem_base_indices = [k for k in base_idx if k != perp_bi]
             elif int_foot_id and int_foot_id in obj_map and int_foot_id in points_coords:
@@ -1540,6 +1690,8 @@ def append_missing_source_planes_and_collect_init_steps(
                         foot_id, base_vids, points_coords, names, scene_objs, obj_map, included_ids,
                         frame=frame, proof_graph=proof_graph, base_shape_vi=str(topo.get("base_shape_vi") or ""),
                     )
+                    if edge_foot is not None:
+                        foot_txt, foot_mid_rec = edge_foot["text"], edge_foot["midpoint_record"]
                     foot_vrefs = [f"proof_node:{nid_f}" for nid_f in (*foot_prereq_nids, int_foot_nid) if nid_f]
                     foot_step_idx = len(init_steps)
                     _add_step(
@@ -1693,6 +1845,10 @@ def append_missing_source_planes_and_collect_init_steps(
                             h_len_clause = f" sao cho {eq_edges_str}"
                         h_sub = f"Do {eq_edges_str} nên hình chiếu vuông góc của {apex_sym} lên ({base_sym}) trùng tâm {foot_sym}."
                         h_expl = f"Vì {eq_edges_str} nên chân đường cao {foot_sym} cách đều các đỉnh đáy; đường cao {apex_sym}{foot_sym} ⊥ ({base_sym}) xác định duy nhất vị trí đỉnh {apex_sym}."
+                if edge_foot is not None:
+                    h_sub = edge_foot["altitude_reason"].format(apex=apex_sym)
+                    if not show_h_len and edge_foot["face_shape"]:
+                        h_len_clause = f" sao cho {edge_foot['face_shape']}"
                 _add_step(
                     ids=h_step_ids,
                     focus=[apex_id, foot_id, h_seg_id],
@@ -1783,7 +1939,7 @@ def append_missing_source_planes_and_collect_init_steps(
                         deferred_out["edge_line_ref_ids"].append(ln_g)
                 released.update(face_plane_givens)
                 released.update(line_givens)
-            solid_name = f"{apex_sym}.{base_sym}"
+            solid_name = topo.get("source_name") or f"{apex_sym}.{base_sym}"
             v_join = ", ".join(other_vert_syms)
             close_text = (
                 f"Nối {apex_sym} với {v_join} hoàn thiện {topo['kind_vi']} {solid_name}."
@@ -2032,9 +2188,7 @@ def append_missing_source_planes_and_collect_init_steps(
                     lat_preferred_sym = _edge_symbol_in_problem_text(problem_text, u_disp, w_disp) or sym_uw
                     lat_preferred_len = cur_len
 
-            if lat_preferred_sym and lat_preferred_sym in lat_syms:
-                lat_syms = [lat_preferred_sym, *[s for s in lat_syms if s != lat_preferred_sym]]
-            elif lat_preferred_sym and lat_syms:
+            if lat_preferred_sym and lat_preferred_sym not in lat_syms:
                 # Replace reversed spelling if matched in reverse
                 lat_syms = [lat_preferred_sym if s[::-1] == lat_preferred_sym else s for s in lat_syms]
             chosen_lat_sym = lat_preferred_sym or (lat_syms[0] if lat_syms else "")
@@ -3673,7 +3827,8 @@ def detect_perp_face_altitude_witness(
                                 poly.vertices[base_idx_b[1]],
                                 poly.vertices[base_idx_b[2]],
                             )
-                            if canonical_plane_key(b_pl) == containing_key:
+                            # a face we chose as base of a tetrahedron is no "đáy" to the reader: call it by its name
+                            if canonical_plane_key(b_pl) == containing_key and not topo_b.get("base_is_chosen"):
                                 is_base_face = True
                     if not is_base_face:
                         matched_face_lbl = None
@@ -3757,6 +3912,143 @@ def detect_perp_face_altitude_witness(
                     "step2_just": f"Trong {aux_lbl}, dựng {p_s}{f_s} ⊥ {s_s}{i_sym} tại {f_s}. Vì {b_s}{c_s} ⊥ {aux_lbl} và {p_s}{f_s} ⊂ {aux_lbl} nên {p_s}{f_s} ⊥ {b_s}{c_s}. Kết hợp {p_s}{f_s} ⊥ {s_s}{i_sym} trong {pl_s}, suy ra {p_s}{f_s} ⊥ {pl_s}.",
                 }
     return None
+
+
+def locate_perpendicular_foot(
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    point_id: str,
+    plane_id: str,
+    foot_id: str,
+    names: dict[str, str],
+) -> dict[str, Any] | None:
+    """Textbook construction of the foot H of P on a plane when no face or altitude gives it (three perpendiculars).
+
+    Take an edge line BC of the plane, drop PE ⊥ BC, and in the plane draw EF ⊥ BC: then BC ⊥ (PEF), so the altitude PH of
+    triangle PEF is perpendicular to the plane. Same shape as `detect_perp_face_altitude_witness` (`interior_base_foot`),
+    plus `far_point` when F is a new point. Prefers points that exist, then midpoints, then edges of the solid.
+    """
+    poly, pl_obj, foot_obj = frame.polyhedron, proof_graph.objects.get(plane_id), proof_graph.objects.get(foot_id)
+    p_vec = frame.points.get(point_id)
+    if poly is None or p_vec is None or pl_obj is None or not isinstance(pl_obj.exact_value, E.Plane3):
+        return None
+    if foot_obj is None or not isinstance(foot_obj.exact_value, E.Vec3):
+        return None
+    m, h_vec, plane = frame.chart_metric, foot_obj.exact_value, pl_obj.exact_value
+    id_at = {_coord_key(v): k for k, v in sorted(frame.points.items(), reverse=True)}
+    verts = [id_at.get(_coord_key(v)) for v in poly.vertices]
+    if None in verts:
+        return None
+    edges = {tuple(sorted((f[i], f[(i + 1) % len(f)]))) for f in poly.faces for i in range(len(f))}
+    in_plane = [k for k, v in enumerate(poly.vertices) if plane.signed_eval(v) == 0 and verts[k] != point_id]
+
+    best: tuple[tuple[Any, ...], tuple[Any, ...]] | None = None
+    for i_b, kb in enumerate(in_plane):
+        for kc in in_plane[i_b + 1 :]:
+            b_vec, c_vec = poly.vertices[kb], poly.vertices[kc]
+            d = c_vec - b_vec
+            t = Fraction(_metric_dot(p_vec - b_vec, d, m), _metric_dot(d, d, m))
+            if not 0 < t < 1:
+                continue
+            e_vec = b_vec + d.scale(t)
+            g = h_vec - e_vec
+            if g.is_zero():
+                continue
+            far: list[tuple[int, Fraction, E.Vec3, tuple[int, int] | None]] = [(3, Fraction(3, 2), e_vec + g.scale(Fraction(3, 2)), None)]
+            gg = _metric_dot(g, g, m)
+            for k in in_plane:
+                w = poly.vertices[k] - e_vec
+                if not w.is_zero() and w.cross(g).is_zero():
+                    far.append((0, Fraction(_metric_dot(w, g, m), gg), poly.vertices[k], None))
+            for u, v in edges:
+                a_uv, d_uv = poly.vertices[u], poly.vertices[v] - poly.vertices[u]
+                nrm = g.cross(d_uv)
+                if nrm.is_zero() or (a_uv - e_vec).dot(nrm) != 0:
+                    continue
+                r = Fraction((g.cross(e_vec - a_uv)).dot(nrm), nrm.dot(nrm))
+                x = a_uv + d_uv.scale(r)
+                if 0 < r < 1 and (x - e_vec).cross(g).is_zero() and x != e_vec:
+                    far.append((1, Fraction(_metric_dot(x - e_vec, g, m), gg), x, (u, v)))
+            for rank, s, f_vec, on_edge in far:
+                if s <= 1:  # the foot must lie on the drawn segment EF
+                    continue
+                e_known, f_known = _coord_key(e_vec) in id_at, rank and _coord_key(f_vec) in id_at
+                key = (
+                    0 if f_known else rank, 0 if e_known else 1, 0 if t == Fraction(1, 2) else 1,
+                    0 if tuple(sorted((kb, kc))) in edges else 1, kb, kc, on_edge or (), s,
+                )
+                if best is None or key < best[0]:
+                    best = (key, (kb, kc, t, e_vec, f_vec, rank, on_edge))
+    if best is None:
+        return None
+    kb, kc, t, e_vec, f_vec, rank, on_edge = best[1]
+
+    def existing(v: E.Vec3) -> str | None:
+        return id_at.get(_coord_key(v)) or next(
+            (oid for oid, ob in sorted(proof_graph.objects.items()) if ob.object_kind == "point3" and ob.exact_value == v), None
+        )
+
+    def sym_of(pid: str) -> str:
+        return _norm_disp(pid, names)
+
+    free = iter(_unused_letters(names, frame, proof_graph, "EFIJMNPQ"))
+    e_id, f_id = existing(e_vec), existing(f_vec)
+    e_s = sym_of(e_id) if e_id else next(free)
+    f_s = sym_of(f_id) if f_id else next(free)
+    e_new, f_new = e_id is None, f_id is None
+    e_id, f_id = e_id or f"foot_line_{e_s}", f_id or f"foot_line_{f_s}"
+    b_id, c_id = str(verts[kb]), str(verts[kc])
+    p_s, h_s, pl_s, b_s, c_s = sym_of(point_id), sym_of(foot_id), sym_of(plane_id), sym_of(b_id), sym_of(c_id)
+    bc, pe, ef = f"{b_s}{c_s}", f"{p_s}{e_s}", f"{e_s}{f_s}"
+    aux = f"({p_s}{ef})"
+    is_mid = t == Fraction(1, 2)
+    where = f" ({f_s} ∈ {sym_of(str(verts[on_edge[0]]))}{sym_of(str(verts[on_edge[1]]))})" if on_edge else ""
+    if is_mid:
+        first = f"Lấy {e_s} là trung điểm của {bc}, nối {pe}" if e_new else f"Nối {pe} ({e_s} là trung điểm của {bc})"
+        why_e = f"{p_s}{b_s} = {p_s}{c_s} và {e_s} là trung điểm của {bc} nên {pe} ⊥ {bc}."
+    else:
+        first, why_e = f"Kẻ {pe} ⊥ {bc} tại {e_s}", f"{pe} ⊥ {bc} theo cách dựng."
+    second = f"trong {pl_s}, kẻ {ef} ⊥ {bc}{where}" if f_new or not is_mid else f"nối {ef}"
+    why_f = f"{f_s}{b_s} = {f_s}{c_s} nên {ef} ⊥ {bc}." if is_mid and not f_new else f"{ef} ⊥ {bc} theo cách dựng."
+    try:
+        aux_pl = E.Plane3.through(p_vec, e_vec, f_vec)
+    except E.GeometryError:
+        return None
+    return {
+        "aux_plane_label": aux,
+        "aux_plane_ids": [],
+        "aux_plane_spec": {
+            "id": f"plane_aux_{point_id}_{e_s}_{f_s}",
+            "label": aux,
+            "vertex_ids": [point_id, e_id, f_id],
+            "vertices_xyz": [vec3_to_rational_list(v) for v in (p_vec, e_vec, f_vec)],
+            "point": vec3_to_rational_list(aux_pl.point),
+            "normal": vec3_to_rational_list(aux_pl.normal),
+        },
+        "leg1_sym": pe,
+        "hyp_edge_sym": ef,
+        "highlight_vertex_ids": [point_id, b_id, c_id],
+        "interior_base_foot": {
+            "foot_id": e_id,
+            "symbol": e_s,
+            "xyz": vec3_to_rational_list(e_vec),
+            "point_id": point_id,
+            "apex_id": f_id,
+            "edge_b": b_id,
+            "edge_c": c_id,
+            "is_midpoint": is_mid,
+        },
+        "far_point": _aux_point_obj(
+            f_id, f_s, f_vec, [e_id, *([str(verts[on_edge[0]]), str(verts[on_edge[1]])] if on_edge else [b_id, c_id])],
+            f"Điểm {f_s} thuộc {pl_s} với {ef} ⊥ {bc}", producer="perp_face_altitude_witness", roles=["DERIVE_WITNESS"],
+        ) if f_new else None,
+        "step1_text": f"{first}; {second}.",
+        "step1_sub": f"Mặt phẳng phụ {aux}: {bc} ⊥ {aux} tại {e_s}.",
+        "step1_just": f"{why_e} {why_f} {bc} vuông góc với hai đường cắt nhau {pe} và {ef} nên {bc} ⊥ {aux}.",
+        "step2_text": f"Trong {aux}, kẻ {p_s}{h_s} ⊥ {ef} tại {h_s}.",
+        "step2_sub": f"{p_s}{h_s} ⊥ {pl_s} tại {h_s}.",
+        "step2_just": f"Vì {bc} ⊥ {aux} và {p_s}{h_s} ⊂ {aux} nên {p_s}{h_s} ⊥ {bc}. Kết hợp {p_s}{h_s} ⊥ {ef} trong {pl_s}, suy ra {p_s}{h_s} ⊥ {pl_s}.",
+    }
 
 
 def detect_cylinder_chord_perp_witness(
@@ -4902,6 +5194,24 @@ def detect_dihedral_linear_angle_witness(
             kind1 = "đều" if duw == du1 else f"cân tại {t1_sym_d}"
             ray1_reason_kind = "isosceles_median"
             ray1_reason = f"Vì tam giác {tri_lbl1} {kind1} và {{m_sym}} là trung điểm {edge_seg_sym} nên {{t1_m}} ⊥ {edge_seg_sym}."
+    if not ray1_reason and frame.polyhedron is not None:
+        # The edge is parallel to a side of a square or rectangle joining the two ray tips: Δ ∥ CD, AD ⊥ CD.
+        vec_ids = {_coord_key(v): k for k, v in sorted(frame.points.items(), reverse=True)}
+        for f in frame.polyhedron.faces:
+            f_vecs = [frame.polyhedron.vertices[k] for k in f]
+            if tip1_vec not in f_vecs or w2_vec not in f_vecs or _classify_polygon_face_vi(f_vecs, frame.chart_metric) not in ("hình vuông", "hình chữ nhật"):
+                continue
+            side = next((x for x in f_vecs if x != w2_vec and (x - w2_vec).cross(ed).is_zero()), None)
+            if side is None or _coord_key(side) not in vec_ids or _metric_dot(tip1_vec - w2_vec, ed, frame.chart_metric) != 0:
+                continue
+            side_sym = "".join(sorted((t2_sym_d, _norm_disp(vec_ids[_coord_key(side)], names))))
+            tips_sym = "".join(sorted((t1_sym_d, t2_sym_d)))
+            ray1_reason_kind = "parallel_side"
+            ray1_reason = (
+                f"Vì {edge_seg_sym} ∥ {side_sym} và {tips_sym} ⊥ {side_sym} nên {edge_seg_sym} ⊥ {tips_sym}; kết hợp {{t2_m}} ⊥ {edge_seg_sym} "
+                f"suy ra {edge_seg_sym} ⊥ ({tips_sym}{{m_sym}}), do đó {{t1_m}} ⊥ {edge_seg_sym}."
+            )
+            break
 
     return {
         "plane1_id": p1_id,

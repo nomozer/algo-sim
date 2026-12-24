@@ -447,3 +447,36 @@ def test_cut_clause_never_reads_lowercase_words_as_edge_labels(solid_word: str) 
     for sec in (r.payload or {}).get("derived_sections") or ():
         for si in sec.get("stated_intersections") or ():
             assert len(si["edge"]) == 2 and all(p[0].isupper() for p in si["edge"]), si
+
+
+_SQUARE = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với đáy, SA = a. "
+
+
+@pytest.mark.parametrize(("text", "kind", "point"), [
+    (_SQUARE + "Tính khoảng cách từ tâm O của đáy đến mặt phẳng (SCD).", "midpoint", "O"),
+    (_SQUARE + "Tính khoảng cách từ tâm O của hình vuông ABCD đến mặt phẳng (SCD).", "midpoint", "O"),
+    (_SQUARE + "Tính khoảng cách từ tâm O của đáy đến SC.", "midpoint", "O"),
+    (_SQUARE + "Tính khoảng cách từ trung điểm M của SC đến mặt phẳng (SAD).", "midpoint", "M"),
+    (_SQUARE + "Tính khoảng cách từ trọng tâm G của tam giác SCD đến mặt phẳng (SAB).", "centroid", "G"),
+    (_SQUARE + "Gọi M là trung điểm của SC. Tính khoảng cách từ trung điểm M của SC đến mặt phẳng (SAD).", "midpoint", "M"),
+    ("Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng a, cạnh bên bằng 2a. "
+     "Tính khoảng cách từ tâm O của đáy đến mặt phẳng (SBC).", "centroid", "O"),
+])
+def test_point_named_inside_the_question_is_read_once(text: str, kind: str, point: str) -> None:
+    r = parse_geometry_problem_locally(text)
+    assert r.status == LOCAL_PARSE_COMPLETE, (r.reason_code, r.fallback_reason)
+    assert [p["kind"] for p in r.payload["premises"] if p["args"].get("point") == point] == [kind]
+
+
+@pytest.mark.parametrize("text", [
+    # the centre of a trapezoid is not a defined point
+    "Cho hình chóp S.ABCD có đáy ABCD là hình thang, SA vuông góc với đáy, SA = a. "
+    "Tính khoảng cách từ tâm O của đáy đến mặt phẳng (SCD).",
+    # the question gives the label another meaning than the problem did
+    _SQUARE + "Gọi M là trung điểm của SB. Tính khoảng cách từ trung điểm M của SC đến mặt phẳng (SAD).",
+    _SQUARE + "Gọi O là trung điểm của SC. Tính khoảng cách từ tâm O của đáy đến mặt phẳng (SCD).",
+    _SQUARE + "Tính khoảng cách từ trung điểm B của SC đến mặt phẳng (SAD).",
+])
+def test_point_named_inside_the_question_is_refused_when_not_unique(text: str) -> None:
+    r = parse_geometry_problem_locally(text)
+    assert r.status != LOCAL_PARSE_COMPLETE or run_typed_fact_next_v2_route(r.payload).status == "REFUSED"
