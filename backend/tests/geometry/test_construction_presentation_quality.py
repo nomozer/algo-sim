@@ -1399,6 +1399,7 @@ def test_negative_label_is_only_overruled_by_an_exact_closed_form(served: str, c
 def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases() -> None:
     """Verify topology, lifecycle, symbol & readout invariants across all pooled positive corpus cases + multi-method plans."""
     from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle
+    from app.simulation.geometry_functions import construction_continuity
 
     repo_root = Path(__file__).resolve().parents[3]
     scripts_dir = repo_root / "backend" / "scripts"
@@ -1460,8 +1461,19 @@ def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases()
         mb = compile_multiplan_scene3d_bundle(fr, pr.plans)
         for p_entry in mb["plans"]:
             _assert_svpr_finalization_scene_invariants(p_entry["scene3d"], fr, case_id=f"{cid}#rank{p_entry['rank']}")
+            assert construction_continuity.validate_construction_continuity(p_entry["scene3d"]) == [], f"{cid}#rank{p_entry['rank']}"
         checked += 1
     assert checked >= 365
+
+    # The shipped policy finds a third plan here: the foot M of the first goal is a point the second goal makes later.
+    row = next(r for r in positives if r["case_id"] == "CQ_45_MG_HEX")
+    res, _ms = BW.run_case(DynamicConstructionPlanner(), row, engine=BW.RECONCILED_ENGINE, guide_fac=BW.guide_factory("v5_shipped"), max_plans=3)
+    scenes = [p["scene3d"] for p in compile_multiplan_scene3d_bundle(row["frame"], res.plans)["plans"]]
+    assert len(scenes) == 3
+    for sc in scenes:
+        assert construction_continuity.validate_construction_continuity(sc) == []
+        ends = [frozenset(o["endpoint_ids"]) for o in sc["objects"] if o["type"] == "segment3" and o.get("endpoint_ids")]
+        assert len(ends) == len(set(ends)), "a segment is drawn twice"
 
 
 def test_svpr_finalization_vertex_renamed_and_multimethod_variants() -> None:
@@ -4173,3 +4185,15 @@ def test_both_rays_of_a_plane_angle_on_a_parallel_edge_are_argued() -> None:
         why = " ".join(s.get("justification_text") or "" for s in steps)
         assert "đi qua S và song song với AB, CD" in why, why
         assert "Δ ∥ CD và AD ⊥ CD nên Δ ⊥ AD" in why, why
+
+
+def test_a_figure_that_uses_almost_every_letter_still_gets_names_for_two_new_points():
+    """Locating a foot may need two new names. A figure with one free letter left stopped the whole narrative."""
+    from types import SimpleNamespace
+
+    from app.simulation.construction.educational_presentation import _unused_letters
+
+    frame, graph = SimpleNamespace(points={ch: None for ch in "EFIJMNP"}), SimpleNamespace(objects={"Q1": None})
+    names = _unused_letters({"E1": "E1"}, frame, graph, "EFIJMNPQ")
+    assert len(names) >= 2 and len(set(names)) == len(names)
+    assert not {"E", "F", "I", "J", "M", "N", "P", "E1"} & set(names)

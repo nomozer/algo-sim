@@ -7177,10 +7177,17 @@ def compile_proof_graph_to_scene3d(
                                     ex_seg["perpendicular_witness"] = n_obj["perpendicular_witness"]
                                 reused_seg_ids.append(str(ex_seg["id"]))
                                 continue
+                            if ex_seg is not None:
+                                n_obj["id"] = nid_x = str(ex_seg["id"])
                         if nid_x not in included_ids:
                             scene_objs.append(n_obj)
                             included_ids.add(nid_x)
                             obj_map[nid_x] = n_obj
+                        elif nid_x in obj_map:
+                            # A later step of the plan makes this object: it is drawn here, so it rests on what is drawn here.
+                            obj_map[nid_x].update({
+                                k: n_obj[k] for k in ("depends", "visible_prerequisites", "dependency_edges", "perpendicular_witness") if n_obj.get(k)
+                            })
                         if nid_x not in cumulative_visible:
                             cumulative_visible.append(nid_x)
                         seen_created.add(nid_x)

@@ -1018,10 +1018,12 @@ def _describe_interior_base_foot(
 
 
 def _unused_letters(names: dict[str, str], frame: InitialGeometryFrame, proof_graph: ConstructionProofGraph, order: str) -> list[str]:
-    """Letters of `order` that name no point, line or plane of this problem (a plane "(P)" keeps its P)."""
+    """Letters of `order` that name no point, line or plane of this problem (a plane "(P)" keeps its P), then numbered
+    names, so that a crowded figure never runs out."""
     used = {ch for v in names.values() for ch in re.findall(r"[A-Z]", str(v))}
     used |= {str(k)[:1] for k in (*frame.points, *proof_graph.objects) if re.fullmatch(r"[A-Z]['′]?\d?", str(k))}
-    return [ch for ch in order if ch not in used] or [f"{order[0]}{k}" for k in range(1, 9)]
+    taken = {*map(str, names.values()), *map(str, frame.points), *map(str, proof_graph.objects)}
+    return [ch for ch in order if ch not in used] + [n for k in range(1, 9) if (n := f"{order[0]}{k}") not in taken]
 
 
 def _aux_point_obj(
