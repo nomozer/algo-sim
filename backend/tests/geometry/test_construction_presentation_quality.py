@@ -1817,7 +1817,7 @@ def test_regular_polygon_base_is_named_from_exact_metric() -> None:
     # Regular hexagon in the hexagonal frame (Gram e1·e2 = −1/2): vertices are integer combinations of e1, e2.
     hexagon = [_v(1, 0, 0), _v(1, 1, 0), _v(0, 1, 0), _v(-1, 0, 0), _v(-1, -1, 0), _v(0, -1, 0)]
     assert _classify_polygon_face_vi(hexagon, _HEX_CHART) == "lục giác đều"
-    assert _classify_polygon_face_vi(hexagon, _EYE) == "đa giác 6 cạnh"
+    assert _classify_polygon_face_vi(hexagon, _EYE) == "lục giác"  # not regular in this metric: the school name without "đều"
 
 
 def test_given_solid_height_persists_across_later_goals() -> None:
@@ -4453,3 +4453,71 @@ def test_an_altitude_is_marked_against_the_base_that_is_drawn(text: str) -> None
         assert marks
         for w in marks:
             assert any(a <= w["min_step"] <= b for a, b in at[w["on"]]["visibility_lifecycle"]["active_windows"]), w
+
+
+# ---------------------------------------------------------------------------
+# A centre is located on the figure before it is used; a drawn altitude is not projected again.
+# ---------------------------------------------------------------------------
+def _drawn_segments(sc: dict, step: dict) -> set[frozenset[str]]:
+    """Endpoint names of the segments this step adds."""
+    at = {o["id"]: o for o in sc["objects"]}
+    return {
+        frozenset(str(at[e].get("notation")) for e in at[i]["endpoint_ids"])
+        for i in step["created_ids"] if at.get(i, {}).get("type") == "segment3"
+    }
+
+
+@pytest.mark.parametrize("text", [
+    "Cho hình hộp chữ nhật PQRS.P'Q'R'S' có PQ = 3, PS = 4, PP' = 5. Tính góc giữa đường thẳng P'R và mặt phẳng (PQRS) và khoảng cách từ P đến mặt phẳng (P'QS).",
+    "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 3, AD = 4, AA' = 5. Tính góc giữa đường thẳng A'C và mặt phẳng (ABCD) và khoảng cách từ A đến mặt phẳng (A'BD).",
+])
+def test_the_angle_step_states_the_projection_once_when_the_perpendicular_is_an_edge(text: str) -> None:
+    for sc in _live_scenes(text, "PROJECTION-ONCE"):
+        told = [st["learner_text"] for st in sc["formation"]["steps"]]
+        assert not [t for t in told if "là hình chiếu vuông góc của" in t], told
+        angle = next(st for st in sc["formation"]["steps"] if "là góc ∠" in st["learner_text"])
+        assert "vì" in angle["pedagogical_subtitle"] and "⊥" in angle["pedagogical_subtitle"], angle["pedagogical_subtitle"]
+
+
+def test_a_projection_that_is_itself_asked_keeps_its_step() -> None:
+    text = "Cho tứ diện đều ABCD cạnh 6. Tính khoảng cách từ A đến mặt phẳng (BCD) và góc giữa đường thẳng AB và mặt phẳng (BCD)."
+    for sc in _live_scenes(text, "PROJECTION-ASKED"):
+        told = [st["learner_text"] for st in sc["formation"]["steps"]]
+        assert [t for t in told if "là hình chiếu vuông góc của A" in t], told
+
+
+@pytest.mark.parametrize("text, locating", [
+    ("Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 4. Tính bán kính mặt cầu nội tiếp hình lập phương.", 2),
+    ("Cho hình lập phương MNPQ.M'N'P'Q' cạnh bằng 2. Tính diện tích mặt cầu nội tiếp hình lập phương.", 2),
+    ("Cho hình lăng trụ tam giác đều ABC.A'B'C' có cạnh đáy bằng 6 và cạnh bên bằng 2√3. Tính bán kính mặt cầu nội tiếp hình lăng trụ.", 1),
+    ("Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = 3, AC = 4, AA' = 2. Tính bán kính mặt cầu nội tiếp hình lăng trụ.", 0),
+])
+def test_the_insphere_centre_of_a_prism_is_the_midpoint_of_a_drawn_axis(text: str, locating: int) -> None:
+    """`locating` lines (two diagonals, one median) show the base centre; an incentre is only defined in words."""
+    for sc in _live_scenes(text, "PRISM-INSPHERE"):
+        steps = sc["formation"]["steps"]
+        at = {o["id"]: o for o in sc["objects"]}
+        centre = next(st for st in steps if "I_in" in st["created_ids"])
+        base = steps[centre["step_index"] - 1]
+        told = re.search(r"lấy I là trung điểm của ([A-Z]\d?)([A-Z]\d?['′]?)", centre["learner_text"])
+        assert told, centre["learner_text"]
+        assert re.search(rf"(tâm|trọng tâm) {told[1]}\b|{told[1]} là tâm đường tròn nội tiếp", base["learner_text"]), base["learner_text"]
+        # The median that locates a centroid runs from a vertex; its foot is a point of this step too.
+        assert len(_drawn_segments(sc, base)) == locating, base["created_ids"]
+        assert frozenset(told.groups()) in _drawn_segments(sc, centre), centre["created_ids"]
+        ends = [E.Vec3(*(Fraction(str(c)) for c in o["xyz"])) for o in at.values() if o["type"] == "point3" and o["notation"] in told.groups()]
+        mid = E.Vec3(*(Fraction(str(c)) for c in at["I_in"]["xyz"]))
+        assert len(ends) == 2 and ends[0] + ends[1] == mid + mid
+
+
+@pytest.mark.parametrize("text, word, lines", [
+    ("Cho hình lăng trụ tam giác đều ABC.A'B'C' có cạnh đáy bằng 3 và cạnh bên bằng 2. Tính bán kính mặt cầu ngoại tiếp hình lăng trụ.", "trọng tâm", 1),
+    ("Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác cân tại A, AB = AC = 5, BC = 6, AA' = 4. Tính bán kính mặt cầu ngoại tiếp hình lăng trụ.", "trung trực", 2),
+])
+def test_the_circumcentre_of_the_base_triangle_is_located_by_drawn_lines(text: str, word: str, lines: int) -> None:
+    for sc in _live_scenes(text, "BASE-CIRCUMCENTRE"):
+        steps = sc["formation"]["steps"]
+        axis = next(st for st in steps if "dựng trục" in st["learner_text"])
+        step = steps[axis["step_index"] - 1]
+        assert word in step["learner_text"], step["learner_text"]
+        assert len(_drawn_segments(sc, step)) == lines, step["created_ids"]

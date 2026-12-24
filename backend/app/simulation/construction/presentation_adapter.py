@@ -224,8 +224,11 @@ from .educational_presentation import (
     detect_right_triangle_hypotenuse_midpoint,
     format_curved_section_fallback_label,
     format_curved_solid_display_prose,
+    locate_triangle_centre,
     verified_source_base_angles,
+    _aux_point_obj,
     _ensure_segments,
+    _materialize_interior_base_foot_witnesses,
     normalize_three_tier_step_copy,
     plane_spanning_triple,
     resolve_effective_display_length_unit,
@@ -889,6 +892,76 @@ def _add_aux_segment_obj(
     return obj
 
 
+def _attach_prism_insphere_axis(
+    sphere_id: str,
+    foot_id: str,
+    centre: E.Vec3,
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    proof_node_id: str | None,
+    names: dict[str, str],
+    points_rat_map: dict[str, list[Any]],
+    coord_to_pid: dict[tuple[str, ...], str],
+    scene_objs: list[dict[str, Any]],
+    included_ids: set[str],
+) -> dict[str, Any] | None:
+    """Axis OO' of a prism whose inscribed sphere touches one base at O: the centre is the midpoint of OO'.
+
+    None when the point opposite the contact O does not lie on a face parallel to the first one (not a prism).
+    """
+    poly = frame.polyhedron
+    vids = polyhedron_vertex_ids(poly, frame.points, fallback_ids=())
+    if len(vids) != len(poly.vertices):
+        return None
+    foot = E.Vec3(*points_rat_map[foot_id])
+    top = centre + centre - foot
+    planes = {tuple(f): E.Plane3.through(*(poly.vertices[i] for i in f[:3])) for f in poly.faces}
+    base = next((f for f, pl in planes.items() if pl.signed_eval(foot) == 0), None)
+    roof = next((f for f, pl in planes.items() if base and pl.signed_eval(top) == 0 and pl.normal.cross(planes[base].normal).is_zero()), None)
+    if base is None or roof is None:
+        return None
+
+    def spelled(face: tuple[int, ...]) -> list[str]:
+        """The vertices in the order in which the scene already names this polygon."""
+        ids = [vids[i] for i in face]
+        return next(([str(v) for v in o["vertex_ids"]] for o in scene_objs if o.get("type") == "polygon3" and set(o.get("vertex_ids") or ()) == set(ids)), ids)
+
+    base_ids, roof_ids = spelled(base), spelled(roof)
+    if not {*base_ids, *roof_ids} <= points_rat_map.keys():
+        return None
+    top_id = _find_point_id_by_vec(top, points_rat_map, coord_to_pid, allowed_ids=included_ids)
+    foot_sym = _norm_disp(foot_id, names)
+    if top_id is None:
+        taken = {str(v).strip() for v in names.values()} | set(frame.points)
+        top_sym = next(s for s in (f"{foot_sym}'", *"TKNPEFQRUVWXYZ", *(f"T{k}" for k in range(1, 50))) if s not in taken)
+        top_id = f"ins_axis_top_{sphere_id}"
+        names[top_id], points_rat_map[top_id] = top_sym, [top.x, top.y, top.z]
+        coord_to_pid.setdefault(tuple(vec3_to_rational_list(top)), top_id)
+        scene_objs.append(_aux_point_obj(
+            top_id, top_sym, top, [foot_id, *roof_ids], f"Tâm {top_sym} của đáy trên",
+            producer="inscribed_sphere_basis_witness", roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+        ))
+        included_ids.add(top_id)
+    for o in scene_objs:   # the contact is found on the base, before the centre that it locates
+        if o["id"] == foot_id and o.get("producer") == "inscribed_sphere_tangent_witness":
+            o.update(
+                depends=base_ids, computational_depends=base_ids, visible_prerequisites=base_ids,
+                dependency_edges=[{"source_id": v, "relation": "construction"} for v in base_ids],
+            )
+    axis_sym = f"{foot_sym}{_norm_disp(top_id, names)}"
+    axis_id = next((str(o["id"]) for o in scene_objs if o.get("type") == "segment3" and set(o.get("endpoint_ids") or ()) == {foot_id, top_id}), "")
+    if not axis_id:
+        axis_id = f"seg_ins_axis_{sphere_id}"
+        names[axis_id] = axis_sym
+        _add_aux_segment_obj(
+            scene_objs, included_ids, seg_id=axis_id, ua=foot_id, ub=top_id, va=foot, vb=top,
+            label=axis_sym, notation=axis_sym, role=f"Trục {axis_sym} nối tâm hai đáy",
+            producer="inscribed_sphere_basis_witness", display_group=["construction", "inscribed_sphere_basis"],
+            formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"], proof_node_id=proof_node_id, authoritative=False,
+        )
+    return {"foot_id": foot_id, "top_id": top_id, "axis_id": axis_id, "base_ids": base_ids, "roof_ids": roof_ids}
+
+
 def _add_aux_point_obj(
     scene_objs: list[dict[str, Any]],
     included_ids: set[str],
@@ -1143,7 +1216,8 @@ def _append_sphere_and_section_radius_witnesses(
                     | set(frame.points.keys())
                     | {c_sym_tmp}
                 )
-                tan_sym = next((ch for ch in "TKMNPEFQRUVWXYZ" if ch not in used_syms_tan), None)
+                # A sphere inside a prism or a pyramid touches the base at its centre, which is called O.
+                tan_sym = next((ch for ch in ("O" if is_inscribed_sph and frame.polyhedron is not None else "") + "TKMNPEFQRUVWXYZ" if ch not in used_syms_tan), None)
                 if tan_sym is None:
                     tan_sym = next((f"T{k}" for k in range(1, 50) if f"T{k}" not in used_syms_tan), "T₁")
                 tan_pid = f"sph_tan_{oid}"
@@ -1926,6 +2000,14 @@ def _append_sphere_and_section_radius_witnesses(
                                 }
                                 break
 
+                insphere_axis_meta: dict[str, Any] | None = None
+                if is_inscribed_sph and insphere_basis_meta is None and frame.polyhedron is not None:
+                    insphere_axis_meta = _attach_prism_insphere_axis(
+                        oid, r_pid, val.center, frame, proof_graph, obj.supporting_node_id, all_names, points_rat_map, coord_to_pid, scene_objs, included_ids,
+                    )
+                    if insphere_axis_meta is not None:
+                        extra_by_target.setdefault(oid, []).extend((insphere_axis_meta["top_id"], insphere_axis_meta["axis_id"]))
+
                 if is_cone_ins and getattr(val, "radius_sq", 0) > 0:
                     cone_ins_pts = (
                         {k: v for k, v in points_rat_map.items() if avail_ids is None or k in avail_ids}
@@ -2278,6 +2360,7 @@ def _append_sphere_and_section_radius_witnesses(
                     "is_cone_circum": is_cone_circum,
                     "is_volume_goal": is_volume_goal,
                     "insphere_basis": insphere_basis_meta,
+                    "insphere_axis": insphere_axis_meta,
                     "curved_sphere_meta": curved_sphere_meta,
                 }
 
@@ -5206,9 +5289,9 @@ def compile_proof_graph_to_scene3d(
     def _is_asked_distance(node: Any) -> bool:
         """The solid was drawn with this perpendicular, and its length is the question: the last step still points it out."""
         ctx = node.geometry_context or {}
-        ends = {str((ctx.get(k) or {}).get(name) or "") for k, name in (("inputs", "point"), ("reused_outputs", "foot"))}
+        asked = {str((ctx.get(k) or {}).get(name) or "") for k, name in (("inputs", "point"), ("inputs", "plane"), ("reused_outputs", "foot"))}
         return any(
-            n.producing_operation_id in ("goal.distance_point_plane", "goal.distance_planes") and ends <= set(n.input_object_ids)
+            n.producing_operation_id in ("goal.distance_point_plane", "goal.distance_planes") and asked <= set(n.input_object_ids)
             for n in proof_graph.nodes
         )
 
@@ -5246,6 +5329,19 @@ def compile_proof_graph_to_scene3d(
             return False
         u, v = (E.Vec3(*points_rat_map[x]) for x in (pt, foot))
         return any(all((c[1] - c[0]).cross(c[2] - c[0]).dot(x - c[0]) == 0 for x in (u, v)) for c in _planes_claimed_perp_to(ln))
+
+    def _said_by_angle_step(node: Any) -> bool:
+        """PP' is drawn and only the angle of P'R with the base needs its foot P: that step says "vì PP' ⊥ (PQR) tại P" itself."""
+        ctx = node.geometry_context or {}
+        pt, foot = str((ctx.get("inputs") or {}).get("point") or ""), str((ctx.get("reused_outputs") or {}).get("foot") or "")
+        if not pt or not foot or not {pt, foot} <= seen_created or not _on_drawn_segment(pt, foot) or _is_asked_distance(node):
+            return False
+        for goal in proof_graph.nodes:
+            if str((goal.geometry_context or {}).get("goal_kind") or "") == "angle_line_plane":
+                angle = build_line_plane_angle_witness(frame, proof_graph, goal, all_names) or {}
+                if (angle.get("tip1_id"), angle.get("perp_foot_id")) == (pt, foot):
+                    return True
+        return False
 
     def _aux_plane_to_draw(spec: dict[str, Any], node_id: str) -> dict[str, Any]:
         """The auxiliary plane of a foot; when a later question constructs the same plane, that certified one is drawn now."""
@@ -5712,6 +5808,8 @@ def compile_proof_graph_to_scene3d(
             and parent_node.producing_operation_id == "op.plane_through_three_points" and set(parent_node.output_objects) <= seen_created
         ):
             continue  # the plane is on screen since the question before this one
+        if parent_node is not None and parent_node.producing_operation_id == "op.project_point_to_plane" and _said_by_angle_step(parent_node):
+            continue
 
         # Avoid emitting redundant zero-object highlight for `edge_intersections` & build causal operation-grouped wave
         if comp_phase == "edge_intersections" and parent_node is not None and parent_node.output_objects:
@@ -7948,6 +8046,46 @@ def compile_proof_graph_to_scene3d(
                         ),
                     })
                 sphere_completion_override = _inscribed_completion_override()
+            elif is_inscribed_sp and center_created_now and isinstance(sp_info.get("insphere_axis"), dict):
+                axis_sp = sp_info["insphere_axis"]
+                o_ax, t_ax = str(axis_sp["foot_id"]), str(axis_sp["top_id"])
+                o_s_ax, t_s_ax = _norm_disp(o_ax, all_names), _norm_disp(t_ax, all_names)
+                base_s_ax, roof_s_ax = ("".join(_norm_disp(v, all_names) for v in axis_sp[k]) for k in ("base_ids", "roof_ids"))
+                if o_ax not in seen_created:
+                    pts_ax = {k: E.Vec3(*v) for k, v in points_rat_map.items()}
+                    o_txt, o_sub, o_ids, o_mid = _materialize_interior_base_foot_witnesses(
+                        o_ax, axis_sp["base_ids"], pts_ax, all_names, scene_objs, obj_map, included_ids, frame=frame, proof_graph=proof_graph,
+                    )
+                    if o_mid is not None:
+                        points_rat_map[o_mid[0]] = [pts_ax[o_mid[0]].x, pts_ax[o_mid[0]].y, pts_ax[o_mid[0]].z]
+                        o_sub = f"Tam giác {base_s_ax} đều nên trọng tâm {o_s_ax} cũng là tâm đường tròn nội tiếp đáy."
+                    _emit_init_style_step({
+                        "created_ids": _with_uncreated_deps([*((o_mid[0],) if o_mid else ()), *o_ids, o_ax]),
+                        "focus_ids": [*o_ids, o_ax],
+                        "action": "CREATE",
+                        "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        "pedagogical_category": "auxiliary",
+                        "verification_refs": proof_refs_sp,
+                        "learner_text": o_txt or f"Xác định {o_s_ax} là tâm đường tròn nội tiếp đáy {base_s_ax} (giao điểm các đường phân giác).",
+                        "pedagogical_subtitle": o_sub or f"{o_s_ax} cách đều các cạnh của đáy {base_s_ax}.",
+                    })
+                    if o_mid is not None:
+                        midpoint_witness_records.append((*o_mid, max(0, len(formation_steps) - 1)))
+                _emit_init_style_step({
+                    "created_ids": _with_uncreated_deps([
+                        *(x for x in (t_ax, str(axis_sp["axis_id"]), c_id_sp, r_id_sp, *extra_pts_for_sph, *rad_extra_for_sph) if x and x in obj_map and x not in seen_created)
+                    ]),
+                    "focus_ids": [x for x in (o_ax, t_ax, str(axis_sp["axis_id"]), c_id_sp, r_id_sp) if x in obj_map],
+                    "action": "CREATE",
+                    "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                    "pedagogical_category": "derived",
+                    "verification_refs": proof_refs_sp,
+                    "learner_text": f"Dựng {o_s_ax}{t_s_ax} ⊥ ({base_s_ax}) với {t_s_ax} ∈ ({roof_s_ax}); lấy {c_sym_sp} là trung điểm của {o_s_ax}{t_s_ax}.",
+                    "pedagogical_subtitle": f"{c_sym_sp} cách đều hai đáy; cạnh bên bằng đường kính đường tròn nội tiếp đáy nên khoảng cách từ {c_sym_sp} tới các mặt bên cũng bằng {c_sym_sp}{o_s_ax}.",
+                    "justification_text": f"Vì {o_s_ax} là tâm đường tròn nội tiếp đáy nên mọi điểm của {o_s_ax}{t_s_ax} cách đều các mặt bên một khoảng bằng bán kính đường tròn ấy; {c_sym_sp} là trung điểm của {o_s_ax}{t_s_ax} nên {c_sym_sp}{o_s_ax} = {c_sym_sp}{t_s_ax} cũng bằng bán kính đó.",
+                })
+                midpoint_witness_records.append((c_id_sp, o_ax, t_ax, max(0, len(formation_steps) - 1)))
+                sphere_completion_override = _inscribed_completion_override()
             elif is_inscribed_sp and (center_created_now or extra_pts_for_sph or rad_extra_for_sph):
                 step1_ids = _with_uncreated_deps([
                     *extra_pts_for_sph,
@@ -8209,9 +8347,25 @@ def compile_proof_graph_to_scene3d(
                         step_learner_text = rf_wit["text"]
                     step_sub = rf_wit["subtitle"]
                     step_just = rf_wit["justification"]
-            elif parent_node.node_type == "CONSTRUCTION" and p_op == "op.triangle_circumcenter" and len(parent_node.input_object_ids) >= 3:
+            elif parent_node.node_type == "CONSTRUCTION" and p_op in ("op.triangle_circumcenter", "op.triangle_centroid") and len(parent_node.input_object_ids) >= 3:
                 out_sym = _norm_disp(new_vis_objs[0], all_names) if new_vis_objs else "O"
-                rt_wit = detect_right_triangle_hypotenuse_midpoint(frame, tuple(parent_node.input_object_ids[:3]), all_names)
+                tri_c = [str(i) for i in parent_node.input_object_ids[:3]]
+                rt_wit = detect_right_triangle_hypotenuse_midpoint(frame, tuple(tri_c), all_names) if p_op == "op.triangle_circumcenter" else None
+                if rt_wit is None and new_vis_objs and new_vis_objs[0] in points_rat_map and set(tri_c) <= points_rat_map.keys():
+                    centre_pts = {k: E.Vec3(*v) for k, v in points_rat_map.items()}
+                    located = locate_triangle_centre(
+                        new_vis_objs[0], tri_c, centre_pts, all_names, scene_objs, obj_map, included_ids, frame=frame, proof_graph=proof_graph,
+                    )
+                    if located is not None:
+                        step_learner_text, step_sub, centre_ids, centre_mids = located
+                        for k in centre_pts.keys() - points_rat_map.keys():
+                            points_rat_map[k] = [centre_pts[k].x, centre_pts[k].y, centre_pts[k].z]
+                        for c_new in centre_ids:
+                            if c_new not in seen_created:
+                                seen_created.add(c_new)
+                                new_vis_objs.append(c_new)
+                                cumulative_visible.append(c_new)
+                        midpoint_witness_records.extend((*rec, pstep_idx) for rec in centre_mids)
                 if rt_wit is not None:
                     # The step names the hypotenuse / base diagonal: it is drawn here, never named while unseen.
                     for hyp_id in _ensure_segments(

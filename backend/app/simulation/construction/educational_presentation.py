@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 import functools
+import itertools
 import math
 import re
 from typing import Any
@@ -332,7 +333,7 @@ def _classify_polygon_face_vi(verts: list[E.Vec3], chart: M.Metric) -> str:
         and n in _REGULAR_POLYGON_NOUN_VI
     ):
         return f"{_REGULAR_POLYGON_NOUN_VI[n]} đều"
-    return f"đa giác {n} cạnh"
+    return _REGULAR_POLYGON_NOUN_VI.get(n, f"đa giác {n} cạnh")
 
 
 _REGULAR_POLYGON_NOUN_VI = {5: "ngũ giác", 6: "lục giác", 8: "bát giác"}
@@ -1292,6 +1293,8 @@ def _ensure_segments(
     scene_objs: list[dict[str, Any]],
     obj_map: dict[str, dict[str, Any]],
     included_ids: set[str],
+    *,
+    role_desc: str = "Đường chéo",
 ) -> list[str]:
     """Segment ids for `pairs`: an existing segment with the same endpoints is reused, otherwise a construction
     segment is added (e.g. the base diagonals a step reasons with)."""
@@ -1304,7 +1307,7 @@ def _ensure_segments(
             None,
         )
         if sid is None:
-            seg = _make_given_edge_obj(a, b, coords_map[a], coords_map[b], role_desc="Đường chéo", names=names,
+            seg = _make_given_edge_obj(a, b, coords_map[a], coords_map[b], role_desc=role_desc, names=names,
                                        formation_roles=["CONSTRUCT_AUXILIARY"])
             sid = f"diag_{a}_{b}"
             seg.update(
@@ -1313,11 +1316,70 @@ def _ensure_segments(
                 source={"provenance": "DERIVED_OBJECT", "proof_node_id": None,
                         "producing_operation_id": "presentation.base_diagonal"},
             )
+            if any((obj_map.get(p) or {}).get("authoritative") is False for p in (a, b)):
+                seg["authoritative"] = False  # what ends at a presentation helper is one too
             scene_objs.append(seg)
             included_ids.add(sid)
             obj_map[sid] = seg
         out.append(sid)
     return out
+
+
+def locate_triangle_centre(
+    centre_id: str,
+    tri_ids: list[str],
+    coords_map: dict[str, E.Vec3],
+    names: dict[str, str],
+    scene_objs: list[dict[str, Any]],
+    obj_map: dict[str, dict[str, Any]],
+    included_ids: set[str],
+    *,
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+) -> tuple[str, str, list[str], list[tuple[str, str, str]]] | None:
+    """Lines that show where a centroid (one median) or a circumcentre (two perpendicular bisectors) lies.
+
+    Returns `(text, subtitle, ids to draw, midpoint records)`; new points are added to `coords_map`. None when the plan
+    itself builds a midpoint of these edges later (it would be drawn twice): the step then only names the centre.
+    """
+    text, sub, ids, mid = _materialize_interior_base_foot_witnesses(
+        centre_id, tri_ids, coords_map, names, scene_objs, obj_map, included_ids, frame=frame, proof_graph=proof_graph,
+    )
+    if mid is not None:
+        return str(text), str(sub), [mid[0], *(i for i in ids if i != mid[0])], [mid]
+    centre = coords_map[centre_id]
+    radii = {_metric_norm_sq(coords_map[v] - centre, frame.chart_metric) for v in tri_ids}
+    if len(radii) != 1:
+        return None
+    built = {o.exact_value for o in proof_graph.objects.values() if o.object_kind == "point3" and isinstance(o.exact_value, E.Vec3)}
+    edges = [(a, b, (coords_map[a] + coords_map[b]).scale(Fraction(1, 2))) for a, b in itertools.combinations(tri_ids, 2)]
+    edges = [e for e in edges if e[2] not in built | set(frame.points.values())][:2]
+    letters = _unused_letters(names, frame, proof_graph, "MNKEFHPQ")
+    if len(edges) < 2 or len(letters) < 2:
+        return None
+    records: list[tuple[str, str, str]] = []
+    for (a, b, vec), sym in zip(edges, letters):
+        oid = f"base_mid_{a}_{b}"
+        names[oid], coords_map[oid] = sym, vec
+        obj_map[oid] = _aux_point_obj(
+            oid, sym, vec, [a, b], f"Trung điểm {sym} của cạnh {_norm_disp(a, names)}{_norm_disp(b, names)}",
+            producer="presentation.perpendicular_bisector", roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+        )
+        scene_objs.append(obj_map[oid])
+        included_ids.add(oid)
+        records.append((oid, a, b))
+    segs = _ensure_segments(
+        [(m, centre_id) for m, _a, _b in records], coords_map, names, scene_objs, obj_map, included_ids, role_desc="Đường trung trực",
+    )
+    o = _norm_disp(centre_id, names)
+    (m1, e1), (m2, e2) = ((names[m], f"{_norm_disp(a, names)}{_norm_disp(b, names)}") for m, a, b in records)
+    tri = "".join(_norm_disp(v, names) for v in tri_ids)
+    return (
+        f"Gọi {m1}, {m2} là trung điểm của {e1}, {e2}; hai đường trung trực {m1}{o}, {m2}{o} cắt nhau tại tâm {o} của đường tròn ngoại tiếp tam giác {tri}.",
+        f"{m1}{o} ⊥ {e1} và {m2}{o} ⊥ {e2} nên {' = '.join(f'{o}{_norm_disp(v, names)}' for v in tri_ids)}.",
+        [*(m for m, _a, _b in records), *segs],
+        records,
+    )
 
 
 def append_missing_source_planes_and_collect_init_steps(
