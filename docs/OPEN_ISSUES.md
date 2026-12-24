@@ -36,11 +36,6 @@
   - Từ chối đúng (thiếu dữ kiện / vô tỉ / ngoài metric): `FRESH_C172_01` (không định nghĩa `O` trong `[M, GH, O]`), `FRESH_C176_HO_03` (`arctan 3` vô tỉ theo độ), `FRESH_C172_05` (ngoài metric).
   - Ngoài phạm vi bộ toán tử / cầu nối hiện hành (fail-closed có kiểm soát): `FRESH_C176_DEV_14` (chu vi thiết diện `ask_section_perimeter`), `FRESH_C176_DEV_13` (điểm `K` chưa xác định vị trí kết hợp tiếp diện mặt cầu trừu tượng), `FRESH_C177_HO_07` (bài toán ngược `section_radius → distance`), mặt phẳng `Oxyz` chỉ cho bằng phương trình không qua 3 điểm (`C174_OXYZ_LINE_PLANE`), mặt phẳng cắt trụ vuông góc trục không nêu vị trí, tiếp diện mặt cầu độc lập với mặt phẳng 1 ký tự `(P)`, yêu cầu chỉ `"Dựng mặt cầu ngoại tiếp..."` thiếu tỉ lệ kích thước, thiết diện trụ có nửa dây vô tỉ (`√(R² − d²) ∉ ℚ`), mặt cầu nội tiếp có `SM/OM ∉ ℚ`, góc nhị diện có hướng tù `(90°, 180°]`, mệnh đề điều kiện `"Nếu … thì …"`, hình nón gọi tên đỉnh và tâm đáy riêng trong câu quan hệ (`CURVED_RELATION_UNSUPPORTED`), nón cho đường sinh kèm diện tích (`BRIDGE_UNSUPPORTED_CURVED`), giao tuyến `(SAC) ∩ (SBD)` không cho kích thước (`MISSING_DIMENSION`), `SD ∩ (MNP)` khi `M, N, P` khai bằng một câu trung điểm gộp (`AMBIGUOUS_FACT`), và OCR ảnh (tách ngoài v1.0.0; `.docx`/`.pdf` lớp văn bản hoạt động bình thường).
 
-### ISSUE-OPS-WINDOWS-ACL-LEGACY-DIRS — Thư mục lịch sử khóa ACL Windows, cần Owner chạy một lệnh
-- Còn `18` thư mục run cũ dưới `docs/evaluation/geometry/runs/` (`27` thư mục lá rỗng, `4` tệp `.pyc`, `42` tệp JSON preview v174) và `backend/.tmp/pytest-05045731f8a046b9ba317bc970ecca11/`. Chúng không được Git theo dõi, không mã nào đọc, và cả `42` tệp JSON khôi phục được từ lịch sử Git. Chủ sở hữu NTFS là tài khoản sandbox `CodexSandboxOffline`, nên phiên người dùng thường không xóa được (`WinError 5`).
-- **Việc Owner cần làm:** mở PowerShell bằng quyền Administrator và chạy `<storage_root>\governance\remove-acl-leftovers.ps1`. Lượt đầu xóa các thư mục run và liệt kê nội dung thư mục pytest, nơi không tài khoản thường nào đọc được. Xem danh sách, thoát Docker Desktop rồi chạy lại với `-PytestFolderReviewed -RemoveApprovedFolders -CompactDocker` để xóa thư mục đó, phần còn lại của `.superpowers/` mà Owner đã duyệt ngày 2026-12-24, và nén đĩa ảo Docker. Script chỉ xóa đúng danh sách, không đổi quyền, không đi xuyên junction và không chạm `hybrid-independent-h1/`. Sau đó gỡ allowlist tương ứng trong `backend/scripts/audit_docs_information_architecture.py` và dòng `.gitignore` cuối cùng còn che `fixtures-hybrid-preview-v174/`.
-- Cho tới lúc đó `audit_docs_information_architecture.py` báo đúng thực tế: Git sạch, `filesystem_clean = False`.
-
 ---
 
 ## 2. Điều Kiện Nghiên Cứu, Pháp Lý, Hạ Tầng & Phát Hành (Chờ Điều Kiện Bên Ngoài / Quyết Định Owner)
@@ -67,12 +62,10 @@
 ### ISSUE-RESEARCH-LEARNING-EFFECTIVENESS — Đánh giá hiệu quả học tập trên lớp & nghiên cứu học liên tục
 - Nghiệm thu kỹ thuật không đồng nghĩa xác nhận hiệu quả học tập trên lớp hay hiệu quả nghiên cứu của học liên tục (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED` ngay cả khi `VACL_MODE = "isolated_test"` đã được kích hoạt có kiểm soát); `3` template C21 trong `backend/tests/fixtures/integration/hybrid-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
 
-### ISSUE-OPS-OLD-STORAGE-COPIES — Bản sao lưu trữ cũ ngoài `<storage_root>`
-- Dữ liệu nằm hết trong một `<storage_root>`; ứng dụng, script và kiểm thử không đọc nơi nào khác. Biến môi trường cũ của người dùng đã gỡ.
-- Đã xóa ngày 2026-12-24 theo phê duyệt của Owner: junction cũ của Model 1, thư mục nguồn của nó trên `C:`, tệp tạm của các phiên trong `D:\tmp`, và phần lớn các worktree đã nghỉ. Model 1 thật chạy đạt sau khi xóa.
-- **Còn trên đĩa:** khoảng `3.1 GB` trong năm thư mục worktree đã nghỉ, `18 MB` của gốc lưu trữ cũ và một thư mục trong `D:\tmp`, cùng tệp tạm kiểm thử đã duyệt trong `.superpowers/`. Phần lớn thuộc tài khoản sandbox nên chỉ Administrator xóa được; `-RemoveApprovedFolders` của script ở mục ACL phía trên xóa hết.
-- Còn chờ Owner: tám git bundle trong `.superpowers/archives/` (`24 GB`). Các bản sao lưu, `sdd/`, `reviews/` và `evidence/` trong `.superpowers/` được giữ.
-- Docker: volume `0b7ce6185fc0…` giữ một cơ sở dữ liệu `algosim` cũ có tài khoản người dùng thật; đã giữ nguyên. Tệp đĩa ảo của Docker chiếm khoảng `21.6 GB` trên `C:` dù dữ liệu chỉ vài GB; phải nén bằng quyền Administrator khi Docker đã tắt.
+### ISSUE-OPS-OLD-STORAGE-COPIES — Bản sao lưu cần một nơi giữ độc lập
+- Dữ liệu nằm hết trong một `<storage_root>`; ứng dụng, script và kiểm thử không đọc nơi nào khác. Các thư mục run cũ, worktree đã nghỉ, tệp tạm và gốc lưu trữ cũ đã xóa ngày 2026-12-24.
+- Còn chờ Owner: tám git bundle trong `.superpowers/archives/` (`24 GB`). Chúng được giữ cho tới khi có một bản sao trên thiết bị khác đã khôi phục thử thành công: `C:` và `D:` là cùng một ổ vật lý. Các bản sao lưu, `sdd/`, `reviews/` và `evidence/` trong `.superpowers/` cũng được giữ.
+- Docker: volume `0b7ce6185fc0…` giữ một cơ sở dữ liệu `algosim` cũ có tài khoản người dùng thật; giữ nguyên.
 
 ### ISSUE-OPS-PRODUCTION-DEPLOY — Triển khai backend production và phát hành `v1.0.0`
 - `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`). Stack Linux đã đạt Gate E trên Docker cục bộ (4 CPU / 4 GB), nhưng chưa có máy chủ, DNS, chứng chỉ hay nơi giữ bản sao lưu. Trình tự nằm ở [`deployment/production.md`](deployment/production.md).

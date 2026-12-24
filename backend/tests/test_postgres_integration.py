@@ -23,6 +23,7 @@ khởi động lại), cuối cùng `alembic check` sạch trên chính dialect 
 """
 
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -80,19 +81,11 @@ def _docker_ok() -> bool:
 
 
 def _local_pg_bin_dir() -> Path | None:
-    """Locate isolated local PostgreSQL 16 binaries if Docker daemon is unavailable."""
-    candidates: list[Path] = []
-    env_bin = os.environ.get("ALGOSIM_PG16_BIN")
-    if env_bin:
-        candidates.append(Path(env_bin))
-    for base in Path(__file__).resolve().parents:
-        candidates.append(base / ".superpowers" / "pgsql16" / "pgsql" / "bin")
-        candidates.append(base / "algo-sim" / ".superpowers" / "pgsql16" / "pgsql" / "bin")
-    for cand in candidates:
-        if (cand / "initdb.exe").is_file() and (cand / "pg_ctl.exe").is_file():
-            return cand
-        if (cand / "initdb").is_file() and (cand / "pg_ctl").is_file():
-            return cand
+    """PostgreSQL 16 binaries for a machine without a Docker daemon: `ALGOSIM_PG16_BIN`, else the storage root's copy."""
+    stored = Path(os.environ.get("STORAGE_ROOT", "")) / "tools" / "postgresql-16" / "bin"
+    bin_dir = os.environ.get("ALGOSIM_PG16_BIN") or str(stored)
+    if all(shutil.which(tool, path=bin_dir) for tool in ("initdb", "pg_ctl")):
+        return Path(bin_dir)
     return None
 
 

@@ -58,6 +58,3 @@ graphify-out/
 # Local pytest scratch and policy state (never commit)
 backend/.tmp/
 backend/data/vacl_state/
-
-# Legacy Windows ACL-locked untracked snapshot directory (preserved on disk without takeown)
-docs/evaluation/geometry/runs/system-finalization/fixtures-hybrid-preview-v174/

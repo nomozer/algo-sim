@@ -451,16 +451,22 @@ def test_docs_hygiene_guard_passes_and_rejects_injected_bloat():
 
     res = A.audit_docs_hygiene(REPO)
     assert res["valid"] is True, res
-    # Honest separation: if Windows ACL leftovers remain on disk, filesystem_clean MUST be False (never masked).
-    acl = res["acl_locked_leftovers"]
-    assert res["filesystem_clean"] is (acl["run_dirs_count"] == 0 and acl["total_items_present"] == 0)
+    assert res["filesystem_clean"] is True, res
 
+    hidden = REPO / "docs" / "_temp_hidden_hygiene.db"
     stray_pyc = REPO / "docs" / "__pycache__" / "_temp_stray.pyc"
     empty_dir = REPO / "docs" / "_temp_empty_hygiene_dir"
     stray_run_dir = REPO / "docs" / "evaluation" / "geometry" / "runs" / "_temp_stray_run_hygiene"
     stray_report = REPO / "docs" / "development" / "REPORT_STRAY_HYGIENE.md"
     stray_browser_ev = REPO / "docs" / "development" / "BROWSER_EVIDENCE.json"
     try:
+        # An ignore rule keeps this file out of `git status`; the audit must still report it.
+        hidden.write_bytes(b"")
+        masked = A.audit_docs_hygiene(REPO)
+        assert masked["hidden_files"] == [hidden.relative_to(REPO).as_posix()]
+        assert masked["valid"] is False and masked["filesystem_clean"] is False
+        hidden.unlink()
+
         stray_pyc.parent.mkdir(parents=True, exist_ok=True)
         stray_pyc.write_bytes(b"\x00\x00")
         assert stray_pyc.relative_to(REPO).as_posix() in A.audit_docs_hygiene(REPO)["unexpected_pyc"]
@@ -485,7 +491,7 @@ def test_docs_hygiene_guard_passes_and_rejects_injected_bloat():
         assert bad["valid"] is False
         assert stray_browser_ev.relative_to(REPO).as_posix() in bad["unexpected_report_artifacts"]
     finally:
-        for p in (stray_pyc, stray_report, stray_browser_ev):
+        for p in (hidden, stray_pyc, stray_report, stray_browser_ev):
             if p.exists():
                 p.unlink()
         for d in (stray_pyc.parent, empty_dir, stray_run_dir):

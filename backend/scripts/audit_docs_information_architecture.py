@@ -392,80 +392,9 @@ def audit_docs_layout(repo_root: Path, catalog_text: str | None = None) -> dict[
     }
 
 
-_HYGIENE_ACL_LOCKED_PYC: frozenset[str] = frozenset(
-    {
-        "docs/evaluation/geometry/runs/composite-geometry/__pycache__/oracle.cpython-312.pyc",
-        "docs/evaluation/geometry/runs/goal-directed-function-discovery/__pycache__/oracle.cpython-312.pyc",
-        "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/__pycache__/oracle.cpython-312.pyc",
-        "docs/evaluation/geometry/runs/sphere-sample-source-authority/__pycache__/oracle_scalar_radius.cpython-312.pyc",
-    }
-)
-
-# Đã logging WinError 5 không dùng takeown: 27 thư mục khóa ACL dưới docs/evaluation/geometry/runs/
-_HYGIENE_ACL_LOCKED_EMPTY_DIRS: frozenset[str] = frozenset(
-    {
-        "docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/inputs/fixtures",
-        "docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/logs",
-        "docs/evaluation/geometry/runs/20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair/inputs",
-        "docs/evaluation/geometry/runs/axo-ui-consistency/images",
-        "docs/evaluation/geometry/runs/composite-geometry/results/baseline-gold",
-        "docs/evaluation/geometry/runs/composite-geometry/results/bh2a",
-        "docs/evaluation/geometry/runs/composite-geometry/results/candidate-gold",
-        "docs/evaluation/geometry/runs/composite-geometry/results/source-gates",
-        "docs/evaluation/geometry/runs/composite-geometry/verification",
-        "docs/evaluation/geometry/runs/generalized-goal-entry/baseline",
-        "docs/evaluation/geometry/runs/generalized-goal-entry/results",
-        "docs/evaluation/geometry/runs/generalized-goal-entry/visual/browser-attempt1",
-        "docs/evaluation/geometry/runs/goal-directed-planner-generalization-audit",
-        "docs/evaluation/geometry/runs/group-a-integration-readiness",
-        "docs/evaluation/geometry/runs/group-a-main-integration",
-        "docs/evaluation/geometry/runs/hybrid-go-main/verification",
-        "docs/evaluation/geometry/runs/hybrid-main-integration/verification",
-        "docs/evaluation/geometry/runs/hybrid-preview-contract-hardening-go-main/verification",
-        "docs/evaluation/geometry/runs/hybrid-v2-wave3-main-integration/tools",
-        "docs/evaluation/geometry/runs/hybrid-v2-wave3-main-integration/verification/post-cleanup",
-        "docs/evaluation/geometry/runs/source-bound-result-planning",
-        "docs/evaluation/geometry/runs/two-line-plane-section/benchmark",
-        "docs/evaluation/geometry/runs/two-line-plane-section/cache",
-        "docs/evaluation/geometry/runs/two-line-plane-section/development",
-        "docs/evaluation/geometry/runs/two-line-plane-section/heldout",
-        "docs/evaluation/geometry/runs/two-line-plane-section/verification",
-        "docs/evaluation/geometry/runs/two-line-plane-section/visual/swiftshader",
-    }
-)
-
-# Chỉ giữ hybrid-independent-h1 và 18 thư mục chứa tàn dư khóa ACL Windows từ các wave trước
-_HYGIENE_ALLOWED_RUN_DIRS: frozenset[str] = frozenset(
-    {
-        "20260927-cross-family-scene3d-product-semantic-repair",
-        "20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair",
-        "axo-ui-consistency",
-        "composite-geometry",
-        "generalized-goal-entry",
-        "goal-directed-function-discovery",
-        "goal-directed-planner-generalization-audit",
-        "group-a-integration-readiness",
-        "group-a-main-integration",
-        "hybrid-go-main",
-        "hybrid-independent-h1",
-        "hybrid-main-integration",
-        "hybrid-preview-contract-hardening-go-main",
-        "hybrid-semantic-grounding-reliability",
-        "hybrid-v2-wave3-main-integration",
-        "source-bound-result-planning",
-        "sphere-sample-source-authority",
-        "system-finalization",
-        "two-line-plane-section",
-    }
-)
-
-_HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset()
-
-_HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset()
-
-# Trần của `docs/`: 113 tệp trên đĩa / 2,459,667 B (67 tracked + 46 tệp khóa ACL Windows), chừa 12 tệp / ~440 KB.
-_HYGIENE_MAX_DOCS_FILES: int = 125
-_HYGIENE_MAX_DOCS_BYTES: int = 2_900_000
+# Trần của `docs/` (67 tệp / 1,463,690 B lúc đặt): chừa chỗ cho tài liệu sống, không cho báo cáo từng đợt.
+_HYGIENE_MAX_DOCS_FILES: int = 80
+_HYGIENE_MAX_DOCS_BYTES: int = 1_900_000
 
 
 def audit_docs_hygiene(
@@ -474,148 +403,76 @@ def audit_docs_hygiene(
     max_docs_files: int | None = None,
     max_docs_bytes: int | None = None,
 ) -> dict[str, Any]:
-    """Chặn phình tài liệu, .pyc lạc, thư mục rỗng, vượt trần số tệp/dung lượng và báo cáo/run blob mới dưới `docs/`.
+    """Đối chiếu `docs/` trên đĩa với Git: không tệp ẩn sau ignore rule, không `.pyc`, thư mục rỗng, thư mục run lạ,
+    thư mục không đọc được, báo cáo từng đợt, blob lớn trong `runs/`, và không vượt trần số tệp hay dung lượng.
 
-    Phân tách rõ giữa tính hợp lệ của kho Git được theo dõi (`valid` = không phát sinh rác mới)
-    và trạng thái sạch thực sự trên filesystem (`filesystem_clean` = không còn tàn dư khóa ACL Windows).
+    `filesystem_clean` = mọi thứ trên đĩa đều nằm trong Git hoặc hiện ra ở `git status`; sai là `valid` cũng sai.
     """
     docs_dir = repo_root / "docs"
-    runs_dir = docs_dir / "evaluation" / "geometry" / "runs"
-
+    runs = "docs/evaluation/geometry/runs/"
     eff_max_files = _HYGIENE_MAX_DOCS_FILES if max_docs_files is None else max_docs_files
     eff_max_bytes = _HYGIENE_MAX_DOCS_BYTES if max_docs_bytes is None else max_docs_bytes
 
-    tracked_docs: set[str] = set()
-    tr = subprocess.run(
-        ["git", "-C", str(repo_root), "ls-files", "docs/"],
-        capture_output=True, text=True, check=False,
-    )
-    if tr.returncode == 0:
-        tracked_docs = {ln.strip().replace("\\", "/") for ln in tr.stdout.splitlines() if ln.strip()}
+    def listed(*flags: str) -> set[str]:
+        out = subprocess.run(["git", "-C", str(repo_root), "ls-files", "-z", *flags, "--", "docs/"],
+                             capture_output=True, text=True, encoding="utf-8", check=True).stdout
+        return {p for p in out.split("\0") if p}
 
-    total_docs_files = 0
-    total_docs_bytes = 0
-    tracked_docs_files = 0
-    unexpected_pyc: list[str] = []
-    unexpected_empty_dirs: list[str] = []
-    unexpected_run_dirs: list[str] = []
-    unexpected_large_run_files: list[str] = []
-    unexpected_report_artifacts: list[str] = []
+    tracked = listed()
+    visible = tracked | listed("--others", "--exclude-standard")
+    tracked_runs = {p[len(runs):].split("/")[0] for p in tracked if p.startswith(runs)}
 
-    acl_locked_run_dirs_present: list[str] = []
-    acl_locked_empty_dirs_present: list[str] = []
-    acl_locked_pyc_present: list[str] = []
-    acl_locked_ignored_files_present: list[str] = []
-
-    if runs_dir.is_dir():
-        try:
-            for entry in os.scandir(runs_dir):
-                if not entry.is_dir(follow_symlinks=False):
-                    continue
-                if entry.name not in _HYGIENE_ALLOWED_RUN_DIRS:
-                    unexpected_run_dirs.append(entry.name)
-                elif entry.name != "hybrid-independent-h1":
-                    acl_locked_run_dirs_present.append(f"docs/evaluation/geometry/runs/{entry.name}")
-        except PermissionError:
-            pass
+    found: dict[str, list[str]] = {k: [] for k in (
+        "hidden_files", "unreadable_dirs", "unexpected_pyc", "unexpected_empty_dirs", "unexpected_run_dirs",
+        "unexpected_large_run_files", "unexpected_report_artifacts")}
+    total_files = total_bytes = 0
 
     def walk_tree(cur: Path) -> None:
-        nonlocal total_docs_files, total_docs_bytes, tracked_docs_files
+        nonlocal total_files, total_bytes
+        rel_dir = cur.relative_to(repo_root).as_posix()
+        if rel_dir.startswith(runs) and "/" not in rel_dir[len(runs):] and cur.name not in tracked_runs:
+            found["unexpected_run_dirs"].append(cur.name)
         try:
             entries = list(os.scandir(cur))
         except PermissionError:
+            found["unreadable_dirs"].append(rel_dir)
             return
-        if cur != docs_dir and not entries:
-            rel_dir = cur.relative_to(repo_root).as_posix()
-            if rel_dir in _HYGIENE_ACL_LOCKED_EMPTY_DIRS:
-                acl_locked_empty_dirs_present.append(rel_dir)
-            else:
-                unexpected_empty_dirs.append(rel_dir)
-            return
+        if not entries:
+            found["unexpected_empty_dirs"].append(rel_dir)
         for ent in entries:
-            ep = Path(ent.path)
             if ent.is_dir(follow_symlinks=False):
-                walk_tree(ep)
-            elif ent.is_file(follow_symlinks=False):
-                rel = ep.relative_to(repo_root).as_posix()
-                total_docs_files += 1
-                if rel in tracked_docs:
-                    tracked_docs_files += 1
-                elif rel in _HYGIENE_ACL_LOCKED_PYC:
-                    acl_locked_pyc_present.append(rel)
-                elif rel.startswith("docs/evaluation/geometry/runs/") and not rel.startswith(
-                    "docs/evaluation/geometry/runs/hybrid-independent-h1/"
-                ):
-                    acl_locked_ignored_files_present.append(rel)
-                try:
-                    sz = ep.stat(follow_symlinks=False).st_size
-                except PermissionError:
-                    if ep.suffix == ".pyc" and rel not in _HYGIENE_ACL_LOCKED_PYC:
-                        unexpected_pyc.append(rel)
-                    continue
-                total_docs_bytes += sz
-                if ep.suffix == ".pyc" and rel not in _HYGIENE_ACL_LOCKED_PYC:
-                    unexpected_pyc.append(rel)
-                if rel.startswith("docs/evaluation/geometry/runs/") and sz > 1_048_576:
-                    if rel not in _HYGIENE_ALLOWED_LARGE_RUN_FILES:
-                        unexpected_large_run_files.append(rel)
-                if ent.name.startswith("REPORT") or ent.name.startswith("HANDOFF") or ent.name in (
-                    "run.json",
-                    "BROWSER_EVIDENCE.json",
-                ):
-                    if rel not in _HYGIENE_ALLOWED_REPORT_ARTIFACTS:
-                        unexpected_report_artifacts.append(rel)
+                walk_tree(Path(ent.path))
+                continue
+            rel = Path(ent.path).relative_to(repo_root).as_posix()
+            size = ent.stat(follow_symlinks=False).st_size
+            total_files += 1
+            total_bytes += size
+            if rel not in visible:
+                found["hidden_files"].append(rel)
+            if rel.endswith(".pyc"):
+                found["unexpected_pyc"].append(rel)
+            if rel.startswith(runs) and size > 1_048_576:
+                found["unexpected_large_run_files"].append(rel)
+            if ent.name.startswith(("REPORT", "HANDOFF")) or ent.name in ("run.json", "BROWSER_EVIDENCE.json"):
+                found["unexpected_report_artifacts"].append(rel)
 
     if docs_dir.is_dir():
         walk_tree(docs_dir)
 
-    acl_locked_leftovers = {
-        "run_dirs_count": len(acl_locked_run_dirs_present),
-        "empty_dirs_count": len(acl_locked_empty_dirs_present),
-        "pyc_files_count": len(acl_locked_pyc_present),
-        "ignored_files_count": len(acl_locked_ignored_files_present),
-        "total_items_present": (
-            len(acl_locked_empty_dirs_present)
-            + len(acl_locked_pyc_present)
-            + len(acl_locked_ignored_files_present)
-        ),
-        "run_dirs": sorted(acl_locked_run_dirs_present),
-        "empty_dirs": sorted(acl_locked_empty_dirs_present),
-        "pyc_files": sorted(acl_locked_pyc_present),
-        "ignored_files": sorted(acl_locked_ignored_files_present),
-    }
-    filesystem_clean = (
-        acl_locked_leftovers["run_dirs_count"] == 0
-        and acl_locked_leftovers["total_items_present"] == 0
-    )
-
-    exceeds_file_ceiling = total_docs_files > eff_max_files
-    exceeds_byte_ceiling = total_docs_bytes > eff_max_bytes
-    valid = (
-        len(unexpected_pyc) == 0
-        and len(unexpected_empty_dirs) == 0
-        and len(unexpected_run_dirs) == 0
-        and len(unexpected_large_run_files) == 0
-        and len(unexpected_report_artifacts) == 0
-        and not exceeds_file_ceiling
-        and not exceeds_byte_ceiling
-    )
+    exceeds_file_ceiling = total_files > eff_max_files
+    exceeds_byte_ceiling = total_bytes > eff_max_bytes
     return {
-        "valid": valid,
-        "filesystem_clean": filesystem_clean,
-        "tracked_docs_files": tracked_docs_files,
-        "total_docs_files": total_docs_files,
-        "total_docs_bytes": total_docs_bytes,
+        "valid": not any(found.values()) and not exceeds_file_ceiling and not exceeds_byte_ceiling,
+        "filesystem_clean": not any(found[k] for k in (
+            "hidden_files", "unreadable_dirs", "unexpected_empty_dirs", "unexpected_run_dirs")),
+        "tracked_docs_files": len(tracked),
+        "total_docs_files": total_files,
+        "total_docs_bytes": total_bytes,
         "max_docs_files": eff_max_files,
         "max_docs_bytes": eff_max_bytes,
         "exceeds_file_ceiling": exceeds_file_ceiling,
         "exceeds_byte_ceiling": exceeds_byte_ceiling,
-        "unexpected_pyc": sorted(unexpected_pyc),
-        "unexpected_empty_dirs": sorted(unexpected_empty_dirs),
-        "unexpected_run_dirs": sorted(unexpected_run_dirs),
-        "unexpected_large_run_files": sorted(unexpected_large_run_files),
-        "unexpected_report_artifacts": sorted(unexpected_report_artifacts),
-        "acl_locked_leftovers": acl_locked_leftovers,
+        **{k: sorted(v) for k, v in found.items()},
     }
 
 
@@ -948,16 +805,9 @@ def main() -> int:
         print(f"- Docs root closed list: {lay['valid']} ({lay['root_doc_count']} root docs, "
               f"{lay['catalog_count']} catalogued, unclassified {lay['unclassified']})")
         hyg = res["DOCS_HYGIENE"]
-        acl = hyg["acl_locked_leftovers"]
-        print(
-            f"- Docs tracked hygiene (no new bloat): {hyg['valid']} "
-            f"({hyg['tracked_docs_files']} tracked / {hyg['total_docs_files']} on-disk)"
-        )
-        print(
-            f"- Docs filesystem clean (OS ACL leftovers): {hyg['filesystem_clean']} "
-            f"(run_dirs={acl['run_dirs_count']}, empty_dirs={acl['empty_dirs_count']}, "
-            f"pyc={acl['pyc_files_count']}, ignored_files={acl['ignored_files_count']})"
-        )
+        print(f"- Docs hygiene: {hyg['valid']} ({hyg['tracked_docs_files']} tracked / {hyg['total_docs_files']} on-disk)")
+        print(f"- Docs filesystem clean: {hyg['filesystem_clean']} (run_dirs={len(hyg['unexpected_run_dirs'])}, "
+              f"empty_dirs={len(hyg['unexpected_empty_dirs'])}, hidden_files={len(hyg['hidden_files'])})")
         wr = res["WORKSPACE_RESOURCES"]
         print(f"- Workspace resources clean: {wr['clean']} (free {wr['free_gb']} GB, worktrees {wr['registered_worktrees']}, "
               f"stray {wr['stray']})")

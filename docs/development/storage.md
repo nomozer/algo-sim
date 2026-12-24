@@ -13,6 +13,7 @@
 | `models/model1/` | `active_model.json`, `models/<key>/*.gguf`, `runtime/`, `archives/` (pinned llama.cpp builds) | Yes: the active GGUF, `active_model.json` and the runtime |
 | `training/model1/`, `training/model2/` | base and merged weights, adapters, datasets, policy experience and labels | No |
 | `research/`, `evidence/`, `archive/` | study inputs and results, acceptance evidence, closed material with manifests | No |
+| `tools/postgresql-16/` | PostgreSQL 16 binaries for the database tests on a machine without Docker | No |
 | `governance/`, `storage-manifest.json` | policy, handoff, asset registry | No |
 
 The shipped Model 2 policy stays in the repository at `backend/app/simulation/construction/policy_artifacts/`; `training/model2/` never feeds the running product.
@@ -21,7 +22,7 @@ The shipped Model 2 policy stays in the repository at `backend/app/simulation/co
 
 - **Protected Assets:** `.venv`, `frontend/node_modules`, Model 1 GGUF weights, Model 2 policy artifacts, sealed datasets (`94` VMMU unopened), `WT-RESEARCH` / historical evidence packages.
 - **Retired roots:** two earlier storage folders were merged into `<storage_root>`; `storage-manifest.json` (`path_migrations`) maps every old location to its new one for frozen research scripts. `backend/tests/test_repository_structure_guards.py` blocks the old names from returning to active code.
-- **ACL-Protected Leftovers:** Legacy tool folders restricted by host ACLs must not be force-deleted with `takeown` or elevated ACL relaxation.
+- **Folders another account owns:** do not take ownership or relax ACLs. Check the exact list, and let the Owner delete it as Administrator with `<storage_root>/governance/remove-acl-leftovers.ps1`.
 
 ## 3. Mandatory 11-Step Link-Safe Directory & Worktree Cleanup
 

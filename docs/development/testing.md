@@ -56,7 +56,7 @@ cd frontend && node scripts/scene3d-orbit-gate.mjs --ra <storage_root>/evidence/
 
 # --- Full Release Qualification (`T3`, PG16 Gate C & Reconciled Audits) ---
 node frontend/scripts/full-gate.mjs
-cd backend && .venv\Scripts\python.exe -m pytest -m postgres -v   # Real PostgreSQL 16 Gate C (needs Docker)
+cd backend && .venv\Scripts\python.exe -m pytest -m postgres -v   # Real PostgreSQL 16 Gate C (Docker, or `<storage_root>/tools/postgresql-16`)
 backend/.venv/Scripts/python.exe backend/scripts/audit_pooled_nondev_l4_and_negatives.py
 backend/.venv/Scripts/python.exe backend/scripts/benchmark_planner_latency.py --phase final
 ```
