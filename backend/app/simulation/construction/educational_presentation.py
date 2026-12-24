@@ -5133,18 +5133,35 @@ def detect_cylinder_insphere_witness(
     }
 
 
+def _ray_hits_segment(origin: E.Vec3, direction: E.Vec3, a: E.Vec3, b: E.Vec3) -> Fraction | None:
+    """t > 0 with origin + t·direction strictly between a and b (all in one plane); None when the ray misses them."""
+    ab = b - a
+    nrm = ab.cross(direction)
+    if nrm.is_zero():
+        return None
+    t = ab.cross(a - origin).dot(nrm) / nrm.dot(nrm)
+    hit = origin + direction.scale(t)
+    return t if t > 0 and (hit - a).dot(hit - b) < 0 else None
+
+
 def detect_dihedral_linear_angle_witness(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,
     node: ConstructionNode,
     names: dict[str, str],
+    *,
+    swapped: bool = False,
 ) -> dict[str, Any] | None:
-    """Resolve an exact interior foot `M` on the common edge and two half-plane perpendicular rays for a dihedral angle."""
+    """Resolve an exact interior foot `M` on the common edge and two half-plane perpendicular rays for a dihedral angle.
+
+    `swapped` takes the two planes in the other order, and only accepts a second ray that ends on an edge."""
     in_ids = list(node.input_object_ids)
     ctx_in = (node.geometry_context or {}).get("inputs") if isinstance(node.geometry_context, dict) else {}
     p1_id = (ctx_in.get("plane1") if isinstance(ctx_in, dict) else None) or (in_ids[0] if len(in_ids) > 0 else "")
     p2_id = (ctx_in.get("plane2") if isinstance(ctx_in, dict) else None) or (in_ids[1] if len(in_ids) > 1 else "")
     edge_id = (ctx_in.get("edge") if isinstance(ctx_in, dict) else None) or (in_ids[2] if len(in_ids) > 2 else "")
+    if swapped:
+        p1_id, p2_id = p2_id, p1_id
     p1_obj = proof_graph.objects.get(p1_id)
     p2_obj = proof_graph.objects.get(p2_id)
     edge_obj = proof_graph.objects.get(edge_id)
@@ -5241,6 +5258,7 @@ def detect_dihedral_linear_angle_witness(
 
     tip1_id: str | None = None
     tip1_vec: E.Vec3 | None = None
+    tip1_on: tuple[str, str] | None = None
     w2_id: str
     w2_vec: E.Vec3
     foot_vec: E.Vec3
@@ -5291,7 +5309,23 @@ def detect_dihedral_linear_angle_witness(
                 return None
             if _metric_dot(ray1_dir, w1_ref - foot_vec, frame.chart_metric) < 0:
                 ray1_dir = ray1_dir.scale(Fraction(-1))
-            tip1_vec = foot_vec + ray1_dir
+            # The ray ends where it leaves the named part of the plane (N ∈ SB); one that never meets it is as long as the other.
+            corners = [pid for pid, pv in sorted(frame.points.items()) if p1_val.signed_eval(pv) == 0]
+            hits = [
+                (t, a, b) for a, b in itertools.combinations(corners, 2)
+                if (t := _ray_hits_segment(foot_vec, ray1_dir, pts[a], pts[b])) is not None
+            ]
+            if hits:
+                t_exit, on_a, on_b = max(hits)
+                tip1_on = (on_a, on_b)
+            elif swapped:
+                return None
+            elif (other := detect_dihedral_linear_angle_witness(frame, proof_graph, node, names, swapped=True)) is not None:
+                return other  # dropping the perpendicular in the other plane first leaves both rays on the figure
+            else:
+                ratio_sq = _metric_norm_sq(w2_vec - foot_vec, frame.chart_metric) / _metric_norm_sq(ray1_dir, frame.chart_metric)
+                t_exit = Fraction(math.sqrt(ratio_sq)).limit_denominator(10**6) or ratio_sq
+            tip1_vec = foot_vec + ray1_dir.scale(t_exit)
             used_s = set(names.values()) | set(pts.keys())
             t1_s = next((ch for ch in "NHKPQRMUVW" if ch not in used_s), "N₁")
             tip1_id = f"dih_tip_{t1_s}"
@@ -5417,6 +5451,7 @@ def detect_dihedral_linear_angle_witness(
         "ray1_tip_id": tip1_id,
         "ray1_tip_vec": tip1_vec,
         "ray1_sym": _norm_disp(tip1_id, names),
+        "ray1_tip_on": tip1_on,
         "ray2_tip_id": w2_id,
         "ray2_tip_vec": w2_vec,
         "ray2_sym": _norm_disp(w2_id, names),

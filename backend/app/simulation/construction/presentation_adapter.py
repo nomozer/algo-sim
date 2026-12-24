@@ -2863,6 +2863,14 @@ def _append_sphere_and_section_radius_witnesses(
             })
             included_ids.add(tip1_id)
             extra_by_target.setdefault(target_oid, []).append(tip1_id)
+            if dih_wit["ray1_tip_on"] and frozenset(dih_wit["ray1_tip_on"]) not in existing_seg_pairs:
+                # The step says the tip lies on this edge (e.g. a face diagonal of a box): the edge is drawn with it.
+                on_ids = _ensure_segments(
+                    [dih_wit["ray1_tip_on"]], {k: E.Vec3(*v) for k, v in points_rat_map.items()}, all_names, scene_objs, {}, included_ids,
+                )
+                existing_seg_pairs.add(frozenset(dih_wit["ray1_tip_on"]))
+                existing_seg_by_pair[frozenset(dih_wit["ray1_tip_on"])] = next(o for o in scene_objs if str(o.get("id")) == on_ids[0])
+                extra_by_target[target_oid].extend(on_ids)
 
         tip2_id = str(dih_wit["ray2_tip_id"])
         tip2_vec = dih_wit["ray2_tip_vec"]
@@ -2968,6 +2976,11 @@ def _append_sphere_and_section_radius_witnesses(
         pl2_sym = str(dih_wit["plane2_sym"])
         ang_sym = f"∠{tip1_sym}{m_sym}{tip2_sym}"
         d_title_drawn = f"Tại {m_sym} trên {edge_lbl}, xét tia {m_sym}{tip1_sym} ⊂ {pl1_sym} và tia {m_sym}{tip2_sym} ⊂ {pl2_sym} cùng vuông góc {edge_lbl}, tạo góc {ang_sym}."
+        drawn_ray = f"nối {m_sym}{tip1_sym} ⊥ {edge_lbl}"
+        if dih_wit["ray1_tip_on"]:
+            on_sym = "".join(_norm_disp(p, all_names) for p in dih_wit["ray1_tip_on"])
+            drawn_ray = f"kẻ {m_sym}{tip1_sym} ⊥ {edge_lbl} ({tip1_sym} ∈ {on_sym})"
+            d_title_drawn = f"Trong {pl1_sym}, {drawn_ray}; tia {m_sym}{tip2_sym} ⊂ {pl2_sym} cũng vuông góc {edge_lbl}, tạo góc {ang_sym}."
         if dih_wit.get("foot_existing_id") is None:
             if dih_wit.get("foot_is_midpoint"):
                 d_title = f"Gọi {m_sym} là trung điểm {edge_lbl}; dựng tia {m_sym}{tip1_sym} ⊥ {edge_lbl} và tia {m_sym}{tip2_sym} ⊥ {edge_lbl}, tạo góc {ang_sym}."
@@ -3039,11 +3052,11 @@ def _append_sphere_and_section_radius_witnesses(
                 })
             if dih_wit.get("is_obtuse"):
                 d_title = (
-                    f"Trong {pl1_sym}, nối {m_sym}{tip1_sym} ⊥ {edge_lbl}; góc phẳng nhị diện {ang_sym} tù "
+                    f"Trong {pl1_sym}, {drawn_ray}; góc phẳng nhị diện {ang_sym} tù "
                     f"nên góc giữa {pl1_sym} và {pl2_sym} bằng 180° − {ang_sym}."
                 )
             else:
-                d_title = f"Trong {pl1_sym}, nối {m_sym}{tip1_sym} ⊥ {edge_lbl}; góc giữa {pl1_sym} và {pl2_sym} là góc {ang_sym}."
+                d_title = f"Trong {pl1_sym}, {drawn_ray}; góc giữa {pl1_sym} và {pl2_sym} là góc {ang_sym}."
 
         d_meta = {
             "learner_text": d_title,

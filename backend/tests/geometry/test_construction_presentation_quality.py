@@ -4521,3 +4521,22 @@ def test_the_circumcentre_of_the_base_triangle_is_located_by_drawn_lines(text: s
         step = steps[axis["step_index"] - 1]
         assert word in step["learner_text"], step["learner_text"]
         assert len(_drawn_segments(sc, step)) == lines, step["created_ids"]
+
+
+@pytest.mark.parametrize("text", [
+    "Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, AB = 12, AD = 16, SA vuông góc với mặt phẳng đáy và SA = 15. Tính góc giữa mặt phẳng (SBC) và mặt phẳng (SCD).",
+    "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, AB = 230, BC = 340, SA vuông góc với mặt phẳng đáy và SA = 450. Tính góc giữa mặt phẳng (SBC) và mặt phẳng (SAC).",
+    "Cho hình chóp V.MNP có đáy MNP là tam giác vuông tại N, MN = 5, NP = 7, VM vuông góc với mặt phẳng đáy và VM = 9. Tính góc giữa mặt phẳng (VNP) và mặt phẳng (VMP).",
+    "Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, AB = 12, AD = 16, SA vuông góc với mặt phẳng đáy và SA = 15. Tính góc giữa mặt phẳng (SBD) và mặt phẳng (SCD).",
+    "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 3, AD = 5, AA' = 7. Tính góc giữa mặt phẳng (A'BD) và mặt phẳng (A'BC').",
+])
+def test_the_second_ray_of_a_dihedral_angle_ends_on_an_edge_of_its_plane(text: str) -> None:
+    """The end N of the ray is where it meets an edge of the face, named in the step: not a point 256 times too far."""
+    for sc in _live_scenes(text, "DIHEDRAL-RAY"):
+        named = {o["notation"]: E.Vec3(*(Fraction(str(c)) for c in o["xyz"])) for o in sc["objects"] if o["type"] == "point3"}
+        told = [m for st in sc["formation"]["steps"] for m in re.findall(r"\(([A-Z]) ∈ ([A-Z]['′]?)([A-Z]['′]?)\)", st["learner_text"])]
+        assert told, [st["learner_text"] for st in sc["formation"]["steps"]]
+        for n, a, b in told:
+            v, u, w = named[n], named[a], named[b]
+            assert (v - u).cross(w - u).is_zero() and (v - u).dot(v - w) < 0, (n, a, b)
+            assert any(o.get("notation") in (a + b, b + a) for o in sc["objects"] if o["type"] == "segment3"), a + b
