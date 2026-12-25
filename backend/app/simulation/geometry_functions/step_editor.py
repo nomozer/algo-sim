@@ -3077,9 +3077,22 @@ def _refresh_carried_marks(
         for half, mark in marks:  # a length that changed takes the count of an equal one, or one that is free
             if not mark["tick_count"]:
                 used = {m["tick_count"] for _, m in marks}
-                free = next((n for n in (1, 2, 3) if n not in used), len(tick_of) % 3 + 1)
+                free = next((n for n in (1, 2, 3) if n not in used), None)
                 mark["tick_count"] = tick_of.setdefault(half, free)
-        scene3d["equal_segment_marks"] = [mark for _, mark in marks]
+        # A fourth length has no count of its own: no ticks, rather than those of another length.
+        scene3d["equal_segment_marks"] = [mark for _, mark in marks if mark["tick_count"]]
+
+    if scene3d.get("base_right_angles"):  # the square between two rays follows its points while the angle stays right
+        squares = []
+        for sq in scene3d["base_right_angles"]:
+            corner = [sq["vertex_id"], sq["arm1_id"], sq["arm2_id"]]
+            if changed_ids & set(corner):
+                at, a, b = (mem.get(i) for i in corner)
+                if not all(isinstance(p, Vec3) for p in (at, a, b)) or at in (a, b) or _m.dot(a - at, b - at) != 0:
+                    continue
+                sq = {**sq, "at": _exact_xyz_list(at), "u": _exact_xyz_list(a - at), "v": _exact_xyz_list(b - at)}
+            squares.append({**sq, "step_index": starts(sq["step_index"])})
+        scene3d["base_right_angles"] = squares
 
     for oid, obj in objs.items():
         sign = obj.get("perpendicular_witness")

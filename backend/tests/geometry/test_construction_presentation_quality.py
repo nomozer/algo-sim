@@ -4540,3 +4540,149 @@ def test_the_second_ray_of_a_dihedral_angle_ends_on_an_edge_of_its_plane(text: s
             v, u, w = named[n], named[a], named[b]
             assert (v - u).cross(w - u).is_zero() and (v - u).dot(v - w) < 0, (n, a, b)
             assert any(o.get("notation") in (a + b, b + a) for o in sc["objects"] if o["type"] == "segment3"), a + b
+
+
+def _exact(raw: list[str]) -> E.Vec3:
+    return E.Vec3(*(Fraction(str(c)) for c in raw))
+
+
+def _length_sq(sc: dict, v: E.Vec3) -> Fraction:
+    gram = sc.get("chart_metric")
+    return (M.Metric(tuple(tuple(Fraction(str(c)) for c in row) for row in gram)) if gram else _EYE).dot(v, v)
+
+
+_PERPENDICULAR_LINES = [
+    _PYR + "Tính góc giữa hai đường thẳng SC và BD.",
+    _PYR + "Tính góc giữa hai đường thẳng SB và AD.",
+    "Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 4. Tính góc giữa hai đường thẳng A'C và BD.",
+    "Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 4. Tính góc giữa hai đường thẳng AC và BD.",
+    "Cho tứ diện đều ABCD cạnh 6. Tính góc giữa hai đường thẳng AB và CD.",
+    "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 7, KE vuông góc với mặt phẳng đáy và KE = 3. Tính góc giữa hai đường thẳng KG và FH.",
+]
+
+
+@pytest.mark.parametrize("text", [
+    *_PERPENDICULAR_LINES,
+    _PYR + "Tính góc giữa hai mặt phẳng (SAC) và (SBD).",
+    _PYR + "Tính góc giữa hai mặt phẳng (SAB) và (SBC).",
+])
+def test_an_asked_right_angle_carries_its_sign_once_both_rays_are_drawn(text: str) -> None:
+    """The step that reads the angle shows the square between its own two rays, not a pair of bare lines."""
+    for sc in _live_scenes(text, "RIGHT-ANGLE-LINES"):
+        st = next(s for s in sc["formation"]["steps"] if s.get("angle_witness_meta"))
+        meta = st["angle_witness_meta"]
+        assert {meta["ray1_id"], meta["ray2_id"]} <= set(st["visible_ids"])
+        signs = [b for b in sc["base_right_angles"]
+                 if b["vertex_id"] == meta["vertex_id"] and {b["arm1_id"], b["arm2_id"]} == {meta["tip1_id"], meta["tip2_id"]}]
+        assert [b["step_index"] for b in signs] == [st["step_index"]], st["learner_text"]
+        at = {o["id"]: _exact(o["xyz"]) for o in sc["objects"] if o["type"] == "point3"}
+        assert (_exact(signs[0]["at"]), _exact(signs[0]["at"]) + _exact(signs[0]["u"]), _exact(signs[0]["at"]) + _exact(signs[0]["v"])) == (
+            at[meta["vertex_id"]], at[signs[0]["arm1_id"]], at[signs[0]["arm2_id"]])
+
+
+def test_two_lines_that_are_not_at_a_right_angle_get_no_such_sign() -> None:
+    for text in (_PYR + "Tính góc giữa hai đường thẳng SB và AC.", _PYR + "Tính góc giữa hai đường thẳng SC và AB."):
+        for sc in _live_scenes(text, "ACUTE-LINES"):
+            given = {o["id"] for o in sc["objects"] if o.get("origin") == "given"}
+            metas = [s["angle_witness_meta"] for s in sc["formation"]["steps"] if s.get("angle_witness_meta")]
+            assert metas and all({b["vertex_id"], b["arm1_id"], b["arm2_id"]} <= given and b["step_index"] == 0
+                                 for b in sc["base_right_angles"])
+
+
+@pytest.mark.parametrize("text", _PERPENDICULAR_LINES)
+def test_the_free_end_of_a_right_angle_ray_stays_by_the_figure(text: str) -> None:
+    """Both directions of the parallel show the same right angle: take the one that does not stretch the figure."""
+    for sc in _live_scenes(text, "COMPACT-TIP"):
+        pts = {o["id"]: o for o in sc["objects"] if o["type"] == "point3"}
+        meta = next(s for s in sc["formation"]["steps"] if s.get("angle_witness_meta"))["angle_witness_meta"]
+        tip = next((t for t in (meta["tip1_id"], meta["tip2_id"]) if t.startswith("T_par_")), None)
+        if tip is None:
+            continue
+        given = [_exact(o["xyz"]) for o in pts.values() if o.get("origin") == "given"]
+        v, e = _exact(pts[meta["vertex_id"]]["xyz"]), _exact(pts[tip]["xyz"])
+
+
+        def far(p: E.Vec3) -> Fraction:
+            return max(_length_sq(sc, p - g) for g in given)
+        assert far(e) <= far(v + v - e), pts[tip]["xyz"]
+
+
+@pytest.mark.parametrize("text", [
+    _PYR + "Tính góc giữa hai đường thẳng SC và BD.",
+    _PYR + "Tính góc giữa hai đường thẳng SB và AC.",
+    _PYR + "Tính góc giữa hai đường thẳng SD và BC.",
+    "Cho hình lập phương EFGH.E'F'G'H' cạnh bằng 4. Tính góc giữa hai đường thẳng EF' và FH.",
+])
+def test_the_angle_that_stands_for_two_lines_names_the_parallel_pair_it_rests_on(text: str) -> None:
+    """`góc ∠EBD (do BE ∥ SC)`: the step carries BE and SC, so that the figure can mark them parallel."""
+    for sc in _live_scenes(text, "PARALLEL-PAIR"):
+        pts = {o["id"]: o for o in sc["objects"] if o["type"] == "point3"}
+        st = next(s for s in sc["formation"]["steps"] if s.get("angle_witness_meta"))
+        said = re.search(r"\(do (\S+) ∥ (\S+?)\)", st["learner_text"])
+        assert said, st["learner_text"]
+        ray, asked = st["angle_witness_meta"]["parallel_segments"]
+        assert [{pts[p]["notation"] for p in seg} for seg in (ray, asked)] == [set(re.findall(r"[A-Z]'?", s)) for s in said.groups()]
+        assert ray[0] == st["angle_witness_meta"]["vertex_id"]
+        (a, b), (c, d) = ((_exact(pts[p]["xyz"]) for p in seg) for seg in (ray, asked))
+        assert (b - a).cross(d - c).is_zero() and a != b and c != d
+
+
+def test_a_fourth_length_is_left_without_ticks_instead_of_looking_equal_to_the_first() -> None:
+    text = ("Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 4, AD = 6, AA' = 10. Gọi M là trung điểm của AB, N là trung điểm của AD, "
+            "P là trung điểm của AA', Q là trung điểm của AC. Tính khoảng cách từ Q đến mặt phẳng (MNP).")
+    for sc in _live_scenes(text, "FOUR-LENGTHS"):
+        assert "Q" in {o["id"] for o in sc["objects"]}
+        half_of: dict[int, set[Fraction]] = {}
+        for m in sc["equal_segment_marks"]:
+            half_of.setdefault(m["tick_count"], set()).add(_length_sq(sc, _exact(m["midpoint"]) - _exact(m["point_a"])))
+        assert len(half_of) == 3 and all(len(v) == 1 for v in half_of.values()), half_of
+
+
+@pytest.mark.parametrize("text", [
+    _PYR + "Tính khoảng cách giữa hai đường thẳng SC và BD.",
+    _PYR + "Tính khoảng cách từ A đến mặt phẳng (SBD).",
+    "Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 4. Tính khoảng cách giữa hai mặt phẳng (AB'D') và (BC'D).",
+    "Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, AB = 3, AD = 4, SA vuông góc với mặt phẳng đáy và SA = 5. Tính khoảng cách từ B đến mặt phẳng (SCD).",
+])
+def test_both_legs_drawn_to_the_foot_carry_a_right_angle_whatever_line_they_meet(text: str) -> None:
+    """The step says CE ⊥ BD and EF ⊥ BD: the sign is there when BD is a line or the border of a plane, not only an edge."""
+    legs = 0
+    for sc in _live_scenes(text, "FOOT-LEGS"):
+        at = {o["id"]: _exact(o["xyz"]) for o in sc["objects"] if o["type"] == "point3"}
+        squares = {(b["vertex_id"], arm): b for b in sc.get("base_right_angles") or () for arm in (b["arm1_id"], b["arm2_id"])}
+        for i, ev in enumerate(sc["events"]):
+            for o in (o for o in sc["objects"] if o["id"] in ev["objects"] and o["type"] == "segment3" and o.get("producer") == "perp_face_altitude_witness"):
+                legs += 1
+                sign = o.get("perpendicular_witness")
+                if sign is None:
+                    a, b = o["endpoint_ids"]
+                    square = squares.get((a, b)) or squares.get((b, a))
+                    assert square, (o["notation"], ev["explanation"])
+                    assert square["step_index"] == i
+                    v = at[square["vertex_id"]]
+                    p, q = at[square["arm1_id"]] - v, at[square["arm2_id"]] - v
+                    assert _length_sq(sc, p + q) == _length_sq(sc, p) + _length_sq(sc, q) != 0
+    assert legs
+
+
+@pytest.mark.parametrize("text", [
+    _PYR + "Tính khoảng cách từ A đến mặt phẳng (SBD).",
+    _PYR + "Tính góc giữa hai mặt phẳng (SBD) và (ABCD).",
+    "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 7, KE vuông góc với mặt phẳng đáy và KE = 3. Tính khoảng cách từ E đến mặt phẳng (KFH).",
+    "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 4 và chiều cao bằng 6. Tính góc giữa mặt phẳng (SBC) và mặt phẳng đáy.",
+    "Cho tứ diện đều ABCD cạnh 6. Tính khoảng cách giữa hai đường thẳng AB và CD.",
+    "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với mặt phẳng đáy và SA = 4. Tính thể tích khối cầu ngoại tiếp hình chóp.",
+])
+def test_a_midpoint_named_by_a_step_has_its_two_halves_marked_at_that_step(text: str) -> None:
+    """`M là trung điểm của BC` is a given of the step: MB = MC is on the figure, whichever construction wrote the sentence."""
+    said = re.compile(r"(?:([A-Z]\d?'?) là trung điểm|trung điểm ([A-Z]\d?'?))(?: của)?(?: (?:đoạn|cạnh|đường chéo))? ([A-Z]\d?'?)([A-Z]\d?'?)(?![\w'])")
+    found = 0
+    for sc in _live_scenes(text, "SAID-MIDPOINT"):
+        name = {o["id"]: o["notation"] for o in sc["objects"] if o["type"] == "point3"}
+        marked = {(name[m["midpoint_id"]], frozenset((name[m["endpoint_a_id"]], name[m["endpoint_b_id"]]))): m["step_index"]
+                  for m in sc.get("equal_segment_marks") or ()}
+        for st in sc["formation"]["steps"]:
+            for m in said.finditer(st["learner_text"]):
+                found += 1
+                assert marked.get((m[1] or m[2], frozenset((m[3], m[4]))), 99) <= st["step_index"], (st["learner_text"], marked)
+    assert found

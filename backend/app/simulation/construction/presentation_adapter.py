@@ -4074,6 +4074,12 @@ def _synthesize_aux_plane_obj(
     }
 
 
+_PT_SYM = r"([A-ZĐ][\d₀-₉]*['′]?)"
+_STATED_MIDPOINT = re.compile(
+    rf"(?:{_PT_SYM} là trung điểm|trung điểm {_PT_SYM})(?: của)?(?: (?:đoạn|cạnh|đường chéo|đường sinh|trục|dây cung))? {_PT_SYM}{_PT_SYM}(?![\w'′])"
+)
+
+
 def _compute_base_right_angles_and_equal_marks(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,
@@ -4083,6 +4089,7 @@ def _compute_base_right_angles_and_equal_marks(
     obj_creation_step: dict[str, int],
     obj_first_step: dict[str, int],
     midpoint_witness_records: list[tuple[str, str, str, int]],
+    right_angle_records: list[tuple[str, str, str, int]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Compute Exact-Kernel verified `base_right_angles`, `equal_segment_marks` and `base_given_angles`.
 
@@ -4199,6 +4206,29 @@ def _compute_base_right_angles_and_equal_marks(
                 seen_base_corners.add(key_c)
                 base_right_angles.append(c)
 
+    # An asked angle whose two rays are perpendicular has no arc: the square between the rays says it, from that step on.
+    asked_corners = [
+        (*(str((st.get("angle_witness_meta") or {}).get(k) or "") for k in ("vertex_id", "tip1_id", "tip2_id")), int(st["step_index"]))
+        for st in formation_steps
+    ]
+    xyz_of = {str(o["id"]): o.get("xyz") for o in scene_objs if o.get("type") == "point3"}
+    for v_id, t1_id, t2_id, sidx in (*asked_corners, *right_angle_records):
+        at, t1, t2 = (_vec(pid, xyz_of.get(pid)) for pid in (v_id, t1_id, t2_id))
+        if at is None or t1 is None or t2 is None or at in (t1, t2) or _metric_dot(t1 - at, t2 - at, frame.chart_metric) != 0:
+            continue
+        key_c = (v_id, min(t1_id, t2_id), max(t1_id, t2_id))
+        if key_c not in seen_base_corners:
+            seen_base_corners.add(key_c)
+            base_right_angles.append({
+                "vertex_id": v_id,
+                "arm1_id": t1_id,
+                "arm2_id": t2_id,
+                "at": vec3_to_rational_list(at),
+                "u": vec3_to_rational_list(t1 - at),
+                "v": vec3_to_rational_list(t2 - at),
+                "step_index": sidx,
+            })
+
     raw_midpoints: list[tuple[str, str, str, int]] = []
     seen_mids: set[tuple[str, frozenset[str]]] = set()
     obj_id_set = {str(o.get("id")) for o in scene_objs if o.get("id")}
@@ -4229,19 +4259,29 @@ def _compute_base_right_angles_and_equal_marks(
             seen_mids.add(k_m)
             raw_midpoints.append((mid_id, a_id, b_id, sidx))
 
+    # A step that names a midpoint states two equal halves, whichever construction wrote the sentence (exact check below).
+    pid_of = {str(o.get("notation")): str(o["id"]) for o in scene_objs if o.get("type") == "point3"}
+    for st in formation_steps:
+        for said in _STATED_MIDPOINT.finditer(str(st.get("learner_text") or "")):
+            mid_id, a_id, b_id = (pid_of.get(s, "") for s in (said[1] or said[2], said[3], said[4]))
+            k_m = (mid_id, frozenset((a_id, b_id)))
+            if mid_id and a_id and b_id and k_m not in seen_mids:
+                seen_mids.add(k_m)
+                raw_midpoints.append((mid_id, a_id, b_id, int(st["step_index"])))
+
     raw_midpoints.sort(key=lambda item: (item[3], item[0]))
     equal_segment_marks: list[dict[str, Any]] = []
     half_len_sq_to_tick: dict[Fraction, int] = {}
     for mid_id, a_id, b_id, sidx in raw_midpoints:
-        va, vm, vb = _vec(a_id), _vec(mid_id), _vec(b_id)
+        va, vm, vb = (_vec(pid, xyz_of.get(pid)) for pid in (a_id, mid_id, b_id))
         if va is None or vm is None or vb is None or va == vb:
             continue
         if not (vm + vm == va + vb):
             continue
         half_len_sq = _metric_norm_sq(vm - va, frame.chart_metric)
-        if half_len_sq not in half_len_sq_to_tick:
-            half_len_sq_to_tick[half_len_sq] = (len(half_len_sq_to_tick) % 3) + 1
-        tick_count = half_len_sq_to_tick[half_len_sq]
+        tick_count = half_len_sq_to_tick.setdefault(half_len_sq, len(half_len_sq_to_tick) + 1)
+        if tick_count > 3:  # a fourth length has no count of its own: no ticks, rather than those of another length
+            continue
         equal_segment_marks.append({
             "midpoint_id": mid_id,
             "endpoint_a_id": a_id,
@@ -4771,6 +4811,7 @@ def compile_proof_graph_to_scene3d(
         for m_r in (deferred_curved.get("init_midpoint_records") or ())
         if isinstance(m_r, (list, tuple)) and len(m_r) == 4
     ]
+    right_angle_records: list[tuple[str, str, str, int]] = []  # (corner, tip, tip, step)
     for so_d in scene_objs:
         pw_d = so_d.get("perpendicular_witness")
         if (
@@ -7162,6 +7203,7 @@ def compile_proof_graph_to_scene3d(
                                 "ray2_id": ray_ids_ll[1],
                                 "tip1_id": t1_id,
                                 "tip2_id": t2_id,
+                                **({"parallel_segments": ang_wit["parallel_segments"]} if ang_wit.get("parallel_segments") else {}),
                             })
                             focused_cands.extend([v_id, *ray_ids_ll, t1_id, t2_id])
                             deps_cands.extend([v_id, t1_id, t2_id, *(r for r in ray_ids_ll if r not in created_ray_ids)])
@@ -7574,6 +7616,9 @@ def compile_proof_graph_to_scene3d(
                         pstep_idx += 1
                         if ibf.get("is_midpoint") and foot_oid in created_ibf:
                             midpoint_witness_records.append((foot_oid, eb_oid, ec_oid, pstep_idx))
+                        if not edge_seg_id:  # the legs meet a line or the border of a plane: no edge to certify them against
+                            edge_tip = ec_oid if foot_oid == eb_oid else eb_oid
+                            right_angle_records.extend((foot_oid, leg_tip, edge_tip, pstep_idx) for leg_tip in (pt_oid, ap_oid))
                         events.append(
                             {
                                 "step_index": pstep_idx,
@@ -9817,17 +9862,6 @@ def compile_proof_graph_to_scene3d(
         formation_steps[idx_sync]["step_index"] = idx_sync
     assert len(events) == len(formation_steps), f"events/formation.steps mismatch: {len(events)} != {len(formation_steps)}"
 
-    base_right_angles, equal_segment_marks, base_given_angles = _compute_base_right_angles_and_equal_marks(
-        frame,
-        proof_graph,
-        scene_objs,
-        formation_steps,
-        points_rat_map,
-        obj_creation_step,
-        obj_first_step,
-        midpoint_witness_records,
-    )
-
     render_dep_summary = {
         "render_object_count": len(scene_objs),
         "render_auxiliary_count": sum(1 for o in scene_objs if "auxiliary" in (o.get("display_group") or [])),
@@ -9846,9 +9880,6 @@ def compile_proof_graph_to_scene3d(
         "formation": {"steps": formation_steps},
         "free_objects": [],
         "unused_auxiliary_ids": [],
-        **({"base_right_angles": base_right_angles} if base_right_angles else {}),
-        **({"base_given_angles": base_given_angles} if base_given_angles else {}),
-        **({"equal_segment_marks": equal_segment_marks} if equal_segment_marks else {}),
         "semantic_presentation_contract": {
             "schema_version": "semantic-presentation-contract/1",
             "lifecycle_schema": "active-windows/2",
@@ -9885,6 +9916,23 @@ def compile_proof_graph_to_scene3d(
     construction_continuity.enrich_construction_continuity(scene3d)
     # Re-apply learner names AFTER enrich_construction_continuity so step_summary.what/result/inputs never retain raw tokens
     _apply_learner_names(scene3d, all_names, spell)
+    # The marks read the finished sentences, so they come after the learner names.
+    base_right_angles, equal_segment_marks, base_given_angles = _compute_base_right_angles_and_equal_marks(
+        frame,
+        proof_graph,
+        scene3d["objects"],
+        scene3d["formation"]["steps"],
+        points_rat_map,
+        obj_creation_step,
+        obj_first_step,
+        midpoint_witness_records,
+        right_angle_records,
+    )
+    scene3d.update({k: v for k, v in (
+        ("base_right_angles", base_right_angles),
+        ("base_given_angles", base_given_angles),
+        ("equal_segment_marks", equal_segment_marks),
+    ) if v})
     classify_and_attach_point_provenance(frame, proof_graph, scene3d, all_names)
     return scene3d
 

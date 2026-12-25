@@ -807,14 +807,25 @@ def _false_marks(scene: dict) -> list[str]:
         return [x - y for x, y in zip(p, q)]
 
     bad = []
+    half_of: dict[int, list] = {}
     for mark in scene.get("equal_segment_marks") or ():
         mid, a, b = mark["midpoint_id"], mark["endpoint_a_id"], mark["endpoint_b_id"]
+        half = minus(at[a], at[mid])
+        if half_of.setdefault(mark["tick_count"], dot(half, half)) != dot(half, half):
+            bad.append(f"ticks of {mid}: the same count as a different length")
         if [vec(mark["point_a"]), vec(mark["midpoint"]), vec(mark["point_b"])] != [at[a], at[mid], at[b]]:
             bad.append(f"ticks of {mid}: not where {a}{mid}{b} is")
         elif minus(at[a], at[mid]) != minus(at[mid], at[b]):
             bad.append(f"ticks of {mid}: {a}{mid} != {mid}{b}")
         if mark["step_index"] != first_step.get(mid, mark["step_index"]):
             bad.append(f"ticks of {mid}: step {mark['step_index']} but {mid} is drawn at {first_step[mid]}")
+    for sq in scene.get("base_right_angles") or ():
+        corner = [at[sq[k]] for k in ("vertex_id", "arm1_id", "arm2_id")]
+        arms = [minus(p, corner[0]) for p in corner[1:]]
+        if [vec(sq["at"]), vec(sq["u"]), vec(sq["v"])] != [corner[0], *arms] or dot(*arms) != 0:
+            bad.append(f"square at {sq['vertex_id']}: not a right angle between {sq['arm1_id']} and {sq['arm2_id']}")
+        if sq["step_index"] < max(first_step.get(sq[k], 0) for k in ("vertex_id", "arm1_id", "arm2_id")):
+            bad.append(f"square at {sq['vertex_id']}: before its rays are drawn")
     signs = [(oid, w) for oid, obj in by_id.items() for w in (obj.get("perpendicular_witness"), (obj.get("annotation") or {}).get("witness")) if w]
     for oid, sign in signs:
         if by_id[oid]["type"] == "point3" and at[oid] != vec(sign["foot"]):
@@ -926,7 +937,11 @@ def test_what_a_teacher_adds_is_drawn_and_marked_like_the_rest_of_the_plan():
 
     sphere = served_plan_context(LIVE_PROBLEM, 1).scene3d
     more = _edit(sphere, "M_S_A", "Lấy K là trung điểm của BC; lấy M là trung điểm của đoạn SA")
-    assert {m["midpoint_id"]: m["tick_count"] for m in more["equal_segment_marks"]} == {"M_S_A": 1, "K": 2}  # SA ≠ BC
+    counts = {m["midpoint_id"]: m["tick_count"] for m in more["equal_segment_marks"]}
+    assert counts == {"O_base": 1, "M_S_A": 2, "K": 3} and not _false_marks(more)  # AC, SA and BC have three lengths
+    four = _edit(sphere, "M_S_A", "Lấy K là trung điểm của BC; lấy P là trung điểm của SB; lấy Q là trung điểm của SC; "
+                                  "lấy M là trung điểm của đoạn SA")
+    assert {"P", "Q"} <= {o["id"] for o in four["objects"]} and len(four["equal_segment_marks"]) == 3 and not _false_marks(four)
 
 
 def test_a_right_angle_sign_kept_by_the_foot_itself_moves_with_it(monkeypatch):
@@ -942,6 +957,21 @@ def test_a_right_angle_sign_kept_by_the_foot_itself_moves_with_it(monkeypatch):
 
     elsewhere = _edit(scene, "H", "Lấy H là trung điểm của đoạn CD")
     assert "perpendicular_witness" not in _find_obj(elsewhere, "H") and not _false_marks(elsewhere)
+
+
+def test_the_square_of_an_asked_right_angle_follows_the_edit(monkeypatch):
+    """AM ⊥ AD while M is on SB. The square moves with M along SB and goes when M is put on SC."""
+    scene = _route_d_plans(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với mặt phẳng đáy và SA = 6. "
+        "Gọi M là trung điểm của SB. Tính góc giữa hai đường thẳng AM và BC.", monkeypatch)[0]
+
+    def of_m(sc):
+        return [sq for sq in sc["base_right_angles"] if "M" in (sq["arm1_id"], sq["arm2_id"])]
+    assert len(of_m(scene)) == 1 and not _false_marks(scene)
+    along = _edit(scene, "M", "Lấy M trên đoạn SB sao cho SM = 1/3 SB")
+    assert len(of_m(along)) == 1 and of_m(along) != of_m(scene) and not _false_marks(along)
+    off = _edit(scene, "M", "Lấy M là trung điểm của đoạn SC")
+    assert of_m(off) == [] and not _false_marks(off)
 
 
 def test_signs_of_measured_right_angles_follow_the_edit(advanced_samples_by_id):

@@ -6017,7 +6017,13 @@ def build_line_line_angle_witness(
                 continue
             # Fourth vertex of the parallelogram on the asked segment, turned to the acute side.
             q0, q1 = src[0], src[1]
-            if _metric_dot(pts[q1] - pts[q0], pts[seen_tips[0]] - v_vec, frame.chart_metric) < 0:
+            side = _metric_dot(pts[q1] - pts[q0], pts[seen_tips[0]] - v_vec, frame.chart_metric)
+            if side == 0:  # a right angle either way: end the ray on the side that stretches the figure less
+                def _reach(a: str, b: str) -> Fraction:
+                    end = v_vec + (pts[b] - pts[a])
+                    return max(_metric_norm_sq(end - p, frame.chart_metric) for p in frame.points.values())
+                side = _reach(q1, q0) - _reach(q0, q1)
+            if side < 0:
                 q0, q1 = q1, q0
             used_syms = {str(x).strip() for x in names.values() if x} | set(pts)
             tip_id = f"T_par_{bare_id}"
@@ -6064,6 +6070,11 @@ def build_line_line_angle_witness(
              "parallel_reason": f"{par_s} ∥ {src_lbl} nên góc giữa {l1_lbl} và {l2_lbl} bằng góc giữa {par_s} và {other_lbl}."}
             if par_note else {}
         )
+        if par_note:  # the ray and the asked line it stands for, for the figure to mark them parallel
+            tip_p, asked_ln, asked_raw = (t1_id, l1_val, ops.get("line1")) if la_id != l1_id else (t2_id, l2_val, ops.get("line2"))
+            asked_pts = [str(x) for x in asked_raw] if isinstance(asked_raw, (list, tuple)) else _on(asked_ln, "")
+            if len(asked_pts) >= 2:
+                par_reason["parallel_segments"] = [[v_id, tip_p], asked_pts[:2]]
         if is_perp:
             return {
                 **par_reason,
