@@ -471,7 +471,7 @@ def test_ic1_ic2_ic3_cancel_race_timeout_idempotency_and_restart(tmp_path, monke
             )
             return rc.json()
 
-    # Wait briefly before releasing, let cancel request register pre-commit under guard
+    # Release the edit only once the cancel is registered, however busy the machine is
     canc_holder: list[dict] = []
 
     def _cancel_bg():
@@ -479,7 +479,9 @@ def test_ic1_ic2_ic3_cancel_race_timeout_idempotency_and_restart(tmp_path, monke
 
     t_canc = threading.Thread(target=_cancel_bg)
     t_canc.start()
-    time.sleep(0.08)
+    deadline = time.monotonic() + 2.5
+    while time.monotonic() < deadline and not any(k[1:] == (sid_mid, "req-mid-1") for k in list(step_edit_router._CANCELLED_REQUESTS)):
+        time.sleep(0.01)
     release.set()
     t_mid.join(timeout=5.0)
     t_canc.join(timeout=5.0)
