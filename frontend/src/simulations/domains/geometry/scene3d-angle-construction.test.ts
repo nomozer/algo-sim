@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
 import fixtures from "./scene3d-angle-construction-fixtures.json";
-import { altitudeConstructionsAt, angleArcPoints, angleConstructionShape, angleConstructionsAt } from "./scene3d-angle-construction";
+import { altitudeConstructionsAt, angleArcPoints, angleConstructionShape, angleConstructionsAt, songSongCuaGoc } from "./scene3d-angle-construction";
 import { veKhongGian } from "./scene3d-chart";
 import { type Scene3D, type Vec3, toVec3 } from "./scene3d-model";
 import { vatDungGoc } from "./scene3d-view";
@@ -156,6 +156,30 @@ describe("phép dựng góc — trình bày", () => {
     const g = s.objects.find((o) => o.angle_construction)!.angle_construction!;
     expect(Object.keys(g).sort()).toEqual(["angle_domain", "arms", "checks", "perpendicular", "relation", "schema", "vertex", "vertex_id"]);
     expect(JSON.stringify(g)).not.toContain(String(s.objects.find((o) => o.angle_construction)!.value));
+  });
+});
+
+describe("góc của hai đường thẳng đọc qua một tia song song: BE ∥ SC", () => {
+  const d = (id: string, xyz: string[]) => ({ id, type: "point3", xyz, depends: [] });
+  const s = (e: string[]) => ({
+    objects: [
+      d("S", ["0", "0", "1"]), d("C", ["1", "1", "0"]), d("B", ["1", "0", "0"]), d("E", e), d("D", ["0", "1", "0"]),
+      { id: "BE", type: "segment3", endpoint_ids: ["B", "E"], depends: ["B", "E"] },
+    ],
+    events: [],
+    formation: { steps: [{}, { angle_witness_meta: { goal_id: "g", vertex_id: "B", ray1_id: "BE", ray2_id: "BD", parallel_segments: [["B", "E"], ["C", "S"]] } }] },
+  }) as unknown as Scene3D;
+  const dung = s(["0", "-1", "1"]);
+
+  it("cho cặp đoạn song song từ đúng bước dựng góc", () => {
+    expect(songSongCuaGoc(dung, dung.objects, 0)).toEqual([]);
+    expect(songSongCuaGoc(dung, dung.objects, 1)).toEqual([{ id: "BE", ray: [[1, 0, 0], [0, -1, 1]], asked: [[1, 1, 0], [0, 0, 1]] }]);
+  });
+
+  it("tia bị giấu, hay hai đoạn không còn song song: không có dấu", () => {
+    expect(songSongCuaGoc(dung, dung.objects.filter((o) => o.id !== "BE"), 1)).toEqual([]);
+    const lech = s(["0", "-1", "2"]);
+    expect(songSongCuaGoc(lech, lech.objects, 1)).toEqual([]);
   });
 });
 

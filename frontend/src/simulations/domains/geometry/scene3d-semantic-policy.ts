@@ -5351,6 +5351,17 @@ export function computeBoundedStudiedPlanePolygon(
   return decision.patchVertices;
 }
 
+/** Biên của các mặt phẳng đang vẽ: người học thấy BD là một nét khi nó là cạnh của (SBD), nên ký hiệu nằm được trên đó. */
+export function vienMatPhangDangVe(
+  scene: Pick<Scene3D, "objects"> & Partial<Pick<Scene3D, "events">>,
+  visibleObjects: readonly SceneObject[],
+): [Vec3, Vec3][] {
+  return visibleObjects.filter((o) => o.type === "plane3").flatMap((pl) => {
+    const dinh = computeBoundedStudiedPlanePolygon(scene, pl, visibleObjects);
+    return dinh.map((p, i): [Vec3, Vec3] => [p, dinh[(i + 1) % dinh.length]!]);
+  });
+}
+
 function computeCompactTrapezoidPlanePolygon(
   scene: Pick<Scene3D, "objects"> & Partial<Pick<Scene3D, "events">>,
   planeObj: SceneObject,
@@ -11707,8 +11718,13 @@ export function resolveCertifiedRightAngleMarkers(
   const hasVisibleLinearCarrier = (linObj: SceneObject): boolean => {
     if (visSet.has(linObj.id)) return true;
     const p = endpointPairOfLinear(linObj, byId);
-    if (!p) return false;
-    return visiblePointPairs.some((vp) => sameUnorderedPair(vp, p));
+    if (p) return visiblePointPairs.some((vp) => sameUnorderedPair(vp, p));
+    // A line that names no two points (an edge of the solid stands for it) is carried by any drawn stroke lying on it.
+    const lin = exactDirectionOfLinear(linObj, exactById);
+    return lin !== null && visiblePointPairs.some((vp) => vp.every((id) => {
+      const xyz = exactById.get(id)?.xyz;
+      return Boolean(xyz && pointLiesOnExactLinear(parseFracVec3(xyz), lin));
+    }));
   };
 
   const out: CertifiedRightAngleMarkerSpec[] = [];

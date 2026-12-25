@@ -119,12 +119,14 @@ import {
   DEFAULT_ANNOTATION_VIEW,
   annotationAnchor,
   annotationsAt,
+  baseRightAngleIsRedundant,
+  equalSegmentTicks,
   placeAnnotationLabels,
   projectionWitnessesAt,
   witnessesShown,
 } from "./scene3d-annotations";
 import { namTrenDoanDaVe, nhanChungDoanHopLe } from "./scene3d-witness-gate";
-import { altitudeConstructionsAt, angleArcPoints, angleConstructionsAt, type AngleConstructionShown } from "./scene3d-angle-construction";
+import { altitudeConstructionsAt, angleArcPoints, angleConstructionsAt, songSongCuaGoc, type AngleConstructionShown } from "./scene3d-angle-construction";
 import { auxiliaryHiddenAt } from "./scene3d-auxiliary";
 import { maTranKhung4 } from "./scene3d-chart";
 import {
@@ -152,6 +154,7 @@ import {
   resolveEffectiveHiddenAux as resolveEffectiveHiddenAuxShared,
   resolveVerifiedAngleArcs,
   resolveVisibleEqualSegmentMarks,
+  vienMatPhangDangVe,
   resolvePlanePerpendicularLineWitness,
   resolveSemanticObjectContract,
   resolveSolidFaceDuplicateCarrierPolygons,
@@ -4378,8 +4381,9 @@ export function datCoGocVuong(
   return hien;
 }
 
-/** Đoạn HỮU HẠN đã vẽ của cảnh (cạnh khối, cạnh đa giác, đoạn thẳng) — để đoạn chứng minh không vẽ chồng lên chúng. */
 const _camLocalParallelTmp = new THREE.Vector3();
+/** Đặt ký hiệu nằm trên một đoạn theo góc nhìn: mũi song song, và vạch "bằng nhau" (`equalTick`) cắt ngang đoạn trên màn
+ *  hình dù nhìn từ phía nào. Đoạn chĩa gần thẳng vào mắt thì ẩn ký hiệu. */
 export function capNhatDauSongSong(root: THREE.Object3D, cam: THREE.Camera): void {
   cam.updateMatrixWorld();
   root.updateMatrixWorld(true);
@@ -4387,13 +4391,14 @@ export function capNhatDauSongSong(root: THREE.Object3D, cam: THREE.Camera): voi
   _camLocalParallelTmp.set(el[12], el[13], el[14]);
   root.worldToLocal(_camLocalParallelTmp);
   root.traverse((node) => {
-    const meta = node.userData?.parallelChevron as
+    const laVach = Boolean(node.userData?.equalTick);
+    const meta = (node.userData?.equalTick ?? node.userData?.parallelChevron) as
       | { center: Vec3; dirUnit: Vec3; scale: number }
       | undefined;
     if (!meta) return;
     const line = node as THREE.Line;
     const pos = line.geometry?.getAttribute("position") as THREE.BufferAttribute | undefined;
-    if (!pos || pos.count < 3) return;
+    if (!pos || pos.count < (laVach ? 2 : 3)) return;
     const [mcx, mcy, mcz] = meta.center;
     const [tx, ty, tz] = meta.dirUnit;
     const sc = meta.scale;
@@ -4423,6 +4428,12 @@ export function capNhatDauSongSong(root: THREE.Object3D, cam: THREE.Camera): voi
     wx /= wLen;
     wy /= wLen;
     wz /= wLen;
+    if (laVach) {
+      pos.setXYZ(0, mcx - sc * wx, mcy - sc * wy, mcz - sc * wz);
+      pos.setXYZ(1, mcx + sc * wx, mcy + sc * wy, mcz + sc * wz);
+      pos.needsUpdate = true;
+      return;
+    }
     pos.setXYZ(
       0,
       mcx - 0.46 * sc * tx + 0.64 * sc * wx,
@@ -4440,6 +4451,7 @@ export function capNhatDauSongSong(root: THREE.Object3D, cam: THREE.Camera): voi
   });
 }
 
+/** Đoạn HỮU HẠN đã vẽ của cảnh (cạnh khối, cạnh đa giác, đoạn thẳng) — để đoạn chứng minh không vẽ chồng lên chúng. */
 export function doanDaVe(objects: readonly SceneObject[]): [Vec3, Vec3][] {
   return objects.flatMap((o): [Vec3, Vec3][] => {
     if (o.type === "segment3") {
@@ -11869,7 +11881,8 @@ export function Scene3DWorkspace({
           ),
         );
       }
-      if (sectionShown) {
+      const songSongGoc = rightAnglesShown ? songSongCuaGoc(scene, seDung, buoc) : [];
+      if (sectionShown || songSongGoc.length > 0) {
         const dkPar = duongKinhCanh(diemNen);
         const chevronScale = (dkPar > 0 ? dkPar : 4) * 0.019;
         const canonicalizeParallelDir = (rawDir: Vec3): Vec3 | null => {
@@ -11978,7 +11991,18 @@ export function Scene3DWorkspace({
           targets: { mid: Vec3; key: string }[];
         };
         const pendingParallels: PendingParallelEntry[] = [];
-        for (const interCand of seDung) {
+        for (const { id, ray, asked } of songSongGoc) {
+          const canonDir = canonicalizeParallelDir([ray[1][0] - ray[0][0], ray[1][1] - ray[0][1], ray[1][2] - ray[0][2]]);
+          if (!canonDir) continue;
+          hasParallelOverlay = true;
+          addObjAndDepsToOverlay(id);
+          pendingParallels.push({
+            interId: id, canonDir,
+            primaryMid: pickClearSegmentPoint(...ray), primaryKey: segKeyFromEndpoints(...ray),
+            targets: [{ mid: pickClearSegmentPoint(...asked), key: segKeyFromEndpoints(...asked) }],
+          });
+        }
+        for (const interCand of sectionShown ? seDung : []) {
           if (!isIntersectionLineOrSegment(interCand, scene)) continue;
           if (neutralStepVisualRoles.get(interCand.id)?.showParallelWitnessSymbol === false) continue;
           const semObj = resolveSemanticObjectContract(scene, interCand.id);
@@ -12144,11 +12168,10 @@ export function Scene3DWorkspace({
           });
         }
         const renderedPerpMarkers: { foot: Vec3; u: Vec3; v: Vec3 }[] = [...existingInlinePerps];
-        const isDuplicatePerpMarker = (foot: Vec3, uRaw: Vec3, vRaw: Vec3): boolean =>
-          isCoplanarOrRedundantRightAngleMarker(foot, uRaw, vRaw, renderedPerpMarkers);
         const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDungHieuLuc, { stepIndex: buoc });
         const certDaCoChu = dauChungNhanDaCoChu(builtObjMapRef.current.values());
-        const doanBuocCert = doanDaVe(seDungHieuLuc);
+        const vienMatPhang = vienMatPhangDangVe(scene, seDungHieuLuc);
+        const doanBuocCert = [...doanDaVe(seDungHieuLuc), ...vienMatPhang];
         for (const m of certRightMarkers) {
           if (m.footId) addObjAndDepsToOverlay(m.footId);
           const certSrcId = m.id.split(":")[1];
@@ -12218,7 +12241,7 @@ export function Scene3DWorkspace({
             if (doanBuocCert.length > 0 && (!hasDrawnArmAlongRay(atV, uN) || !hasDrawnArmAlongRay(atV, vN))) {
               continue;
             }
-            if (isDuplicatePerpMarker(atV, uN, vN)) continue;
+            if (baseRightAngleIsRedundant(scene, bra, renderedPerpMarkers)) continue;
             renderedPerpMarkers.push({ foot: atV, u: uN, v: vN });
             // Right-angle mark = perpendicular relation ⇒ Teal (`matphang.html` addRightAngleMarker default), not the edge ink.
             const braLine = dauGocVuong(atV, uN, vN, sCert * 0.92, maxWorldCert, MAU.line);
@@ -12275,26 +12298,11 @@ export function Scene3DWorkspace({
             pushOverlay(gaLine);
           }
         }
-        const visibleEqualMarks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc);
+        const visibleEqualMarks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc, vienMatPhang);
         if (visibleEqualMarks.length > 0) {
           for (const esm of visibleEqualMarks) {
-            const pA = toVec3(esm.point_a);
-            const pM = toVec3(esm.midpoint);
-            const pB = toVec3(esm.point_b);
-            const dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
-            const dLen = Math.hypot(dx, dy, dz);
-            if (!(dLen > 1e-6)) continue;
-            const ux = dx / dLen, uy = dy / dLen, uz = dz / dLen;
-            const refAxis: Vec3 = Math.abs(uz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-            let px = uy * refAxis[2] - uz * refAxis[1];
-            let py = uz * refAxis[0] - ux * refAxis[2];
-            let pz = ux * refAxis[1] - uy * refAxis[0];
-            const pLen = Math.hypot(px, py, pz);
-            if (!(pLen > 1e-6)) continue;
-            px /= pLen; py /= pLen; pz /= pLen;
-            const tickCount = Math.min(3, Math.max(1, Math.round(esm.tick_count || 1)));
-            const halfLen = sCert * 0.35;
-            const spacing = sCert * 0.24;
+            const vach = equalSegmentTicks(esm, dkKyHieu);
+            if (!vach.length) continue;
             const tickGrp = new THREE.Group();
             tickGrp.name = `equal_tick:${esm.midpoint_id}`;
             tickGrp.userData.voHan = true;
@@ -12305,25 +12313,15 @@ export function Scene3DWorkspace({
               depthTest: false,
               depthWrite: false,
             });
-            for (const halfMid of [
-              [(pA[0] + pM[0]) * 0.5, (pA[1] + pM[1]) * 0.5, (pA[2] + pM[2]) * 0.5] as Vec3,
-              [(pM[0] + pB[0]) * 0.5, (pM[1] + pB[1]) * 0.5, (pM[2] + pB[2]) * 0.5] as Vec3,
-            ]) {
-              for (let ti = 0; ti < tickCount; ti += 1) {
-                const offset = (ti - (tickCount - 1) * 0.5) * spacing;
-                const cx = halfMid[0] + ux * offset;
-                const cy = halfMid[1] + uy * offset;
-                const cz = halfMid[2] + uz * offset;
-                const tickGeo = new THREE.BufferGeometry().setFromPoints([
-                  new THREE.Vector3(cx - px * halfLen, cy - py * halfLen, cz - pz * halfLen),
-                  new THREE.Vector3(cx + px * halfLen, cy + py * halfLen, cz + pz * halfLen),
-                ]);
-                const tickLine = new THREE.Line(tickGeo, tickMat);
-                tickLine.renderOrder = 10;
-                tickLine.userData.voHan = true;
-                tickLine.raycast = () => {};
-                tickGrp.add(tickLine);
-              }
+            for (const v of vach) {
+              const tam = new THREE.Vector3(...v.center);
+              const tickLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([tam, tam]), tickMat);
+              tickLine.userData.equalTick = v;
+              tickLine.frustumCulled = false; // its points move with the camera and the drag, its first bounds do not
+              tickLine.renderOrder = 10;
+              tickLine.userData.voHan = true;
+              tickLine.raycast = () => {};
+              tickGrp.add(tickLine);
             }
             datViTriTrinhBay(tickGrp, visualTransformOf(structTuongTac, scene, esm.midpoint_id));
             addObjAndDepsToOverlay(esm.midpoint_id);
@@ -12596,11 +12594,12 @@ export function Scene3DWorkspace({
             });
           }
           const certDaCoChu = dauChungNhanDaCoChu(builtObjMapRef.current.values());
-          const doanBuocCert = doanDaVe(seDungHieuLuc);
+          const vienMatPhang = vienMatPhangDangVe(scene, seDungHieuLuc);
+          const doanBuocCert = [...doanDaVe(seDungHieuLuc), ...vienMatPhang];
           const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDungHieuLuc, { stepIndex: buoc });
           const desiredMarkers = chonDauChungNhan(certRightMarkers, existingInlinePerps, certDaCoChu);
           const byName = new Map(existingCerts.map((c) => [c.name, c]));
-          const desiredTicks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc);
+          const desiredTicks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc, vienMatPhang);
           const tickByName = new Map(existingTicks.map((c) => [c.name, c]));
           const seDungIdsBra = new Set(seDungHieuLuc.map((x) => x.id));
           const desiredBras = (rightAnglesShown && Array.isArray(scene.base_right_angles) ? scene.base_right_angles : [])
@@ -12703,45 +12702,9 @@ export function Scene3DWorkspace({
             if (allOk) {
               for (const esm of desiredTicks) {
                 const tickGrp = tickByName.get(`equal_tick:${esm.midpoint_id}`)!;
-                const pA = toVec3(esm.point_a);
-                const pM = toVec3(esm.midpoint);
-                const pB = toVec3(esm.point_b);
-                const dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
-                const dLen = Math.hypot(dx, dy, dz);
-                if (!(dLen > 1e-6)) { allOk = false; break; }
-                const ux = dx / dLen, uy = dy / dLen, uz = dz / dLen;
-                const refAxis: Vec3 = Math.abs(uz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-                let px = uy * refAxis[2] - uz * refAxis[1];
-                let py = uz * refAxis[0] - ux * refAxis[2];
-                let pz = ux * refAxis[1] - uy * refAxis[0];
-                const pLen = Math.hypot(px, py, pz);
-                if (!(pLen > 1e-6)) { allOk = false; break; }
-                px /= pLen; py /= pLen; pz /= pLen;
-                const tickCount = Math.min(3, Math.max(1, Math.round(esm.tick_count || 1)));
-                if (tickGrp.children.length !== tickCount * 2) { allOk = false; break; }
-                const halfLen = sCert * 0.35;
-                const spacing = sCert * 0.24;
-                let ci = 0;
-                for (const halfMid of [
-                  [(pA[0] + pM[0]) * 0.5, (pA[1] + pM[1]) * 0.5, (pA[2] + pM[2]) * 0.5] as Vec3,
-                  [(pM[0] + pB[0]) * 0.5, (pM[1] + pB[1]) * 0.5, (pM[2] + pB[2]) * 0.5] as Vec3,
-                ]) {
-                  for (let ti = 0; ti < tickCount; ti += 1) {
-                    const offset = (ti - (tickCount - 1) * 0.5) * spacing;
-                    const cx = halfMid[0] + ux * offset;
-                    const cy = halfMid[1] + uy * offset;
-                    const cz = halfMid[2] + uz * offset;
-                    const tLine = tickGrp.children[ci++] as THREE.Line;
-                    const posAttr = tLine.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
-                    if (!posAttr || posAttr.count !== 2) { allOk = false; break; }
-                    posAttr.setXYZ(0, cx - px * halfLen, cy - py * halfLen, cz - pz * halfLen);
-                    posAttr.setXYZ(1, cx + px * halfLen, cy + py * halfLen, cz + pz * halfLen);
-                    posAttr.needsUpdate = true;
-                    tLine.geometry.computeBoundingSphere();
-                  }
-                  if (!allOk) break;
-                }
-                if (!allOk) break;
+                const vach = equalSegmentTicks(esm, dkKyHieu);
+                if (!vach.length || tickGrp.children.length !== vach.length) { allOk = false; break; }
+                vach.forEach((v, i) => { tickGrp.children[i]!.userData.equalTick = v; });
                 tickGrp.position.set(0, 0, 0);
                 datViTriTrinhBay(tickGrp, visualTransformOf(structTuongTac, scene, esm.midpoint_id));
               }

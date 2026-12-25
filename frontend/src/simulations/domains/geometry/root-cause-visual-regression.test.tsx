@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import * as THREE from "three";
-import type { Exact, ExactVec3, Scene3D, SceneObject } from "./scene3d-model";
+import type { BaseRightAngleMark, Exact, ExactVec3, Scene3D, SceneObject, Vec3 } from "./scene3d-model";
 import { normalizeOfficialSampleSemanticContract, objectsAt, registerExactSceneOrigin, tapKetQuaCuoi, toVec3 } from "./scene3d-model";
 import { veKhongGian } from "./scene3d-chart";
 import { withSubEntities } from "./scene3d-subentities";
@@ -17,6 +17,7 @@ import {
 import { dongBoNetDayManHinh } from "./scene3d-edge-visibility";
 import {
   buildObject3D,
+  capNhatDauSongSong,
   datCoGocVuong,
   toSangCanhChuan,
   updateCanonicalEdgeVisibility,
@@ -45,6 +46,7 @@ import {
   shouldShowSphereReferenceEquator,
   verifySceneMathematicalConsistency,
 } from "./scene3d-semantic-policy";
+import { baseRightAngleIsRedundant, equalSegmentTicks } from "./scene3d-annotations";
 import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 
 const SAMPLES_RAW = JSON.parse(
@@ -859,6 +861,84 @@ describe("AXO Root-Cause Repair & Cross-Family Pedagogical Visual Regression (§
       const marks = resolveVisibleEqualSegmentMarks(tickScene, tickScene.objects, 1);
       expect(marks).toHaveLength(1);
       expect(marks[0]!.midpoint_id).toBe("N");
+
+      // 6. A and B not joined by an object: the renderer draws AB as the host stroke of its midpoint, and that stroke has ticks
+      const hosted = tickScene.objects.filter((o) => o.id !== "seg_AB").map((o) => (o.id === "M" ? { ...o, producer: "op.midpoint_segment", depends: ["A", "B"] } : o));
+      const only = [tickScene.equal_segment_marks![0]!];
+      const at = (objects: SceneObject[]) => resolveVisibleEqualSegmentMarks({ ...tickScene, objects, equal_segment_marks: only }, objects, 1);
+      expect(at(hosted).map((m) => m.midpoint_id)).toEqual(["M"]);
+      expect(at(hosted.filter((o) => o.id !== "B"))).toHaveLength(0);
+      // The same holds for a line drawn through A and B, but not for one that only passes through M.
+      const drawnLine = (direction: ExactVec3) => at([
+        ...tickScene.objects.filter((o) => o.id !== "seg_AB"),
+        { id: "d", type: "line3", label: "d", origin: "derived", producer: null, render: "line", depends: [], point: ["2", "0", "0"], direction } as unknown as SceneObject,
+      ]);
+      expect(drawnLine(["1", "0", "0"]).map((m) => m.midpoint_id)).toEqual(["M"]);
+      expect(drawnLine(["1", "1", "0"])).toHaveLength(0);
+    });
+
+    it("keeps the square of the asked right angle although two other signs stand at the same point", () => {
+      // Two perpendicular planes: NM ⊥ Δ and AM ⊥ Δ are signed at M, and the asked angle is ∠NMA itself.
+      const M: Vec3 = [0, 0, 0], N: Vec3 = [1, 0, 0], A: Vec3 = [0, 1, 0], delta: Vec3 = [0, 0, 1];
+      const drawn = [{ foot: M, u: delta, v: N }, { foot: M, u: delta, v: A }];
+      const mark = {
+        vertex_id: "M", arm1_id: "N", arm2_id: "A", step_index: 1,
+        at: ["0", "0", "0"], u: ["1", "0", "0"], v: ["0", "1", "0"],
+      } as BaseRightAngleMark;
+      const scene = (vertex_id: string) =>
+        ({ formation: { steps: [{}, { angle_witness_meta: { vertex_id } }] } }) as unknown as Scene3D;
+      expect(baseRightAngleIsRedundant(scene("M"), mark, drawn)).toBe(false);
+      expect(baseRightAngleIsRedundant(scene("M"), mark, [...drawn, { foot: M, u: A, v: N }])).toBe(true);
+      // Any other corner still obeys the limit of two signs at one point.
+      expect(baseRightAngleIsRedundant(scene("Z"), mark, drawn)).toBe(true);
+    });
+
+    it("draws two and three equal-length ticks apart from each other, at a size that follows the figure", () => {
+      for (const size of [1, 40]) {
+        for (const tick_count of [1, 2, 3]) {
+          const ticks = equalSegmentTicks({
+            midpoint_id: "M", endpoint_a_id: "A", endpoint_b_id: "B", tick_count, step_index: 0,
+            point_a: ["0", "0", "0"], midpoint: [`${2 * size}`, "0", "0"], point_b: [`${4 * size}`, "0", "0"],
+          }, 8 * size);
+          expect(ticks).toHaveLength(2 * tick_count);
+          const xs = ticks.map((t) => t.center[0]);
+          // Each half carries its own group, centred on the middle of that half.
+          for (const [from, middle] of [[0, size], [tick_count, 3 * size]] as const) {
+            const group = xs.slice(from, from + tick_count);
+            expect(group.reduce((s, x) => s + x, 0) / tick_count).toBeCloseTo(middle, 6);
+            for (let i = 1; i < tick_count; i += 1) {
+              expect(group[i]! - group[i - 1]!).toBeGreaterThan(0.8 * ticks[from + i]!.scale);
+              expect(group[i]! - group[i - 1]!).toBeGreaterThan(0.012 * 8 * size);
+            }
+          }
+        }
+      }
+    });
+
+    it("turns each equal-length tick across its segment as seen on the screen, from every side", () => {
+      // Seen from +y and from +z a tick fixed in space would lie along the slanted segment, and could not be read.
+      const [tick] = equalSegmentTicks({
+        midpoint_id: "M", endpoint_a_id: "A", endpoint_b_id: "B", tick_count: 1, step_index: 0,
+        point_a: ["0", "0", "0"], midpoint: ["1", "1", "2"], point_b: ["2", "2", "4"],
+      }, 6);
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]));
+      line.userData.equalTick = tick;
+      const root = new THREE.Group().add(line);
+      for (const from of [[9, 1, 2], [1, 9, 2], [1, 1, 12], [-7, 5, 6], [6, -8, 1]] as Vec3[]) {
+        const cam = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
+        cam.up.set(0, 0, 1);
+        cam.position.set(...from);
+        cam.lookAt(1, 1, 2);
+        capNhatDauSongSong(root, cam);
+        const pos = line.geometry.getAttribute("position") as THREE.BufferAttribute;
+        const px = (v: THREE.Vector3) => { const q = v.project(cam); return new THREE.Vector2(q.x * 800, q.y * 450); };
+        const [p, q] = [0, 1].map((i) => new THREE.Vector3().fromBufferAttribute(pos, i));
+        expect(p!.distanceTo(q!)).toBeCloseTo(2 * tick!.scale, 6);
+        const onScreen = px(q!).sub(px(p!));
+        const c = new THREE.Vector3(...tick!.center), d = new THREE.Vector3(...tick!.dirUnit);
+        const segment = px(c.clone().addScaledVector(d, 0.1)).sub(px(c.clone().addScaledVector(d, -0.1)));
+        expect(Math.abs(onScreen.normalize().dot(segment.normalize())), `${from}`).toBeLessThan(0.1);
+      }
     });
 
     it("unifies all 11 official library samples with live lifecycle, certified base shapes, and clean geometric wording (§2.2/§2.4)", () => {

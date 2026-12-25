@@ -12,12 +12,12 @@ import { GEOMETRY_SAMPLES, geometrySampleById } from "../../../data/geometry-sam
 import { type WitnessShown, annotationAnchor, projectionWitnessesAt, witnessesShown } from "./scene3d-annotations";
 import lineperpPlaneAxisFixture from "./__fixtures__/line-perpendicular-plane-axis.fixture.json";
 import lineperpPlaneFixture from "./__fixtures__/line-perpendicular-plane-witness.fixture.json";
-import { type Scene3D, type Vec3, objectsAt, toVec3 } from "./scene3d-model";
+import { type Scene3D, type SceneObject, type Vec3, objectsAt, toVec3 } from "./scene3d-model";
 import {
   buildObject3D, chonDauChungNhan, datCoGocVuong, dauChungNhanDaCoChu, dauGocVuong, doanDaVe, doanNhuongCanh, mienCanhTuDo,
   trungDauDuongMatPhang, vatNhanChung,
 } from "./scene3d-view";
-import { resolveCertifiedRightAngleMarkers } from "./scene3d-semantic-policy";
+import { resolveCertifiedRightAngleMarkers, resolveVisibleEqualSegmentMarks, vienMatPhangDangVe } from "./scene3d-semantic-policy";
 import { nhanChungVuongGocHopLe } from "./scene3d-witness-gate";
 
 const canh = (id: string): Scene3D =>
@@ -235,6 +235,65 @@ describe("khoảng cách hai đường chéo nhau: đoạn vuông góc chung do 
   it("dấu thứ hai sai ⇒ không vẽ cả cặp (fail-closed)", () => {
     const sai = { ...w, second: { ...w.second, marker: { ...w.second.marker, v: ["0", "1", "0"] } } };
     expect(witnessesShown(canhCo(sai), muc(sai))).toEqual([]);
+  });
+});
+
+describe("dấu ⊥ trên cạnh khối thay cho đường thẳng đã ẩn", () => {
+  // SB ⊥ BC tại B: `BC` chỉ có mặt như một CẠNH của khối; đường thẳng mang nó là vật phụ không vẽ, không ghi hai đầu mút.
+  const canhThayDuong = (direction: [string, string, string]): Scene3D => ({
+    objects: [
+      { id: "A", type: "point3", xyz: ["0", "0", "0"] }, { id: "B", type: "point3", xyz: ["1", "0", "0"] },
+      { id: "C", type: "point3", xyz: ["1", "1", "0"] }, { id: "S", type: "point3", xyz: ["0", "0", "1"] },
+      { id: "khoi", type: "solid", vertex_ids: ["A", "B", "C", "S"], faces: [[0, 1, 2], [0, 1, 3], [1, 2, 3], [2, 0, 3]] },
+      { id: "duong_phu", type: "line3", visual_role: "superseded_math_helper", depends: [], point: ["1", "0", "0"], direction },
+      {
+        id: "SB", type: "segment3", endpoint_ids: ["S", "B"], depends: ["S", "B"],
+        perpendicular_witness: {
+          from: "S", foot_id: "B", foot: ["1", "0", "0"], on: "duong_phu", status: "PROVEN",
+          marker: { u: ["0", "1", "0"], v: ["-1", "0", "1"] },
+        },
+      },
+    ],
+    events: [],
+  }) as unknown as Scene3D;
+  const dau = (s: Scene3D, bo: string[] = []) =>
+    resolveCertifiedRightAngleMarkers(s, s.objects.filter((o) => o.id !== "duong_phu" && !bo.includes(o.id))).map((m) => m.id);
+
+  it("cạnh nằm đúng trên đường thẳng ấy đang được vẽ: có dấu", () => {
+    expect(dau(canhThayDuong(["0", "1", "0"]))).toEqual(["perp:SB:1"]);
+  });
+
+  it("không có nét nào trên đường thẳng ấy: không có dấu", () => {
+    expect(dau(canhThayDuong(["0", "1", "0"]), ["khoi"])).toEqual([]);
+    expect(dau(canhThayDuong(["0", "1", "5"]))).toEqual([]);
+  });
+});
+
+describe("biên của mặt phẳng đang vẽ là một nét như mọi nét khác", () => {
+  // S.ABCD với mặt phẳng (SBD): BD chỉ có mặt như cạnh tím của mặt phẳng, M là trung điểm của nó.
+  const diem: Record<string, string[]> = { A: ["0", "0", "0"], B: ["1", "0", "0"], C: ["1", "1", "0"], D: ["0", "1", "0"], S: ["0", "0", "1"], M: ["1/2", "1/2", "0"] };
+  const khoi = ["A", "B", "C", "D", "S"];
+  const s = {
+    objects: [
+      ...Object.entries(diem).map(([id, xyz]) => ({ id, type: "point3", notation: id, xyz, depends: [] })),
+      { id: "khoi", type: "solid", depends: khoi, vertex_ids: khoi, vertices: khoi.map((x) => diem[x]), faces: [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]] },
+      { id: "SBD", type: "plane3", notation: "(SBD)", depends: ["S", "B", "D"], point: diem.S, normal: ["1", "1", "1"] },
+    ],
+    events: [],
+    equal_segment_marks: [{ midpoint_id: "M", endpoint_a_id: "B", endpoint_b_id: "D", point_a: diem.B, midpoint: diem.M, point_b: diem.D, tick_count: 1, step_index: 0 }],
+  } as unknown as Scene3D;
+  const khongMatPhang = s.objects.filter((o) => o.type !== "plane3");
+  const BD = (vien: [Vec3, Vec3][]) => vien.filter((d) => d.every((p) => Math.abs(p[0] + p[1] - 1) < 1e-9 && Math.abs(p[2]) < 1e-9));
+
+  it("cho ra đúng cạnh BD khi (SBD) đang vẽ, và không gì khi nó ẩn", () => {
+    expect(BD(vienMatPhangDangVe(s, s.objects))).toHaveLength(1);
+    expect(vienMatPhangDangVe(s, khongMatPhang)).toEqual([]);
+  });
+
+  it("vạch bằng nhau của hai nửa BM, MD nằm được trên biên ấy", () => {
+    const dau = (hien: SceneObject[]) => resolveVisibleEqualSegmentMarks(s, hien, 0, vienMatPhangDangVe(s, hien)).map((m) => m.midpoint_id);
+    expect(dau(s.objects)).toEqual(["M"]);
+    expect(dau(khongMatPhang)).toEqual([]);
   });
 });
 

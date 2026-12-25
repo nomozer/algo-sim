@@ -16,7 +16,7 @@
  *     lời giải).
  * Không hàm nào tính GIÁ TRỊ hay dựng hình: chữ của nhãn là ký hiệu + giá trị payload.
  */
-import type { CanonicalMathProvenance, ExactVec3, QuantityAnnotation, QuantityProvenance, Scene3D, SceneObject, Vec3 } from "./scene3d-model";
+import type { BaseRightAngleMark, CanonicalMathProvenance, EqualSegmentMark, ExactVec3, QuantityAnnotation, QuantityProvenance, Scene3D, SceneObject, Vec3 } from "./scene3d-model";
 import {
   certifiedCuttingPlaneDistanceGivens,
   certifiedHybridGivenDimensions,
@@ -35,6 +35,7 @@ import {
   toVec3,
 } from "./scene3d-model";
 import { tangNhanManh } from "./interaction-state";
+import { implicitMidpointHostSegmentsAt } from "./scene3d-auxiliary";
 import { nhanChungVuongGocHopLe } from "./scene3d-witness-gate";
 
 export { classifyQuantityProvenance, type QuantityProvenance };
@@ -1557,6 +1558,32 @@ export function isCoplanarOrRedundantRightAngleMarker(
   return false;
 }
 
+/** Ô vuông của `base_right_angles` có thừa không. Góc vuông mà bước này đang hỏi chỉ thừa khi đã có đúng ô ấy; mọi góc
+ *  khác theo giới hạn chung hai dấu tại một điểm. */
+export function baseRightAngleIsRedundant(
+  scene: Pick<Scene3D, "formation">, bra: BaseRightAngleMark, drawn: readonly { foot: Vec3; u: Vec3; v: Vec3 }[],
+): boolean {
+  const thua = (cac: typeof drawn): boolean => isCoplanarOrRedundantRightAngleMarker(toVec3(bra.at), toVec3(bra.u), toVec3(bra.v), cac);
+  return scene.formation?.steps?.[bra.step_index]?.angle_witness_meta?.vertex_id === bra.vertex_id
+    ? drawn.some((d) => thua([d]))
+    : thua(drawn);
+}
+
+/** Các vạch "hai đoạn bằng nhau" của một trung điểm: nhóm vạch giữa nửa đầu rồi nhóm giữa nửa sau. Nửa độ dài (`scale`) và
+ *  khoảng cách vạch theo đường kính hình (`dkHinh`) để hai vạch luôn tách nhau, ở hình cạnh 1 cũng như cạnh 200. Phương
+ *  vạch do `capNhatDauSongSong` đặt theo góc nhìn. Rỗng khi suy biến. */
+export function equalSegmentTicks(esm: EqualSegmentMark, dkHinh: number): { center: Vec3; dirUnit: Vec3; scale: number }[] {
+  const pA = toVec3(esm.point_a), pM = toVec3(esm.midpoint), pB = toVec3(esm.point_b);
+  const u = _unitVec3Ann([pB[0] - pA[0], pB[1] - pA[1], pB[2] - pA[2]]);
+  if (!u) return [];
+  const soVach = Math.min(3, Math.max(1, Math.round(esm.tick_count || 1)));
+  return ([[pA, pM], [pM, pB]] as const).flatMap(([p, q]) =>
+    Array.from({ length: soVach }, (_, i) => {
+      const doc = (i - (soVach - 1) / 2) * 0.017 * dkHinh;
+      return { center: [0, 1, 2].map((j) => (p[j]! + q[j]!) / 2 + u[j]! * doc) as Vec3, dirUnit: u, scale: 0.018 * dkHinh };
+    }));
+}
+
 /**
  * Lọc danh sách ký hiệu hai đoạn bằng nhau qua trung điểm (`equal_segment_marks`), bảo đảm cả
  * trung điểm và đoạn mang (toàn đoạn `[A, B]` hoặc cả hai nửa `[A, M]` & `[M, B]`) thực sự đang hiển thị.
@@ -1565,14 +1592,24 @@ export function resolveVisibleEqualSegmentMarks(
   scene: Pick<Scene3D, "objects" | "equal_segment_marks" | "formation" | "semantic_presentation_contract">,
   visibleObjects: readonly SceneObject[],
   stepIndex: number,
+  vienMatPhang: readonly [Vec3, Vec3][] = [],
 ): NonNullable<Scene3D["equal_segment_marks"]> {
   const marks = scene.equal_segment_marks;
   if (!Array.isArray(marks) || marks.length === 0) return [];
   const byId = new Map(scene.objects.map((o) => [o.id, o]));
   const visIds = new Set(visibleObjects.map((o) => o.id));
-  const carriers: [Vec3, Vec3][] = [];
+  // The renderer draws the host stroke of a midpoint whose two ends no object joins; it carries the ticks like any segment.
+  // Where the scene has that segment and has put it away, the ticks went with it.
+  const joined = scene.objects.filter((o) => o.type === "segment3").map((o) => _endpointPairOfLinearAnn(o, byId));
+  const carriers: [Vec3, Vec3][] = implicitMidpointHostSegmentsAt(visibleObjects)
+    .filter((h) => !joined.some((p) => p?.includes(h.aId) && p.includes(h.bId)))
+    .map((h) => [h.a, h.b]);
+  carriers.push(...vienMatPhang);
   for (const vo of visibleObjects) {
-    if (vo.type === "segment3") {
+    if (vo.type === "line3" && vo.point && vo.direction) {
+      const p = toVec3(vo.point), d = _unitVec3Ann(toVec3(vo.direction));
+      if (d) carriers.push([-1e3, 1e3].map((k) => [p[0] + k * d[0], p[1] + k * d[1], p[2] + k * d[2]]) as [Vec3, Vec3]);
+    } else if (vo.type === "segment3") {
       const p = _endpointPairOfLinearAnn(vo, byId);
       const pa = p?.[0] ? byId.get(p[0])?.xyz : (vo.point_a ?? vo.endpoints?.[0]);
       const pb = p?.[1] ? byId.get(p[1])?.xyz : (vo.point_b ?? vo.endpoints?.[1]);

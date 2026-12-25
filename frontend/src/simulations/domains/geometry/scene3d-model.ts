@@ -784,6 +784,8 @@ export interface FormationStep {
     plane_id?: string;
     line1_id?: string;
     line2_id?: string;
+    /** Hai đường thẳng đọc qua một tia song song: [đỉnh, đầu tia] và hai điểm của đường được hỏi. */
+    parallel_segments?: [[string, string], [string, string]];
     is_obtuse?: boolean;
     arc_expected?: boolean;
     degenerate_kind?: string | null;
