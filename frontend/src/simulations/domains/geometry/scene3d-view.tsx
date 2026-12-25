@@ -4677,14 +4677,25 @@ export function vatDungGoc(s: AngleConstructionShown, diemNen: Vec3[] = [], doan
 /** Vùng một lớp phủ khác đang che khung (`data-che-khung`: nút nổi, ô soi, ngăn kéo) — nhãn
  *  số đo không được nằm dưới nó. Toạ độ px trong khung `goc`. */
 function vungCheKhung(goc: DOMRect): LabelRect[] {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>(
-      "[data-che-khung], #playback-pa-box, #floating-toolbar-3d, #canvas-mobile-prob-badge, #btn-reopen-dock-capsule",
-    ),
-  ).flatMap((el) => {
+  return Array.from(document.querySelectorAll<HTMLElement>(LOP_PHU_KHUNG)).flatMap((el) => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 ? [{ x: r.left - goc.left, y: r.top - goc.top, w: r.width, h: r.height }] : [];
   });
+}
+const LOP_PHU_KHUNG =
+  "[data-che-khung], #playback-pa-box, #floating-toolbar-3d, #canvas-mobile-prob-badge, #btn-reopen-dock-capsule";
+
+/** Gọi `xepLai` khi một lớp phủ đổi cỡ (mở/đóng bảng «Hiển thị») hoặc bị kéo đi: nhãn đã né nó, hay đã thiếu chỗ vì
+ *  nó, phải được đặt lại ngay chứ không đợi đổi bước hay xoay hình. */
+export function theoDoiVungChe(goc: ParentNode, xepLai: () => void): () => void {
+  if (typeof ResizeObserver === "undefined" || typeof MutationObserver === "undefined") return () => {};
+  const doiCo = new ResizeObserver(xepLai);
+  const doiCho = new MutationObserver(xepLai);
+  for (const el of goc.querySelectorAll(LOP_PHU_KHUNG)) {
+    doiCo.observe(el);
+    doiCho.observe(el, { attributes: true, attributeFilter: ["style"] });
+  }
+  return () => { doiCo.disconnect(); doiCho.disconnect(); };
 }
 
 /**
@@ -5214,9 +5225,7 @@ export interface CanvasObstacleRect {
 function collectCanvasObstacleRects(container: HTMLElement, r: DOMRect): CanvasObstacleRect[] {
   const host = container.closest(".stage-3d, .geo3d-host") ?? container.parentElement ?? container;
   return Array.from(
-    host.querySelectorAll<HTMLElement>(
-      "[data-che-khung], #playback-pa-box, #floating-toolbar-3d, #canvas-mobile-prob-badge, #btn-reopen-dock-capsule",
-    ),
+    host.querySelectorAll<HTMLElement>(LOP_PHU_KHUNG),
   ).flatMap((el) => {
     const br = el.getBoundingClientRect();
     if (br.width <= 0 || br.height <= 0) return [];
@@ -8065,6 +8074,7 @@ export function Scene3DWorkspace({
         })
       : null;
     roKhung?.observe(container);
+    const thoiTheoDoiVungChe = theoDoiVungChe(document, () => { invalidateVungCheCache(); veRef.current?.(); });
 
     // ── CHỌN BẰNG CHUỘT ──────────────────────────────────────────────────
     //
@@ -10899,6 +10909,7 @@ export function Scene3DWorkspace({
       cancelHoverRaf();
       window.removeEventListener("resize", xuLyDoiCoKhung);
       roKhung?.disconnect();
+      thoiTheoDoiVungChe();
       moPanel?.disconnect();
       const ctrlAny = dieuKhien as OrbitControls & {
         _interceptControlDown?: EventListenerOrEventListenerObject;

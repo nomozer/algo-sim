@@ -5,7 +5,7 @@
  * một đại lượng, và luật khả dụng của lớp lời giải (`solutionAt`). Nó không bao giờ suy chủ thể
  * từ tên biến (`AB_length`) và không tự tính giá trị.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import advancedSamplesRaw from "../../../data/advanced-geometry-samples.json";
 import geometrySamplesRaw from "../../../data/geometry-samples.json";
 import {
@@ -17,7 +17,7 @@ import { canonicalizeExplorationOverrides, evaluateExplorationScene, updateSubEn
 import { buildPedagogicalConstructionPlan, resolveStepVisualRoles } from "./scene3d-semantic-policy";
 import { withSubEntities } from "./scene3d-subentities";
 import { MAU_VAI_TRO } from "./scene3d-roles";
-import { mauNhanChung } from "./scene3d-view";
+import { mauNhanChung, theoDoiVungChe } from "./scene3d-view";
 import {
   annotationsAt, annotationAnchor, DEFAULT_ANNOTATION_VIEW, givenQuantitiesSummary, NEO_TOI_DA, placeAnnotationLabels, projectionWitnessesAt,
   witnessesShown,
@@ -959,6 +959,30 @@ describe("số đo đề cho: một nguồn cho thanh bên và hình, không bi�
       for (const v of stated) if (!values.has(v) || !dock.has(v)) missing.push(`${s.id}: ${v}`);
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe("nhãn được xếp lại khi lớp phủ đổi cỡ hoặc bị kéo đi", () => {
+  it("bảng «Hiển thị» mở rồi đóng, thanh công cụ bị kéo: mỗi lần đều gọi lại; gỡ thì thôi", () => {
+    const fired: Record<string, () => void> = {};
+    const watched: Record<string, unknown[]> = { size: [], move: [] };
+    const observer = (kind: "size" | "move") => class {
+      constructor(cb: () => void) { fired[kind] = cb; }
+      observe(el: unknown) { watched[kind].push(el); }
+      disconnect() { watched[kind] = []; }
+    };
+    vi.stubGlobal("ResizeObserver", observer("size"));
+    vi.stubGlobal("MutationObserver", observer("move"));
+    try {
+      const toolbar = {}, playback = {};
+      const relayout = vi.fn();
+      const stop = theoDoiVungChe({ querySelectorAll: () => [toolbar, playback] } as unknown as ParentNode, relayout);
+      expect(watched).toEqual({ size: [toolbar, playback], move: [toolbar, playback] });
+      fired.size(); fired.move();
+      expect(relayout).toHaveBeenCalledTimes(2);
+      stop();
+      expect(watched).toEqual({ size: [], move: [] });
+    } finally { vi.unstubAllGlobals(); }
   });
 });
 

@@ -136,6 +136,15 @@ for (const sc of SCENES) {
     const base = await settle();
     assert.ok(base.rendered > 0 && base.canvases === 1, `rendered ${base.rendered}, canvases ${base.canvases}`);
     row.views.default = base; await shot(sc.id, '0-default');
+    // Labels step aside for the open display panel; closing it must give every size back without a step change.
+    const sizes = () => page.evaluate(() => (window.__geo3d_annotation_boxes ?? []).map((x) => [x.id, Math.round(x.box.x), Math.round(x.box.y)]).sort());
+    const before = await sizes();
+    if (await page.locator('#btn-tb-expand').isVisible()) await page.locator('#btn-tb-expand').click();
+    await page.locator('#btn-display-pop').click();
+    for (let i = 0; i < 2; i++) { await page.locator('#chk-dimensions').click(); await page.waitForTimeout(350); }
+    await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+    row.sizeLabels = { before, afterPanel: await sizes() };
+    assert.deepEqual(row.sizeLabels.afterPanel, before, 'size labels differ after opening and closing the display panel');
     const b = await canvasBox();
     const keepTarget = (v, name) => assert.ok(d3(v.t, base.t) < 1e-6, `${name}: orbit target moved ${JSON.stringify(v.t)} vs ${JSON.stringify(base.t)}`);
     await drag(b.height / 4, 0); row.views.orbit90 = await settle(); keepTarget(row.views.orbit90, 'orbit 90°'); await shot(sc.id, '1-orbit-90');
