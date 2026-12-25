@@ -16,7 +16,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
 import argparse
 import collections
@@ -1137,8 +1137,8 @@ def collect_ms_dev_counterfactuals(ms_dev: list[dict[str, Any]]) -> dict[str, An
 
 def _audit_historical_experience_reuse() -> dict[str, Any]:
     """Phase D5 accounting across all 4 historical stores without mixing schemas or leaking EVAL families."""
-    hist_dir = Path(r"D:\tmp\axo-session2-model2-experience-learning")
-    agv_dir = Path(r"D:\tmp\axo-session2-automated-geometry-validation")
+    hist_dir = model2_experiment_dir("model2-experience-learning")
+    agv_dir = model2_experiment_dir("automated-geometry-validation")
     out: dict[str, Any] = {}
 
     rg_p = hist_dir / "dataset" / "ranking_groups.json"
@@ -1188,7 +1188,7 @@ def main() -> int:
     ap.add_argument(
         "--out-tmp",
         type=Path,
-        default=Path(r"D:\tmp\axo-session2-ms-intel"),
+        default=model2_experiment_dir("ms-intel"),
     )
     ap.add_argument(
         "--run-dir",

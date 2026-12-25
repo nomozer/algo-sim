@@ -11,7 +11,7 @@ import {
   type SampleCatalogMeta,
 } from "../data/sample-catalog-meta";
 import { preloadSampleGroup } from "../data/sample-loader";
-import type { Domain, SimulationEnvelope } from "../simulations/types";
+import type { SimulationEnvelope } from "../simulations/types";
 import { useAuthStore } from "../state/auth";
 import { triggerAuthRouteRedirect } from "../state/auth-navigation-context";
 import { historyStore, refreshServerHistoryItem } from "../state/history";
@@ -153,8 +153,6 @@ import { GeometryFamilyIcon, normalizeGeometryFamily } from "./geometry2d/family
  *   nhãn loại hình, tiêu đề, đề bài và chân thẻ `{stepCount} bước dựng 3D` + `Mở mô phỏng →`.
  */
 
-export const GROUP_ORDER: Domain[] = ["geometry"];
-
 const SAVED_CARDS_MOUNT_SLICE = 12;
 
 const PROBLEM_CATALOG_ORDER: readonly string[] = [
@@ -211,6 +209,7 @@ export function LibraryView({
   const sharedViewerRecord = useAppStore((s) => s.sharedViewerRecord);
 
   const authUser = useAuthStore((s) => s.user);
+  const authUnreachable = useAuthStore((s) => s.unreachable);
   const savedItems = usePersonalLibraryStore((s) => s.items);
   const savedStatus = usePersonalLibraryStore((s) => s.status);
   const savedHasFetched = usePersonalLibraryStore((s) => s.hasFetched);
@@ -1071,7 +1070,25 @@ export function LibraryView({
         </div>
       ) : (
         <div id="library-saved-panel" role="tabpanel" aria-labelledby="lib-tab-saved">
-          {!authUser ? (
+          {!authUser && authUnreachable ? (
+            <div className="lib-saved-state-box" id="library-saved-offline" role="alert">
+              <span className="axo-local-error-icon" aria-hidden="true">
+                <IconLibrary size={28} strokeWidth={1.65} />
+              </span>
+              <h2 className="lib-saved-state-title">Không kết nối được máy chủ</h2>
+              <p className="lib-saved-state-desc">
+                Axo chưa kiểm tra được phiên đăng nhập nên chưa mở được danh sách đã lưu. Bài mẫu vẫn xem được.
+              </p>
+              <button
+                type="button"
+                id="btn-lib-saved-retry"
+                className="axo-global-error-btn axo-global-error-btn-primary"
+                onClick={() => void useAuthStore.getState().refresh()}
+              >
+                Thử lại
+              </button>
+            </div>
+          ) : !authUser ? (
             <div className="lib-saved-state-box" id="library-saved-guest">
               <div className="lib-saved-state-icon" aria-hidden="true">
                 <IconBookmarkAction />

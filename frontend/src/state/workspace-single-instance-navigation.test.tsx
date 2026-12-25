@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PUBLIC_GEOMETRY_SAMPLES } from "../data/geometry-samples";
+import { LEGACY_GEOMETRY_SAMPLES, PUBLIC_GEOMETRY_SAMPLES } from "../data/geometry-samples";
 import { registerAllSimulations } from "../simulations";
 import { getSimulation } from "../simulations/registry";
 import type { SimulationEnvelope } from "../simulations/types";
@@ -47,6 +47,9 @@ const oxyzSample =
   PUBLIC_GEOMETRY_SAMPLES.find(
     (s) => s.id !== sAbcdSample.id && /oxyz/i.test(`${s.id} ${s.envelope.title} ${s.problemText}`),
   ) ?? PUBLIC_GEOMETRY_SAMPLES.find((s) => s.id !== sAbcdSample.id)!;
+
+/** Bài chỉ mở được bằng địa chỉ cũ: Thư viện không nạp trước nó, nên mở ra là phải chờ tải. */
+const byAddressSample = LEGACY_GEOMETRY_SAMPLES[0]!;
 
 function cloneEnvelope(env: SimulationEnvelope): SimulationEnvelope {
   return JSON.parse(JSON.stringify(env)) as SimulationEnvelope;
@@ -461,7 +464,9 @@ describe("Workspace Single-Instance Navigation & Snapshot Preservation", () => {
         import { registerAllSimulations } from "./simulations";
         import { useAuthStore } from "./state/auth";
         import { useAppStore, WORKSPACE_SESSION_STORAGE_KEY } from "./state/store";
-        import { PUBLIC_GEOMETRY_SAMPLES } from "./data/geometry-samples";
+        // JSON thô, không qua geometry-samples.ts: mô-đun ấy nạp sẵn mọi bài vào bộ nhớ đệm, còn app
+        // thật tải bài theo nhu cầu — khoảng chờ tải là nơi địa chỉ và tab đổi lệch nhịp nhau.
+        import { samples as PUBLIC_GEOMETRY_SAMPLES } from "./data/advanced-geometry-samples.json";
 
         registerAllSimulations();
         useAuthStore.setState({ user: null, resolved: true });
@@ -848,6 +853,49 @@ describe("Workspace Single-Instance Navigation & Snapshot Preservation", () => {
             undefined,
             { timeout: 5000 },
           );
+
+          // Mở bài thứ hai BẰNG ĐỊA CHỈ khi đã có tab khác, rồi F5: phải ở lại đúng bài trên địa chỉ.
+          // Mục lịch sử từng giữ id của tab cũ, nên F5 kéo người học về tab ấy và viết lại địa chỉ.
+          stage = "open-by-address";
+          const reload = () =>
+            page.evaluate(() =>
+              (
+                window as unknown as { __axoTestHarness: { remountSimulatingReload: () => void } }
+              ).__axoTestHarness.remountSimulatingReload(),
+            );
+          const readRoute = () =>
+            page.evaluate(() => {
+              const s = (
+                window as unknown as {
+                  __axoTestHarness: {
+                    getStoreSnapshot: () => { activeTabId: string | null; activeSampleId: string | null };
+                  };
+                }
+              ).__axoTestHarness.getStoreSnapshot();
+              return {
+                sampleId: s.activeSampleId,
+                tabId: s.activeTabId,
+                entryTabId: (window.history.state as { axoTabId?: string | null } | null)?.axoTabId ?? null,
+                path: window.location.pathname,
+              };
+            });
+          await page.evaluate(
+            (id) => window.history.replaceState(null, "", `/simulation/${id}`),
+            byAddressSample.id,
+          );
+          await reload();
+          await expect
+            .poll(async () => (await readRoute()).tabId, { timeout: 5000 })
+            .toBe(`tab-sample-${byAddressSample.id}`);
+          await page.waitForTimeout(150);
+          const opened = await readRoute();
+          expect(opened.sampleId).toBe(byAddressSample.id);
+          expect(opened.entryTabId).toBe(opened.tabId);
+
+          stage = "reload-after-open-by-address";
+          await reload();
+          await page.waitForTimeout(300);
+          expect(await readRoute()).toEqual(opened);
 
           expect(pageErrors).toEqual([]);
           expect(consoleErrors).toEqual([]);

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,6 +25,26 @@ def _clear_auth_rate_buckets():
     yield
     with accounts_router._AUTH_RATE_LOCK:
         accounts_router._AUTH_RATE_BUCKETS.clear()
+
+
+def test_settings_keep_working_under_their_axo_names_until_v1_1(monkeypatch):
+    """Existing `.env` files may still say `AXO_X`; the new name wins when both are set. Delete with the bridge."""
+    from app import adopt_renamed_settings
+
+    monkeypatch.setenv("VACL_STATE_DIR", "placeholder")  # so monkeypatch restores what the bridge writes
+    monkeypatch.delenv("VACL_STATE_DIR")
+    monkeypatch.setenv("AXO_VACL_STATE_DIR", "/old")
+    adopt_renamed_settings()
+    assert os.environ["VACL_STATE_DIR"] == "/old"
+    monkeypatch.setenv("VACL_STATE_DIR", "/new")
+    adopt_renamed_settings()
+    assert os.environ["VACL_STATE_DIR"] == "/new"
+
+    # An old name in the shell and the new one in `backend/.env`, which never overrides what is already set.
+    monkeypatch.delenv("VACL_STATE_DIR")
+    adopt_renamed_settings()
+    adopt_renamed_settings(lambda: os.environ.setdefault("VACL_STATE_DIR", "/file"))
+    assert os.environ["VACL_STATE_DIR"] == "/file"
 
 
 def _fake_request(scheme: str = "http", client_host: str = "203.0.113.10", headers: dict[str, str] | None = None) -> Request:
@@ -643,5 +664,137 @@ class TestDomainPortabilityAndFailClosedConfig:
 
         # Compatibility-sensitive identifiers stay invariant across brand changes
         assert service.SESSION_COOKIE == "algosim_session"
+
+
+# ── Production container stack (`docker-compose.prod.yml` + `docs/deployment/nginx.conf`) ──
+
+_REPO = Path(__file__).resolve().parents[2]
+
+
+def _production_stack() -> dict:
+    import yaml  # ships with uvicorn[standard]
+
+    return yaml.safe_load((_REPO / "docker-compose.prod.yml").read_text(encoding="utf-8"))
+
+
+def _mib(size: str) -> int:
+    return int(size[:-1]) * {"m": 1, "g": 1024}[size[-1]]
+
+
+def test_image_creates_the_vacl_state_folder_for_the_service_user():
+    """A named volume copies the owner of the image folder; without it the volume is root's and VACL cannot save."""
+    run = next(ln for ln in (_REPO / "backend" / "Dockerfile").read_text(encoding="utf-8").splitlines()
+               if ln.startswith("RUN") and "adduser" in ln)
+    assert "mkdir -p /app/data/vacl_state" in run
+    assert run.index("mkdir -p /app/data/vacl_state") < run.index("chown -R app:app /app")
+
+
+def test_production_stack_has_no_development_shortcut():
+    stack = _production_stack()
+    db, backend = stack["services"]["db"], stack["services"]["backend"]
+    env = backend["environment"]
+
+    assert "build" not in backend and backend["image"].startswith("${BACKEND_IMAGE:?")
+    assert "ports" not in db
+    assert all(p.startswith("127.0.0.1:") for p in backend["ports"])
+    assert env["ALGOSIM_ENV"] == "production" and env["COOKIE_SECURE"] == "1"
+    for name in ("ALGOSIM_OTP_SECRET", "ALGOSIM_VACL_SECRET", "ALGOSIM_PUBLIC_APP_URL"):
+        assert env[name].startswith("${" + name + ":?"), f"{name} must stop the start when unset"
+    assert db["environment"]["POSTGRES_PASSWORD"].startswith("${POSTGRES_PASSWORD:?")
+    assert env["HYBRID_ROUTE_MODE"] == "local-only-scoped"
+    assert env["VACL_MODE"] == "${VACL_MODE:-off}", "learning on the server is the Owner's choice, never a default"
+    assert "DEV_RELOAD" not in env and "env_file" not in backend
+
+
+def test_production_stack_mounts_the_model_read_only_and_keeps_state_in_volumes():
+    backend = _production_stack()["services"]["backend"]
+    assert backend["read_only"] is True and backend["cap_drop"] == ["ALL"]
+    mounts = {m.rsplit(":/", 1)[1].split(":")[0]: m for m in backend["volumes"]}
+    assert mounts["models"].startswith("${MODEL1_DIR:?") and mounts["models"].endswith(":ro")
+    assert mounts["app/data/vacl_state"].startswith("vacl_state:")
+    assert all(m.endswith(":ro") for name, m in mounts.items() if name != "app/data/vacl_state")
+
+
+def test_production_stack_fits_the_four_cpu_four_gib_target():
+    services = _production_stack()["services"].values()
+    assert sum(float(s["cpus"]) for s in services) <= 4
+    assert sum(_mib(s["mem_limit"]) for s in services) <= 4 * 1024
+    assert all(s["restart"] == "unless-stopped" and s["logging"]["options"]["max-size"] for s in services)
+
+
+def test_only_the_network_gateway_may_speak_for_a_client():
+    """Nginx on the host reaches the container through the bridge gateway, the one trusted proxy address."""
+    stack = _production_stack()
+    env = stack["services"]["backend"]["environment"]
+    assert env["TRUST_PROXY_HEADERS"] == "1"
+    assert env["UVICORN_FORWARDED_ALLOW_IPS"] == stack["networks"]["default"]["ipam"]["config"][0]["gateway"]
+
+
+def test_nginx_forwards_what_the_backend_needs_and_lets_its_largest_upload_through():
+    conf = (_REPO / "docs" / "deployment" / "nginx.conf").read_text(encoding="utf-8")
+    largest = max(main_mod._body_limit_for_path(p) for p in ("/api/input/prepare", "/api/analyze", "/api/history"))
+    assert int(re.search(r"client_max_body_size (\d+)m;", conf).group(1)) * 1024 * 1024 >= largest
+    assert "X-Forwarded-Proto https;" in conf and "X-Forwarded-For $proxy_add_x_forwarded_for;" in conf
+    assert "ssl_protocols TLSv1.2 TLSv1.3;" in conf and "return 301 https://" in conf
+    assert "gzip on;" in conf and "gzip_types application/json;" in conf and "gzip_proxied any;" in conf
+
+
+def test_standardized_technical_identifiers_across_deployment_files():
+    """Lock §3 technical identifiers: Compose/PG user/DB `algosim`, images `algosim-*`, brand `Axo` preserved."""
+    import json
+    import yaml
+
+    dev_stack = yaml.safe_load((_REPO / "docker-compose.yml").read_text(encoding="utf-8"))
+    prod_stack = _production_stack()
+    assert dev_stack["name"] == "algosim"
+    assert prod_stack["name"] == "algosim"
+    for stack in (dev_stack, prod_stack):
+        assert stack["services"]["db"]["environment"]["POSTGRES_USER"] == "algosim"
+        assert stack["services"]["db"]["environment"]["POSTGRES_DB"] == "algosim"
+        assert "postgresql+psycopg2://algosim:" in stack["services"]["backend"]["environment"]["DATABASE_URL"]
+    assert "algosim_restore" not in prod_stack["services"]["backend"]["environment"]["DATABASE_URL"]
+    assert "${POSTGRES_DB_NAME:-algosim}" in prod_stack["services"]["backend"]["environment"]["DATABASE_URL"]
+    assert prod_stack["services"]["db"]["environment"]["POSTGRES_DB_NAME"] == "${POSTGRES_DB_NAME:-algosim}"
+    assert prod_stack["services"]["backend"]["environment"]["ALGOSIM_DIAGNOSTICS_TOKEN"] == "${ALGOSIM_DIAGNOSTICS_TOKEN:-}"
+
+    df_m1 = (_REPO / "backend" / "Dockerfile.model1").read_text(encoding="utf-8")
+    assert "algosim-backend:" in df_m1 and "axo-backend:" not in df_m1
+    assert "/opt/algosim/model1" in df_m1 and "/opt/axo/model1" not in df_m1
+    assert "Qwen3-0.6B-AxoV9-Q4_K_M.gguf" in df_m1
+
+    env_ex = (_REPO / "backend" / ".env.example").read_text(encoding="utf-8")
+    assert "# VACL_STATE_DIR=" in env_ex and "# AXO_VACL_STATE_DIR=" not in env_ex
+
+    pkg = json.loads((_REPO / "frontend" / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((_REPO / "frontend" / "package-lock.json").read_text(encoding="utf-8"))
+    assert pkg["name"] == "algosim-frontend"
+    assert lock["name"] == "algosim-frontend"
+    assert lock["packages"][""]["name"] == "algosim-frontend"
+
+    nginx = (_REPO / "docs" / "deployment" / "nginx.conf").read_text(encoding="utf-8")
+    assert "/etc/nginx/conf.d/algosim.conf" in nginx and "axo.conf" not in nginx
+
+    prod_doc = (_REPO / "docs" / "deployment" / "production.md").read_text(encoding="utf-8")
+    for forbidden in (
+        "axo-backend:",
+        "/srv/axo/",
+        "axo.env",
+        "axo_vacl_state",
+        "axo_restore",
+        "-U axo",
+        'pg_dump -U algosim -d "${POSTGRES_DB_NAME',
+    ):
+        assert forbidden not in prod_doc, f"Stale identifier {forbidden!r} remains in docs/deployment/production.md"
+    for required in (
+        "algosim-backend:",
+        "/srv/algosim/algosim.env",
+        "algosim_vacl_state",
+        "algosim_restore",
+        "VACL_MODE",
+        "build-provenance.json",
+        'sh -c \'pg_dump -U algosim -d "$POSTGRES_DB_NAME" -Fc\'',
+        "pg_restore",
+    ):
+        assert required in prod_doc, f"Missing {required!r} in docs/deployment/production.md"
 
 

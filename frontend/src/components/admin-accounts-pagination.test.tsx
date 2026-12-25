@@ -7,7 +7,7 @@ import {
   buildAdminPaginationItems,
   computeAdminPagination,
   type AdminUserItem,
-} from "./AuthGate";
+} from "./AdminWorkspaceView";
 import { useAuthStore } from "../state/auth";
 import { useAppStore } from "../state/store";
 
@@ -45,7 +45,6 @@ describe("Admin Accounts Pagination — V2.7 Parity & 10 Mandatory Edge Cases", 
       resolved: true,
       busy: false,
       error: null,
-      authGate: null,
     });
     Object.assign(useAppStore.getInitialState(), useAppStore.getState());
     Object.assign(useAuthStore.getInitialState(), useAuthStore.getState());

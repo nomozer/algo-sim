@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """W18 §16 — phép dựng ĐIỂM phải gắn với quan hệ của đề bằng DANH TÍNH, không bằng toạ độ.
 
-Lỗ đo được trước bản sửa (`docs/evaluation/geometry/runs/w18-binding-focus/`, 0 lượt gọi): hình chiếu
+Lỗ đo được trước bản sửa (0 lượt gọi): hình chiếu
 lên sai đường/mặt phẳng, danh sách "lần lượt" bị tráo đích, đích đổi tên và một điểm trùng toạ độ
 nhưng khác danh tính đều được PHỤC VỤ. Bất biến toạ độ (`segment_division`) chỉ hỏi "điểm này nằm
 đâu", không hỏi "điểm này là điểm nào của đề".
@@ -16,8 +16,8 @@ Ba bước một chiều (thẩm quyền: `docs/architecture/ASSUMPTION_CERTIFIC
 
 W20 (§17): đích của quan hệ mà chương trình ĐẶT BẰNG TOẠ ĐỘ — toạ độ của chính tên ấy, hay của điểm nó
 trỏ tới qua `assign X = var Y` (kể cả một đỉnh đề cho) — không được dựng. Trước bản sửa nó không có trạng
-thái nào, và ngoài vùng đa diện được phục vụ, có ca với đáp số sai
-(`docs/evaluation/geometry/runs/w20-cleanup-premerge/`). Module vẫn không đọc toạ độ nào: chỉ hỏi CÓ toạ độ.
+thái nào, và ngoài vùng đa diện được phục vụ, có ca với đáp số sai. Module vẫn không đọc toạ độ nào:
+chỉ hỏi CÓ toạ độ.
 """
 from __future__ import annotations
 

@@ -9,6 +9,7 @@ Một bảng phủ không có test là một bảng phủ sẽ sai sau bản vá
 """
 from __future__ import annotations
 
+import os
 import re
 from fractions import Fraction
 from pathlib import Path
@@ -20,8 +21,14 @@ from app.simulation.geometry import measure as M
 from app.simulation.geometry import predicates as P
 from app.simulation.semantic_program.geometry_exec import ERR_SAI_LOAI, _do
 
-_DOC = (Path(__file__).resolve().parents[3] / "docs" / "research"
-        / "GEOMETRY_CURRICULUM_COVERAGE.md")
+
+def _coverage_table() -> str:
+    """The table belongs to the research repository, so the tests that read it are opt-in."""
+    root = os.environ.get("RESEARCH_REPO_ROOT", "").strip()
+    if not root:
+        pytest.skip("Set RESEARCH_REPO_ROOT to check the curriculum coverage table")
+    return (Path(root) / "evidence" / "provenance" / "GEOMETRY_CURRICULUM_COVERAGE.md").read_text(encoding="utf-8")
+
 
 V = Vec3.of
 _MEM = {
@@ -177,6 +184,7 @@ def _dem_hang(txt: str) -> dict[str, int]:
     return d
 
 
+@pytest.mark.external_evidence
 def test_bang_phu_ton_tai_va_khai_dung_so():
     """Khối tóm tắt phải DẪN TỪ các hàng, không phải chép tay cạnh chúng.
 
@@ -198,8 +206,7 @@ def test_bang_phu_ton_tai_va_khai_dung_so():
     phép đếm — cùng nguyên tắc mà phần còn lại của kho mã đã áp: số phải DẪN
     XUẤT, không được chép.
     """
-    assert _DOC.exists()
-    txt = _DOC.read_text(encoding="utf-8")
+    txt = _coverage_table()
 
     dem = _dem_hang(txt)
     tong = sum(dem.values())
@@ -215,33 +222,36 @@ def test_bang_phu_ton_tai_va_khai_dung_so():
         f"tóm tắt lệch: đếm được {dem['❌']} hàng ❌")
 
 
+@pytest.mark.external_evidence
 def test_khoi_tom_tat_KHONG_con_giu_ban_sai_cu():
     """Chống khôi phục: bản tóm tắt cũ (18 = 9/4/5) không được quay lại.
 
     Nó vẫn được phép XUẤT HIỆN trong khối lịch sử §1b — đó là chỗ ghi lại vì sao
     nó sai. Cái bị cấm là nó quay lại làm MỘT HÀNG CỦA BẢNG tóm tắt.
     """
-    txt = _DOC.read_text(encoding="utf-8")
+    txt = _coverage_table()
     for cam in ("| Chủ đề khảo sát | **18** |",
                 "| **ĐƯỢC** diễn đạt trọn | **9** |"):
         assert cam not in txt, f"bản tóm tắt sai đã quay lại: {cam}"
     assert "1b." in txt, "mất khối lịch sử giải thích con số cũ sai ở đâu"
 
 
+@pytest.mark.external_evidence
 def test_bang_phu_KHONG_duoc_doc_thanh_ti_le_de_thi():
     """Khoá lời cảnh báo, không chỉ khoá con số.
 
     "Phủ 9/18 chủ đề" KHÔNG được đọc thành "làm được 50% đề thi": chưa ai đếm
     mỗi chủ đề chiếm bao nhiêu phần trăm đề thật.
     """
-    txt = _DOC.read_text(encoding="utf-8")
+    txt = _coverage_table()
     assert "không** được đọc thành" in txt
     assert "phủ **HỢP ĐỒNG**" in txt
 
 
+@pytest.mark.external_evidence
 def test_tam_nghia_vu_trong_bang_deu_co_that():
     from app.simulation.semantic_program import domain_profile as DP
 
-    txt = _DOC.read_text(encoding="utf-8")
+    txt = _coverage_table()
     for k in DP.geometry_obligation_kinds():
         assert f"`{k}`" in txt, f"bảng phủ không nhắc nghĩa vụ {k}"

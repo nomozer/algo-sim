@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
 import { BRAND_NAME } from "../branding";
@@ -8,7 +8,6 @@ import { clearIntendedDestination } from "../state/auth-navigation-context";
 import {
   IconAlert,
   IconAxoLogo,
-  IconBell,
   IconCheck,
   IconChevronDown,
   IconClose,
@@ -349,116 +348,6 @@ export interface NotificationEntry {
   title: string;
   subtitle: string;
   targetView: AppView;
-}
-
-export function NotificationDropdown({
-  initialOpen = false,
-  items = [],
-}: {
-  initialOpen?: boolean;
-  items?: NotificationEntry[];
-}) {
-  const [open, setOpen] = useState(initialOpen);
-  const [readIds, setReadIds] = useState<string[]>([]);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-
-  const setView = useAppStore((s) => s.setView);
-
-  const unreadCount = useMemo(
-    () => items.filter((item) => !readIds.includes(item.id)).length,
-    [items, readIds],
-  );
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    window.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  const markAllRead = () => {
-    setReadIds(items.map((i) => i.id));
-  };
-
-  const handleSelectItem = (entry: NotificationEntry) => {
-    if (!readIds.includes(entry.id)) {
-      setReadIds((prev) => [...prev, entry.id]);
-    }
-    setOpen(false);
-    setView(entry.targetView);
-  };
-
-  return (
-    <div className="notif-wrap" ref={wrapRef}>
-      <button
-        type="button"
-        className={`notif-trigger-btn${open ? " is-open" : ""}`}
-        onClick={() => setOpen((v) => !v)}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label="Thông báo"
-        title="Thông báo"
-      >
-        <IconBell size={16} />
-        {unreadCount > 0 && (
-          <span className="notif-dot" aria-label={`${unreadCount} thông báo chưa đọc`} />
-        )}
-      </button>
-
-      {open && (
-        <div className="notif-popover open" role="dialog" aria-label="Thông báo">
-          <div className="notif-pop-head">
-            <span className="notif-pop-title">Thông báo</span>
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                className="notif-mark-read-btn"
-                onClick={markAllRead}
-              >
-                <IconCheck size={12} />
-                <span>Đánh dấu đã đọc</span>
-              </button>
-            )}
-          </div>
-
-          {items.length === 0 ? (
-            <div className="notif-empty">Chưa có thông báo mới.</div>
-          ) : (
-            <div className="notif-list" role="menu">
-              {items.map((item) => {
-                const isUnread = !readIds.includes(item.id);
-                return (
-                  <button
-                    type="button"
-                    key={item.id}
-                    role="menuitem"
-                    className={`notif-item${isUnread ? " is-unread" : ""}`}
-                    onClick={() => handleSelectItem(item)}
-                  >
-                    <span className="notif-item-title">{item.title}</span>
-                    <span className="notif-item-sub">{item.subtitle}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
 }
 
 /* ── TopNav & TopNavAccount ──────────────────────────────────────────────── */

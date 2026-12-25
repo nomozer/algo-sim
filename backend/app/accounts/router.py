@@ -32,6 +32,7 @@ from typing import Any, Literal
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 import logging
 import uuid
@@ -203,7 +204,8 @@ def _scoped_ip_max_attempts(env_name: str, default: int, max_attempts: int, base
     return min(base_ip_max, max(max_attempts, cap))
 
 
-def _consume_auth_rate_limit(action: str, request: Request | None, identifier: str = "") -> None:
+def _consume_auth_rate_limit(action: str, request: Request | None, identifier: str | None = "") -> None:
+    """``identifier=None``: nobody to single out, only the per-address limit applies."""
     max_attempts, window_s = _auth_rate_config()
     if max_attempts <= 0:
         return
@@ -218,10 +220,9 @@ def _consume_auth_rate_limit(action: str, request: Request | None, identifier: s
         ip_limit = _scoped_ip_max_attempts("AUTH_RECOVERY_IP_MAX_ATTEMPTS", 20, max_attempts, base_ip_max)
     else:
         ip_limit = base_ip_max
-    keys_and_limits = [
-        ((action, ip, ident_hash), max_attempts),
-        ((f"{action}:ip", ip, "*"), ip_limit),
-    ]
+    keys_and_limits = [((f"{action}:ip", ip, "*"), ip_limit)]
+    if identifier is not None:
+        keys_and_limits.insert(0, ((action, ip, ident_hash), max_attempts))
     with _AUTH_RATE_LOCK:
         if len(_AUTH_RATE_BUCKETS) >= _AUTH_RATE_MAX_BUCKETS:
             stale = [k for k, dq in _AUTH_RATE_BUCKETS.items() if not dq or dq[-1] <= cutoff]
@@ -527,6 +528,17 @@ def get_caller(algosim_session: str | None = Cookie(default=None)):
         raise
     finally:
         db.close()
+
+
+def depends_caller() -> Any:
+    """Canonical FastAPI dependency for `get_caller` with `scope="function"`.
+
+    FastAPI >= 0.121 defaults `yield` dependencies to `scope="request"`, which executes
+    post-`yield` `db.commit()` AFTER Uvicorn has already transmitted the HTTP response.
+    Enforcing `scope="function"` ensures `get_caller()` commits (or rolls back and returns
+    an error) strictly BEFORE response headers/body are sent to the client.
+    """
+    return Depends(get_caller, scope="function")
 
 
 def _revoke_user_sessions(db, user_id: int) -> None:
@@ -1327,12 +1339,17 @@ class PasswordBody(BaseModel):
 
 
 @router.get("/auth/me")
-def me(request: Request, response: Response, caller: Caller = Depends(get_caller)):
+def me(request: Request, response: Response, caller: Caller = depends_caller()):
     """Danh tính + quyền hiện tại. Luôn 200 — khách cũng là một câu trả lời hợp lệ.
 
     Đây cũng là nơi phiên KHÁCH ra đời, nên đếm lượt dùng thử có chỗ bám ngay từ
     lần đầu mở trang.
+
+    Mã phiên lạ (hết hạn, hoặc vừa bị đăng nhập ở yêu cầu khác đổi mất) ⇒ trả lời như khách nhưng KHÔNG đặt cookie:
+    câu trả lời tới muộn sẽ đè cookie đăng nhập. Phiên khách mới sinh ở lần gọi `/api/analyze` kế tiếp.
     """
+    if caller.auth is None and service.SESSION_COOKIE in request.cookies:
+        return _me_payload(caller, AuthSession(guest_trials_used=0))
     auth = _ensure_session(caller.db, caller.auth, response, request=request)
     return _me_payload(caller, auth)
 
@@ -1343,7 +1360,7 @@ def register(
     request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     _consume_auth_rate_limit("register", request, body.email)
     settings = _load_system_settings(caller.db)
@@ -1408,7 +1425,7 @@ def login(
     request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     login_identifier = (body.identifier or body.email or body.username or "").strip()
     _consume_auth_rate_limit("login", request, login_identifier)
@@ -1505,7 +1522,7 @@ def login(
 
 
 @router.post("/auth/logout")
-def logout(request: Request, response: Response, caller: Caller = Depends(get_caller)):
+def logout(request: Request, response: Response, caller: Caller = depends_caller()):
     tok = caller.auth.token if caller.auth else None
     uid = caller.user.id if caller.user else None
     service.end_session(caller.db, tok)
@@ -1530,7 +1547,7 @@ def change_password(
     request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     user = caller.require_user(allow_must_change_password=True)
     enforce_not_in_maintenance(caller.db, user)
@@ -1687,7 +1704,7 @@ def _view_time(db, user_id) -> datetime:
 
 
 @router.get("/history")
-def list_learning_history(caller: Caller = Depends(get_caller)):
+def list_learning_history(caller: Caller = depends_caller()):
     """Danh sách lịch sử tự học của chính người dùng đang đăng nhập."""
     user = caller.require_user()
     rows = (
@@ -1718,7 +1735,8 @@ def list_learning_history(caller: Caller = Depends(get_caller)):
     protected_keys = batch_protected_teacher_history_keys(
         caller.db, user.id, [r.history_key for r in rows]
     )
-    return {
+    # Up to 30 whole problems (several MB of plain JSON): FastAPI's own conversion would copy all of it on the event loop.
+    return JSONResponse({
         "items": [
             _history_public(
                 r,
@@ -1732,12 +1750,12 @@ def list_learning_history(caller: Caller = Depends(get_caller)):
             )
             for r in rows
         ]
-    }
+    })
 
 
 @router.post("/history")
 def upsert_learning_history(
-    body: UpsertHistoryBody, caller: Caller = Depends(get_caller)
+    body: UpsertHistoryBody, caller: Caller = depends_caller()
 ):
     """Ghi hoặc cập nhật một mục lịch sử tự học gắn với tài khoản hiện tại."""
     from app.library.service import lock_user_for_library_mutation, prune_unreferenced_history_lru
@@ -1857,18 +1875,20 @@ def upsert_learning_history(
 async def refresh_local_guest_history(
     body: RefreshLocalHistoryBody,
     request: Request,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Làm mới lười an toàn cho bản ghi lịch sử cục bộ của khách (0 trừ lượt thử khách).
 
     - Giới hạn tốc độ chặt theo IP (`history_refresh_local`); chỉ chấp nhận bản ghi hình học cũ
       có `legacyPolicyVersion` khác chính sách hiện hành (hoặc thiếu).
+    - Chỉ dựng lại đề mà chính máy chủ đã từng giải (`solved_here_before`); đề mới phải qua `/api/analyze` để tính lượt.
     - Tái sử dụng `SimulationCache` hợp lệ, kiểm chứng liên tục trước khi trả về, và luôn chiếu
       theo quyền `student` (Mode A zero-leak); trả `preserved_legacy` nếu làm mới thất bại.
     """
     from app.accounts.history_refresh import (
         current_history_versions,
         is_valid_history_key,
+        solved_here_before,
         validate_refreshed_geometry_envelope,
     )
     from app.ai.response_projection import project_api_response_for_role
@@ -1895,6 +1915,14 @@ async def refresh_local_guest_history(
     prompt = body.originalInput.strip()
     if len(prompt) < 10:
         return {"status": "skipped", "reason": "MISSING_ORIGINAL_INPUT"}
+    if not solved_here_before(caller.db, prompt):
+        return {
+            "status": "preserved_legacy",
+            "reason": "NOT_SOLVED_BEFORE",
+            "cacheVersion": cur_cv,
+            "policyVersion": cur_pv,
+        }
+    caller.db.rollback()          # no read snapshot may stay open while the analysis writes the cache
 
     try:
         resp = await _analyze_hybrid_route(
@@ -1954,7 +1982,7 @@ async def refresh_local_guest_history(
 @router.post("/history/{history_key}/refresh")
 async def refresh_learning_history_entry(
     history_key: str,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Làm mới lười an toàn một mô phỏng lịch sử đã lỗi thời theo phiên bản dựng hình hiện hành.
 
@@ -1974,6 +2002,7 @@ async def refresh_learning_history_entry(
         extract_prompt_for_refresh,
         is_valid_history_key,
         load_canonical_public_sample,
+        solved_here_before,
         validate_refreshed_geometry_envelope,
     )
     from app.ai.response_projection import project_api_response_for_role, resolve_audience_for_user
@@ -2101,6 +2130,13 @@ async def refresh_learning_history_entry(
             "item": _history_public(row, audience=audience, refresh_meta=meta),
         }
 
+    if not solved_here_before(caller.db, prompt):
+        return {
+            "status": "preserved_legacy",
+            "reason": "NOT_SOLVED_BEFORE",
+            "item": _history_public(row, audience=audience, refresh_meta=meta),
+        }
+
     # Release any SQLite read snapshot before `_analyze_hybrid_route` touches `SimulationCache`.
     caller.db.rollback()
 
@@ -2224,7 +2260,7 @@ async def refresh_learning_history_entry(
 def touch_learning_history(
     history_key: str,
     body: TouchHistoryBody,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Cập nhật bước dựng / chế độ xem của một mục lịch sử thuộc người dùng hiện tại."""
     from app.library.service import lock_user_for_library_mutation
@@ -2261,7 +2297,7 @@ def touch_learning_history(
 
 @router.delete("/history/{history_key}")
 def delete_learning_history_item(
-    history_key: str, caller: Caller = Depends(get_caller)
+    history_key: str, caller: Caller = depends_caller()
 ):
     """Xóa một mục khỏi lịch sử tự học cá nhân (DP-2: không xóa Personal Library hay thu hồi share)."""
     from app.library.service import (
@@ -2305,7 +2341,7 @@ def delete_learning_history_item(
 
 
 @router.delete("/history")
-def clear_learning_history(caller: Caller = Depends(get_caller)):
+def clear_learning_history(caller: Caller = depends_caller()):
     """Xóa toàn bộ mục hiển thị khỏi lịch sử tự học cá nhân (bảo toàn Personal Library & active shares)."""
     from app.library.service import (
         has_saved_simulations_table,
@@ -2676,7 +2712,7 @@ def update_profile(
     body: UpdateProfileBody,
     request: Request,
     response: Response,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     user = caller.require_user()
     enforce_not_in_maintenance(caller.db, user)
@@ -2714,7 +2750,7 @@ def forgot_password(
     body: ForgotPasswordBody,
     request: Request,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     enforce_not_in_maintenance(caller.db, caller.user)
     clean_email = service.normalize_email(body.email)
@@ -2791,7 +2827,7 @@ def forgot_password(
 def verify_recovery_code(
     body: VerifyRecoveryCodeBody,
     request: Request,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Xác minh mã khôi phục 6 chữ số theo email và cấp `resetToken` ngắn hạn (KHÔNG tạo phiên đăng nhập)."""
     enforce_not_in_maintenance(caller.db, caller.user)
@@ -2859,7 +2895,7 @@ def reset_password(
     request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     enforce_not_in_maintenance(caller.db, caller.user)
     _consume_auth_rate_limit("reset_password", request)
@@ -2964,7 +3000,7 @@ _INVALID_ACTIVATION_TOKEN = (
 
 @router.post("/auth/activate")
 def activate_account(
-    body: ActivateAccountBody, request: Request, caller: Caller = Depends(get_caller)
+    body: ActivateAccountBody, request: Request, caller: Caller = depends_caller()
 ):
     """Kích hoạt tài khoản chờ kích hoạt (tạo từ Admin/Import) bằng token trong thư + đặt mật khẩu lần đầu.
 
@@ -3228,7 +3264,7 @@ def _send_activation_invite_for_user(db, target: User, meta_row: UserAccountMeta
 
 
 @router.post("/auth/verify-email")
-def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depends(get_caller)):
+def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = depends_caller()):
     """Xác minh email bằng token liên kết hoặc mã OTP 6 chữ số trong thư. Chỉ nhận POST."""
     enforce_not_in_maintenance(caller.db, caller.user)
     _ensure_admin_tables(caller.db)
@@ -3356,7 +3392,7 @@ def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depen
 
 @router.post("/auth/verify-email/resend")
 def resend_verification_email(
-    request: Request, background_tasks: BackgroundTasks, caller: Caller = Depends(get_caller)
+    request: Request, background_tasks: BackgroundTasks, caller: Caller = depends_caller()
 ):
     user = caller.require_user()
     enforce_not_in_maintenance(caller.db, user)
@@ -3416,7 +3452,7 @@ def _resolve_alembic_script_head() -> str | None:
 
 
 @router.get("/admin/overview")
-def admin_overview(caller: Caller = Depends(get_caller)):
+def admin_overview(caller: Caller = depends_caller()):
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
     bind = caller.db.get_bind()
@@ -3809,7 +3845,7 @@ def admin_overview(caller: Caller = Depends(get_caller)):
 def admin_update_notification_state(
     event_key: str,
     body: AdminNotificationActionBody,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
@@ -3833,7 +3869,7 @@ def admin_update_notification_state(
 
 @router.post("/admin/notifications/mark-all-read")
 def admin_mark_all_notifications_read(
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
     body: AdminNotificationMarkAllBody | None = None,
 ):
     admin_user = caller.require_admin()
@@ -3873,7 +3909,7 @@ def admin_mark_all_notifications_read(
 
 
 @router.post("/admin/users")
-def admin_create_user(body: AdminCreateUserBody, caller: Caller = Depends(get_caller)):
+def admin_create_user(body: AdminCreateUserBody, caller: Caller = depends_caller()):
     admin_user = caller.require_admin()
     if body.role == "admin":
         raise HTTPException(
@@ -3945,7 +3981,7 @@ def admin_create_user(body: AdminCreateUserBody, caller: Caller = Depends(get_ca
 
 @router.patch("/admin/users/{user_id}")
 def admin_update_user(
-    user_id: int, body: AdminUpdateUserBody, caller: Caller = Depends(get_caller)
+    user_id: int, body: AdminUpdateUserBody, caller: Caller = depends_caller()
 ):
     admin_user = caller.require_admin()
     u = caller.db.get(User, user_id)
@@ -4081,6 +4117,119 @@ def admin_update_user(
     return {"user": _user_public(u, caller.db, include_admin_fields=True)}
 
 
+def _delete_retired_classroom_records(
+    db, uid: int, existing_tables: set[str]
+) -> None:
+    """Atomically remove retired Classroom rows referencing `uid` (leaf→root FK order).
+
+    Alembic revision `f8a2c41d9e05` intentionally retains the five retired Classroom tables
+    (`practice_sessions`, `classroom_sessions`, `assignments`, `class_memberships`,
+    `classrooms`) with `ON DELETE NO ACTION` constraints. Cleaning them inside the same
+    account-deletion transaction prevents HTTP 409 dead-ends on PostgreSQL / FK-ON SQLite
+    and silent FK orphans on FK-OFF SQLite, without touching other users' active v1.0.0 data
+    or other teachers' classrooms.
+    """
+    has_practices = "practice_sessions" in existing_tables
+    has_sessions = "classroom_sessions" in existing_tables
+    has_assignments = "assignments" in existing_tables
+    has_memberships = "class_memberships" in existing_tables
+    has_classrooms = "classrooms" in existing_tables
+    if not (has_practices or has_sessions or has_assignments or has_memberships or has_classrooms):
+        return
+
+    params = {"uid": uid}
+
+    if has_practices:
+        if has_assignments and has_classrooms:
+            db.execute(
+                text(
+                    "DELETE FROM practice_sessions "
+                    "WHERE student_id = :uid "
+                    "OR assignment_id IN ("
+                    "  SELECT id FROM assignments "
+                    "  WHERE created_by = :uid "
+                    "     OR classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+                    ")"
+                ),
+                params,
+            )
+        elif has_assignments:
+            db.execute(
+                text(
+                    "DELETE FROM practice_sessions "
+                    "WHERE student_id = :uid "
+                    "OR assignment_id IN (SELECT id FROM assignments WHERE created_by = :uid)"
+                ),
+                params,
+            )
+        else:
+            db.execute(
+                text("DELETE FROM practice_sessions WHERE student_id = :uid"),
+                params,
+            )
+
+    if has_sessions:
+        clauses = ["teacher_id = :uid"]
+        if has_classrooms:
+            clauses.append(
+                "classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+            )
+        if has_assignments and has_classrooms:
+            clauses.append(
+                "assignment_id IN ("
+                "  SELECT id FROM assignments "
+                "  WHERE created_by = :uid "
+                "     OR classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+                ")"
+            )
+        elif has_assignments:
+            clauses.append(
+                "assignment_id IN (SELECT id FROM assignments WHERE created_by = :uid)"
+            )
+        db.execute(
+            text(f"DELETE FROM classroom_sessions WHERE {' OR '.join(clauses)}"),
+            params,
+        )
+
+    if has_assignments:
+        if has_classrooms:
+            db.execute(
+                text(
+                    "DELETE FROM assignments "
+                    "WHERE created_by = :uid "
+                    "OR classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+                ),
+                params,
+            )
+        else:
+            db.execute(
+                text("DELETE FROM assignments WHERE created_by = :uid"),
+                params,
+            )
+
+    if has_memberships:
+        if has_classrooms:
+            db.execute(
+                text(
+                    "DELETE FROM class_memberships "
+                    "WHERE student_id = :uid "
+                    "OR classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+                ),
+                params,
+            )
+        else:
+            db.execute(
+                text("DELETE FROM class_memberships WHERE student_id = :uid"),
+                params,
+            )
+
+    if has_classrooms:
+        db.execute(
+            text("DELETE FROM classrooms WHERE teacher_id = :uid"),
+            params,
+        )
+
+
 def _delete_user_records(db, u: User) -> tuple[str, str]:
     """Xóa sạch dữ liệu gắn với một tài khoản (cùng chính sách cho xóa đơn và xóa hàng loạt)."""
     from app.library.service import delete_saved_simulations_for_user
@@ -4090,7 +4239,6 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
         VerifiedStepFeedbackRecord,
     )
     from app.sharing.service import delete_shares_for_user
-    from app.simulation import step_edit_router
 
     target_email = u.email
     target_name = u.display_name
@@ -4103,30 +4251,30 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     delete_shares_for_user(db, uid)
     delete_saved_simulations_for_user(db, uid)
 
-    inspector = sa_inspect(db.get_bind())
-    if inspector.has_table(VerifiedStepFeedbackRecord.__tablename__):
+    existing_tables = set(sa_inspect(db.get_bind()).get_table_names())
+    if VerifiedStepFeedbackRecord.__tablename__ in existing_tables:
         db.execute(
             delete(VerifiedStepFeedbackRecord).where(
                 VerifiedStepFeedbackRecord.owner_scope == user_scope
             )
         )
-    if inspector.has_table(StepEditRevisionRecord.__tablename__):
+    if StepEditRevisionRecord.__tablename__ in existing_tables:
         db.execute(
             delete(StepEditRevisionRecord).where(
                 StepEditRevisionRecord.owner_scope == user_scope
             )
         )
-    if inspector.has_table(StepEditSessionRecord.__tablename__):
+    if StepEditSessionRecord.__tablename__ in existing_tables:
         db.execute(
             delete(StepEditSessionRecord).where(
                 StepEditSessionRecord.owner_scope == user_scope
             )
         )
-    if inspector.has_table(AnalysisUsageLedger.__tablename__):
+    if AnalysisUsageLedger.__tablename__ in existing_tables:
         db.execute(
             delete(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == user_scope)
         )
-    if inspector.has_table(AdminAnalysisTelemetry.__tablename__):
+    if AdminAnalysisTelemetry.__tablename__ in existing_tables:
         db.execute(
             update(AdminAnalysisTelemetry)
             .where(AdminAnalysisTelemetry.user_id == uid)
@@ -4140,13 +4288,30 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     )
     db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
     db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
-    step_edit_router.purge_owner_in_memory_state(user_scope)
+    _delete_retired_classroom_records(db, uid, existing_tables)
     db.delete(u)
     return target_email, target_name
 
 
+def _forget_in_vacl(user_ids: list[int]) -> None:
+    """VACL has its own store, so this runs only after the main database accepted the deletion."""
+    from app.simulation import step_edit_router
+
+    step_edit_router.forget_actors_in_vacl([str(uid) for uid in user_ids])
+
+
+def _purge_deleted_users_in_memory(user_ids: list[int]) -> None:
+    """Purge per-owner RAM caches and VACL state strictly AFTER the DB commit succeeds."""
+    from app.simulation import step_edit_router
+
+    for uid in user_ids:
+        step_edit_router.purge_owner_in_memory_state(f"user:{uid}")
+        _USER_EXTRA_META.pop(uid, None)
+    _forget_in_vacl(user_ids)
+
+
 @router.delete("/admin/users/{user_id}")
-def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
+def admin_delete_user(user_id: int, caller: Caller = depends_caller()):
     admin_user = caller.require_admin()
     stmt = select(User).where(User.id == user_id)
     if caller.db.get_bind().dialect.name != "sqlite":
@@ -4159,26 +4324,27 @@ def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
     try:
         target_email, target_name = _delete_user_records(caller.db, u)
         caller.db.flush()
+        _record_audit_log(
+            caller.db,
+            actor=admin_user.email,
+            action="Xóa tài khoản",
+            target=target_email,
+            detail=f"Đã xóa tài khoản {target_name} ({target_email}).",
+            severity="danger",
+        )
+        caller.db.commit()
     except IntegrityError as exc:
         caller.db.rollback()
         raise HTTPException(
             409,
             "Không thể xóa tài khoản vì vẫn còn dữ liệu học tập hoặc bản ghi liên kết trong cơ sở dữ liệu.",
         ) from exc
-    _USER_EXTRA_META.pop(user_id, None)
-    _record_audit_log(
-        caller.db,
-        actor=admin_user.email,
-        action="Xóa tài khoản",
-        target=target_email,
-        detail=f"Đã xóa tài khoản {target_name} ({target_email}).",
-        severity="danger",
-    )
+    _purge_deleted_users_in_memory([user_id])
     return {"ok": True}
 
 
 @router.post("/admin/users/bulk")
-def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_caller)):
+def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = depends_caller()):
     """Thực thi thao tác hàng loạt có kiểm tra trước toàn bộ đối tượng trong cùng một transaction."""
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
@@ -4288,10 +4454,6 @@ def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_call
             "Không thể hoàn tất thao tác hàng loạt vì có tài khoản còn dữ liệu liên kết trong cơ sở dữ liệu. Không tài khoản nào bị thay đổi.",
         ) from exc
 
-    if body.action == "delete":
-        for uid in processed_ids:
-            _USER_EXTRA_META.pop(uid, None)
-
     preview_emails = ", ".join(processed_emails[:5])
     if len(processed_emails) > 5:
         preview_emails += f" và {len(processed_emails) - 5} tài khoản khác"
@@ -4322,14 +4484,25 @@ def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_call
         audit_detail = f"Đã xóa vĩnh viễn {len(processed_ids)} tài khoản: {preview_emails}."
         msg = f"Đã xóa {len(processed_ids)} tài khoản."
 
-    _record_audit_log(
-        caller.db,
-        actor=admin_user.email,
-        action=audit_action,
-        target=f"{len(processed_ids)} tài khoản",
-        detail=audit_detail,
-        severity=audit_sev,
-    )
+    try:
+        _record_audit_log(
+            caller.db,
+            actor=admin_user.email,
+            action=audit_action,
+            target=f"{len(processed_ids)} tài khoản",
+            detail=audit_detail,
+            severity=audit_sev,
+        )
+        caller.db.commit()
+    except IntegrityError as exc:
+        caller.db.rollback()
+        raise HTTPException(
+            409,
+            "Không thể hoàn tất thao tác hàng loạt vì có tài khoản còn dữ liệu liên kết trong cơ sở dữ liệu. Không tài khoản nào bị thay đổi.",
+        ) from exc
+
+    if body.action == "delete":
+        _purge_deleted_users_in_memory(processed_ids)
     return {
         "ok": True,
         "action": body.action,
@@ -4344,7 +4517,7 @@ def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_call
 
 @router.post("/admin/users/bulk-activation")
 def admin_bulk_send_activation(
-    body: AdminBulkActivationBody, caller: Caller = Depends(get_caller)
+    body: AdminBulkActivationBody, caller: Caller = depends_caller()
 ):
     """Gửi lời mời kích hoạt cho danh sách tài khoản chờ kích hoạt được chọn (tối đa 50)."""
     admin_user = caller.require_admin()
@@ -4487,7 +4660,7 @@ def admin_bulk_send_activation(
 
 
 @router.post("/admin/users/{user_id}/send-activation")
-def admin_send_user_activation(user_id: int, caller: Caller = Depends(get_caller)):
+def admin_send_user_activation(user_id: int, caller: Caller = depends_caller()):
     """Gửi (hoặc gửi lại) lời mời kích hoạt cho một tài khoản `pending_activation`."""
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
@@ -4568,7 +4741,7 @@ def _parse_budget_vnd(raw_str: str | None, fallback: int) -> int:
 
 @router.put("/admin/settings")
 def admin_update_settings(
-    body: AdminSystemSettingsBody, caller: Caller = Depends(get_caller)
+    body: AdminSystemSettingsBody, caller: Caller = depends_caller()
 ):
     admin_user = caller.require_admin()
     current_settings = _load_system_settings(caller.db)
@@ -4714,7 +4887,7 @@ def admin_update_settings(
 @router.get("/admin/export/users")
 def admin_export_users_csv(
     ids: str | None = Query(default=None),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     admin_user = caller.require_admin()
     selected_ids: list[int] | None = None
@@ -4809,7 +4982,7 @@ def admin_export_users_csv(
 
 
 @router.get("/admin/export/audit-logs")
-def admin_export_audit_logs_csv(caller: Caller = Depends(get_caller)):
+def admin_export_audit_logs_csv(caller: Caller = depends_caller()):
     admin_user = caller.require_admin()
     existing_logs = _list_audit_logs(caller.db)
     _record_audit_log(

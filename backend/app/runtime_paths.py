@@ -1,29 +1,31 @@
-"""Portable, stdlib-only runtime path resolution shared across product modules."""
+"""Portable, stdlib-only runtime path resolution shared across product modules.
+
+Every location comes from configuration. Nothing here looks for a folder on a particular drive, in a developer's
+profile or next to the checkout, so a wrong setting stays visible instead of being hidden by a lucky find.
+"""
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
+STORAGE_ROOT_ENV = "STORAGE_ROOT"
+MODEL1_ROOT_ENV = "LOCAL_SLM_CACHE_DIR"
+MODEL1_ROOT_HINT = (
+    f"Set {MODEL1_ROOT_ENV} to the Model 1 folder, or {STORAGE_ROOT_ENV} to the storage root holding models/model1."
+)
+
+
+def configured_storage_root() -> Path | None:
+    raw = str(os.getenv(STORAGE_ROOT_ENV) or "").strip()
+    return Path(raw).expanduser().resolve() if raw else None
+
 
 def resolve_local_slm_cache_dir(cache_dir: str | Path | None = None) -> Path:
-    if cache_dir is not None:
-        return Path(cache_dir).expanduser().resolve()
-    env_dir = str(os.getenv("LOCAL_SLM_CACHE_DIR") or "").strip()
-    if env_dir:
-        return Path(env_dir).expanduser().resolve()
-    if os.name == "nt":
-        sys_drive = (str(os.getenv("SystemDrive") or "C:").strip() or "C:").rstrip("\\/") + os.sep
-        portable_win = Path(sys_drive) / "tmp" / "axo-slm"
-        try:
-            if (
-                portable_win.is_dir()
-                and not portable_win.is_symlink()
-                and ((portable_win / "models").is_dir() or (portable_win / "active_model.json").is_file())
-            ):
-                return portable_win.resolve()
-        except OSError:
-            pass
-    local_app_data = str(os.getenv("LOCALAPPDATA") or "").strip()
-    if local_app_data:
-        return (Path(local_app_data) / "axo-slm").resolve()
-    return (Path.home() / ".cache" / "axo-slm").resolve()
+    """Model 1 root: argument, `LOCAL_SLM_CACHE_DIR`, `STORAGE_ROOT/models/model1`, else a per-user folder."""
+    chosen = cache_dir if cache_dir is not None else str(os.getenv(MODEL1_ROOT_ENV) or "").strip()
+    if chosen:
+        return Path(chosen).expanduser().resolve()
+    storage = configured_storage_root()
+    if storage is not None:
+        return storage / "models" / "model1"
+    return (Path.home() / ".cache" / "algo-sim" / "model1").resolve()

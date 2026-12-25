@@ -5,7 +5,7 @@ Strictly enforces `CANDIDATE_V2_FREEZE_SHA256` before evaluating the unseen hold
 runs SINGLE-SHOT evaluation without tweaking `backend/experimental/construction_planner/`, and
 benchmarks Search Stress & 9-Stage E2E latency (`Arm A2` vs `Arm C`).
 
-Emits inside `docs/evaluation/geometry/runs/axo-construction-proof-integrity-independent-evaluation-controlled-integration/`:
+Emits into the storage run folder `construction-proof-integrity-v2` (`eval_tools/output_paths.py`):
   - INDEPENDENT_CONSTRUCTION_HOLDOUT_MANIFEST.json
   - INDEPENDENT_CONSTRUCTION_EVALUATION.json
   - SEARCH_STRESS_BENCHMARK.json
@@ -51,15 +51,9 @@ from scripts.evaluate_axo_construction_v1 import (  # noqa: E402
     _pyramid_square,
     same_value_v2,
 )
+from scripts.eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 
-V2_RUN_DIR = (
-    REPO_ROOT
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "runs"
-    / "axo-construction-proof-integrity-independent-evaluation-controlled-integration"
-)
+V2_RUN_DIR = resolve_script_out_dir("construction-proof-integrity-v2")
 
 CANDIDATE_V2_FREEZE_SHA256 = "26c9b505fc7796ed9ff6a5c9578701978e92b9c1d6726a8208916a9ea3dca60c"
 

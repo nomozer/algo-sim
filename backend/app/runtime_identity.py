@@ -297,7 +297,7 @@ def semantic_environment_fingerprint() -> dict:
 
         eff_dyn_mode = resolve_dynamic_construction_mode()
         eff_adv_mode = resolve_model2_advisor_mode() if eff_dyn_mode != "off" else "off"
-        eff_engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
+        eff_engine = (os.getenv("CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
         if eff_engine not in SEARCH_ENGINES:
             eff_engine = DEFAULT_SEARCH_ENGINE
         dyn_surface = {

@@ -28,7 +28,8 @@ def _fp(res):
 
 
 def test_legacy_budget_dict_is_unchanged_and_optimized_extras_are_additive():
-    assert SearchBudget().to_dict() == {"max_depth": 8, "max_expanded_states": 250, "max_graph_nodes": 96, "max_candidate_operators": 600, "max_wall_clock_ms": 2000.0, "max_memory_mb": 128.0, "max_plans": 3}
+    # Depth 8 → 9: the plan that locates its foot needs nine moves when no edge of the plane lies in the base.
+    assert SearchBudget().to_dict() == {"max_depth": 9, "max_expanded_states": 250, "max_graph_nodes": 96, "max_candidate_operators": 600, "max_wall_clock_ms": 2000.0, "max_memory_mb": 128.0, "max_plans": 3}
     assert set(SearchBudget(**OPT).to_dict()) - set(SearchBudget().to_dict()) == set(OPT)
 
 
@@ -281,27 +282,27 @@ def test_product_env_engine_and_controller(monkeypatch, tmp_path):
 
     fr = _frame()
     dp = DynamicConstructionPlanner(mode="v2")
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "legacy")
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", "legacy")
     r = P.plan_for_advisor_mode(dp, "off", frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9))
     assert r.telemetry["search_engine"] == "legacy" and r.telemetry["peak_memory_kib"] is not None
-    monkeypatch.delenv("AXO_CONSTRUCTION_SEARCH_ENGINE", raising=False)  # product default (owner 2026-11-27): R1 + O2
+    monkeypatch.delenv("CONSTRUCTION_SEARCH_ENGINE", raising=False)  # product default (owner 2026-11-27): R1 + O2
     r2 = P.plan_for_advisor_mode(dp, "off", frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9))
     assert r2.telemetry["search_engine"] == "optimized" and r2.telemetry["resource_guard"] == "structural"
     assert "operator_cache" in r2.telemetry and "duplicate_plan_verifications_skipped" not in r2.telemetry  # O1 off
     assert _fp(r2) == _fp(r)
     # rollback engines: same output; an unknown value falls back to the default, never to the blind R0 guard
     for name, guard in (("legacy-r1", "structural"), ("optimized-o1", "structural"), ("bogus", "structural")):
-        monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", name)
+        monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", name)
         rx = P.plan_for_advisor_mode(dp, "off", frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9, skip_duplicate_plan_verification=True))
         assert rx.telemetry["resource_guard"] == guard and _fp(rx) == _fp(r), name
         assert ("duplicate_plan_verifications_skipped" in rx.telemetry) == (name == "optimized-o1")  # engine flags never leak from the budget
-    monkeypatch.delenv("AXO_CONSTRUCTION_SEARCH_ENGINE", raising=False)
+    monkeypatch.delenv("CONSTRUCTION_SEARCH_ENGINE", raising=False)
     p = _write(tmp_path, _artifact([0.2] * P.FEATURE_DIM))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(p))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
-    monkeypatch.setenv("AXO_MODEL2_POLICY_FIRST_PLAN_ONLY", "1")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_STALL_EXPANSIONS", "20")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_RESTART", "0")
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(p))
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
+    monkeypatch.setenv("MODEL2_POLICY_FIRST_PLAN_ONLY", "1")
+    monkeypatch.setenv("MODEL2_POLICY_STALL_EXPANSIONS", "20")
+    monkeypatch.setenv("MODEL2_POLICY_RESTART", "0")
     r3 = P.plan_for_advisor_mode(dp, "trained_policy", frame=fr, goal_specs=(GOALS[0],), budget=SearchBudget(max_wall_clock_ms=1e9))
     tel = r3.telemetry["policy_guidance"]
     assert r3.telemetry["model2_policy"]["loaded"] and tel["first_plan_only"] and tel["stall_expansions"] == 20

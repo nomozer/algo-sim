@@ -390,10 +390,10 @@ def test_22_needle3_default_paths_portable_and_resolve_via_local_slm_cache_dir(
     assert re.search(r"/Users/[^/]+/", src) is None
     assert re.search(r"/home/[^/]+/", src) is None
 
-    cache_override = tmp_path / "custom-axo-slm"
+    cache_override = tmp_path / "custom-model1"
     monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(cache_override))
-    monkeypatch.delenv("AXO_NEEDLE3_PYTHON", raising=False)
-    monkeypatch.delenv("AXO_NEEDLE3_WEIGHTS", raising=False)
+    monkeypatch.delenv("NEEDLE3_PYTHON", raising=False)
+    monkeypatch.delenv("NEEDLE3_WEIGHTS", raising=False)
 
     adv = Needle3Model2Advisor()
     try:
@@ -406,8 +406,8 @@ def test_22_needle3_default_paths_portable_and_resolve_via_local_slm_cache_dir(
 
     explicit_py = str(tmp_path / "override-python.exe")
     explicit_wt = str(tmp_path / "override.cact")
-    monkeypatch.setenv("AXO_NEEDLE3_PYTHON", explicit_py)
-    monkeypatch.setenv("AXO_NEEDLE3_WEIGHTS", explicit_wt)
+    monkeypatch.setenv("NEEDLE3_PYTHON", explicit_py)
+    monkeypatch.setenv("NEEDLE3_WEIGHTS", explicit_wt)
     adv_env = Needle3Model2Advisor()
     try:
         assert adv_env.python_executable == explicit_py

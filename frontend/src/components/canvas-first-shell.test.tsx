@@ -84,11 +84,6 @@ describe("D — xưởng 3D không phụ thuộc cột điều hướng thườn
     // Mục điều hướng phải bấm được thật, không phải nhãn trang trí.
     expect(nav).toMatch(/onClick=\{\(\) => setView\(it\.view\)\}/);
 
-    // Xưởng thôi tự dựng đường ra riêng — không còn chip nào để lệch trạng thái.
-    const xuong = SRC("../simulations/domains/geometry/Scene3DExplorer.tsx");
-    expect(xuong).not.toMatch(/onMoMenu/);
-    expect(xuong).not.toContain("Mở điều hướng");
-
     // Và khách vẫn phải có lối về: dấu hiệu sản phẩm ở thanh trên đưa về nhà.
     expect(nav).toMatch(/nav-wordmark/);
   });

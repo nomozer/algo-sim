@@ -88,18 +88,13 @@ const activeBrandOverride: Partial<BrandConfig> | undefined =
     : undefined;
 
 export const BRAND_PROFILE: BrandProfile = createBrandProfile(activeBrandOverride);
-export const BRAND_CONFIG: BrandConfig = BRAND_PROFILE.config;
-
 /**
  * Authoritative display identity for user-facing copy, metadata, and downloads.
  * Compatibility-sensitive technical identifiers (`algosim.*` storage keys,
  * cookie `algosim_session`, `X-Axo-Client-Session`, CSS classes) stay stable.
  */
 export const BRAND_NAME = BRAND_PROFILE.name;
-export const BRAND_SLUG = BRAND_PROFILE.slug;
-export const BRAND_TAGLINE = BRAND_PROFILE.tagline;
 export const BRAND_DESCRIPTION = BRAND_PROFILE.description;
-export const BRAND_OG_IMAGE_ALT = BRAND_PROFILE.ogImageAlt;
 export const HOME_TITLE = BRAND_PROFILE.homeTitle;
 export const BRAND_EXPORT_STEM = BRAND_PROFILE.exportStem;
 

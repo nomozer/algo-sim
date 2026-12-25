@@ -46,12 +46,10 @@ from app.simulation.semantic_program.request_contract import (  # noqa: E402
     PyramidTopologySpec,
     RequestContract,
 )
-from app.simulation.geometry.scene_symbol_enrichment import (  # noqa: E402
-    enrich_scene3d_symbols_and_givens,
-)
 from app.simulation.semantic_program.scene3d import build_scene3d  # noqa: E402
 from app.simulation.semantic_program.simulation_state import build_simulation_state  # noqa: E402
 from app.simulation.semantic_program.structured_relations import GeometricRelation  # noqa: E402
+from scripts.scene_symbol_enrichment import enrich_scene3d_symbols_and_givens  # noqa: E402
 
 RA = REPO_DIR / "frontend" / "src" / "data" / "advanced-geometry-samples.json"
 
@@ -880,7 +878,6 @@ def bai_9_mat_phang_tiep_xuc_mat_cau() -> tuple[dict[str, Any], RequestContract]
             _diem("A", [3, 0, 4]),
             _diem("B", [3, 4, 4]),
             _diem("C", [-1, 0, 7]),
-            {"name": "R", "type": "float", "initial_value": 5, "provenance": "GIVEN", "source_fact_id": "f_ban_kinh"},
             _khai("cau", "curved_solid"),
             _khai("ia", "line3"),
             _khai("ab", "line3"),
@@ -889,11 +886,9 @@ def bai_9_mat_phang_tiep_xuc_mat_cau() -> tuple[dict[str, Any], RequestContract]
             _khai("doan_IA", "segment3"),
             _khai("doan_AB", "segment3"),
             _khai("doan_AC", "segment3"),
-            _khai("doan_IB", "segment3"),
             _khai("goc_IA_AB", "float"),
             _khai("goc_IA_AC", "float"),
             _khai("d_I_P", "float"),
-            _khai("do_dai_IB", "float"),
         ],
         "statements": [
             {"kind": "construct_line", "target_var": "ia", "label": "IA", "through_a": "I", "through_b": "A"},
@@ -914,23 +909,17 @@ def bai_9_mat_phang_tiep_xuc_mat_cau() -> tuple[dict[str, Any], RequestContract]
             },
             {"kind": "construct_segment", "target_var": "doan_AB", "label": "AB", "endpoint_a": "A", "endpoint_b": "B"},
             {"kind": "construct_segment", "target_var": "doan_AC", "label": "AC", "endpoint_a": "A", "endpoint_b": "C"},
-            {"kind": "construct_segment", "target_var": "doan_IB", "label": "IB", "endpoint_a": "I", "endpoint_b": "B"},
             {"kind": "construct_line", "target_var": "ab", "label": "AB", "through_a": "A", "through_b": "B"},
             {"kind": "construct_line", "target_var": "ac", "label": "AC", "through_a": "A", "through_b": "C"},
             _do("goc_IA_AB", "angle_cos_sq", "ia", "ab"),
             _do("goc_IA_AC", "angle_cos_sq", "ia", "ac"),
             _do("d_I_P", "distance", "I", "mp_tiep_dien"),
-            _do("do_dai_IB", "distance", "I", "B"),
         ],
         "visual_bindings": {},
     }
     contract = RequestContract(
         problem_text=desc,
-        obligations=(
-            Obligation(kind="distance", container="I", params={"witness": "d_I_P"}),
-            Obligation(kind="distance", container="I", params={"witness": "do_dai_IB"}),
-        ),
-        input_facts=(InputFact(fact_id="f_ban_kinh", label="bán kính mặt cầu", values=(5,)),),
+        obligations=(Obligation(kind="distance", container="I", params={"witness": "d_I_P"}),),
     )
     return spec, contract
 
@@ -1312,6 +1301,9 @@ _VERIFIED_SAMPLE_GIVEN_DIMENSIONS: dict[str, list[dict[str, Any]]] = {
         _given_len("A", "B", "4", 16, label="Cạnh đáy AB"),
         _given_len("A", "C", "4", 16, label="Cạnh đáy AC"),
         _given_len("A", "A_prime", "4", 16, notation="AA′", label="Cạnh bên AA′"),
+    ],
+    "mat-phang-tiep-xuc-mat-cau": [
+        _given_len("I", "A", "5", 25, notation="R", label="Bán kính mặt cầu"),
     ],
     "hinh-non-cat-song-song-day": [
         _given_len("O", "A", "6", 36, notation="OA", label="Bán kính đáy OA"),

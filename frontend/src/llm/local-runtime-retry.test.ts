@@ -28,12 +28,26 @@ async function fail(): Promise<SimulationApiError> {
 describe("local runtime failures are not retried blindly", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("504 LOCAL_SLM_TIMEOUT: one request, message shown at once", async () => {
+  it("504 LOCAL_SLM_TIMEOUT: one request, classified as TIMEOUT, message shown at once", async () => {
     const calls = stub(504, { reason_code: "LOCAL_SLM_TIMEOUT", error: "Quá trình phân tích đề mất nhiều thời gian hơn dự kiến." });
     const err = await fail();
     expect(calls()).toBe(1);
-    expect(err.code).toBe("HTTP_ERROR");
+    expect(err.code).toBe("TIMEOUT");
     expect(err.reasonCode).toBe("LOCAL_SLM_TIMEOUT");
+  });
+
+  it("non-JSON HTML gateway 502/503/504 never leaks raw English gateway text or HTTP status codes", async () => {
+    for (const [status, rawBody] of [
+      [502, "<html><title>502 Bad Gateway</title><body>Bad Gateway</body></html>"],
+      [503, "503 Service Temporarily Unavailable"],
+      [504, "Gateway Time-out"],
+    ] as const) {
+      vi.restoreAllMocks();
+      vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(rawBody, { status }));
+      const err = await fail();
+      expect(err.message).not.toMatch(/Bad Gateway|Service Temporarily Unavailable|Gateway Time-out|HTTP 50[234]|<html>/i);
+      expect(err.message.length).toBeGreaterThan(10);
+    }
   });
 
   it("503 LOCAL_SLM_BUSY: one request", async () => {

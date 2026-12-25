@@ -725,6 +725,40 @@ class _AstBuilder:
                 self._restore(snap)
         return None
 
+    def _define_point_named_here(self, s: str, start: int) -> str | None:
+        """A point defined where it is used: "trung điểm M của SC", "trọng tâm G của tam giác SCD", "tâm O của đáy".
+
+        The words become a premise with their own quote, as if they stood in a sentence of their own, and the label is
+        returned. `""` means the words do name a point but not a unique, consistent one; `None`, that they are not of
+        this form.
+        """
+        m = _RX_S127.fullmatch(s)
+        if m:
+            label, wants = m.group("pt"), "midpoint" if m.group("dk").lower().startswith("trung") else "centroid"
+            points = m.group("seg") if wants == "midpoint" else m.group("tri")
+            if not points:
+                return ""
+            spec = (wants, {"segment" if wants == "midpoint" else "polygon": _split_pts(points)})
+        else:
+            m = _RX_CENTER_HERE.fullmatch(s)
+            if not m:
+                return None
+            label = m.group("pt")
+            spec = _proved_polygon_center(self, _split_pts(m.group("poly")) if m.group("poly") else list(self._base_vertices))
+            if spec is None:
+                return ""
+        kind, args = spec
+        label = label.replace("′", "'")
+        defined = [p for p in self.premises
+                   if p["kind"] in ("midpoint", "centroid") and (p.get("args") or {}).get("point") == label]
+        if any(p["kind"] != kind or {k: set(v) for k, v in p["args"].items() if k != "point"} != {k: set(v) for k, v in args.items()}
+               for p in defined):
+            return ""             # the same label already names another point
+        if not defined:
+            self.premises.append({"kind": kind, "args": {"point": label, **args}, "quote": self._subquote(s, start),
+                                  "solid_id": self._primary_solid_id})
+        return label
+
     def parse_point_or_described(self, phrase: str, phrase_start_in_raw: int, depth: int = 0) -> str | None:
         """Resolve either a single vertex label (e.g. `A` or `điểm A`) or a composable described point (`@m1`, depth <= 3)."""
         if depth > _DESCRIBED_POINT_MAX_DEPTH:
@@ -735,6 +769,10 @@ class _AstBuilder:
         m_pt = _RX_S023.fullmatch(s)
         if m_pt:
             return m_pt.group("p").replace("′", "'")
+
+        named = self._define_point_named_here(s, start)
+        if named is not None:
+            return named or None
 
         # Recursive orthogonal projection onto plane or line (try splits right-to-left for nested descriptors)
         if _RX_S024.match(s):
@@ -1201,49 +1239,38 @@ _FIG_REF_SUFFIX_RE = re.compile(
 )
 
 
-def _emit_proved_polygon_center(
-    builder: _AstBuilder,
-    pt: str,
-    target_verts: list[str],
-    quote: str,
-) -> bool:
-    """§19: Emit exact construction (`midpoint` of opposite vertices or `centroid` for equilateral triangle)
-    for explicit polygon center ONLY when `builder.premises` already proves central symmetry or equilateral base."""
-    if not pt or not pt[0].isupper() or len(target_verts) < 3 or len(set(target_verts)) != len(target_verts):
-        return False
+def _proved_polygon_center(builder: _AstBuilder, target_verts: list[str]) -> tuple[str, dict[str, list[str]]] | None:
+    """§19: The exact construction of a polygon's center (`midpoint` of opposite vertices or `centroid` of an
+    equilateral triangle), ONLY when `builder.premises` already proves central symmetry or an equilateral base."""
+    if len(target_verts) < 3 or len(set(target_verts)) != len(target_verts):
+        return None
     target_set = frozenset(target_verts)
     if any(
         p.get("kind") in ("trapezoid", "isosceles_trapezoid")
         and frozenset(p.get("args", {}).get("vertices") or ()) == target_set
         for p in builder.premises
     ):
-        return False
+        return None
     for p in builder.premises:
         kind = p.get("kind")
         v = list(p.get("args", {}).get("vertices") or ())
         if frozenset(v) != target_set:
             continue
         if kind == "regular_polygon" and len(v) == 3:
-            builder.premises.append(
-                {
-                    "kind": "centroid",
-                    "args": {"point": pt, "polygon": v},
-                    "quote": quote,
-                    "solid_id": builder._primary_solid_id,
-                }
-            )
-            return True
+            return "centroid", {"polygon": v}
         if kind in ("regular_polygon", "rectangle", "rhombus", "parallelogram") and len(v) >= 4 and len(v) % 2 == 0:
-            builder.premises.append(
-                {
-                    "kind": "midpoint",
-                    "args": {"point": pt, "segment": [v[0], v[len(v) // 2]]},
-                    "quote": quote,
-                    "solid_id": builder._primary_solid_id,
-                }
-            )
-            return True
-    return False
+            return "midpoint", {"segment": [v[0], v[len(v) // 2]]}
+    return None
+
+
+def _emit_proved_polygon_center(builder: _AstBuilder, pt: str, target_verts: list[str], quote: str) -> bool:
+    """Add the premise that defines `pt` as the polygon's proved center; False when nothing proves it."""
+    found = _proved_polygon_center(builder, target_verts) if pt and pt[0].isupper() else None
+    if found is None:
+        return False
+    builder.premises.append({"kind": found[0], "args": {"point": pt, **found[1]}, "quote": quote,
+                             "solid_id": builder._primary_solid_id})
+    return True
 
 
 def _resolve_regular_square_pyramid_altitude(builder: _AstBuilder) -> None:
@@ -3948,23 +3975,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         # Exclude if `thru_str` is comma-separated multiple points (which belongs to constrained plane 6d)
         if not _RX_S126.fullmatch(thru_str) and "," not in thru_str:
             thru_offset = m_sec_par_or_perp.start("thru") if m_sec_par_or_perp.group("thru") else m_sec_par_or_perp.start("thru2")
-            # a NAMED point defined in place (semantic-failure-safe-image-segmentation): "trung điểm M của (cạnh) SA",
-            # "trọng tâm G của tam giác ABC" — the descriptor becomes its own premise with its own quote and the plane goes
-            # through the named label; a label already defined by a midpoint / centroid premise is not redefined here
-            m_rel = _RX_S127.fullmatch(thru_str)
-            defined_here = {str((pr.get("args") or {}).get("point")) for pr in builder.premises if pr.get("kind") in ("midpoint", "centroid")}
-            if m_rel and m_rel.group("pt") not in defined_here and (
-                    (m_rel.group("dk").lower().startswith("trung") and m_rel.group("seg"))
-                    or (m_rel.group("dk").lower().startswith("trọng") and m_rel.group("tri"))):
-                q_rel = _clean_quote(raw, ca + thru_offset, ca + thru_offset + len(thru_str))
-                builder.premises.append(
-                    {"kind": "midpoint", "args": {"point": m_rel.group("pt"), "segment": _split_pts(m_rel.group("seg"))},
-                     "quote": q_rel, "solid_id": builder._primary_solid_id} if m_rel.group("seg") else
-                    {"kind": "centroid", "args": {"point": m_rel.group("pt"), "polygon": _split_pts(m_rel.group("tri"))},
-                     "quote": q_rel, "solid_id": builder._primary_solid_id})
-                thru_ref = m_rel.group("pt")
-            else:
-                thru_ref = builder.parse_point_or_described(thru_str, ca + thru_offset)
+            thru_ref = builder.parse_point_or_described(thru_str, ca + thru_offset)
             if thru_ref:
                 q_sec = _clean_quote(raw, ca + m_sec_par_or_perp.start(), ca + m_sec_par_or_perp.end())
                 sec_id = "sec"
@@ -4334,19 +4345,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         if sol_a is None or sol_a == primary_a.get("notation"):
             thru_str_a = m_sec_anon.group("thru").strip()
             thru_off_a = ca + m_sec_anon.start("thru")
-            m_rel_a = _RX_S127.fullmatch(thru_str_a)
-            thru_ref_a: str | None = None
-            if m_rel_a:
-                q_rel_a = _clean_quote(raw, thru_off_a, thru_off_a + len(thru_str_a))
-                builder.premises.append(
-                    {"kind": "midpoint", "args": {"point": m_rel_a.group("pt"), "segment": _split_pts(m_rel_a.group("seg"))},
-                     "quote": q_rel_a, "solid_id": builder._primary_solid_id} if m_rel_a.group("seg") else
-                    {"kind": "centroid", "args": {"point": m_rel_a.group("pt"), "polygon": _split_pts(m_rel_a.group("tri"))},
-                     "quote": q_rel_a, "solid_id": builder._primary_solid_id}
-                )
-                thru_ref_a = m_rel_a.group("pt")
-            else:
-                thru_ref_a = builder.parse_point_or_described(thru_str_a, thru_off_a)
+            thru_ref_a = builder.parse_point_or_described(thru_str_a, thru_off_a)
             if thru_ref_a:
                 q_sa_full = _clean_quote(raw, ca + m_sec_anon.start("full"), ca + m_sec_anon.end("full"))
                 sec_entry_a: dict[str, Any] = {
@@ -6032,7 +6031,7 @@ def _resolve_late_regular_polygon_dimension(builder: "_AstBuilder") -> None:
                     )
                 )
             )
-            simfirst_on = os.environ.get("AXO_SIMULATION_FIRST_MODE", "on").strip().lower() != "off"
+            simfirst_on = os.environ.get("SIMULATION_FIRST_MODE", "on").strip().lower() != "off"
             no_metric_anywhere = (
                 simfirst_on
                 and not has_direct_dim
@@ -6204,6 +6203,8 @@ _RX_S106 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+t
         rf"|trọng\s+tâm(?:\s+của)?\s+(?:tam\s+giác\s+(?P<poly2>{_PTS3})|(?:(?:mặt\s+phẳng\s+|mặt\s+)?(?P<day2>đáy)))\s+là\s+(?:điểm\s+)?(?P<pt2>{_PT}))(?![\w'])", _RE_IU)
 _RX_S107 = re.compile(rf"(?P<full>(?:(?P<lead>gọi|đặt|lấy|chọn|với|biết)\s+)?(?<![\w'])(?P<pt>{_PT})\s+là\s+(?<!trọng\s)tâm(?:\s+đối\s+xứng)?(?:\s+của)?\s+(?P<obj>(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|mặt\s+đáy|đáy)\s*)?\(?(?P<poly>{_PTS3_6})\)?|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly_d>{_PTS3_6})\)?)?)"
         rf"|(?<![\w'])tâm(?:\s+đối\s+xứng)?\s+(?P<pt2>{_PT})\s+của\s+(?P<obj2>(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|mặt\s+đáy|đáy)\s*)?\(?(?P<poly2>{_PTS3_6})\)?|(?:mặt\s+)?đáy(?:\s+\(?(?P<poly_d2>{_PTS3_6})\)?)?))(?![\w'])", _RE_IU)
+_RX_CENTER_HERE = re.compile(rf"tâm(?:\s+đối\s+xứng)?\s+(?P<pt>{_PT})\s+của\s+(?:(?:(?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành"
+        rf"|tam\s+giác(?:\s+đều)?|tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|(?:mặt\s+)?đáy)\s*)?\(?(?P<poly>{_PTS3_6})\)?|(?:mặt\s+)?đáy)", _RE_IU)
 _RX_S108 = re.compile(r"mặt\s+cầu|khối\s+cầu|hình\s+cầu|nội\s+tiếp|ngoại\s+tiếp|đường\s+tròn", re.IGNORECASE)
 _RX_S109 = re.compile(rf"(?P<full>Gọi\s+(?P<p1>{_PT})\s*[,;]\s*(?P<p2>{_PT})\s+lần\s+lượt\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src>{_PT})\s+(?:lên|trên)\s+(?P<l1>{_PTS2})\s*(?:[,;]\s*|\s+và\s+)(?P<l2>{_PTS2}))(?![\w'])", _RE_IU)
 _RX_S110 = re.compile(rf"(?P<full>(?:Gọi\s+)?(?<![\w'])(?P<img>{_PT})\s+là\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?P<src>{_PT})\s+(?:lên|trên)\s+(?:đường\s+thẳng\s+|cạnh\s+)?(?P<line>{_PTS2}))(?![\w')])", _RE_IU)
@@ -6372,7 +6373,7 @@ def parse_geometry_problem_locally(problem_text: str, *, use_cache: bool = True)
         return _parse_geometry_problem_locally_uncached(problem_text, t0)
     from app.ai.local_slm_runtime import resolve_p3_expansion_enabled
 
-    simfirst_suffix = "" if os.environ.get("AXO_SIMULATION_FIRST_MODE", "on").strip().lower() != "off" else ":simfirst=0"
+    simfirst_suffix = "" if os.environ.get("SIMULATION_FIRST_MODE", "on").strip().lower() != "off" else ":simfirst=0"
     cache_ver = (
         f"{LOCAL_GEOMETRY_PARSER_VERSION}{simfirst_suffix}"
         if resolve_p3_expansion_enabled()

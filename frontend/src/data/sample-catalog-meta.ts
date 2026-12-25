@@ -401,11 +401,11 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "visibility": "public",
     "problemText": "Trong không gian Oxyz, cho mặt cầu (S) có tâm I(0; 0; 0), bán kính R = 5 và điểm A(3; 0; 4) thuộc mặt cầu (S). Dựng bán kính IA và mặt phẳng tiếp diện (P) đi qua A, vuông góc với bán kính IA (có phương trình 3x + 4z - 25 = 0). Lấy hai điểm B(3; 4; 4) và C(-1; 0; 7) trên tiếp diện (P), kiểm chứng IA ⊥ AB, IA ⊥ AC và d(I, (P)) = IA = R = 5 để khẳng định (P) tiếp xúc với mặt cầu (S) tại duy nhất tiếp điểm A.",
     "description": "Trong không gian Oxyz, cho mặt cầu (S) có tâm I(0; 0; 0), bán kính R = 5 và điểm A(3; 0; 4) thuộc mặt cầu (S). Dựng bán kính IA và mặt phẳng tiếp diện (P) đi qua A, vuông góc với bán kính IA (có phương trình 3x + 4z - 25 = 0). Lấy hai điểm B(3; 4; 4) và C(-1; 0; 7) trên tiếp diện (P), kiểm chứng IA ⊥ AB, IA ⊥ AC và d(I, (P)) = IA = R = 5 để khẳng định (P) tiếp xúc với mặt cầu (S) tại duy nhất tiếp điểm A.",
-    "stepCount": 6,
-    "configHash": "dd739ca3d1abc7a6",
-    "historyId": "h1od6wer",
-    "previousConfigHash": "d2e0f94bdabf34ab",
-    "previousHistoryId": "hu1g0oj",
+    "stepCount": 5,
+    "configHash": "f30e8e81715d554c",
+    "historyId": "h16kz7y5",
+    "previousConfigHash": "dd739ca3d1abc7a6",
+    "previousHistoryId": "h1od6wer",
     "solidFamily": "sphere",
     "illustration": {
       "mode": "verified",
@@ -866,10 +866,6 @@ const _discoverableMeta = Object.freeze(
   ALL_SAMPLE_META.filter((m) => m.visibility === "public"),
 );
 
-export function offlineCatalogMeta(): readonly SampleCatalogMeta[] {
-  return ALL_SAMPLE_META;
-}
-
 export function discoverableCatalogMeta(): readonly SampleCatalogMeta[] {
   return _discoverableMeta;
 }
@@ -895,11 +891,6 @@ export function sampleMetaById(id: string | null | undefined): SampleCatalogMeta
 export function sampleMetaByHistoryId(historyId: string | null | undefined): SampleCatalogMeta | undefined {
   if (!historyId) return undefined;
   return _byHistoryId.get(historyId);
-}
-
-export function sampleMetaByNormalizedStatement(norm: string | null | undefined): SampleCatalogMeta | undefined {
-  if (!norm) return undefined;
-  return _byNormStmt.get(norm);
 }
 
 export function canonicalSlugForSampleId(sampleIdOrToken: string): string {
@@ -972,29 +963,6 @@ export function resolveGeometrySampleIdMeta(
     if (matched) return matched.id;
   }
   return null;
-}
-
-export function geometryCategoryForItemMeta(
-  target:
-    | { id?: string | null; title?: string | null; envelope?: SimulationEnvelope | null }
-    | null
-    | undefined,
-): Exclude<LibraryCategory, "all"> {
-  const sampleId = resolveGeometrySampleIdMeta(target);
-  if (sampleId) {
-    return geometryShapeLabel(sampleId) as Exclude<LibraryCategory, "all">;
-  }
-  const text = `${target?.title ?? ""} ${target?.envelope?.title ?? ""}`.toLowerCase();
-  if (text.includes("mặt cầu") || text.includes("khối cầu")) return "Mặt cầu";
-  if (text.includes("lăng trụ") || text.includes("lập phương") || text.includes("hình hộp")) {
-    return "Hình lăng trụ";
-  }
-  if (text.includes("hình trụ") || text.includes("khối trụ")) return "Hình trụ";
-  if (text.includes("hình nón") || text.includes("khối nón")) return "Hình nón";
-  if (text.includes("oxyz") && !text.includes("hình chóp") && !text.includes("tứ diện")) {
-    return "Tọa độ Oxyz";
-  }
-  return "Hình chóp";
 }
 
 /** Đếm số bước nhẹ cho sidebar/danh sách mà không kéo `scene3d-semantic-policy.ts` hay `three`. */

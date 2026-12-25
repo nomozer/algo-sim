@@ -119,9 +119,9 @@ def test_prerequisites_dag_cycles_and_subadditive_heuristic() -> None:
 
 
 def _ms_splits_path() -> Path:
-    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    root = os.environ.get("SESSION2_TMP_ROOT", "").strip()
     if not root:
-        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 MS splits tests")
+        pytest.skip("Set SESSION2_TMP_ROOT to run external SS2 MS splits tests")
     path = Path(root) / "axo-session2-ms-intel" / "splits" / "ms_splits.json"
     if not path.is_file():
         pytest.skip(f"External MS splits file not found: {path}")

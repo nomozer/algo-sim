@@ -58,7 +58,7 @@ def run_historical_freeze_suite(*, nodes_by_commit: dict[str, list[str]] | None 
 
     hist_check = subprocess.run(
         [sys.executable, str(REPO_ROOT / "backend/scripts/freeze_evaluation_candidate.py"), "--verify-historical", "--json"],
-        cwd=REPO_ROOT, env=env, capture_output=True, text=True, check=False,
+        cwd=REPO_ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
     )
     hist_json = json.loads(hist_check.stdout) if hist_check.stdout.strip().startswith("{") else {"raw": hist_check.stdout, "stderr": hist_check.stderr}
     if isinstance(hist_json, dict) and isinstance(hist_json.get("manifest_path"), str):
@@ -80,7 +80,7 @@ def run_historical_freeze_suite(*, nodes_by_commit: dict[str, list[str]] | None 
             # Short temp path + core.longpaths=true prevents Windows MAX_PATH failures on historical nested runs.
             clone_proc = subprocess.run(
                 ["git", "-c", "core.longpaths=true", "clone", "-q", "--shared", "--no-checkout", str(REPO_ROOT), str(snap)],
-                capture_output=True, text=True, check=False,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
             )
             if clone_proc.returncode != 0:
                 group_results[commit] = {
@@ -95,7 +95,7 @@ def run_historical_freeze_suite(*, nodes_by_commit: dict[str, list[str]] | None 
                 continue
             chk_proc = subprocess.run(
                 ["git", "-C", str(snap), "-c", "core.longpaths=true", "-c", "advice.detachedHead=false", "checkout", "-f", commit],
-                capture_output=True, text=True, check=False,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
             )
             if chk_proc.returncode != 0:
                 group_results[commit] = {
@@ -113,7 +113,7 @@ def run_historical_freeze_suite(*, nodes_by_commit: dict[str, list[str]] | None 
             if existing_nodes:
                 run_p = subprocess.run(
                     [sys.executable, "-m", "pytest", "-q", *existing_nodes],
-                    cwd=snap, env=env, capture_output=True, text=True, check=False,
+                    cwd=snap, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
                 )
                 rc = run_p.returncode
                 tail = (run_p.stdout or "").splitlines()[-15:]

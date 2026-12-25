@@ -47,7 +47,6 @@ import { veKhongGian } from "./scene3d-chart";
 import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import { angleConstructionsAt } from "./scene3d-angle-construction";
 import {
-  SEMANTIC_ROLE_SPECS,
   buildContractReferenceGroup,
   buildPedagogicalConstructionPlan,
   buildVerifiedObjectTooltip,
@@ -117,44 +116,19 @@ function hueDistanceDeg(aHex: number, bHex: number): number {
 }
 
 describe("Scene3D Semantic Visualization Policy — Standardized Roles & HTML Reference Palette", () => {
-  it("defines all canonical mathematical semantic roles matching HTML PALETTE with distinct hues", () => {
-    expect(SEMANTIC_ROLE_SPECS.BOUNDARY_AND_INTERSECTION.colorHex.toLowerCase()).toBe("#1e293b");
-    expect(SEMANTIC_ROLE_SPECS.HIDDEN_EDGE.colorHex.toLowerCase()).toBe("#64748b");
-    expect(SEMANTIC_ROLE_SPECS.SOLID_SHELL.colorHex.toLowerCase()).toBe("#7c8b9e");
-    expect(SEMANTIC_ROLE_SPECS.RESULT_SECTION.colorHex.toLowerCase()).toBe("#c85a32");
-    expect(SEMANTIC_ROLE_SPECS.GEOMETRIC_PLANE.colorHex.toLowerCase()).toBe("#6d28d9");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#2563eb");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
-    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex.toLowerCase()).toBe("#7c8b9e");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex,
-    );
-    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex,
-    );
-    expect(SEMANTIC_ROLE_SPECS.STANDALONE_SPHERE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex,
-    );
-    expect(SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex.toLowerCase()).toBe("#0f766e");
-    expect(SEMANTIC_ROLE_SPECS.AUXILIARY_CONSTRUCTION.colorHex.toLowerCase()).toBe("#0f766e");
-    expect(SEMANTIC_ROLE_SPECS.REFERENCE_EQUATOR.colorHex.toLowerCase()).toBe("#64748b");
-
-    // Circumscribed circle cobalt (#2563EB) must remain distinct from perpendicular/circumsphere teal (#0F766E)
-    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex,
-    );
-    // Inscribed amber (#D97706) must remain distinct from terracotta section (#C85A32)
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex).not.toBe(
-      SEMANTIC_ROLE_SPECS.RESULT_SECTION.colorHex,
-    );
-    expect(SEMANTIC_ROLE_SPECS.RESULT_SECTION.prominenceTier).toBeLessThan(
-      SEMANTIC_ROLE_SPECS.SOLID_SHELL.prominenceTier,
-    );
-    expect(SEMANTIC_ROLE_SPECS.SOLID_SHELL.prominenceTier).toBeLessThan(
-      SEMANTIC_ROLE_SPECS.AUXILIARY_CONSTRUCTION.prominenceTier,
-    );
+  it("keeps the Owner palette on the one colour source the renderer reads", () => {
+    expect(PHONG_CACH_SCENE3D.colors).toMatchObject({
+      canh: 0x1e293b,
+      hiddenEdge: 0x64748b,
+      mesh: 0x7c8b9e,
+      polygon: 0xc85a32,
+      sectionOutline: 0xc85a32,
+      surface: 0x6d28d9,
+      inscribed: 0xd97706,
+      circumscribedCircle: 0x2563eb,
+      circumscribedSphere: 0x0f766e,
+      line: 0x0f766e,
+    });
   });
 
   it("classifies unseen synthetic scenes purely from verified geometric contract without ID or label hardcoding, and preserves semantic hue on hover & selection", () => {
@@ -1030,7 +1004,7 @@ describe("Independent Step Highlight vs Selection Highlight & Semantic Hue Prese
     const pulseNew = measureAtPulse("new", 1);
     const pulseDep = measureAtPulse("dep", 1);
     const settledAfter650ms = measureAtPulse("new", 0);
-    const sectionHex = Number.parseInt(SEMANTIC_ROLE_SPECS.RESULT_SECTION.colorHex.slice(1), 16);
+    const sectionHex = PHONG_CACH_SCENE3D.colors.polygon;
 
     expect(pulseNew.width / steady.width).toBeCloseTo(1.24, 2);
     expect(pulseDep.width / steady.width).toBeCloseTo(1.11, 2);
@@ -1039,13 +1013,8 @@ describe("Independent Step Highlight vs Selection Highlight & Semantic Hue Prese
   });
 
   it("preserves semantic hue (|Δhue| < 1.5°), keeps selection width ratio in [1.2, 1.4], and keeps hidden lines dashed", () => {
-    const roleHexes = [
-      SEMANTIC_ROLE_SPECS.RESULT_SECTION.colorHex,
-      SEMANTIC_ROLE_SPECS.GEOMETRIC_PLANE.colorHex,
-      SEMANTIC_ROLE_SPECS.CERTIFIED_RELATION_MARKER.colorHex,
-      SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex,
-      SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_CIRCLE.colorHex,
-    ].map((h) => Number.parseInt(h.slice(1), 16));
+    const { polygon, surface, line, inscribed, circumscribedCircle } = PHONG_CACH_SCENE3D.colors;
+    const roleHexes = [polygon, surface, line, inscribed, circumscribedCircle];
     for (const baseHex of roleHexes) {
       expect(hueDistanceDeg(modulateSemanticColor(baseHex, "hover"), baseHex)).toBeLessThan(1.5);
       expect(hueDistanceDeg(modulateSemanticColor(baseHex, "selected"), baseHex)).toBeLessThan(1.5);
@@ -1785,6 +1754,10 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
     expect(strokeAt(0)).toBe(classifySceneObjectSemantics(auxSkewScene, segAB, 0).strokeColor);
     expect(strokeAt(0)).not.toBe(PHONG_CACH_SCENE3D.colors.line);
     expect(strokeAt(3)).toBe(PHONG_CACH_SCENE3D.colors.line);
+    // A lateral edge known to be perpendicular from the start is the answer only from the step that reads it off.
+    segAB.perpendicular_witness = { ...segAB.perpendicular_witness!, min_step: 1, goal_step: 3 };
+    expect(strokeAt(1)).not.toBe(PHONG_CACH_SCENE3D.colors.line);
+    expect(strokeAt(3)).toBe(PHONG_CACH_SCENE3D.colors.line);
   });
 
   it("emits dashed diagonal host segments for midpoints of uncovered vertex pairs in both 3D contract references and auxiliary helpers", () => {
@@ -1848,6 +1821,23 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
   });
 });
 
+describe("a joined segment stops at its two named ends", () => {
+  const P = (id: string, xyz: string[], origin = "given", depends: string[] = []) => ({ id, type: "point3", origin, depends, xyz }) as unknown as SceneObject;
+  const co = { id: "ln_C_O", type: "line3", render: "line", origin: "derived", depends: ["C", "O"], point: ["4", "4", "0"], direction: ["-2", "-2", "0"] } as unknown as SceneObject;
+  const solid = { id: "solid_main", type: "solid", origin: "given", depends: ["A", "B", "C", "S"], vertices: [["0", "0", "0"], ["4", "0", "0"], ["4", "4", "0"], ["2", "2", "5"]], faces: [[0, 1, 2]] } as unknown as SceneObject;
+  const objects = [P("A", ["0", "0", "0"]), P("B", ["4", "0", "0"]), P("C", ["4", "4", "0"]), P("S", ["2", "2", "5"]), P("O", ["2", "2", "0"], "derived"), solid, co];
+
+  it("is not pulled out to a vertex that happens to lie on the same line", () => {
+    expect(resolveLineDisplaySpan({ objects }, co).mode).toBe("clamped_segment");
+  });
+
+  it("still reaches a foot constructed on its extension", () => {
+    const span = resolveLineDisplaySpan({ objects: [...objects, P("K", ["1", "1", "0"], "derived", ["ln_C_O"])] }, co);
+    expect(span.mode).toBe("extended_ray");
+    expect(span.tRange?.[1]).toBeCloseTo(1.5);
+  });
+});
+
 describe("studied-line colour follows the step that gives the line its role", () => {
   const ev = (step_index: number, object: string) =>
     ({ step_index, action: "create", object, depends: [], explanation: "" }) as unknown as Scene3D["events"][number];
@@ -1880,6 +1870,29 @@ describe("studied-line colour follows the step that gives the line its role", ()
     const s2 = { ...scene, objects: scene.objects.map((o) => (o.id === line.id ? ownLine : o)) };
     expect(isStudiedSpatialLineOrSegment(s2, ownLine, objectsAt(s2, 2))).toBe(true);
   });
+
+  it("keeps a given edge in edge ink until the angle that uses it is on screen", () => {
+    const given = { ...edge, origin: "given" } as SceneObject;
+    const s3 = {
+      ...scene,
+      objects: scene.objects
+        .filter((o) => o.id !== "target_line")
+        .map((o) => (o.id === "edge_S_C" ? given : o.id === "angle_q" ? { ...o, depends: ["edge_S_C", "plane_base"] } : o)),
+      events: scene.events.filter((e) => e.object !== "target_line"),
+    } as Scene3D;
+    // Like a served scene: formation steps list what is drawn, and a quantity is never drawn.
+    const drawn = [["S", "C", "A", "B"], ["S", "C", "A", "B", "edge_S_C", "plane_base"]];
+    const served = {
+      ...s3,
+      objects: s3.objects.map((o) => (o.id === "angle_q"
+        ? { ...o, visibility_lifecycle: { first_step: 3, hide_after_step: null, active_steps: [3], active_windows: [[3, 3]], reappear_steps: [] } } : o)),
+      formation: { steps: [0, 1, 1, 1].map((k, step_index) => ({ step_index, visible_ids: drawn[k] })) },
+    } as unknown as Scene3D;
+    expect(isStudiedSpatialLineOrSegment(served, given, objectsAt(served, 2), 2)).toBe(false);
+    expect(isStudiedSpatialLineOrSegment(served, given, objectsAt(served, 3), 3)).toBe(true);
+    expect(classifySceneObjectSemantics(served, given, 2).strokeColor)
+      .not.toBe(classifySceneObjectSemantics(served, given, 3).strokeColor);
+  });
 });
 
 describe("an angle between two planes studies no carrier edge (LA_06: AB in [S, BC, A])", () => {
@@ -1898,6 +1911,49 @@ describe("an angle between two planes studies no carrier edge (LA_06: AB in [S, 
 
   it("still studies a line an angle between lines or a line and a plane is measured on", () => {
     expect(isStudiedSpatialLineOrSegment(sceneFor("angle_line_plane"), ab)).toBe(true);
+  });
+});
+
+describe("two edges of the solid whose distance is asked are the studied lines", () => {
+  const P = (id: string, xyz: string[]) => ({ id, type: "point3", origin: "given", depends: [], xyz }) as unknown as SceneObject;
+  const E = (a: string, b: string, origin = "given") => ({ id: `edge_${a}_${b}`, type: "segment3", origin, depends: [a, b], endpoint_ids: [a, b] }) as unknown as SceneObject;
+  const goal = (goalKind: string) => ({
+    id: "q", type: "quantity", origin: "derived", value: "2", depends: ["edge_A_B", "edge_C_G", "edge_B_C", "A", "B", "C", "G"],
+    annotation: { kind: "distance", role: "result", goal_kind: goalKind },
+    visibility_lifecycle: { first_step: 2, hide_after_step: null, active_steps: [2], active_windows: [[2, 2]], reappear_steps: [] },
+  }) as unknown as SceneObject;
+  const [ab, cg, bc, other] = [E("A", "B"), E("C", "G"), E("B", "C", "derived"), E("A", "G")];
+  const sceneFor = (goalKind: string) => ({
+    objects: [P("A", ["0", "0", "0"]), P("B", ["2", "0", "0"]), P("C", ["2", "2", "0"]), P("G", ["2", "2", "2"]), ab, cg, bc, other, goal(goalKind)],
+    events: [],
+  }) as unknown as Scene3D;
+  const studied = (kind: string, o: SceneObject, step: number) => {
+    const s = sceneFor(kind);
+    return isStudiedSpatialLineOrSegment(s, o, s.objects.filter((x) => x.type !== "quantity"), step);
+  };
+
+  it("marks both edges at the step that answers the question, not while the solid is being built", () => {
+    for (const edge of [ab, cg]) {
+      expect(studied("distance_skew_lines", edge, 1)).toBe(false);
+      expect(studied("distance_skew_lines", edge, 2)).toBe(true);
+    }
+  });
+
+  it("does not wait for a line of the question that this construction never draws", () => {
+    const line = { id: "ln_A_B", type: "line3", origin: "given", depends: [], point: ["0", "0", "0"], direction: ["1", "0", "0"] } as unknown as SceneObject;
+    const angle = { ...goal("angle_lines"), depends: ["ln_A_B", "edge_C_G"], annotation: { kind: "angle", role: "result", goal_kind: "angle_lines" } } as unknown as SceneObject;
+    const base = sceneFor("angle_lines");
+    const s = { ...base, objects: [...base.objects.filter((o) => o.id !== "q"), line, angle] } as Scene3D;
+    const drawn = s.objects.filter((x) => x.type !== "quantity" && x.id !== "ln_A_B");
+    expect(isStudiedSpatialLineOrSegment(s, ab, drawn, 1)).toBe(false);
+    expect(isStudiedSpatialLineOrSegment(s, ab, drawn, 2)).toBe(true);
+    expect(isStudiedSpatialLineOrSegment(s, other, drawn, 2)).toBe(false);
+  });
+
+  it("leaves the measured segment, every other edge and every other distance alone", () => {
+    expect(studied("distance_skew_lines", bc, 2)).toBe(false);
+    expect(studied("distance_skew_lines", other, 2)).toBe(false);
+    expect(studied("distance_point_plane", ab, 2)).toBe(false);
   });
 });
 
@@ -2624,11 +2680,6 @@ describe("non-orthogonal chart_metric perpendicular certification, edge_line_ref
 
   it("root-cause invariants: semantic sphere colors (inscribed amber #D97706 vs circumscribed teal #0F766E vs standalone porcelain #7C8B9E), non-hardcoded reference/aux visibility, and bounded cutting planes", () => {
     // 1. Official Owner palette: INSCRIBED_SPHERE & INSCRIBED_CIRCLE use Amber (#D97706), distinct from CIRCUMSCRIBED_SPHERE Teal (#0F766E)
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_CIRCLE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#d97706");
-    expect(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex.toLowerCase()).toBe("#0f766e");
-    expect(SEMANTIC_ROLE_SPECS.INSCRIBED_SPHERE.colorHex).not.toBe(SEMANTIC_ROLE_SPECS.CIRCUMSCRIBED_SPHERE.colorHex);
-
     const insSphereScene: Scene3D = {
       free_objects: ["O", "K"],
       objects: [

@@ -30,9 +30,8 @@ thường và đi đường `source_fact_id` nghiêm ngặt như mọi dữ ki�
 Mọi thứ đề hỏi ở lớp này — quan hệ song song/vuông góc, tỉ số, **cos² góc** —
 bất biến theo phép vị tự. Khoảng cách và thể tích thì KHÔNG bất biến, nhưng
 chúng tỉ lệ với `a` (bậc 1) và `a³` (bậc 3), nên đáp án theo `a` khôi phục
-được từ đáp án ở thang 1. Bộ chấm oracle đã làm đúng phép ấy từ wave trước
-(`run_geometry_dev_evaluation._thang_do`); file này chuyển việc đó lên phía
-TRƯỚC, để cả chương trình lẫn bộ chấm nói cùng một thang.
+được từ đáp án ở thang 1. Chuẩn hoá ở phía TRƯỚC để cả chương trình lẫn bộ
+chấm nói cùng một thang.
 
 ─── FAIL CLOSED ─────────────────────────────────────────────────────────
 

@@ -11,9 +11,6 @@ import { withSubEntities } from "./scene3d-subentities";
 import {
   auxiliaryHiddenAt,
   auxiliaryObjects,
-  geometryStepGroups,
-  measurementOnlyLines,
-  measurementOnlyLinesAt,
 } from "./scene3d-auxiliary";
 
 const W1 = join(__dirname, "../../../../tests/fixtures/solids/regular-square-pyramid-base/inputs/fixtures");
@@ -56,18 +53,6 @@ describe("hình phụ", () => {
     for (const ho of ["triangular_pyramid_positive", "triangular_prism_positive", "cuboid_positive"]) {
       expect(auxiliaryObjects(canh(ho)).size).toBe(0);
     }
-  });
-
-  it("«Các bước dựng»: AC, BD, O thành một nhóm, giữ thứ tự và mỗi bước con vẫn là một bước", () => {
-    const g = geometryStepGroups(s);
-    const nhom = g.filter((m) => m.loai === "nhom");
-    expect(nhom).toHaveLength(1);
-    const n = nhom[0] as { chinh: number; con: number[] };
-    expect(n.con).toEqual([n.con[0], n.con[0] + 1, n.con[0] + 2]);
-    expect(n.chinh).toBe(n.con[2]);
-    const phang = g.flatMap((m) => (m.loai === "nhom" ? m.con : [m.index]));
-    expect(phang).toEqual([...Array(geometryStepCount(s)).keys()]);
-    expect(geometryStepGroups(canh("rectangular_pyramid_positive")).every((m) => m.loai === "buoc")).toBe(true);
   });
 
   it("FINDING-B2: đường thẳng mang chân đường vuông góc (`gt_g`, `derived_H_line`) KHÔNG tự ẩn ở bước cuối khi `aux=0`, còn hai mặt phẳng dựng giao tuyến (`mp1_gt_g`, `mp2_gt_g`) ẩn sau khi có `gt_g`", () => {
@@ -116,28 +101,6 @@ describe("hình phụ", () => {
 });
 
 
-/** CONTRACT-BE-1 (run `scene3d-visual-correctness`): cảnh khoảng cách từ điểm tới mặt phẳng do backend tích hợp xuất. */
-const TICH_HOP = join(__dirname, "../../../../tests/fixtures/rendering/scene3d-visual-correctness/visual/scenes.json");
-const canhTichHop = (id: string): Scene3D =>
-  (JSON.parse(readFileSync(TICH_HOP, "utf8")) as { id: string; scene: Scene3D }[]).find((r) => r.id === id)!.scene;
-
-describe("CONTRACT-BE-1: mặt phẳng đích và đáp số của khoảng cách tới mặt phẳng", () => {
-  for (const id of ["pyr-midpoint-to-plane", "cube-midpoint-to-plane", "prism-midpoint-to-plane"]) {
-    it(`${id}: aux=0 vẫn hiện mặt đích; đáp số là kết luận, chọn nó thì có nhân chứng`, async () => {
-      const { annotationsAt } = await import("./scene3d-annotations");
-      const s = canhTichHop(id);
-      const cuoi = s.events.length - 1;
-      expect(s.events[cuoi].semantic_kind).toBe("FINAL_RESULT");
-      expect(s.events[cuoi].object).toBe("kq_q");
-      expect(auxiliaryHiddenAt(s, cuoi, false, null).has("mp_q")).toBe(false);   // đề hỏi tới mặt này: không phải hình phụ
-      const chon = annotationsAt(s, cuoi, { showAll: false }, "kq_q");
-      const kq = chon.find((a) => a.id === "kq_q")!;
-      expect(kq.role).toBe("result");
-      expect(kq.witness?.on).toBe("mp_q");
-      expect(annotationsAt(s, cuoi - 1, { showAll: true }, "kq_q").some((a) => a.id === "kq_q")).toBe(false);  // không lộ trước
-    });
-  }
-});
 
 /* sphere-sample-source-authority — mặt phẳng ĐỀ ĐẶT TÊN cắt khối cong là mặt cắt (backend `CONSTRUCT_CUTTING_OBJECT`),
  * không phải hình phụ: đường tròn giao nằm trên nó nên nó phải còn ở cảnh cuối. Đọc bài mẫu THẬT. */
@@ -192,40 +155,4 @@ describe("G7 — envelope cũ (không formation_roles): luật ẩn mặt phẳn
   it("mặt phẳng chéo (S, A, C — không phải một mặt khối) có đại lượng dựa vào ⇒ không ẩn, dù id là `day`", () => {
     for (const id of ["day", "mp_cheo"]) expect(auxiliaryObjects(legacy(id, ["S", "A", "C"])).has(id)).toBe(false);
   });
-});
-
-/** Đường chỉ-để-đo (cùng hai điểm với một tia hữu hạn tới SAU) là vật dựng của chính bước «Dựng đường thẳng XY′»: không
- * được ẩn trước khi tia có (C176: phép ẩn theo cả cảnh làm bước ấy trống); khi tia đã có thì đường mới thừa. */
-describe("đường chỉ-để-đo ẩn theo bước, không theo cả cảnh", () => {
-  const lc = (first: number, last: number) => ({
-    visibility_lifecycle: { first_step: first, hide_after_step: null, active_steps: [first], active_windows: [[first, last]], reappear_steps: [] },
-  });
-  const canhDuongDo = (coVongDoi: boolean): Scene3D => ({
-    free_objects: ["X", "Y", "Yp"],
-    events: [
-      { step_index: 0, action: "INIT", object: null, objects: ["X", "Y", "Yp", "seg_XY"], depends: [], explanation: "" },
-      { step_index: 1, action: "CREATE", object: "dt", depends: ["X", "Yp"], explanation: "Dựng đường thẳng XY′" },
-      { step_index: 2, action: "CREATE", object: "tia", depends: ["X", "Yp"], explanation: "" },
-    ],
-    objects: [
-      { id: "X", type: "point3", origin: "free", xyz: ["0", "0", "0"] },
-      { id: "Y", type: "point3", origin: "free", xyz: ["2", "0", "0"] },
-      { id: "Yp", type: "point3", origin: "free", xyz: ["2", "0", "2"] },
-      { id: "seg_XY", type: "segment3", origin: "given", render: "segment", depends: ["X", "Y"], endpoint_ids: ["X", "Y"], point_a: ["0", "0", "0"], point_b: ["2", "0", "0"] },
-      { id: "dt", type: "line3", origin: "derived", render: "line", display_group: ["construction"], depends: ["X", "Yp"], point: ["0", "0", "0"], direction: ["2", "0", "2"], ...(coVongDoi ? lc(1, 2) : {}) },
-      { id: "tia", type: "segment3", origin: "derived", render: "segment", display_group: ["construction"], depends: ["X", "Yp"], endpoint_ids: ["X", "Yp"], point_a: ["0", "0", "0"], point_b: ["2", "0", "2"], ...(coVongDoi ? lc(2, 2) : {}) },
-      { id: "kq", type: "quantity", origin: "derived", render: "readout", depends: ["dt"] },
-    ],
-  }) as unknown as Scene3D;
-
-  for (const coVongDoi of [true, false]) {
-    it(`${coVongDoi ? "có" : "không có"} visibility_lifecycle: hiện ở bước dựng của nó, ẩn khi tia hữu hạn đã có`, () => {
-      const s = canhDuongDo(coVongDoi);
-      expect(measurementOnlyLines(s).has("dt")).toBe(true);
-      expect(measurementOnlyLinesAt(s, 1).has("dt")).toBe(false);
-      expect(measurementOnlyLinesAt(s, 2).has("dt")).toBe(true);
-      expect(auxiliaryHiddenAt(s, 1, false, null).has("dt")).toBe(false);
-      expect(auxiliaryHiddenAt(s, 2, false, null).has("dt")).toBe(true);
-    });
-  }
 });

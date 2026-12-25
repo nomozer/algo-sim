@@ -71,6 +71,7 @@ import {
 import { angleConstructionQuantitiesAt } from "./scene3d-angle-construction";
 export { isObjectActiveAtStepByContract, normalizeOfficialSampleSemanticContract };
 import {
+  annotationAnchor,
   annotationsAt,
   DEFAULT_ANNOTATION_VIEW,
   isCoplanarOrRedundantRightAngleMarker,
@@ -79,7 +80,7 @@ import {
 export { isCoplanarOrRedundantRightAngleMarker, resolveVisibleEqualSegmentMarks };
 import { auxiliaryHiddenAt, auxiliaryObjects, implicitMidpointHostSegmentsAt, measurementOnlyLines, ungroundedFreePointIdsAt } from "./scene3d-auxiliary";
 export { ungroundedFreePointIdsAt };
-import { diemTaiDinhThietDien, entitiesPresentAt, isSubEntity, laDiemPhuDungMatPhang, parentSolidOf, sectionDetails, withSubEntities } from "./scene3d-subentities";
+import { diemTaiDinhThietDien, isSubEntity, laDiemPhuDungMatPhang, parentSolidOf, sectionDetails, withSubEntities } from "./scene3d-subentities";
 import { maTranKhung } from "./scene3d-chart";
 import { chonHuongNhin, huongLenHienThi, type Diem3, type TuyChonHuongNhin } from "./scene3d-camera";
 import { PHONG_CACH_SCENE3D, hexCss, vaiTroMien } from "./scene3d-roles";
@@ -167,195 +168,7 @@ export type PlaneSemanticSubRole =
   | "CONSTRUCTION_TOOL_PLANE"
   | "SOLID_FACE_DUPLICATE_PLANE";
 
-export interface SemanticRoleSpec {
-  role: SemanticRoleId;
-  labelVi: string;
-  colorHex: string;
-  accentHex?: string;
-  opacity: number;
-  selectedOpacity: number;
-  strokeWidthPx: number;
-  hiddenStrokeWidthPx?: number;
-  lineStyle: "solid" | "dashed" | "solid_visible_dashed_hidden" | "thin_frame" | "certified_square_and_drop";
-  /** Thứ bậc nổi bật thị giác 1..5 (1 = Kết quả chính cao nhất, 5 = Lưới & nền thấp nhất). */
-  prominenceTier: 1 | 2 | 3 | 4 | 5;
-  /** Dấu hiệu phân biệt phi màu sắc (bề dày, nét đứt, ký hiệu, nhãn). */
-  nonColorCue: string;
-}
-
 const S = PHONG_CACH_SCENE3D;
-
-export const SEMANTIC_ROLE_SPECS: Readonly<Record<SemanticRoleId, SemanticRoleSpec>> = {
-  RESULT_SECTION: {
-    role: "RESULT_SECTION",
-    labelVi: "Thiết diện hoặc miền giao kết quả",
-    colorHex: hexCss(S.colors.polygon),
-    accentHex: hexCss(S.colors.line),
-    opacity: S.opacity.section,
-    selectedOpacity: S.opacity.selectedSection,
-    strokeWidthPx: S.fatPx.section,
-    hiddenStrokeWidthPx: S.fatPx.hiddenSection,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 1,
-    nonColorCue: "Viền dày nhất khung (4.5px), vùng tô cam đất rõ (0.32) và huy hiệu đỉnh thiết diện vai-thiet-dien",
-  },
-  INSCRIBED_CIRCLE: {
-    role: "INSCRIBED_CIRCLE",
-    labelVi: "Đường tròn nội tiếp",
-    colorHex: hexCss(S.colors.inscribed),
-    opacity: S.opacity.inscribedCircleFill,
-    selectedOpacity: 0.14,
-    strokeWidthPx: 3.4,
-    hiddenStrokeWidthPx: 2.35,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 2,
-    nonColorCue: "Vành cam hổ phách tiếp xúc các cạnh đa giác chủ kèm tô nhẹ 0.08 và phân đoạn thấy/khuất theo mặt chứa",
-  },
-  CIRCUMSCRIBED_CIRCLE: {
-    role: "CIRCUMSCRIBED_CIRCLE",
-    labelVi: "Đường tròn ngoại tiếp",
-    colorHex: hexCss(S.colors.circumscribedCircle),
-    opacity: 0,
-    selectedOpacity: 0,
-    strokeWidthPx: 3.4,
-    hiddenStrokeWidthPx: 2.35,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 2,
-    nonColorCue: "Vành xanh lam không tô nền đi qua các đỉnh đa giác, liền ngoài khối và đứt đoạn bị khối che",
-  },
-  INSCRIBED_SPHERE: {
-    role: "INSCRIBED_SPHERE",
-    labelVi: "Mặt cầu nội tiếp",
-    colorHex: hexCss(S.colors.inscribed),
-    opacity: S.opacity.inscribedSphereShell,
-    selectedOpacity: 0.22,
-    strokeWidthPx: 2.0,
-    hiddenStrokeWidthPx: 1.8,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 2,
-    nonColorCue: "Vỏ cầu cam hổ phách trong suốt (#D97706, 0.16) không đường bao đen, đường tròn lớn tham chiếu màu cam hổ phách nửa trước liền nửa sau đứt theo góc nhìn 3D",
-  },
-  CIRCUMSCRIBED_SPHERE: {
-    role: "CIRCUMSCRIBED_SPHERE",
-    labelVi: "Mặt cầu ngoại tiếp",
-    colorHex: hexCss(S.colors.circumscribedSphere),
-    opacity: S.opacity.circumscribedSphereShell,
-    selectedOpacity: 0.14,
-    strokeWidthPx: 2.0,
-    hiddenStrokeWidthPx: 1.75,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 2,
-    nonColorCue: "Vỏ cầu xanh ngọc rất mảnh (0.085) không đường bao đen, không che cạnh khối nội tiếp, đường tròn lớn tham chiếu nửa trước liền nửa sau đứt",
-  },
-  STANDALONE_SPHERE: {
-    role: "STANDALONE_SPHERE",
-    labelVi: "Mặt cầu",
-    colorHex: hexCss(S.colors.mesh),
-    opacity: S.opacity.solid,
-    selectedOpacity: S.opacity.selectedSolid,
-    strokeWidthPx: 2.0,
-    hiddenStrokeWidthPx: 1.75,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 2,
-    nonColorCue: "Vỏ cầu sứ trung tính (#7C8B9E, 0.12) đồng bộ vỏ khối đa diện/trụ/nón, kèm đường tròn lớn tham chiếu màu đá phiến (#475569/#64748B) nửa trước liền nửa sau đứt theo góc nhìn 3D",
-  },
-  CERTIFIED_RELATION_MARKER: {
-    role: "CERTIFIED_RELATION_MARKER",
-    labelVi: "Đường cao, chân vuông góc và quan hệ đã xác minh",
-    colorHex: hexCss(S.colors.line),
-    opacity: S.opacity.witness,
-    selectedOpacity: 1,
-    strokeWidthPx: S.fatPx.perpendicular,
-    hiddenStrokeWidthPx: S.fatPx.hiddenPerpendicular,
-    lineStyle: "certified_square_and_drop",
-    prominenceTier: 2,
-    nonColorCue: "Ô vuông hai đoạn 16–22px tại chân vuông góc kèm đoạn hạ vuông góc chỉ dựng khi có witness từ kernel",
-  },
-  SOLID_SHELL: {
-    role: "SOLID_SHELL",
-    labelVi: "Vỏ khối hình học trung tính",
-    colorHex: hexCss(S.colors.mesh),
-    accentHex: hexCss(S.colors.secondaryMesh),
-    opacity: S.opacity.solid,
-    selectedOpacity: S.opacity.selectedSolid,
-    strokeWidthPx: S.fatPx.edge,
-    hiddenStrokeWidthPx: S.fatPx.hiddenEdge,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 3,
-    nonColorCue: "Hai lượt vỏ bán trong suốt không đèn (0.12) kèm cạnh biên 3.6px nhường độ nổi bật cho thiết diện",
-  },
-  BOUNDARY_AND_INTERSECTION: {
-    role: "BOUNDARY_AND_INTERSECTION",
-    labelVi: "Đường biên khối và giao tuyến chính",
-    colorHex: hexCss(S.colors.canh),
-    accentHex: hexCss(S.colors.sectionOutline),
-    opacity: 1,
-    selectedOpacity: 1,
-    strokeWidthPx: S.fatPx.edge,
-    hiddenStrokeWidthPx: S.fatPx.hiddenEdge,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 3,
-    nonColorCue: "Độ dày chuẩn 3.6px với chủ quyền nét duy nhất (không vẽ chồng hai lớp cạnh)",
-  },
-  HIDDEN_EDGE: {
-    role: "HIDDEN_EDGE",
-    labelVi: "Cạnh khuất sau vỏ khối hoặc mặt cong",
-    colorHex: hexCss(S.colors.hiddenEdge),
-    opacity: S.opacity.hiddenEdge,
-    selectedOpacity: 0.9,
-    strokeWidthPx: S.fatPx.hiddenEdge,
-    lineStyle: "dashed",
-    prominenceTier: 3,
-    nonColorCue: "Chu kỳ nét đứt tỷ lệ cảnh (gapRatio 0.72) phân biệt tức thì phần khuất mà không phụ thuộc màu",
-  },
-  GEOMETRIC_PLANE: {
-    role: "GEOMETRIC_PLANE",
-    labelVi: "Mặt phẳng hình học",
-    colorHex: hexCss(S.colors.surface),
-    opacity: S.opacity.plane,
-    selectedOpacity: S.opacity.selectedPlane,
-    strokeWidthPx: S.fatPx.plane,
-    lineStyle: "thin_frame",
-    prominenceTier: 4,
-    nonColorCue: "Tấm phẳng cắt theo đáy z >= z_min với nền tím trong suốt (0.085), khung viền 2.7px và nhãn ký hiệu góc (α), (P)",
-  },
-  AUXILIARY_CONSTRUCTION: {
-    role: "AUXILIARY_CONSTRUCTION",
-    labelVi: "Đường và miền dựng phụ trợ",
-    colorHex: hexCss(S.colors.line),
-    opacity: S.opacity.auxiliary,
-    selectedOpacity: 0.92,
-    strokeWidthPx: S.fatPx.auxiliary,
-    hiddenStrokeWidthPx: S.fatPx.hiddenAuxiliary,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 4,
-    nonColorCue: "Nét mảnh 2.1px (nhỏ hơn cạnh khối 3.6px), đoạn kéo dài gọn (14%) và thu gọn khi hoàn tất dựng",
-  },
-  REFERENCE_EQUATOR: {
-    role: "REFERENCE_EQUATOR",
-    labelVi: "Đường tròn lớn tham chiếu của mặt cầu",
-    colorHex: hexCss(S.colors.hiddenEdge),
-    opacity: S.opacity.hiddenRim,
-    selectedOpacity: 0.8,
-    strokeWidthPx: 2.0,
-    hiddenStrokeWidthPx: 1.75,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 4,
-    nonColorCue: "Vòng tham chiếu phi thẩm quyền (authoritative: false), mảnh hơn biên khối và không bao giờ thành thực thể GIVEN",
-  },
-  REFERENCE_GREAT_CIRCLE: {
-    role: "REFERENCE_GREAT_CIRCLE",
-    labelVi: "Đường tròn lớn tham chiếu",
-    colorHex: hexCss(S.colors.hiddenEdge),
-    opacity: 0.24,
-    selectedOpacity: 0.65,
-    strokeWidthPx: 1.85,
-    hiddenStrokeWidthPx: 1.6,
-    lineStyle: "solid_visible_dashed_hidden",
-    prominenceTier: 4,
-    nonColorCue: "Đường tròn lớn tham chiếu 3D qua tâm mặt cầu (authoritative: false), nửa trước liền mảnh nửa sau đứt, tự giảm độ nổi bật khi có mặt phẳng cắt và đường tròn giao tuyến",
-  },
-};
 
 function hueDiffDeg(aHex: number, bHex: number): number {
   const a = { h: 0, s: 0, l: 0 };
@@ -2015,7 +1828,7 @@ export function classifySceneObjectSemantics(
   }
 
   const stepObjects = scene.formation || scene.events ? objectsAt(scene as Scene3D, _step) : undefined;
-  if (!pwGatedInactive && isStudiedSpatialLineOrSegment(scene, o, stepObjects)) {
+  if (!pwGatedInactive && isStudiedSpatialLineOrSegment(scene, o, stepObjects, _step)) {
     return {
       role: "BOUNDARY_AND_INTERSECTION",
       epistemicStatus: isSelected || isHovered
@@ -2852,40 +2665,6 @@ export function resolveSceneLocalViewRay(scene: Pick<Scene3D, "objects"> | undef
   return out;
 }
 
-export function clampInPlaneRayToPolygon(
-  foot: Vec3,
-  uUnit: Vec3,
-  vUnit: Vec3,
-  polyVerts: readonly ExactVec3[],
-  defaultLen: number,
-  minLen: number,
-): number {
-  if (polyVerts.length < 3) return defaultLen;
-  const wx = vUnit[1] * uUnit[2] - vUnit[2] * uUnit[1];
-  const wy = vUnit[2] * uUnit[0] - vUnit[0] * uUnit[2];
-  const wz = vUnit[0] * uUnit[1] - vUnit[1] * uUnit[0];
-  let minHit = Infinity;
-  const pts2d = polyVerts.map((vp) => {
-    const pv = toVec3(vp);
-    const rx = pv[0] - foot[0], ry = pv[1] - foot[1], rz = pv[2] - foot[2];
-    return [
-      rx * uUnit[0] + ry * uUnit[1] + rz * uUnit[2],
-      rx * wx + ry * wy + rz * wz,
-    ] as [number, number];
-  });
-  for (let pi = 0; pi < pts2d.length; pi += 1) {
-    const [ax2, ay2] = pts2d[pi]!;
-    const [bx2, by2] = pts2d[(pi + 1) % pts2d.length]!;
-    if ((ay2 <= 0 && by2 > 0) || (by2 <= 0 && ay2 > 0)) {
-      const sEdge = -ay2 / (by2 - ay2);
-      const hitT = ax2 + sEdge * (bx2 - ax2);
-      if (hitT > 1e-4 && hitT < minHit) minHit = hitT;
-    }
-  }
-  if (!Number.isFinite(minHit)) return defaultLen;
-  return Math.min(defaultLen, Math.max(minLen, minHit * 0.78));
-}
-
 export function computeOptimalInPlaneWitnessBasis(
   planeNormal: Vec3,
   canonicalViewRay: Vec3 = [8, 3, 6],
@@ -3441,72 +3220,6 @@ export interface AuxiliaryPlaneStateDecision {
 }
 
 /**
- * Chuẩn hóa vòng đời 5 trạng thái sư phạm của mặt phẳng phụ / mặt phẳng cắt (§6):
- * `unborn` -> `active_primary` -> `used_for_intersection` -> `context_only` -> `retired_hidden`.
- * Thay đổi trạng thái chỉ điều biến hiển thị (`visible`, `opacityScale`), tuyệt đối không đổi vị trí hay kích thước tấm phẳng.
- */
-export function classifyAuxiliaryPlanePedagogicalState(
-  scene: Scene3D,
-  planeObj: SceneObject,
-  step: number,
-  auxiliaryShown = false,
-  selectedId: string | null = null,
-  startStep?: number,
-): AuxiliaryPlaneStateDecision {
-  const k = clampStep(scene, step);
-  const presentIds = new Set(objectsAt(scene, k).map((o) => o.id));
-  if (!presentIds.has(planeObj.id)) {
-    return {
-      state: "unborn",
-      visible: false,
-      opacityScale: 0,
-      showPlaneLabel: false,
-      geometryInvariant: true,
-      reason: "not_yet_constructed",
-    };
-  }
-  const dec = resolvePlaneSectionVisibility(scene, planeObj, k, auxiliaryShown, selectedId, startStep);
-  if (!dec.visible) {
-    return {
-      state: "retired_hidden",
-      visible: false,
-      opacityScale: 0,
-      showPlaneLabel: false,
-      geometryInvariant: true,
-      reason: dec.lifecycleStage,
-    };
-  }
-  if (dec.lifecycleStage === "primary_focus") {
-    return {
-      state: "active_primary",
-      visible: true,
-      opacityScale: dec.opacityScale,
-      showPlaneLabel: dec.showPlaneLabel,
-      geometryInvariant: true,
-      reason: dec.lifecycleStage,
-    };
-  }
-  if (dec.lifecycleStage === "active_carrier" || dec.lifecycleStage === "consolidated_section_support") {
-    return {
-      state: "used_for_intersection",
-      visible: true,
-      opacityScale: dec.opacityScale,
-      showPlaneLabel: dec.showPlaneLabel,
-      geometryInvariant: true,
-      reason: dec.lifecycleStage,
-    };
-  }
-  return {
-    state: "context_only",
-    visible: true,
-    opacityScale: dec.opacityScale,
-    showPlaneLabel: dec.showPlaneLabel,
-    geometryInvariant: true,
-    reason: dec.lifecycleStage,
-  };
-}
-
-/**
  * Xác định vai trò trực quan theo bước (`PRIMARY` | `CONTEXT` | `SUPPORT` | `INACTIVE`) cho toàn bộ đối tượng
  * trong `scene` tại mốc `step`, sử dụng thuần metadata hợp đồng đã có (`formation`, `events`, `depends`,
  * `surface_role`, `formation_roles`, `perpendicular_witness`).
@@ -3747,6 +3460,12 @@ export function resolveStepVisualRoles(
   const ballsInScene = scene.objects.filter(
     (x) => x.type === "curved_solid" && x.curved_kind === "ball",
   );
+  const ballHasOwnRadiusAtStep = (ball: SceneObject): boolean =>
+    presentObjs.some((x) => {
+      if (x.type !== "segment3" || (x.display_group ?? []).includes("sphere_foundation_ref")) return false;
+      const role = classifyCurvedSegmentRole(scene, x);
+      return role?.kind === "radius" && role.host.id === ball.id;
+    });
   const secantBallIdsAtStep = new Set<string>();
   const witnessedBallIdsAtStep = new Set<string>();
   for (const ball of ballsInScene) {
@@ -4240,7 +3959,8 @@ export function resolveStepVisualRoles(
         );
         continue;
       }
-      if (ownerBall && secantBallIdsAtStep.has(ownerBall.id)) {
+      // Bán kính tham chiếu mang nhãn R: chỉ lui khi mặt cầu bị cắt ĐÃ có một bán kính thật (IM) thay chỗ.
+      if (ownerBall && secantBallIdsAtStep.has(ownerBall.id) && ballHasOwnRadiusAtStep(ownerBall)) {
         const revealCompletedRef = auxiliaryShown || selectedConnectedAuxIds.has(o.id);
         result.set(
           o.id,
@@ -4255,7 +3975,7 @@ export function resolveStepVisualRoles(
         );
         continue;
       }
-      if (ownerBall && witnessedBallIdsAtStep.has(ownerBall.id)) {
+      if (ownerBall && (witnessedBallIdsAtStep.has(ownerBall.id) || secantBallIdsAtStep.has(ownerBall.id))) {
         result.set(
           o.id,
           enrichEntry(o, {
@@ -4763,6 +4483,7 @@ export function compactPlaneAnchorPoints(
       : [...scene.objects];
   const allFinite = diemHuuHan(finiteObjs);
   const zMin = allFinite.length > 0 ? Math.min(...allFinite.map((p) => p[2])) : -Infinity;
+  const zMax = allFinite.length > 0 ? Math.max(...allFinite.map((p) => p[2])) : Infinity;
 
   for (const s of curvedSolids) {
     if (s.curved_kind !== "ball" || !s.anchor) continue;
@@ -5124,7 +4845,9 @@ export function compactPlaneAnchorPoints(
     p0[2] + s * e1[2] + t * e2[2],
   ]);
 
-  return clipConvexPolygonAboveZ(box, zMin);
+  // Khung nhìn vừa theo khối: miền phẳng chỉ được nhô quá đỉnh hình một lề nhỏ, như lề của các mặt phẳng nghiên cứu khác.
+  const lat = (ps: Vec3[]) => ps.map(([x, y, z]): Vec3 => [x, y, -z]);
+  return lat(clipConvexPolygonAboveZ(lat(clipConvexPolygonAboveZ(box, zMin)), -(zMax + dk * 0.10)));
 }
 
 function convexHull2D(pts: { s: number; t: number }[]): { s: number; t: number }[] {
@@ -5380,12 +5103,12 @@ function pointInsideOrOnTriangle3D(
   return true;
 }
 
+/** Bao lồi của các điểm cần thấy trên mặt phẳng, không thêm lề: biên của miền đi đúng qua các đỉnh ấy. */
 function buildControlledExtendedConvexPatch(
   corePts: readonly Vec3[],
   exteriorPts: readonly Vec3[],
   origin: Vec3,
   unitNormal: Vec3,
-  padRatio = 0.04,
 ): Vec3[] {
   const [b1, b2] = orthonormalBasisOnPlane(unitNormal);
   const pts2D: { s: number; t: number }[] = [];
@@ -5397,40 +5120,33 @@ function buildControlledExtendedConvexPatch(
     }
   }
   const hull = convexHull2D(pts2D);
-  if (hull.length < 3) return [];
-  let hullDiag = 0;
-  for (let i = 0; i < hull.length; i += 1) {
-    for (let j = i + 1; j < hull.length; j += 1) {
-      hullDiag = Math.max(hullDiag, Math.hypot(hull[i].s - hull[j].s, hull[i].t - hull[j].t));
-    }
-  }
-  const pad = Math.max(1e-3, hullDiag * padRatio);
-  const m = hull.length;
-  const out: Vec3[] = [];
-  for (let i = 0; i < m; i += 1) {
-    const prev = hull[(i - 1 + m) % m];
-    const curr = hull[i];
-    const next = hull[(i + 1) % m];
-    const inS = curr.s - prev.s, inT = curr.t - prev.t;
-    const outS = next.s - curr.s, outT = next.t - curr.t;
-    const inLen = Math.hypot(inS, inT) || 1;
-    const outLen = Math.hypot(outS, outT) || 1;
-    const nInS = inT / inLen, nInT = -inS / inLen;
-    const nOutS = outT / outLen, nOutT = -outS / outLen;
-    const bisS = nInS + nOutS, bisT = nInT + nOutT;
-    const bisLen = Math.hypot(bisS, bisT);
-    const uS = bisLen > 1e-6 ? bisS / bisLen : nOutS;
-    const uT = bisLen > 1e-6 ? bisT / bisLen : nOutT;
-    const denom = Math.max(0.35, uS * nOutS + uT * nOutT);
-    const ps = curr.s + uS * (pad / denom);
-    const pt = curr.t + uT * (pad / denom);
-    out.push([
-      origin[0] + ps * b1[0] + pt * b2[0],
-      origin[1] + ps * b1[1] + pt * b2[1],
-      origin[2] + ps * b1[2] + pt * b2[2],
-    ]);
-  }
-  return out;
+  return hull.length < 3 ? [] : hull.map(({ s, t }) => [
+    origin[0] + s * b1[0] + t * b2[0],
+    origin[1] + s * b1[1] + t * b2[1],
+    origin[2] + s * b1[2] + t * b2[2],
+  ]);
+}
+
+/** Giao tuyến của mặt phẳng này với một mặt phẳng khác có được dựng hay không. Chỉ khi ấy miền vẽ mới cần vượt ra ngoài
+ *  tam giác xác định để thấy hai mặt cắt nhau; hai mặt song song, một mặt phẳng phụ, hay giao tuyến chính là một cạnh
+ *  của tam giác ấy (BD của (SBD) và đáy) thì không. */
+function coGiaoTuyenVoiMatKhac(scene: Pick<Scene3D, "objects">, planeObj: SceneObject, tamGiac: readonly Vec3[] = []): boolean {
+  const matPhang = new Set(scene.objects.filter((o) => o.type === "plane3").map((o) => o.id));
+  const laCanhTamGiac = (o: SceneObject): boolean => {
+    if (!o.point || !o.direction) return false;
+    const [p, d] = [toVec3(o.point), toVec3(o.direction)];
+    const dl = Math.hypot(...d) || 1;
+    return tamGiac.filter((v) => {
+      const w = [v[0] - p[0], v[1] - p[1], v[2] - p[2]];
+      const xa = Math.hypot(w[1] * d[2] - w[2] * d[1], w[2] * d[0] - w[0] * d[2], w[0] * d[1] - w[1] * d[0]) / dl;
+      return xa <= 1e-6 * (1 + Math.hypot(...w));
+    }).length >= 2;
+  };
+  return scene.objects.some((o) =>
+    (o.type === "line3" || o.type === "segment3")
+    && (o.depends ?? []).includes(planeObj.id)
+    && (o.depends ?? []).some((id) => id !== planeObj.id && matPhang.has(id))
+    && !laCanhTamGiac(o));
 }
 
 /**
@@ -5513,7 +5229,7 @@ export function resolveAdaptivePlaneVisualization(
           mode: "CONTROLLED_EXTENDED_PATCH",
           reason: "standalone_exterior_witness_extension",
           suppressPlaneSurface: false,
-          patchVertices: buildControlledExtendedConvexPatch(defTriInfo.tri, exteriorWitnessFeet, p0, u, 0.04),
+          patchVertices: buildControlledExtendedConvexPatch(defTriInfo.tri, exteriorWitnessFeet, p0, u),
         };
       }
       return {
@@ -5539,7 +5255,9 @@ export function resolveAdaptivePlaneVisualization(
         || (x.type === "polygon3" && vaiTroMien(x) === "section" && !isCoordinatePlaneInterceptPolygon(scene, x)))
       && (x.depends ?? []).includes(planeObj.id),
   );
-  const hasCutResult = cutSections.length > 0 || planeObj.surface_role === "CUTTING_PLANE";
+  // Backend gán `CUTTING_PLANE` cho mọi mặt phẳng, kể cả mặt chỉ để đo khoảng cách hay góc: dấu hiệu cắt khối thật là có
+  // thiết diện, hoặc vai trò dựng thiết diện.
+  const hasCutResult = cutSections.length > 0 || (planeObj.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT");
   const defTriInfo = extractExplicitDefiningTriangle(scene, planeObj, p0, u, epsPlane, false);
 
   const style = resolveStudiedPlaneVisualStyle(scene, planeObj, scene.objects);
@@ -5557,7 +5275,7 @@ export function resolveAdaptivePlaneVisualization(
   if (
     !hasCutResult
     && defTriInfo
-    && (style.coexistingCount === 1 || planeObj.coincides_with_solid_face === true)
+    && (style.coexistingCount === 1 || planeObj.coincides_with_solid_face === true || !coGiaoTuyenVoiMatKhac(scene, planeObj, defTriInfo.tri))
   ) {
     const triTol = Math.max(1e-3, dk * 0.015);
     const exteriorRelPts: Vec3[] = [];
@@ -5585,7 +5303,7 @@ export function resolveAdaptivePlaneVisualization(
         mode: "CONTROLLED_EXTENDED_PATCH",
         reason: "studied_plane_exterior_witness_extension",
         suppressPlaneSurface: false,
-        patchVertices: buildControlledExtendedConvexPatch(defTriInfo.tri, exteriorRelPts, p0, u, 0.04),
+        patchVertices: buildControlledExtendedConvexPatch(defTriInfo.tri, exteriorRelPts, p0, u),
       };
     }
     return {
@@ -5594,6 +5312,18 @@ export function resolveAdaptivePlaneVisualization(
       suppressPlaneSurface: false,
       patchVertices: [...defTriInfo.tri],
     };
+  }
+
+  if (!coGiaoTuyenVoiMatKhac(scene, planeObj)) {
+    // Mặt phẳng phụ như (α) ⊃ CD, (α) ∥ AB: không có ba đỉnh xác định, vẽ gọn quanh các điểm của hình nằm trên nó.
+    const trenMat = scene.objects.flatMap((o) => {
+      const p = o.type === "point3" && o.xyz ? toVec3(o.xyz) : null;
+      return p && Math.abs((p[0] - p0[0]) * u[0] + (p[1] - p0[1]) * u[1] + (p[2] - p0[2]) * u[2]) <= epsPlane * 3 ? [p] : [];
+    });
+    const patchVertices = buildControlledExtendedConvexPatch(trenMat, [], p0, u);
+    if (patchVertices.length >= 3) {
+      return { mode: "CONTROLLED_EXTENDED_PATCH", reason: "auxiliary_plane_around_its_points", suppressPlaneSurface: false, patchVertices };
+    }
   }
 
   return {
@@ -5619,6 +5349,17 @@ export function computeBoundedStudiedPlanePolygon(
     return [];
   }
   return decision.patchVertices;
+}
+
+/** Biên của các mặt phẳng đang vẽ: người học thấy BD là một nét khi nó là cạnh của (SBD), nên ký hiệu nằm được trên đó. */
+export function vienMatPhangDangVe(
+  scene: Pick<Scene3D, "objects"> & Partial<Pick<Scene3D, "events">>,
+  visibleObjects: readonly SceneObject[],
+): [Vec3, Vec3][] {
+  return visibleObjects.filter((o) => o.type === "plane3").flatMap((pl) => {
+    const dinh = computeBoundedStudiedPlanePolygon(scene, pl, visibleObjects);
+    return dinh.map((p, i): [Vec3, Vec3] => [p, dinh[(i + 1) % dinh.length]!]);
+  });
 }
 
 function computeCompactTrapezoidPlanePolygon(
@@ -6093,6 +5834,53 @@ export function cauTrucSuPham(
     }
   }
 
+  // Đoạn dựng thêm, đường thẳng qua hai điểm (không trùng một cạnh của khối) và các đoạn khác chung đầu mút với nó.
+  const doanVe = objects.flatMap((o) => {
+    const dauMut = o.type === "segment3" ? o.endpoint_ids : o.type === "line3" ? o.depends : undefined;
+    const [a, b] = dauMut?.length === 2 ? dauMut : [];
+    const [pA, pB] = [a && pointById.get(a), b && pointById.get(b)];
+    return a && b && pA && pB ? [{ a, b, pA, pB, them: o.origin === "derived" }] : [];
+  });
+  const cungDauMut = (x: (typeof doanVe)[number], y: (typeof doanVe)[number]) =>
+    (x.a === y.a && x.b === y.b) || (x.a === y.b && x.b === y.a);
+  const doanThem = doanVe.filter((x, i) => x.them && !doanVe.some((y, j) => cungDauMut(x, y) && (!y.them || j < i)));
+  const vecTo = (p: Diem3, q: Diem3): Diem3 => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+  const doan = doanThem.map((x) => vecTo(x.pA, x.pB));
+  for (const o of objects) {
+    if (o.type === "line3" && o.visual_role === "goal_witness" && o.direction) doan.push(rotateVec(toVec3(o.direction), qHienThi));
+  }
+  const goc: [Diem3, Diem3, Diem3][] = [];
+  // Mọi cặp đoạn chung đầu mút, kể cả đường cao của đề với cạnh bên (AO với AC): chỉ cấm chiếu chập lên nhau.
+  const gocVe: [Diem3, Diem3, Diem3][] = [];
+  for (const x of doanVe) {
+    for (const y of doanVe) {
+      const chung = [x.a, x.b].find((id) => id === y.a || id === y.b);
+      if (!chung || cungDauMut(x, y)) continue;
+      const [dinh, p] = x.a === chung ? [x.pA, x.pB] : [x.pB, x.pA];
+      const q = y.a === chung ? y.pB : y.pA;
+      const [u, v] = [vecTo(dinh, p), vecTo(dinh, q)];
+      const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (Math.hypot(...c) > 0.05 * Math.hypot(...u) * Math.hypot(...v)) (doanThem.includes(x) ? goc : gocVe).push([dinh, p, q]);
+    }
+  }
+  // Điểm dựng thêm với mọi đoạn, điểm bất kỳ với đoạn dựng thêm; bỏ cặp mà điểm thật sự nằm trên đoạn.
+  const ho: [Diem3, Diem3, Diem3][] = [];
+  for (const o of objects) {
+    const p = o.type === "point3" ? pointById.get(o.id) : undefined;
+    if (!p) continue;
+    for (const y of doanVe) {
+      if ((o.origin === "derived" || doanThem.includes(y)) && !segmentContainsBoth(y.pA, y.pB, p, p)) ho.push([p, y.pA, y.pB]);
+    }
+  }
+  // Hai nhãn số đo của đề (ở trung điểm đoạn mang nó) cũng không được chiếu trùng nhau.
+  const canhNhan = sceneContext as Scene3D | undefined;
+  const nhan = canhNhan?.events
+    ? annotationsAt(canhNhan, canhNhan.events.length - 1, DEFAULT_ANNOTATION_VIEW, null).flatMap((a) => {
+      const p = a.role === "given" && a.anchor === "segment" ? annotationAnchor(canhNhan, a) : null;
+      return p ? [rotateVec(p, qHienThi)] : [];
+    })
+    : [];
+
   return {
     diem,
     canh,
@@ -6103,6 +5891,8 @@ export function cauTrucSuPham(
       matCap,
       coKhoiCong,
       ...(matTiepDienCau.length > 0 ? { matTiepDienCau } : {}),
+      ...(doan.length > 0 ? { doanDung: { doan, goc, ho, nhan } } : {}),
+      gocVe,
     },
   };
 }
@@ -7359,94 +7149,6 @@ export interface LearnerConstructionLineageSummary {
   rawLimitation: string | null;
 }
 
-/**
- * Diễn giải nguồn gốc phép dựng cho học sinh mà không tự bịa bước dựng Euclid từ nghiệm đại số.
- */
-export function describeConstructionLineageForLearner(
-  scene: Scene3D,
-  obj: SceneObject | null | undefined,
-): LearnerConstructionLineageSummary {
-  const lineage =
-    obj?.construction_lineage
-    ?? (obj ? scene.events.find((ev) => ev.object === obj.id && ev.construction_lineage)?.construction_lineage : undefined);
-  if (!lineage) {
-    return {
-      mode: "unspecified",
-      isAlgebraic: false,
-      isEuclidean: false,
-      isVectorTranslation: false,
-      hasPedagogicalLimitation: false,
-      learnerNote: null,
-      rawLimitation: null,
-    };
-  }
-  const byId = new Map(scene.objects.map((o) => [o.id, o]));
-  const labelOf = (id: string): string => {
-    const target = byId.get(id);
-    if (!target) return id;
-    const sym = shortSym(target);
-    if (target.type === "plane3") return formatPlaneDisplayNotation(target, scene);
-    return sym || cleanLearnerText(target.label) || id;
-  };
-  if (lineage.mode === "direct_euclidean_primitive") {
-    return {
-      mode: lineage.mode,
-      isAlgebraic: false,
-      isEuclidean: true,
-      isVectorTranslation: false,
-      hasPedagogicalLimitation: false,
-      learnerNote: "Dựng trực tiếp bằng phép dựng hình học cơ bản.",
-      rawLimitation: null,
-    };
-  }
-  if (lineage.mode === "euclidean_coplanar_intersection") {
-    const l0 = labelOf(lineage.coplanar_lines[0]);
-    const l1 = labelOf(lineage.coplanar_lines[1]);
-    return {
-      mode: lineage.mode,
-      isAlgebraic: false,
-      isEuclidean: true,
-      isVectorTranslation: false,
-      hasPedagogicalLimitation: false,
-      learnerNote: l0 && l1
-        ? `Xác định giao điểm đồng phẳng của hai đường ${l0} và ${l1}.`
-        : "Xác định giao điểm của hai đường thẳng đồng phẳng.",
-      rawLimitation: null,
-    };
-  }
-  if (lineage.mode === "algebraic_line_plane_intersection") {
-    const rawLimitation = lineage.pedagogical_limitation?.trim() || null;
-    const lineLabel = labelOf(lineage.line_id);
-    const planeLabel = labelOf(lineage.plane_id);
-    const concise =
-      rawLimitation && rawLimitation.length <= 160 && !/\b[A-Za-z]+_[A-Za-z0-9_]+\b/u.test(rawLimitation)
-        ? rawLimitation
-        : `Giao điểm giữa ${lineLabel} và ${planeLabel} được xác định bằng phương trình giải tích (chưa tách đường phụ đồng phẳng).`;
-    return {
-      mode: lineage.mode,
-      isAlgebraic: true,
-      isEuclidean: false,
-      isVectorTranslation: false,
-      hasPedagogicalLimitation: Boolean(rawLimitation),
-      learnerNote: concise,
-      rawLimitation,
-    };
-  }
-  const baseLabel = labelOf(lineage.base_point_id);
-  const visLabels = lineage.visible_prerequisites.map(labelOf).filter(Boolean);
-  return {
-    mode: lineage.mode,
-    isAlgebraic: false,
-    isEuclidean: true,
-    isVectorTranslation: true,
-    hasPedagogicalLimitation: false,
-    learnerNote: visLabels.length > 0
-      ? `Xác định bằng phép tịnh tiến từ ${baseLabel} dựa trên ${visLabels.join(", ")}.`
-      : `Xác định bằng phép tịnh tiến từ ${baseLabel}.`,
-    rawLimitation: null,
-  };
-}
-
 export interface InspectedMeasuredQuantity {
   quantityKind: MeasuredQuantity["quantity_kind"] | null;
   categoryLabel: string | null;
@@ -7516,52 +7218,6 @@ export interface SceneAuxiliaryUsageClassification {
   usedInExplanationIds: string[];
   retainedSceneGivenIds: string[];
   allUnusedRetainedInScene: boolean;
-}
-
-/**
- * Phân loại metadata kiểm toán `unused_auxiliary_ids`:
- * giữ nguyên đối tượng dữ kiện có ích (như tâm `O`) trong Scene Graph, tuyệt đối không tự ẩn/xóa.
- */
-export function classifySceneAuxiliaryUsage(scene: Scene3D): SceneAuxiliaryUsageClassification {
-  const unusedIds = [...(scene.unused_auxiliary_ids ?? [])];
-  const byId = new Map(scene.objects.map((o) => [o.id, o]));
-  const unusedSet = new Set(unusedIds);
-  const usedInCalc = new Set<string>();
-  const usedInExplain = new Set<string>();
-
-  for (const o of scene.objects) {
-    if (unusedSet.has(o.id)) continue;
-    for (const d of o.computational_depends ?? o.depends ?? []) usedInCalc.add(d);
-    for (const s of o.measured_quantity?.subject_ids ?? o.annotation?.subject_ids ?? []) usedInCalc.add(s);
-    for (const vp of resolveVisualPrerequisitesOf(scene, o)) usedInExplain.add(vp);
-  }
-  for (const fs of scene.formation?.steps ?? []) {
-    for (const vid of fs.visible_ids ?? []) {
-      if (byId.has(vid)) usedInExplain.add(vid);
-    }
-    for (const vp of fs.visible_prerequisites ?? []) {
-      if (byId.has(vp)) usedInExplain.add(vp);
-    }
-  }
-  for (const ev of scene.events ?? []) {
-    if (ev.object && byId.has(ev.object)) usedInExplain.add(ev.object);
-    for (const vp of ev.visible_prerequisites ?? []) {
-      if (byId.has(vp)) usedInExplain.add(vp);
-    }
-  }
-
-  const retainedSceneGivenIds = unusedIds.filter((id) => {
-    const o = byId.get(id);
-    return Boolean(o && o.render !== "non_visual");
-  });
-
-  return {
-    unusedAuxiliaryAuditIds: unusedIds,
-    usedInCalculationIds: [...usedInCalc].filter((id) => byId.has(id)),
-    usedInExplanationIds: [...usedInExplain].filter((id) => byId.has(id)),
-    retainedSceneGivenIds,
-    allUnusedRetainedInScene: unusedIds.every((id) => byId.has(id)),
-  };
 }
 
 export function preferredPointOrderForPolygon(
@@ -8916,7 +8572,11 @@ export function resolveLineDisplaySpan(
           if (tExact && fIsZero(tExact)) coincidentEndpointId = uObj.id;
           else if (tExact && fEq(tExact, [1n, 1n])) coincidentEndpointId = vObj.id;
         }
+        // Đỉnh có sẵn tình cờ thẳng hàng (A trên CO) không kéo dài đoạn "nối CO": chỉ giao điểm, chân dựng trên chính nó.
+        const dinhCoSan = visObjs.flatMap((o) =>
+          o.type === "point3" && o.xyz && isGivenOrigin(o) && !(o.depends ?? []).includes(lineObj.id) ? [toVec3(o.xyz)] : []);
         for (const p of ptsForLine) {
+          if (dinhCoSan.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) <= tol)) continue;
           const apx = p[0] - a[0];
           const apy = p[1] - a[1];
           const apz = p[2] - a[2];
@@ -9167,8 +8827,8 @@ export function verifySceneMathematicalConsistency(
         if (depObj && depObj.authoritative === false) {
           contradictions.push({
             objectId: obj.id,
-            title: "Vi phạm ranh giới đối tượng phụ không thẩm quyền",
-            explanation: `Đối tượng chính thống ${shortSym(obj) || obj.label} không được phụ thuộc ngược vào đối tượng phụ giải thích ${shortSym(depObj) || depObj.label} (authoritative: false).`,
+            title: "Chưa thể hiển thị hình này",
+            explanation: `${shortSym(obj) || obj.label} của đề đang dựa vào ${shortSym(depObj) || depObj.label}, một đối tượng chỉ dùng để giải thích. Hãy dựng lại bài toán.`,
           });
           break;
         }
@@ -11741,10 +11401,10 @@ function exactDirectionOfLinear(
  * Fail-closed: trả về `false` nếu nguồn `UNVERIFIED` hoặc tích vô hướng khác `0`.
  */
 /** A given object reused as a perpendicular witness keeps its structural style until `perpendicular_witness.min_step`,
- * the step that establishes the relation — one gate for the policy and the renderer's stroke colour (the ⊥ mark reads
- * the same `min_step`). `step` undefined = no step context. */
+ * the step that establishes the relation, or `goal_step`, the step that reads the asked distance off it — one gate for
+ * the policy and the renderer's stroke colour (the ⊥ mark reads `min_step`). `step` undefined = no step context. */
 export function isPerpendicularWitnessRoleGated(o: SceneObject, step: number | undefined): boolean {
-  const minStep = o.perpendicular_witness?.min_step;
+  const minStep = o.perpendicular_witness?.goal_step ?? o.perpendicular_witness?.min_step;
   return typeof minStep === "number" && step !== undefined && step < minStep && isGivenOrigin(o);
 }
 
@@ -11877,8 +11537,10 @@ export function isCertifiedPerpendicularLinearObject(
 export function isStudiedSpatialLineOrSegment(
   scene: Pick<Scene3D, "objects" | "chart_metric">,
   o: SceneObject,
-  /** Objects drawn at the current step. When given, a line studied only through ANOTHER object (a matching target line, a witness carrier) waits until that object is on screen; goal quantities count from the start. */
+  /** Objects drawn at the current step. When given, a line studied only through ANOTHER object (a matching target line, a witness carrier) waits until that object is on screen; goal quantities count from the start, except for a given edge of an angle. */
   visibleAtStep?: readonly SceneObject[],
+  /** The current step: a quantity is never drawn, so its own lifecycle says whether the angle has been reached. */
+  step?: number,
 ): boolean {
   if (o.type !== "line3" && o.type !== "segment3") return false;
   if (hasUncertifiedObjectSource(o)) return false;
@@ -11900,6 +11562,18 @@ export function isStudiedSpatialLineOrSegment(
       }
     }
   }
+  const givenEdge = o.type === "segment3" && isGivenOrigin(o);
+  const exactById = new Map(exactSceneOriginOf(scene).objects.map((x) => [x.id, x]));
+  const own = givenEdge ? exactDirectionOfLinear(o, exactById) : null;
+  /** `id` is this line in the goal `q`. A given edge stays an edge until `q` is on screen; from then on it also stands for
+   *  its line in the question, which a construction may never draw or may have put away by then. */
+  const isAskedIn = (q: SceneObject, id: string): boolean => {
+    if (!givenEdge || step === undefined) return matchingLineIds.has(id);
+    const active = isObjectActiveAtStepByContract(scene as Scene3D, q, step);
+    if (active === false || matchingLineIds.has(id)) return active !== false;
+    const line = active && byId.get(id)?.type === "line3" ? exactDirectionOfLinear(byId.get(id)!, exactById) : null;
+    return Boolean(own && line && vIsZero(vCross(own.dir, line.dir)) && pointLiesOnExactLinear(own.origin, line));
+  };
 
   // 1) Hai đường chéo nhau có nhân chứng đoạn vuông góc chung hoặc đại lượng khoảng cách giữa hai đường
   for (const cand of scene.objects) {
@@ -11912,11 +11586,14 @@ export function isStudiedSpatialLineOrSegment(
     }
     if (cand.type === "quantity" && !hasUncertifiedObjectSource(cand)) {
       const qDeps = [...new Set([...(cand.depends ?? []), ...(cand.annotation?.subject_ids ?? [])])];
-      const lineDeps = qDeps.map((id) => byId.get(id)).filter((d): d is SceneObject => Boolean(d && d.type === "line3"));
+      // Lines of the question that already are edges of the solid are measured on those edges, without a `line3` of their own.
+      const betweenLines = /^distance_(sq_)?((two|skew|parallel)_)?lines$/.test(String(cand.annotation?.goal_kind ?? ""));
+      const lineDeps = qDeps.map((id) => byId.get(id)).filter((d): d is SceneObject =>
+        Boolean(d && (d.type === "line3" || (betweenLines && d.type === "segment3" && isGivenOrigin(d)))));
       if (
         cand.annotation?.kind === "distance"
         && lineDeps.length >= 2
-        && lineDeps.some((ld) => matchingLineIds.has(ld.id))
+        && lineDeps.some((ld) => isAskedIn(cand, ld.id))
       ) {
         return true;
       }
@@ -11927,7 +11604,7 @@ export function isStudiedSpatialLineOrSegment(
         cand.annotation?.kind === "angle"
         && !planePlaneAngle
         && cand.value !== "0"
-        && qDeps.some((id) => matchingLineIds.has(id))
+        && qDeps.some((id) => isAskedIn(cand, id))
       ) {
         return true;
       }
@@ -12041,8 +11718,13 @@ export function resolveCertifiedRightAngleMarkers(
   const hasVisibleLinearCarrier = (linObj: SceneObject): boolean => {
     if (visSet.has(linObj.id)) return true;
     const p = endpointPairOfLinear(linObj, byId);
-    if (!p) return false;
-    return visiblePointPairs.some((vp) => sameUnorderedPair(vp, p));
+    if (p) return visiblePointPairs.some((vp) => sameUnorderedPair(vp, p));
+    // A line that names no two points (an edge of the solid stands for it) is carried by any drawn stroke lying on it.
+    const lin = exactDirectionOfLinear(linObj, exactById);
+    return lin !== null && visiblePointPairs.some((vp) => vp.every((id) => {
+      const xyz = exactById.get(id)?.xyz;
+      return Boolean(xyz && pointLiesOnExactLinear(parseFracVec3(xyz), lin));
+    }));
   };
 
   const out: CertifiedRightAngleMarkerSpec[] = [];
@@ -13676,6 +13358,8 @@ function buildPedagogicalNarrationForRange(
               ? `${sym} là hình chiếu vuông góc của ${shortSym(fromObj)} lên ${onName}.`
               : coincPt
             ? `Chân vuông góc${isCompactPointSym(sym) ? ` ${sym}` : ""} trùng ${shortSym(coincPt)} (${shortSym(fromObj)}${shortSym(coincPt)} ⊥ ${onName}); khoảng cách từ ${shortSym(fromObj)} đến ${onName} được biểu diễn bởi đoạn ${shortSym(fromObj)}${shortSym(coincPt)}`
+            : !isCompactPointSym(sym)
+              ? `Kẻ đoạn vuông góc từ ${shortSym(fromObj)} đến ${onName}; độ dài đoạn ấy là khoảng cách từ ${shortSym(fromObj)} đến ${onName}`
             : hasPerpSegVisibleNow
               ? `Kẻ ${shortSym(fromObj)}${sym} ⊥ ${onName} tại chân vuông góc ${sym}; đoạn vuông góc ${shortSym(fromObj)}${sym} biểu diễn khoảng cách từ ${shortSym(fromObj)} đến ${onName}`
               : `Điểm ${sym} thuộc ${onName} sao cho đường thẳng qua ${shortSym(fromObj)} và ${sym} vuông góc với ${onName}`;
@@ -17937,10 +17621,13 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
     };
   };
 
+  // While a point is dragged the quantity has no annotation (its value is gone): the recomputed witness is on the object.
+  const quantityWitness = (o: SceneObject) => (o.annotation ? o.annotation.witness : o.perpendicular_witness);
+
   // ── 3. Đoạn vuông góc chung của hai đường thẳng chéo nhau (`common_perpendicular`) ────
   const commonPerpQuantities = curScene.objects.filter((o) => {
     if (isSubEntity(o.id) || o.type !== "quantity") return false;
-    const w = o.annotation?.witness;
+    const w = quantityWitness(o);
     return w?.relation === "common_perpendicular";
   });
   for (const q of commonPerpQuantities) {
@@ -17948,8 +17635,8 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
     const exactMap = new Map(exactRef.objects.map((o) => [o.id, o]));
     const curMap = new Map(curScene.objects.map((o) => [o.id, o]));
     const exactQ = exactMap.get(q.id) ?? q;
-    const wEx = exactQ.annotation?.witness;
-    const wDisp = q.annotation?.witness;
+    const wEx = quantityWitness(exactQ);
+    const wDisp = quantityWitness(q);
     if (
       !wEx?.foot
       || !wEx.on
@@ -18137,16 +17824,16 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
   // ── 4. Khoảng cách từ điểm đến mặt phẳng / đường thẳng có witness kiểm chứng ─────────
   const pointDistQuantities = curScene.objects.filter((o) => {
     if (isSubEntity(o.id) || o.type !== "quantity") return false;
-    const w = o.annotation?.witness;
-    return o.annotation?.kind === "distance" && Boolean(w && w.relation !== "common_perpendicular");
+    const w = quantityWitness(o);
+    return (!o.annotation || o.annotation.kind === "distance") && Boolean(w && w.relation !== "common_perpendicular");
   });
   for (const q of pointDistQuantities) {
     if (curScene.objects.some((o) => o.id === `${q.id}__perp_seg`)) continue;
     const exactMap = new Map(exactRef.objects.map((o) => [o.id, o]));
     const curMap = new Map(curScene.objects.map((o) => [o.id, o]));
     const exactQ = exactMap.get(q.id) ?? q;
-    const wEx = exactQ.annotation?.witness;
-    const wDisp = q.annotation?.witness;
+    const wEx = quantityWitness(exactQ);
+    const wDisp = quantityWitness(q);
     if (!wEx?.from || !wEx.foot || !wEx.on || !wEx.marker?.u || !wEx.marker?.v || !wDisp?.foot) continue;
 
     const evIdx = curScene.events.findIndex((ev) => ev.action === "MEASURE" && ev.object === q.id);
@@ -18697,13 +18384,14 @@ export function buildPedagogicalConstructionPlan(
   const normIdSet = new Set(normObjs.map((o) => o.id));
   const hasStaleFormation = !isDynamicPlannerScene(rawScene) && Boolean(
     rawScene.formation
-    && rawScene.events.some(
-      (ev, k) =>
-        ev.action === "CREATE"
-        && typeof ev.object === "string"
-        && normIdSet.has(ev.object)
-        && !(rawScene.formation!.steps[k]?.visible_ids ?? []).includes(ev.object),
-    ),
+    && (rawScene.formation.steps.length > rawScene.events.length
+      || rawScene.events.some(
+        (ev, k) =>
+          ev.action === "CREATE"
+          && typeof ev.object === "string"
+          && normIdSet.has(ev.object)
+          && !(rawScene.formation!.steps[k]?.visible_ids ?? []).includes(ev.object),
+      )),
   );
   const cleanInput: Scene3D = hadSubEntities || didNormalizeCurvedApex || hasStaleFormation
     ? {
@@ -18731,7 +18419,7 @@ export function buildPedagogicalConstructionPlan(
     );
   }
 
-  if (isDynamicPlannerScene(cleanInput) && (cleanInput.formation?.steps?.length ?? 0) >= 2) {
+  if (isDynamicPlannerScene(cleanInput) && (cleanInput.formation?.steps?.length ?? 0) >= 1) {
     const dynPlan = buildDynamicPresentationPlan(cleanInput, rawScene);
     targetCache.set(rawScene, { plan: dynPlan, hybrid: currentHybrid, sig: rawSig });
     if (cleanInput !== rawScene) {
@@ -22311,15 +21999,15 @@ function resolveStudentObjectPresentationCore(
         });
       }
       const onObj = pw.on ? byId.get(pw.on) : undefined;
+      const isPlaneTarget = onObj?.type === "plane3" || onObj?.type === "polygon3";
       const onSym = onObj
         ? (onObj.type === "plane3"
             ? formatPlaneDisplayNotation(onObj, rawScene)
-            : (onObj.notation ? (onObj.notation.startsWith("(") ? onObj.notation : `(${onObj.notation})`) : shortSym(onObj)))
+            : onObj.type === "polygon3"
+              ? (onObj.notation ? (onObj.notation.startsWith("(") ? onObj.notation : `(${onObj.notation})`) : shortSym(onObj))
+              : (onObj.notation || shortSym(onObj)))
         : "đối tượng đích";
-      const targetPhrase =
-        onObj?.type === "plane3" || onObj?.type === "polygon3"
-          ? `mặt phẳng ${onSym}`
-          : onSym;
+      const targetPhrase = isPlaneTarget ? `mặt phẳng ${onSym}` : onSym;
       return finalizeStudentObjectPresentation({
         title: `Đoạn vuông góc ${sym}`,
         role: "Đoạn vuông góc",
@@ -26411,85 +26099,6 @@ export interface PlaneConceptualSeparation {
   }>;
 }
 
-/**
- * Tách bạch rõ ràng:
- * A. Mặt phẳng toán học vô hạn (`point`, `unitNormal`) — thẩm quyền duy nhất cho liên thuộc & giao.
- * B. Mảnh hiển thị giới hạn hữu hạn (`visualPatch`) — chỉ mang tính trực quan trên canvas.
- * C. Thiết diện thực (`sections`) — đa giác/đường tròn/elip giao với khối trên mặt phẳng đó.
- */
-export function describePlaneConceptualSeparation(
-  scene: Pick<Scene3D, "objects"> & Partial<Pick<Scene3D, "events">>,
-  planeObj: SceneObject,
-  visibleObjects: readonly SceneObject[],
-  opts?: { completedPolySectionActive?: boolean; auxiliaryShown?: boolean; directlySelected?: boolean },
-): PlaneConceptualSeparation {
-  const decision = resolveAdaptivePlaneVisualization(scene, planeObj, visibleObjects, opts);
-  let mathematicalPlane: PlaneConceptualSeparation["mathematicalPlane"] = null;
-  if (planeObj.type === "plane3" && planeObj.point && planeObj.normal) {
-    const pt = toVec3(planeObj.point);
-    const nr = toVec3(planeObj.normal);
-    const len = Math.hypot(nr[0], nr[1], nr[2]);
-    if (pt.every(Number.isFinite) && len > 1e-12 && Number.isFinite(len)) {
-      mathematicalPlane = {
-        point: pt,
-        unitNormal: [nr[0] / len, nr[1] / len, nr[2] / len],
-        isInfiniteAuthority: true,
-      };
-    }
-  }
-
-  const allPts = diemHuuHan([...(visibleObjects.length > 0 ? visibleObjects : scene.objects)]);
-  const diam = Math.max(duongKinhCanh(allPts), 1e-6);
-  const epsPlane = Math.max(1e-7, diam * 1e-4);
-
-  const sections: PlaneConceptualSeparation["sections"] = [];
-  for (const obj of scene.objects) {
-    const isSec =
-      obj.type === "section"
-      || (obj.type === "polygon3" && vaiTroMien(obj) === "section" && !isCoordinatePlaneInterceptPolygon(scene, obj))
-      || obj.type === "circle3"
-      || obj.type === "ellipse3";
-    if (!isSec || !(obj.depends ?? []).includes(planeObj.id)) continue;
-    const rawVerts = (obj.polygon ?? obj.vertices ?? []).map((v) => {
-      try {
-        const out = toVec3(v);
-        return out.every(Number.isFinite) ? out : null;
-      } catch {
-        return null;
-      }
-    }).filter((v): v is Vec3 => v !== null);
-    let onInfinitePlane = Boolean(mathematicalPlane);
-    if (mathematicalPlane && rawVerts.length > 0) {
-      const { point: p0, unitNormal: nHat } = mathematicalPlane;
-      for (const v of rawVerts) {
-        const d = Math.abs((v[0] - p0[0]) * nHat[0] + (v[1] - p0[1]) * nHat[1] + (v[2] - p0[2]) * nHat[2]);
-        if (d > epsPlane) {
-          onInfinitePlane = false;
-          break;
-        }
-      }
-    }
-    sections.push({
-      sectionId: obj.id,
-      vertices: rawVerts,
-      vertexCount: rawVerts.length,
-      onInfinitePlane,
-    });
-  }
-
-  return {
-    planeId: planeObj.id,
-    mathematicalPlane,
-    visualPatch: {
-      mode: decision.mode,
-      reason: decision.reason,
-      suppressed: decision.suppressPlaneSurface,
-      vertices: decision.patchVertices,
-    },
-    sections,
-  };
-}
-
 export type VerifiedStudentRelationKind =
   | "point_on_line"
   | "point_on_plane"
@@ -26520,999 +26129,8 @@ export interface VerifiedObjectRelationSummary {
   summaryMessage: string;
 }
 
-const RELATION_KIND_ORDER: Record<VerifiedStudentRelationKind, number> = {
-  tangency: 0,
-  perpendicular: 1,
-  parallel: 2,
-  intersection_point: 3,
-  intersection_line: 4,
-  intersection: 5,
-  section_membership: 6,
-  point_on_line: 7,
-  point_on_plane: 8,
-  containment: 9,
-  dependency: 10,
-};
 
-const RELATION_KIND_LABEL: Record<VerifiedStudentRelationKind, string> = {
-  point_on_line: "Thuộc đường",
-  point_on_plane: "Thuộc mặt phẳng",
-  parallel: "Song song",
-  perpendicular: "Vuông góc",
-  intersection_point: "Giao điểm",
-  intersection_line: "Giao tuyến",
-  intersection: "Giao",
-  tangency: "Tiếp xúc",
-  section_membership: "Thiết diện",
-  containment: "Nằm trong / Chứa",
-  dependency: "Quan hệ phụ thuộc dựng hình",
-};
 
-function safeVec3FromObject(v?: ExactVec3 | null): Vec3 | null {
-  if (!v || v.length !== 3) return null;
-  try {
-    const out = toVec3(v);
-    return out.every(Number.isFinite) ? out : null;
-  } catch {
-    return null;
-  }
-}
-
-export const DEFAULT_VISIBLE_RELATION_LIMIT = 4;
-
-/**
- * Bộ chọn quan hệ toán học đã được Backend / SemanticConstructionContract xác minh,
- * lọc nghiêm ngặt theo bước dựng hiện tại `step` và hai chiều theo `objectId`.
- * Không sử dụng phép chiếu 2D, không tự giải hình, không bịa quan hệ.
- */
-export function resolveVerifiedObjectRelations(
-  rawScene: Scene3D | null | undefined,
-  objectId: string | null | undefined,
-  step?: number,
-): VerifiedObjectRelationSummary {
-  if (!rawScene || !objectId) {
-    return {
-      objectId: objectId ?? "",
-      objectLabel: "",
-      hasVerifiedRelations: false,
-      relatedIds: [],
-      relations: [],
-      summaryMessage: "Chưa có dữ liệu quan hệ đã xác minh cho đối tượng này",
-    };
-  }
-
-  const k = clampStep(rawScene, step ?? Math.max(0, rawScene.events.length - 1));
-  const presentIds = entitiesPresentAt(rawScene, k, objectsAt);
-  const contract = getSemanticConstructionContract(rawScene);
-  const exactOrigin = exactSceneOriginOf(rawScene);
-  const exactById = new Map<string, SceneObject>(exactOrigin.objects.map((o) => [o.id, o]));
-  const byId = new Map<string, SceneObject>(rawScene.objects.map((o) => [o.id, o]));
-  const subject = byId.get(objectId) ?? exactById.get(objectId);
-
-  const isEligibleTarget = (o: SceneObject | undefined): o is SceneObject => {
-    if (!o) return false;
-    if (!presentIds.has(o.id)) return false;
-    if (o.type === "quantity" || o.render === "non_visual" || o.render === "readout") return false;
-    if (o.display_role === "measurement" || o.display_role === "non_visual" || o.display_role === "hit_proxy" || o.display_role === "presentation_reference") {
-      return false;
-    }
-    if (contract.objectsById.get(o.id)?.informationCategory === "INTERNAL_MATH_RESULT") return false;
-    return true;
-  };
-
-  const visibleObjects = rawScene.objects.filter((o) => isEligibleTarget(o));
-
-  const displayNameOf = (o: SceneObject | undefined, fallbackId?: string): string => {
-    if (!o) return fallbackId ?? "";
-    if (o.type === "plane3") {
-      const plNot = formatPlaneDisplayNotation(o, rawScene);
-      return /^(?:qua|tiếp\s+diện|trung\s+trực|vuông\s+góc)\b/iu.test(plNot) ? `mặt phẳng ${plNot}` : plNot;
-    }
-    if (o.type === "circle3") return formatCanonicalCircleDesignation(rawScene, o, visibleObjects);
-    if (o.type === "section") {
-      const secCanon = resolveCanonicalSectionDesignation(rawScene, o);
-      if (secCanon?.compactLabel) return secCanon.compactLabel;
-    }
-    const sym = shortSym(o, rawScene);
-    if (sym) return replaceRawSceneIdTokens(sym, rawScene);
-    if (isSubEntity(o.id)) {
-      const pts = (o.depends ?? [])
-        .map((id) => byId.get(id))
-        .filter((p): p is SceneObject => Boolean(p && p.type === "point3"))
-        .map((p) => shortSym(p))
-        .filter(Boolean);
-      if (o.type === "edge" && pts.length === 2) return pts.join("");
-      if (o.type === "face" && pts.length >= 3) return `(${pts.join("")})`;
-    }
-    const rawText = cleanLearnerText(o.reference || o.label || o.id);
-    return replaceRawSceneIdTokens(rawText, rawScene) || o.id;
-  };
-
-  const subjectLabel = displayNameOf(subject, objectId);
-  if (!subject || !presentIds.has(subject.id)) {
-    return {
-      objectId,
-      objectLabel: subjectLabel,
-      hasVerifiedRelations: false,
-      relatedIds: [],
-      relations: [],
-      summaryMessage: "Chưa có dữ liệu quan hệ đã xác minh cho đối tượng này",
-    };
-  }
-
-  const allPts = diemHuuHan([...exactOrigin.objects]);
-  const sceneScale = Math.max(duongKinhCanh(allPts), 1e-6);
-  const distTol = Math.max(1e-7, sceneScale * 1e-4);
-
-  const canonicalizeTargetId = (id: string): string => {
-    if (!isSubEntity(id)) return id;
-    const sub = byId.get(id);
-    if (sub?.type === "point3") {
-      const pv = safeVec3FromObject((exactById.get(id) ?? sub).xyz);
-      if (pv) {
-        const match = visibleObjects.find((cand) => {
-          if (isSubEntity(cand.id) || cand.type !== "point3") return false;
-          const cv = safeVec3FromObject((exactById.get(cand.id) ?? cand).xyz);
-          return Boolean(cv && Math.hypot(cv[0] - pv[0], cv[1] - pv[1], cv[2] - pv[2]) <= distTol);
-        });
-        if (match) return match.id;
-      }
-    }
-    return id;
-  };
-
-  const stepFocusIds = new Set<string>();
-  const stepSnap = rawScene.formation?.steps[k];
-  if (stepSnap) {
-    for (const fid of stepSnap.focus_ids ?? []) stepFocusIds.add(canonicalizeTargetId(fid));
-  }
-  const prevPresentIds = k > 0 ? entitiesPresentAt(rawScene, k - 1, objectsAt) : null;
-  if (prevPresentIds) {
-    for (const id of presentIds) {
-      if (!prevPresentIds.has(id)) stepFocusIds.add(canonicalizeTargetId(id));
-    }
-  }
-  const stepEvent = rawScene.events.find((x) => x.step_index === k);
-  const stepEventDepends = new Set<string>();
-  if (stepEvent) {
-    if (stepEvent.object) stepFocusIds.add(canonicalizeTargetId(stepEvent.object));
-    for (const oid of stepEvent.objects ?? []) stepFocusIds.add(canonicalizeTargetId(oid));
-    for (const did of stepEvent.depends ?? []) stepEventDepends.add(canonicalizeTargetId(did));
-  }
-
-  const basicSolidElementIds = new Set<string>();
-  for (const o of visibleObjects) {
-    if (o.type === "solid" || o.type === "curved_solid") {
-      basicSolidElementIds.add(o.id);
-      for (const vid of o.vertex_ids ?? []) basicSolidElementIds.add(canonicalizeTargetId(vid));
-    } else if (isSubEntity(o.id) || Boolean(o.parent ?? parentSolidOf(o.id))) {
-      basicSolidElementIds.add(o.id);
-    }
-  }
-
-  const collected: VerifiedStudentRelationItem[] = [];
-  const seenKeys = new Set<string>();
-  const byStmtKey = new Map<string, VerifiedStudentRelationItem>();
-  const addRel = (kind: VerifiedStudentRelationKind, rawTargets: readonly string[], statement: string, symbol?: string) => {
-    const targetIds = [
-      ...new Set(
-        rawTargets
-          .map(canonicalizeTargetId)
-          .filter((tid) => tid && tid !== subject.id && isEligibleTarget(byId.get(tid))),
-      ),
-    ];
-    if (targetIds.length === 0) return;
-    const rawCleanStmt = replaceRawSceneIdTokens(cleanLearnerText(statement), rawScene);
-    const cleanStmt = /^mặt phẳng\b/u.test(rawCleanStmt) ? `M${rawCleanStmt.slice(1)}` : rawCleanStmt;
-    const binSelfMatch = cleanStmt.match(/^(.+?)\s+(?:⊥|∥|tiếp xúc|∈|⊂|=)\s+(.+)$/u);
-    if (binSelfMatch && binSelfMatch[1]!.trim().toLowerCase() === binSelfMatch[2]!.trim().toLowerCase()) {
-      return;
-    }
-    const normStmt = cleanStmt.replace(/[()]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-    const existing = byStmtKey.get(normStmt);
-    if (existing) {
-      existing.targetIds = [...new Set([...existing.targetIds, ...targetIds])];
-      if (RELATION_KIND_ORDER[kind] < RELATION_KIND_ORDER[existing.kind]) {
-        existing.kind = kind;
-        existing.kindLabel = RELATION_KIND_LABEL[kind];
-        if (symbol !== undefined) existing.symbol = symbol;
-      }
-      return;
-    }
-    const key = `${kind}:${[...targetIds].sort().join(",")}`;
-    if (seenKeys.has(key)) return;
-    seenKeys.add(key);
-    const item: VerifiedStudentRelationItem = {
-      kind,
-      kindLabel: RELATION_KIND_LABEL[kind],
-      targetIds,
-      statement: cleanStmt,
-      symbol,
-    };
-    byStmtKey.set(normStmt, item);
-    collected.push(item);
-  };
-
-  const sExact = exactById.get(subject.id) ?? subject;
-  const subjName = subjectLabel;
-
-  // 1. Quan hệ từ hợp đồng SemanticConstructionContract (cả hai chiều: subject -> other và other -> subject)
-  const isLineLikeType = (t: SceneObject["type"] | undefined): boolean =>
-    t === "line3" || t === "segment3" || t === "edge";
-  const isPlaneLikeType = (t: SceneObject["type"] | undefined): boolean =>
-    t === "plane3" || t === "polygon3" || t === "section" || t === "face";
-
-  for (const [ownerId, ownerSpec] of contract.objectsById.entries()) {
-    const ownerObj = byId.get(ownerId);
-    if (!isEligibleTarget(ownerObj)) continue;
-    const ownerName = displayNameOf(ownerObj);
-
-    for (const rel of ownerSpec.verifiedRelations) {
-      if (!rel.exactVerified) continue;
-      const validTargets = rel.targetIds
-        .map(canonicalizeTargetId)
-        .filter((tid, idx, arr) => tid !== ownerId && arr.indexOf(tid) === idx && isEligibleTarget(byId.get(tid)));
-      if (validTargets.length === 0) continue;
-      const involvesSubject = ownerId === subject.id || validTargets.includes(subject.id);
-      if (!involvesSubject) continue;
-
-      if (rel.kind === "common_perpendicular") {
-        if (ownerId === subject.id) {
-          for (const tid of validTargets) {
-            const tObj = byId.get(tid);
-            if (tObj && tObj.type !== "point3" && tObj.id !== subject.id) {
-              addRel("perpendicular", [tObj.id], `${subjName} ⊥ ${displayNameOf(tObj)}`, "⊥");
-            }
-          }
-        } else if (validTargets.includes(subject.id) && subject.type !== "point3") {
-          addRel("perpendicular", [ownerObj.id], `${ownerName} ⊥ ${subjName}`, "⊥");
-        }
-      } else if (rel.kind === "line_perp_plane") {
-        if (isLineLikeType(ownerObj.type)) {
-          const targetObjs = validTargets.map((id) => byId.get(id)).filter((o): o is SceneObject => Boolean(o));
-          const planeObj = targetObjs.find((o) => isPlaneLikeType(o.type));
-          const footObj = targetObjs.find((o) => o.type === "point3");
-          if (ownerId === subject.id) {
-            if (planeObj && planeObj.id !== subject.id) {
-              addRel("perpendicular", [planeObj.id], `${subjName} ⊥ ${displayNameOf(planeObj)}`, "⊥");
-            }
-            if (footObj && planeObj) {
-              addRel("point_on_plane", [planeObj.id, footObj.id], `${displayNameOf(footObj)} là hình chiếu vuông góc trên ${displayNameOf(planeObj)}`, "∈");
-            }
-          } else if (planeObj?.id === subject.id) {
-            addRel("perpendicular", [ownerObj.id], `${ownerName} ⊥ ${subjName}`, "⊥");
-            if (footObj && footObj.id !== subject.id) {
-              addRel("point_on_plane", [footObj.id], `${displayNameOf(footObj)} ∈ ${subjName}`, "∈");
-            }
-          } else if (footObj?.id === subject.id && planeObj) {
-            addRel("point_on_plane", [planeObj.id], `${subjName} là hình chiếu vuông góc trên ${displayNameOf(planeObj)}`, "∈");
-            addRel("perpendicular", [ownerObj.id, planeObj.id], `${ownerName} ⊥ ${displayNameOf(planeObj)}`, "⊥");
-          }
-        } else if (ownerObj.type === "plane3") {
-          if (ownerId === subject.id) {
-            for (const tid of validTargets) {
-              const lObj = byId.get(tid);
-              if (lObj && isLineLikeType(lObj.type) && lObj.id !== subject.id) {
-                addRel("perpendicular", [lObj.id], `${displayNameOf(lObj)} ⊥ ${subjName}`, "⊥");
-              }
-            }
-          } else if (validTargets.includes(subject.id) && isLineLikeType(subject.type)) {
-            addRel("perpendicular", [ownerObj.id], `${subjName} ⊥ ${ownerName}`, "⊥");
-          }
-        }
-      } else if (rel.kind === "line_perp_line") {
-        if (isLineLikeType(ownerObj.type)) {
-          const linePeers = validTargets
-            .map((id) => byId.get(id))
-            .filter((o): o is SceneObject => Boolean(o && isLineLikeType(o.type) && o.id !== ownerObj.id));
-          if (ownerId === subject.id) {
-            for (const lp of linePeers) {
-              addRel("perpendicular", [lp.id], `${subjName} ⊥ ${displayNameOf(lp)}`, "⊥");
-            }
-          } else if (linePeers.some((lp) => lp.id === subject.id)) {
-            addRel("perpendicular", [ownerObj.id], `${ownerName} ⊥ ${subjName}`, "⊥");
-          }
-        }
-      } else if (rel.kind === "parallel") {
-        if (ownerId === subject.id) {
-          for (const tid of validTargets) {
-            const tObj = byId.get(tid);
-            if (tObj && tObj.id !== subject.id) {
-              addRel("parallel", [tObj.id], `${subjName} ∥ ${displayNameOf(tObj)}`, "∥");
-            }
-          }
-        } else if (validTargets.includes(subject.id)) {
-          addRel("parallel", [ownerObj.id], `${subjName} ∥ ${ownerName}`, "∥");
-        }
-      } else if (rel.kind === "tangent_sphere_plane") {
-        const candidates = [ownerObj, ...validTargets.map((id) => byId.get(id))].filter((o): o is SceneObject => Boolean(o));
-        const ballObj = candidates.find((o) => o.type === "curved_solid");
-        const planeObj = candidates.find((o) => o.type === "plane3");
-        if (ballObj && planeObj && ballObj.id !== planeObj.id) {
-          const plTitle = /^mặt\s+phẳng\b/iu.test(displayNameOf(planeObj))
-            ? displayNameOf(planeObj)
-            : `Mặt phẳng ${displayNameOf(planeObj)}`;
-          if (subject.id === planeObj.id) {
-            addRel("tangency", [ballObj.id], `${plTitle} tiếp xúc ${displayNameOf(ballObj)}`);
-          } else if (subject.id === ballObj.id) {
-            addRel("tangency", [planeObj.id], `${subjName} tiếp xúc ${displayNameOf(planeObj)}`);
-          } else if (ownerId === subject.id) {
-            addRel("tangency", [planeObj.id, ballObj.id], `${plTitle} tiếp xúc ${displayNameOf(ballObj)}`);
-          }
-        }
-      } else if (rel.kind === "secant_sphere_plane") {
-        if (ownerObj.type === "circle3") {
-          const carriers = validTargets.map((id) => byId.get(id)).filter((o): o is SceneObject => isEligibleTarget(o));
-          if (carriers.length >= 2) {
-            const carrierText = carriers.map((c) => displayNameOf(c)).join(" và ");
-            if (ownerId === subject.id) {
-              addRel("intersection", carriers.map((c) => c.id), `${subjName} là giao của ${carrierText}`, "∩");
-            } else if (carriers.some((c) => c.id === subject.id)) {
-              const otherCarrierIds = carriers.filter((c) => c.id !== subject.id).map((c) => c.id);
-              addRel("intersection", [ownerObj.id, ...otherCarrierIds], `${ownerName} là giao của ${carrierText}`, "∩");
-            }
-          }
-        } else if (ownerObj.type === "plane3") {
-          if (ownerId === subject.id) {
-            for (const tid of validTargets) {
-              const bObj = byId.get(tid);
-              if (bObj && bObj.id !== subject.id) {
-                addRel("intersection", [bObj.id], `${subjName} cắt ${displayNameOf(bObj)}`, "∩");
-              }
-            }
-          } else if (validTargets.includes(subject.id)) {
-            addRel("intersection", [ownerObj.id], `${ownerName} cắt ${subjName}`, "∩");
-          }
-        }
-      } else if (rel.kind === "incidence") {
-        const peers =
-          ownerId === subject.id
-            ? validTargets.map((id) => byId.get(id)).filter((o): o is SceneObject => isEligibleTarget(o) && o.id !== subject.id)
-            : (validTargets.includes(subject.id) && ownerObj.id !== subject.id ? [ownerObj] : []);
-        for (const otherObj of peers) {
-          if (subject.type === "point3" && isLineLikeType(otherObj.type)) {
-            addRel("point_on_line", [otherObj.id], `${subjName} ∈ ${displayNameOf(otherObj)}`, "∈");
-          } else if (isLineLikeType(subject.type) && otherObj.type === "point3") {
-            addRel("point_on_line", [otherObj.id], `${displayNameOf(otherObj)} ∈ ${subjName}`, "∈");
-          } else if (subject.type === "point3" && isPlaneLikeType(otherObj.type)) {
-            addRel("point_on_plane", [otherObj.id], `${subjName} ∈ ${displayNameOf(otherObj)}`, "∈");
-          } else if (isPlaneLikeType(subject.type) && otherObj.type === "point3") {
-            addRel("point_on_plane", [otherObj.id], `${displayNameOf(otherObj)} ∈ ${subjName}`, "∈");
-          } else if (subject.type === "point3" && otherObj.type === "curved_solid") {
-            addRel("containment", [otherObj.id], `${subjName} ∈ ${displayNameOf(otherObj)}`, "∈");
-          } else if (subject.type === "curved_solid" && otherObj.type === "point3") {
-            addRel("containment", [otherObj.id], `${displayNameOf(otherObj)} ∈ ${subjName}`, "∈");
-          } else {
-            addRel("containment", [otherObj.id], `${subjName} liên thuộc với ${displayNameOf(otherObj)}`);
-          }
-        }
-      }
-    }
-  }
-
-  // 2. Nhân chứng vuông góc trực tiếp & chứng nhận measured_quantity (không tự suy diễn từ giá trị "0")
-  for (const cand of visibleObjects) {
-    for (const w of [cand.perpendicular_witness, cand.annotation?.witness, cand.annotation?.witness?.second]) {
-      if (!w) continue;
-      const wFrom = "from" in w && typeof w.from === "string" ? w.from : undefined;
-      const onObj = w.on ? byId.get(w.on) : undefined;
-      const footObj = w.foot_id ? byId.get(w.foot_id) : undefined;
-      if (cand.id === subject.id) {
-        if (onObj && isEligibleTarget(onObj)) {
-          addRel("perpendicular", [onObj.id], `${subjName} ⊥ ${displayNameOf(onObj)}`, "⊥");
-        }
-        if (footObj && isEligibleTarget(footObj) && onObj && isEligibleTarget(onObj)) {
-          addRel("point_on_plane", [footObj.id, onObj.id], `${displayNameOf(footObj)} là hình chiếu vuông góc trên ${displayNameOf(onObj)}`, "∈");
-        }
-      } else if (onObj?.id === subject.id) {
-        addRel("perpendicular", [cand.id], `${displayNameOf(cand)} ⊥ ${subjName}`, "⊥");
-        if (footObj && isEligibleTarget(footObj)) {
-          addRel(
-            subject.type === "plane3" ? "point_on_plane" : "point_on_line",
-            [footObj.id],
-            `${displayNameOf(footObj)} ∈ ${subjName}`,
-            "∈",
-          );
-        }
-      } else if (footObj?.id === subject.id || wFrom === subject.id) {
-        if (onObj && isEligibleTarget(onObj)) {
-          if (footObj?.id === subject.id) {
-            addRel(
-              onObj.type === "plane3" || onObj.type === "polygon3" ? "point_on_plane" : "point_on_line",
-              [onObj.id],
-              `${subjName} là hình chiếu vuông góc trên ${displayNameOf(onObj)}`,
-              "∈",
-            );
-          }
-          addRel("perpendicular", [cand.id, onObj.id], `${displayNameOf(cand)} ⊥ ${displayNameOf(onObj)}`, "⊥");
-        }
-      }
-    }
-  }
-
-  for (const qObj of rawScene.objects) {
-    if (!presentIds.has(qObj.id)) continue;
-    if (resolveCertifiedMeasuredRelation(qObj) !== "perpendicular_lines") continue;
-    const mqInfo = inspectMeasuredQuantityContract(rawScene, qObj);
-    if (!mqInfo || !mqInfo.isCertifiedPerpendicular) continue;
-    const mqTargets = mqInfo.subjectIds
-      .map(canonicalizeTargetId)
-      .map((id) => byId.get(id))
-      .filter((o): o is SceneObject => isEligibleTarget(o));
-    if (mqTargets.length >= 2) {
-      const aObj = mqTargets[0]!;
-      const bObj = mqTargets[1]!;
-      if (aObj.id !== bObj.id && (aObj.id === subject.id || bObj.id === subject.id)) {
-        const peer = aObj.id === subject.id ? bObj : aObj;
-        addRel("perpendicular", [peer.id], `${subjName} ⊥ ${displayNameOf(peer)}`, "⊥");
-      }
-    }
-  }
-
-  // 3. Điểm thuộc đường / hai đầu mút đoạn thẳng, đường thuộc mặt & giao tuyến hai mặt phẳng
-  const lineEndpointsOf = (lo: SceneObject): string[] => {
-    const out: string[] = [];
-    for (const eid of lo.endpoint_ids ?? []) {
-      if (byId.get(eid)?.type === "point3") out.push(eid);
-    }
-    if (out.length === 0) {
-      for (const did of lo.depends ?? []) {
-        if (byId.get(did)?.type === "point3") out.push(did);
-      }
-    }
-    return out;
-  };
-  const arePlanesIntersectingNonParallel = (paObj: SceneObject, pbObj: SceneObject): boolean => {
-    const exA = exactById.get(paObj.id) ?? paObj;
-    const exB = exactById.get(pbObj.id) ?? pbObj;
-    const na = safeVec3FromObject(exA.normal);
-    const nb = safeVec3FromObject(exB.normal);
-    if (!na || !nb) return true;
-    const la = Math.hypot(na[0], na[1], na[2]);
-    const lb = Math.hypot(nb[0], nb[1], nb[2]);
-    if (la <= 1e-12 || lb <= 1e-12) return false;
-    const cx = na[1] * nb[2] - na[2] * nb[1];
-    const cy = na[2] * nb[0] - na[0] * nb[2];
-    const cz = na[0] * nb[1] - na[1] * nb[0];
-    return Math.hypot(cx, cy, cz) / (la * lb) > 1e-4;
-  };
-  if (subject.type === "line3" || subject.type === "segment3" || (isSubEntity(subject.id) && subject.type === "edge")) {
-    for (const ptId of lineEndpointsOf(subject)) {
-      const pt = byId.get(ptId);
-      if (isEligibleTarget(pt)) {
-        addRel("point_on_line", [pt.id], `${displayNameOf(pt)} ∈ ${subjName}`, "∈");
-      }
-    }
-    for (const pt of visibleObjects) {
-      if (pt.type !== "point3" || !(pt.depends ?? []).includes(subject.id)) continue;
-      const pv = safeVec3FromObject((exactById.get(pt.id) ?? pt).xyz);
-      const pa = safeVec3FromObject(sExact.endpoints?.[0] ?? sExact.point_a ?? sExact.point);
-      const pb = safeVec3FromObject(sExact.endpoints?.[1] ?? sExact.point_b);
-      const pDir = safeVec3FromObject(sExact.direction);
-      const dirRaw: Vec3 | null = pDir ?? (pa && pb ? [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]] : null);
-      if (pv && pa && dirRaw) {
-        const len = Math.hypot(dirRaw[0], dirRaw[1], dirRaw[2]);
-        if (len > 1e-12) {
-          const u: Vec3 = [dirRaw[0] / len, dirRaw[1] / len, dirRaw[2] / len];
-          const w: Vec3 = [pv[0] - pa[0], pv[1] - pa[1], pv[2] - pa[2]];
-          const cr: Vec3 = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
-          if (Math.hypot(cr[0], cr[1], cr[2]) <= distTol) {
-            addRel("point_on_line", [pt.id], `${displayNameOf(pt)} ∈ ${subjName}`, "∈");
-          }
-        }
-      }
-    }
-    // Đường nằm trong mặt phẳng (containment)
-    for (const pl of visibleObjects) {
-      if (pl.type !== "plane3" || !pl.point || !pl.normal) continue;
-      const epsIds = lineEndpointsOf(subject);
-      const depPl = (subject.depends ?? []).includes(pl.id) || (epsIds.length >= 2 && epsIds.every((id) => (pl.depends ?? []).includes(id)));
-      if (!depPl) continue;
-      const plEx = exactById.get(pl.id) ?? pl;
-      const p0 = safeVec3FromObject(plEx.point);
-      const nr = safeVec3FromObject(plEx.normal);
-      const nLen = nr ? Math.hypot(nr[0], nr[1], nr[2]) : 0;
-      const pa = safeVec3FromObject(sExact.endpoints?.[0] ?? sExact.point_a ?? sExact.point);
-      const pb = safeVec3FromObject(sExact.endpoints?.[1] ?? sExact.point_b);
-      if (p0 && nr && nLen > 1e-12 && pa) {
-        const nh: Vec3 = [nr[0] / nLen, nr[1] / nLen, nr[2] / nLen];
-        const da = Math.abs((pa[0] - p0[0]) * nh[0] + (pa[1] - p0[1]) * nh[1] + (pa[2] - p0[2]) * nh[2]);
-        const db = pb ? Math.abs((pb[0] - p0[0]) * nh[0] + (pb[1] - p0[1]) * nh[1] + (pb[2] - p0[2]) * nh[2]) : 0;
-        if (da <= distTol && db <= distTol) {
-          addRel("containment", [pl.id], `${subjName} ⊂ ${displayNameOf(pl)}`, "⊂");
-        }
-      }
-    }
-    // Giao tuyến 2 mặt phẳng
-    const planeDeps = (subject.depends ?? []).map((id) => byId.get(id)).filter((d): d is SceneObject => Boolean(d && d.type === "plane3" && isEligibleTarget(d)));
-    if (planeDeps.length >= 2 && arePlanesIntersectingNonParallel(planeDeps[0]!, planeDeps[1]!)) {
-      addRel("intersection_line", [planeDeps[0].id, planeDeps[1].id], `${subjName} = ${displayNameOf(planeDeps[0])} ∩ ${displayNameOf(planeDeps[1])}`, "∩");
-    }
-  } else if (subject.type === "point3") {
-    const pVec = safeVec3FromObject(sExact.xyz);
-    for (const lo of visibleObjects) {
-      if (lo.type !== "line3" && lo.type !== "segment3") continue;
-      const eps = lineEndpointsOf(lo);
-      if (eps.includes(subject.id) || (subject.depends ?? []).includes(lo.id)) {
-        const lExact = exactById.get(lo.id) ?? lo;
-        const pa = safeVec3FromObject(lExact.endpoints?.[0] ?? lExact.point_a ?? lExact.point);
-        const pb = safeVec3FromObject(lExact.endpoints?.[1] ?? lExact.point_b);
-        const ld = safeVec3FromObject(lExact.direction);
-        const dVec: Vec3 | null = ld ?? (pa && pb ? [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]] : null);
-        if (pVec && pa && dVec) {
-          const dLen = Math.hypot(dVec[0], dVec[1], dVec[2]);
-          if (dLen > 1e-12) {
-            const u: Vec3 = [dVec[0] / dLen, dVec[1] / dLen, dVec[2] / dLen];
-            const w: Vec3 = [pVec[0] - pa[0], pVec[1] - pa[1], pVec[2] - pa[2]];
-            const cr: Vec3 = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
-            if (Math.hypot(cr[0], cr[1], cr[2]) <= distTol) {
-              addRel("point_on_line", [lo.id], `${subjName} ∈ ${displayNameOf(lo)}`, "∈");
-            }
-          }
-        }
-      }
-    }
-    for (const pl of visibleObjects) {
-      if (pl.type !== "plane3" && pl.type !== "polygon3") continue;
-      const linked = (pl.depends ?? []).includes(subject.id) || (subject.depends ?? []).includes(pl.id) || (pl.vertex_ids ?? []).includes(subject.id);
-      if (!linked) continue;
-      const plEx = exactById.get(pl.id) ?? pl;
-      if (plEx.point && plEx.normal && pVec) {
-        const p0 = safeVec3FromObject(plEx.point);
-        const nr = safeVec3FromObject(plEx.normal);
-        const nLen = nr ? Math.hypot(nr[0], nr[1], nr[2]) : 0;
-        if (p0 && nr && nLen > 1e-12) {
-          const dist = Math.abs((pVec[0] - p0[0]) * nr[0] + (pVec[1] - p0[1]) * nr[1] + (pVec[2] - p0[2]) * nr[2]) / nLen;
-          if (dist <= distTol) {
-            addRel("point_on_plane", [pl.id], `${subjName} ∈ ${displayNameOf(pl)}`, "∈");
-          }
-        }
-      } else {
-        addRel("point_on_plane", [pl.id], `${subjName} ∈ ${displayNameOf(pl)}`, "∈");
-      }
-    }
-  } else if (subject.type === "plane3") {
-    for (const ptId of subject.depends ?? []) {
-      const pt = byId.get(ptId);
-      if (pt?.type === "point3" && isEligibleTarget(pt)) {
-        addRel("point_on_plane", [pt.id], `${displayNameOf(pt)} ∈ ${subjName}`, "∈");
-      }
-    }
-    for (const lo of visibleObjects) {
-      if (lo.type !== "line3" && lo.type !== "segment3") continue;
-      const planeDeps = (lo.depends ?? []).map((id) => byId.get(id)).filter((d): d is SceneObject => Boolean(d && d.type === "plane3" && isEligibleTarget(d)));
-      if (planeDeps.length >= 2 && planeDeps.some((p) => p.id === subject.id)) {
-        const other = planeDeps.find((p) => p.id !== subject.id);
-        if (other && arePlanesIntersectingNonParallel(subject, other)) {
-          addRel("intersection_line", [lo.id, other.id], `${displayNameOf(lo)} = ${subjName} ∩ ${displayNameOf(other)}`, "∩");
-        }
-      } else if ((lo.depends ?? []).includes(subject.id) && !(lo.perpendicular_witness?.on === subject.id || lo.annotation?.witness?.on === subject.id)) {
-        const eps = lineEndpointsOf(lo);
-        const p0 = safeVec3FromObject(sExact.point);
-        const nr = safeVec3FromObject(sExact.normal);
-        const nLen = nr ? Math.hypot(nr[0], nr[1], nr[2]) : 0;
-        const lExact = exactById.get(lo.id) ?? lo;
-        const pa = safeVec3FromObject(lExact.endpoints?.[0] ?? lExact.point_a ?? lExact.point);
-        if (p0 && nr && nLen > 1e-12 && pa && (eps.length >= 2 || lo.type === "line3")) {
-          const dist = Math.abs((pa[0] - p0[0]) * nr[0] + (pa[1] - p0[1]) * nr[1] + (pa[2] - p0[2]) * nr[2]) / nLen;
-          if (dist <= distTol) {
-            addRel("containment", [lo.id], `${displayNameOf(lo)} ⊂ ${subjName}`, "⊂");
-          }
-        }
-      }
-    }
-  }
-
-  // 4. Giao điểm đường thẳng và mặt phẳng (bidirectional + không đồng phẳng)
-  for (const pt of visibleObjects) {
-    if (pt.type !== "point3") continue;
-    const deps = (pt.depends ?? []).map((id) => byId.get(id)).filter((d): d is SceneObject => Boolean(d && isEligibleTarget(d)));
-    const lDep = deps.find((d) => d.type === "line3" || d.type === "segment3");
-    const pDep = deps.find((d) => d.type === "plane3");
-    if (!lDep || !pDep) continue;
-    const pv = safeVec3FromObject((exactById.get(pt.id) ?? pt).xyz);
-    const pEx = exactById.get(pDep.id) ?? pDep;
-    const lEx = exactById.get(lDep.id) ?? lDep;
-    const p0 = safeVec3FromObject(pEx.point);
-    const nr = safeVec3FromObject(pEx.normal);
-    const nLen = nr ? Math.hypot(nr[0], nr[1], nr[2]) : 0;
-    const plDist = pv && p0 && nr && nLen > 1e-12
-      ? Math.abs((pv[0] - p0[0]) * nr[0] + (pv[1] - p0[1]) * nr[1] + (pv[2] - p0[2]) * nr[2]) / nLen
-      : 0;
-    if (plDist > distTol) continue;
-    const lPa = safeVec3FromObject(lEx.endpoints?.[0] ?? lEx.point_a ?? lEx.point);
-    const lPb = safeVec3FromObject(lEx.endpoints?.[1] ?? lEx.point_b);
-    const lDirRaw = safeVec3FromObject(lEx.direction) ?? (lPa && lPb ? [lPb[0] - lPa[0], lPb[1] - lPa[1], lPb[2] - lPa[2]] : null);
-    if (lDirRaw && nr && nLen > 1e-12) {
-      const lLen = Math.hypot(lDirRaw[0], lDirRaw[1], lDirRaw[2]);
-      if (lLen > 1e-12) {
-        const sinAngle = Math.abs(lDirRaw[0] * nr[0] + lDirRaw[1] * nr[1] + lDirRaw[2] * nr[2]) / (lLen * nLen);
-        if (sinAngle <= 1e-4) continue;
-      }
-    }
-    if (pt.id === subject.id) {
-      addRel("intersection_point", [lDep.id, pDep.id], `${subjName} = ${displayNameOf(lDep)} ∩ ${displayNameOf(pDep)}`, "∩");
-    } else if (lDep.id === subject.id) {
-      addRel("intersection_point", [pt.id, pDep.id], `${displayNameOf(pt)} = ${subjName} ∩ ${displayNameOf(pDep)}`, "∩");
-    } else if (pDep.id === subject.id) {
-      addRel("intersection_point", [pt.id, lDep.id], `${displayNameOf(pt)} = ${displayNameOf(lDep)} ∩ ${subjName}`, "∩");
-    }
-  }
-
-  // 5. Thiết diện, điểm giao cạnh–mặt cắt xác thực & mặt cắt tròn/elip trên khối tròn xoay
-  const findVisiblePointAt = (sv: Vec3): SceneObject | undefined => {
-    let subMatch: SceneObject | undefined;
-    for (const p of visibleObjects) {
-      if (p.type !== "point3") continue;
-      const pv = safeVec3FromObject((exactById.get(p.id) ?? p).xyz);
-      if (!pv) continue;
-      if (Math.hypot(pv[0] - sv[0], pv[1] - sv[1], pv[2] - sv[2]) <= distTol) {
-        if (!isSubEntity(p.id)) return p;
-        if (!subMatch) subMatch = p;
-      }
-    }
-    return subMatch;
-  };
-  const verifyPointSegmentPlaneIntersection = (
-    cutPv: Vec3,
-    pa: Vec3,
-    pb: Vec3,
-    p0: Vec3,
-    nr: Vec3,
-  ): boolean => {
-    const nLen = Math.hypot(nr[0], nr[1], nr[2]);
-    const abX = pb[0] - pa[0];
-    const abY = pb[1] - pa[1];
-    const abZ = pb[2] - pa[2];
-    const abLenSq = abX * abX + abY * abY + abZ * abZ;
-    if (nLen <= 1e-12 || abLenSq <= 1e-16) return false;
-    const nhX = nr[0] / nLen;
-    const nhY = nr[1] / nLen;
-    const nhZ = nr[2] / nLen;
-    const dCut = Math.abs((cutPv[0] - p0[0]) * nhX + (cutPv[1] - p0[1]) * nhY + (cutPv[2] - p0[2]) * nhZ);
-    if (dCut > distTol) return false;
-    const daPlane = Math.abs((pa[0] - p0[0]) * nhX + (pa[1] - p0[1]) * nhY + (pa[2] - p0[2]) * nhZ);
-    const dbPlane = Math.abs((pb[0] - p0[0]) * nhX + (pb[1] - p0[1]) * nhY + (pb[2] - p0[2]) * nhZ);
-    if (Math.max(daPlane, dbPlane) <= distTol * 2) return false;
-    const t = ((cutPv[0] - pa[0]) * abX + (cutPv[1] - pa[1]) * abY + (cutPv[2] - pa[2]) * abZ) / abLenSq;
-    if (t < -1e-3 || t > 1 + 1e-3) return false;
-    const px = pa[0] + t * abX;
-    const py = pa[1] + t * abY;
-    const pz = pa[2] + t * abZ;
-    return Math.hypot(cutPv[0] - px, cutPv[1] - py, cutPv[2] - pz) <= distTol;
-  };
-
-  for (const sec of visibleObjects) {
-    const isSecPoly = sec.type === "section" || (sec.type === "polygon3" && vaiTroMien(sec) === "section" && !isCoordinatePlaneInterceptPolygon(rawScene, sec));
-    const isCurvedCut = sec.type === "circle3" || sec.type === "ellipse3";
-    if (!isSecPoly && !isCurvedCut) continue;
-
-    const secEx = exactById.get(sec.id) ?? sec;
-    const hostSolid =
-      (sec.depends ?? []).map((id) => byId.get(id)).find((d) => d && (d.type === "solid" || d.type === "curved_solid") && isEligibleTarget(d))
-      ?? visibleObjects.find((d) => d.type === "solid" || d.type === "curved_solid");
-    const cutPlane = (sec.depends ?? []).map((id) => byId.get(id)).find((d) => d?.type === "plane3" && isEligibleTarget(d));
-    const secVertPts = (secEx.polygon ?? secEx.vertices ?? []).map((v) => safeVec3FromObject(v)).filter((v): v is Vec3 => v !== null);
-    const orderedSecVertIds: string[] = [];
-    const pushSecVert = (rawId: string) => {
-      const cid = canonicalizeTargetId(rawId);
-      if (cid && !orderedSecVertIds.includes(cid)) orderedSecVertIds.push(cid);
-    };
-    for (const oid of sec.ordered_vertex_ids ?? []) pushSecVert(oid);
-    if (orderedSecVertIds.length === 0) {
-      for (const vid of sec.vertex_ids ?? []) pushSecVert(vid);
-    }
-    if (orderedSecVertIds.length === 0 && secVertPts.length > 0) {
-      for (const sv of secVertPts) {
-        const matchPt = findVisiblePointAt(sv);
-        if (matchPt) pushSecVert(matchPt.id);
-      }
-    }
-    const secVertexIds = new Set<string>(orderedSecVertIds);
-
-    if (sec.id === subject.id) {
-      if (hostSolid && cutPlane) {
-        addRel("section_membership", [hostSolid.id, cutPlane.id], `${subjName} là thiết diện của ${displayNameOf(hostSolid)} cắt bởi ${displayNameOf(cutPlane)}`);
-      } else if (cutPlane) {
-        const cutPlName = displayNameOf(cutPlane);
-        const cutPlPhrase = /^mặt\s+phẳng\b/iu.test(cutPlName) ? cutPlName : `mặt phẳng ${cutPlName}`;
-        addRel(isCurvedCut ? "intersection" : "section_membership", [cutPlane.id], `${subjName} thuộc ${cutPlPhrase}`);
-      } else if (hostSolid) {
-        addRel(isCurvedCut ? "intersection" : "section_membership", [hostSolid.id], `${subjName} nằm trên ${displayNameOf(hostSolid)}`);
-      }
-      for (const vid of orderedSecVertIds) {
-        const vp = byId.get(vid);
-        if (isEligibleTarget(vp)) {
-          addRel("section_membership", [vp.id], `Đỉnh ${displayNameOf(vp)} thuộc ${subjName}`);
-        }
-      }
-    } else if (cutPlane?.id === subject.id) {
-      const subjPlPhrase = /^mặt\s+phẳng\b/iu.test(subjName) ? subjName : `mặt phẳng ${subjName}`;
-      addRel(isCurvedCut ? "intersection" : "section_membership", [sec.id], `${displayNameOf(sec)} được tạo bởi ${subjPlPhrase}`, isCurvedCut ? "∩" : undefined);
-    } else if (hostSolid?.id === subject.id) {
-      addRel(isCurvedCut ? "intersection" : "section_membership", [sec.id], `${displayNameOf(sec)} nằm trên ${subjName}`, isCurvedCut ? "∩" : undefined);
-    } else if (secVertexIds.has(subject.id) || secVertexIds.has(canonicalizeTargetId(subject.id))) {
-      addRel("section_membership", [sec.id], `${subjName} là đỉnh của thiết diện ${displayNameOf(sec)}`);
-    }
-
-    if (hostSolid?.vertex_ids && Array.isArray(sec.vertex_sources)) {
-      const cutPlEx = cutPlane ? (exactById.get(cutPlane.id) ?? cutPlane) : null;
-      const p0 = cutPlEx ? safeVec3FromObject(cutPlEx.point) : null;
-      const nr = cutPlEx ? safeVec3FromObject(cutPlEx.normal) : null;
-
-      for (let vi = 0; vi < sec.vertex_sources.length; vi += 1) {
-        const vs = sec.vertex_sources[vi];
-        if (!vs || vs.kind !== "SOLID_EDGE_INTERSECTION" || !Array.isArray(vs.solid_edge_vertex_indices) || vs.solid_edge_vertex_indices.length < 2) {
-          continue;
-        }
-        const va = hostSolid.vertex_ids[vs.solid_edge_vertex_indices[0]];
-        const vb = hostSolid.vertex_ids[vs.solid_edge_vertex_indices[1]];
-        if (!va || !vb) continue;
-
-        const edgeObj = visibleObjects.find(
-          (e) =>
-            (e.type === "segment3" || (isSubEntity(e.id) && e.type === "edge"))
-            && (e.endpoint_ids ?? e.depends ?? []).includes(va)
-            && (e.endpoint_ids ?? e.depends ?? []).includes(vb),
-        );
-        if (!edgeObj || !isEligibleTarget(edgeObj)) continue;
-
-        // `sec.vertex_sources[vi]` tương ứng 1-1 theo chỉ số `vi` với `sec.polygon[vi]`
-        const sv = vi < secVertPts.length ? secVertPts[vi] : undefined;
-        const cutPt = sv ? findVisiblePointAt(sv) : undefined;
-        const vaObj = byId.get(va);
-        const vbObj = byId.get(vb);
-        const pa = vaObj ? safeVec3FromObject((exactById.get(vaObj.id) ?? vaObj).xyz) : null;
-        const pb = vbObj ? safeVec3FromObject((exactById.get(vbObj.id) ?? vbObj).xyz) : null;
-        const cutPv = cutPt ? safeVec3FromObject((exactById.get(cutPt.id) ?? cutPt).xyz) : null;
-
-        const certifiedCut = Boolean(
-          cutPt
-          && isEligibleTarget(cutPt)
-          && cutPlane
-          && isEligibleTarget(cutPlane)
-          && cutPv
-          && pa
-          && pb
-          && p0
-          && nr
-          && verifyPointSegmentPlaneIntersection(cutPv, pa, pb, p0, nr),
-        );
-
-        if (certifiedCut && cutPt && cutPlane) {
-          const cutName = displayNameOf(cutPt);
-          const edgeName = displayNameOf(edgeObj);
-          const planeName = displayNameOf(cutPlane);
-          if (sec.id === subject.id) {
-            addRel("intersection_point", [cutPt.id, edgeObj.id, cutPlane.id], `${cutName} = ${edgeName} ∩ ${planeName}`, "∩");
-          } else if (cutPt.id === subject.id) {
-            addRel("intersection_point", [edgeObj.id, cutPlane.id], `${subjName} = ${edgeName} ∩ ${planeName}`, "∩");
-            addRel("point_on_line", [edgeObj.id], `${subjName} ∈ ${edgeName}`, "∈");
-            addRel("point_on_plane", [cutPlane.id], `${subjName} ∈ ${planeName}`, "∈");
-          } else if (edgeObj.id === subject.id) {
-            addRel("intersection_point", [cutPt.id, cutPlane.id], `${cutName} = ${subjName} ∩ ${planeName}`, "∩");
-            addRel("point_on_line", [cutPt.id], `${cutName} ∈ ${subjName}`, "∈");
-          } else if (cutPlane.id === subject.id) {
-            addRel("intersection_point", [cutPt.id, edgeObj.id], `${cutName} = ${edgeName} ∩ ${subjName}`, "∩");
-            addRel("point_on_plane", [cutPt.id], `${cutName} ∈ ${subjName}`, "∈");
-          }
-        } else if (sec.id === subject.id) {
-          addRel("intersection_point", [edgeObj.id], `${subjName} cắt cạnh ${displayNameOf(edgeObj)}`, "∩");
-        } else if (edgeObj.id === subject.id) {
-          addRel("intersection", [sec.id], `${subjName} cắt thiết diện ${displayNameOf(sec)}`, "∩");
-        }
-      }
-    }
-  }
-
-  // 6. Tiếp xúc mặt cầu & mặt phẳng (tangency: A ∈ S, A ∈ P, IA ⊥ P)
-  const balls = visibleObjects.filter((b) => b.type === "curved_solid" && b.curved_kind === "ball" && b.anchor);
-  const visPlanes = visibleObjects.filter((p) => p.type === "plane3" && p.point && p.normal);
-  for (const ball of balls) {
-    const bEx = exactById.get(ball.id) ?? ball;
-    const cVec = safeVec3FromObject(bEx.anchor);
-    let rVal = NaN;
-    if (bEx.radius_sq !== undefined) {
-      try {
-        const r2 = toNumber(bEx.radius_sq);
-        if (Number.isFinite(r2) && r2 > 0) rVal = Math.sqrt(r2);
-      } catch { rVal = NaN; }
-    } else if (cVec && bEx.rim_point) {
-      const rim = safeVec3FromObject(bEx.rim_point);
-      if (rim) rVal = Math.hypot(rim[0] - cVec[0], rim[1] - cVec[1], rim[2] - cVec[2]);
-    }
-    if (!cVec || !Number.isFinite(rVal) || rVal <= 0) continue;
-    const tanTol = Math.max(distTol, 5e-4 * rVal);
-
-    for (const pl of visPlanes) {
-      const plEx = exactById.get(pl.id) ?? pl;
-      const p0 = safeVec3FromObject(plEx.point);
-      const nr = safeVec3FromObject(plEx.normal);
-      const nLen = nr ? Math.hypot(nr[0], nr[1], nr[2]) : 0;
-      if (!p0 || !nr || nLen <= 1e-12) continue;
-      const nh: Vec3 = [nr[0] / nLen, nr[1] / nLen, nr[2] / nLen];
-      const dIP = Math.abs((cVec[0] - p0[0]) * nh[0] + (cVec[1] - p0[1]) * nh[1] + (cVec[2] - p0[2]) * nh[2]);
-      if (Math.abs(dIP - rVal) > tanTol) continue;
-
-      const tPts = visibleObjects.filter((pt) => {
-        if (pt.type !== "point3") return false;
-        const pv = safeVec3FromObject((exactById.get(pt.id) ?? pt).xyz);
-        if (!pv) return false;
-        const onS = Math.abs(Math.hypot(pv[0] - cVec[0], pv[1] - cVec[1], pv[2] - cVec[2]) - rVal) <= tanTol;
-        const onP = Math.abs((pv[0] - p0[0]) * nh[0] + (pv[1] - p0[1]) * nh[1] + (pv[2] - p0[2]) * nh[2]) <= tanTol;
-        return onS && onP;
-      });
-      const hasTanLink =
-        tPts.length > 0
-        || (pl.depends ?? []).includes(ball.id)
-        || (contract.objectsById.get(pl.id)?.verifiedRelations.some((r) => r.kind === "tangent_sphere_plane" && r.exactVerified) ?? false);
-      if (!hasTanLink) continue;
-
-      const upgradeBareTangency = (peerIdsToMatch: string[], richStatement: string, extraTargets: string[]) => {
-        for (let i = collected.length - 1; i >= 0; i -= 1) {
-          const item = collected[i]!;
-          if (item.kind !== "tangency" || item.statement.includes(" tại ")) continue;
-          const allMatch = peerIdsToMatch.every((pid) => pid === subject.id || item.targetIds.includes(canonicalizeTargetId(pid)));
-          if (!allMatch) continue;
-          const oldKey = `tangency:${[...item.targetIds].sort().join(",")}`;
-          const oldNorm = item.statement.replace(/[()]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-          seenKeys.delete(oldKey);
-          byStmtKey.delete(oldNorm);
-          collected.splice(i, 1);
-        }
-        addRel("tangency", [...peerIdsToMatch, ...extraTargets], richStatement);
-      };
-
-      const tpNames = tPts.map((p) => displayNameOf(p)).join(", ");
-      const plNameRaw = displayNameOf(pl);
-      const plSubjectTitle = /^mặt\s+phẳng\b/iu.test(plNameRaw) ? plNameRaw : `Mặt phẳng ${plNameRaw}`;
-      if (pl.id === subject.id) {
-        if (tpNames) {
-          upgradeBareTangency(
-            [ball.id],
-            `${plSubjectTitle} tiếp xúc ${displayNameOf(ball)} tại ${tpNames}`,
-            tPts.map((p) => p.id),
-          );
-        } else {
-          addRel("tangency", [ball.id], `${plSubjectTitle} tiếp xúc ${displayNameOf(ball)}`);
-        }
-      } else if (ball.id === subject.id) {
-        if (tpNames) {
-          upgradeBareTangency(
-            [pl.id],
-            `${subjName} tiếp xúc ${plNameRaw} tại ${tpNames}`,
-            tPts.map((p) => p.id),
-          );
-        } else {
-          addRel("tangency", [pl.id], `${subjName} tiếp xúc ${plNameRaw}`);
-        }
-      } else if (tPts.some((p) => p.id === subject.id)) {
-        addRel("tangency", [ball.id, pl.id], `${subjName} là tiếp điểm của ${displayNameOf(ball)} và ${plNameRaw}`);
-      } else if (
-        tpNames
-        && collected.some(
-          (item) =>
-            item.kind === "tangency"
-            && !item.statement.includes(" tại ")
-            && item.targetIds.includes(canonicalizeTargetId(ball.id))
-            && item.targetIds.includes(canonicalizeTargetId(pl.id)),
-        )
-      ) {
-        upgradeBareTangency(
-          [pl.id, ball.id],
-          `${plSubjectTitle} tiếp xúc ${displayNameOf(ball)} tại ${tpNames}`,
-          tPts.map((p) => p.id),
-        );
-      }
-    }
-  }
-
-  // 7. Quan hệ chứa đựng trong khối (containment: đỉnh/cạnh/chi tiết thuộc khối hoặc cha)
-  const parentId = subject.parent ?? parentSolidOf(subject.id);
-  if (parentId) {
-    const pObj = byId.get(parentId);
-    if (isEligibleTarget(pObj)) {
-      addRel("containment", [pObj.id], `${subjName} thuộc ${displayNameOf(pObj)}`, "⊂");
-    }
-  }
-  for (const solid of visibleObjects) {
-    if (solid.type !== "solid" && solid.type !== "curved_solid") continue;
-    if (solid.id === subject.id) {
-      for (const vid of solid.vertex_ids ?? []) {
-        const vo = byId.get(vid);
-        if (isEligibleTarget(vo)) {
-          addRel("containment", [vo.id], `Đỉnh ${displayNameOf(vo)} thuộc ${subjName}`);
-        }
-      }
-    } else if ((solid.vertex_ids ?? []).includes(subject.id) || subject.parent === solid.id || parentSolidOf(subject.id) === solid.id) {
-      addRel("containment", [solid.id], `${subjName} thuộc khối ${displayNameOf(solid)}`, "⊂");
-    }
-  }
-  if (isSubEntity(subject.id) && subject.type === "edge") {
-    for (const did of subject.depends ?? []) {
-      const doObj = byId.get(did);
-      if (isEligibleTarget(doObj)) {
-        addRel("point_on_line", [doObj.id], `${displayNameOf(doObj)} là đầu mút của ${subjName}`);
-      }
-    }
-  }
-
-  // 8. Phụ thuộc dựng hình trực quan (dependency) — lọc qua resolveVisualPrerequisitesOf để tách khỏi carrier tính toán
-  if (subject.type !== "solid") {
-    for (const depId of resolveVisualPrerequisitesOf(rawScene, subject)) {
-      const depObj = byId.get(depId);
-      if (!isEligibleTarget(depObj)) continue;
-      if (collected.some((r) => r.targetIds.includes(depObj.id))) continue;
-      addRel("dependency", [depObj.id], `${subjName} được xác định từ ${displayNameOf(depObj)}`);
-    }
-  }
-  for (const cand of visibleObjects) {
-    if (cand.id === subject.id || cand.type === "solid" || isSubEntity(cand.id)) continue;
-    if (!resolveVisualPrerequisitesOf(rawScene, cand).includes(subject.id)) continue;
-    if (collected.some((r) => r.targetIds.includes(cand.id))) continue;
-    addRel("dependency", [cand.id], `${displayNameOf(cand)} phụ thuộc vào ${subjName}`);
-  }
-
-  // Xếp hạng 4 tầng sư phạm + thứ tự từ điển tiếng Việt xác định (không phụ thuộc thứ tự khóa JSON)
-  const rankItem = (r: VerifiedStudentRelationItem): { tier: number; subRank: number } => {
-    const isCoreKind =
-      r.kind === "tangency"
-      || r.kind === "perpendicular"
-      || r.kind === "parallel"
-      || r.kind === "intersection_point"
-      || r.kind === "intersection_line"
-      || r.kind === "intersection";
-    const isSecSummary =
-      r.kind === "section_membership"
-      && !r.statement.startsWith("Đỉnh ")
-      && (subject.type === "section" || subject.type === "polygon3" || subject.type === "point3");
-    const isCurrentStepDirect =
-      r.kind !== "dependency"
-      && (
-        r.targetIds.some((id) => stepFocusIds.has(id))
-        || (
-          stepFocusIds.has(subject.id)
-          && (isCoreKind || isSecSummary || r.targetIds.some((id) => stepEventDepends.has(id)))
-        )
-      );
-    const subRank =
-      isSecSummary && subject.type === "section"
-        ? 0
-        : isCoreKind || isSecSummary
-          ? 1
-          : r.targetIds.some((id) => basicSolidElementIds.has(id))
-            ? 2
-            : 3;
-
-    if (isCurrentStepDirect) return { tier: 1, subRank };
-    if (isCoreKind || isSecSummary) return { tier: 2, subRank };
-    if (r.kind !== "dependency") return { tier: 3, subRank };
-    return { tier: 4, subRank };
-  };
-
-  collected.sort((a, b) => {
-    const ra = rankItem(a);
-    const rb = rankItem(b);
-    if (ra.tier !== rb.tier) return ra.tier - rb.tier;
-    if (ra.subRank !== rb.subRank) return ra.subRank - rb.subRank;
-    const ko = RELATION_KIND_ORDER[a.kind] - RELATION_KIND_ORDER[b.kind];
-    if (ko !== 0) return ko;
-    return a.statement.localeCompare(b.statement, "vi");
-  });
-  const relatedIds = [...new Set(collected.flatMap((r) => r.targetIds))];
-
-  return {
-    objectId: subject.id,
-    objectLabel: subjectLabel,
-    hasVerifiedRelations: collected.length > 0,
-    relatedIds,
-    relations: collected,
-    summaryMessage:
-      collected.length > 0
-        ? `Có ${collected.length} quan hệ xác minh cho ${subjectLabel}`
-        : "Chưa có dữ liệu quan hệ đã xác minh cho đối tượng này",
-  };
-}
 
 /**
  * Hợp nhất tập hình phụ đang ẩn giữa viewport 3D (`scene3d-view.tsx`) và Study Dock (`SimulationWorkspace.tsx`),

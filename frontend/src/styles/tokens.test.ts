@@ -46,14 +46,11 @@ describe("token CSS — var() hỏng là lỗi IM LẶNG, phải chặn bằng t
    * Biến được COMPONENT set inline lúc chạy (không phải token thiết kế) —
    * `--len`: độ dài đoạn thẳng, do `generic/ui.tsx` gán qua `style` để chạy
    * animation vẽ dần cạnh. Hợp lệ, không phải token ma.
-   * `--geo3d-cao-khung`: chiều cao canvas khả dụng, do `scene3d-playback.tsx` đo và gán (`caoKhungKhaDung`); mọi chỗ
-   * dùng đều có giá trị dự phòng `var(--geo3d-cao-khung, min(…))`.
    * `--cam-compact-w`, `--cam-compact-h`: kích thước khung camera compact sheet do `PhotoProblemDialog.tsx` tính theo tỉ lệ video và viewport thực tế (`compactSize`), đều có fallback trong `global.css`.
    * `--axo-home-avail-h`: chiều cao khả dụng dưới header khi ghim đáy ô nhập trên `#view-home`, do `HomeView.tsx` đo từ `visualViewport` và gán inline với fallback `calc(100dvh - 44px)`.
    */
   const RUNTIME_VARS = new Set([
     "--len",
-    "--geo3d-cao-khung",
     "--cam-compact-w",
     "--cam-compact-h",
     "--axo-home-avail-h",
@@ -355,7 +352,7 @@ describe("tương phản chữ — WCAG AA 4.5:1", () => {
        chuyển sang `--primary-active`. Dòng này ở lại vì luật vẫn đúng: một
        đoạn chữ `--primary` đặt MỚI lên thẻ `--canvas-soft` sẽ lại trượt.
        (Nợ `--accent-orange` & `--accent-green` trong global.css đã trả hết
-       bằng `--accent-orange-deep` và `--accent-green-deep` ở frontend-readiness-closure.) */
+       bằng `--accent-orange-deep` và `--accent-green-deep` ở `seo-and-accessibility.test.tsx`.) */
     "--primary@--canvas-soft": 4.19,
   };
 
@@ -435,5 +432,19 @@ describe("tương phản chữ — WCAG AA 4.5:1", () => {
     }
     expect(da_het, `đã trả nợ mà quên xoá dòng:\n${da_het.join("\n")}`).toEqual([]);
     expect(lech, `màu đã đổi, số ghi trong nợ không còn đúng:\n${lech.join("\n")}`).toEqual([]);
+  });
+});
+
+describe("bảng nổi trong cửa sổ thấp (điện thoại xoay ngang)", () => {
+  // Luật theo cỡ cửa sổ cùng độ đặc hiệu với luật gốc: đứng trước là bị ghi đè, danh sách lớp hiển thị co về 0.
+  it("luật cho cửa sổ thấp của .tb-popover đứng sau mọi luật max-height khác của nó", () => {
+    const rules = globalCss.match(/^\s*\.tb-popover \{/gm) ?? [];
+    const short = globalCss.search(/@media \(max-height: 460px\) \{\s*\.tb-popover \{/);
+    expect(rules.length).toBeGreaterThan(2);
+    expect(short).toBeGreaterThan(-1);
+    const before = globalCss.slice(0, short).match(/^\s*\.tb-popover \{/gm) ?? [];
+    expect(before.length, "có luật .tb-popover đứng sau và ghi đè").toBe(rules.length - 1);
+    // Danh sách không tự cuộn nữa: `contain` giữ lại cú vuốt, bảng đứng yên (Chromium).
+    expect(globalCss.slice(short, short + 600)).toMatch(/\.tb-pop-body-scroll \{[^}]*overscroll-behavior: auto;/);
   });
 });

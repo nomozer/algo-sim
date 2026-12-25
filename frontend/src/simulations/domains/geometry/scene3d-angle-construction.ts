@@ -43,6 +43,23 @@ function songSong(a: Vec3, b: Vec3): boolean {
   return la > 0 && lb > 0 && Math.abs(Math.abs(tich(a, b)) - la * lb) <= SAI_SO_DUNG_GOC * la * lb;
 }
 
+/** Góc của hai đường thẳng đọc qua một tia song song (`∠EBD, do BE ∥ SC`): tia ấy và đường được hỏi, để vẽ dấu song song
+ *  từ bước dựng góc. Tia đang ẩn, hay hai đoạn không song song ở toạ độ thế giới ⇒ không có cặp nào. */
+export function songSongCuaGoc(
+  scene: Pick<Scene3D, "formation">, visibleObjects: readonly SceneObject[], step: number,
+): { id: string; ray: [Vec3, Vec3]; asked: [Vec3, Vec3] }[] {
+  const thay = new Map(visibleObjects.map((o) => [o.id, o]));
+  return (scene.formation?.steps ?? []).slice(0, step + 1).flatMap((st) => {
+    const meta = st.angle_witness_meta, cap = meta?.parallel_segments;
+    if (!cap) return [];
+    const tia = [meta.ray1_id, meta.ray2_id].map((id) => thay.get(id ?? "")).find((o) => cap[0].every((p) => o?.endpoint_ids?.includes(p)));
+    const p = cap.flat().map((id) => thay.get(id)?.xyz);
+    if (!tia || p.length !== 4 || !p.every((x) => x)) return [];
+    const [a, b, c, d] = p.map((x) => toVec3(x!)) as [Vec3, Vec3, Vec3, Vec3];
+    return songSong(tru(b, a), tru(d, c)) ? [{ id: tia.id, ray: [a, b] as [Vec3, Vec3], asked: [c, d] as [Vec3, Vec3] }] : [];
+  });
+}
+
 /** Một phép dựng (toạ độ THẾ GIỚI, đã qua `veKhongGian`) → nét để vẽ; không hợp lệ ⇒ `null`. */
 export function angleConstructionShape(id: string, g: AngleConstruction): AngleConstructionShown | null {
   if (g.schema !== "angle-construction/1" || g.arms?.length !== 2) return null;

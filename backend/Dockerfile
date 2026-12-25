@@ -1,11 +1,12 @@
-FROM python:3.12-slim
+# The digest fixes the system packages; take a newer one on purpose, then run Gate E again.
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 WORKDIR /app
 
 # OpenMP runtime (libgomp.so.1) required when serving local CPU llama.cpp (llama-server ubuntu-x64).
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY requirements.txt constraints.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
@@ -34,7 +35,9 @@ LABEL org.algosim.backend.git-sha=$GIT_SHA       org.algosim.backend.build-time=
 
 EXPOSE 8000
 
-RUN addgroup --system app && adduser --system --ingroup app app && chown -R app:app /app
+# `data/vacl_state` phải có sẵn và thuộc `app`: volume đặt tên chép chủ sở hữu của thư mục này, thiếu nó thì volume là
+# của root và VACL không ghi được gì.
+RUN addgroup --system app && adduser --system --ingroup app app && mkdir -p /app/data/vacl_state && chown -R app:app /app
 
 ENV HOME=/tmp
 ENV DEV_RELOAD=0

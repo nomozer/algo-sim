@@ -121,11 +121,11 @@ def test_scale_free_equality_problem_refuses_safely_instead_of_inventing_a_lengt
     assert st_on != "SERVED" or ans_on == {}
 
     # Without Simulation-First, refuses strictly with MISSING_DIMENSION
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     status, _answers, reason = _solve(q_missing)
     assert status == "REFUSED" and reason == "MISSING_DIMENSION"
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "on")
     clear_local_geometry_parser_cache()
     from app.ai.adaptive_input_router import route_text_input
     rd = route_text_input("Cho hình chóp S.ABC có đáy là tam giác vuông tại B, SA vuông góc với đáy và SA = AB. "

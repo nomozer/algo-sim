@@ -77,10 +77,4 @@ describe("Scene3D construction flow carries no answer presentation", () => {
     }
   });
 
-  it("product code never mounts the legacy Scene3DExplorer (it has its own math-analysis panel)", () => {
-    const root = join(__dirname, "../../..");
-    for (const file of ["App.tsx", "components/SimulationWorkspace.tsx", "simulations/index.ts", "simulations/domains/semantic/index.ts"]) {
-      expect(readFileSync(join(root, file), "utf8"), file).not.toMatch(/from\s+["'][^"']*Scene3DExplorer["']/u);
-    }
-  });
 });

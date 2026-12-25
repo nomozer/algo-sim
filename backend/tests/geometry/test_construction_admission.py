@@ -122,8 +122,8 @@ def test_async_refusal_happens_before_any_thread_is_used(gate):
 
 
 def test_capacity_from_env(monkeypatch):
-    monkeypatch.setenv("AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES", "3")
+    monkeypatch.setenv("CONSTRUCTION_MAX_ACTIVE_SEARCHES", "3")
     assert A.configured_capacity() == 3
     for bad in ("0", "-1", "x", "10000"):
-        monkeypatch.setenv("AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES", bad)
+        monkeypatch.setenv("CONSTRUCTION_MAX_ACTIVE_SEARCHES", bad)
         assert A.configured_capacity() == A.DEFAULT_CAPACITY

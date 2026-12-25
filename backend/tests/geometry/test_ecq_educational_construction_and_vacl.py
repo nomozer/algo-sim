@@ -32,7 +32,6 @@ from app.simulation.construction.vacl.edit_bridge import (  # noqa: E402
     build_edit_context_from_plan_result,
     inspect_step_editability,
 )
-from app.simulation.construction.vacl.orchestrator import VACLSchedulerPolicy  # noqa: E402
 from app.simulation.construction.vacl.preference_bridge import (  # noqa: E402
     extract_98d_preference_samples,
     goal_aware_state_signature,
@@ -49,6 +48,7 @@ from app.simulation.geometry import exact as EX, metric as MET, section as SEC  
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity  # noqa: E402
 from app.simulation.construction.educational_presentation import _analyze_polyhedron_topology  # noqa: E402
 from tests.cache_policy import assert_cache_policy_at_least  # noqa: E402
+from tests.teacher_corrections import correction  # noqa: E402
 
 REL98_PATH = BACKEND_DIR / P.UNIFIED_REL98_MODEL2_POLICY_PATH
 FROZEN_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
@@ -213,7 +213,7 @@ def test_ecq_hard_teacher_admin_rbac_and_goal_aware_state_sig(tmp_path: Path, ec
 
     # Admin undergoes full exact math verification (no bypass)
     a_tok = issue_trusted_actor_context("admin", "adm1")
-    a_ok = apply_verified_b7b_step_edit(ctx, step_id=ed_sid, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="admin", actor_id="adm1", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better", auth_context=a_tok, require_auth_context=True)
+    _, a_ok = correction(0, actor_role="admin", actor_id="adm1", auth_context=a_tok, require_auth_context=True)
     assert a_ok.verified_record.classification == "VERIFIED_CORRECTION" and a_ok.eligibility_receipt.eligible and a_ok.eligibility_receipt.preference_training_eligible
     a_bad = apply_verified_b7b_step_edit(ctx, step_id=ed_sid, edited_instruction="Xác định trung điểm I của EF", actor_role="admin", actor_id="adm1", revision_id="rev-1", training_permission=True, auth_context=a_tok, require_auth_context=True)
     assert a_bad.verified_record.classification == "VERIFIED_INVALID" and not a_bad.verified_record.l0_l4_passed
@@ -234,9 +234,6 @@ def test_ecq_balanced_replay_parity_and_production_defaults_preserved():
     if ECQ.AMOCL_DATASET_PATH.is_file():
         parity = verify_rel98_trainer_parity(ECQ.AMOCL_DATASET_PATH, REL98_PATH)
         assert parity["parity_verified"] is True and parity["max_abs_weight_diff"] <= 1e-12
-
-    pol = VACLSchedulerPolicy(policy_id="chk", policy_role="TEST_QUALIFICATION_POLICY", min_unique_groups=3, min_distinct_families=2, min_novel_groups_since_last_train=2, cooldown_seconds=5.0)
-    assert pol.max_replay_groups is None and pol.preserve_rel98_replay_balance is True
 
     assert DEFAULT_VACL_MODE == "isolated_test"
     assert resolve_vacl_mode(None) == "isolated_test"

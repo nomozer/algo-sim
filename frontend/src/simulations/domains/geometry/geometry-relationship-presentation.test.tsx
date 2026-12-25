@@ -1,11 +1,8 @@
-import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import { PUBLIC_GEOMETRY_SAMPLES, type GeometrySample } from "../../../data/geometry-samples";
 import { veKhongGian } from "./scene3d-chart";
-import { objectsAt, stepCount, type Scene3D, type SceneObject } from "./scene3d-model";
+import { type Scene3D, type SceneObject } from "./scene3d-model";
 import {
-  DEFAULT_VISIBLE_RELATION_LIMIT,
   attachProblemContextToScene,
   buildPedagogicalConstructionPlan,
   buildPedagogicalStepNarration,
@@ -17,7 +14,6 @@ import {
   resolveCanonicalSectionDesignation,
   resolveCertifiedPlaneSymbolFromContext,
   resolveStudentObjectPresentation,
-  resolveVerifiedObjectRelations,
   shortSym,
 } from "./scene3d-semantic-policy";
 import { withSubEntities } from "./scene3d-subentities";
@@ -109,7 +105,7 @@ function categoryOfObject(o: SceneObject): NineObjectCategory | null {
 }
 
 describe("Geometry Relationship Presentation & Certified Plane Context Audit", () => {
-  it("1. Certified plane symbol resolution upgrades mp_tiep_dien to (P) cleanly with concise non-repeating Title, Description, Relations, and Steps", () => {
+  it("1. Certified plane symbol resolution upgrades mp_tiep_dien to (P) cleanly with concise non-repeating Title, Description, and Steps", () => {
     const sample = PUBLIC_GEOMETRY_SAMPLES.find((s) => s.id === "mat-phang-tiep-xuc-mat-cau")!;
     expect(sample).toBeDefined();
     const { raw, disp } = prepareCatalogScene(sample);
@@ -128,16 +124,6 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
     expect(pres.title).toBe("Mặt phẳng (P)");
     expect(pres.description).toBe("Đi qua A và vuông góc với IA");
     expect(pres.title).not.toBe(pres.description);
-
-    const relSummary = resolveVerifiedObjectRelations(disp, "mp_tiep_dien", finalAnchor);
-    expect(relSummary.objectLabel).toBe("(P)");
-    const stmts = relSummary.relations.map((r) => r.statement);
-    expect(stmts).toContain("IA ⊥ (P)");
-    expect(stmts).toContain("A ∈ (P)");
-    expect(stmts).toContain("Mặt phẳng (P) tiếp xúc (S) tại A");
-    for (const stmt of stmts) {
-      expect(stmt.toLowerCase()).not.toContain("mặt phẳng qua a và vuông góc với ia");
-    }
 
     // Radius / height segment presentation & step narration replace long uncertified plane wording with (P)
     const iaPres = resolveStudentObjectPresentation(disp, "doan_IA", finalAnchor)!;
@@ -256,12 +242,10 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
     expect(uncertPres.title).not.toBe(uncertPres.description);
   });
 
-  it("3. Audits ALL 9 object types across ALL 11 public catalog samples: zero raw IDs, zero self-references, zero duplicates, and zero future-step leaks", { timeout: 15000 }, () => {
+  it("3. Audits ALL 9 object types across ALL 11 public catalog samples: zero raw IDs in titles, descriptions, tooltips and steps", { timeout: 15000 }, () => {
     expect(PUBLIC_GEOMETRY_SAMPLES).toHaveLength(11);
 
     const coveredCategories = new Set<NineObjectCategory>();
-    const selfRelRe = /^(.+?)\s+(?:⊥|∥|tiếp xúc|∈|⊂|=)\s+\1$/iu;
-    const selfInterRe = /^(.+?)\s+là giao của\s+\1\b/iu;
 
     for (const sample of PUBLIC_GEOMETRY_SAMPLES) {
       const { disp } = prepareCatalogScene(sample);
@@ -270,15 +254,7 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
       expect(steps.length, `${sample.id} must have >= 1 step`).toBeGreaterThanOrEqual(1);
       const lastAnchor = steps[steps.length - 1]!.anchor;
 
-      // Track first step index (0..steps.length-1) in which each object ID becomes present
-      const firstVisibleStepById = new Map<string, number>();
       for (let k = 0; k < steps.length; k += 1) {
-        const present = objectsAt(disp, steps[k]!.anchor);
-        for (const po of present) {
-          if (!firstVisibleStepById.has(po.id)) {
-            firstVisibleStepById.set(po.id, k);
-          }
-        }
         // Step narration audit for step k
         const narr = buildPedagogicalStepNarration(disp, steps[k]!);
         assertNoRawSceneIds(steps[k]!.title, machineTokens, `${sample.id}:step${k}:step.title`);
@@ -310,52 +286,6 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
           assertNoRawSceneIds(tip.body, machineTokens, `${sample.id}:${obj.id}:tip.body`);
         }
 
-        const finalRel = resolveVerifiedObjectRelations(disp, obj.id, lastAnchor);
-        assertNoRawSceneIds(finalRel.objectLabel, machineTokens, `${sample.id}:${obj.id}:rel.label`);
-
-        const seenStmtSet = new Set<string>();
-        const seenKindStmtSet = new Set<string>();
-        for (const r of finalRel.relations) {
-          assertNoRawSceneIds(r.statement, machineTokens, `${sample.id}:${obj.id}:rel.stmt`);
-          expect(r.statement, `${sample.id}:${obj.id} self-ref`).not.toMatch(selfRelRe);
-          expect(r.statement, `${sample.id}:${obj.id} self-inter`).not.toMatch(selfInterRe);
-          const normStmt = r.statement.trim().toLowerCase();
-          const kindStmtKey = `${r.kind}::${normStmt}`;
-          expect(seenKindStmtSet.has(kindStmtKey), `${sample.id}:${obj.id} duplicate kind+statement: ${r.statement}`).toBe(
-            false,
-          );
-          expect(seenStmtSet.has(normStmt), `${sample.id}:${obj.id} duplicate statement: ${r.statement}`).toBe(false);
-          seenStmtSet.add(normStmt);
-          seenKindStmtSet.add(kindStmtKey);
-        }
-
-        // Strict zero-future-step-leak check at every step k
-        const objFirstStep = firstVisibleStepById.get(obj.id);
-        if (objFirstStep !== undefined) {
-          for (let k = objFirstStep; k < steps.length; k += 1) {
-            const visibleAtK = new Set(objectsAt(disp, steps[k]!.anchor).map((o) => o.id));
-            const relAtK = resolveVerifiedObjectRelations(disp, obj.id, steps[k]!.anchor);
-            for (const r of relAtK.relations) {
-              for (const tid of r.targetIds) {
-                const targetObj = disp.objects.find((o) => o.id === tid);
-                if (!targetObj || targetObj.display_role === "non_visual" || targetObj.display_role === "measurement") {
-                  continue;
-                }
-                const targetFirstStep = firstVisibleStepById.get(tid);
-                if (targetFirstStep !== undefined) {
-                  expect(
-                    targetFirstStep,
-                    `${sample.id}:${obj.id} at step ${k} leaked future object ${tid} (introduced at step ${targetFirstStep}) in "${r.statement}"`,
-                  ).toBeLessThanOrEqual(k);
-                }
-                expect(
-                  visibleAtK.has(tid) || tid.includes("::"),
-                  `${sample.id}:${obj.id} at step ${k} referenced invisible target ${tid} in "${r.statement}"`,
-                ).toBe(true);
-              }
-            }
-          }
-        }
       }
     }
 
@@ -375,127 +305,16 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
     }
   });
 
-  it("4. Verifies 4-tier deterministic relation priority, DEFAULT_VISIBLE_RELATION_LIMIT === 4, and inline truncation toggle", () => {
-    expect(DEFAULT_VISIBLE_RELATION_LIMIT).toBe(4);
-
-    // Deterministic 4-tier ranking across object kinds (definition/intersection <= containment <= parallel/perp/tangency <= metric)
-    const sample = PUBLIC_GEOMETRY_SAMPLES.find((s) => s.id === "chop-thiet-dien-ba-diem")!;
-    const { raw, disp } = prepareCatalogScene(sample);
-    const steps = pedagogicalStepList(disp);
-    const lastAnchor = steps[steps.length - 1]!.anchor;
-
-    const isCoreKind = (kind: string): boolean =>
-      kind === "tangency"
-      || kind === "perpendicular"
-      || kind === "parallel"
-      || kind === "intersection_point"
-      || kind === "intersection_line"
-      || kind === "intersection";
-
-    const classifyTierForStep = (
-      subjectType: string,
-      subjectId: string,
-      stepTargetIds: ReadonlySet<string>,
-      stepDepends: ReadonlySet<string>,
-      rel: { kind: string; statement: string; targetIds: string[] },
-    ): number => {
-      const isSecSummary =
-        rel.kind === "section_membership"
-        && !rel.statement.startsWith("Đỉnh ")
-        && (subjectType === "section" || subjectType === "polygon3" || subjectType === "point3");
-      const isCurrentStepDirect =
-        rel.kind !== "dependency"
-        && (
-          rel.targetIds.some((id) => stepTargetIds.has(id))
-          || (
-            stepTargetIds.has(subjectId)
-            && (isCoreKind(rel.kind) || isSecSummary || rel.targetIds.some((id) => stepDepends.has(id)))
-          )
-        );
-      if (isCurrentStepDirect) return 1;
-      if (isCoreKind(rel.kind) || isSecSummary) return 2;
-      if (rel.kind !== "dependency") return 3;
-      return 4;
-    };
-
-    for (const catSample of PUBLIC_GEOMETRY_SAMPLES) {
-      const { disp: catDisp } = prepareCatalogScene(catSample);
-      const catSteps = pedagogicalStepList(catDisp);
-      const totalSteps = Math.max(1, stepCount(catDisp));
-      const catLast = Math.max(0, Math.min(catSteps[catSteps.length - 1]!.anchor, totalSteps - 1));
-      const stepFocusIds = new Set<string>();
-      const snapFocus = catDisp.formation?.steps[catLast]?.focus_ids ?? [];
-      for (const fid of snapFocus) stepFocusIds.add(fid);
-      if (catLast > 0) {
-        const prevIds = new Set(objectsAt(catDisp, catLast - 1).map((o) => o.id));
-        for (const o of objectsAt(catDisp, catLast)) {
-          if (!prevIds.has(o.id)) stepFocusIds.add(o.id);
-        }
-      }
-      const stepEv = catDisp.events.find((e) => e.step_index === catLast);
-      if (stepEv) {
-        if (stepEv.object) stepFocusIds.add(stepEv.object);
-        for (const oid of stepEv.objects ?? []) stepFocusIds.add(oid);
-      }
-      const stepEventDepends = new Set<string>(stepEv?.depends ?? []);
-      for (const obj of catDisp.objects) {
-        const res = resolveVerifiedObjectRelations(catDisp, obj.id, catLast);
-        for (let i = 1; i < res.relations.length; i += 1) {
-          const prevTier = classifyTierForStep(obj.type, obj.id, stepFocusIds, stepEventDepends, res.relations[i - 1]!);
-          const curTier = classifyTierForStep(obj.type, obj.id, stepFocusIds, stepEventDepends, res.relations[i]!);
-          expect(
-            curTier,
-            `${catSample.id}:${obj.id} tier order violated between "${res.relations[i - 1]!.kind}:${res.relations[i - 1]!.statement}" (T${prevTier}) and "${res.relations[i]!.kind}:${res.relations[i]!.statement}" (T${curTier})`,
-          ).toBeGreaterThanOrEqual(prevTier);
-        }
-        // Deterministic ordering across repeated invocations
-        expect(resolveVerifiedObjectRelations(catDisp, obj.id, catLast).relations).toEqual(res.relations);
-      }
-    }
-
-    // Verified relations API stays intact (>4 items) while AxoWorkspaceV62 omits right-panel context card
-    const sec = disp.objects.find((o) => o.type === "section")!;
-    const secRel = resolveVerifiedObjectRelations(disp, sec.id, lastAnchor);
-    expect(secRel.relations.length).toBeGreaterThan(DEFAULT_VISIBLE_RELATION_LIMIT);
-    expect(secRel.relations.slice(0, DEFAULT_VISIBLE_RELATION_LIMIT)).toHaveLength(4);
-    const html = renderToString(
-      <AxoWorkspaceV62
-        scene={raw}
-        de={sample.problemText || sample.envelope.description}
-        tieuDe={sample.envelope.title ?? sample.id}
-        initialSelectedId={sec.id}
-      />,
-    );
-    expect(html).toContain(`data-selected-object="${sec.id}"`);
-    expect(html).not.toContain('class="context-object-card"');
-    expect(html).not.toContain('id="dock-context-object-mount"');
-  });
-
-  it("5. Preserves key mathematical invariants across F = SD ∩ (MNP), MENPF / MNEPFQ cyclic order, Oxyz, and Sphere tangent / secant circle", () => {
+  it("5. Preserves key mathematical invariants across MENPF / MNEPFQ cyclic order", () => {
     const pyrSample = PUBLIC_GEOMETRY_SAMPLES.find((s) => s.id === "chop-thiet-dien-ba-diem")!;
     const { disp: pyrDisp } = prepareCatalogScene(pyrSample);
-    const pyrLast = pedagogicalStepList(pyrDisp).slice(-1)[0]!.anchor;
     const pyrSec = pyrDisp.objects.find((o) => o.type === "section")!;
     expect(resolveCanonicalSectionDesignation(pyrDisp, pyrSec)?.compactLabel).toBe("MENPF");
-    const pyrFRel = resolveVerifiedObjectRelations(pyrDisp, "F", pyrLast);
-    expect(pyrFRel.relations.some((r) => r.kind === "intersection_point" && r.statement === "F = SD ∩ (MNP)")).toBe(true);
 
     const cubeSample = PUBLIC_GEOMETRY_SAMPLES.find((s) => s.id === "lap-phuong-thiet-dien-bat-ky")!;
     const { disp: cubeDisp } = prepareCatalogScene(cubeSample);
     const cubeSec = cubeDisp.objects.find((o) => o.type === "section")!;
     expect(resolveCanonicalSectionDesignation(cubeDisp, cubeSec)?.compactLabel).toBe("MNEPFQ");
 
-    const oxyzSample = PUBLIC_GEOMETRY_SAMPLES.find((s) => s.id === "oxyz-giao-diem-duong-mat")!;
-    const { disp: oxyzDisp } = prepareCatalogScene(oxyzSample);
-    const oxyzLast = pedagogicalStepList(oxyzDisp).slice(-1)[0]!.anchor;
-    const oxyzMRel = resolveVerifiedObjectRelations(oxyzDisp, "M", oxyzLast);
-    // The problem names the line `d` ("Giao điểm M của đường thẳng d và (P)"): the relation keeps that name.
-    expect(oxyzMRel.relations.some((r) => r.kind === "intersection_point" && r.statement.includes("M = d ∩ (P)"))).toBe(true);
-
-    const secSphereSample = PUBLIC_GEOMETRY_SAMPLES.find((s) => s.id === "mat-cau-cat-mat-phang")!;
-    const { disp: secDisp } = prepareCatalogScene(secSphereSample);
-    const secLast = pedagogicalStepList(secDisp).slice(-1)[0]!.anchor;
-    const cauRel = resolveVerifiedObjectRelations(secDisp, "cau", secLast);
-    expect(cauRel.relations.some((r) => r.statement === "Đường tròn (H; HM) là giao của (S) và (P)")).toBe(true);
   });
 });

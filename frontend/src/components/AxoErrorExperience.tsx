@@ -406,7 +406,10 @@ export function AxoErrorExperience({
 }: AxoErrorExperienceProps) {
   const preset = ERROR_COPY_BY_KIND[kind];
   const resolvedTitle = title ?? preset.title;
-  const resolvedDetail = detail ?? preset.description;
+  const rawDetail = detail ?? preset.description;
+  const normKey = (s: string) => s.trim().replace(/[.!?:…]+$/u, "").toLowerCase();
+  const resolvedDetail =
+    rawDetail && normKey(rawDetail) !== normKey(resolvedTitle) ? rawDetail : preset.description;
   const showBackPrimary = hasBackHistory && Boolean(onBack);
   const primaryHomeHandler = onGoHome ?? onBack;
   const preferRetryPrimary = kind === "render_failure" && Boolean(onSecondaryRetry);

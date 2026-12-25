@@ -36,6 +36,7 @@ for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR), str(EVAL_TOOLS_DIR), str(BACKEND_
         sys.path.insert(0, _p)
 
 import common_io as CIO  # noqa: E402
+from scripts.eval_tools.output_paths import model2_experiment_dir, resolve_storage_root  # noqa: E402
 from app.ai.adapter4_route import run_typed_fact_next_v2_route  # noqa: E402
 from app.simulation.construction import (  # noqa: E402
     bridge as BR,
@@ -58,33 +59,14 @@ from app.simulation.geometry import exact as E, metric as M, section as SEC  # n
 from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity  # noqa: E402
 
 
-def _resolve_storage_root() -> Path:
-    env_root = str(os.environ.get("AXO_STORAGE_ROOT") or "").strip()
-    if env_root:
-        return Path(env_root).expanduser()
-    for parent in REPO_ROOT.parents:
-        cand = parent / "axo-storage"
-        if cand.is_dir():
-            return cand
-    return REPO_ROOT.parent / "axo-storage"
-
-
-STORAGE_ROOT = _resolve_storage_root()
+STORAGE_ROOT = resolve_storage_root() or Path("storage-root-not-configured")
 SS1_P10_STORAGE = STORAGE_ROOT / "research" / "SS1" / "semantic-learning-generalization-20261206"
 AMOCL_DATASET_PATH = Path(
-    os.environ.get("AXO_AMOCL_DATASET")
-    or os.environ.get("AXO_AMOCL_DATASET_PATH")
-    or str(
-        CIO.resolve_axo_tmp_root("axo-session2-amocl", repo_root=REPO_ROOT)
-        / "datasets"
-        / "amocl_train_dev_v5_multiobjective.json"
-    )
+    os.environ.get("AMOCL_DATASET")
+    or os.environ.get("AMOCL_DATASET_PATH")
+    or model2_experiment_dir("amocl") / "datasets" / "amocl_train_dev_v5_multiobjective.json"
 )
-HOLDOUT150_PATH = (
-    CIO.resolve_axo_tmp_root("axo-session2-sgcci", repo_root=REPO_ROOT)
-    / "splits"
-    / "sgcci_final_structural_holdout.json"
-)
+HOLDOUT150_PATH = model2_experiment_dir("sgcci") / "splits" / "sgcci_final_structural_holdout.json"
 
 PROSPECTIVE_75_PATH = (
     FIXTURES_DIR / "integration" / "local-native-policy-adoption" / "PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json"

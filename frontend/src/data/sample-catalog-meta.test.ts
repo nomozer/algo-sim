@@ -18,10 +18,11 @@ import {
   stepCountOfEnvelopeLite,
 } from "./sample-catalog-meta";
 import { loadSampleById } from "./sample-loader";
-import { stepCountOfEnvelope } from "../components/SessionCard";
 import { resolveGeometrySolidFamily } from "../components/family-icons";
-import { resolveGeometryIllustration } from "../components/geometry2d/resolver";
+import { resolveGeometryIllustration } from "../components/geometry2d/__tests__/scene-illustration-oracle";
 import type { Scene3D } from "../simulations/domains/geometry/scene3d-model";
+import { buildPedagogicalConstructionPlan } from "../simulations/domains/geometry/scene3d-semantic-policy";
+import { withSubEntities } from "../simulations/domains/geometry/scene3d-subentities";
 
 describe("sample-catalog-meta & on-demand sample-loader parity", () => {
   it("preserves all 22 geometry samples, 11 public entries, and 4 starter entries with exact metadata", () => {
@@ -50,7 +51,8 @@ describe("sample-catalog-meta & on-demand sample-loader parity", () => {
 
       const raw = GEOMETRY_SAMPLES.find((s) => s.id === fullEntry.id)!;
       expect(problemTextForSample(fullEntry.id)).toBe(raw.problemText);
-      expect(meta!.stepCount).toBe(stepCountOfEnvelope(fullEntry.envelope));
+      const scene3d = (fullEntry.envelope as unknown as { scene3d: Scene3D }).scene3d;
+      expect(meta!.stepCount).toBe(buildPedagogicalConstructionPlan(withSubEntities(scene3d)).steps.length);
       expect(stepCountOfEnvelopeLite(fullEntry.envelope)).toBe(meta!.stepCount);
       expect(meta!.solidFamily).toBe(
         resolveGeometrySolidFamily({
@@ -96,6 +98,8 @@ describe("sample-catalog-meta & on-demand sample-loader parity", () => {
 // Re-pinned once more (Owner brief "Construction Intelligence & System Consolidation" §5.1): only the circumsphere
 // sample — axis Δ through the base centre O ⊥ (ABCD) first, then (α) of SA, centre I = Δ ∩ (α), then the sphere; no OI
 // renamed the axis after I. All other samples unchanged.
+// Re-pinned once more (Owner brief "Final System Review" §5): only the tangent-plane sample — the segment IB and its
+// length served no part of the problem (IA ⊥ AB, IA ⊥ AC, d(I, (P)) = IA = R) and are gone. All other samples unchanged.
 
 const ACCEPTED_SAMPLE_CONSTRUCTION_DIGEST: Record<string, string> = {
   "chop-thiet-dien-ba-diem": "66d51fb6e1f1fde8",
@@ -106,7 +110,7 @@ const ACCEPTED_SAMPLE_CONSTRUCTION_DIGEST: Record<string, string> = {
   "lang-tru-tam-giac-thiet-dien": "ba3115614f14ce1b",
   "mat-cau-cat-mat-phang": "17c902d340792e6f",
   "oxyz-giao-diem-duong-mat": "d906b3eeaae30a11",
-  "mat-phang-tiep-xuc-mat-cau": "1bf877b4d3ed2ed3",
+  "mat-phang-tiep-xuc-mat-cau": "52d9ef061a088d72",
   "hinh-non-cat-song-song-day": "110bd160d77754b9",
   "chop-mat-cau-ngoai-tiep": "84817218fa8a0eca",
 };

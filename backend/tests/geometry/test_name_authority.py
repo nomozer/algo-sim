@@ -155,24 +155,3 @@ def test_ban_do_ten_THOAT_RA_toi_SemanticRouteOutcome():
                    params={"witness": "(SMN)"}),))
     kq = verify_and_compile(hd, _spec(_DECLS, _STMTS))
     assert kq.resolved_names.get("(SMN)") == "SMN", kq.resolved_names
-
-
-def test_bo_do_ap_bi_danh_bang_ban_do_cua_route():
-    """Bộ đo dùng bản đồ ấy — không gọi `khop_ky_hieu` lần thứ tám."""
-    import importlib.util
-    import sys
-    from pathlib import Path
-
-    p = Path(__file__).resolve().parents[2] / "scripts" / \
-        "measure_geometry_stability.py"
-    spec = importlib.util.spec_from_file_location("_msg", p)
-    m = importlib.util.module_from_spec(spec)
-    sys.modules["_msg"] = m
-    spec.loader.exec_module(m)
-
-    fm = {"SMN": "MẶT", "AC": "ĐƯỜNG"}
-    ra = m._fm_cham(fm, {"resolved_names": {"(SMN)": "SMN"}})
-    assert ra["(SMN)"] == "MẶT"
-    assert ra["SMN"] == "MẶT", "KHÔNG được ghi đè tên chương trình"
-    # Bản đồ rỗng ⇒ trả nguyên, không tự chế bí danh.
-    assert m._fm_cham(fm, {}) == fm

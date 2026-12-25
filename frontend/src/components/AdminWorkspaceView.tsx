@@ -1,3 +1,4 @@
+import { loadSignal } from "../state/load-signal";
 import { BRAND_NAME, brandExportFilename } from "../branding";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -923,6 +924,111 @@ export function AdminAccountsPaginationBar({
   );
 }
 
+export type AdminOverviewFailureKind =
+  | "disconnected"
+  | "service_unavailable"
+  | "query_failed"
+  | "auth_error";
+
+export type AdminDataLoadState =
+  | "loading"
+  | "ready"
+  | "disconnected"
+  | "service_unavailable"
+  | "query_failed"
+  | "auth_error";
+
+export function resolveAdminDataLoadState(params: {
+  overviewLoaded: boolean;
+  overviewLoading: boolean;
+  overviewError: string | null;
+  overviewFailureKind: AdminOverviewFailureKind | null;
+  dbConnected: boolean | null;
+}): {
+  state: AdminDataLoadState;
+  isInitialLoading: boolean;
+  showLoadErrPlaceholder: boolean;
+  dataUnavailable: boolean;
+  bannerTitle: string | null;
+  unavailableShortLabel: string;
+} {
+  const { overviewLoaded, overviewLoading, overviewError, overviewFailureKind, dbConnected } = params;
+  if (!overviewLoaded && overviewError) {
+    const kind: AdminOverviewFailureKind = overviewFailureKind ?? "query_failed";
+    const bannerTitle =
+      kind === "disconnected"
+        ? "Mất kết nối tới máy chủ quản trị"
+        : kind === "service_unavailable"
+          ? "Dịch vụ quản trị tạm thời không khả dụng"
+          : kind === "auth_error"
+            ? "Phiên quản trị cần xác thực lại"
+            : "Truy vấn dữ liệu quản trị thất bại";
+    const unavailableShortLabel =
+      kind === "disconnected"
+        ? "Không có dữ liệu máy chủ (mất kết nối)"
+        : kind === "service_unavailable"
+          ? "Không có dữ liệu máy chủ (dịch vụ tạm gián đoạn)"
+          : kind === "auth_error"
+            ? "Không có dữ liệu máy chủ (cần đăng nhập lại)"
+            : "Không có dữ liệu máy chủ (lỗi truy vấn)";
+    return {
+      state: kind,
+      isInitialLoading: false,
+      showLoadErrPlaceholder: true,
+      dataUnavailable: true,
+      bannerTitle,
+      unavailableShortLabel,
+    };
+  }
+  if (!overviewLoaded) {
+    return {
+      state: "loading",
+      isInitialLoading: overviewLoading || !overviewError,
+      showLoadErrPlaceholder: false,
+      dataUnavailable: true,
+      bannerTitle: null,
+      unavailableShortLabel: "Đang tải dữ liệu...",
+    };
+  }
+  if (overviewError) {
+    const kind: AdminOverviewFailureKind = overviewFailureKind ?? "query_failed";
+    const bannerTitle =
+      kind === "disconnected"
+        ? "Mất kết nối tới máy chủ quản trị"
+        : kind === "service_unavailable"
+          ? "Dịch vụ quản trị tạm thời không khả dụng"
+          : kind === "auth_error"
+            ? "Phiên quản trị cần xác thực lại"
+            : "Truy vấn dữ liệu quản trị thất bại";
+    return {
+      state: kind,
+      isInitialLoading: false,
+      showLoadErrPlaceholder: false,
+      dataUnavailable: false,
+      bannerTitle,
+      unavailableShortLabel: "Không có dữ liệu máy chủ",
+    };
+  }
+  if (dbConnected === false) {
+    return {
+      state: "query_failed",
+      isInitialLoading: false,
+      showLoadErrPlaceholder: false,
+      dataUnavailable: false,
+      bannerTitle: "Truy vấn cơ sở dữ liệu gặp lỗi",
+      unavailableShortLabel: "Lỗi truy vấn CSDL",
+    };
+  }
+  return {
+    state: "ready",
+    isInitialLoading: false,
+    showLoadErrPlaceholder: false,
+    dataUnavailable: false,
+    bannerTitle: null,
+    unavailableShortLabel: "Không có dữ liệu máy chủ",
+  };
+}
+
 export function AdminWorkspaceView({
   initialTab = "overview",
   initialOverviewFixture,
@@ -1281,11 +1387,17 @@ export function AdminWorkspaceView({
   } | null>(null);
   const [bulkInviteSending, setBulkInviteSending] = useState(false);
 
+  const hasInitialFixture =
+    initialOverviewFixture !== undefined || initialUsersFixture !== undefined;
   const [sysSettingsOpen, setSysSettingsOpen] = useState(false);
   const [sysSettingsTab, setSysSettingsTab] = useState<"quotas" | "service">("quotas");
-  const [overviewLoading, setOverviewLoading] = useState(false);
+  const [overviewLoading, setOverviewLoading] = useState(
+    () => !hasInitialFixture && Boolean(user && user.role === "admin"),
+  );
   const [overviewError, setOverviewError] = useState<string | null>(null);
-  const [overviewLoaded, setOverviewLoaded] = useState(false);
+  const [overviewFailureKind, setOverviewFailureKind] =
+    useState<AdminOverviewFailureKind | null>(null);
+  const [overviewLoaded, setOverviewLoaded] = useState(hasInitialFixture);
   const [isMutating, setIsMutating] = useState(false);
   const [createSubmitting, setCreateSubmitting] = useState(false);
   const [quotaSaving, setQuotaSaving] = useState(false);
@@ -1373,9 +1485,10 @@ export function AdminWorkspaceView({
     try {
       const r = await fetch("/api/admin/overview", {
         credentials: "include",
-        signal: controller.signal,
+        signal: loadSignal(controller.signal),
       });
       if (r.status === 401 || r.status === 403) {
+        setOverviewFailureKind("auth_error");
         setOverviewError(
           "Phiên quản trị đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại để tiếp tục.",
         );
@@ -1383,11 +1496,21 @@ export function AdminWorkspaceView({
         return false;
       }
       if (!r.ok) {
-        const msg = await extractAdminServerError(
-          r,
-          `Không thể tải dữ liệu quản trị (HTTP ${r.status}).`,
-        );
-        setOverviewError(msg);
+        const isServiceUnavailable = r.status === 502 || r.status === 503 || r.status === 504;
+        setOverviewFailureKind(isServiceUnavailable ? "service_unavailable" : "query_failed");
+        const fallbackMsg = isServiceUnavailable
+          ? "Dịch vụ máy chủ đang tạm gián đoạn hoặc chưa sẵn sàng tiếp nhận truy vấn. Vui lòng thử lại sau ít phút."
+          : "Máy chủ gặp lỗi khi truy vấn dữ liệu quản trị. Vui lòng thử lại sau.";
+        const serverMsg = await extractAdminServerError(r, "");
+        const safeDetail =
+          serverMsg &&
+          !/^(?:bad gateway|gateway timeout|service unavailable|internal server error)$/i.test(
+            serverMsg.trim(),
+          ) &&
+          !/Traceback|SQLAlchemy|Exception:|\/srv\/|[A-Za-z]:\\/i.test(serverMsg)
+            ? serverMsg.trim()
+            : fallbackMsg;
+        setOverviewError(safeDetail);
         return false;
       }
       const body = (await r.json()) as {
@@ -1731,13 +1854,17 @@ export function AdminWorkspaceView({
         });
       }
       setOverviewError(null);
+      setOverviewFailureKind(null);
       setOverviewLoaded(true);
       return true;
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         return false;
       }
-      setOverviewError("Không kết nối được tới máy chủ quản trị. Vui lòng kiểm tra và thử lại.");
+      setOverviewFailureKind("disconnected");
+      setOverviewError(
+        "Không thể liên lạc với máy chủ. Vui lòng kiểm tra kết nối mạng hoặc trạng thái dịch vụ rồi nhấn Thử lại.",
+      );
       return false;
     } finally {
       if (overviewAbortRef.current === controller) {
@@ -1947,7 +2074,17 @@ export function AdminWorkspaceView({
   const pendingTeachers = users.filter((u) => u.status === "pending_teacher");
   const pendingActivationCount = users.filter((u) => u.status === "pending_activation").length;
   const lockedCount = users.filter((u) => u.status === "locked").length;
-  const showLoadErrPlaceholder = Boolean(overviewError && !overviewLoaded);
+  const loadMeta = resolveAdminDataLoadState({
+    overviewLoaded,
+    overviewLoading,
+    overviewError,
+    overviewFailureKind,
+    dbConnected: overviewStats.dbConnected,
+  });
+  const adminLoadState = loadMeta.state;
+  const isInitialLoading = loadMeta.isInitialLoading;
+  const showLoadErrPlaceholder = loadMeta.showLoadErrPlaceholder;
+  const dataUnavailable = loadMeta.dataUnavailable;
 
   const notifyAfterAdminRefresh = (
     refreshed: boolean,
@@ -3952,25 +4089,55 @@ export function AdminWorkspaceView({
               className="admin-main-area"
               id="admin-main-mount"
               data-admin-page={adminTab}
+              data-admin-load-state={adminLoadState}
               onScroll={(e) => setMainScrolled(e.currentTarget.scrollTop > 4)}
             >
-              {overviewError && (
-                <div className="admin-load-error-banner" id="admin-load-error-banner" role="alert">
+              {isInitialLoading && (
+                <div
+                  className="admin-load-error-banner is-loading"
+                  id="admin-loading-banner"
+                  role="status"
+                  aria-live="polite"
+                  data-admin-load-state="loading"
+                >
                   <div className="admin-load-error-copy">
-                    <strong>Không tải được dữ liệu quản trị từ máy chủ.</strong>
-                    <span>{overviewError}</span>
+                    <strong>Đang tải dữ liệu quản trị từ máy chủ...</strong>
+                    <span>Vui lòng chờ trong giây lát để đồng bộ số liệu tài khoản và trạng thái dịch vụ.</span>
                   </div>
-                  <button
-                    type="button"
-                    className="btn-admin-sm"
-                    id="btn-admin-retry-overview"
-                    disabled={overviewLoading}
-                    onClick={() => void fetchAdminUsers()}
-                  >
-                    {overviewLoading ? "Đang thử lại..." : "Thử lại"}
-                  </button>
                 </div>
               )}
+              {overviewError && (() => {
+                const bannerTitle =
+                  loadMeta.bannerTitle ?? "Không tải được dữ liệu quản trị từ máy chủ.";
+                const normBanner = (s: string) =>
+                  s.trim().replace(/[.。!！]+$/u, "").toLocaleLowerCase("vi-VN");
+                const bannerDetail =
+                  normBanner(overviewError) === normBanner(bannerTitle)
+                    ? "Dữ liệu quản trị chưa thể tải từ máy chủ lúc này. Vui lòng thử lại sau ít giây."
+                    : overviewError;
+                return (
+                  <div
+                    className="admin-load-error-banner"
+                    id="admin-load-error-banner"
+                    role="alert"
+                    data-admin-load-state={overviewFailureKind ?? "query_failed"}
+                  >
+                    <div className="admin-load-error-copy">
+                      <strong>{bannerTitle}</strong>
+                      <span>{bannerDetail}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-admin-sm"
+                      id="btn-admin-retry-overview"
+                      disabled={overviewLoading}
+                      onClick={() => void fetchAdminUsers()}
+                    >
+                      {overviewLoading ? "Đang thử lại..." : "Thử lại"}
+                    </button>
+                  </div>
+                );
+              })()}
               {adminTab === "overview" ? (
                 <>
                   <div className="admin-page-head-group" id="admin-page-head-group">
@@ -3995,23 +4162,33 @@ export function AdminWorkspaceView({
                     const aiConfigured =
                       rt?.externalAiConfigured ?? overviewStats.aiServiceConfigured;
                     const liveAllowed = rt?.allowLiveAi ?? overviewStats.allowLiveAi;
-                    const sysHealthValue = showLoadErrPlaceholder
-                      ? "Mất kết nối"
-                      : overviewStats.dbConnected === false
-                        ? "Lỗi CSDL"
-                        : overviewStats.dbConnected === true && isLocalOnly
-                          ? "Hoạt động (Cục bộ)"
-                          : overviewStats.dbConnected === true && isReplayMode
-                            ? "Chế độ kiểm thử"
-                            : overviewStats.dbConnected === true &&
-                                aiConfigured === true &&
-                                liveAllowed !== false
-                              ? "Hoạt động"
-                              : overviewStats.dbConnected === true && liveAllowed === false
-                                ? "CSDL sẵn sàng"
-                                : overviewStats.dbConnected === true && aiConfigured === false
+                    const sysHealthValue = isInitialLoading
+                      ? "Đang tải..."
+                      : showLoadErrPlaceholder
+                        ? overviewFailureKind === "disconnected"
+                          ? "Mất kết nối"
+                          : overviewFailureKind === "service_unavailable"
+                            ? "Dịch vụ gián đoạn"
+                            : overviewFailureKind === "auth_error"
+                              ? "Cần đăng nhập lại"
+                              : "Lỗi truy vấn"
+                        : overviewStats.dbConnected === false
+                          ? "Lỗi CSDL"
+                          : overviewStats.dbConnected === true && isLocalOnly
+                            ? rt?.localSlmProvisioned === false
+                              ? "Thiếu mô hình đọc đề"
+                              : "Hoạt động (Cục bộ)"
+                            : overviewStats.dbConnected === true && isReplayMode
+                              ? "Chế độ kiểm thử"
+                              : overviewStats.dbConnected === true &&
+                                  aiConfigured === true &&
+                                  liveAllowed !== false
+                                ? "Hoạt động"
+                                : overviewStats.dbConnected === true && liveAllowed === false
                                   ? "CSDL sẵn sàng"
-                                  : "Chưa xác định";
+                                  : overviewStats.dbConnected === true && aiConfigured === false
+                                    ? "CSDL sẵn sàng"
+                                    : "Chưa xác định";
                     const dbSummary =
                       overviewStats.dbConnected === true
                         ? `CSDL: ${dialectLabel ?? "Đã kết nối"}`
@@ -4019,7 +4196,9 @@ export function AdminWorkspaceView({
                           ? "CSDL: Mất kết nối"
                           : "CSDL: Chưa xác định";
                     const runtimeSummary = isLocalOnly
-                      ? "Xử lý cục bộ (Local-only)"
+                      ? rt?.localSlmProvisioned === false
+                        ? "Mô hình đọc đề máy chủ chưa sẵn sàng"
+                        : "Xử lý cục bộ trên máy chủ (Local-only)"
                       : isReplayMode
                         ? "Hybrid · Replay nội bộ"
                         : liveAllowed === false
@@ -4033,9 +4212,11 @@ export function AdminWorkspaceView({
                                 ? "Local Parser · Chưa cấu hình AI ngoài"
                                 : "AI ngoài: chưa cấu hình"
                               : "Hybrid · Chưa xác định AI ngoài";
-                    const sysHealthSub = showLoadErrPlaceholder
-                      ? "Không tải được trạng thái máy chủ"
-                      : `${dbSummary} · ${runtimeSummary}`;
+                    const sysHealthSub = isInitialLoading
+                      ? "Đang kiểm tra trạng thái máy chủ..."
+                      : showLoadErrPlaceholder
+                        ? loadMeta.unavailableShortLabel
+                        : `${dbSummary} · ${runtimeSummary}`;
                     return (
                   <div
                     className={`admin-overview-flow${pendingTeachers.length > 0 ? " has-pending-priority" : ""}`}
@@ -4046,11 +4227,11 @@ export function AdminWorkspaceView({
                         <span>Tổng tài khoản</span>
                       </div>
                       <div className="admin-kpi-val">
-                        {showLoadErrPlaceholder ? "—" : totalUsersCount.toLocaleString("vi-VN")}
+                        {dataUnavailable ? "—" : totalUsersCount.toLocaleString("vi-VN")}
                       </div>
                       <div className="admin-kpi-sub">
-                        {showLoadErrPlaceholder ? (
-                          "Không có dữ liệu máy chủ"
+                        {dataUnavailable ? (
+                          loadMeta.unavailableShortLabel
                         ) : (
                           <>
                             <span>
@@ -4070,11 +4251,11 @@ export function AdminWorkspaceView({
                         <span>Yêu cầu chờ duyệt</span>
                       </div>
                       <div className="admin-kpi-val">
-                        {showLoadErrPlaceholder ? "—" : pendingTeachers.length.toLocaleString("vi-VN")}
+                        {dataUnavailable ? "—" : pendingTeachers.length.toLocaleString("vi-VN")}
                       </div>
                       <div className="admin-kpi-sub">
-                        {showLoadErrPlaceholder ? (
-                          "Không có dữ liệu máy chủ"
+                        {dataUnavailable ? (
+                          loadMeta.unavailableShortLabel
                         ) : pendingTeachers.length > 0 ? (
                           <button
                             type="button"
@@ -4099,13 +4280,13 @@ export function AdminWorkspaceView({
                         <span>Lượt phân tích hôm nay</span>
                       </div>
                       <div className="admin-kpi-val">
-                        {showLoadErrPlaceholder
+                        {dataUnavailable
                           ? "—"
                           : overviewStats.analysesToday.toLocaleString("vi-VN")}
                       </div>
                       <div className="admin-kpi-sub">
-                        {showLoadErrPlaceholder
-                          ? "Không có dữ liệu máy chủ"
+                        {dataUnavailable
+                          ? loadMeta.unavailableShortLabel
                           : overviewStats.analyses7d > 0
                             ? `7 ngày: ${overviewStats.analyses7d.toLocaleString("vi-VN")} lượt · ${overviewStats.succeeded7d}/${overviewStats.analyses7d} thành công`
                             : overviewStats.totalAnalyses > 0
@@ -4118,7 +4299,7 @@ export function AdminWorkspaceView({
                         <span>Trạng thái hệ thống</span>
                       </div>
                       <div
-                        className={`admin-kpi-val${sysHealthValue === "Chưa xác định" ? " is-empty-metric" : ""}`}
+                        className={`admin-kpi-val${sysHealthValue === "Chưa xác định" || isInitialLoading ? " is-empty-metric" : ""}`}
                       >
                         {sysHealthValue}
                       </div>
@@ -4131,9 +4312,11 @@ export function AdminWorkspaceView({
                       <div>
                         <h2 className="admin-panel-title">Cơ sở dữ liệu &amp; Hạ tầng</h2>
                         <div className="admin-panel-sub">
-                          {showLoadErrPlaceholder
-                            ? "Không tải được thông số máy chủ."
-                            : `Truy vấn kiểm tra thực tế (${dialectLabel ?? "CSDL"})${typeof overviewStats.dbLatencyMs === "number" ? ` · ${overviewStats.dbLatencyMs} ms` : ""}${overviewStats.alembicRevision ? ` · Migration ${overviewStats.alembicRevision}` : ""}`}
+                          {isInitialLoading
+                            ? "Đang kiểm tra kết nối cơ sở dữ liệu và hạ tầng máy chủ..."
+                            : showLoadErrPlaceholder
+                              ? `${loadMeta.unavailableShortLabel}.`
+                              : `Truy vấn kiểm tra thực tế (${dialectLabel ?? "CSDL"})${typeof overviewStats.dbLatencyMs === "number" ? ` · ${overviewStats.dbLatencyMs} ms` : ""}${overviewStats.alembicRevision ? ` · Migration ${overviewStats.alembicRevision}` : ""}`}
                         </div>
                       </div>
                       <button
@@ -4152,86 +4335,110 @@ export function AdminWorkspaceView({
                       <div className="admin-db-metric-cell" data-db-metric="connection">
                         <span className="admin-db-metric-lbl">Kết nối CSDL</span>
                         <span className="admin-db-metric-val">
-                          {showLoadErrPlaceholder
-                            ? "Mất kết nối"
-                            : overviewStats.dbConnected === true
-                              ? `Sẵn sàng (${dialectLabel ?? "CSDL"})`
-                              : overviewStats.dbConnected === false
-                                ? "Lỗi kết nối"
-                                : "Chưa xác định"}
+                          {isInitialLoading
+                            ? "Đang kiểm tra..."
+                            : showLoadErrPlaceholder
+                              ? overviewFailureKind === "disconnected"
+                                ? "Mất kết nối"
+                                : overviewFailureKind === "service_unavailable"
+                                  ? "Dịch vụ gián đoạn"
+                                  : "Không khả dụng"
+                              : overviewStats.dbConnected === true
+                                ? `Sẵn sàng (${dialectLabel ?? "CSDL"})`
+                                : overviewStats.dbConnected === false
+                                  ? "Lỗi kết nối"
+                                  : "Chưa xác định"}
                         </span>
                         <span className="admin-db-metric-sub">
-                          {typeof overviewStats.dbLatencyMs === "number"
-                            ? `Độ trễ SELECT 1: ${overviewStats.dbLatencyMs} ms`
-                            : "Kiểm tra kết nối trực tiếp"}
+                          {isInitialLoading
+                            ? "Đang đo độ trễ kết nối..."
+                            : showLoadErrPlaceholder
+                              ? loadMeta.unavailableShortLabel
+                              : typeof overviewStats.dbLatencyMs === "number"
+                                ? `Độ trễ SELECT 1: ${overviewStats.dbLatencyMs} ms`
+                                : "Kiểm tra kết nối trực tiếp"}
                         </span>
                       </div>
                       <div className="admin-db-metric-cell" data-db-metric="schema">
                         <span className="admin-db-metric-lbl">Lược đồ &amp; Pool</span>
                         <span className="admin-db-metric-val">
-                          {showLoadErrPlaceholder || overviewStats.dbConnected === false
-                            ? "Không khả dụng"
-                            : overviewStats.alembicRevision
-                              ? `${overviewStats.alembicRevision}${
-                                  overviewStats.alembicUpToDate === true
-                                    ? " (mới nhất)"
-                                    : overviewStats.alembicUpToDate === false
-                                      ? " (lệch head)"
-                                      : ""
-                                }`
-                              : overviewStats.databaseDialect === "sqlite"
-                                ? "Khởi tạo chuẩn (SQLite)"
-                                : "Chưa có dữ liệu"}
+                          {isInitialLoading
+                            ? "Đang tải..."
+                            : showLoadErrPlaceholder || overviewStats.dbConnected === false
+                              ? "Không khả dụng"
+                              : overviewStats.alembicRevision
+                                ? `${overviewStats.alembicRevision}${
+                                    overviewStats.alembicUpToDate === true
+                                      ? " (mới nhất)"
+                                      : overviewStats.alembicUpToDate === false
+                                        ? " (lệch head)"
+                                        : ""
+                                  }`
+                                : overviewStats.databaseDialect === "sqlite"
+                                  ? "Khởi tạo chuẩn (SQLite)"
+                                  : "Chưa có dữ liệu"}
                         </span>
                         <span className="admin-db-metric-sub">
-                          {showLoadErrPlaceholder || overviewStats.dbConnected === false
-                            ? "Không đo được khi mất kết nối CSDL"
-                            : overviewStats.dbPool
-                              ? `Pool PG: ${overviewStats.dbPool.checkedOut}/${overviewStats.dbPool.size} đang dùng · tràn ${overviewStats.dbPool.overflow}`
-                              : overviewStats.dbPoolSupported === false || overviewStats.databaseDialect === "sqlite"
-                                ? `Không áp dụng pool (SQLite)${
-                                    typeof overviewStats.totalActiveSessions === "number"
-                                      ? ` · ${overviewStats.totalActiveSessions.toLocaleString("vi-VN")} phiên`
-                                      : ""
-                                  }`
-                                : typeof overviewStats.totalActiveSessions === "number"
-                                  ? `${overviewStats.totalActiveSessions.toLocaleString("vi-VN")} phiên đang mở`
-                                  : "Không hỗ trợ chỉ số pool"}
+                          {isInitialLoading
+                            ? "Đang đọc thông số phiên và lược đồ..."
+                            : showLoadErrPlaceholder || overviewStats.dbConnected === false
+                              ? "Không đo được khi mất kết nối CSDL"
+                              : overviewStats.dbPool
+                                ? `Pool PG: ${overviewStats.dbPool.checkedOut}/${overviewStats.dbPool.size} đang dùng · tràn ${overviewStats.dbPool.overflow}`
+                                : overviewStats.dbPoolSupported === false || overviewStats.databaseDialect === "sqlite"
+                                  ? `Không áp dụng pool (SQLite)${
+                                      typeof overviewStats.totalActiveSessions === "number"
+                                        ? ` · ${overviewStats.totalActiveSessions.toLocaleString("vi-VN")} phiên`
+                                        : ""
+                                    }`
+                                  : typeof overviewStats.totalActiveSessions === "number"
+                                    ? `${overviewStats.totalActiveSessions.toLocaleString("vi-VN")} phiên đang mở`
+                                    : "Không hỗ trợ chỉ số pool"}
                         </span>
                       </div>
                       <div className="admin-db-metric-cell" data-db-metric="content">
                         <span className="admin-db-metric-lbl">Kho dữ liệu học tập</span>
                         <span className="admin-db-metric-val">
-                          {showLoadErrPlaceholder ||
+                          {dataUnavailable ||
                           overviewStats.dbConnected === false ||
                           overviewStats.cachedProblems === null
                             ? "—"
                             : `${overviewStats.cachedProblems.toLocaleString("vi-VN")} bài cache`}
                         </span>
                         <span className="admin-db-metric-sub">
-                          {showLoadErrPlaceholder ||
-                          overviewStats.dbConnected === false ||
-                          overviewStats.totalSavedSimulations === null ||
-                          overviewStats.totalSharedSimulations === null
-                            ? "Không có dữ liệu"
-                            : `${overviewStats.totalSavedSimulations.toLocaleString("vi-VN")} bài lưu · ${overviewStats.totalSharedSimulations.toLocaleString("vi-VN")} liên kết chia sẻ`}
+                          {isInitialLoading
+                            ? "Đang tải số liệu..."
+                            : showLoadErrPlaceholder ||
+                                overviewStats.dbConnected === false ||
+                                overviewStats.totalSavedSimulations === null ||
+                                overviewStats.totalSharedSimulations === null
+                              ? "Không có dữ liệu"
+                              : `${overviewStats.totalSavedSimulations.toLocaleString("vi-VN")} bài lưu · ${overviewStats.totalSharedSimulations.toLocaleString("vi-VN")} liên kết chia sẻ`}
                         </span>
                       </div>
                       <div className="admin-db-metric-cell" data-db-metric="services">
                         <span className="admin-db-metric-lbl">Email &amp; OCR cục bộ</span>
                         <span className="admin-db-metric-val">
-                          {showLoadErrPlaceholder
-                            ? "—"
-                            : overviewStats.emailReadiness?.available
-                              ? "Email sẵn sàng"
-                              : "Email tắt/thiếu"}
+                          {isInitialLoading
+                            ? "Đang tải..."
+                            : showLoadErrPlaceholder
+                              ? "—"
+                              : overviewStats.emailReadiness?.available
+                                ? "Email sẵn sàng"
+                                : "Email tắt/thiếu"}
                         </span>
                         <span className="admin-db-metric-sub">
-                          {overviewStats.localOcrAvailable === true
-                            ? "Local OCR: Sẵn sàng"
-                            : overviewStats.localOcrStatus === "misconfigured"
-                              ? "Local OCR: Thiếu cấu hình"
-                              : "Local OCR: Chưa bật"}
+                          {isInitialLoading
+                            ? "Đang kiểm tra cấu hình dịch vụ..."
+                            : showLoadErrPlaceholder
+                              ? "Không có dữ liệu"
+                              : overviewStats.localOcrAvailable === true
+                                ? "Local OCR: Sẵn sàng"
+                                : overviewStats.localOcrStatus === "misconfigured"
+                                  ? "Local OCR: Thiếu cấu hình"
+                                  : overviewStats.localOcrAvailable === false
+                                    ? "Local OCR: Đang tắt (ngoài v1.0)"
+                                    : "Local OCR: Chưa xác định"}
                         </span>
                       </div>
                     </div>
@@ -4241,7 +4448,7 @@ export function AdminWorkspaceView({
                     <div className="admin-panel-head">
                       <div>
                         <h2 className="admin-panel-title">
-                          Yêu cầu chờ cấp quyền Giáo viên ({showLoadErrPlaceholder ? "—" : pendingTeachers.length})
+                          Yêu cầu chờ cấp quyền Giáo viên ({dataUnavailable ? "—" : pendingTeachers.length})
                         </h2>
                         <div className="admin-panel-sub">
                           Mặc định sắp xếp yêu cầu cũ nhất trước để xử lý theo thứ tự gửi.
@@ -4253,14 +4460,16 @@ export function AdminWorkspaceView({
                         data-goto-admin-tab="accounts"
                         onClick={() => setAdminTab("accounts")}
                       >
-                        Xem tất cả tài khoản ({totalUsersCount}) →
+                        Xem tất cả tài khoản ({dataUnavailable ? "—" : totalUsersCount}) →
                       </button>
                     </div>
                     {pendingTeachers.length === 0 ? (
                       <div className="lib-empty-state admin-empty-inline">
-                        {showLoadErrPlaceholder
-                          ? "Không tải được dữ liệu yêu cầu từ máy chủ."
-                          : "Hiện không có yêu cầu cấp quyền Giáo viên nào đang chờ xử lý."}
+                        {isInitialLoading
+                          ? "Đang tải danh sách yêu cầu từ máy chủ..."
+                          : showLoadErrPlaceholder
+                            ? "Không tải được dữ liệu yêu cầu từ máy chủ."
+                            : "Hiện không có yêu cầu cấp quyền Giáo viên nào đang chờ xử lý."}
                       </div>
                     ) : (
                       <div className="admin-table-wrap">
@@ -4607,7 +4816,7 @@ export function AdminWorkspaceView({
                                     <span>{opt.label}</span>
                                   </span>
                                   <span className="admin-filter-count-pill">
-                                    {showLoadErrPlaceholder ? "—" : opt.count}
+                                    {dataUnavailable ? "—" : opt.count}
                                   </span>
                                 </button>
                               ))}
@@ -4654,7 +4863,7 @@ export function AdminWorkspaceView({
                                     <span>{opt.label}</span>
                                   </span>
                                   <span className="admin-filter-count-pill">
-                                    {showLoadErrPlaceholder ? "—" : opt.count}
+                                    {dataUnavailable ? "—" : opt.count}
                                   </span>
                                 </button>
                               ))}
@@ -4663,8 +4872,8 @@ export function AdminWorkspaceView({
 
                           <div className="admin-filter-pop-foot">
                             <span className="admin-filter-match-txt">
-                              {showLoadErrPlaceholder ? (
-                                "Không có dữ liệu máy chủ"
+                              {dataUnavailable ? (
+                                loadMeta.unavailableShortLabel
                               ) : (
                                 <>
                                   Khớp <strong>{totalFiltered}</strong> / {totalUsersCount} tài khoản
@@ -4785,11 +4994,22 @@ export function AdminWorkspaceView({
                               <td colSpan={7} className="admin-table-empty">
                                 <div className="admin-empty-reset-wrap">
                                   <span>
-                                    {showLoadErrPlaceholder
-                                      ? "Không tải được danh sách tài khoản từ máy chủ."
-                                      : "Không tìm thấy tài khoản nào phù hợp với bộ lọc hiện tại."}
+                                    {isInitialLoading
+                                      ? "Đang tải danh sách tài khoản từ máy chủ..."
+                                      : showLoadErrPlaceholder
+                                        ? overviewFailureKind === "disconnected"
+                                          ? "Mất kết nối tới máy chủ nên chưa tải được danh sách tài khoản."
+                                          : overviewFailureKind === "service_unavailable"
+                                            ? "Dịch vụ máy chủ tạm thời không khả dụng nên chưa tải được danh sách tài khoản."
+                                            : "Không tải được danh sách tài khoản từ máy chủ."
+                                        : users.length === 0 &&
+                                            !searchQuery.trim() &&
+                                            roleFilter === "all" &&
+                                            statusFilter === "all"
+                                          ? "Chưa có tài khoản nào trong hệ thống."
+                                          : "Không tìm thấy tài khoản nào phù hợp với bộ lọc hiện tại."}
                                   </span>
-                                  {!showLoadErrPlaceholder && (searchQuery.trim() || roleFilter !== "all" || statusFilter !== "all") && (
+                                  {!dataUnavailable && (searchQuery.trim() || roleFilter !== "all" || statusFilter !== "all") && (
                                     <button
                                       type="button"
                                       className="btn-admin-sm"
@@ -4937,7 +5157,7 @@ export function AdminWorkspaceView({
                       currentPage={safePage}
                       pageSizeOpen={pageSizeOpen}
                       selectedCount={selectedUsers.length}
-                      unavailableLabel={showLoadErrPlaceholder ? "Không có dữ liệu máy chủ" : undefined}
+                      unavailableLabel={dataUnavailable ? loadMeta.unavailableShortLabel : undefined}
                       onClearSelection={() => setSelectedAccountIds([])}
                       onTogglePageSize={(e) => {
                         e.stopPropagation();
@@ -4969,12 +5189,12 @@ export function AdminWorkspaceView({
                       <div className="admin-kpi-lbl">
                         <span>Tổng yêu cầu (7 ngày)</span>
                       </div>
-                      <div className={`admin-kpi-val${showLoadErrPlaceholder ? " is-empty-dash" : ""}`}>
-                        {showLoadErrPlaceholder ? "—" : overviewStats.analyses7d.toLocaleString("vi-VN")}
+                      <div className={`admin-kpi-val${dataUnavailable ? " is-empty-dash" : ""}`}>
+                        {dataUnavailable ? "—" : overviewStats.analyses7d.toLocaleString("vi-VN")}
                       </div>
                       <div className="admin-kpi-sub">
-                        {showLoadErrPlaceholder
-                          ? "Không có dữ liệu máy chủ"
+                        {dataUnavailable
+                          ? loadMeta.unavailableShortLabel
                           : overviewStats.analyses7d > 0
                             ? overviewStats.cached7d > 0
                               ? `${overviewStats.cached7d.toLocaleString("vi-VN")} lượt phục vụ từ bộ nhớ đệm`
@@ -4988,9 +5208,9 @@ export function AdminWorkspaceView({
                         <span>Tỷ lệ xử lý thành công</span>
                       </div>
                       <div
-                        className={`admin-kpi-val${!showLoadErrPlaceholder && overviewStats.analyses7d > 0 ? "" : " is-empty-dash"}`}
+                        className={`admin-kpi-val${!dataUnavailable && overviewStats.analyses7d > 0 ? "" : " is-empty-dash"}`}
                       >
-                        {!showLoadErrPlaceholder && overviewStats.analyses7d > 0
+                        {!dataUnavailable && overviewStats.analyses7d > 0
                           ? `${((overviewStats.succeeded7d / overviewStats.analyses7d) * 100).toLocaleString(
                               "vi-VN",
                               { maximumFractionDigits: 1 },
@@ -4998,8 +5218,8 @@ export function AdminWorkspaceView({
                           : "—"}
                       </div>
                       <div className="admin-kpi-sub">
-                        {showLoadErrPlaceholder
-                          ? "Không có dữ liệu máy chủ"
+                        {dataUnavailable
+                          ? loadMeta.unavailableShortLabel
                           : overviewStats.analyses7d > 0
                             ? `${overviewStats.succeeded7d.toLocaleString("vi-VN")} thành công · ${overviewStats.refused7d.toLocaleString("vi-VN")} từ chối an toàn${overviewStats.failed7d > 0 ? ` · ${overviewStats.failed7d.toLocaleString("vi-VN")} lỗi xử lý` : ""}`
                             : "Chưa có mẫu đánh giá trong 7 ngày qua"}
@@ -5011,13 +5231,13 @@ export function AdminWorkspaceView({
                         <span>Thời gian phản hồi TB</span>
                       </div>
                       <div
-                        className={`admin-kpi-val${!showLoadErrPlaceholder && overviewStats.avgLatency7dMs !== null ? "" : " is-empty-dash"}`}
+                        className={`admin-kpi-val${!dataUnavailable && overviewStats.avgLatency7dMs !== null ? "" : " is-empty-dash"}`}
                       >
-                        {showLoadErrPlaceholder ? "—" : (formatAdminLatency(overviewStats.avgLatency7dMs) ?? "—")}
+                        {dataUnavailable ? "—" : (formatAdminLatency(overviewStats.avgLatency7dMs) ?? "—")}
                       </div>
                       <div className="admin-kpi-sub">
-                        {showLoadErrPlaceholder
-                          ? "Không có dữ liệu máy chủ"
+                        {dataUnavailable
+                          ? loadMeta.unavailableShortLabel
                           : overviewStats.avgLatency7dMs !== null
                             ? "Trung bình mỗi yêu cầu trong 7 ngày qua"
                             : "Chưa có mẫu đo thời gian phản hồi"}
@@ -5029,20 +5249,20 @@ export function AdminWorkspaceView({
                         <span>Token tiêu thụ (7 ngày)</span>
                       </div>
                       <div
-                        className={`admin-kpi-val${showLoadErrPlaceholder ? " is-empty-dash" : overviewStats.tokensMeasured && overviewStats.totalTokens7d !== null ? "" : " is-empty-metric"}`}
+                        className={`admin-kpi-val${dataUnavailable ? " is-empty-dash" : overviewStats.tokensMeasured && overviewStats.totalTokens7d !== null ? "" : " is-empty-metric"}`}
                       >
-                        {showLoadErrPlaceholder
+                        {dataUnavailable
                           ? "—"
                           : overviewStats.tokensMeasured && overviewStats.totalTokens7d !== null
                             ? `${overviewStats.totalTokens7d.toLocaleString("vi-VN")} tokens`
                             : "Chưa có dữ liệu"}
                       </div>
                       <div className="admin-kpi-sub">
-                        {showLoadErrPlaceholder
-                          ? "Không có dữ liệu máy chủ"
+                        {dataUnavailable
+                          ? loadMeta.unavailableShortLabel
                           : overviewStats.tokensMeasured
                             ? `Đầu vào: ${(overviewStats.inputTokens7d ?? 0).toLocaleString("vi-VN")} · Đầu ra: ${(overviewStats.outputTokens7d ?? 0).toLocaleString("vi-VN")}${overviewStats.thoughtsTokens7d ? ` · Suy luận: ${overviewStats.thoughtsTokens7d.toLocaleString("vi-VN")}` : ""}`
-                            : "Ghi nhận tự động khi xử lý đề hình học trên máy"}
+                            : "Ghi nhận tự động khi xử lý đề hình học trên máy chủ"}
                       </div>
                     </div>
                   </div>
@@ -5075,9 +5295,11 @@ export function AdminWorkspaceView({
                           id="admin-analytics-chart-empty"
                           role="status"
                         >
-                          {showLoadErrPlaceholder
-                            ? "Không tải được dữ liệu thống kê từ máy chủ."
-                            : "Chưa có hoạt động phân tích trong 7 ngày qua."}
+                          {isInitialLoading
+                            ? "Đang tải dữ liệu thống kê từ máy chủ..."
+                            : showLoadErrPlaceholder
+                              ? "Không tải được dữ liệu thống kê từ máy chủ."
+                              : "Chưa có hoạt động phân tích trong 7 ngày qua."}
                         </div>
                       ) : (
                         <>
@@ -5428,8 +5650,8 @@ export function AdminWorkspaceView({
                     </div>
                     <div className="admin-audit-meta-row" id="admin-audit-meta-row">
                       <span>
-                        {showLoadErrPlaceholder ? (
-                          "Không có dữ liệu máy chủ"
+                        {dataUnavailable ? (
+                          loadMeta.unavailableShortLabel
                         ) : (
                           <>
                             Hiển thị <strong>{sortedAuditLogs.length}</strong> /{" "}
@@ -5455,11 +5677,13 @@ export function AdminWorkspaceView({
                           {pagedAuditLogs.length === 0 ? (
                             <tr>
                               <td colSpan={5} className="admin-table-empty">
-                                {showLoadErrPlaceholder
-                                  ? "Không tải được nhật ký quản trị từ máy chủ."
-                                  : auditLogs.length > 0
-                                    ? "Không có bản ghi nào khớp với bộ lọc hiện tại."
-                                    : "Chưa ghi nhận thao tác quản trị nào."}
+                                {isInitialLoading
+                                  ? "Đang tải nhật ký quản trị từ máy chủ..."
+                                  : showLoadErrPlaceholder
+                                    ? "Không tải được nhật ký quản trị từ máy chủ."
+                                    : auditLogs.length > 0
+                                      ? "Không có bản ghi nào khớp với bộ lọc hiện tại."
+                                      : "Chưa ghi nhận thao tác quản trị nào."}
                               </td>
                             </tr>
                           ) : (
@@ -8501,23 +8725,41 @@ export function AdminWorkspaceView({
                       </div>
                     </div>
 
-                    {showLoadErrPlaceholder && (
-                      <div className="admin-load-error-banner" id="settings-quota-load-error" role="alert">
+                    {isInitialLoading && (
+                      <div className="admin-load-error-banner is-loading" id="settings-quota-loading" role="status" aria-live="polite">
                         <div className="admin-load-error-copy">
-                          <strong>Không tải được cấu hình hạn mức từ máy chủ.</strong>
-                          <span>{overviewError}</span>
+                          <strong>Đang tải cấu hình hạn mức từ máy chủ...</strong>
+                          <span>Các trường thiết lập tạm khóa cho tới khi nhận được cấu hình thật.</span>
                         </div>
-                        <button
-                          type="button"
-                          className="btn-admin-sm"
-                          id="btn-settings-retry-overview"
-                          disabled={overviewLoading}
-                          onClick={() => void fetchAdminUsers()}
-                        >
-                          {overviewLoading ? "Đang thử lại..." : "Thử lại"}
-                        </button>
                       </div>
                     )}
+
+                    {showLoadErrPlaceholder && (() => {
+                      const quotaErrTitle = "Không tải được cấu hình hạn mức từ máy chủ.";
+                      const normQuota = (s: string) =>
+                        s.trim().replace(/[.。!！]+$/u, "").toLocaleLowerCase("vi-VN");
+                      const quotaErrDetail =
+                        overviewError && normQuota(overviewError) !== normQuota(quotaErrTitle)
+                          ? overviewError
+                          : "Các trường thiết lập tạm khóa cho tới khi kết nối lại với máy chủ.";
+                      return (
+                        <div className="admin-load-error-banner" id="settings-quota-load-error" role="alert">
+                          <div className="admin-load-error-copy">
+                            <strong>{quotaErrTitle}</strong>
+                            <span>{quotaErrDetail}</span>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn-admin-sm"
+                            id="btn-settings-retry-overview"
+                            disabled={overviewLoading}
+                            onClick={() => void fetchAdminUsers()}
+                          >
+                            {overviewLoading ? "Đang thử lại..." : "Thử lại"}
+                          </button>
+                        </div>
+                      );
+                    })()}
 
                     <table
                       className="settings-compare-table"
@@ -8555,13 +8797,13 @@ export function AdminWorkspaceView({
                                 className="quota-num-input"
                                 min={1}
                                 max={100}
-                                disabled={showLoadErrPlaceholder}
+                                disabled={dataUnavailable}
                                 value={
-                                  showLoadErrPlaceholder
+                                  dataUnavailable
                                     ? ""
                                     : (numDrafts.studentDailyRequests ?? String(quotaDraft.studentDailyRequests))
                                 }
-                                placeholder={showLoadErrPlaceholder ? "—" : undefined}
+                                placeholder={dataUnavailable ? "—" : undefined}
                                 onChange={(e) => {
                                   const raw = e.target.value;
                                   setNumDrafts((prev) => ({ ...prev, studentDailyRequests: raw }));
@@ -8589,13 +8831,13 @@ export function AdminWorkspaceView({
                                 className="quota-num-input"
                                 min={5}
                                 max={500}
-                                disabled={showLoadErrPlaceholder}
+                                disabled={dataUnavailable}
                                 value={
-                                  showLoadErrPlaceholder
+                                  dataUnavailable
                                     ? ""
                                     : (numDrafts.teacherDailyRequests ?? String(quotaDraft.teacherDailyRequests))
                                 }
-                                placeholder={showLoadErrPlaceholder ? "—" : undefined}
+                                placeholder={dataUnavailable ? "—" : undefined}
                                 onChange={(e) => {
                                   const raw = e.target.value;
                                   setNumDrafts((prev) => ({ ...prev, teacherDailyRequests: raw }));
@@ -8637,12 +8879,13 @@ export function AdminWorkspaceView({
                             className="quota-num-input"
                             min={0}
                             max={20}
-                            disabled={showLoadErrPlaceholder}
+                            disabled={dataUnavailable}
                             value={
-                              showLoadErrPlaceholder
+                              dataUnavailable
                                 ? ""
                                 : (numDrafts.guestTrialLimit ?? String(quotaDraft.guestTrialLimit))
                             }
+                            placeholder={dataUnavailable ? "—" : undefined}
                             onChange={(e) => {
                               const raw = e.target.value;
                               setNumDrafts((prev) => ({ ...prev, guestTrialLimit: raw }));
@@ -8672,8 +8915,8 @@ export function AdminWorkspaceView({
                         <input
                           type="checkbox"
                           id="chk-allow-registrations"
-                          disabled={showLoadErrPlaceholder}
-                          checked={quotaDraft.allowNewRegistrations}
+                          disabled={dataUnavailable}
+                          checked={dataUnavailable ? false : quotaDraft.allowNewRegistrations}
                           onChange={(e) =>
                             setQuotaDraft((prev) => ({
                               ...prev,
@@ -8693,8 +8936,8 @@ export function AdminWorkspaceView({
                         <input
                           type="checkbox"
                           id="chk-maintenance-mode"
-                          disabled={showLoadErrPlaceholder}
-                          checked={quotaDraft.maintenanceMode}
+                          disabled={dataUnavailable}
+                          checked={dataUnavailable ? false : quotaDraft.maintenanceMode}
                           onChange={(e) =>
                             setQuotaDraft((prev) => ({
                               ...prev,
@@ -8776,7 +9019,7 @@ export function AdminWorkspaceView({
                       ? "Không dùng (Local-only)"
                       : liveAllowed === false
                         ? extConfigured === true
-                          ? "Đang tắt (ALLOW_LIVE_AI=0)"
+                          ? "Đang tắt"
                           : "Đang tắt · Chưa cấu hình"
                         : extConfigured === true
                           ? "Đã cấu hình"
@@ -8796,24 +9039,39 @@ export function AdminWorkspaceView({
                             <div className="service-info-head">
                               <span className="service-info-lbl">Chế độ xử lý hiện tại</span>
                               <span className="service-info-meta">
-                                {modeTitle}
-                                {rt?.extractionBackend ? ` · Backend trích xuất: ${rt.extractionBackend}` : ""}
+                                {dataUnavailable
+                                  ? loadMeta.unavailableShortLabel
+                                  : `${modeTitle}${rt?.extractionBackend ? ` · Backend trích xuất: ${rt.extractionBackend}` : ""}`}
                               </span>
                             </div>
-                            <span className={`role-chip ${modeChipCls}`}>{modeChipLabel}</span>
+                            <span className={`role-chip ${dataUnavailable ? "neutral" : modeChipCls}`}>
+                              {isInitialLoading
+                                ? "Đang tải..."
+                                : showLoadErrPlaceholder
+                                  ? "Chưa xác định"
+                                  : modeChipLabel}
+                            </span>
                           </div>
 
                           <div className="service-info-row" data-service-row="local-parser">
                             <div className="service-info-head">
                               <span className="service-info-lbl">Bộ phân tích cục bộ (Local Parser)</span>
                               <span className="service-info-meta">
-                                {rt?.localParserVersion
-                                  ? `Tích hợp cục bộ · ${rt.localParserVersion}`
-                                  : "Phân tích tất định cấu trúc câu đề hình học"}
+                                {dataUnavailable
+                                  ? loadMeta.unavailableShortLabel
+                                  : rt?.localParserVersion
+                                    ? `Tích hợp cục bộ · ${rt.localParserVersion}`
+                                    : "Phân tích tất định cấu trúc câu đề hình học"}
                               </span>
                             </div>
-                            <span className={`role-chip ${rt?.localParserAvailable ? "teacher" : "neutral"}`}>
-                              {rt?.localParserAvailable ? "Có sẵn mô-đun" : "Chưa xác định"}
+                            <span className={`role-chip ${dataUnavailable ? "neutral" : rt?.localParserAvailable ? "teacher" : "neutral"}`}>
+                              {isInitialLoading
+                                ? "Đang tải..."
+                                : showLoadErrPlaceholder
+                                  ? "Chưa xác định"
+                                  : rt?.localParserAvailable
+                                    ? "Có sẵn mô-đun"
+                                    : "Chưa xác định"}
                             </span>
                           </div>
 
@@ -8821,25 +9079,43 @@ export function AdminWorkspaceView({
                             <div className="service-info-head">
                               <span className="service-info-lbl">Mô hình ngôn ngữ cục bộ (Local SLM)</span>
                               <span className="service-info-meta">
-                                {slmProvisioned && rt?.localSlmModel
-                                  ? `Mô hình: ${rt.localSlmModel}`
-                                  : "Chưa cài đặt trọng số mô hình cục bộ trên máy chủ"}
+                                {dataUnavailable
+                                  ? loadMeta.unavailableShortLabel
+                                  : slmProvisioned && rt?.localSlmModel
+                                    ? `Mô hình trên máy chủ: ${rt.localSlmModel}`
+                                    : rt || overviewStats.localSlmReady === false
+                                      ? "Chưa cài đặt trọng số mô hình cục bộ trên máy chủ"
+                                      : "Chưa có dữ liệu trạng thái mô hình từ máy chủ"}
                               </span>
                             </div>
-                            <span className={`role-chip ${slmChipCls}`}>{slmChipLabel}</span>
+                            <span className={`role-chip ${dataUnavailable ? "neutral" : slmChipCls}`}>
+                              {isInitialLoading
+                                ? "Đang tải..."
+                                : showLoadErrPlaceholder
+                                  ? "Chưa xác định"
+                                  : slmChipLabel}
+                            </span>
                           </div>
 
                           <div className="service-info-row" data-service-row="geometry-engine">
                             <div className="service-info-head">
                               <span className="service-info-lbl">Bộ xử lý hình học (Geometry Engine)</span>
                               <span className="service-info-meta">
-                                {engineReady
-                                  ? `Tích hợp cục bộ · ${rt?.engineVersion}${rt?.plannerVersion ? ` · ${rt.plannerVersion}` : ""}${rt?.registryVersion ? ` · ${rt.registryVersion}` : ""}`
-                                  : "Nhân dựng hình chính xác và kiểm định tất định"}
+                                {dataUnavailable
+                                  ? loadMeta.unavailableShortLabel
+                                  : engineReady
+                                    ? `Tích hợp cục bộ · ${rt?.engineVersion}${rt?.plannerVersion ? ` · ${rt.plannerVersion}` : ""}${rt?.registryVersion ? ` · ${rt.registryVersion}` : ""}`
+                                    : "Nhân dựng hình chính xác và kiểm định tất định"}
                               </span>
                             </div>
-                            <span className={`role-chip ${engineReady ? "teacher" : "neutral"}`}>
-                              {engineReady ? "Có sẵn mô-đun" : "Chưa xác định"}
+                            <span className={`role-chip ${dataUnavailable ? "neutral" : engineReady ? "teacher" : "neutral"}`}>
+                              {isInitialLoading
+                                ? "Đang tải..."
+                                : showLoadErrPlaceholder
+                                  ? "Chưa xác định"
+                                  : engineReady
+                                    ? "Có sẵn mô-đun"
+                                    : "Chưa xác định"}
                             </span>
                           </div>
 
@@ -8847,48 +9123,68 @@ export function AdminWorkspaceView({
                             <div className="service-info-head">
                               <span className="service-info-lbl">Dịch vụ AI bên ngoài</span>
                               <span className="service-info-meta">
-                                {isLocalOnly
-                                  ? "Đã gỡ khỏi runtime (Local-native)"
-                                  : `${extProvider}${extModel ? ` · Model: ${extModel}` : " · Chưa cấu hình tên model"}`}
+                                {dataUnavailable
+                                  ? loadMeta.unavailableShortLabel
+                                  : isLocalOnly
+                                    ? "Đã gỡ khỏi runtime — hệ thống vận hành hoàn toàn cục bộ trên máy chủ"
+                                    : `${extProvider}${extModel ? ` · Model: ${extModel}` : " · Chưa cấu hình tên model"}`}
                               </span>
                             </div>
-                            <span className={`role-chip ${extChipCls}`}>{extChipLabel}</span>
+                            <span className={`role-chip ${dataUnavailable ? "neutral" : extChipCls}`}>
+                              {isInitialLoading
+                                ? "Đang tải..."
+                                : showLoadErrPlaceholder
+                                  ? "Chưa xác định"
+                                  : extChipLabel}
+                            </span>
                           </div>
 
                           <div className="service-info-row" data-service-row="database">
                             <div className="service-info-head">
                               <span className="service-info-lbl">Cơ sở dữ liệu</span>
                               <span className="service-info-meta">
-                                {overviewStats.databaseDialect === "postgresql"
-                                  ? "PostgreSQL"
-                                  : overviewStats.databaseDialect === "sqlite"
-                                    ? "SQLite"
-                                    : overviewStats.databaseDialect || "Chưa xác định"}
-                                {typeof overviewStats.dbLatencyMs === "number"
-                                  ? ` · Probe SELECT 1: ${overviewStats.dbLatencyMs} ms`
-                                  : ""}
-                                {overviewStats.alembicRevision
-                                  ? ` · Revision ${overviewStats.alembicRevision}`
-                                  : ""}
-                                {overviewStats.dbPool
-                                  ? ` · Pool ${overviewStats.dbPool.checkedOut}/${overviewStats.dbPool.size}`
-                                  : ""}
+                                {dataUnavailable
+                                  ? loadMeta.unavailableShortLabel
+                                  : (
+                                    <>
+                                      {overviewStats.databaseDialect === "postgresql"
+                                        ? "PostgreSQL"
+                                        : overviewStats.databaseDialect === "sqlite"
+                                          ? "SQLite"
+                                          : overviewStats.databaseDialect || "Chưa xác định"}
+                                      {typeof overviewStats.dbLatencyMs === "number"
+                                        ? ` · Probe SELECT 1: ${overviewStats.dbLatencyMs} ms`
+                                        : ""}
+                                      {overviewStats.alembicRevision
+                                        ? ` · Revision ${overviewStats.alembicRevision}`
+                                        : ""}
+                                      {overviewStats.dbPool
+                                        ? ` · Pool ${overviewStats.dbPool.checkedOut}/${overviewStats.dbPool.size}`
+                                        : ""}
+                                    </>
+                                  )}
                               </span>
                             </div>
                             <span
                               className={`role-chip ${
-                                overviewStats.dbConnected === true
-                                  ? "teacher"
-                                  : overviewStats.dbConnected === false
-                                    ? "locked"
-                                    : "neutral"
+                                dataUnavailable
+                                  ? "neutral"
+                                  : overviewStats.dbConnected === true
+                                    ? "teacher"
+                                    : overviewStats.dbConnected === false
+                                      ? "locked"
+                                      : "neutral"
                               }`}
                             >
-                              {overviewStats.dbConnected === true
-                                ? "Đã kết nối"
-                                : overviewStats.dbConnected === false
-                                  ? "Mất kết nối"
-                                  : "Chưa xác định"}
+                              {isInitialLoading
+                                ? "Đang tải..."
+                                : showLoadErrPlaceholder
+                                  ? "Chưa xác định"
+                                  : overviewStats.dbConnected === true
+                                    ? "Đã kết nối"
+                                    : overviewStats.dbConnected === false
+                                      ? "Mất kết nối"
+                                      : "Chưa xác định"}
                             </span>
                           </div>
 
@@ -8904,40 +9200,52 @@ export function AdminWorkspaceView({
                                 )
                               </span>
                               <span className="service-info-meta">
-                                {overviewStats.emailReadiness?.senderDomain
-                                  ? `Tên miền: ${overviewStats.emailReadiness.senderDomain}`
-                                  : "Quản lý qua biến môi trường máy chủ"}
-                                {(overviewStats.emailDiagnostics?.publicAppUrl ??
-                                  overviewStats.emailReadiness?.publicAppUrl)
-                                  ? ` · App URL: ${overviewStats.emailDiagnostics?.publicAppUrl ?? overviewStats.emailReadiness?.publicAppUrl}`
-                                  : ""}
-                                {overviewStats.emailReadiness?.issues?.length
-                                  ? ` · Lỗi: ${overviewStats.emailReadiness.issues.join(", ")}`
-                                  : ""}
-                                {(overviewStats.emailDiagnostics?.warnings?.length ??
-                                  overviewStats.emailReadiness?.warnings?.length)
-                                  ? ` · Cảnh báo: ${(overviewStats.emailDiagnostics?.warnings ?? overviewStats.emailReadiness?.warnings ?? []).join(", ")}`
-                                  : ""}
+                                {dataUnavailable
+                                  ? loadMeta.unavailableShortLabel
+                                  : (
+                                    <>
+                                      {overviewStats.emailReadiness?.senderDomain
+                                        ? `Tên miền: ${overviewStats.emailReadiness.senderDomain}`
+                                        : "Quản lý qua biến môi trường máy chủ"}
+                                      {(overviewStats.emailDiagnostics?.publicAppUrl ??
+                                        overviewStats.emailReadiness?.publicAppUrl)
+                                        ? ` · App URL: ${overviewStats.emailDiagnostics?.publicAppUrl ?? overviewStats.emailReadiness?.publicAppUrl}`
+                                        : ""}
+                                      {overviewStats.emailReadiness?.issues?.length
+                                        ? ` · Lỗi: ${overviewStats.emailReadiness.issues.join(", ")}`
+                                        : ""}
+                                      {(overviewStats.emailDiagnostics?.warnings?.length ??
+                                        overviewStats.emailReadiness?.warnings?.length)
+                                        ? ` · Cảnh báo: ${(overviewStats.emailDiagnostics?.warnings ?? overviewStats.emailReadiness?.warnings ?? []).join(", ")}`
+                                        : ""}
+                                    </>
+                                  )}
                               </span>
                             </div>
                             <span
                               className={`role-chip ${
-                                overviewStats.emailReadiness?.available
-                                  ? "student"
-                                  : overviewStats.emailReadiness?.enabled === false
-                                    ? "neutral"
-                                    : overviewStats.emailReadiness
-                                      ? "pending"
-                                      : "neutral"
+                                dataUnavailable
+                                  ? "neutral"
+                                  : overviewStats.emailReadiness?.available
+                                    ? "student"
+                                    : overviewStats.emailReadiness?.enabled === false
+                                      ? "neutral"
+                                      : overviewStats.emailReadiness
+                                        ? "pending"
+                                        : "neutral"
                               }`}
                             >
-                              {overviewStats.emailReadiness
-                                ? overviewStats.emailReadiness.available
-                                  ? "Đã cấu hình"
-                                  : overviewStats.emailReadiness.enabled === false
-                                    ? "Đang tắt"
-                                    : "Thiếu cấu hình"
-                                : "Chưa xác định"}
+                              {isInitialLoading
+                                ? "Đang tải..."
+                                : showLoadErrPlaceholder
+                                  ? "Chưa xác định"
+                                  : overviewStats.emailReadiness
+                                    ? overviewStats.emailReadiness.available
+                                      ? "Đã cấu hình"
+                                      : overviewStats.emailReadiness.enabled === false
+                                        ? "Đang tắt"
+                                        : "Thiếu cấu hình"
+                                    : "Chưa xác định"}
                             </span>
                           </div>
 
@@ -8945,27 +9253,39 @@ export function AdminWorkspaceView({
                             <div className="service-info-head">
                               <span className="service-info-lbl">Nhận dạng ảnh đề bài (Local OCR)</span>
                               <span className="service-info-meta">
-                                {overviewStats.localOcrAvailable === true
-                                  ? "Sidecar OCR cục bộ đã sẵn sàng"
-                                  : overviewStats.localOcrStatus === "misconfigured"
-                                    ? "Biến môi trường LOCAL_OCR_* trỏ tới tệp/thư mục không tồn tại"
-                                    : "Chưa bật LOCAL_OCR_PYTHON trên máy chủ"}
+                                {dataUnavailable
+                                  ? loadMeta.unavailableShortLabel
+                                  : overviewStats.localOcrAvailable === true
+                                    ? "Sidecar OCR cục bộ trên máy chủ đã sẵn sàng"
+                                    : overviewStats.localOcrStatus === "misconfigured"
+                                      ? "Cấu hình sidecar OCR cục bộ trỏ tới đường dẫn không tồn tại trên máy chủ"
+                                      : overviewStats.localOcrAvailable === false
+                                        ? "Chưa bật (ngoài phạm vi mặc định v1.0; máy chủ xử lý văn bản, PDF có chữ và DOCX)"
+                                        : "Chưa có dữ liệu trạng thái OCR từ máy chủ"}
                               </span>
                             </div>
                             <span
                               className={`role-chip ${
-                                overviewStats.localOcrAvailable === true
-                                  ? "teacher"
-                                  : overviewStats.localOcrStatus === "misconfigured"
-                                    ? "pending"
-                                    : "neutral"
+                                dataUnavailable
+                                  ? "neutral"
+                                  : overviewStats.localOcrAvailable === true
+                                    ? "teacher"
+                                    : overviewStats.localOcrStatus === "misconfigured"
+                                      ? "pending"
+                                      : "neutral"
                               }`}
                             >
-                              {overviewStats.localOcrAvailable === true
-                                ? "Có sẵn mô-đun"
-                                : overviewStats.localOcrStatus === "misconfigured"
-                                  ? "Thiếu cấu hình"
-                                  : "Đang tắt"}
+                              {isInitialLoading
+                                ? "Đang tải..."
+                                : showLoadErrPlaceholder
+                                  ? "Chưa xác định"
+                                  : overviewStats.localOcrAvailable === true
+                                    ? "Có sẵn mô-đun"
+                                    : overviewStats.localOcrStatus === "misconfigured"
+                                      ? "Thiếu cấu hình"
+                                      : overviewStats.localOcrAvailable === false
+                                        ? "Đang tắt"
+                                        : "Chưa xác định"}
                             </span>
                           </div>
                         </div>
@@ -9017,9 +9337,9 @@ export function AdminWorkspaceView({
                   type="button"
                   className="btn-settings-save sys-foot-btn"
                   id="btn-save-quota-config"
-                  disabled={!isSysDraftDirty || sysSaving || showLoadErrPlaceholder}
+                  disabled={!isSysDraftDirty || sysSaving || dataUnavailable}
                   onClick={async () => {
-                    if (sysSaving || showLoadErrPlaceholder) return;
+                    if (sysSaving || dataUnavailable) return;
                     setSysSaving(true);
                     try {
                       const r = await fetch("/api/admin/settings", {

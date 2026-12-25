@@ -138,7 +138,7 @@ def _require_vision_key(api_key: str | None, *, local_only: bool = True) -> str:
     if _ie._LOCAL_OCR_BOUNDARY is not None or extract_problem_from_image is not _ie.extract_problem_from_image:
         return ""
     raise LocalOnlyCloudVisionDisabledError(
-        "Chế độ chạy hoàn toàn trên máy không gửi ảnh lên dịch vụ đọc ảnh đám mây."
+        "Máy chủ hiện xử lý nội bộ và không gửi ảnh lên dịch vụ đọc ảnh đám mây."
     )
 
 

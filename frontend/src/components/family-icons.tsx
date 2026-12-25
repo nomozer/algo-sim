@@ -26,17 +26,6 @@ export const GEOMETRY_SOLID_FAMILIES: readonly GeometrySolidFamily[] = Object.fr
   "neutral",
 ]);
 
-export const GEOMETRY_FAMILY_LABELS: Readonly<Record<GeometrySolidFamily, string>> =
-  Object.freeze({
-    pyramid: "Hình chóp",
-    cube: "Hình lập phương",
-    prism: "Hình lăng trụ",
-    sphere: "Mặt cầu",
-    cylinder: "Hình trụ",
-    cone: "Hình nón",
-    neutral: "Không gian Oxyz",
-  });
-
 export interface ResolveGeometrySolidFamilyInput {
   readonly envelope?: unknown;
   readonly sampleId?: string | null;

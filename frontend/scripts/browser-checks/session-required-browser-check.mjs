@@ -60,7 +60,7 @@ await ctx.route('**/*', (r) => (new URL(r.request().url()).origin !== url
 const page = await ctx.newPage();
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 const send = async () => {
-  await page.goto(`${url}/`); await page.waitForSelector('#home-problem-input');
+  await page.goto(`${url}/app`); await page.waitForSelector('#home-problem-input');
   await page.locator('#home-problem-input').fill(prism.input.problem_text);
   await page.waitForFunction(() => !document.querySelector('#btn-composer-send')?.hasAttribute('disabled'));
   await page.locator('#btn-composer-send').click();

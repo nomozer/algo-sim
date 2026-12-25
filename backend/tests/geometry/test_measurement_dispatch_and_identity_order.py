@@ -10,9 +10,9 @@ import json
 import pytest
 
 from app.simulation.geometry_functions import typed_fact_next as T
-import test_cic_d1_locked_contract as D
+import test_locked_target_grammar as D
 import test_closed_input_contract as C
-import test_scope_census_closure as F
+import test_scope_census as F
 import test_target_grammar_identity_recovery as G
 
 OUT = G.OUT / 'f7-narrow-recovery'

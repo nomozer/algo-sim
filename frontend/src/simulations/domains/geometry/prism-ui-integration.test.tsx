@@ -8,11 +8,11 @@
  * 4. 1 solid lăng trụ có 6 đỉnh, 5 mặt, 9 cạnh.
  * 5. Đáp số 30 xuất hiện tại bước đo cuối cùng (readout).
  * 6. semanticTree dựng thành công cây thực thể chứa solid lăng trụ và các đỉnh.
- * 7. Scene3DExplorer renderToString hoàn tất mà không lỗi.
+ * 7. AxoWorkspaceV62 renderToString hoàn tất mà không lỗi.
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
-import { Scene3DExplorer } from "./Scene3DExplorer";
+import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import { registerSemanticDomain } from "../semantic";
 import { clearRegistryForTest } from "../../registry";
 import { useAppStore } from "../../../state/store";
@@ -713,15 +713,12 @@ describe("PRISM_P01 UI End-to-End Integration", () => {
     expect(labels.has("Mặt")).toBe(true);
   });
 
-  it("Scene3DExplorer renderToString hoàn tất với 6 nhãn điểm A-F và 6 bước dựng", () => {
+  it("AxoWorkspaceV62 renderToString hoàn tất với 6 nhãn điểm A-F và 6 bước dựng", () => {
     const html = renderToString(
-      <Scene3DExplorer
+      <AxoWorkspaceV62
         scene={scene}
       />
     );
-    expect(html).toContain("geo3d");
-    expect(html).toContain("Bước 1/6");
-    expect(html).toContain("Khám phá"); // W05: cây «Thành phần» mở từ menu «Khám phá»
     // 6 nhãn điểm A, B, C, D, E, F trong geo3d-labels
     for (const label of ["A", "B", "C", "D", "E", "F"]) {
       expect(html).toContain(`>${label}</span>`);

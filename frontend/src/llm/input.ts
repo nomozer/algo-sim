@@ -90,14 +90,6 @@ const MIME_BY_EXT: Record<string, string> = {
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
-function readAsText(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result ?? ""));
-    r.onerror = () => reject(new Error("Không đọc được file."));
-    r.readAsText(file);
-  });
-}
 
 /** Đọc tệp thành chuỗi base64 THUẦN (đã bỏ tiền tố `data:<mime>;base64,`). */
 export async function readAsBase64(file: Blob): Promise<string> {
@@ -120,27 +112,6 @@ export async function readAsBase64(file: Blob): Promise<string> {
     r.onerror = () => reject(new Error("Không đọc được file."));
     r.readAsDataURL(file);
   });
-}
-
-/** Đọc file đã chọn thành InputPayload; ném lỗi nếu đuôi không hỗ trợ. */
-export async function fileToPayload(file: File): Promise<InputPayload> {
-  const kind = kindFromFile(file.name) ?? (isImageFile(file) ? "image" : null);
-  if (!kind) {
-    throw new Error(
-      "Định dạng file không được hỗ trợ. Chọn .py (mã nguồn), .docx (Word) hoặc ảnh .png/.jpg/.webp.",
-    );
-  }
-  const ext = extOf(file.name);
-  const mime = kind === "image" ? imageMimeOf(file) : MIME_BY_EXT[ext];
-  if (kind === "code") {
-    return { type: "code", content: await readAsText(file), filename: file.name };
-  }
-  return {
-    type: kind,
-    content: await readAsBase64(file),
-    filename: file.name,
-    mime_type: mime,
-  };
 }
 
 /* ── Unified Problem Input — Kiểm tra tệp đính kèm & trạng thái nút Dựng hình ── */

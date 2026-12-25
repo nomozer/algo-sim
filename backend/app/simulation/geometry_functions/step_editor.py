@@ -16,12 +16,15 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import itertools
 import json
 import re
 import time
 import unicodedata
-from dataclasses import dataclass, field
+from collections import Counter
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
+from types import SimpleNamespace
 from typing import Any, Callable
 
 from app.simulation.geometry import (
@@ -57,7 +60,8 @@ from app.simulation.geometry_functions.construction_continuity import (
     validate_construction_continuity,
 )
 from app.simulation.geometry_functions.registry import REGISTRY
-from app.simulation.semantic_program.geometry_exec import area_of, lateral_area_of, volume_of
+from app.simulation.semantic_program import quantity_annotations
+from app.simulation.semantic_program.geometry_exec import area_of, lateral_area_of, phan_loai_quan_he_do, volume_of
 
 
 @dataclass(frozen=True)
@@ -183,6 +187,22 @@ class ParsedStepIntent:
             "registry_operations": list(self.registry_operations),
             "intent_signature": self.intent_signature,
         }
+
+
+def is_step_deletion_request(text: str) -> bool:
+    """Does the teacher only ask to drop the step, as in "Bỏ bước này" or "Bỏ điểm M vì thừa"?
+
+    VACL learns from such a report that the step is not needed. A sentence that also gives another reason or another
+    construction says something else and is no report.
+    """
+    build = r"dựng|vẽ|kẻ|nối|lấy|gọi|hạ|chọn|tìm|dùng|xác\s+định"
+    bare = re.fullmatch(
+        r"(?:xóa|xoá|bỏ|loại\s+bỏ|hủy|huỷ)\s+"
+        rf"(?:bước(?:\s+(?:{build}))?|đối\s+tượng|điểm|đoạn|cạnh|đường|trung\s+điểm|giao\s+điểm|chân\s+đường\s+cao|mặt\s+phẳng|hình)\b"
+        r"(?P<step>.*?)(?:\s+đi)?(?:\s+(?:vì|do)\s+(?:nó\s+|bước\s+này\s+)?(?:bị\s+)?(?:thừa|dư|không\s+cần(?:\s+thiết)?))?\s*\.?",
+        _normalize_vi_math(text).lower().strip(),
+    )
+    return bare is not None and not re.search(rf"[,;.:]|\b(?:và|rồi|vì|do|nhưng|chứ|thay|để|sang|thành|sai|{build})\b", bare["step"])
 
 
 def _normalize_vi_math(text: str) -> str:
@@ -320,11 +340,15 @@ def _canon_plane_name(raw: str | None) -> str | None:
     return f"({s})"
 
 
+_IN_PLANE_PREFIX = r"\btrong\s+(?:mặt\s+phẳng\s+|mp\s+|đáy\s+)?\([^()]+\)"
+
+
 def _split_compound_clauses(norm_text: str) -> list[str]:
     """Split multi-clause Vietnamese construction sentences safely without breaking vertex lists or coordinates."""
     cleaned = norm_text.rstrip(".").strip()
     if not cleaned:
         return []
+    cleaned = re.sub(rf"({_IN_PLANE_PREFIX})\s*,\s*", r"\1 ", cleaned, flags=re.IGNORECASE)
     # Normalize explicit sequential connectors into a sentinel before verb phrases
     marked = re.sub(
         r"\s*(?:;|,(?=\s*(?:xác\s+định|gọi|lấy|chọn|dựng|kẻ|hạ|vẽ|nối|tìm)\b)|"
@@ -371,6 +395,13 @@ def _split_compound_clauses(norm_text: str) -> list[str]:
         else:
             parts.append(p)
     return parts
+
+
+def _clause_builds_a_point(clause: AtomicClause, *, or_segment: bool = False) -> bool:
+    return clause.op in {
+        "midpoint", "divide_segment", "centroid", "orthogonal_projection_line", "orthogonal_projection_plane",
+        "intersect_line_plane", "intersect_line_line", "intersect_three_planes",
+    } or (or_segment and clause.op == "construct_segment")
 
 
 def _parse_ratio_fraction(raw: str) -> Fraction | None:
@@ -465,6 +496,11 @@ def _parse_single_clause(clause: str) -> AtomicClause:
     c = _normalize_vi_math(clause).strip(" .;:")
     if not c:
         raise StepEditRefusal("EMPTY_STEP_INSTRUCTION", "parser", "Mệnh đề bước dựng không được để trống.")
+    in_plane = re.match(_IN_PLANE_PREFIX, c, re.IGNORECASE)
+    if in_plane:
+        inner = _parse_single_clause(c[in_plane.end():])
+        plane = in_plane.group(0)[in_plane.group(0).index("("):]
+        return replace(inner, params={**inner.params, "within_plane": plane}, raw_clause=clause)
 
     pt_pat = r"[A-Z][0-9]*'?"
     seg_pat = r"[A-Z][0-9]*'?[A-Z][0-9]*'?"
@@ -673,11 +709,12 @@ def _parse_single_clause(clause: str) -> AtomicClause:
 
     # 8a. Orthogonal projection onto plane/line: "Hạ/Xác định hình chiếu vuông góc H của A lên (SBC)"
     m = re.fullmatch(
-        rf"(?:hạ|kẻ|dựng|xác\s+định|gọi)\s+(?:hình\s+chiếu(?:\s+vuông\s+góc)?|chân\s+đường\s+(?:vuông\s+góc|cao))\s+(?P<img>{pt_pat})\s+của\s+(?:điểm\s+)?(?P<pt>{pt_pat})\s+(?:lên|xuống|trên)\s+(?P<kind>mặt\s+phẳng|mp|đường\s+thẳng|đt|cạnh|đoạn)?\s*(?P<target>.+)",
+        rf"(?:hạ|kẻ|dựng|xác\s+định|gọi|lấy)\s+(?:(?P<img_first>{pt_pat})\s+là\s+)?(?:hình\s+chiếu(?:\s+vuông\s+góc)?|chân\s+đường\s+(?:vuông\s+góc|cao))\s+(?(img_first)|(?P<img>{pt_pat})\s+)(?:của|kẻ\s+từ|hạ\s+từ)\s+(?:điểm\s+)?(?P<pt>{pt_pat})\s+(?:lên|xuống|trên|đến)\s+(?P<kind>mặt\s+phẳng|mp|đường\s+thẳng|đt|cạnh|đoạn)?\s*(?P<target>.+)",
         c,
         re.IGNORECASE,
     )
     if m:
+        img = m.group("img_first") or m.group("img")
         target_raw = m.group("target").strip()
         kind_kw = (m.group("kind") or "").lower()
         t_pts = _extract_points(target_raw)
@@ -687,14 +724,14 @@ def _parse_single_clause(clause: str) -> AtomicClause:
         if is_line:
             return AtomicClause(
                 op="orthogonal_projection_line",
-                output_symbol=m.group("img"),
+                output_symbol=img,
                 point_inputs=(m.group("pt"), *(t_pts if len(t_pts) == 2 else ())),
                 line_inputs=() if len(t_pts) == 2 else (target_raw,),
                 raw_clause=clause,
             )
         return AtomicClause(
             op="orthogonal_projection_plane",
-            output_symbol=m.group("img"),
+            output_symbol=img,
             point_inputs=(m.group("pt"),),
             plane_inputs=(_canon_plane_name(target_raw) or target_raw,),
             raw_clause=clause,
@@ -702,7 +739,7 @@ def _parse_single_clause(clause: str) -> AtomicClause:
 
     # 8b. Altitude / Drop perpendicular: "Dựng đường cao SA ⊥ (ABCD) tại A" / "Kẻ đường cao SH vuông góc với mặt phẳng (ABCD)"
     m = re.fullmatch(
-        rf"(?:dựng|hạ|kẻ)\s+(?:đường\s+cao|đoạn\s+vuông\s+góc|đoạn)?\s*(?P<seg>{seg_pat})\s*(?:vuông\s+góc\s+(?:với\s+)?|⊥\s*)(?:mặt\s+phẳng\s+|mp\s+|mặt\s+đáy\s+|đáy\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<target>{plane_pat}|[a-zΔ][0-9']*)(?:\s+tại\s+(?P<foot>{pt_pat}))?",
+        rf"(?:dựng|hạ|kẻ)\s+(?:đường\s+cao|đoạn\s+vuông\s+góc|đoạn)?\s*(?P<seg>{seg_pat})\s*(?:vuông\s+góc\s+(?:với\s+)?|⊥\s*)(?:mặt\s+phẳng\s+|mp\s+|mặt\s+đáy\s+|đáy\s+|đường\s+thẳng\s+|cạnh\s+)?(?P<target>{plane_pat}|(?-i:{seg_pat})|(?-i:[a-zΔ][0-9']*))(?:\s+tại\s+(?P<foot>{pt_pat}))?",
         c,
         re.IGNORECASE,
     )
@@ -732,12 +769,12 @@ def _parse_single_clause(clause: str) -> AtomicClause:
 
     # 9a. Line-plane or line-line intersection: "Xác định giao điểm E của SB với (MNP)" / "Xác định giao điểm E = SB ∩ (MNP)"
     m = re.fullmatch(
-        rf"(?:(?:xác\s+định|tìm|gọi)\s+giao\s+điểm\s+(?P<pt>{pt_pat})\s+của\s+(?:cạnh\s+|đoạn\s+|đường\s+thẳng\s+|đt\s+)?(?P<l1>{seg_pat}|[a-zΔ][0-9']*)\s+(?:và|với)\s+(?:(?P<k2>mặt\s+phẳng|mp|cạnh|đoạn|đường\s+thẳng|đt)\s+)?(?P<t2>{plane_pat}|{seg_pat}|[a-zΔ][0-9']*)|(?:gọi|xác\s+định|tìm)\s+(?:giao\s+điểm\s+)?(?P<pt_b>{pt_pat})\s*=\s*(?P<l1_b>{seg_pat}|[a-zΔ][0-9']*)\s*∩\s*(?P<t2_b>{plane_pat}|{seg_pat}|[a-zΔ][0-9']*))",
+        rf"(?:(?:xác\s+định|tìm|gọi|lấy)\s+(?:(?P<pt_first>{pt_pat})\s+là\s+)?giao\s+điểm\s+(?(pt_first)|(?P<pt>{pt_pat})\s+)của\s+(?:cạnh\s+|đoạn\s+|đường\s+thẳng\s+|đt\s+)?(?P<l1>{seg_pat}|[a-zΔ][0-9']*)\s+(?:và|với)\s+(?:(?P<k2>mặt\s+phẳng|mp|cạnh|đoạn|đường\s+thẳng|đt)\s+)?(?P<t2>{plane_pat}|{seg_pat}|[a-zΔ][0-9']*)|(?:gọi|xác\s+định|tìm)\s+(?:giao\s+điểm\s+)?(?P<pt_b>{pt_pat})\s*=\s*(?P<l1_b>{seg_pat}|[a-zΔ][0-9']*)\s*∩\s*(?P<t2_b>{plane_pat}|{seg_pat}|[a-zΔ][0-9']*))",
         c,
         re.IGNORECASE,
     )
     if m:
-        pt = m.group("pt") or m.group("pt_b")
+        pt = m.group("pt_first") or m.group("pt") or m.group("pt_b")
         l1 = (m.group("l1") or m.group("l1_b")).strip()
         k2 = (m.group("k2") or "").lower()
         t2 = (m.group("t2") or m.group("t2_b")).strip()
@@ -1105,7 +1142,6 @@ def _hydrate_object_value(obj: dict[str, Any], mem: dict[str, Any]) -> Any:
             return cross_section(mem[solid_id], mem[plane_id])
         return Section(
             polygon=tuple(Vec3.of(*v) for v in (obj.get("polygon") or ())),
-            is_closed=bool(obj.get("closed", True)),
             steps=tuple(),
             vertex_sources=tuple(),
         )
@@ -1386,10 +1422,9 @@ def _reevaluate_object(
     if prod == "perp_face_altitude_witness" and otype == "point3":
         pt_deps = [d for d in deps if isinstance(mem.get(d), Vec3)]
         tgt_id = next((d for d in deps if isinstance(mem.get(d), (Plane3, Line3))), None)
-        if not pt_deps or tgt_id is None:
-            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Chân đường cao '{obj['id']}' thiếu điểm nguồn hoặc đối tượng chiếu.")
-        tgt = mem[tgt_id]
-        return K.project_point_onto_plane(mem[pt_deps[0]], tgt) if isinstance(tgt, Plane3) else K.project_point_onto_line(mem[pt_deps[0]], tgt)
+        if pt_deps and tgt_id is not None:
+            tgt = mem[tgt_id]
+            return K.project_point_onto_plane(mem[pt_deps[0]], tgt) if isinstance(tgt, Plane3) else K.project_point_onto_line(mem[pt_deps[0]], tgt)
 
     if prod in ("construct_plane", "op.plane_through_three_points"):
         pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
@@ -1717,7 +1752,8 @@ def _reevaluate_object(
     raise StepEditRefusal(
         "UNSUPPORTED_DOWNSTREAM_RECOMPUTE",
         "dependency_rebuild",
-        f"Chưa hỗ trợ tính lại tự động phép dựng '{prod or obj.get('id')}' ở bước phụ thuộc.",
+        f"Chưa sửa được bước này: hệ thống chưa dựng lại được «{obj.get('label') or 'hình dựng'}» ở bước phía sau.",
+        details={"object": obj.get("id"), "producer": prod},
     )
 
 
@@ -2590,6 +2626,19 @@ def verify_rebuilt_geometry(
                                 "Phép dựng mới làm tâm ở bước sau không còn cách đều mọi đỉnh của khối đa diện, nên mặt cầu ngoại tiếp không còn hợp lệ.",
                             )
                     checks_passed.append(f"circumscribed_sphere_equidistant:{boid}")
+            # The ball is rebuilt from the solid, so it stays right even when the construction no longer reaches its centre.
+            # Whatever located the centre before the edit (a point on it, a line or plane through it) must still do so.
+            for did in bo.get("depends") or ():
+                if (
+                    did in mem
+                    and _passes_through(before_mem.get(did), orig_ball.anchor)
+                    and not _passes_through(mem[did], rebuilt_ball.anchor)
+                ):
+                    raise StepEditRefusal(
+                        "DOWNSTREAM_CIRCUMSCRIBED_SPHERE_BROKEN",
+                        "validation",
+                        "Phép dựng mới không còn xác định đúng tâm mặt cầu ở bước sau, nên mặt cầu đó không còn hợp lệ.",
+                    )
 
         # 3. Special mandatory bisector check when Step 8 defines perpendicular bisector via midpoint + perp plane
         if expected_perpendicular_bisector_for is not None:
@@ -2608,6 +2657,19 @@ def verify_rebuilt_geometry(
                     f"Mặt phẳng không phải mặt phẳng trung trực của đoạn {a_id}{b_id}.",
                 )
             checks_passed.append(f"perpendicular_bisector:{pl_id}")
+
+        # 3a. The named corners of a section stay on it (the section of a round solid is not recomputed from them)
+        for o in objs:
+            if o.get("type") != "section" or not o.get("polygon"):
+                continue
+            corners = [Vec3.of(*v) for v in o["polygon"]]
+            for vid in o.get("vertex_ids") or ():
+                if vid in created_or_updated_ids and isinstance(mem.get(vid), Vec3) and mem[vid] not in corners:
+                    raise StepEditRefusal(
+                        "GEOMETRIC_STEP_CONTRADICTION",
+                        "validation",
+                        f"Điểm {_display_sym(by_id[vid].get('notation') or vid)} là đỉnh của thiết diện nên không thể dựng ở vị trí khác.",
+                    )
 
         # 3b. Enforce fixed solid altitude witness invariants & downstream orthogonality proof certificates
         before_by_id_chk = {bo["id"]: bo for bo in (before_scene.get("objects") or ()) if bo.get("id")}
@@ -2692,7 +2754,7 @@ def verify_rebuilt_geometry(
         raise StepEditRefusal(
             issues[0].get("code", "CONTINUITY_VALIDATION_FAILED"),
             "validation",
-            f"Kiểm chứng tính liên tục hình học không đạt: {issues[0].get('detail', 'lỗi chuỗi dựng hình')}.",
+            "Chưa sửa được bước này: hình dựng ở các bước phía sau sẽ không còn khớp với hình mới.",
             details={"continuity_issues": issues},
         )
     checks_passed.append("continuity_invariants_7_of_7")
@@ -2705,6 +2767,14 @@ def verify_rebuilt_geometry(
         "edited_operations": [c.op for c in edited_intent.clauses],
         "continuity": {"passed": True, "issues": []},
     }
+
+
+def _passes_through(value: Any, point: Vec3) -> bool:
+    if isinstance(value, Vec3):
+        return P.same_point(value, point)
+    if isinstance(value, Line3):
+        return P.point_on_line(point, value)
+    return isinstance(value, Plane3) and P.point_on_plane(point, value)
 
 
 def _exact_values_equivalent(v1: Any, v2: Any) -> bool:
@@ -2779,10 +2849,11 @@ def _compute_geometric_equivalence(
                 if v is not None:
                     a_mem[o["id"]] = v
 
-        primary_equiv = all(
-            pid in b_mem and pid in a_mem and _exact_values_equivalent(b_mem[pid], a_mem[pid])
-            for pid in primary_ids
-        )
+        changed_primary_ids = [
+            pid for pid in primary_ids
+            if not (pid in b_mem and pid in a_mem and _exact_values_equivalent(b_mem[pid], a_mem[pid]))
+        ]
+        primary_equiv = not changed_primary_ids
         shared_ids = set(b_mem.keys()) & set(a_mem.keys()) - set(primary_ids)
         mutated_downstream_ids = sorted(
             oid for oid in shared_ids if not _exact_values_equivalent(b_mem[oid], a_mem[oid])
@@ -2799,13 +2870,248 @@ def _compute_geometric_equivalence(
         if not (b_q <= set(a_mem.keys())):
             downstream_invariant = False
         geometrically_equivalent = bool(primary_equiv and downstream_invariant)
+        # Another helper that later steps really use, that nothing measured refers to, and that moves nothing else is a
+        # different way to build the same thing. Whether the problem itself defines it is for the caller to rule out.
+        after_objs = [o for o in (after_scene.get("objects") or ()) if o.get("id")]
+        derived = {o["id"] for o in after_objs if o.get("origin") == "derived"}
+        measured = {d for o in after_objs if o.get("type") == "quantity" for d in (o.get("depends") or ())}
+        used = {d for o in after_objs if o.get("type") != "quantity" for d in (o.get("depends") or ())}
+        is_helper_swap = downstream_invariant and set(changed_primary_ids) <= (derived & used) - measured
         return {
             "geometrically_equivalent": geometrically_equivalent,
             "primary_equivalent": bool(primary_equiv),
             "downstream_invariant": bool(downstream_invariant),
             "mutated_downstream_ids": mutated_downstream_ids,
+            "alternative_auxiliary_ids": changed_primary_ids if is_helper_swap else [],
             "change_classification": "EQUIVALENT_GEOMETRY" if geometrically_equivalent else "GEOMETRY_MUTATED",
         }
+
+
+def _names_in(part: Any) -> set[str]:
+    """Every string a mark holds, which includes the ids it was built from."""
+    if isinstance(part, str):
+        return {part}
+    parts = part.values() if isinstance(part, dict) else part if isinstance(part, (list, tuple)) else ()
+    return set().union(*map(_names_in, parts))
+
+
+def _reprove_right_angle(sign: dict[str, Any], owner_id: str, from_id: str | None, mem: dict[str, Any]) -> bool:
+    """Move a right-angle sign to where its foot now is; False when the new geometry no longer proves it."""
+    on, owner = mem.get(sign.get("on") or sign.get("plane") or sign.get("target") or ""), mem.get(owner_id)
+    if isinstance(on, tuple):  # polygon: any three corners that are not in line fix its plane
+        on = next((Plane3.through(*c) for c in itertools.combinations(on, 3) if not P.collinear(*c)), None)
+    elif isinstance(on, Segment3):
+        on = Line3.through(on.point_a, on.point_b)
+    if sign.get("foot_id"):
+        foot = mem.get(sign["foot_id"])
+    else:  # a projected point is itself the foot of its sign
+        foot = owner if isinstance(owner, Vec3) else Vec3.of(*sign["foot"])
+    # An axis has no second named point: its own direction is the arm.
+    axis, far = owner if from_id == f"{owner_id}::direction" else None, mem.get(from_id or "")
+    arm = axis.direction if axis else far - foot if far and foot else None
+    if foot is None or arm is None or arm.is_zero():
+        return False
+    if isinstance(on, Plane3):
+        proved = P.point_on_plane(foot, on) and P.line_perpendicular_plane(Line3(foot, arm), on)
+        along = next(d for e in ((1, 0, 0), (0, 1, 0)) if not (d := on.normal.cross(Vec3.of(*e))).is_zero())
+    elif isinstance(on, Line3):
+        proved = P.point_on_line(foot, on) and P.perpendicular_vectors(arm, on.direction)
+        along = on.direction
+    else:
+        return False
+    if not proved:
+        return False
+
+    def lies_in(d: Vec3) -> bool:
+        return not d.is_zero() and (on.normal.dot(d) == 0 if isinstance(on, Plane3) else d.cross(on.direction).is_zero())
+
+    sign["foot"] = _exact_xyz_list(foot)
+    if marker := sign.get("marker"):
+        tip = mem.get(marker.get("u_to") or "")
+        if isinstance(tip, Vec3) and lies_in(tip - foot):
+            marker["u"] = _exact_xyz_list(tip - foot)
+        else:
+            marker.pop("u_to", None)
+            if not lies_in(Vec3.of(*marker["u"])):
+                marker["u"] = _exact_xyz_list(along)
+        marker["v"] = _exact_xyz_list(arm)
+    if not all(lies_in(Vec3.of(*d)) for d in sign.get("plane_directions") or ()):
+        sign["plane_directions"] = [_exact_xyz_list(along), _exact_xyz_list(on.normal.cross(along))]
+    if "line_direction" in sign:
+        sign["line_direction"] = _exact_xyz_list(arm)
+    if "from_point" in sign:
+        sign["from_point"] = _exact_xyz_list(foot + arm)
+    return True
+
+
+def _remeasure_marks(objs: dict[str, dict[str, Any]], mem: dict[str, Any], changed_ids: set[str]) -> None:
+    """Marks and the certified relation of a measured quantity, rewritten by the code that first derives them."""
+    kinds = {oid: o["type"] for oid, o in objs.items()}
+    drawn = {frozenset(o.get("endpoint_ids") or ()) for o in objs.values() if o["type"] == "segment3"}
+    measured: dict[str, Any] = {}
+    for oid, obj in objs.items():
+        quantity = str(obj.get("producer") or "").removeprefix("measure.")
+        facts = obj.get("measured_quantity") or {}  # scenes saved before this field existed only name what they measure
+        subjects = facts.get("subject_ids") or (obj.get("annotation") or {}).get("subject_ids") or obj.get("depends") or ()
+        if facts:
+            facts.update({k: obj.get(k) for k in ("value", "exact") if k in facts})  # a student scene has neither
+            named = [objs.get(s) or {} for s in subjects]
+            facts["subject_labels"] = [str(o.get("reference") or o.get("label") or s) for s, o in zip(subjects, named)]
+        if quantity not in ("distance", "angle_cos_sq", "volume") or not subjects:
+            continue
+        drawings = ("angle_construction", "altitude_construction")
+        if not ({oid, *subjects} | _names_in([obj.get(k) for k in ("annotation", *drawings)])) & changed_ids:
+            continue
+        for k in drawings:
+            obj.pop(k, None)
+        of, wrt = [*subjects, None][:2]
+        mem = {**mem, oid: _reevaluate_object(obj, mem, objs)}
+        measured[oid] = SimpleNamespace(expr=SimpleNamespace(kind="measure", quantity=quantity, of=of, wrt=wrt))
+        if facts:
+            facts["certified_relation"] = phan_loai_quan_he_do(quantity, mem[oid], mem.get(of), mem.get(wrt))
+        if quantity == "volume":  # its label names the solid and holds no position
+            continue
+        old = obj.pop("annotation", None) or {}
+        new = quantity_annotations._gan_mot(oid, measured[oid], None, kinds, mem, "", True)
+        if isinstance(new, dict) and new["kind"] == "distance" and new["anchor"] == "witness":
+            new = quantity_annotations._bam_doan_da_dung(new, kinds, mem, drawn)
+        if isinstance(new, dict):
+            role = "result" if "target" in (obj.get("display_group") or ()) else "intermediate"
+            obj["annotation"] = {**new, "category": "result" if role == "result" else "measurement", "role": role,
+                                 **{k: old[k] for k in ("category", "role", "same_as") if k in old}}
+    quantity_annotations.gan_dung_goc(measured, list(objs.values()), mem)
+    quantity_annotations.gan_duong_cao(measured, list(objs.values()), mem)
+
+
+def _surviving_steps(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> dict[int, int]:
+    """Old step index -> new one, for every step whose event is still there after the edit."""
+    def named(events: list[dict[str, Any]]) -> dict[Any, int]:
+        seen: Counter[Any] = Counter()
+        out: dict[Any, int] = {}
+        for step, ev in enumerate(events):
+            key = (ev.get("action"), ev.get("object") or tuple(ev.get("objects") or ()))
+            out[key, seen[key]] = step
+            seen[key] += 1
+        return out
+
+    now = named(after)
+    return {step: now[key] for key, step in named(before).items() if key in now}
+
+
+def _refresh_carried_marks(
+    scene3d: dict[str, Any], mem: dict[str, Any], changed_ids: set[str], before_scene: dict[str, Any],
+) -> None:
+    """What a scene states beside its objects was derived before the edit: equal-length ticks, right-angle signs, marks of
+    measured quantities, and the steps at which things show or hide. Move all of it to the edited scene and drop what the
+    new geometry no longer proves, as the presentation adapter does when it first draws them."""
+    objs = {o["id"]: o for o in scene3d["objects"]}
+    mem = {oid: val for oid, val in mem.items() if oid in objs}  # helpers the edit retired are gone
+    kept = _surviving_steps(before_scene.get("events") or [], scene3d["events"])
+
+    def starts(step: int) -> int:
+        return next((kept[s] for s in sorted(kept) if s >= step), len(scene3d["events"]))
+
+    def ends(step: int) -> int:  # steps the edit put before the next one still belong to what was shown until then
+        return max([starts(step + 1) - 1, *(new for old, new in kept.items() if old <= step)])
+
+    was = {o["id"]: o.get("producer") for o in before_scene.get("objects") or ()}
+    drawn_at = {oid: step for step, ev in reversed([*enumerate(scene3d["events"])]) for oid in (ev.get("object"), *(ev.get("objects") or ()))}
+    for obj in objs.values():
+        sign, life = obj.get("perpendicular_witness"), obj.get("visibility_lifecycle")
+        if obj["id"] not in was:  # drawn by this edit
+            if isinstance(sign, dict):
+                sign["min_step"] = drawn_at[obj["id"]]
+            continue
+        if isinstance((origin := obj.get("point_provenance") or {}).get("first_valid_step_index"), int):
+            origin["first_valid_step_index"] = starts(origin["first_valid_step_index"])
+        if isinstance(sign, dict) and isinstance(sign.get("min_step"), int):
+            sign["min_step"] = starts(sign["min_step"])
+        if not isinstance(life, dict) or life.get("first_step", -1) < 0:
+            continue
+        life["first_step"] = starts(life["first_step"])
+        if isinstance(life.get("hide_after_step"), int) and life["hide_after_step"] >= 0:
+            life["hide_after_step"] = ends(life["hide_after_step"])
+        if life.get("active_windows"):
+            life["active_windows"] = [[starts(a), ends(b)] for a, b in life["active_windows"]]
+        life.update({k: sorted(kept[s] for s in life[k] if s in kept) for k in ("active_steps", "reappear_steps") if life.get(k)})
+
+    # a point the edit makes a midpoint is marked as well
+    made_midpoints = [o for oid, o in objs.items() if o.get("notation") and oid in drawn_at
+                      and o.get("producer") == "construct_point.midpoint" != was.get(oid)]
+    if scene3d.get("equal_segment_marks") or made_midpoints:
+        marks: list[tuple[Any, dict[str, Any]]] = []
+        for mark in scene3d.get("equal_segment_marks") or ():
+            mid_id, tips = mark["midpoint_id"], [mark["endpoint_a_id"], mark["endpoint_b_id"]]
+            sources = [d for d in objs.get(mid_id, {}).get("depends") or () if isinstance(mem.get(d), Vec3)]
+            if mid_id in changed_ids and len(sources) == 2 and set(sources) != set(tips):
+                tips = sources
+            mid, a, b = (mem.get(i) for i in (mid_id, *tips))
+            if not all(isinstance(p, Vec3) for p in (mid, a, b)) or a == b or mid + mid != a + b:
+                continue
+            half = _m.norm_sq(mid - a)
+            same = half == _m.norm_sq(Vec3.of(*mark["midpoint"]) - Vec3.of(*mark["point_a"]))
+            marks.append((half, {
+                **mark,
+                "endpoint_a_id": tips[0],
+                "endpoint_b_id": tips[1],
+                "point_a": _exact_xyz_list(a),
+                "midpoint": _exact_xyz_list(mid),
+                "point_b": _exact_xyz_list(b),
+                "tick_count": mark["tick_count"] if same else None,
+                "step_index": starts(mark["step_index"]),
+            }))
+        marked = {mark["midpoint_id"] for _, mark in marks}
+        for obj in (o for o in made_midpoints if o["id"] not in marked):
+            a, b = (mem[i] for i in obj["depends"])
+            marks.append((_m.norm_sq(mem[obj["id"]] - a), {
+                "midpoint_id": obj["id"],
+                "endpoint_a_id": obj["depends"][0],
+                "endpoint_b_id": obj["depends"][1],
+                "point_a": _exact_xyz_list(a),
+                "midpoint": _exact_xyz_list(mem[obj["id"]]),
+                "point_b": _exact_xyz_list(b),
+                "tick_count": None,
+                "step_index": drawn_at[obj["id"]],
+            }))
+        tick_of = {half: mark["tick_count"] for half, mark in marks if mark["tick_count"]}
+        for half, mark in marks:  # a length that changed takes the count of an equal one, or one that is free
+            if not mark["tick_count"]:
+                used = {m["tick_count"] for _, m in marks}
+                free = next((n for n in (1, 2, 3) if n not in used), None)
+                mark["tick_count"] = tick_of.setdefault(half, free)
+        # A fourth length has no count of its own: no ticks, rather than those of another length.
+        scene3d["equal_segment_marks"] = [mark for _, mark in marks if mark["tick_count"]]
+
+    if scene3d.get("base_right_angles"):  # the square between two rays follows its points while the angle stays right
+        squares = []
+        for sq in scene3d["base_right_angles"]:
+            corner = [sq["vertex_id"], sq["arm1_id"], sq["arm2_id"]]
+            if changed_ids & set(corner):
+                at, a, b = (mem.get(i) for i in corner)
+                if not all(isinstance(p, Vec3) for p in (at, a, b)) or at in (a, b) or _m.dot(a - at, b - at) != 0:
+                    continue
+                sq = {**sq, "at": _exact_xyz_list(at), "u": _exact_xyz_list(a - at), "v": _exact_xyz_list(b - at)}
+            squares.append({**sq, "step_index": starts(sq["step_index"])})
+        scene3d["base_right_angles"] = squares
+
+    for oid, obj in objs.items():
+        sign = obj.get("perpendicular_witness")
+        if not isinstance(sign, dict) or not ({oid} | _names_in(sign)) & changed_ids:
+            continue
+        second = sign.get("second")
+        if not _reprove_right_angle(sign, oid, sign.get("from"), mem) or (
+            second and not _reprove_right_angle(second, oid, second.get("from") or sign.get("foot_id"), mem)
+        ):
+            del obj["perpendicular_witness"]
+    _remeasure_marks(objs, mem, changed_ids)
+    for ev in scene3d["events"]:  # the step of a quantity repeats what the quantity states
+        facts = (objs.get(ev.get("object") or "") or {}).get("measured_quantity")
+        if not facts or ev.get("measured_quantity") in (None, facts):
+            continue
+        ev["measured_quantity"] = copy.deepcopy(facts)
+        ev["explanation"] = ev.get("learner_text") or ev.get("explanation")
+        if exact := facts.get("exact"):
+            ev["details"] = {**(ev.get("details") or {}), "value": exact["value"] if exact["kind"] == "rational" else exact}
 
 
 def _semantic_equivalence_check(
@@ -2947,18 +3253,7 @@ def execute_step_edit(
     existing_overrides = dict(step_overrides or {})
 
     # ── Stage 0: Explicit step deletion guard against downstream dependencies ──
-    _del_norm = _normalize_vi_math(edited_instruction).lower()
-    _has_replacement_clause = bool(
-        re.search(r"[,;]\s*(?:dựng|vẽ|kẻ|nối|lấy|gọi|thay\s+bằng|tìm|xác\s+định)\b", _del_norm)
-    )
-    if (
-        _del_norm
-        and not _has_replacement_clause
-        and re.match(
-            r"^(?:xóa|xoá|bỏ|loại\s+bỏ|hủy|huỷ)\s+(?:bước|đối\s+tượng|điểm|đoạn|cạnh|đường|trung\s+điểm|giao\s+điểm|chân\s+đường\s+cao|mặt\s+phẳng|hình)\b",
-            _del_norm,
-        )
-    ):
+    if is_step_deletion_request(edited_instruction):
         del_graph = build_construction_dependency_graph(
             before_snapshot,
             target_ids=target_ids,
@@ -2996,10 +3291,13 @@ def execute_step_edit(
                 if consumer_id not in del_scope and consumer_id not in blocked_dependents:
                     blocked_dependents.append(str(consumer_id))
         if blocked_dependents:
+            named = list(dict.fromkeys(
+                _display_sym(str(del_objs[d]["notation"])) for d in blocked_dependents if (del_objs.get(d) or {}).get("notation")
+            ))
             raise StepEditRefusal(
                 "MISSING_DEPENDENCY",
                 "dependency_analysis",
-                f"Không thể xóa bước này vì các đối tượng sau đang phụ thuộc vào bước dựng: {', '.join(blocked_dependents)}.",
+                f"Không thể xóa bước này vì các bước sau còn dùng đến{': ' + ', '.join(named) if named else ''}.",
                 details={"target_ids": del_tids, "blocked_dependents": blocked_dependents},
             )
         raise StepEditRefusal(
@@ -3083,9 +3381,19 @@ def execute_step_edit(
             "Bước khởi tạo hình ban đầu từ giả thiết không thể chỉnh sửa trực tiếp; hãy chỉnh sửa từ các bước dựng tiếp theo.",
         )
 
+    # The clause that rebuilds the step's own object is the last one ("dựng E; dựng (P)" ends in the plane), unless the
+    # teacher adds something after it: then the earlier clause still carries the step's own name.
+    main_idx = len(parsed_new.clauses) - 1
+    own_names = {
+        _normalize_vi_math(by_id[t]["notation"]).strip("()") for t in resolved_target_ids if by_id[t].get("notation")
+    }
+    named_here = [_normalize_vi_math(c.output_symbol or "").strip("()") in own_names for c in parsed_new.clauses]
+    if any(named_here) and not named_here[-1] and _clause_builds_a_point(parsed_new.clauses[-1], or_segment=True):
+        main_idx = max(i for i, named in enumerate(named_here) if named)
+
     # Disambiguate multi-object B7b steps (e.g., ['H_E', 'seg_E_H'] or ['seg_I_H', 'ln_I_H']) by matching expected clause output type.
     if len(resolved_target_ids) > 1 and parsed_new.clauses:
-        last_cl = parsed_new.clauses[-1]
+        last_cl = parsed_new.clauses[main_idx]
         desired_type: str | None = {
             "midpoint": "point3",
             "divide_segment": "point3",
@@ -3298,12 +3606,43 @@ def execute_step_edit(
 
     with _m.using(metric):
         try:
-            n_clauses = len(parsed_new.clauses)
+            def _add_segment(a_id: str, b_id: str) -> dict[str, Any] | None:
+                """Draw the segment between two points unless the scene has it."""
+                if any(o.get("type") == "segment3" and set(o.get("endpoint_ids") or o.get("depends") or ()) == {a_id, b_id} for o in by_id.values()):
+                    return None
+                disp = "".join(_display_sym(by_id[i].get("notation") or i) for i in (a_id, b_id))
+                seg_id = _next_helper_id(f"seg_{a_id}_{b_id}")
+                by_id[seg_id] = {
+                    "id": seg_id, "type": "segment3", "label": disp, "notation": disp, "reference": disp,
+                    "role": "Đoạn thẳng", "origin": "derived", "producer": "construct_segment", "depends": [a_id, b_id],
+                    "endpoint_ids": [a_id, b_id], "render": "line", "display_role": "visual_owner", "display_group": ["construction"],
+                    "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                    "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                    "source": {"instruction": "construct_segment", "inline_step_parent": primary_id},
+                }
+                mem[seg_id] = Segment3.between(mem[a_id], mem[b_id])
+                _sync_scene_object_from_value(by_id[seg_id], mem[seg_id], by_id)
+                newly_created_objs.append(by_id[seg_id])
+                return by_id[seg_id]
+
+            def _draw_added_perpendicular(src_id: str, foot_id: str, on_id: str) -> None:
+                """A perpendicular the teacher adds is drawn with its right-angle sign, like those of the plan."""
+                if P.same_point(mem[src_id], mem[foot_id]) or (seg := _add_segment(src_id, foot_id)) is None:
+                    return
+                kind = "plane" if isinstance(mem[on_id], Plane3) else "line"
+                sign = {
+                    "certificate": f"exact-gram-line-{kind}-orthogonality/1", "relation": f"line_perpendicular_{kind}",
+                    "status": "PROVEN", "rule": "verified_step_edit", "can_present_as_proven": True,
+                    "from": src_id, "foot_id": foot_id, "on": on_id, "marker": {"u": ["0", "0", "0"], "v": ["0", "0", "0"]},
+                }
+                if _reprove_right_angle(sign, seg["id"], src_id, mem):
+                    seg["perpendicular_witness"] = sign
+
             for c_idx, clause in enumerate(parsed_new.clauses):
-                is_final_clause = c_idx == n_clauses - 1
+                is_main_clause = c_idx == main_idx
 
                 def _assert_point_target() -> None:
-                    if is_final_clause and primary_obj.get("type") != "point3":
+                    if is_main_clause and primary_obj.get("type") != "point3":
                         raise StepEditRefusal(
                             "STEP_TYPE_MISMATCH",
                             "planner",
@@ -3427,7 +3766,7 @@ def execute_step_edit(
                             f"Điểm {_display_sym(norm)} đã tồn tại ở bước trước nhưng ở vị trí khác với phép dựng mới.",
                         )
                     # Determine ID: reuse `primary_id` if this is the final/only clause targeting a point step!
-                    use_primary = is_final_clause and primary_obj.get("type") == "point3"
+                    use_primary = is_main_clause and primary_obj.get("type") == "point3"
                     # Guard against duplicate point notation across all surviving objects (incl. when renaming primary point3)
                     retired_now = set(retired_helper_ids)
                     for other_o in by_id.values():
@@ -3507,7 +3846,7 @@ def execute_step_edit(
                         [a_id, b_id],
                         f"Trung điểm {_display_sym(pt_sym)} của {_display_sym(a_id)}{_display_sym(b_id)}",
                     )
-                    if not is_final_clause:
+                    if not is_main_clause:
                         created_inline_point_for_bisector = (pt_obj["id"], a_id, b_id)
 
                 elif clause.op == "divide_segment":
@@ -3542,7 +3881,7 @@ def execute_step_edit(
                     )
 
                 elif clause.op in ("perpendicular_bisector_plane", "plane_perpendicular_to_line"):
-                    if not is_final_clause or primary_obj.get("type") != "plane3":
+                    if not is_main_clause or primary_obj.get("type") != "plane3":
                         raise StepEditRefusal(
                             "STEP_TYPE_MISMATCH",
                             "planner",
@@ -3793,7 +4132,7 @@ def execute_step_edit(
                     updated_ids.append(primary_id)
 
                 elif clause.op == "plane_through_three_points":
-                    if not is_final_clause or primary_obj.get("type") != "plane3":
+                    if not is_main_clause or primary_obj.get("type") != "plane3":
                         raise StepEditRefusal(
                             "STEP_TYPE_MISMATCH",
                             "planner",
@@ -3823,7 +4162,7 @@ def execute_step_edit(
                     expected_bisector = None
 
                 elif clause.op == "plane_parallel_to_plane":
-                    if not is_final_clause or primary_obj.get("type") != "plane3":
+                    if not is_main_clause or primary_obj.get("type") != "plane3":
                         raise StepEditRefusal("STEP_TYPE_MISMATCH", "planner", "Bước đang sửa không phải bước dựng mặt phẳng.")
                     pt_id = _find_pt(clause.point_inputs[0], "dựng mặt phẳng song song")
                     ref_id = _resolve_pl(clause.plane_inputs[0], "dựng mặt phẳng song song")
@@ -3852,7 +4191,7 @@ def execute_step_edit(
                     src_id = _find_pt(clause.point_inputs[0], "hạ hình chiếu vuông góc")
                     pl_id = _resolve_pl(clause.plane_inputs[0], "hạ hình chiếu vuông góc")
                     foot_val = K.project_point_onto_plane(mem[src_id], mem[pl_id])
-                    if is_final_clause and clause.params.get("segment_symbol") and primary_obj.get("type") == "segment3":
+                    if is_main_clause and clause.params.get("segment_symbol") and primary_obj.get("type") == "segment3":
                         # Altitude segment edit: e.g. "Kẻ đường cao SA ⊥ (ABCD) tại A" on chieu_cao_SA
                         foot_sym = clause.output_symbol or "H"
                         norm_foot = _normalize_vi_math(foot_sym).upper()
@@ -3903,13 +4242,15 @@ def execute_step_edit(
                     else:
                         _assert_point_target()
                         img_sym = clause.output_symbol or "H"
-                        _reuse_or_assign_point(
+                        foot_obj = _reuse_or_assign_point(
                             img_sym,
                             foot_val,
                             "construct_point.project_onto",
                             [src_id, pl_id],
                             f"Hình chiếu {_display_sym(img_sym)} của {_display_sym(src_id)} lên {_display_sym(clause.plane_inputs[0])}",
                         )
+                        if not is_main_clause:
+                            _draw_added_perpendicular(src_id, foot_obj["id"], pl_id)
 
                 elif clause.op == "orthogonal_projection_line":
                     _assert_point_target()
@@ -3955,13 +4296,15 @@ def execute_step_edit(
                         ln_disp_target = _display_sym(by_id[ln_id].get("notation") or clause.line_inputs[0])
                     foot_val = K.project_point_onto_line(mem[src_id], mem[ln_id])
                     img_sym = clause.output_symbol or "H"
-                    _reuse_or_assign_point(
+                    foot_obj = _reuse_or_assign_point(
                         img_sym,
                         foot_val,
                         "construct_point.project_onto",
                         [src_id, ln_id],
                         f"Hình chiếu {_display_sym(img_sym)} của {_display_sym(src_id)} lên đường thẳng {ln_disp_target}",
                     )
+                    if not is_main_clause:
+                        _draw_added_perpendicular(src_id, foot_obj["id"], ln_id)
 
                 elif clause.op == "intersect_line_plane":
                     _assert_point_target()
@@ -4168,6 +4511,10 @@ def execute_step_edit(
                     })
                     mem[primary_id] = ln_val
                     updated_ids.append(primary_id)
+
+                elif clause.op == "construct_segment" and not is_main_clause:
+                    for pair in clause.params["segments"]:
+                        _add_segment(*(_find_pt(name, "nối đoạn thẳng") for name in pair))
 
                 elif clause.op == "construct_segment":
                     if primary_obj.get("type") != "segment3":
@@ -4482,6 +4829,22 @@ def execute_step_edit(
                         f"Phép dựng '{clause.op}' chưa tương thích để thay thế trực tiếp bước hiện tại.",
                     )
 
+                if clause.params.get("within_plane"):  # "Trong (SAM), ..." is a claim to check, not decoration
+                    plane_sym = clause.params["within_plane"]
+                    named_pts = _extract_points(plane_sym)
+                    plane_val = (
+                        Plane3.through(*(mem[_find_pt(name, "xác định mặt phẳng")] for name in named_pts[:3]))
+                        if len(named_pts) >= 3
+                        else mem[_resolve_pl(plane_sym, "xác định mặt phẳng")]
+                    )
+                    used_pts = [*clause.point_inputs, *([clause.output_symbol] if _clause_builds_a_point(clause) else [])]
+                    if not all(P.point_on_plane(mem[_find_pt(name, "kiểm tra mặt phẳng")], plane_val) for name in used_pts):
+                        raise StepEditRefusal(
+                            "ROLE_ASSERTION_FAILED", "validation", f"Phép dựng này không nằm trong mặt phẳng {plane_sym}."
+                        )
+                if is_main_clause:
+                    built_before_main = len(newly_created_objs)
+
             # Recompute transitive downstream closure (or full derived DAG if `force_full_rebuild=True`) in topological order!
             t_dep = time.perf_counter()
             recomputed_ids: list[str] = []
@@ -4573,7 +4936,7 @@ def execute_step_edit(
     insert_pos = next((idx_o for idx_o, o in enumerate(surviving_objs) if o["id"] == primary_id), len(surviving_objs))
     for offset, new_o in enumerate(newly_created_objs):
         if not any(x["id"] == new_o["id"] for x in surviving_objs):
-            surviving_objs.insert(insert_pos + offset, new_o)
+            surviving_objs.insert(insert_pos + offset + (offset >= built_before_main), new_o)
 
     before_objs_map = {o["id"]: o for o in (before_snapshot.get("objects") or ())}
     notation_renames: dict[str, str] = {}
@@ -4697,6 +5060,20 @@ def execute_step_edit(
                                 ev_val[vk] = list(cur_o[vk])
         return ev_copy
 
+    def _announce(new_o: dict[str, Any]) -> None:
+        new_events.append({
+            "step_index": len(new_events),
+            "action": "CREATE",
+            "object": new_o["id"],
+            "depends": list(new_o.get("depends") or ()),
+            "explanation": new_o.get("label") or f"Dựng {new_o.get('notation') or new_o['id']}.",
+            "display_label": new_o.get("label") or new_o["id"],
+            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+            "details": {},
+            "learner_text": new_o.get("label") or f"Dựng {new_o.get('notation') or new_o['id']}.",
+        })
+        emitted_obj_events.add(new_o["id"])
+
     for ev in orig_events:
         ev_obj_id = ev.get("object")
         if ev_obj_id in retired_set:
@@ -4745,39 +5122,25 @@ def execute_step_edit(
                     h_ev = _sync_rebuilt_event(copy.deepcopy(hoist_ev_by_obj[dep_oid]))
                     new_events.append(h_ev)
                     emitted_obj_events.add(dep_oid)
-            for new_o in newly_created_objs:
-                new_events.append({
-                    "step_index": len(new_events),
-                    "action": "CREATE",
-                    "object": new_o["id"],
-                    "depends": list(new_o.get("depends") or ()),
-                    "explanation": new_o.get("label") or f"Dựng {new_o.get('notation') or new_o['id']}.",
-                    "display_label": new_o.get("label") or new_o["id"],
-                    "semantic_kind": "GEOMETRY_CONSTRUCTION",
-                    "details": {},
-                    "learner_text": new_o.get("label") or f"Dựng {new_o.get('notation') or new_o['id']}.",
-                })
-                emitted_obj_events.add(new_o["id"])
+            if ev_objs_list:  # this step lists what it draws, so what the edit adds to it is drawn with it
+                new_ids = [o["id"] for o in newly_created_objs]
+                ev = {**ev, "objects": [*new_ids[:built_before_main], *ev_objs_list, *new_ids[built_before_main:]]}
+                emitted_obj_events.update(new_ids)
+            for new_o in newly_created_objs[:built_before_main]:
+                if new_o["id"] not in emitted_obj_events:
+                    _announce(new_o)
         ev_copy = _sync_rebuilt_event(copy.deepcopy(ev))
         if ev.get("action") == "CREATE" and ev_obj_id:
             emitted_obj_events.add(str(ev_obj_id))
         new_events.append(ev_copy)
+        if ev_obj_id == primary_id or primary_id in ev_objs_list:
+            for new_o in newly_created_objs[built_before_main:]:
+                if new_o["id"] not in emitted_obj_events:
+                    _announce(new_o)
 
-    if newly_created_objs and not inserted_inline:
-        for new_o in newly_created_objs:
-            if new_o["id"] not in emitted_obj_events:
-                new_events.append({
-                    "step_index": len(new_events),
-                    "action": "CREATE",
-                    "object": new_o["id"],
-                    "depends": list(new_o.get("depends") or ()),
-                    "explanation": new_o.get("label") or f"Dựng {new_o.get('notation') or new_o['id']}.",
-                    "display_label": new_o.get("label") or new_o["id"],
-                    "semantic_kind": "GEOMETRY_CONSTRUCTION",
-                    "details": {},
-                    "learner_text": new_o.get("label") or f"Dựng {new_o.get('notation') or new_o['id']}.",
-                })
-                emitted_obj_events.add(new_o["id"])
+    for new_o in newly_created_objs:
+        if not inserted_inline and new_o["id"] not in emitted_obj_events:
+            _announce(new_o)
 
     for idx_e, ev in enumerate(new_events):
         ev["step_index"] = idx_e
@@ -4787,6 +5150,8 @@ def execute_step_edit(
         new_events,
         rebuilt_scene.get("free_objects") or [],
     )
+    with _m.using(metric):
+        _refresh_carried_marks(rebuilt_scene, mem, {*updated_ids, *recomputed_ids, *retired_helper_ids}, before_snapshot)
     enrich_construction_continuity(rebuilt_scene)
     timings["scene3d_build_ms"] = round((time.perf_counter() - t_scene) * 1000.0, 3)
 

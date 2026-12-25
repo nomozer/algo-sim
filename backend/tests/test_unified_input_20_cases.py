@@ -10,10 +10,14 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import re
 import sys
+import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import pymupdf
 import pytest
 from fastapi.testclient import TestClient
 from lxml import etree
@@ -25,12 +29,15 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from app.ingestion.document_reader import (  # noqa: E402
     DOCX_MIME,
+    MAX_PDF_PAGE_CHARS,
     PDF_MIME,
     InputPrepareRejected,
     extract_docx_structured,
+    extract_pdf_structured,
     merge_supplemental_text,
     omml_to_text,
     parse_user_composer_instruction,
+    render_pdf_page_normalized,
     sniff_input_file_kind,
 )
 from app.ingestion.image import normalize_image  # noqa: E402
@@ -170,6 +177,137 @@ def test_composer_directive_and_supplemental_fact_merging() -> None:
     merged = merge_supplemental_text("Cho hình chóp S.ABCD có đáy hình vuông cạnh 2.", d_sup)
     assert "Cho hình chóp S.ABCD" in merged
     assert "Biết SA = 4." in merged
+
+
+def _pdf(draw, *, width: int = 595, height: int = 842, **save) -> bytes:
+    with pymupdf.open() as doc:
+        draw(doc.new_page(width=width, height=height))
+        return doc.tobytes(**save)
+
+
+def _type_letter_by_letter(page, x: float, y: float, text: str) -> None:
+    """Đặt riêng từng chữ, không ghi dấu cách — cách Word, Chrome và LaTeX xuất PDF."""
+    for ch in text:
+        if ch != " ":
+            page.insert_text((x, y), ch, fontsize=12)
+        x += pymupdf.get_text_length(ch, fontsize=12)
+
+
+def _page_text(raw: bytes) -> str:
+    return extract_pdf_structured(raw).pages[0].text
+
+
+def test_pdf_words_stay_apart_and_problems_stay_separate_next_to_a_labelled_figure() -> None:
+    """Nhãn hình rải rác quanh đề không được làm dính chữ, vỡ dòng hay nhập hai bài làm một."""
+
+    def draw(page) -> None:
+        for name, x, y in (("S", 441, 60), ("A", 373, 150), ("B", 460, 175), ("C", 522, 140)):
+            page.insert_text((x, y), name, fontsize=12)
+        _type_letter_by_letter(page, 60, 70, "Bài 1: Cho tam giác ABC vuông, AB = 3,")
+        _type_letter_by_letter(page, 60, 84, "BC = 4 và SA = 5.")
+        _type_letter_by_letter(page, 60, 98, "Câu 2. Cho hình nón có r = 3.")
+
+    lines = _page_text(_pdf(draw)).split("\n")
+    assert "Bài 1: Cho tam giác ABC vuông, AB = 3, BC = 4 và SA = 5." in lines
+    assert "Câu 2. Cho hình nón có r = 3." in lines
+    assert sorted(line for line in lines if len(line) == 1) == ["A", "B", "C", "S"]
+
+
+def test_pdf_reads_raised_indices_two_columns_and_a_turned_page() -> None:
+    def draw(page) -> None:
+        page.insert_text((60, 700), "V = pr", fontsize=12)
+        x = 60 + pymupdf.get_text_length("V = pr", fontsize=12)
+        page.insert_text((x, 695), "2", fontsize=8)
+        page.insert_text((x + 5, 700), "h.", fontsize=12)
+        for row, (left, right) in enumerate((("Cho hình chóp S.ABC", "Cho hình nón có"), ("có SA = 5.", "bán kính r = 3."))):
+            page.insert_text((60, 100 + 14 * row), left, fontsize=12)
+            page.insert_text((320, 100 + 14 * row), right, fontsize=12)
+
+    expected = ["Cho hình chóp S.ABC có SA = 5.", "Cho hình nón có bán kính r = 3.", "V = pr2h."]
+    # Hai cột ghi theo hàng: mỗi hàng là một đoạn riêng, nhưng không chữ nào của cột này lẫn vào giữa cột kia.
+    text = _page_text(_pdf(draw))
+    assert sorted(" ".join(text.split()).replace(".", "").split()) == sorted(" ".join(expected).replace(".", "").split())
+    assert "V = pr2h." in text.split("\n")
+
+    with pymupdf.open(stream=_pdf(draw)) as doc:
+        doc[0].set_rotation(90)
+        assert _page_text(doc.tobytes()) == text
+
+
+def test_pdf_scan_figure_blank_and_unreadable_pages_are_told_apart() -> None:
+    def pyramid(page) -> None:
+        page.insert_text((60, 80), "Cho hình chóp S.ABC có SA = 5.", fontsize=12)
+        for a, b in (((290, 250), (190, 430)), ((290, 250), (330, 470)), ((290, 250), (420, 400)), ((190, 430), (330, 470))):
+            page.draw_line(a, b)
+
+    png = (CORPUS_DIR / "c01_ro_chop_thiet_dien.png").read_bytes()
+    pages = {
+        name: extract_pdf_structured(_pdf(draw)).pages[0]
+        for name, draw in {
+            "figure": pyramid,
+            "framed": lambda p: (p.insert_text((60, 80), "Cho hình chóp S.ABC có SA = 5.", fontsize=12), p.draw_rect((40, 40, 500, 300))),
+            "scan": lambda p: p.insert_image((24, 24, 571, 818), stream=png),
+            "blank": lambda p: None,
+            "number_only": lambda p: p.insert_text((290, 830), "Trang 1", fontsize=10),
+        }.items()
+    }
+    assert {k: (v.kind, v.has_figure) for k, v in pages.items()} == {
+        "figure": ("text", True), "framed": ("text", False), "scan": ("scanned", True),
+        "blank": ("blank", False), "number_only": ("blank", False),
+    }
+    image = render_pdf_page_normalized(_pdf(pyramid), 1)
+    assert max(image.width, image.height) == pytest.approx(842 / 72 * 200, abs=2)
+
+
+def test_pdf_locked_broken_or_out_of_range_files_get_their_own_refusal() -> None:
+    aes = {"encryption": pymupdf.PDF_ENCRYPT_AES_256, "owner_pw": "o"}
+    say = lambda p: p.insert_text((60, 80), "Cho hình chóp S.ABC có SA = 5.", fontsize=12)  # noqa: E731
+    assert "SA = 5" in _page_text(_pdf(say, **aes)), "tệp chỉ hạn chế quyền sửa vẫn đọc được"
+    for read in (extract_pdf_structured, lambda raw: render_pdf_page_normalized(raw, 1)):
+        for raw, code in ((_pdf(say, user_pw="u", **aes), "PDF_ENCRYPTED"), (b"%PDF-1.7\n" + b"x" * 400, "FILE_CORRUPT")):
+            with pytest.raises(InputPrepareRejected) as refused:
+                read(raw)
+            assert refused.value.code == code
+    for ask in (lambda: extract_pdf_structured(_pdf(say), target_page=2), lambda: render_pdf_page_normalized(_pdf(say), 2)):
+        with pytest.raises(InputPrepareRejected) as refused:
+            ask()
+        assert refused.value.code == "PDF_PAGE_OUT_OF_RANGE"
+
+
+def test_pdf_reading_from_several_threads_gives_the_same_answer_every_time() -> None:
+    """PDFium không an toàn đa luồng, còn tuyến nhập đề chạy nhiều luồng: mọi lượt gọi phải đi qua một khoá."""
+    raw = _pdf(lambda p: [p.insert_text((60, 60 + 14 * i), f"Cho hình chóp S.ABC, dòng {i}.") for i in range(40)])
+    text = _page_text(raw)
+    size = render_pdf_page_normalized(raw, 1).width
+    with ThreadPoolExecutor(8) as pool:
+        texts = [pool.submit(_page_text, raw) for _ in range(40)]
+        sizes = [pool.submit(render_pdf_page_normalized, raw, 1) for _ in range(8)]
+        assert {f.result() for f in texts} == {text}
+        assert {f.result().width for f in sizes} == {size}
+
+
+def test_pdf_a_small_file_that_unpacks_to_a_huge_page_does_not_hold_the_reader() -> None:
+    """Mọi người học dùng chung một khoá PDFium, nên một trang phình to không được giữ khoá hàng phút."""
+
+    def stuffed(stream: bytes) -> bytes:
+        with pymupdf.open(stream=_pdf(lambda p: p.insert_text((9, 9), "x"))) as doc:
+            doc.update_stream(doc[0].get_contents()[0], stream)
+            return doc.tobytes(deflate=True)
+
+    text = stuffed(b"BT /helv 1 Tf 1 0 0 1 9 9 Tm " + b"(abcdefghij abcdefghi) Tj " * 50_000 + b"ET")
+    paths = stuffed(b"1 1 m 9 9 l S " * 200_000)
+    assert max(len(text), len(paths)) < 60_000
+    started = time.perf_counter()
+    assert len(_page_text(text)) <= MAX_PDF_PAGE_CHARS
+    assert extract_pdf_structured(paths).pages[0].has_figure
+    assert time.perf_counter() - started < 10
+
+
+def test_product_code_does_not_import_the_agpl_pdf_library() -> None:
+    backend = ROOT / "backend"
+    users = [str(p) for p in (backend / "app").rglob("*.py") if re.search(r"^\s*(import|from)\s+(pymupdf|fitz)\b", p.read_text("utf-8"), re.M)]
+    assert users == []
+    assert "pymupdf" not in (backend / "requirements.txt").read_text("utf-8").lower()
 
 
 def test_input_prepare_endpoint_requires_session_and_rejects_invalid_format() -> None:

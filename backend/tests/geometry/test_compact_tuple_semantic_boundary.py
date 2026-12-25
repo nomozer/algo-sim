@@ -14,7 +14,7 @@ from app.simulation.geometry_functions.typed_fact_next import parse_typed_fact_n
 def selected_grammar(monkeypatch):
     monkeypatch.setenv("LOCAL_SLM_B1_CLOSURE", "1")
     monkeypatch.setenv("LOCAL_SLM_P3_EXPANSION", "1")
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
 
 
 def _lower(text, wire):

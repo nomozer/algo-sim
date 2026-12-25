@@ -372,7 +372,7 @@ def thu_tu_vai_tro(scene: dict, vai: list[str]) -> list[int]:
 
 
 def _w12():
-    from tests.geometry import test_source_grounding_closure as T
+    from tests.geometry import test_given_measurement_grounding as T
 
     return T
 

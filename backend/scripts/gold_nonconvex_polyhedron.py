@@ -54,9 +54,6 @@ for _p in (str(BACKEND), str(BACKEND / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-RA = (BACKEND.parent / "backend" / "tests" / "fixtures" / "probes"
-      / "nonconvex-polyhedron-model-discoverability")
-
 CASE_ID = "nonconvex_pyramid_volume"
 
 PROBLEM_TEXT = (

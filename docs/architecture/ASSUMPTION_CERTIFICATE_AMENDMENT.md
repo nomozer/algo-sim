@@ -372,8 +372,8 @@ SECTION_FILL_THRESHOLDS = {"T_ON": 20, "T_ON_MIN": 12, "T_OFF": 3, "margin_px": 
   ΔE76 6.6–9.0; tô vẽ SAU CÙNG ở 0.45 cho ≥ 31.9. Ngưỡng nhận biết ≈ 2.3: `T_ON_MIN` ≈ 5×,
   `T_ON` ≈ 9×; `T_OFF` ≈ 1.3× để chịu nhiễu khử răng cưa bên trong mẫu.
 - Không bao giờ chỉnh theo ảnh sản phẩm: sản phẩm trượt ⇒ đổi hằng độ đục của sản phẩm,
-  không đổi ngưỡng. Khoá: test node đối chiếu `NGUONG_TO_THIET_DIEN` trong
-  `compiler-scene-replay-lib.mjs` với dòng trên.
+  không đổi ngưỡng. Bộ đo cũ của ngưỡng này (`compiler-scene-replay-lib.mjs`) gỡ ngày 2026-12-23
+  cùng khung mô phỏng mà nó điều khiển; bản cuối ở commit `af1d81d0c`.
 
 > **Đính chính 2026-10-03 (W15 Task 10, đo ở trình duyệt).** Mô hình phối màu ở trên giả định
 > phần tô ĐƯỢC VẼ. Lượt trình duyệt có thẩm quyền đầu tiên (`c1638891`) đo ΔE = 0 ở mọi mẫu.
@@ -396,8 +396,8 @@ mặt mô hình (prompt, lược đồ, thẻ văn phạm, bảng năng lực); 
 
 ## 13. Tác động lên ma trận năng lực (ghi 2026-10-03, sau w15)
 
-Ma trận theo tầng [`geometry_capability_matrix_v2.json`](geometry_capability_matrix_v2.json)
-là kiểm kê w13 (`as_of_head` `bf5a7907`) và không bị sửa. W15 đổi các tầng sau:
+Ma trận theo tầng (`git show 7eb64efed:docs/architecture/geometry_capability_matrix_v2.json`)
+là kiểm kê w13 (`as_of_head` `bf5a7907`), nay chỉ còn trong lịch sử Git. W15 đổi các tầng sau:
 
 | Tầng | Trước w15 | Sau w15 |
 |---|---|---|

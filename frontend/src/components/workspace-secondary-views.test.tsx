@@ -25,7 +25,6 @@ import {
   GeometryFamilyIcon,
   resolveGeometrySolidFamily,
 } from "./family-icons";
-import { HistoryView } from "./HistoryView";
 import { HomeView } from "./HomeView";
 import { ProblemInput } from "./ProblemInput";
 import {
@@ -36,13 +35,15 @@ import {
   matchesSearchQuery,
 } from "./LeftSidebar";
 import { LibraryView } from "./LibraryView";
-import { SamplePreview } from "./SamplePreview";
+import { CatalogSamplePreview } from "./CatalogSamplePreview";
 import {
   AxoWorkspaceV62,
   SimulationWorkspace,
   moTaBuocDungHienThi,
 } from "./SimulationWorkspace";
-import { AccountSettingsModal, AdminWorkspaceView, AuthPageView } from "./AuthGate";
+import { AccountSettingsModal } from "./AccountSettingsModal";
+import { AdminWorkspaceView } from "./AdminWorkspaceView";
+import { AuthPageView } from "./AuthPageView";
 import { useAuthStore } from "../state/auth";
 import {
   anchorOfGeometryStep,
@@ -96,7 +97,7 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(catalog).toHaveLength(11);
 
     for (const entry of catalog) {
-      const svgHtml = renderToString(<SamplePreview sampleId={entry.id} />);
+      const svgHtml = renderToString(<CatalogSamplePreview sampleId={entry.id} />);
       expect(svgHtml, `mẫu ${entry.id} thiếu viewBox chuẩn`).toContain('viewBox="0 0 180 110"');
       expect(svgHtml, `mẫu ${entry.id} thiếu điểm đánh dấu <circle`).toContain("<circle");
       expect(svgHtml, `mẫu ${entry.id} thiếu nhãn đỉnh <text`).toContain("<text");
@@ -116,14 +117,12 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
       "non-duong-sinh": ["S", "O", "A"],
     };
     for (const [sampleId, labels] of Object.entries(expectedLabelsBySample)) {
-      const svgHtml = renderToString(<SamplePreview sampleId={sampleId} />);
+      const svgHtml = renderToString(<CatalogSamplePreview sampleId={sampleId} />);
       for (const lbl of labels) {
         expect(svgHtml, `thumbnail ${sampleId} thiếu nhãn ${lbl}`).toContain(`>${lbl}<`);
       }
     }
-    expect(renderToString(<SamplePreview sampleId="the-tich-chop" />)).not.toContain(">H<");
-    if (false) {
-    }
+    expect(renderToString(<CatalogSamplePreview sampleId="the-tich-chop" />)).not.toContain(">H<");
   });
 
   it("P4.3: Trang chủ tối giản chỉ hiển thị tiêu đề 'Em muốn dựng hình nào?' + Composer; Left Sidebar chuẩn Notion (3 trạng thái, không có mục Trang chủ, hiển thị trung thực Đang học & Gần đây)", async () => {
@@ -256,67 +255,6 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     const emptySearchHtml = renderToString(<LibraryView initialSearch="xyz-khong-ton-tai" />);
     expect(emptySearchHtml).toContain("0 bài mô phỏng phù hợp");
     expect(emptySearchHtml).toContain("Không tìm thấy bài mô phỏng nào khớp từ khóa");
-  });
-
-  it("P6: Trang Lịch sử (#view-history) hiển thị trạng thái trống, danh sách thẻ lịch sử và modal xác nhận xóa", () => {
-    const emptyHistoryHtml = renderToString(<HistoryView />);
-    expect(emptyHistoryHtml).toContain('id="view-history"');
-    expect(emptyHistoryHtml).toContain("Lịch sử học");
-    expect(emptyHistoryHtml).toContain("Chưa có bài hình học nào trong lịch sử học tập.");
-    expect(emptyHistoryHtml).toContain('id="btn-history-clear-init"');
-    expect(emptyHistoryHtml).toContain('disabled=""');
-    expect(emptyHistoryHtml).toContain('id="history-clear-modal"');
-    expect(emptyHistoryHtml).toContain("Xóa toàn bộ lịch sử học?");
-
-    const catalog = publicCatalog(); void catalog;
-    historyStore.record(catalog[0].envelope, null);
-    historyStore.record(catalog[6].envelope, null);
-    useAppStore.setState({ history: historyStore.list() });
-    syncStoreForSSR();
-
-    const populatedHistoryHtml = renderToString(<HistoryView initialClearModalOpen={true} />);
-    expect((populatedHistoryHtml.match(/class="history-card"/g) ?? []).length).toBe(2);
-    expect(populatedHistoryHtml).toContain(catalog[0].title);
-    expect(populatedHistoryHtml).toContain(catalog[6].title);
-    expect(populatedHistoryHtml).toContain("Tiếp tục →");
-    expect(populatedHistoryHtml).toContain('class="btn-history-item-remove"');
-    expect(populatedHistoryHtml).toContain('class="axo-modal-backdrop open" id="history-clear-modal"');
-  });
-
-  it("Phase C · P2: Nút xóa một mục (×) nằm ở góc trên bên phải bên trong .history-card, tách rời nút Tiếp tục → và có modal xác nhận riêng", () => {
-    const sample = publicCatalog()[0];
-    const recorded = historyStore.record(sample.envelope, null);
-    useAppStore.setState({ history: historyStore.list() });
-    syncStoreForSSR();
-
-    const html = renderToString(<HistoryView />);
-    expect(html).toContain('title="Xóa khỏi lịch sử"');
-    expect(html).toContain(`aria-label="Xóa ${sample.title} khỏi lịch sử"`);
-    // Nút xóa nằm trước khối nội dung trái, không còn nằm trong .history-card-actions cạnh nút Tiếp tục
-    const removeIdx = html.indexOf('class="btn-history-item-remove"');
-    const actionsIdx = html.indexOf('class="history-card-actions"');
-    expect(removeIdx).toBeGreaterThan(-1);
-    expect(actionsIdx).toBeGreaterThan(removeIdx);
-
-    // Modal xác nhận xóa một mục (#history-delete-item-modal) hiển thị đúng tên bài sắp xóa
-    const modalHtml = renderToString(
-      <HistoryView initialDeleteItemId={recorded.id} />,
-    );
-    expect(modalHtml).toContain('class="axo-modal-backdrop open" id="history-delete-item-modal"');
-    expect(modalHtml).toContain("Xóa khỏi lịch sử học tập?");
-    expect(modalHtml).toContain('class="history-delete-target-title"');
-    expect(modalHtml).toContain(sample.title);
-    expect(modalHtml).toContain('id="btn-cancel-delete-item"');
-    expect(modalHtml).toContain('id="btn-confirm-delete-item"');
-
-    // Khi xóa thất bại, hiện thông báo lỗi (#history-delete-error-banner) và giữ nguyên bản ghi
-    const errHtml = renderToString(
-      <HistoryView initialDeleteError="Không thể xóa mục lịch sử lúc này." />,
-    );
-    expect(errHtml).toContain('id="history-delete-error-banner"');
-    expect(errHtml).toContain('role="alert"');
-    expect(errHtml).toContain("Không thể xóa mục lịch sử lúc này.");
-    expect(historyStore.list()).toHaveLength(1);
   });
 
   it("Phase C · P3/P4/P5: Workspace V6.2 (AxoWorkspaceV62) dựng đầy đủ Header, Stage 3D thật, Playback P-A, Floating Toolbar 3D và Unified Study Dock", () => {

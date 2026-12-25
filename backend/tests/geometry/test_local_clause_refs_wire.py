@@ -31,7 +31,7 @@ INTERSECTION = BASE + "Dựng giao tuyến của mặt phẳng (SAD) và mặt p
 
 @pytest.fixture(autouse=True)
 def offline(monkeypatch):
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
 
 
 def _check_v2_source_gate(payload: dict) -> str | None:
@@ -383,9 +383,9 @@ def test_tightened_grammar_accepts_valid_and_rejects_malformed():
 
 
 def test_optional_historical_p8_p9_round_trip():
-    storage_root = os.environ.get("AXO_STORAGE_ROOT", "")
+    storage_root = os.environ.get("STORAGE_ROOT", "")
     if not storage_root:
-        pytest.skip("AXO_STORAGE_ROOT not set.")
+        pytest.skip("STORAGE_ROOT not set.")
     p8_cand = Path(storage_root) / "research/SS1/learned-semantics-20261205/verified-learning-data/learning_data_candidates.jsonl"
     p9_dir = Path(storage_root) / "research/SS1/semantic-representation-20261206"
     if not p8_cand.exists() or not (p9_dir / "learning/holdout.jsonl").exists():

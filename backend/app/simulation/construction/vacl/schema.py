@@ -24,7 +24,7 @@ STUDENT_TRAINING_ALLOWED: bool = False
 FEEDBACK_CLASSIFICATIONS: tuple[str, ...] = (
     "VERIFIED_CORRECTION",
     "VERIFIED_EQUIVALENT_ALTERNATIVE",
-    "VERIFIED_VALID_NON_PREFERRED",
+    "REDUNDANT_STEP_REPORT",
     "GEOMETRY_MUTATED",
     "VERIFIED_INVALID",
     "VERIFICATION_INCONCLUSIVE",
@@ -138,6 +138,32 @@ def sign_server_receipt(payload: dict[str, Any], *, secret: bytes | None = None)
 def verify_server_receipt(payload: dict[str, Any], signature: str, *, secret: bytes | None = None) -> bool:
     expected = sign_server_receipt(payload, secret=secret)
     return hmac.compare_digest(expected, str(signature or ""))
+
+
+_UNORDERED_POINT_OPS = frozenset({
+    "midpoint", "centroid", "perpendicular_bisector_plane", "plane_through_three_points", "construct_segment", "construct_line",
+})
+
+
+def construction_method_key(intent: dict[str, Any] | None) -> str:
+    """Identity of the construction a parsed step describes, or `""` when the step was not parsed.
+
+    The name given to a new object and the order of a segment's ends do not change the method.
+    """
+    new_names: dict[str, str] = {}
+    steps: list[list[Any]] = []
+    for clause in (intent or {}).get("clauses") or ():
+        op = str(clause.get("op") or "")
+        refs = [
+            [new_names.get(str(ref), str(ref)) for ref in clause.get(field) or ()]
+            for field in ("point_inputs", "plane_inputs", "line_inputs")
+        ]
+        if op in _UNORDERED_POINT_OPS:
+            refs[0].sort()
+        steps.append([op, *refs, clause.get("solid_input"), clause.get("params") or {}])
+        if clause.get("output_symbol"):
+            new_names[str(clause["output_symbol"])] = f"#{len(steps)}"
+    return canonical_sha256(steps)[:24] if steps else ""
 
 
 def contains_pii(payload: Any) -> tuple[bool, tuple[str, ...]]:

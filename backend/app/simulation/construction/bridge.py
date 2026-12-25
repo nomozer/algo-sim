@@ -17,6 +17,7 @@ from .state import (
     InitialGeometryFrame,
     PendingConstruction,
     build_initial_frame,
+    stated_objects,
 )
 
 
@@ -1388,23 +1389,7 @@ def _is_certified_non_obtuse_half_plane_dihedral(
     pts = dict(frame.points)
     req_lbls = (pa_lbl, edge[0], edge[1], pb_lbl)
     if not all(lbl in pts for lbl in req_lbls):
-        from .operators import execute_operator
-
-        objs: dict[str, Any] = {**frame.points, **frame.lines, **frame.segments, **frame.planes}
-        for p_item in frame.pending_constructions:
-            if not all(v in objs for v in p_item.input_refs.values()):
-                continue
-            try:
-                in_objs = {k: objs[v] for k, v in p_item.input_refs.items()}
-                out = execute_operator(p_item.operator_id, in_objs, dict(p_item.params), frame.chart_metric)
-                outs = out.get("outputs") or {}
-                if len(outs) == 1:
-                    val = next(iter(outs.values()))
-                    objs[p_item.output_label] = val
-                    if hasattr(val, "x") and hasattr(val, "y") and hasattr(val, "z"):
-                        pts[p_item.output_label] = val
-            except Exception:
-                break
+        pts.update((k, v) for k, v in stated_objects(frame).items() if hasattr(v, "x") and hasattr(v, "y") and hasattr(v, "z"))
     if not all(lbl in pts for lbl in req_lbls):
         return False
     from app.simulation.geometry import metric as M

@@ -14,6 +14,7 @@ import collections
 import hashlib
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -84,6 +85,88 @@ def test_script_outputs_go_to_their_own_run_dir():
     # A run name is a functional multi-word name of its own; a bare directory level ("geometry") collapses runs together.
     bad = {rel: ns for rel, ns in names.items() if any("/" in n or not re.search(r"[-_]", n) for n in ns)}
     assert bad == {}
+
+
+def test_script_outputs_never_land_in_the_checkout(monkeypatch, tmp_path):
+    """STORAGE_ROOT wins; else a `storage/` holding a manifest beside an ancestor; else the system temp folder."""
+    from scripts.eval_tools.output_paths import resolve_script_out_dir, resolve_storage_root
+
+    repo = tmp_path / "work" / "projects" / "repo"
+    repo.mkdir(parents=True)
+    monkeypatch.delenv("STORAGE_ROOT", raising=False)
+    (tmp_path / "work" / "storage").mkdir()
+    assert resolve_storage_root(repo) is None, "a folder that merely is called `storage` is not the storage root"
+    assert repo not in resolve_script_out_dir("some-run", repo_root=repo).parents
+
+    (tmp_path / "work" / "storage" / "storage-manifest.json").write_text("{}", encoding="utf-8")
+    assert resolve_storage_root(repo) == tmp_path / "work" / "storage"
+    assert resolve_script_out_dir("some-run", repo_root=repo) == tmp_path / "work" / "storage" / "evidence" / "script-runs" / "some-run"
+
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "configured"))
+    assert resolve_storage_root(repo) == tmp_path / "configured"
+
+
+def test_scripts_name_no_retired_docs_path_and_write_no_result_into_the_checkout():
+    """One run of an old script used to bring back a retired docs folder or overwrite a tracked fixture."""
+    from scripts.audit_docs_information_architecture import audit_script_outputs
+
+    report = audit_script_outputs(REPO)
+    assert report["scanned_files"] > 150
+    assert report["violations"] == []
+
+
+def test_script_output_check_sees_each_way_of_writing_into_the_checkout(tmp_path):
+    from scripts.audit_docs_information_architecture import audit_script_outputs
+
+    py, js = tmp_path / "backend" / "scripts", tmp_path / "frontend" / "scripts"
+    py.mkdir(parents=True), js.mkdir(parents=True), (tmp_path / "docs").mkdir()
+    (py / "retired.py").write_text('IN = ROOT / "docs" / "evaluation" / "gone.json"\n', encoding="utf-8")
+    (py / "acl.py").write_text('IN = ROOT / "docs/evaluation/geometry/runs/old-run" / name\n', encoding="utf-8")
+    (py / "write.py").write_text('OUT = ROOT / "tests" / "fixtures"\n(OUT / "x.json").write_text("")\n', encoding="utf-8")
+    (py / "default.py").write_text('F = ROOT / "tests/fixtures"\np.add_argument("--out", default=F / "x")\n', encoding="utf-8")
+    (py / "local.py").write_text(
+        'def main():\n    out = ROOT / "tests/fixtures/run.json"\n    out.write_text("")\n', encoding="utf-8")
+    (py / "read.py").write_text('F = ROOT / "tests/fixtures"\np.add_argument("--inputs", default=F)\n(F / "x").read_text()\n', encoding="utf-8")
+    (js / "gate.mjs").write_text(
+        'const HOME = join(FE, "tests", "fixtures");\nconst RA = resolve(CO.ra ?? join(HOME, "v3"));\nwriteFileSync(join(RA, "x"), "");\n',
+        encoding="utf-8")
+    (js / "read.mjs").write_text('const HOME = join(FE, "tests", "fixtures");\nreadFileSync(join(HOME, "x"));\n', encoding="utf-8")
+
+    found = {Path(v["file"]).name for v in audit_script_outputs(tmp_path)["violations"]}
+    assert found == {"retired.py", "acl.py", "write.py", "default.py", "local.py", "gate.mjs"}
+
+
+def test_evaluation_scripts_can_import_the_output_helper_when_run_directly(tmp_path):
+    """`python scripts/x.py` puts only `backend/scripts` on the path; the helper must find `app`/`scripts` itself."""
+    run = subprocess.run(
+        [sys.executable, "-c", "import sys; sys.path[0] = sys.argv[1]; import eval_tools.output_paths", str(BACKEND / "scripts")],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    assert run.returncode == 0, run.stderr[-400:]
+
+
+def test_retired_storage_folders_stay_retired():
+    """`axo-storage` and `axo-slm` were merged into one storage root; active code must not name them again.
+
+    Allowed: historical records (changelog, publication exceptions), a schema id, and the tests that prove the old
+    folders are ignored."""
+    allowed = {
+        "backend/scripts/publication_exceptions.json",
+        "backend/tests/geometry/test_slm_finetuned_runtime.py",
+        "backend/tests/test_repository_structure_guards.py",
+        "backend/scripts/eval_tools/live_acceptance/aggregate.py",
+        "docs/reference/changelog.md",
+    }
+    hits = {}
+    for area in ("backend/app", "backend/scripts", "backend/tests", "frontend/scripts", "frontend/src", "docs", "README.md",
+                 "AGENTS.md", ".github", "backend/conftest.py", "backend/Dockerfile.model1", "docker-compose.yml"):
+        for rel in _working_files(area):
+            if rel in allowed or rel.startswith("backend/tests/fixtures/") or rel.endswith((".png", ".ico", ".woff2")):
+                continue
+            found = re.findall(r"axo-storage|axo-slm", (REPO / rel).read_text(encoding="utf-8", errors="ignore"))
+            if found:
+                hits[rel] = len(found)
+    assert hits == {}
 
 
 _REMOVED_MODULES = (
@@ -383,6 +466,8 @@ _RETIRED_OBSOLETE_PATHS = (
     "docs/research/thesis/THESIS_REFERENCE_NEEDS.md",
     "docs/research/paper/PUBLICATION_READINESS_ASSESSMENT.md",
     "backend/scripts/eval_tools/research/compositional-language-grounded/tools/scene_oracle.py",
+    "docs/evaluation/geometry/custodian/geometry_oracle.py",
+    "docs/evaluation/geometry/harness/live-acceptance",
     "backend/app/ai/local_semantic_wire.py",
     "backend/app/simulation/construction/research_contracts_c1_c5.py",
     "backend/app/simulation/semantic_program/purpose_analysis.py",
@@ -446,7 +531,7 @@ def test_retired_obsolete_paths_do_not_reappear():
 
 def test_root_tests_and_backend_experimental_directories_do_not_exist():
     """Root `tests/` and `backend/experimental/` were permanently eliminated; active fixtures live under `backend/tests/fixtures/` and `frontend/tests/fixtures/`."""
-    forbidden_roots = ("tests", "backend/experimental")
+    forbidden_roots = ("tests", "backend/experimental", "docs/research", ".tmp-script-outputs", "backend/.tmp-script-outputs", "algosim.db")
     present = [rel for rel in forbidden_roots if (REPO / rel).exists()]
     assert present == [], f"Retired top-level directories reappeared: {present}"
 

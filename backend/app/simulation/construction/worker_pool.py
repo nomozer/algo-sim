@@ -6,11 +6,11 @@ the GIL (run optimized-engine-final-runtime-closure: `/api/health` p95 1.5–2.3
 moves exactly that work — bridge → planner → L0–L4 → Scene3D bundle — into a small persistent pool of spawned processes.
 Hybrid, the Exact Answer Comparator and every attach / cache decision stay in the API process.
 
-- Execution mode `AXO_CONSTRUCTION_EXECUTION`: `process` (default) | `inline` (rollback: the old in-process threads).
-- Size = the admission capacity (`AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES`): a job is submitted only after a slot is taken,
+- Execution mode `CONSTRUCTION_EXECUTION`: `process` (default) | `inline` (rollback: the old in-process threads).
+- Size = the admission capacity (`CONSTRUCTION_MAX_ACTIVE_SEARCHES`): a job is submitted only after a slot is taken,
   so the executor never holds more than one job per worker — no hidden queue.
 - Lazy: no process starts until the first job (or `warm`, called at app start only when a construction path is on).
-- A job carries the API process's `AXO_*` / `HYBRID_*` environment, applied in the worker before it runs, so a worker
+- A job carries the API process's construction settings (`_ENV_PREFIXES`), applied in the worker before it runs, so a worker
   started earlier behaves exactly like an inline call made now.
 - Workers drop secrets from their environment (provider keys, database URL); construction never calls a provider.
 - Crash: a dead worker breaks the executor (`BrokenProcessPool` on its futures); the broken executor is discarded and
@@ -34,7 +34,9 @@ from typing import Any
 WORKER_POOL_VERSION = "construction-worker-pool/1"
 EXECUTION_MODES = ("process", "inline")
 DEFAULT_EXECUTION = "process"
-_ENV_PREFIXES = ("AXO_", "HYBRID_")
+_ENV_PREFIXES = (
+    "CONSTRUCTION_", "DYNAMIC_CONSTRUCTION_", "HYBRID_", "MODEL2_", "NEEDLE3_", "SIMULATION_FIRST_", "VACL_",
+)
 _SECRET = re.compile(r"KEY|SECRET|TOKEN|PASSWORD|CREDENTIAL|DATABASE_URL|DSN", re.IGNORECASE)
 
 #: True only inside a pool worker process (set by the initializer).
@@ -42,7 +44,7 @@ IN_WORKER = False
 
 
 def execution_mode() -> str:
-    m = (os.getenv("AXO_CONSTRUCTION_EXECUTION") or DEFAULT_EXECUTION).strip().lower()
+    m = (os.getenv("CONSTRUCTION_EXECUTION") or DEFAULT_EXECUTION).strip().lower()
     return m if m in EXECUTION_MODES else DEFAULT_EXECUTION
 
 

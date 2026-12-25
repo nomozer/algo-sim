@@ -13,9 +13,10 @@ import {
   newAttemptId,
   type StorageLike,
 } from "../state/history";
+import { useAuthStore, whenSessionKnown, type AuthUser } from "../state/auth";
 import { useAppStore } from "../state/store";
 import { canonicalPathForView } from "./AxoErrorExperience";
-import { runComposerSubmit } from "./ProblemInput";
+import { cancelComposerSubmit, runComposerSubmit } from "./ProblemInput";
 import { SimulationWorkspace } from "./SimulationWorkspace";
 
 registerAllSimulations();
@@ -58,6 +59,43 @@ describe("submission attempt identity through the real submit path", () => {
       expect(statementOf(render())).toContain(row.problem_text.slice(0, 25));
     }
     expect(historyStore.list()).toHaveLength(2);
+  });
+
+  it("a problem sent while the session is still being checked is sent once the account is known", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (u) => ok(String(u).endsWith("/api/analyze") ? row.response : { entries: [] }));
+    const before = useAuthStore.getState();
+    useAuthStore.setState({ user: null, resolved: false });
+    try {
+      const signals: (AbortSignal | undefined)[] = [];
+      const sending = runComposerSubmit({ canSubmit: true, lockRef: { current: false }, problemText: row.problem_text, attachment: null,
+        health: null, sessionReady: whenSessionKnown(), analyzeFn: (p, signal) => { signals.push(signal); return analyzeViaServer(p, signal, { maxRetries: 0, baseDelayMs: 1 }); } });
+      expect(st().analyzing).toBe(true);
+      expect(signals).toHaveLength(0);
+      useAuthStore.setState({ user: { id: 7, role: "student" } as AuthUser, resolved: true });
+      await sending;
+      expect(signals).toHaveLength(1);
+      expect(signals[0]?.aborted).toBe(false);
+      expect(st().analyzing).toBe(false);
+      expect(st().active).not.toBeNull();
+    } finally {
+      useAuthStore.setState(before, true);
+    }
+  });
+
+  it("a send cancelled while the session is being checked never leaves", async () => {
+    const before = useAuthStore.getState();
+    useAuthStore.setState({ user: null, resolved: false });
+    try {
+      const abortRef = { current: null as AbortController | null }, lockRef = { current: false }, analyzeFn = vi.fn();
+      const sending = runComposerSubmit({ canSubmit: true, lockRef, abortRef, problemText: row.problem_text, attachment: null, health: null,
+        sessionReady: whenSessionKnown(), analyzeFn });
+      cancelComposerSubmit(lockRef, abortRef);
+      await sending; // the server has not answered yet: stopping must not wait for it
+      expect(analyzeFn).not.toHaveBeenCalled();
+      expect([st().analyzing, lockRef.current]).toEqual([false, false]);
+    } finally {
+      useAuthStore.setState(before, true);
+    }
   });
 
   it("a network retry inside one send never creates a second attempt", async () => {

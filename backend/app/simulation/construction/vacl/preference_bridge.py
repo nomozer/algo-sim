@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Verified 98D Model 2 Preference Learning Bridge (Workstream D).
+"""What Model 2 may learn from one verified teacher edit.
 
-- Recovers exact pre-action `PlannerSearchState` from `ConstructionProofGraph`
-- Validates proposed actions against real `planner._generate_candidates` space
-- Runs bounded exact-kernel pure-M0 counterfactual continuation
-- Extracts authentic `98D` `V5_RELATIONAL_FEATURE_NAMES` via `policy.candidate_features_v5_batch`
-- Captures verified teacher and student mistakes cleanly without hand-written features
+Model 2 only ranks the moves the planner offers at a state. So an edit teaches something exactly when:
+- the object the teacher builds (compared by exact value, never by wording) is what one of those moves builds, and
+- the goal is still reached after that move, with the move used by the solution.
+Then the teacher's move is preferred to the move the plan made there. A shorter plan is never preferred to the teacher's
+choice. A step reported as redundant teaches something only when the goal is reached from the same state without it.
+Everything else keeps a reason and stays diagnostic: a gap of the planner, a matter of order or wording, a wrong step.
 """
 from __future__ import annotations
 
@@ -18,17 +19,19 @@ from typing import Any
 import uuid
 
 from app.simulation.geometry import metric as M
+from app.simulation.geometry_functions.step_editor import _exact_values_equivalent, _hydrate_object_value
 
 from ..graph import topological_order_safe
 from ..operators import GoalSpec, evaluate_goal_if_witnessed
 from ..planner import (
+    SearchBudget,
     _apply_candidate_step,
     _collect_typed_views,
     _compute_heuristic,
     _generate_candidates,
 )
 from ..prerequisites import compute_dependency_aware_heuristic
-from ..state import InitialGeometryFrame, PlannerSearchState, make_initial_search_state
+from ..state import InitialGeometryFrame, PlannerSearchState, make_initial_search_state, materialize_proof_graph_from_state
 from .. import policy as P
 from .edit_bridge import ConstructionEditContext, VerifiedFeedbackOutcome
 from .schema import AUTHORIZED_TRAINING_ROLES, PreferenceSampleRecord, canonical_sha256
@@ -49,17 +52,6 @@ assert len(REL98_COLS) == 98
 
 
 @dataclass(frozen=True)
-class CandidateValidationResult:
-    """Validation of a proposed/reference action inside real Model 2 decision space."""
-
-    in_candidate_space: bool
-    matched_index: int | None
-    matched_candidate: dict[str, Any] | None
-    rejection_diagnosis: str | None  # UNSUPPORTED_OPERATOR | STATE_RECONSTRUCTION_ERROR | INCORRECT_MATHEMATICAL_PROPOSAL | PLANNER_ADMISSION_GAP
-    total_candidates: int
-
-
-@dataclass(frozen=True)
 class CounterfactualResult:
     """Bounded exact-kernel pure-M0 continuation outcome for one candidate action."""
 
@@ -74,31 +66,48 @@ class CounterfactualResult:
     wall_ms: float
     verified_answer: str | None
     scalar_obj: float | None
+    used_action_ids: tuple[str, ...] = ()  # the moves the solution rests on, detours left out
+    built_values: tuple[Any, ...] = ()  # exact values those moves build
+
+    def summary(self) -> dict[str, Any]:
+        return {k: v for k, v in self.__dict__.items() if k != "built_values"}
 
 
-def _default_stage_ctx(max_plans: int = 3, max_exp: int = 250) -> dict[str, Any]:
-    return {
-        "solutions_found": 0,
-        "max_plans": max_plans,
-        "expanded_states": 0,
-        "max_expanded_states": max_exp,
-        "accepted_op_counts": {},
-        "accepted_method_families": (),
-    }
-
-
-def _cand_key(cand: dict[str, Any]) -> str:
-    return canonical_sha256({
-        "op": cand.get("operator_id"),
-        "in": cand.get("inputs") or {},
-        "params": cand.get("params") or {},
-        "pending": cand.get("pending_id"),
-    })[:24]
+_STAGE_CTX: dict[str, Any] = {
+    "solutions_found": 0,
+    "max_plans": 3,
+    "expanded_states": 0,
+    "max_expanded_states": 250,
+    "accepted_op_counts": {},
+    "accepted_method_families": (),
+}
 
 
 def _cand_action_id(cand: dict[str, Any]) -> str:
     ins = ",".join(f"{k}={v}" for k, v in sorted((cand.get("inputs") or {}).items()))
     return f"{cand.get('operator_id')}({ins})"
+
+
+def _node_action_id(node: Any) -> str:
+    return _cand_action_id({"operator_id": node.producing_operation_id, "inputs": (node.geometry_context or {}).get("inputs")})
+
+
+def _apply(state: PlannerSearchState, frame: InitialGeometryFrame, cand: dict[str, Any], step_seq: int) -> PlannerSearchState | None:
+    try:
+        return _apply_candidate_step(
+            state,
+            frame,
+            operator_id=cand["operator_id"],
+            input_id_map=cand["inputs"],
+            output_label_overrides=cand.get("overrides"),
+            params=cand.get("params"),
+            pending_resolved_id=cand.get("pending_id"),
+            origin=cand.get("origin", "AUXILIARY_CONSTRUCTION"),
+            learner_hint=str(cand.get("hint") or ""),
+            step_seq=step_seq,
+        )
+    except Exception:
+        return None
 
 
 def recover_pre_action_state(
@@ -218,94 +227,20 @@ def mine_state_candidates(
     return unmet, cands
 
 
-def _inputs_match(a: dict[str, Any], b: dict[str, Any], state: PlannerSearchState) -> bool:
-    if len(a) != len(b):
-        return False
-    for k, va in a.items():
-        if k not in b:
-            return False
-        vb = b[k]
-        ra = state.resolve_alias(va) if isinstance(va, str) else va
-        rb = state.resolve_alias(vb) if isinstance(vb, str) else vb
-        if ra != rb:
-            return False
-    return True
-
-
-def validate_action_in_candidate_space(
-    pre_state: PlannerSearchState,
-    frame: InitialGeometryFrame,
-    goal_specs: tuple[GoalSpec, ...],
-    cands: list[dict[str, Any]],
-    *,
-    operator_id: str,
-    input_id_map: dict[str, Any],
-    params: dict[str, Any] | None = None,
-) -> CandidateValidationResult:
-    """Check whether `operator_id(input_id_map)` belongs to `planner._generate_candidates` at `pre_state`."""
-    for idx, c in enumerate(cands):
-        if c.get("operator_id") == operator_id and _inputs_match(dict(c.get("inputs") or {}), input_id_map, pre_state):
-            if not params or (c.get("params") or {}) == params:
-                return CandidateValidationResult(True, idx, c, None, len(cands))
-
-    if operator_id not in P.OPERATOR_SPECS:
-        return CandidateValidationResult(False, None, None, "UNSUPPORTED_OPERATOR", len(cands))
-
-    for val in input_id_map.values():
-        if isinstance(val, str):
-            rval = pre_state.resolve_alias(val)
-            if rval not in pre_state.objects:
-                return CandidateValidationResult(False, None, None, "STATE_RECONSTRUCTION_ERROR", len(cands))
-
-    try:
-        with M.using(frame.chart_metric):
-            nxt = _apply_candidate_step(
-                pre_state,
-                frame,
-                operator_id=operator_id,
-                input_id_map=input_id_map,
-                params=params or {},
-                origin="AUXILIARY_CONSTRUCTION",
-                learner_hint="",
-                step_seq=int(pre_state.depth) + 1,
-            )
-    except Exception:
-        nxt = None
-
-    if nxt is None:
-        return CandidateValidationResult(False, None, None, "INCORRECT_MATHEMATICAL_PROPOSAL", len(cands))
-    return CandidateValidationResult(False, None, None, "PLANNER_ADMISSION_GAP", len(cands))
-
-
 def run_counterfactual_continuation(
     pre_state: PlannerSearchState,
     frame: InitialGeometryFrame,
     goal_specs: tuple[GoalSpec, ...],
     cand: dict[str, Any],
     *,
-    max_expansions: int = 44,
-    max_cand_ops: int = 150,
-    max_depth: int = 8,
+    max_expansions: int = SearchBudget.max_expanded_states,
+    max_cand_ops: int = SearchBudget.max_candidate_operators,
+    max_depth: int = SearchBudget.max_depth,
 ) -> CounterfactualResult:
     """Bounded exact-kernel pure-M0 counterfactual continuation from `(pre_state, cand)`."""
     t0 = time.perf_counter()
     with M.using(frame.chart_metric):
-        try:
-            child = _apply_candidate_step(
-                pre_state,
-                frame,
-                operator_id=cand["operator_id"],
-                input_id_map=cand["inputs"],
-                output_label_overrides=cand.get("overrides"),
-                params=cand.get("params"),
-                pending_resolved_id=cand.get("pending_id"),
-                origin=cand.get("origin", "AUXILIARY_CONSTRUCTION"),
-                learner_hint=str(cand.get("hint") or ""),
-                step_seq=int(pre_state.depth) + 1,
-            )
-        except Exception:
-            child = None
-
+        child = _apply(pre_state, frame, cand, int(pre_state.depth) + 1)
         if child is None:
             return CounterfactualResult(
                 outcome_raw="REJECTED_INVALID",
@@ -368,6 +303,7 @@ def run_counterfactual_continuation(
                 sobj = float(rem_ops) + 0.35 * float(aux_c) + 0.02 * float(exp)
                 ans = solved_evals[0].get("answer")
                 ans_txt = str(ans.get("text") if isinstance(ans, dict) else (ans or ""))
+                solution = materialize_proof_graph_from_state(frame, st, goal_specs=goal_specs, goal_evals=tuple(solved_evals))
                 return CounterfactualResult(
                     outcome_raw="SOLVED",
                     solved=True,
@@ -380,6 +316,10 @@ def run_counterfactual_continuation(
                     wall_ms=round((time.perf_counter() - t0) * 1000.0, 3),
                     verified_answer=ans_txt,
                     scalar_obj=round(sobj, 6),
+                    used_action_ids=tuple(_node_action_id(n) for n in solution.nodes),
+                    built_values=tuple(
+                        solution.objects[oid].exact_value for n in solution.nodes for oid in n.output_objects if oid in solution.objects
+                    ),
                 )
             if st.depth >= max_depth:
                 hit_budget = True
@@ -390,21 +330,7 @@ def run_counterfactual_continuation(
                     hit_budget = True
                     break
                 cand_evals += 1
-                try:
-                    nx = _apply_candidate_step(
-                        st,
-                        frame,
-                        operator_id=sc["operator_id"],
-                        input_id_map=sc["inputs"],
-                        output_label_overrides=sc.get("overrides"),
-                        params=sc.get("params"),
-                        pending_resolved_id=sc.get("pending_id"),
-                        origin=sc.get("origin", "AUXILIARY_CONSTRUCTION"),
-                        learner_hint="",
-                        step_seq=s_i + 1,
-                    )
-                except Exception:
-                    nx = None
+                nx = _apply(st, frame, sc, s_i + 1)
                 if nx is not None:
                     ns = nx.canonical_state_signature()
                     if ns not in vis:
@@ -427,333 +353,234 @@ def run_counterfactual_continuation(
         )
 
 
-def _clause_to_candidate_op_and_inputs(ctx: ConstructionEditContext, clause: dict[str, Any]) -> tuple[str | None, dict[str, Any], dict[str, Any]]:
-    """Map a parsed Step Editor clause into compatible `OPERATOR_SPECS` (operator_id, inputs, params) if exact."""
-    op = str(clause.get("op") or "")
-    pts = list(clause.get("point_inputs") or ())
-    pls = list(clause.get("plane_inputs") or ())
-    lns = list(clause.get("line_inputs") or ())
-    params = dict(clause.get("params") or {})
+def _is(value: Any, others: Any) -> bool:
+    return any(o is not None and type(o) is type(value) and _exact_values_equivalent(value, o) for o in others)
 
-    def _map_id(sym: str) -> str:
-        return ctx.learner_to_internal_id.get(sym, sym)
 
-    if op == "midpoint" and len(pts) == 2:
-        return "op.midpoint_segment", {"a": _map_id(pts[0]), "b": _map_id(pts[1])}, {}
-    if op == "divide_segment" and params.get("a") and params.get("b") and params.get("ratio"):
-        return "op.divide_segment_ratio", {"a": _map_id(str(params["a"])), "b": _map_id(str(params["b"]))}, {"ratio": str(params["ratio"])}
-    if op == "centroid" and len(pts) == 3:
-        return "op.triangle_centroid", {"a": _map_id(pts[0]), "b": _map_id(pts[1]), "c": _map_id(pts[2])}, {}
-    if op == "orthogonal_projection_plane" and pts and pls:
-        pl_id = next((oid for oid, o in ctx.proof_graph.objects.items() if o.object_kind == "plane3" and pls[0] in str(o.label or "")), pls[0])
-        return "op.project_point_to_plane", {"point": _map_id(pts[0]), "plane": pl_id}, {}
-    if op == "orthogonal_projection_line" and len(pts) >= 1:
-        ln_id = lns[0] if lns else ""
-        return "op.project_point_to_line", {"point": _map_id(pts[0]), "line": ln_id}, {}
-    if op == "construct_segment" and len(pts) == 2:
-        return "op.connect_segment", {"a": _map_id(pts[0]), "b": _map_id(pts[1])}, {}
-    return None, {}, {}
+def _objects_the_teacher_builds(outcome: VerifiedFeedbackOutcome) -> list[Any]:
+    """Exact values of what the edited step builds, in the order the teacher wrote it."""
+    edit, scene = outcome.edit_result or {}, outcome.rebuilt_scene3d or {}
+    summary = edit.get("dependency_summary") or {}
+    ids = [edit.get("primary_target_id"), *(summary.get("edited_target_ids") or ()), *(summary.get("created_ids") or ())]
+    by_id = {o["id"]: o for o in scene.get("objects") or () if o.get("id") in ids}
+    by_name = {_name(o.get("notation")): o for o in by_id.values() if o.get("notation")}
+    clauses = (edit.get("normalized_intent") or {}).get("clauses") or ()
+    built = [by_name.get(_name(c.get("output_symbol"))) for c in clauses]
+    if not any(built):
+        built = [by_id.get(edit.get("primary_target_id"))]
+    return [value for o in built if o is not None and (value := _hydrate_object_value(o, {})) is not None]
+
+
+def _name(symbol: Any) -> str:
+    return str(symbol or "").replace("′", "'").strip("() ")
+
+
+def _where_the_teacher_departs(
+    ctx: ConstructionEditContext, outcome: VerifiedFeedbackOutcome, moves: list[Any], step_moves: list[int]
+) -> tuple[int, Any, str]:
+    """`(index of the plan move, value the teacher builds instead, reason when there is none)`.
+
+    `step_moves` build the edited step. What the teacher keeps of them moves the index on; the first object that is not
+    one of them is where Model 2 would have had to choose differently.
+    """
+    objects = ctx.proof_graph.objects
+    built_by = [[objects[oid].exact_value for oid in m.output_objects if oid in objects] for m in moves]
+    first = step_moves[0]
+    from_here_on = {oid for m in moves[first:] for oid in m.output_objects}
+    known = [o.exact_value for oid, o in objects.items() if oid not in from_here_on]
+    at, only_order = first, False
+    for value in _objects_the_teacher_builds(outcome):
+        kept = next((i for i in step_moves if _is(value, built_by[i])), None)
+        if kept is not None:
+            at = max(at, kept + 1)
+        elif at > first and any(_is(value, outputs) for outputs in built_by[at:]):
+            only_order = True  # the plan builds it later; the order of steps on screen is not Model 2's decision
+        elif not _is(value, known):
+            return at, value, ""
+    return at, None, "ONLY_THE_ORDER_DIFFERS" if only_order else "NO_NEW_CONSTRUCTION"
 
 
 def extract_98d_preference_samples(
     ctx: ConstructionEditContext,
     outcome: VerifiedFeedbackOutcome,
     *,
-    target_node_id: str | None = None,
-    stage_ctx: dict[str, Any] | None = None,
-    max_expansions: int = 44,
     policy_for_scores: P.ConstructionPolicy | None = None,
 ) -> dict[str, Any]:
-    """Extract genuine `98D` (`construction-policy-features/5`) preference / negative records from verified feedback.
-
-    Strictly checks candidate-space membership, runs counterfactual continuations in the SAME `(pre_state, goals)`,
-    and NEVER synthesizes hand-written features or forces out-of-space edits into ranker updates.
-    """
+    """Preference pairs one verified edit supports, or the reason there is none (`excluded_reason`)."""
     vr = outcome.verified_record
     rcp = outcome.eligibility_receipt
-    cls = vr.classification
+    found: dict[str, Any] = {"preference_samples": [], "negative_fixtures": [], "excluded_reason": None, "state_recovered": False}
 
-    actor_role_norm = str(outcome.raw_event.actor_role or "").strip().lower()
-    if actor_role_norm not in AUTHORIZED_TRAINING_ROLES or str(outcome.raw_event.source_kind or "").strip().lower() == "student_proposal":
-        rej = "STUDENT_TRAINING_DISABLED" if actor_role_norm in ("student", "student_proposal") else "UNAUTHORIZED_TRAINING_ROLE"
-        return {
-            "preference_samples": [],
-            "negative_fixtures": [],
-            "excluded_reason": rej,
-            "state_recovered": False,
-        }
+    def nothing(reason: str) -> dict[str, Any]:
+        return {**found, "excluded_reason": reason}
 
-    # Non-eligible classes (exploration mutations, M1 errors, inconclusive, resource-limited, etc.) never enter training
-    if cls in ("GEOMETRY_MUTATED", "MODEL1_SEMANTIC_ERROR", "RESOURCE_LIMITED", "VERIFICATION_INCONCLUSIVE", "UNSUPPORTED_CONTRACT", "TECHNICAL_DEFECT", "NOT_TRAINING_ELIGIBLE"):
-        return {
-            "preference_samples": [],
-            "negative_fixtures": [],
-            "excluded_reason": vr.diagnostic_code or cls,
-            "state_recovered": False,
-        }
-
-    # Determine ProofGraph boundary before the edited node
-    chosen_node_id = target_node_id
-    if not chosen_node_id and vr.original_action:
-        tids = list(vr.original_action.get("target_ids") or ())
-        if tids and tids[0] in ctx.proof_graph.objects:
-            chosen_node_id = ctx.proof_graph.objects[tids[0]].supporting_node_id
-    pre_state, recovery_meta = recover_pre_action_state(ctx, chosen_node_id)
-
-    with M.using(ctx.frame.chart_metric):
-        unmet, cands = mine_state_candidates(pre_state, ctx.frame, ctx.goal_specs)
-        if not unmet or len(cands) < 1:
-            return {
-                "preference_samples": [],
-                "negative_fixtures": [],
-                "excluded_reason": "NO_BRANCHING_DECISION_CONTEXT",
-                "state_recovered": True,
-                "recovery_meta": recovery_meta,
-            }
-
-        eff_stage = stage_ctx or _default_stage_ctx()
-        h_state = _compute_heuristic(pre_state, ctx.goal_specs)
-        feats_v5 = P.candidate_features_v5_batch(
-            pre_state,
-            ctx.frame.chart_metric,
-            ctx.goal_specs,
-            unmet,
-            cands,
-            state_heuristic=h_state,
-            stage_ctx=eff_stage,
-        )
-        assert all(len(fv) == P.V5_FEATURE_DIM == 161 for fv in feats_v5)
-        feats_98 = [[float(fv[idx]) for idx in REL98_COLS] for fv in feats_v5]
-        scores = policy_for_scores.score(feats_v5) if policy_for_scores is not None else [0.0] * len(cands)
-
-    # Run bounded counterfactual continuations across candidates in pre_state (capped at 12 to keep CPU bounded)
-    rollouts: list[CounterfactualResult] = [
-        run_counterfactual_continuation(pre_state, ctx.frame, ctx.goal_specs, c, max_expansions=max_expansions)
-        for c in cands[:12]
-    ]
-
-    # Map proposed feedback action if available
-    prop_op = None
-    prop_in: dict[str, Any] = {}
-    prop_params: dict[str, Any] = {}
-    if vr.proposed_action and isinstance(vr.proposed_action.get("clause"), dict):
-        prop_op, prop_in, prop_params = _clause_to_candidate_op_and_inputs(ctx, vr.proposed_action["clause"])
-    prop_val = (
-        validate_action_in_candidate_space(pre_state, ctx.frame, ctx.goal_specs, cands, operator_id=prop_op, input_id_map=prop_in, params=prop_params)
-        if prop_op
-        else CandidateValidationResult(False, None, None, "UNSUPPORTED_OPERATOR", len(cands))
-    )
+    actor_role = str(outcome.raw_event.actor_role or "").strip().lower()
+    if actor_role not in AUTHORIZED_TRAINING_ROLES or str(outcome.raw_event.source_kind or "").strip().lower() == "student_proposal":
+        return nothing("STUDENT_TRAINING_DISABLED" if actor_role in ("student", "student_proposal") else "UNAUTHORIZED_TRAINING_ROLE")
+    if vr.classification not in ("VERIFIED_CORRECTION", "REDUNDANT_STEP_REPORT", "VERIFIED_INVALID"):
+        return nothing(rcp.exclusion_reason or vr.diagnostic_code or vr.classification)
 
     now_utc = datetime.now(timezone.utc).isoformat()
-    context_digest = canonical_sha256({
-        "group": ctx.problem_group_key,
-        "pre_sig": pre_state.canonical_state_signature(),
-        "goals": [{"gk": g.goal_kind, "ops": g.operands} for g in ctx.goal_specs],
-        "op_contract": P.operator_contract_hash_v2(),
-    })
-
-    # Always capture verified invalid attempts (teacher or student) as negative validation fixtures (Workstream D6)
-    negative_fixtures: list[dict[str, Any]] = []
-    if cls == "VERIFIED_INVALID":
-        negative_fixtures.append({
+    if vr.classification == "VERIFIED_INVALID":
+        # A wrong step is kept as a validation case; it never becomes a ranking pair
+        found["negative_fixtures"] = [{
             "fixture_id": f"negfix_{uuid.uuid4().hex[:14]}",
             "feedback_id": vr.feedback_id,
             "actor_role": outcome.raw_event.actor_role,
             "problem_id": ctx.problem_id,
             "problem_group_key": ctx.problem_group_key,
-            "pre_action_state_sig": pre_state.canonical_state_signature(),
             "proposed_action": vr.proposed_action,
             "diagnostic_code": vr.diagnostic_code,
-            "candidate_space_check": prop_val.rejection_diagnosis or "IN_SPACE",
-            "is_student_mistake": outcome.raw_event.actor_role == "student",
-            "is_teacher_mistake": outcome.raw_event.actor_role == "teacher",
             "created_at_utc": now_utc,
-        })
+        }]
+    if not (rcp.eligible and rcp.preference_training_eligible):
+        return nothing(rcp.exclusion_reason or "NOT_ELIGIBLE")
 
-    if not (rcp.eligible and rcp.preference_training_eligible) or len(cands) < 2:
-        return {
-            "preference_samples": [],
-            "negative_fixtures": negative_fixtures,
-            "excluded_reason": rcp.exclusion_reason or ("SINGLE_CANDIDATE_NO_PAIR" if len(cands) < 2 else "NOT_ELIGIBLE"),
-            "state_recovered": True,
-            "recovery_meta": recovery_meta,
-            "candidate_validation": prop_val.__dict__,
+    graph = ctx.proof_graph
+    nodes = graph.node_map()
+    moves = [n for nid in topological_order_safe(graph) if (n := nodes[nid]).node_type != "GOAL" and (n.geometry_context or {}).get("inputs")]
+    targets = [graph.objects[t].supporting_node_id for t in (vr.original_action or {}).get("target_ids") or () if t in graph.objects]
+    step_moves = [i for i, m in enumerate(moves) if m.node_id in targets]
+    if not step_moves:  # drawn by the presentation layer (an edge, a named face), or given by the problem
+        return nothing("STEP_NOT_DECIDED_BY_MODEL2")
+
+    removal = vr.classification == "REDUNDANT_STEP_REPORT"
+    first, wanted = step_moves[0], None
+    with M.using(ctx.frame.chart_metric):
+        if not removal:
+            first, wanted, reason = _where_the_teacher_departs(ctx, outcome, moves, step_moves)
+            if wanted is None:
+                return nothing(reason)
+        pre_state, recovery_meta = recover_pre_action_state(ctx, moves[first].node_id if first < len(moves) else None)
+        found.update(state_recovered=True, recovery_meta=recovery_meta)
+        unmet, cands = mine_state_candidates(pre_state, ctx.frame, ctx.goal_specs)
+        actions = [_cand_action_id(c) for c in cands]
+        plan_move = _node_action_id(moves[first]) if first < len(moves) else None
+        if not unmet or plan_move not in actions:
+            return nothing("NO_BRANCHING_DECISION_CONTEXT")
+
+        built = {oid: graph.objects[oid].exact_value for m in moves for oid in m.output_objects if oid in graph.objects}
+        step_builds = [built[oid] for i in step_moves for oid in moves[i].output_objects if oid in built]
+
+        def is_an_option(cand: dict[str, Any]) -> bool:
+            """Does this move build what the teacher asks for or, without the step, only what the plan builds anyway?"""
+            child = _apply(pre_state, ctx.frame, cand, int(pre_state.depth) + 1)
+            made = [o.exact_value for oid, o in child.objects.items() if oid not in pre_state.objects] if child is not None else []
+            if not removal:
+                return _is(wanted, made)
+            return bool(made) and all(_is(v, built.values()) and not _is(v, step_builds) for v in made)
+
+        options = [i for i, c in enumerate(cands) if actions[i] != plan_move and is_an_option(c)]
+        if not options:
+            return nothing("STEP_STILL_NEEDED_FOR_THE_GOAL" if removal else "PLANNER_ADMISSION_GAP")
+        rollouts = {
+            i: run_counterfactual_continuation(pre_state, ctx.frame, ctx.goal_specs, cands[i])
+            for i in [*options[:12], actions.index(plan_move)]
         }
+        solved = [i for i in options[:12] if rollouts[i].solved]
+        if removal:
+            solved = [i for i in solved if not any(_is(value, rollouts[i].built_values) for value in step_builds)]
+            if not solved:
+                return nothing("STEP_STILL_NEEDED_FOR_THE_GOAL")
+            if len(solved) > 1:
+                return nothing("SEVERAL_WAYS_WITHOUT_THE_STEP")
+        elif not solved:
+            return nothing("NO_SOLVED_COUNTERFACTUAL_WITHIN_BUDGET")
+        else:
+            solved = [i for i in solved if actions[i] in rollouts[i].used_action_ids]
+            if not solved:
+                return nothing("TEACHER_STEP_NOT_USED_BY_THE_GOAL")
 
-    # Build counterfactual-verified strict preference pairs with goal-aware state_sig
-    g_state_sig = goal_aware_state_signature(pre_state, ctx.goal_specs)
-    solved_indices = [i for i, r in enumerate(rollouts) if r.solved]
-    samples: list[PreferenceSampleRecord] = []
-
-    if cls == "VERIFIED_EQUIVALENT_ALTERNATIVE":
-        # Never force a strict preference between equivalent actions (§8 D4).
-        return {
-            "preference_samples": [],
-            "negative_fixtures": negative_fixtures,
-            "excluded_reason": "EQUIVALENT_ALTERNATIVE_NO_FORCED_PREFERENCE",
-            "state_recovered": True,
-            "recovery_meta": recovery_meta,
-            "candidate_validation": prop_val.__dict__,
-        }
-
-    if cls == "VERIFIED_INVALID":
-        # Invalid teacher/student proposal: only form a supervised pairwise negative if it sits inside Model 2's valid decision space
-        if not prop_val.in_candidate_space or prop_val.matched_index is None or not solved_indices:
-            return {
-                "preference_samples": [],
-                "negative_fixtures": negative_fixtures,
-                "excluded_reason": prop_val.rejection_diagnosis or "OUT_OF_CANDIDATE_SPACE_DIAGNOSTIC_ONLY",
-                "state_recovered": True,
-                "recovery_meta": recovery_meta,
-                "candidate_validation": prop_val.__dict__,
-            }
-        neg_idx = prop_val.matched_index
-        if rollouts[neg_idx].solved and rollouts[neg_idx].outcome_raw == "SOLVED":
-            return {
-                "preference_samples": [],
-                "negative_fixtures": negative_fixtures,
-                "excluded_reason": "IN_SPACE_CANDIDATE_ACTUALLY_SOLVES_PREFER_STEP_DIAGNOSTIC",
-                "state_recovered": True,
-                "recovery_meta": recovery_meta,
-            }
-        best_pos = min(solved_indices, key=lambda i: float(rollouts[i].scalar_obj or 999.0))
-        pair_specs = [(best_pos, neg_idx, "INVALID_ACTION", "VERIFIED_VS_PROVEN_DEAD_END", 2.0, 1.5)]
-    else:
-        # VERIFIED_CORRECTION or VERIFIED_VALID_NON_PREFERRED: compare counterfactual solved vs suboptimal / non-preferred siblings
-        if not solved_indices:
-            return {
-                "preference_samples": [],
-                "negative_fixtures": negative_fixtures,
-                "excluded_reason": "NO_SOLVED_COUNTERFACTUAL_WITHIN_BUDGET",
-                "state_recovered": True,
-                "recovery_meta": recovery_meta,
-            }
-        best_idx = min(solved_indices, key=lambda i: float(rollouts[i].scalar_obj or 0.0))
-        best_obj = float(rollouts[best_idx].scalar_obj or 0.0)
-        pair_specs: list[tuple[int, int, str, str, float, float]] = []
-        for j, rj in enumerate(rollouts):
-            if j == best_idx:
-                continue
-            if rj.solved and rj.scalar_obj is not None:
-                margin = float(rj.scalar_obj) - best_obj
-                if margin >= 0.35:
-                    wt = min(2.0, 0.75 + 0.35 * max(0.0, margin))
-                    sem = "VALID_NON_PREFERRED" if (prop_val.matched_index == j and cls == "VERIFIED_VALID_NON_PREFERRED") else "STRICT_PREFERENCE"
-                    pair_specs.append((best_idx, j, sem, "VERIFIED_COST_DOMINANCE", margin, wt))
-            elif rj.outcome_raw in ("PROVEN_DEAD_END", "REJECTED_INVALID"):
-                pair_specs.append((best_idx, j, "STRICT_PREFERENCE", f"VERIFIED_VS_{rj.outcome_raw}", 2.0, 1.5))
-            elif rj.outcome_raw == "BUDGET_EXHAUSTED_CONTINUATION" and (rollouts[best_idx].rem_expansions <= 11):
-                pair_specs.append((best_idx, j, "STRICT_PREFERENCE", "CENSORED_EFFORT_BOUND_DOMINANCE", 1.2, 0.75))
-
-        if cls == "VERIFIED_VALID_NON_PREFERRED" and prop_val.in_candidate_space and prop_val.matched_index is not None:
-            j = prop_val.matched_index
-            if j != best_idx and not any(o == j for _, o, *_ in pair_specs):
-                pair_specs.append((best_idx, j, "VALID_NON_PREFERRED", "VERIFIED_COST_DOMINANCE", 1.0, 1.1))
-
-    if not pair_specs:
-        return {
-            "preference_samples": [],
-            "negative_fixtures": negative_fixtures,
-            "excluded_reason": "ALL_CANDIDATES_COST_EQUIVALENT",
-            "state_recovered": True,
-            "recovery_meta": recovery_meta,
-        }
-
-    # Build 13-field lifecycle metadata + D5 provenance for each verified pair
-    goal_dict = {"goal_kind": ctx.goal_specs[0].goal_kind, "operands": dict(ctx.goal_specs[0].operands)}
-    c_dicts = [{"action_id": _cand_action_id(c), "op": c.get("operator_id"), "inputs": c.get("inputs")} for c in cands[:len(rollouts)]]
-
-    for pi, oi, pref_sem, ev_kind, margin, wt in pair_specs:
-        cand_p = cands[pi]
-        cand_o = cands[oi]
-        rp = rollouts[pi]
-        ro = rollouts[oi]
-        pref_act_id = _cand_action_id(cand_p)
-        comp_act_id = _cand_action_id(cand_o)
-        rec_13 = {
-            "current_geometry_state": {
-                "state_sig": pre_state.canonical_state_signature(),
-                "goal_aware_state_sig": g_state_sig,
-                "structural_fingerprint": ctx.problem_group_key,
-                "problem_sha256": canonical_sha256(ctx.problem_text),
-            },
-            "goal": goal_dict,
-            "candidate_actions": c_dicts,
-            "feature_vectors": [feats_98[pi], feats_98[oi]],
-            "policy_scores": [float(scores[pi]), float(scores[oi])],
-            "selected_action": comp_act_id if scores[oi] >= scores[pi] else pref_act_id,
-            "state_transition": {"before": pre_state.canonical_state_signature(), "preferred_after_depth": int(pre_state.depth) + 1},
-            "verification_result": {"l0_l4_passed": vr.l0_l4_passed, "kernel_verified": True, "failure_code": vr.diagnostic_code},
-            "search_outcome": "GOAL_VERIFIED" if rp.solved else "DEAD_END",
-            "verified_alternative_trajectories": [{"action": pref_act_id, "cost": rp.scalar_obj, "rem_ops": rp.rem_ops}],
-            "plan_cost": float(rp.scalar_obj or 0.0),
-            "failure_attribution": "POLICY_MISRANKING" if scores[oi] >= scores[pi] else ("INVALID_ACTION" if pref_sem == "INVALID_ACTION" else "VALID_BUT_HIGHER_COST"),
-            "policy_artifact_identity": {
-                "policy_id": ctx.active_model_id,
-                "model_version": "c2",
-                "schema_version": P.POLICY_ARTIFACT_SCHEMA,
-                "feature_schema": P.POLICY_FEATURE_SCHEMA_V5,
-                "sha256": ctx.active_weights_sha256,
-                "operator_contract_hash": P.operator_contract_hash_v2(),
-            },
-        }
-        samples.append(
-            PreferenceSampleRecord(
-                sample_id=f"ps_{uuid.uuid4().hex[:16]}",
-                feedback_id=vr.feedback_id,
-                verification_id=vr.verification_id,
-                eligibility_receipt_id=rcp.receipt_id,
-                problem_id=ctx.problem_id,
-                problem_group_key=ctx.problem_group_key,
-                structural_family=ctx.structural_family,
-                verified_context_digest=context_digest,
-                state_sig=g_state_sig,
-                preferred_action_id=pref_act_id,
-                comparison_action_id=comp_act_id,
-                preference_semantic=pref_sem,
-                pair_evidence_kind=ev_kind,
-                margin_obj=round(float(margin), 4),
-                feature_schema=P.POLICY_FEATURE_SCHEMA_V5,
-                feature_names=tuple(P.V5_RELATIONAL_FEATURE_NAMES),
-                preferred_features_98=tuple(feats_98[pi]),
-                comparison_features_98=tuple(feats_98[oi]),
-                preferred_features_v5_161=tuple(float(x) for x in feats_v5[pi]),
-                comparison_features_v5_161=tuple(float(x) for x in feats_v5[oi]),
-                preference_rationale={
-                    "preferred_outcome": rp.__dict__,
-                    "comparison_outcome": ro.__dict__,
-                    "feedback_classification": cls,
-                    "actor_role": outcome.raw_event.actor_role,
-                },
-                verification_receipts={
-                    "verification_id": vr.verification_id,
-                    "verification_sig": vr.server_receipt_sig,
-                    "eligibility_receipt_id": rcp.receipt_id,
-                    "eligibility_sig": rcp.server_receipt_sig,
-                },
-                provenance={
-                    "source_kind": outcome.raw_event.source_kind,
-                    "candidate_space_validated": True,
-                    "extractor": "policy.candidate_features_v5_batch",
-                },
-                lifecycle_13_fields=rec_13,
-                training_permission=outcome.raw_event.training_permission,
-                source_model_id=ctx.active_model_id,
-                source_weights_sha256=ctx.active_weights_sha256,
-                source_actor_digest=outcome.raw_event.actor_digest,
-                revision_id=ctx.revision_id,
-                created_at_utc=now_utc,
-                train_pair_weight=round(float(wt), 4),
-            )
+        feats_v5 = P.candidate_features_v5_batch(
+            pre_state, ctx.frame.chart_metric, ctx.goal_specs, unmet, cands,
+            state_heuristic=_compute_heuristic(pre_state, ctx.goal_specs), stage_ctx=dict(_STAGE_CTX),
         )
+    # Several moves can build the object the teacher asks for; the plainest of them speaks for the teacher
+    pi, oi = min(solved, key=lambda i: float(rollouts[i].scalar_obj or 0.0)), actions.index(plan_move)
+    feats_98 = {i: [float(feats_v5[i][col]) for col in REL98_COLS] for i in (pi, oi)}
+    if feats_98[pi] == feats_98[oi]:
+        return nothing("MODEL2_SEES_NO_DIFFERENCE")
+    scores = policy_for_scores.score([feats_v5[pi], feats_v5[oi]]) if policy_for_scores is not None else [0.0, 0.0]
 
-    return {
-        "preference_samples": samples,
-        "negative_fixtures": negative_fixtures,
-        "excluded_reason": None,
-        "state_recovered": True,
-        "recovery_meta": recovery_meta,
-        "candidate_validation": prop_val.__dict__,
-        "candidates_total": len(cands),
-        "solved_candidates_count": len(solved_indices),
+    state_sig = goal_aware_state_signature(pre_state, ctx.goal_specs)
+    rp, ro = rollouts[pi], rollouts[oi]
+    lifecycle = {
+        "current_geometry_state": {
+            "state_sig": pre_state.canonical_state_signature(),
+            "goal_aware_state_sig": state_sig,
+            "structural_fingerprint": ctx.problem_group_key,
+            "problem_sha256": canonical_sha256(ctx.problem_text),
+        },
+        "goal": {"goal_kind": ctx.goal_specs[0].goal_kind, "operands": dict(ctx.goal_specs[0].operands)},
+        "candidate_actions": [{"action_id": a, "op": c.get("operator_id"), "inputs": c.get("inputs")} for a, c in zip(actions, cands)],
+        "feature_vectors": [feats_98[pi], feats_98[oi]],
+        "policy_scores": [float(x) for x in scores],
+        "selected_action": actions[oi] if scores[1] >= scores[0] else actions[pi],
+        "state_transition": {"before": pre_state.canonical_state_signature(), "preferred_after_depth": int(pre_state.depth) + 1},
+        "verification_result": {"l0_l4_passed": vr.l0_l4_passed, "kernel_verified": True, "failure_code": vr.diagnostic_code},
+        "search_outcome": "GOAL_VERIFIED",
+        "verified_alternative_trajectories": [{"action": actions[pi], "cost": rp.scalar_obj, "rem_ops": rp.rem_ops}],
+        "plan_cost": float(rp.scalar_obj or 0.0),
+        "failure_attribution": "POLICY_MISRANKING" if scores[1] >= scores[0] else "POLICY_AGREES_WITH_THE_TEACHER",
+        "policy_artifact_identity": {
+            "policy_id": ctx.active_model_id,
+            "model_version": "c2",
+            "schema_version": P.POLICY_ARTIFACT_SCHEMA,
+            "feature_schema": P.POLICY_FEATURE_SCHEMA_V5,
+            "sha256": ctx.active_weights_sha256,
+            "operator_contract_hash": P.operator_contract_hash_v2(),
+        },
     }
+    found["preference_samples"] = [PreferenceSampleRecord(
+        sample_id=f"ps_{uuid.uuid4().hex[:16]}",
+        feedback_id=vr.feedback_id,
+        verification_id=vr.verification_id,
+        eligibility_receipt_id=rcp.receipt_id,
+        problem_id=ctx.problem_id,
+        problem_group_key=ctx.problem_group_key,
+        structural_family=ctx.structural_family,
+        verified_context_digest=canonical_sha256({
+            "group": ctx.problem_group_key,
+            "pre_sig": pre_state.canonical_state_signature(),
+            "goals": [{"gk": g.goal_kind, "ops": g.operands} for g in ctx.goal_specs],
+            "op_contract": P.operator_contract_hash_v2(),
+        }),
+        state_sig=state_sig,
+        preferred_action_id=actions[pi],
+        comparison_action_id=actions[oi],
+        preference_semantic="STRICT_PREFERENCE",
+        pair_evidence_kind="VERIFIED_STEP_NOT_NEEDED" if removal else "VERIFIED_TEACHER_CHOICE",
+        margin_obj=1.0,
+        feature_schema=P.POLICY_FEATURE_SCHEMA_V5,
+        feature_names=tuple(P.V5_RELATIONAL_FEATURE_NAMES),
+        preferred_features_98=tuple(feats_98[pi]),
+        comparison_features_98=tuple(feats_98[oi]),
+        preferred_features_v5_161=tuple(float(x) for x in feats_v5[pi]),
+        comparison_features_v5_161=tuple(float(x) for x in feats_v5[oi]),
+        preference_rationale={
+            "preferred_outcome": rp.summary(),
+            "comparison_outcome": ro.summary(),
+            "feedback_classification": vr.classification,
+            "actor_role": outcome.raw_event.actor_role,
+        },
+        verification_receipts={
+            "verification_id": vr.verification_id,
+            "verification_sig": vr.server_receipt_sig,
+            "eligibility_receipt_id": rcp.receipt_id,
+            "eligibility_sig": rcp.server_receipt_sig,
+        },
+        provenance={
+            "source_kind": outcome.raw_event.source_kind,
+            "candidate_space_validated": True,
+            "extractor": "policy.candidate_features_v5_batch",
+        },
+        lifecycle_13_fields=lifecycle,
+        training_permission=outcome.raw_event.training_permission,
+        source_model_id=ctx.active_model_id,
+        source_weights_sha256=ctx.active_weights_sha256,
+        source_actor_digest=outcome.raw_event.actor_digest,
+        revision_id=ctx.revision_id,
+        created_at_utc=now_utc,
+        train_pair_weight=1.0,
+    )]
+    return found

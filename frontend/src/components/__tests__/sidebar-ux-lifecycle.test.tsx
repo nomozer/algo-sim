@@ -419,7 +419,8 @@ describe("AXO V9.4.3 — Screen Capture UX, Conversation Lifecycle & Sidebar Ref
       expect(css).not.toContain(".screen-capture-error-desc");
       // Hover trailing action uses absolute overlay on hover-capable pointers so .sb-item-title gets full row width without layout shift
       expect(css).toContain("@media (hover: hover) and (pointer: fine)");
-      expect(css).toContain("@media (hover: none), (pointer: coarse), (max-width: 767px)");
+      // Touch: the menu button takes no width until it has focus; holding the row opens the menu.
+      expect(css).toContain(".sb-item-trailing:not(:focus-within)");
       // Classify error still covers all categories cleanly
       expect(classifyScreenCaptureError({ name: "AbortError" }).code).toBe("cancelled");
     });

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
-import { AuthPageView } from "./AuthGate";
+import { AuthPageView } from "./AuthPageView";
 import { canonicalPathForView, resolveLocationRoute } from "./AxoErrorExperience";
 import { executePostAuthRestorationAndPendingSave } from "./landing/landing-geometry-data";
 import { useToastStore } from "./TopNav";
@@ -32,7 +32,7 @@ const STUDENT = {
 describe("Xác minh email và khôi phục mật khẩu", () => {
   beforeEach(() => {
     useAppStore.getState().reset();
-    useAuthStore.setState({ user: null, resolved: true, busy: false, error: null, authGate: null, lastVerificationStatus: null });
+    useAuthStore.setState({ user: null, resolved: true, busy: false, error: null, lastVerificationStatus: null });
     syncStoreForSSR();
   });
 

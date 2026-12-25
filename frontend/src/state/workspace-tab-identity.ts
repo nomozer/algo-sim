@@ -2,6 +2,7 @@ import {
   ALL_SAMPLE_META,
   resolveGeometrySampleIdMeta as resolveGeometrySampleId,
   resolveSampleMetaByRouteToken as resolveSampleByRouteToken,
+  sampleMetaByHistoryId,
   sampleMetaById,
 } from "../data/sample-catalog-meta";
 import type { SimulationEnvelope } from "../simulations/types";
@@ -330,8 +331,9 @@ for (const sample of ALL_SAMPLE_META) {
 }
 
 /**
- * Xác định mã bài mẫu công khai chính tắc (`sample.id`) cho một bản ghi lịch sử, kể cả bản sao cũ
+ * Xác định mã bài mẫu chính tắc (`sample.id`) cho một bản ghi lịch sử, kể cả bản sao cũ
  * được lưu với khoá `h...` của phiên bản trước khi số bước bài mẫu thay đổi (vd 6 bước → 5 bước).
+ * Bằng chứng rõ (`sampleId`, khoá bài mẫu) nhận mọi bài đi kèm bản dựng; khớp theo đề/tiêu đề chỉ nhận bài công khai.
  * Tuyệt đối không nhận nhầm bài toán live người học tự nhập (`a...`/`s...`, có `originalInput`,
  * hoặc mang `route_d_simulation`/`dynamic_construction`).
  */
@@ -345,10 +347,10 @@ export function resolveCanonicalPublicSampleIdForHistoryItem(item: {
   if (item.sampleId) {
     const byExplicit =
       sampleMetaById(item.sampleId) ?? resolveSampleByRouteToken(item.sampleId);
-    if (byExplicit && byExplicit.visibility === "public") return byExplicit.id;
+    if (byExplicit) return byExplicit.id;
   }
   const byToken = sampleMetaById(item.id) ?? resolveSampleByRouteToken(item.id);
-  if (byToken && byToken.visibility === "public") return byToken.id;
+  if (byToken) return byToken.id;
 
   const hasOriginalInput = Boolean(normalizeStatement(item.originalInput));
   if (hasOriginalInput) return null;
@@ -360,12 +362,11 @@ export function resolveCanonicalPublicSampleIdForHistoryItem(item: {
     | undefined;
   if (env?.route_d_simulation || env?.dynamic_construction) return null;
 
-  const byHistory = ALL_SAMPLE_META.find(
-    (s) => s.visibility === "public" && s.historyId === item.id,
-  );
-  if (byHistory) return byHistory.id;
-
   const stmtNorm = normalizeStatement(env?.problem_statement ?? env?.description ?? null);
+  const byHistory = sampleMetaByHistoryId(item.id);
+  // Khoá biên dịch chỉ nói "cùng chương trình"; bài không công khai còn phải đúng đề, để đề người học viết khác được giữ.
+  if (byHistory && (byHistory.visibility === "public" || normalizeStatement(byHistory.problemText) === stmtNorm)) return byHistory.id;
+
   if (stmtNorm) {
     const byStmt = sampleNormalizedStatementMap.get(stmtNorm);
     if (byStmt) {

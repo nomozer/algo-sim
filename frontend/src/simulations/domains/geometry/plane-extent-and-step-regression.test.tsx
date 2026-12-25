@@ -304,4 +304,28 @@ describe("AXO Pha A — Geometry Plane Extent, Bisector Framing & Step Consisten
       }
     }
   });
+
+  it("mặt phẳng phụ chứa cạnh bên AA' và song song với BC không vươn quá đỉnh lăng trụ (khung nhìn chỉ vừa khối)", () => {
+    const objects = [
+      ...(["A 0 0 0", "B 3 0 0", "C 3 4 0", "A' 0 0 5", "B' 3 0 5", "C' 3 4 5"].map((s) => {
+        const [id, ...xyz] = s.split(" ");
+        return { id, type: "point3", label: id, render: "point_marker", origin: "given", producer: null, depends: [], xyz };
+      })),
+      {
+        id: "lt", type: "solid", label: "ABC.A'B'C'", render: "mesh", origin: "given", producer: null, depends: [],
+        vertices: [["0", "0", "0"], ["3", "0", "0"], ["3", "4", "0"], ["0", "0", "5"], ["3", "0", "5"], ["3", "4", "5"]],
+        faces: [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]],
+      },
+      {
+        id: "alpha", type: "plane3", label: "(α)", render: "surface", origin: "derived", producer: null, depends: [],
+        visual_role: "construction_helper", point: ["0", "0", "0"], normal: ["1", "0", "0"],
+      },
+    ] as unknown as Scene3D["objects"];
+    const mien = compactPlaneAnchorPoints({ objects }, objects.at(-1)!, objects);
+    expect(mien.length).toBeGreaterThanOrEqual(4);
+    const z = mien.map((p) => p[2]);
+    expect(Math.min(...z)).toBeCloseTo(0, 6);
+    expect(Math.max(...z)).toBeGreaterThan(5);
+    expect(Math.max(...z)).toBeLessThanOrEqual(5 + 0.1 * Math.hypot(3, 4, 5) + 1e-6);
+  });
 });

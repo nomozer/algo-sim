@@ -4,7 +4,6 @@ import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it } from "vitest";
 import { docPhanHoiPhanTich } from "../llm/client";
 import { registerAllSimulations } from "../simulations";
-import { Scene3DExplorer } from "../simulations/domains/geometry/Scene3DExplorer";
 import {
   docPhanHoiHybrid,
   hybridViewCua,
@@ -15,7 +14,7 @@ import { hopLeScene3D, phanTichToanHocCuaCanh } from "../simulations/domains/geo
 import { withSubEntities } from "../simulations/domains/geometry/scene3d-subentities";
 import { __resetHistoryForTest } from "../state/history";
 import { useAppStore } from "../state/store";
-import { SimulationWorkspace, UnsupportedNotice } from "./SimulationWorkspace";
+import { AxoWorkspaceV62, SimulationWorkspace, UnsupportedNotice } from "./SimulationWorkspace";
 
 type FixtureRow = {
   id: string;
@@ -47,9 +46,13 @@ beforeEach(() => {
   useAppStore.getState().reset();
 });
 
+/** What a learner reads or hears: element text plus the attributes that browsers and screen readers expose. */
+const learnerText = (html: string): string =>
+  [html.replace(/<[^>]*>/g, " "), ...(html.match(/(?:aria-label|title|alt|placeholder)="[^"]*"/g) ?? [])].join(" ");
+
 describe("Hybrid /4 product integration — Category B plane-section-certificate/1", () => {
   it.each(["K-A01", "R1-B01"])(
-    "accepts real Category B section fixture %s through client reader, store, and Scene3DExplorer without leaking machine IDs",
+    "accepts real Category B section fixture %s through client reader, store, and workspace without leaking machine IDs",
     (id) => {
       const raw = fixtureOf(id);
       const parsed = docPhanHoiHybrid(raw);
@@ -74,16 +77,15 @@ describe("Hybrid /4 product integration — Category B plane-section-certificate
       expect(state.view).toBe("workspace");
 
       const html = renderToString(
-        <Scene3DExplorer
+        <AxoWorkspaceV62
           scene={(state.active!.envelope as any).scene3d}
           de={state.active!.envelope.description ?? null}
           tieuDe={state.active!.envelope.title ?? null}
           hybrid={hybridViewCua(state.active!.envelope)}
         />,
       ).replace(/<!--.*?-->/g, "");
-      expect(html).toContain("Phân tích toán học");
-      expect(html).not.toMatch(/\b(kq_|td_|mp_td_)[A-Za-z0-9_]+/);
-      expect(html).not.toContain("section:td_");
+      expect(learnerText(html)).not.toMatch(/\b(kq_|td_|mp_td_)[A-Za-z0-9_]+/);
+      expect(learnerText(html)).not.toContain("section:td_");
     },
   );
 
@@ -315,18 +317,15 @@ describe("Hybrid /4 product integration — all 16 scope & refusal classes (§VI
         }
 
         const html = renderToString(
-          <Scene3DExplorer
+          <AxoWorkspaceV62
             scene={(st.active!.envelope as any).scene3d}
             de={st.active!.envelope.description ?? null}
             tieuDe={st.active!.envelope.title ?? null}
             hybrid={hybridViewCua(st.active!.envelope)}
           />,
         ).replace(/<!--.*?-->/g, "");
-        expect(html).not.toMatch(/\b(kq_|td_|mp_td_)[A-Za-z0-9_]+/);
-        expect(html).not.toContain("section:td_");
-        if (answerValues.length > 0) {
-          expect(html).toContain("Phân tích toán học");
-        }
+        expect(learnerText(html)).not.toMatch(/\b(kq_|td_|mp_td_)[A-Za-z0-9_]+/);
+        expect(learnerText(html)).not.toContain("section:td_");
       } else {
         expect(env.status).toBe("unsupported");
         if (env.status !== "unsupported") return;

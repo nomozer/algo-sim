@@ -17,7 +17,7 @@ import {
   type SceneObject,
   type Vec3,
 } from "./scene3d-model";
-import { auditSceneRepresentationConsistency } from "./scene3d-representation-consistency";
+import { auditSceneRepresentationConsistency } from "./__tests__/scene3d-representation-consistency";
 import {
   buildContractReferenceGroup,
   buildPedagogicalConstructionPlan,

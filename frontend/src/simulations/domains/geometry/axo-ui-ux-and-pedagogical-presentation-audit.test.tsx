@@ -38,10 +38,6 @@ const SIM_WORKSPACE_SRC = readFileSync(
   new URL("../../../components/SimulationWorkspace.tsx", import.meta.url),
   "utf-8",
 );
-const EXPLORER_SRC = readFileSync(
-  new URL("./Scene3DExplorer.tsx", import.meta.url),
-  "utf-8",
-);
 const SCENE3D_VIEW_SRC = readFileSync(
   new URL("./scene3d-view.tsx", import.meta.url),
   "utf-8",
@@ -528,7 +524,6 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
 
     // 4. Shared MathDisplay keeps compact math tokens unbroken via .math-nowrap without splitting Vietnamese words
     expect(SIM_WORKSPACE_SRC).not.toContain("const COMPACT_MATH_TOKEN_RE");
-    expect(EXPLORER_SRC).not.toContain("const COMPACT_MATH_TOKEN_RE");
     const mathCases: { input: string; expectedTokens: string[] }[] = [
       { input: "X thuộc mặt cầu tâm I, dùng để biểu diễn bán kính IX = R.", expectedTokens: ['<span class="math-nowrap">IX = R</span>'] },
       { input: "Đoạn vuông góc hạ từ tâm I đến (P) tại H (IH ⊥ (P)).", expectedTokens: ['<span class="math-nowrap">IH ⊥ (P)</span>'] },

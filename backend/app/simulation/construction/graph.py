@@ -8,7 +8,7 @@ import json
 import re
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Literal
+from typing import Any, Callable, Iterable, Literal
 
 from . import PRESENTATION_STEP_GRAPH_SCHEMA, VERIFIED_CONSTRUCTION_GRAPH_SCHEMA
 from .objects import ConstructionObject, _json_safe
@@ -647,7 +647,10 @@ def learner_display_names(
         is_sphere_center: bool = False,
         blocked: set[str] | None = None,
     ) -> str:
-        disallowed = taken_pts | used_derived_labels | (blocked or set())
+        # (P) is a plane of the problem: no helper point is called P.
+        disallowed = taken_pts | used_derived_labels | (blocked or set()) | {
+            pl[1:-1] for pl in (*taken_planes, *explicit_ctx_planes)
+        }
         if is_sphere_center:
             cand_sph_c = next((c for c in _SPHERE_CENTER_POOL if c not in disallowed), None)
             if cand_sph_c is not None:
@@ -665,7 +668,8 @@ def learner_display_names(
             if cand not in disallowed:
                 return cand
         lead = pid.split("_")[0]
-        if re.fullmatch(r"[A-Z]", lead) and lead not in disallowed:
+        # O reads as the centre of the base, so no foot of a perpendicular is called O.
+        if re.fullmatch(r"[A-Z]", lead) and lead not in disallowed and (lead, sup_op) != ("O", "op.project_point_to_plane"):
             return lead
         return next(
             (c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in disallowed),
@@ -913,6 +917,54 @@ def learner_display_names(
     return named
 
 
+_VERTEX_RUN = re.compile(r"(?<![\w'′∠])((?:[A-Z](?:['′]|[₀-₉]+)?){2,})(?![\w'′])")
+_VERTEX = re.compile(r"[A-Z](?:['′]|[₀-₉]+)?")
+
+
+def vertex_name_speller(
+    frame: Any, names: dict[str, str], objects: Iterable[dict[str, Any]] = (), stated: Iterable[str] = (),
+) -> Callable[[str], str]:
+    """One spelling per edge and face of the given solid: apex first (SD, (SAD)), else unprimed and alphabetical (AA', AD).
+
+    A radius of a ball in the scene's `objects` keeps its centre first (IS). A spelling the problem itself uses wins:
+    the premises are in the frame, the names in the question come as `stated`.
+    Angles (∠SBA), rays ("hai tia BS và BA") and polygon names keep their order.
+    """
+    pts, text, objects = frame.points, str(getattr(frame, "problem_text", "") or ""), list(objects)
+    balls = [o.get("anchor") for o in objects if o.get("curved_kind") == "ball"]
+    centres = {names.get(o["id"], o["id"]) for o in objects if o.get("xyz") and o["xyz"] in balls}
+    sym_at = {v: names.get(pid, pid) for pid, v in sorted(pts.items(), reverse=True)}
+    poly, apex, verts = frame.polyhedron, None, set()
+    if poly is not None and poly.vertices:
+        verts = {sym_at[v] for v in poly.vertices if v in sym_at}
+        tops = [sym_at.get(v) for i, v in enumerate(poly.vertices) if sum(i in f for f in poly.faces) == len(poly.faces) - 1]
+        # Any vertex of a tetrahedron could be the apex; the problem says which ("tứ diện S.ABC").
+        apex = tops[0] if len(tops) == 1 else next((t for t in tops if t and re.search(rf"\b{re.escape(t)}\.[A-Z]", text)), None)
+    for cone in (c for c in frame.curved_solids.values() if c.kind == "cone" and c.apex_or_top is not None):
+        apex = sym_at.get(cone.apex_or_top)
+        verts = {apex, sym_at.get(cone.anchor)} - {None}
+    stated = {m.group(1).replace("′", "'") for t in (text, *stated) for m in _VERTEX_RUN.finditer(t)}
+    order = lambda s: (s != apex, s[0], len(s))  # noqa: E731
+
+    def _spell(m: re.Match[str]) -> str:
+        run, vs = m.group(1), _VERTEX.findall(m.group(1))
+        in_plane = m.string[m.start() - 1:m.start()] == "(" and m.string[m.end():m.end() + 1] == ")"
+        if not (set(vs) <= verts or (len(vs) == 2 and apex in vs and not centres & set(vs))) or len(set(vs)) != len(vs) or run.replace("′", "'") in stated:
+            return run
+        if len(vs) == 2:
+            return run if re.search(r"tia (?:\S+ và )?$", m.string[:m.start()]) else "".join(sorted(vs, key=order))
+        if not in_plane:
+            return run
+        if len(vs) == 3:
+            return "".join(sorted(vs, key=order))
+        i = min(range(len(vs)), key=lambda k: (vs[k] != apex, len(vs[k]), vs[k]))
+        ring = vs[i:] + vs[:i]
+        back = [ring[0], *reversed(ring[1:])]
+        return "".join(min(ring, back, key=lambda r: (len(r[1]), r[1])))
+
+    return lambda t: _VERTEX_RUN.sub(_spell, t) if verts and isinstance(t, str) else t
+
+
 def derive_section_constituents(
     proof_graph: "ConstructionProofGraph",
     base_names: dict[str, str] | None = None,
@@ -940,6 +992,7 @@ def derive_section_constituents(
     }
     used_derived: set[str] = {
         *(names[oid] for oid, o in objs.items() if oid in names and o.object_kind in ("point3", "line3", "plane3")),
+        *(names[oid].strip("()") for oid, o in objs.items() if oid in names and o.object_kind == "plane3"),
         *taken_pts,
     }
 
@@ -1143,6 +1196,8 @@ def _obj_sym(oid: str, names: dict[str, str] | None = None) -> str:
         return n
     if oid == "delta_inter":
         return "Δ"
+    if _TEXTBOOK_POINT.match(oid):
+        return oid.replace("_", "")
     return oid if not MACHINE_ID_RE.search(oid) else "đối tượng phụ"
 
 
@@ -1825,13 +1880,13 @@ def _friendly_learner_text(
         l1 = inputs_dict.get("planar_line1") or (in_ids[1] if len(in_ids) > 1 else "")
         l2 = inputs_dict.get("planar_line2") or (in_ids[2] if len(in_ids) > 2 else "")
         pl = inputs_dict.get("plane") or (in_ids[3] if len(in_ids) > 3 else "")
-        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)} và {sym(l2)}.")
+        return _normalize_vi_math_prose(f"Xét mặt phẳng {sym(pl)}." if pl else f"Xét {sym(ln)} vuông góc với {sym(l1)} và {sym(l2)}.")
 
     if op_id == "op.deduce_parallel_line_plane_transfer":
         ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
         pt = inputs_dict.get("sample_point") or inputs_dict.get("point") or (in_ids[2] if len(in_ids) > 2 else "")
-        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ∥ {sym(pl)} (điểm quy đổi {sym(pt)}).")
+        return _normalize_vi_math_prose(f"Chọn điểm {sym(pt)} trên {sym(ln)} để dựng khoảng cách tới {sym(pl)}.")
 
     if op_id == "op.deduce_planar_perp_from_perp_plane":
         pl_ln = inputs_dict.get("perp_line") or (in_ids[0] if len(in_ids) > 0 else "")

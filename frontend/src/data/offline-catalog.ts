@@ -316,26 +316,3 @@ export function recoverCatalogScene3D(env: SimulationEnvelope): SimulationEnvelo
   return env;
 }
 
-/** Nhãn loại hình học cho mục lịch sử hoặc mẫu. */
-export function geometryCategoryForItem(
-  target:
-    | { id?: string | null; title?: string | null; envelope?: SimulationEnvelope | null }
-    | null
-    | undefined,
-): Exclude<LibraryCategory, "all"> {
-  const sampleId = resolveGeometrySampleId(target);
-  if (sampleId) {
-    return geometryShapeLabel(sampleId) as Exclude<LibraryCategory, "all">;
-  }
-  const text = `${target?.title ?? ""} ${target?.envelope?.title ?? ""}`.toLowerCase();
-  if (text.includes("mặt cầu") || text.includes("khối cầu")) return "Mặt cầu";
-  if (text.includes("lăng trụ") || text.includes("lập phương") || text.includes("hình hộp")) {
-    return "Hình lăng trụ";
-  }
-  if (text.includes("hình trụ") || text.includes("khối trụ")) return "Hình trụ";
-  if (text.includes("hình nón") || text.includes("khối nón")) return "Hình nón";
-  if (text.includes("oxyz") && !text.includes("hình chóp") && !text.includes("tứ diện")) {
-    return "Tọa độ Oxyz";
-  }
-  return "Hình chóp";
-}

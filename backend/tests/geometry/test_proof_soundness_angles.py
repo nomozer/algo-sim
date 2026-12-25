@@ -119,7 +119,7 @@ def test_the_engine_binds_the_proven_value_to_the_kernel(monkeypatch):
     assert rd_on["status"] != "SERVED" or (
         rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
     )
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     assert _rd(H + "SA = 2AB. " + PLANES)["status"] != "SERVED"
 
@@ -224,7 +224,7 @@ def test_varying_or_out_of_domain_goals_get_no_proof_and_are_refused(text, monke
     assert rd_on["status"] != "SERVED" or (
         rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
     )
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     assert _rd(text)["status"] != "SERVED"
 
@@ -305,7 +305,7 @@ def test_the_proof_search_is_budgeted(monkeypatch):
     assert rd_on["status"] != "SERVED" or (
         rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
     )
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     assert _rd(H + "SA = AB. " + PLANES)["status"] != "SERVED"
 
@@ -343,6 +343,6 @@ def test_a_derived_point_is_outside_the_proof_domain(monkeypatch):
     assert rd_on["status"] != "SERVED" or (
         rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
     )
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     assert _rd(text)["status"] != "SERVED"

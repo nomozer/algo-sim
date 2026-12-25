@@ -7,7 +7,7 @@ from app.ai.local_geometry_parser import _AstBuilder, parse_geometry_problem_loc
 @pytest.fixture(autouse=True)
 def offline_model1(monkeypatch):
     monkeypatch.setenv("LOCAL_SLM_P3_EXPANSION", "1")
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
 
 
 @pytest.mark.parametrize("stem, question, answer, segment", [

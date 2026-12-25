@@ -7,7 +7,7 @@
 ## Tên file và thư mục
 
 - **Tiếng Anh, từ quen thuộc, đúng chức năng.** Folder là danh từ (`fixtures/formation_parity/`); script là động từ
-  + đối tượng (`check-panels.mjs`, `check_publication_safety.py`); test nói hành vi (`test_<hành vi>.py`).
+  + đối tượng (`generate-og-image.mjs`, `check_publication_safety.py`); test nói hành vi (`test_<hành vi>.py`).
 - **Không mã chiến dịch trong tên chính**: không `w10`, `m18`, `phase7`, `wave1`, `session2`, `cycle1`, `candidate_NNN`.
   Mã lượt, ngày, commit nằm trong metadata (`run.json`, header file). Khoá bởi
   `backend/tests/test_repository_structure_guards.py::test_active_files_are_named_by_function_not_campaign`; danh sách
@@ -17,8 +17,8 @@
 - Theo chuẩn ngôn ngữ: Python `snake_case`; TS/MJS `kebab-case`; component React `PascalCase`.
 - **Không đổi**: tên framework (`AGENTS.md`, `CLAUDE.md`, `package.json`, `conftest.py`), giao diện công khai, **run ID và
   schema ID đã phát hành** (`"w04-panels-probe/1"`), revision Alembic — đó là danh tính bằng chứng/lịch sử schema.
-- **Giữ tên có chủ đích**: phiên bản của dữ liệu/chính sách/chỉ số (`reliability_v2.py`,
-  `policies/curved_v3_*.json`), tên khái niệm trong mã (`test_coverage_gate_c1a.py`, `run_stability_k3.py`), mã một đề
+- **Giữ tên có chủ đích**: phiên bản của dữ liệu/chính sách/chỉ số (`reliability_v2.py`),
+  tên khái niệm trong mã (`test_coverage_gate_c1a.py`), mã một đề
   (`test_gm10_*`). Kiểm tra vô hiệu hóa `CACHE_VERSION` gom tập trung tại `backend/tests/test_cache_policy_invalidation.py`.
 - Đổi tên phần đang hoạt động bằng thay đổi riêng không đổi logic: cập nhật import, script, CI, tài liệu sống, mọi nơi gọi;
   `git grep` tham chiếu cũ còn sót; không chụp lại ảnh vì đổi tên.
@@ -29,7 +29,7 @@
 - Ưu tiên tên ngắn như `VACL_MODE` cho biến nội bộ. Giữ tên đã công bố qua cấu hình triển khai, schema, migration và khóa lưu trữ cần tương thích.
 - Kiểm tra nơi đọc và ghi trước khi đổi tên cấu hình. Đồng bộ mã gọi, CI, harness và hướng dẫn vận hành trong cùng thay đổi.
 
-AlgoSim giữ `Axo` trong tên hiển thị, logo và tên model đã phát hành. Các biến `AXO_CONSTRUCTION_*`, `AXO_MODEL2_*`, `AXO_NEEDLE3_*`, `AXO_STORAGE_ROOT` và cờ nghiên cứu đã ghi trong biên nhận cần giữ để cấu hình triển khai và lệnh tái lập tiếp tục chạy. Giữ tên bảng, revision Alembic, giá trị khóa trình duyệt, header API, thành phần nhận dạng cache, ID schema và artifact để dữ liệu hoặc client đã phát hành tiếp tục tương thích. [Cấu hình đang dùng](../reference/configuration.md) · [Hợp đồng tích hợp](../reference/data-contracts.md)
+`Axo` là tên sản phẩm, không phải tiền tố bắt buộc. Tên hiển thị, logo và tên model đã phát hành giữ `Axo`; biến cấu hình thì không (`STORAGE_ROOT`, `CONSTRUCTION_*`, `MODEL2_*`, `VACL_*`). Tên `AXO_*` cũ còn được nhận tới v1.1.0. Giữ tên bảng, revision Alembic, giá trị khóa trình duyệt, header API, thành phần nhận dạng cache, ID schema và artifact để dữ liệu hoặc client đã phát hành tiếp tục tương thích. [Cấu hình đang dùng](../reference/configuration.md) · [Hợp đồng tích hợp](../reference/data-contracts.md)
 
 ## Run và gói bằng chứng
 

@@ -13,7 +13,6 @@ def _dung_scene3d(spec, contract=None) -> dict | None:
     from app.simulation.semantic_program.formation import hoan_thien_dung_hinh
     from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
     from app.simulation.semantic_program.scene3d import build_scene3d
-    from app.simulation.semantic_program.section_provenance import normalize_section_provenance
     from app.simulation.semantic_program.simulation_state import build_simulation_state
 
     try:
@@ -24,7 +23,6 @@ def _dung_scene3d(spec, contract=None) -> dict | None:
             canh = build_scene3d(build_simulation_state(spec, ket, contract))
         if do_luong is not None:
             canh = {**canh, "chart_metric": do_luong.as_json()}
-        canh = normalize_section_provenance(canh, ket.final_memory, contract).scene
     except Exception:  # noqa: BLE001
         return None
     return canh if canh["objects"] else None

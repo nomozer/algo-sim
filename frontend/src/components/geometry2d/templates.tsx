@@ -1303,10 +1303,3 @@ export const GEOMETRY_TEMPLATES: Readonly<Record<GeometryTemplateId, GeometryTem
     },
   });
 
-export function getGeometryTemplate(id: GeometryTemplateId): GeometryTemplateDefinition | undefined {
-  return GEOMETRY_TEMPLATES[id];
-}
-
-export function listGeometryTemplates(): GeometryTemplateDefinition[] {
-  return Object.values(GEOMETRY_TEMPLATES);
-}

@@ -14,8 +14,6 @@ import {
 import { sectionDetails, withSubEntities } from "./scene3d-subentities";
 import {
   buildPedagogicalConstructionPlan,
-  classifySceneAuxiliaryUsage,
-  describeConstructionLineageForLearner,
   getSemanticConstructionContract,
   inspectMeasuredQuantityContract,
   resolveCanonicalSectionDesignation,
@@ -50,42 +48,6 @@ describe("Backend Geometry Contracts Integration", () => {
     expect(byId.has("chop-thiet-dien-ba-diem")).toBe(true);
     expect(byId.has("lap-phuong-thiet-dien-bat-ky")).toBe(true);
     expect(byId.has("chop-mat-cau-ngoai-tiep")).toBe(true);
-  });
-
-  it("handles all four construction_lineage modes cleanly and preserves algebraic limitations", () => {
-    const chopSample = SAMPLES.find((s) => s.id === "chop-thiet-dien-ba-diem")!;
-    const chopScene = sceneFromEntry(chopSample);
-    const oObj = chopScene.objects.find((o) => o.id === "O")!;
-    const eObj = chopScene.objects.find((o) => o.id === "E")!;
-
-    const directSummary = describeConstructionLineageForLearner(chopScene, oObj);
-    expect(directSummary.mode).toBe("direct_euclidean_primitive");
-    expect(directSummary.isEuclidean).toBe(true);
-    expect(directSummary.isAlgebraic).toBe(false);
-
-    const algebraicSummary = describeConstructionLineageForLearner(chopScene, eObj);
-    expect(algebraicSummary.mode).toBe("algebraic_line_plane_intersection");
-    expect(algebraicSummary.isAlgebraic).toBe(true);
-    expect(algebraicSummary.isEuclidean).toBe(false);
-    expect(algebraicSummary.hasPedagogicalLimitation).toBe(true);
-    expect(algebraicSummary.rawLimitation).toContain("đồng phẳng");
-    expect(algebraicSummary.learnerNote).toBeTruthy();
-
-    const coplanarChop = COPLANAR_SAMPLES.find((s) => s.id === "chop-thiet-dien-ba-diem")!;
-    const coplanarScene = sceneFromEntry(coplanarChop);
-    const i1Obj = coplanarScene.objects.find((o) => o.id === "I1")!;
-    const euclidSummary = describeConstructionLineageForLearner(coplanarScene, i1Obj);
-    expect(euclidSummary.mode).toBe("euclidean_coplanar_intersection");
-    expect(euclidSummary.isEuclidean).toBe(true);
-    expect(euclidSummary.isAlgebraic).toBe(false);
-    expect(euclidSummary.learnerNote).toContain("NP");
-
-    const circum = rawCircumsphereFixture as unknown as Scene3D;
-    const aPrime = circum.objects.find((o) => o.id === "A_prime")!;
-    const vecSummary = describeConstructionLineageForLearner(circum, aPrime);
-    expect(vecSummary.mode).toBe("vector_translation");
-    expect(vecSummary.isVectorTranslation).toBe(true);
-    expect(vecSummary.learnerNote).not.toContain("vec_");
   });
 
   it("separates visible_prerequisites from computational_depends without breaking causal selection or weakening CAUSAL_BIRTH_ORDER", () => {
@@ -249,11 +211,6 @@ describe("Backend Geometry Contracts Integration", () => {
     const chopSample = SAMPLES.find((s) => s.id === "chop-thiet-dien-ba-diem")!;
     const chopScene = sceneFromEntry(chopSample);
     expect(chopScene.unused_auxiliary_ids).toEqual(["O"]);
-
-    const audit = classifySceneAuxiliaryUsage(chopScene);
-    expect(audit.unusedAuxiliaryAuditIds).toEqual(["O"]);
-    expect(audit.allUnusedRetainedInScene).toBe(true);
-    expect(audit.retainedSceneGivenIds).toContain("O");
 
     const plan = buildPedagogicalConstructionPlan(withSubEntities(chopScene));
     const oObj = plan.scene.objects.find((o) => o.id === "O");

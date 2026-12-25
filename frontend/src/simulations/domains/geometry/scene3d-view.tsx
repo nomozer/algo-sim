@@ -119,12 +119,14 @@ import {
   DEFAULT_ANNOTATION_VIEW,
   annotationAnchor,
   annotationsAt,
+  baseRightAngleIsRedundant,
+  equalSegmentTicks,
   placeAnnotationLabels,
   projectionWitnessesAt,
   witnessesShown,
 } from "./scene3d-annotations";
 import { namTrenDoanDaVe, nhanChungDoanHopLe } from "./scene3d-witness-gate";
-import { altitudeConstructionsAt, angleArcPoints, angleConstructionsAt, type AngleConstructionShown } from "./scene3d-angle-construction";
+import { altitudeConstructionsAt, angleArcPoints, angleConstructionsAt, songSongCuaGoc, type AngleConstructionShown } from "./scene3d-angle-construction";
 import { auxiliaryHiddenAt } from "./scene3d-auxiliary";
 import { maTranKhung4 } from "./scene3d-chart";
 import {
@@ -152,6 +154,7 @@ import {
   resolveEffectiveHiddenAux as resolveEffectiveHiddenAuxShared,
   resolveVerifiedAngleArcs,
   resolveVisibleEqualSegmentMarks,
+  vienMatPhangDangVe,
   resolvePlanePerpendicularLineWitness,
   resolveSemanticObjectContract,
   resolveSolidFaceDuplicateCarrierPolygons,
@@ -2167,7 +2170,7 @@ export function buildObject3D(
     const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
     const laDuongVuongGoc = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
     const laDuongChinh = !vaiNhanChungChuaToi && (sceneContext
-      ? isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects)
+      ? isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects, currentStep)
       : isPrimarySpatialLine(o));
     const mauDuong = laGiaoTuyen
       ? netMien(MAU.sectionOutline)
@@ -2282,7 +2285,7 @@ export function buildObject3D(
     // Given edge reused as a witness: structural stroke until the step that establishes it (same gate as the policy).
     const vaiNhanChungChuaToi = isPerpendicularWitnessRoleGated(o, currentStep);
     const laVuongGocChungNhan = Boolean(sceneContext && !vaiNhanChungChuaToi && isCertifiedPerpendicularLinearObject(sceneContext, o));
-    const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects));
+    const laDoanXet = Boolean(sceneContext && !vaiNhanChungChuaToi && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects, currentStep));
     const isSphereRadiusSeg = (o.display_group ?? []).includes("sphere_radius");
     const laCanhBienKhoi = !laGiaoTuyen
       && !isSphereRadiusSeg
@@ -2357,7 +2360,7 @@ export function buildObject3D(
         sceneContext && isCertifiedPerpendicularLinearObject(sceneContext, o),
       );
       const isStudiedPrioritySeg = Boolean(
-        sceneContext && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects),
+        sceneContext && isStudiedSpatialLineOrSegment(sceneContext, o, visibleStepObjects, currentStep),
       );
       const segPriorityRank = laGiaoTuyen
         ? 4
@@ -2500,25 +2503,11 @@ export function buildObject3D(
       {
         const uUnit: Vec3 = [ux / du, uy / du, uz / du];
         const vUnit: Vec3 = [vx / dv, vy / dv, vz / dv];
-        const coDoanTheoHuongU = doanCoTrongCanh.some(([p0, p1]) => {
-          const d0x = p0[0] - cx, d0y = p0[1] - cy, d0z = p0[2] - cz;
-          const d1x = p1[0] - cx, d1y = p1[1] - cy, d1z = p1[2] - cz;
-          const l0 = Math.hypot(d0x, d0y, d0z);
-          const l1 = Math.hypot(d1x, d1y, d1z);
-          if (l0 <= 1e-6 && l1 > 1e-5) {
-            return Math.abs(d1x * uUnit[0] + d1y * uUnit[1] + d1z * uUnit[2]) / l1 > 0.999;
-          }
-          if (l1 <= 1e-6 && l0 > 1e-5) {
-            return Math.abs(d0x * uUnit[0] + d0y * uUnit[1] + d0z * uUnit[2]) / l0 > 0.999;
-          }
-          if (l0 > 1e-5 && l1 > 1e-5) {
-            const cos01 = (d0x * d1x + d0y * d1y + d0z * d1z) / (l0 * l1);
-            if (cos01 < -0.999) {
-              return Math.abs(d0x * uUnit[0] + d0y * uUnit[1] + d0z * uUnit[2]) / l0 > 0.999;
-            }
-          }
-          return false;
-        });
+        const hasPosU = doanCoTrongCanh.length > 0 && coDoanTheoHuongCoDau([cx, cy, cz], uUnit, doanCoTrongCanh, 0.999);
+        const hasNegU = doanCoTrongCanh.length > 0 && coDoanTheoHuongCoDau([cx, cy, cz], [-uUnit[0], -uUnit[1], -uUnit[2]], doanCoTrongCanh, 0.999);
+        const groundedU: Vec3 = (!hasPosU && hasNegU) ? [-uUnit[0], -uUnit[1], -uUnit[2]] : uUnit;
+        const coDoanTheoHuongU = hasPosU || hasNegU;
+        const canFlipU = doanCoTrongCanh.length > 0 ? (hasPosU && hasNegU) : undefined;
         const closeU = Boolean(visibleStepObjects && doanCoTrongCanh.length > 0 && !coDoanTheoHuongU);
         const daiDoan = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
         const s = Math.min(0.35, Math.max(0.12, 0.22 * daiDoan), PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * daiDoan);
@@ -2528,18 +2517,20 @@ export function buildObject3D(
         nhom.add(duong);
         if (hasGroundedSecondLeg) {
           const lineMarker = dauGocVuong(
-            [cx, cy, cz], uUnit, vUnit, s,
+            [cx, cy, cz], groundedU, vUnit, s,
             PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * daiDoan, net(MAU.line), undefined, closeU,
           );
           (lineMarker.material as THREE.LineBasicMaterial).depthTest = false;
           lineMarker.renderOrder = 10;
           lineMarker.name = `perp_marker:${o.id}`;
           lineMarker.userData.perpMarker = true;
+          const gvMeta = lineMarker.userData.gocVuongDonVi as GocVuongDonVi;
+          if (canFlipU !== undefined) gvMeta.canFlipU = canFlipU;
           const pw = o.perpendicular_witness;
-          if (pw?.relation && pw.on) {
-            (lineMarker.userData.gocVuongDonVi as GocVuongDonVi).nhomQuanHe = [pw.relation, pw.rule ?? "", pw.on].join("|");
+          if (pw?.relation && pw.on && pw.rule !== "dihedral_ray_perp_edge") {
+            gvMeta.nhomQuanHe = [pw.relation, pw.rule ?? "", pw.on].join("|");
           }
-          if (pw?.from && pw.foot_id) (lineMarker.userData.gocVuongDonVi as GocVuongDonVi).dauMut = [pw.from, pw.foot_id];
+          if (pw?.from && pw.foot_id) gvMeta.dauMut = [pw.from, pw.foot_id];
           nhom.add(lineMarker);
         }
         if (validUTo && uToVecCandidate && !namTrenDoanDaVe(footVec, uToVecCandidate, doanCoTrongCanh)) {
@@ -2593,28 +2584,22 @@ export function buildObject3D(
           const dv2 = Math.hypot(vx2, vy2, vz2);
           if (du2 > 1e-9 && dv2 > 1e-9) {
             const uUnit2: Vec3 = [ux2 / du2, uy2 / du2, uz2 / du2];
-            const coDoanTheoHuongU2 = !visibleStepObjects || doanCoTrongCanh.some(([p0, p1]) => {
-              const d0x = p0[0] - cx2, d0y = p0[1] - cy2, d0z = p0[2] - cz2;
-              const d1x = p1[0] - cx2, d1y = p1[1] - cy2, d1z = p1[2] - cz2;
-              const l0 = Math.hypot(d0x, d0y, d0z);
-              const l1 = Math.hypot(d1x, d1y, d1z);
-              if (l0 <= 1e-6 && l1 > 1e-5) return Math.abs(d1x * uUnit2[0] + d1y * uUnit2[1] + d1z * uUnit2[2]) / l1 > 0.999;
-              if (l1 <= 1e-6 && l0 > 1e-5) return Math.abs(d0x * uUnit2[0] + d0y * uUnit2[1] + d0z * uUnit2[2]) / l0 > 0.999;
-              if (l0 > 1e-5 && l1 > 1e-5) {
-                const cos01 = (d0x * d1x + d0y * d1y + d0z * d1z) / (l0 * l1);
-                if (cos01 < -0.999) return Math.abs(d0x * uUnit2[0] + d0y * uUnit2[1] + d0z * uUnit2[2]) / l0 > 0.999;
-              }
-              return false;
-            });
+            const hasPosU2 = doanCoTrongCanh.length > 0 && coDoanTheoHuongCoDau([cx2, cy2, cz2], uUnit2, doanCoTrongCanh, 0.999);
+            const hasNegU2 = doanCoTrongCanh.length > 0 && coDoanTheoHuongCoDau([cx2, cy2, cz2], [-uUnit2[0], -uUnit2[1], -uUnit2[2]], doanCoTrongCanh, 0.999);
+            const groundedU2: Vec3 = (!hasPosU2 && hasNegU2) ? [-uUnit2[0], -uUnit2[1], -uUnit2[2]] : uUnit2;
+            const coDoanTheoHuongU2 = !visibleStepObjects || hasPosU2 || hasNegU2;
             if (coDoanTheoHuongU2) {
               const lineMarker2 = dauGocVuong(
-                [cx2, cy2, cz2], uUnit2, [vx2 / dv2, vy2 / dv2, vz2 / dv2], s,
+                [cx2, cy2, cz2], groundedU2, [vx2 / dv2, vy2 / dv2, vz2 / dv2], s,
                 PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * daiDoan, net(MAU.line),
               );
               (lineMarker2.material as THREE.LineBasicMaterial).depthTest = false;
               lineMarker2.renderOrder = 10;
               lineMarker2.name = `perp_marker_2:${o.id}`;
               lineMarker2.userData.perpMarker = true;
+              if (doanCoTrongCanh.length > 0) {
+                (lineMarker2.userData.gocVuongDonVi as GocVuongDonVi).canFlipU = hasPosU2 && hasNegU2;
+              }
               nhom.add(lineMarker2);
             }
           }
@@ -2790,27 +2775,12 @@ export function buildObject3D(
       const mpAlignedU = huongChanTheoDoanDaVe(mpW.foot, mpW.uUnit, mpW.vUnit, diemNen, mpStepSegs);
       const mpULen = Math.hypot(mpAlignedU[0], mpAlignedU[1], mpAlignedU[2]);
       if (mpULen <= 1e-6) return planeObj;
-      const mpGroundedU: Vec3 = [mpAlignedU[0] / mpULen, mpAlignedU[1] / mpULen, mpAlignedU[2] / mpULen];
-      const hasGroundedPlaneArm = mpStepSegs.some(([p0, p1]) => {
-        const d0x = p0[0] - fx, d0y = p0[1] - fy, d0z = p0[2] - fz;
-        const d1x = p1[0] - fx, d1y = p1[1] - fy, d1z = p1[2] - fz;
-        const l0 = Math.hypot(d0x, d0y, d0z);
-        const l1 = Math.hypot(d1x, d1y, d1z);
-        if (l0 <= 1e-6 && l1 > 1e-5) {
-          return Math.abs(d1x * mpGroundedU[0] + d1y * mpGroundedU[1] + d1z * mpGroundedU[2]) / l1 > 0.999;
-        }
-        if (l1 <= 1e-6 && l0 > 1e-5) {
-          return Math.abs(d0x * mpGroundedU[0] + d0y * mpGroundedU[1] + d0z * mpGroundedU[2]) / l0 > 0.999;
-        }
-        if (l0 > 1e-5 && l1 > 1e-5) {
-          const cos01 = (d0x * d1x + d0y * d1y + d0z * d1z) / (l0 * l1);
-          if (cos01 < -0.999) {
-            return Math.abs(d0x * mpGroundedU[0] + d0y * mpGroundedU[1] + d0z * mpGroundedU[2]) / l0 > 0.999;
-          }
-        }
-        return false;
-      });
+      const mpGroundedU0: Vec3 = [mpAlignedU[0] / mpULen, mpAlignedU[1] / mpULen, mpAlignedU[2] / mpULen];
+      const hasPosMpU = coDoanTheoHuongCoDau([fx, fy, fz], mpGroundedU0, mpStepSegs, 0.999);
+      const hasNegMpU = coDoanTheoHuongCoDau([fx, fy, fz], [-mpGroundedU0[0], -mpGroundedU0[1], -mpGroundedU0[2]], mpStepSegs, 0.999);
+      const hasGroundedPlaneArm = hasPosMpU || hasNegMpU;
       if (!hasGroundedPlaneArm) return planeObj;
+      const mpGroundedU: Vec3 = (!hasPosMpU && hasNegMpU) ? [-mpGroundedU0[0], -mpGroundedU0[1], -mpGroundedU0[2]] : mpGroundedU0;
       const sMp = Math.min(0.35, Math.max(0.12, 0.22 * mpW.spanLen), PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * mpW.spanLen);
       const mpMarker = dauGocVuong(
         mpW.foot,
@@ -2824,6 +2794,7 @@ export function buildObject3D(
       mpMarker.renderOrder = 10;
       mpMarker.name = `perp_marker:${o.id}`;
       mpMarker.userData.perpMarker = true;
+      (mpMarker.userData.gocVuongDonVi as GocVuongDonVi).canFlipU = hasPosMpU && hasNegMpU;
       if (wrapRotatedMesh) {
         const grp = new THREE.Group();
         grp.userData.voHan = true;
@@ -3900,6 +3871,7 @@ function isDefaultSemanticEdgeObject(
   scene: Scene3D,
   vatTheoId: ReadonlyMap<string, SceneObject>,
   hienTai: readonly SceneObject[],
+  buoc: number,
   id: string,
 ): boolean {
   const src = vatTheoId.get(id);
@@ -3912,7 +3884,7 @@ function isDefaultSemanticEdgeObject(
   return (
     isCertifiedPerpendicularLinearObject(scene, src)
     || isSphereRadiusWitness
-    || isStudiedSpatialLineOrSegment(scene, src, hienTai)
+    || isStudiedSpatialLineOrSegment(scene, src, hienTai, buoc)
     || isIntersectionLineOrSegment(src, scene)
     || isPrimarySpatialLine(src, scene)
   );
@@ -3936,6 +3908,8 @@ interface GocVuongDonVi {
   /** Đường ⊥ mặt phẳng, cạnh `u` chưa nằm trên nét nào đã vẽ: hai phương sinh mặt phẳng — `u` được xoay trong đó
    *  theo góc nhìn (`xoayCanhTuDo`). Vắng ⇒ `u` cố định (cạnh dấu đặt trên một đoạn thật). */
   mienU?: [Vec3, Vec3];
+  /** Có nét đang vẽ đi qua chân và trải theo chiều `-u` hay không (`false` tại đầu mút cạnh ⇒ cấm đảo cánh bướm `-u`). */
+  canFlipU?: boolean;
   companionRay?: THREE.Object3D;
   companionRayMeta?: {
     foot: Vec3;
@@ -3944,6 +3918,30 @@ interface GocVuongDonVi {
     minRatio: number;
     maxWorldLen: number;
   };
+}
+
+/** Có đoạn/đường đang vẽ qua `foot` và trải theo ĐÚNG chiều dương `+dirUnit` (không nhận chiều ngược tại đầu mút). */
+export function coDoanTheoHuongCoDau(
+  foot: Vec3,
+  dirUnit: Vec3,
+  doan: readonly [Vec3, Vec3][],
+  nguongCos = 0.995,
+): boolean {
+  const [fx, fy, fz] = foot;
+  const [dx, dy, dz] = dirUnit;
+  return doan.some(([p0, p1]) => {
+    const d0x = p0[0] - fx, d0y = p0[1] - fy, d0z = p0[2] - fz;
+    const d1x = p1[0] - fx, d1y = p1[1] - fy, d1z = p1[2] - fz;
+    const l0 = Math.hypot(d0x, d0y, d0z);
+    const l1 = Math.hypot(d1x, d1y, d1z);
+    if (l0 <= 1e-5 && l1 > 1e-5) return (d1x * dx + d1y * dy + d1z * dz) / l1 > nguongCos;
+    if (l1 <= 1e-5 && l0 > 1e-5) return (d0x * dx + d0y * dy + d0z * dz) / l0 > nguongCos;
+    if (l0 > 1e-5 && l1 > 1e-5) {
+      const cos01 = (d0x * d1x + d0y * d1y + d0z * d1z) / (l0 * l1);
+      if (cos01 < -nguongCos) return Math.abs(d0x * dx + d0y * dy + d0z * dz) / l0 > nguongCos;
+    }
+    return false;
+  });
 }
 
 /** Ký hiệu góc vuông dạng ô vuông HAI đoạn (`addRightAngleMarker` của HTML tham chiếu): `foot + s0·u`,
@@ -4279,7 +4277,8 @@ export function datCoGocVuong(
         if (c !== giuDung) anTheoNhom.add(c);
       }
     }
-    // (1) Cánh bướm -u cho hai dấu cùng chân nội cạnh có cùng +u và v khác phương
+    // (1) Cánh bướm -u CHỈ khi có nét vẽ thực sự trải theo chiều -u qua chân (`canFlipU !== false`, vd chân nội cạnh
+    //     M của BD/AB); tại đầu mút cạnh (vd đỉnh B của BC), giữ +u trên đúng cạnh thay vì lật ra khoảng trống ngoài hình.
     const conLai = dsChan.filter((c) => !anTheoNhom.has(c) && !c.d.mienU && !c.node.name.startsWith("base_right_angle:"));
     if (conLai.length >= 2) {
       const first = conLai[0];
@@ -4287,7 +4286,7 @@ export function datCoGocVuong(
         const second = conLai[idxC];
         const uDot = first.d.u[0] * second.d.u[0] + first.d.u[1] * second.d.u[1] + first.d.u[2] * second.d.u[2];
         const vDot = Math.abs(first.d.v[0] * second.d.v[0] + first.d.v[1] * second.d.v[1] + first.d.v[2] * second.d.v[2]);
-        if (uDot > 0.985 && vDot < 0.97 && !second.node.userData.butterflyFlipped) {
+        if (uDot > 0.985 && vDot < 0.97 && second.d.canFlipU !== false && !second.node.userData.butterflyFlipped) {
           second.d.u = [-second.d.u[0], -second.d.u[1], -second.d.u[2]];
           second.node.userData.butterflyFlipped = true;
           const pos = (second.node as THREE.Line).geometry?.getAttribute("position") as THREE.BufferAttribute | undefined;
@@ -4377,8 +4376,9 @@ export function datCoGocVuong(
   return hien;
 }
 
-/** Đoạn HỮU HẠN đã vẽ của cảnh (cạnh khối, cạnh đa giác, đoạn thẳng) — để đoạn chứng minh không vẽ chồng lên chúng. */
 const _camLocalParallelTmp = new THREE.Vector3();
+/** Đặt ký hiệu nằm trên một đoạn theo góc nhìn: mũi song song, và vạch "bằng nhau" (`equalTick`) cắt ngang đoạn trên màn
+ *  hình dù nhìn từ phía nào. Đoạn chĩa gần thẳng vào mắt thì ẩn ký hiệu. */
 export function capNhatDauSongSong(root: THREE.Object3D, cam: THREE.Camera): void {
   cam.updateMatrixWorld();
   root.updateMatrixWorld(true);
@@ -4386,13 +4386,14 @@ export function capNhatDauSongSong(root: THREE.Object3D, cam: THREE.Camera): voi
   _camLocalParallelTmp.set(el[12], el[13], el[14]);
   root.worldToLocal(_camLocalParallelTmp);
   root.traverse((node) => {
-    const meta = node.userData?.parallelChevron as
+    const laVach = Boolean(node.userData?.equalTick);
+    const meta = (node.userData?.equalTick ?? node.userData?.parallelChevron) as
       | { center: Vec3; dirUnit: Vec3; scale: number }
       | undefined;
     if (!meta) return;
     const line = node as THREE.Line;
     const pos = line.geometry?.getAttribute("position") as THREE.BufferAttribute | undefined;
-    if (!pos || pos.count < 3) return;
+    if (!pos || pos.count < (laVach ? 2 : 3)) return;
     const [mcx, mcy, mcz] = meta.center;
     const [tx, ty, tz] = meta.dirUnit;
     const sc = meta.scale;
@@ -4422,6 +4423,12 @@ export function capNhatDauSongSong(root: THREE.Object3D, cam: THREE.Camera): voi
     wx /= wLen;
     wy /= wLen;
     wz /= wLen;
+    if (laVach) {
+      pos.setXYZ(0, mcx - sc * wx, mcy - sc * wy, mcz - sc * wz);
+      pos.setXYZ(1, mcx + sc * wx, mcy + sc * wy, mcz + sc * wz);
+      pos.needsUpdate = true;
+      return;
+    }
     pos.setXYZ(
       0,
       mcx - 0.46 * sc * tx + 0.64 * sc * wx,
@@ -4439,6 +4446,7 @@ export function capNhatDauSongSong(root: THREE.Object3D, cam: THREE.Camera): voi
   });
 }
 
+/** Đoạn HỮU HẠN đã vẽ của cảnh (cạnh khối, cạnh đa giác, đoạn thẳng) — để đoạn chứng minh không vẽ chồng lên chúng. */
 export function doanDaVe(objects: readonly SceneObject[]): [Vec3, Vec3][] {
   return objects.flatMap((o): [Vec3, Vec3][] => {
     if (o.type === "segment3") {
@@ -4650,8 +4658,14 @@ export function vatDungGoc(s: AngleConstructionShown, diemNen: Vec3[] = [], doan
     if (!(lu > 0 && lv > 0)) continue;
     const minArm = Math.min(lu, lv);
     const c = Math.min(minArm * 0.18, dk > 0 ? dk * 0.04 : 0.15);
-    ve.push(dauGocVuong(m.at, m.u.map((x) => x / lu) as Vec3, m.v.map((x) => x / lv) as Vec3, c,
-      PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * minArm, mau, g));
+    const u0 = m.u.map((x) => x / lu) as Vec3;
+    const v0 = m.v.map((x) => x / lv) as Vec3;
+    const hasPosU = doanCo.length > 0 && coDoanTheoHuongCoDau(m.at, u0, doanCo);
+    const hasNegU = doanCo.length > 0 && coDoanTheoHuongCoDau(m.at, [-u0[0], -u0[1], -u0[2]], doanCo);
+    const uGrounded: Vec3 = (!hasPosU && hasNegU) ? [-u0[0], -u0[1], -u0[2]] : u0;
+    const markLine = dauGocVuong(m.at, uGrounded, v0, c, PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * minArm, mau, g);
+    if (doanCo.length > 0) (markLine.userData.gocVuongDonVi as GocVuongDonVi).canFlipU = hasPosU && hasNegU;
+    ve.push(markLine);
   }
   for (const x of ve) {
     x.renderOrder = 10;
@@ -4664,14 +4678,25 @@ export function vatDungGoc(s: AngleConstructionShown, diemNen: Vec3[] = [], doan
 /** Vùng một lớp phủ khác đang che khung (`data-che-khung`: nút nổi, ô soi, ngăn kéo) — nhãn
  *  số đo không được nằm dưới nó. Toạ độ px trong khung `goc`. */
 function vungCheKhung(goc: DOMRect): LabelRect[] {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>(
-      "[data-che-khung], #playback-pa-box, #floating-toolbar-3d, #canvas-mobile-prob-badge, #btn-reopen-dock-capsule",
-    ),
-  ).flatMap((el) => {
+  return Array.from(document.querySelectorAll<HTMLElement>(LOP_PHU_KHUNG)).flatMap((el) => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 ? [{ x: r.left - goc.left, y: r.top - goc.top, w: r.width, h: r.height }] : [];
   });
+}
+const LOP_PHU_KHUNG =
+  "[data-che-khung], #playback-pa-box, #floating-toolbar-3d, #canvas-mobile-prob-badge, #btn-reopen-dock-capsule";
+
+/** Gọi `xepLai` khi một lớp phủ đổi cỡ (mở/đóng bảng «Hiển thị») hoặc bị kéo đi: nhãn đã né nó, hay đã thiếu chỗ vì
+ *  nó, phải được đặt lại ngay chứ không đợi đổi bước hay xoay hình. */
+export function theoDoiVungChe(goc: ParentNode, xepLai: () => void): () => void {
+  if (typeof ResizeObserver === "undefined" || typeof MutationObserver === "undefined") return () => {};
+  const doiCo = new ResizeObserver(xepLai);
+  const doiCho = new MutationObserver(xepLai);
+  for (const el of goc.querySelectorAll(LOP_PHU_KHUNG)) {
+    doiCo.observe(el);
+    doiCho.observe(el, { attributes: true, attributeFilter: ["style"] });
+  }
+  return () => { doiCo.disconnect(); doiCho.disconnect(); };
 }
 
 /**
@@ -5201,9 +5226,7 @@ export interface CanvasObstacleRect {
 function collectCanvasObstacleRects(container: HTMLElement, r: DOMRect): CanvasObstacleRect[] {
   const host = container.closest(".stage-3d, .geo3d-host") ?? container.parentElement ?? container;
   return Array.from(
-    host.querySelectorAll<HTMLElement>(
-      "[data-che-khung], #playback-pa-box, #floating-toolbar-3d, #canvas-mobile-prob-badge, #btn-reopen-dock-capsule",
-    ),
+    host.querySelectorAll<HTMLElement>(LOP_PHU_KHUNG),
   ).flatMap((el) => {
     const br = el.getBoundingClientRect();
     if (br.width <= 0 || br.height <= 0) return [];
@@ -5845,8 +5868,14 @@ function patchSceneObjectInPlace(
         if (!(du > 1e-9) || !(dv > 1e-9)) return false;
         let uUnit: Vec3 = [uVec[0] / du, uVec[1] / du, uVec[2] / du];
         const vUnit: Vec3 = [rawV[0] / dv, rawV[1] / dv, rawV[2] / dv];
+        const stepSegsPatch = doanDaVe(ctx.seDung);
+        const hasPosUPatch = stepSegsPatch.length > 0 && coDoanTheoHuongCoDau(footVec, uUnit, stepSegsPatch, 0.999);
+        const hasNegUPatch = stepSegsPatch.length > 0 && coDoanTheoHuongCoDau(footVec, [-uUnit[0], -uUnit[1], -uUnit[2]], stepSegsPatch, 0.999);
+        if (!hasPosUPatch && hasNegUPatch) {
+          uUnit = [-uUnit[0], -uUnit[1], -uUnit[2]];
+        }
         const prevGv = perpMarker.userData?.gocVuongDonVi as GocVuongDonVi | undefined;
-        if (prevGv && uUnit[0] * prevGv.u[0] + uUnit[1] * prevGv.u[1] + uUnit[2] * prevGv.u[2] < 0) {
+        if (hasPosUPatch && hasNegUPatch && prevGv && uUnit[0] * prevGv.u[0] + uUnit[1] * prevGv.u[1] + uUnit[2] * prevGv.u[2] < 0) {
           uUnit = [-uUnit[0], -uUnit[1], -uUnit[2]];
         }
         const daiDoan = Math.hypot(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]);
@@ -5872,6 +5901,7 @@ function patchSceneObjectInPlace(
         ] as Vec3;
         perpMarker.userData.scaledAtDepth = undefined;
         perpMarker.userData.khoaCoGocVuong = undefined;
+        perpMarker.userData.butterflyFlipped = undefined;
         perpMarker.scale.setScalar(1);
         perpMarker.position.set(0, 0, 0);
         if (prevGv) {
@@ -5880,6 +5910,7 @@ function patchSceneObjectInPlace(
           prevGv.v = vUnit;
           prevGv.s0 = s;
           prevGv.maxWorld = maxWorld;
+          if (stepSegsPatch.length > 0) prevGv.canFlipU = hasPosUPatch && hasNegUPatch;
         }
       }
       const witnessLeg = existing.children.find((ch) => ch.name === `witness_leg:${o.id}`) as THREE.Line | undefined;
@@ -5916,7 +5947,10 @@ function patchSceneObjectInPlace(
       const mpAlignedU = huongChanTheoDoanDaVe(mpW.foot, mpW.uUnit, mpW.vUnit, ctx.diemNen, mpStepSegs);
       const mpULen = Math.hypot(mpAlignedU[0], mpAlignedU[1], mpAlignedU[2]);
       if (mpULen <= 1e-6) return false;
-      const uUnitP: Vec3 = [mpAlignedU[0] / mpULen, mpAlignedU[1] / mpULen, mpAlignedU[2] / mpULen];
+      const uUnitP0: Vec3 = [mpAlignedU[0] / mpULen, mpAlignedU[1] / mpULen, mpAlignedU[2] / mpULen];
+      const hasPosMpP = mpStepSegs.length > 0 && coDoanTheoHuongCoDau(mpW.foot, uUnitP0, mpStepSegs, 0.999);
+      const hasNegMpP = mpStepSegs.length > 0 && coDoanTheoHuongCoDau(mpW.foot, [-uUnitP0[0], -uUnitP0[1], -uUnitP0[2]], mpStepSegs, 0.999);
+      const uUnitP: Vec3 = (!hasPosMpP && hasNegMpP) ? [-uUnitP0[0], -uUnitP0[1], -uUnitP0[2]] : uUnitP0;
       const vUnitP = mpW.vUnit;
       const sMp = Math.min(0.35, Math.max(0.12, 0.22 * mpW.spanLen), PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * mpW.spanLen);
       const fP = mpW.foot;
@@ -5932,6 +5966,7 @@ function patchSceneObjectInPlace(
       planePerpMarker.userData.corner = p11;
       planePerpMarker.userData.scaledAtDepth = undefined;
       planePerpMarker.userData.khoaCoGocVuong = undefined;
+      planePerpMarker.userData.butterflyFlipped = undefined;
       planePerpMarker.scale.setScalar(1);
       planePerpMarker.position.set(0, 0, 0);
       const prevGvP = planePerpMarker.userData?.gocVuongDonVi as GocVuongDonVi | undefined;
@@ -5941,6 +5976,7 @@ function patchSceneObjectInPlace(
         prevGvP.v = vUnitP;
         prevGvP.s0 = sMp;
         prevGvP.maxWorld = Math.max(sMp, PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * mpW.spanLen);
+        if (mpStepSegs.length > 0) prevGvP.canFlipU = hasPosMpP && hasNegMpP;
       }
     }
     const diemMp = toVec3(renderObject.point);
@@ -6540,7 +6576,7 @@ function applySelectionStylingInPlace(params: {
       ? classifySceneObjectSemantics(scene, src, buoc, id, null).strokeColor
       : modulateSemanticColor(MAU.canh, "selected");
   };
-  const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, id);
+  const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, buoc, id);
   const isActiveAuxCarrierOnSolidEdge = (id: string) => {
     if (hasSelection || !stepHighlightTargets.newIds.has(id)) return false;
     const src = vatTheoId.get(id);
@@ -8052,6 +8088,7 @@ export function Scene3DWorkspace({
         })
       : null;
     roKhung?.observe(container);
+    const thoiTheoDoiVungChe = theoDoiVungChe(document, () => { invalidateVungCheCache(); veRef.current?.(); });
 
     // ── CHỌN BẰNG CHUỘT ──────────────────────────────────────────────────
     //
@@ -10886,6 +10923,7 @@ export function Scene3DWorkspace({
       cancelHoverRaf();
       window.removeEventListener("resize", xuLyDoiCoKhung);
       roKhung?.disconnect();
+      thoiTheoDoiVungChe();
       moPanel?.disconnect();
       const ctrlAny = dieuKhien as OrbitControls & {
         _interceptControlDown?: EventListenerOrEventListenerObject;
@@ -11276,7 +11314,7 @@ export function Scene3DWorkspace({
         && !ungroundedPts.has(o.id)
         && (neutralAnPhu.has(o.id) || neutralStepVisualRoles.get(o.id)?.visible === false),
     );
-    const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, id);
+    const laCanhNguNghiaMacDinh = (id: string) => isDefaultSemanticEdgeObject(scene, vatTheoId, hienTai, buoc, id);
     const hangUuTienCanhNguNghia = (o: SceneObject): number => {
       if (isIntersectionLineOrSegment(o, scene)) return 4;
       if (
@@ -11285,7 +11323,7 @@ export function Scene3DWorkspace({
       ) {
         return 3;
       }
-      if (isStudiedSpatialLineOrSegment(scene, o, hienTai) || isPrimarySpatialLine(o, scene)) return 2;
+      if (isStudiedSpatialLineOrSegment(scene, o, hienTai, buoc) || isPrimarySpatialLine(o, scene)) return 2;
       return 1;
     };
     const { ca: defaultEdgeColors, khuc: defaultKhuc } = toSangCanhChuan(
@@ -11868,7 +11906,8 @@ export function Scene3DWorkspace({
           ),
         );
       }
-      if (sectionShown) {
+      const songSongGoc = rightAnglesShown ? songSongCuaGoc(scene, seDung, buoc) : [];
+      if (sectionShown || songSongGoc.length > 0) {
         const dkPar = duongKinhCanh(diemNen);
         const chevronScale = (dkPar > 0 ? dkPar : 4) * 0.019;
         const canonicalizeParallelDir = (rawDir: Vec3): Vec3 | null => {
@@ -11977,7 +12016,18 @@ export function Scene3DWorkspace({
           targets: { mid: Vec3; key: string }[];
         };
         const pendingParallels: PendingParallelEntry[] = [];
-        for (const interCand of seDung) {
+        for (const { id, ray, asked } of songSongGoc) {
+          const canonDir = canonicalizeParallelDir([ray[1][0] - ray[0][0], ray[1][1] - ray[0][1], ray[1][2] - ray[0][2]]);
+          if (!canonDir) continue;
+          hasParallelOverlay = true;
+          addObjAndDepsToOverlay(id);
+          pendingParallels.push({
+            interId: id, canonDir,
+            primaryMid: pickClearSegmentPoint(...ray), primaryKey: segKeyFromEndpoints(...ray),
+            targets: [{ mid: pickClearSegmentPoint(...asked), key: segKeyFromEndpoints(...asked) }],
+          });
+        }
+        for (const interCand of sectionShown ? seDung : []) {
           if (!isIntersectionLineOrSegment(interCand, scene)) continue;
           if (neutralStepVisualRoles.get(interCand.id)?.showParallelWitnessSymbol === false) continue;
           const semObj = resolveSemanticObjectContract(scene, interCand.id);
@@ -12143,50 +12193,46 @@ export function Scene3DWorkspace({
           });
         }
         const renderedPerpMarkers: { foot: Vec3; u: Vec3; v: Vec3 }[] = [...existingInlinePerps];
-        const isDuplicatePerpMarker = (foot: Vec3, uRaw: Vec3, vRaw: Vec3): boolean =>
-          isCoplanarOrRedundantRightAngleMarker(foot, uRaw, vRaw, renderedPerpMarkers);
         const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDungHieuLuc, { stepIndex: buoc });
         const certDaCoChu = dauChungNhanDaCoChu(builtObjMapRef.current.values());
-        const doanBuocCert = doanDaVe(seDungHieuLuc);
+        const vienMatPhang = vienMatPhangDangVe(scene, seDungHieuLuc);
+        const doanBuocCert = [...doanDaVe(seDungHieuLuc), ...vienMatPhang];
         for (const m of certRightMarkers) {
           if (m.footId) addObjAndDepsToOverlay(m.footId);
           const certSrcId = m.id.split(":")[1];
           if (certSrcId) addObjAndDepsToOverlay(certSrcId);
         }
-        const hasDrawnArmAlongRay = (footPt: Vec3, dirUnit: Vec3): boolean => {
-          const [fx, fy, fz] = footPt;
-          const [dx, dy, dz] = dirUnit;
-          return doanBuocCert.some(([p0, p1]) => {
-            const d0x = p0[0] - fx, d0y = p0[1] - fy, d0z = p0[2] - fz;
-            const d1x = p1[0] - fx, d1y = p1[1] - fy, d1z = p1[2] - fz;
-            const l0 = Math.hypot(d0x, d0y, d0z);
-            const l1 = Math.hypot(d1x, d1y, d1z);
-            if (l0 <= 1e-5 && l1 > 1e-5) return Math.abs(d1x * dx + d1y * dy + d1z * dz) / l1 > 0.995;
-            if (l1 <= 1e-5 && l0 > 1e-5) return Math.abs(d0x * dx + d0y * dy + d0z * dz) / l0 > 0.995;
-            if (l0 > 1e-5 && l1 > 1e-5) {
-              const cos01 = (d0x * d1x + d0y * d1y + d0z * d1z) / (l0 * l1);
-              if (cos01 < -0.995) return Math.abs(d0x * dx + d0y * dy + d0z * dz) / l0 > 0.995;
-            }
-            return false;
-          });
-        };
+        const hasDrawnArmAlongRay = (footPt: Vec3, dirUnit: Vec3): boolean =>
+          coDoanTheoHuongCoDau(footPt, dirUnit, doanBuocCert);
         for (const m of chonDauChungNhan(certRightMarkers, renderedPerpMarkers, certDaCoChu)) {
           const nuC = Math.hypot(m.rayU[0], m.rayU[1], m.rayU[2]);
           const nvC = Math.hypot(m.rayV[0], m.rayV[1], m.rayV[2]);
+          let uCert: Vec3 = m.rayU;
+          let vCert: Vec3 = m.rayV;
+          let canFlipCert: boolean | undefined;
           if (doanBuocCert.length > 0 && nuC > 1e-6 && nvC > 1e-6) {
             const uUnitC: Vec3 = [m.rayU[0] / nuC, m.rayU[1] / nuC, m.rayU[2] / nuC];
             const vUnitC: Vec3 = [m.rayV[0] / nvC, m.rayV[1] / nvC, m.rayV[2] / nvC];
-            const hasU = hasDrawnArmAlongRay(m.foot, uUnitC);
-            const hasV = hasDrawnArmAlongRay(m.foot, vUnitC);
+            const hasPosU = hasDrawnArmAlongRay(m.foot, uUnitC);
+            const hasNegU = hasDrawnArmAlongRay(m.foot, [-uUnitC[0], -uUnitC[1], -uUnitC[2]]);
+            const hasPosV = hasDrawnArmAlongRay(m.foot, vUnitC);
+            const hasNegV = hasDrawnArmAlongRay(m.foot, [-vUnitC[0], -vUnitC[1], -vUnitC[2]]);
+            const hasU = hasPosU || hasNegU;
+            const hasV = hasPosV || hasNegV;
             const missingArm = m.planeDirections ? (!hasU && !hasV) : (!hasU || !hasV);
             if (missingArm) {
               continue;
             }
+            uCert = (!hasPosU && hasNegU) ? [-uUnitC[0], -uUnitC[1], -uUnitC[2]] : uUnitC;
+            vCert = (!hasPosV && hasNegV) ? [-vUnitC[0], -vUnitC[1], -vUnitC[2]] : vUnitC;
+            canFlipCert = hasPosU && hasNegU;
           }
-          renderedPerpMarkers.push({ foot: m.foot, u: m.rayU, v: m.rayV });
-          const certLine = dauGocVuong(m.foot, m.rayU, m.rayV, sCert, maxWorldCert, m.color);
-          const mienCert = mienCanhTuDo(m, doanBuocCert);
-          if (mienCert) (certLine.userData.gocVuongDonVi as GocVuongDonVi).mienU = mienCert;
+          renderedPerpMarkers.push({ foot: m.foot, u: uCert, v: vCert });
+          const certLine = dauGocVuong(m.foot, uCert, vCert, sCert, maxWorldCert, m.color);
+          const certGv = certLine.userData.gocVuongDonVi as GocVuongDonVi;
+          if (canFlipCert !== undefined) certGv.canFlipU = canFlipCert;
+          const mienCert = mienCanhTuDo({ ...m, rayU: uCert }, doanBuocCert);
+          if (mienCert) certGv.mienU = mienCert;
           const certMat = certLine.material as THREE.LineBasicMaterial;
           certMat.depthTest = false;
           certMat.opacity = 0.92;
@@ -12217,7 +12263,7 @@ export function Scene3DWorkspace({
             if (doanBuocCert.length > 0 && (!hasDrawnArmAlongRay(atV, uN) || !hasDrawnArmAlongRay(atV, vN))) {
               continue;
             }
-            if (isDuplicatePerpMarker(atV, uN, vN)) continue;
+            if (baseRightAngleIsRedundant(scene, bra, renderedPerpMarkers)) continue;
             renderedPerpMarkers.push({ foot: atV, u: uN, v: vN });
             // Right-angle mark = perpendicular relation ⇒ Teal (`matphang.html` addRightAngleMarker default), not the edge ink.
             const braLine = dauGocVuong(atV, uN, vN, sCert * 0.92, maxWorldCert, MAU.line);
@@ -12274,26 +12320,11 @@ export function Scene3DWorkspace({
             pushOverlay(gaLine);
           }
         }
-        const visibleEqualMarks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc);
+        const visibleEqualMarks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc, vienMatPhang);
         if (visibleEqualMarks.length > 0) {
           for (const esm of visibleEqualMarks) {
-            const pA = toVec3(esm.point_a);
-            const pM = toVec3(esm.midpoint);
-            const pB = toVec3(esm.point_b);
-            const dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
-            const dLen = Math.hypot(dx, dy, dz);
-            if (!(dLen > 1e-6)) continue;
-            const ux = dx / dLen, uy = dy / dLen, uz = dz / dLen;
-            const refAxis: Vec3 = Math.abs(uz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-            let px = uy * refAxis[2] - uz * refAxis[1];
-            let py = uz * refAxis[0] - ux * refAxis[2];
-            let pz = ux * refAxis[1] - uy * refAxis[0];
-            const pLen = Math.hypot(px, py, pz);
-            if (!(pLen > 1e-6)) continue;
-            px /= pLen; py /= pLen; pz /= pLen;
-            const tickCount = Math.min(3, Math.max(1, Math.round(esm.tick_count || 1)));
-            const halfLen = sCert * 0.35;
-            const spacing = sCert * 0.24;
+            const vach = equalSegmentTicks(esm, dkKyHieu);
+            if (!vach.length) continue;
             const tickGrp = new THREE.Group();
             tickGrp.name = `equal_tick:${esm.midpoint_id}`;
             tickGrp.userData.voHan = true;
@@ -12304,25 +12335,15 @@ export function Scene3DWorkspace({
               depthTest: false,
               depthWrite: false,
             });
-            for (const halfMid of [
-              [(pA[0] + pM[0]) * 0.5, (pA[1] + pM[1]) * 0.5, (pA[2] + pM[2]) * 0.5] as Vec3,
-              [(pM[0] + pB[0]) * 0.5, (pM[1] + pB[1]) * 0.5, (pM[2] + pB[2]) * 0.5] as Vec3,
-            ]) {
-              for (let ti = 0; ti < tickCount; ti += 1) {
-                const offset = (ti - (tickCount - 1) * 0.5) * spacing;
-                const cx = halfMid[0] + ux * offset;
-                const cy = halfMid[1] + uy * offset;
-                const cz = halfMid[2] + uz * offset;
-                const tickGeo = new THREE.BufferGeometry().setFromPoints([
-                  new THREE.Vector3(cx - px * halfLen, cy - py * halfLen, cz - pz * halfLen),
-                  new THREE.Vector3(cx + px * halfLen, cy + py * halfLen, cz + pz * halfLen),
-                ]);
-                const tickLine = new THREE.Line(tickGeo, tickMat);
-                tickLine.renderOrder = 10;
-                tickLine.userData.voHan = true;
-                tickLine.raycast = () => {};
-                tickGrp.add(tickLine);
-              }
+            for (const v of vach) {
+              const tam = new THREE.Vector3(...v.center);
+              const tickLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([tam, tam]), tickMat);
+              tickLine.userData.equalTick = v;
+              tickLine.frustumCulled = false; // its points move with the camera and the drag, its first bounds do not
+              tickLine.renderOrder = 10;
+              tickLine.userData.voHan = true;
+              tickLine.raycast = () => {};
+              tickGrp.add(tickLine);
             }
             datViTriTrinhBay(tickGrp, visualTransformOf(structTuongTac, scene, esm.midpoint_id));
             addObjAndDepsToOverlay(esm.midpoint_id);
@@ -12595,11 +12616,12 @@ export function Scene3DWorkspace({
             });
           }
           const certDaCoChu = dauChungNhanDaCoChu(builtObjMapRef.current.values());
-          const doanBuocCert = doanDaVe(seDungHieuLuc);
+          const vienMatPhang = vienMatPhangDangVe(scene, seDungHieuLuc);
+          const doanBuocCert = [...doanDaVe(seDungHieuLuc), ...vienMatPhang];
           const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDungHieuLuc, { stepIndex: buoc });
           const desiredMarkers = chonDauChungNhan(certRightMarkers, existingInlinePerps, certDaCoChu);
           const byName = new Map(existingCerts.map((c) => [c.name, c]));
-          const desiredTicks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc);
+          const desiredTicks = resolveVisibleEqualSegmentMarks(scene, seDungHieuLuc, buoc, vienMatPhang);
           const tickByName = new Map(existingTicks.map((c) => [c.name, c]));
           const seDungIdsBra = new Set(seDungHieuLuc.map((x) => x.id));
           const desiredBras = (rightAnglesShown && Array.isArray(scene.base_right_angles) ? scene.base_right_angles : [])
@@ -12624,10 +12646,16 @@ export function Scene3DWorkspace({
                 allOk = false;
                 break;
               }
+              const hasPosUPatch = doanBuocCert.length > 0 && coDoanTheoHuongCoDau(m.foot, m.rayU, doanBuocCert);
+              const hasNegUPatch = doanBuocCert.length > 0 && coDoanTheoHuongCoDau(m.foot, [-m.rayU[0], -m.rayU[1], -m.rayU[2]], doanBuocCert);
+              const hasPosVPatch = doanBuocCert.length > 0 && coDoanTheoHuongCoDau(m.foot, m.rayV, doanBuocCert);
+              const hasNegVPatch = doanBuocCert.length > 0 && coDoanTheoHuongCoDau(m.foot, [-m.rayV[0], -m.rayV[1], -m.rayV[2]], doanBuocCert);
+              const uPatch: Vec3 = (!hasPosUPatch && hasNegUPatch) ? [-m.rayU[0], -m.rayU[1], -m.rayU[2]] : m.rayU;
+              const vPatch: Vec3 = (!hasPosVPatch && hasNegVPatch) ? [-m.rayV[0], -m.rayV[1], -m.rayV[2]] : m.rayV;
               const p = (a: number, b: number): [number, number, number] => [
-                m.foot[0] + sCert * (a * m.rayU[0] + b * m.rayV[0]),
-                m.foot[1] + sCert * (a * m.rayU[1] + b * m.rayV[1]),
-                m.foot[2] + sCert * (a * m.rayU[2] + b * m.rayV[2]),
+                m.foot[0] + sCert * (a * uPatch[0] + b * vPatch[0]),
+                m.foot[1] + sCert * (a * uPatch[1] + b * vPatch[1]),
+                m.foot[2] + sCert * (a * uPatch[2] + b * vPatch[2]),
               ];
               const p10 = p(1, 0), p11 = p(1, 1), p01 = p(0, 1);
               posAttr.setXYZ(0, p10[0], p10[1], p10[2]);
@@ -12639,15 +12667,17 @@ export function Scene3DWorkspace({
               certLine.userData.corner = p11;
               certLine.userData.scaledAtDepth = undefined;
               certLine.userData.khoaCoGocVuong = undefined;
+              certLine.userData.butterflyFlipped = undefined;
               certLine.scale.setScalar(1);
               certLine.userData.gocVuongDonVi = {
                 foot: m.foot,
-                u: m.rayU,
-                v: m.rayV,
+                u: uPatch,
+                v: vPatch,
                 s0: sCert,
                 maxWorld: Math.max(sCert, maxWorldCert),
                 cornerOwner: certLine,
-                mienU: mienCanhTuDo(m, doanBuocCert),
+                mienU: mienCanhTuDo({ ...m, rayU: uPatch }, doanBuocCert),
+                ...(doanBuocCert.length > 0 ? { canFlipU: hasPosUPatch && hasNegUPatch } : {}),
               } satisfies GocVuongDonVi;
               certLine.position.set(0, 0, 0);
               if (m.footId) {
@@ -12702,45 +12732,9 @@ export function Scene3DWorkspace({
             if (allOk) {
               for (const esm of desiredTicks) {
                 const tickGrp = tickByName.get(`equal_tick:${esm.midpoint_id}`)!;
-                const pA = toVec3(esm.point_a);
-                const pM = toVec3(esm.midpoint);
-                const pB = toVec3(esm.point_b);
-                const dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
-                const dLen = Math.hypot(dx, dy, dz);
-                if (!(dLen > 1e-6)) { allOk = false; break; }
-                const ux = dx / dLen, uy = dy / dLen, uz = dz / dLen;
-                const refAxis: Vec3 = Math.abs(uz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-                let px = uy * refAxis[2] - uz * refAxis[1];
-                let py = uz * refAxis[0] - ux * refAxis[2];
-                let pz = ux * refAxis[1] - uy * refAxis[0];
-                const pLen = Math.hypot(px, py, pz);
-                if (!(pLen > 1e-6)) { allOk = false; break; }
-                px /= pLen; py /= pLen; pz /= pLen;
-                const tickCount = Math.min(3, Math.max(1, Math.round(esm.tick_count || 1)));
-                if (tickGrp.children.length !== tickCount * 2) { allOk = false; break; }
-                const halfLen = sCert * 0.35;
-                const spacing = sCert * 0.24;
-                let ci = 0;
-                for (const halfMid of [
-                  [(pA[0] + pM[0]) * 0.5, (pA[1] + pM[1]) * 0.5, (pA[2] + pM[2]) * 0.5] as Vec3,
-                  [(pM[0] + pB[0]) * 0.5, (pM[1] + pB[1]) * 0.5, (pM[2] + pB[2]) * 0.5] as Vec3,
-                ]) {
-                  for (let ti = 0; ti < tickCount; ti += 1) {
-                    const offset = (ti - (tickCount - 1) * 0.5) * spacing;
-                    const cx = halfMid[0] + ux * offset;
-                    const cy = halfMid[1] + uy * offset;
-                    const cz = halfMid[2] + uz * offset;
-                    const tLine = tickGrp.children[ci++] as THREE.Line;
-                    const posAttr = tLine.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
-                    if (!posAttr || posAttr.count !== 2) { allOk = false; break; }
-                    posAttr.setXYZ(0, cx - px * halfLen, cy - py * halfLen, cz - pz * halfLen);
-                    posAttr.setXYZ(1, cx + px * halfLen, cy + py * halfLen, cz + pz * halfLen);
-                    posAttr.needsUpdate = true;
-                    tLine.geometry.computeBoundingSphere();
-                  }
-                  if (!allOk) break;
-                }
-                if (!allOk) break;
+                const vach = equalSegmentTicks(esm, dkKyHieu);
+                if (!vach.length || tickGrp.children.length !== vach.length) { allOk = false; break; }
+                vach.forEach((v, i) => { tickGrp.children[i]!.userData.equalTick = v; });
                 tickGrp.position.set(0, 0, 0);
                 datViTriTrinhBay(tickGrp, visualTransformOf(structTuongTac, scene, esm.midpoint_id));
               }

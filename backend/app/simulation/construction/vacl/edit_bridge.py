@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import re
 from typing import Any
 import uuid
 
@@ -115,27 +116,37 @@ class VerifiedFeedbackOutcome:
 
 
 def _compute_frame_group_key(frame: InitialGeometryFrame, goal_specs: tuple[GoalSpec, ...]) -> str:
-    """Structural problem-group key invariant to minor phrasing differences."""
-    pts = {k: [str(v.x), str(v.y), str(v.z)] for k, v in sorted(frame.points.items())}
-    pend = [
-        {
-            "op": p.operator_id,
-            "out": p.output_label,
-            "in": p.input_refs,
-            "params": p.params,
-        }
-        for p in frame.pending_constructions
-    ]
-    gks = [{"gk": g.goal_kind, "ops": g.operands, "u": g.length_unit} for g in goal_specs]
-    digest = canonical_sha256(
-        {
-            "metric": frame.chart_metric_strs,
-            "pts": pts,
-            "pending": pend,
-            "goals": gks,
-        }
-    )[:20]
-    return f"vacl_grp:{digest}"
+    """One key for a figure and its question, whatever the points are called, the unit, or the size of the figure."""
+    points, pending = frame.points, frame.pending_constructions
+    marks: dict[Any, list[list[str]]] = {label: [] for label in (*points, *(c.output_label for c in pending))}
+    rest: list[list[str]] = []
+
+    def mark(value: Any, where: list[str]) -> None:
+        """Note on each point what the question and the constructions of the problem use it for."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                mark(item, [*where, str(key)])
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                mark(item, where)
+        else:
+            names = re.findall(r"[A-Za-z]\d*'*", value) if isinstance(value, str) and value not in marks else [value]
+            if names and all(name in marks for name in names):
+                for name in names:
+                    marks[name].append(where)
+            else:
+                rest.append([*where, str(value)])
+
+    for goal in goal_specs:
+        mark(goal.operands, [goal.goal_kind])
+    for made in reversed(pending):
+        mark([made.input_refs, made.params], [made.operator_id, canonical_sha256(sorted(marks[made.output_label]))])
+    span = {(p, q): frame.chart_metric.dot(b - a, b - a) for p, a in points.items() for q, b in points.items()}
+    largest = max(span.values(), default=0) or 1
+    role = {p: canonical_sha256(sorted(marks[p])) for p in points}
+    for _ in range(2):  # a point is known by its own use and by its distances to the others and their use
+        role = {p: canonical_sha256([role[p], sorted([str(span[p, q] / largest), role[q]] for q in points)]) for p in points}
+    return f"vacl_grp:{canonical_sha256([sorted(role.values()), sorted(rest)])[:20]}"
 
 
 def build_edit_context_from_plan_result(
@@ -468,6 +479,13 @@ def _classify_refusal(code: str, detail: str, *, student_proposal: StudentPropos
     return "VERIFICATION_INCONCLUSIVE", "KERNEL_VERIFIER"
 
 
+def _adds_construction(edit_res: dict[str, Any], after_scene: dict[str, Any]) -> bool:
+    """Did the teacher put a point, a plane or a segment into the step that it did not have?"""
+    created = set((edit_res.get("dependency_summary") or {}).get("created_ids") or ())
+    return any(o.get("id") in created and o.get("type") in ("point3", "plane3", "segment3") and o.get("notation")
+               for o in after_scene.get("objects") or ())
+
+
 def _is_phrasing_only_edit(
     before_scene: dict[str, Any],
     after_scene: dict[str, Any],
@@ -478,7 +496,7 @@ def _is_phrasing_only_edit(
     edited_instruction: str = "",
 ) -> bool:
     """True when rebuild preserves exact geometry and keeps identical target types and geometric dependency inputs (wording-only)."""
-    if diff_changed:
+    if diff_changed or _adds_construction(edit_res, after_scene):
         return False
     if edit_res.get("mode") == "NO_OP_EQUIVALENT":
         return True
@@ -549,7 +567,6 @@ def apply_verified_b7b_step_edit(
     protected_evaluation_match: str | None = None,
     simulate_resource_limit: bool = False,
     simulate_inconclusive: bool = False,
-    method_cost_comparison: str | None = None,  # None | "strict_better" | "equivalent" | "non_preferred"
     auth_context: TrustedActorContext | dict[str, Any] | None = None,
     require_auth_context: bool = False,
 ) -> VerifiedFeedbackOutcome:
@@ -860,6 +877,21 @@ def apply_verified_b7b_step_edit(
             excl_reason=info.reason_code,
         )
 
+    # A report that the step is not needed changes nothing in the scene; whether the goal can do without it is checked
+    # when samples are extracted.
+    if SE.is_step_deletion_request(edited_instruction):
+        return _finalize(
+            classification="REDUNDANT_STEP_REPORT",
+            attribution="MODEL2",
+            premises_ok=True, goal_ok=True, op_ok=True, l0_l4_ok=True,
+            deps_ok=True, downstream_ok=True, method_equiv=False, student_safe=True,
+            diag_code="REDUNDANT_STEP_REPORT",
+            diag_detail="The teacher reports this step as not needed.",
+            eligible=effective_perm, elig_status="ELIGIBLE" if effective_perm else "INELIGIBLE",
+            elig_reasons=("teacher_reports_a_redundant_step",),
+            excl_reason=None if effective_perm else ("PII_DETECTED" if has_pii else "TRAINING_PERMISSION_DENIED"),
+        )
+
     # Gate 1: Execute deterministic Step Editor rebuild on authoritative server Scene3D
     try:
         parsed_intent = SE.parse_vietnamese_construction_step(edited_instruction)
@@ -877,11 +909,10 @@ def apply_verified_b7b_step_edit(
             excl_reason=exc.error_code,
         )
 
-    proposed_clause = parsed_intent.clauses[-1].to_dict() if parsed_intent.clauses else {}
     proposed_act = {
         "normalized_text": parsed_intent.normalized_text,
         "registry_operations": list(parsed_intent.registry_operations),
-        "clause": proposed_clause,
+        "clauses": [c.to_dict() for c in parsed_intent.clauses],
         "actor_role": actor_role.strip().lower(),
     }
 
@@ -960,6 +991,9 @@ def apply_verified_b7b_step_edit(
 
     # Separate exploration (premise/goal mutation) from corrective learning on original problem!
     equiv_info = edit_res.get("equivalence_info") or {}
+    if equiv_info.get("geometrically_equivalent") is False and not equiv_info.get("alternative_auxiliary_ids"):
+        # An equal answer does not make it the same problem: something later steps or the goal rely on has moved.
+        goal_ok = False
     raw_diff = edit_res.get("before_after_diff") or {}
     diff_changed = bool(raw_diff.get("changed")) and not (
         bool(equiv_info.get("primary_equivalent"))
@@ -1018,18 +1052,13 @@ def apply_verified_b7b_step_edit(
             proposed_act=proposed_act,
         )
 
-    # Determine correction vs equivalent alternative vs phrasing-only vs valid non-preferred
-    if method_cost_comparison == "non_preferred":
-        cls = "VERIFIED_VALID_NON_PREFERRED"
-        attr = "MODEL2"
-        meth_equiv = False
-        diag_code = "VALID_HIGHER_COST_ALTERNATIVE"
-    elif method_cost_comparison == "strict_better" or (method_cost_comparison is None and diff_changed):
+    # Determine correction (another object, or a step that was missing) vs equivalent alternative vs phrasing-only
+    if diff_changed or _adds_construction(edit_res, after_scene):
         cls = "VERIFIED_CORRECTION"
         attr = "MODEL2"
         meth_equiv = False
         diag_code = "VERIFIED_CORRECTIVE_EDIT"
-    elif phrasing_only and method_cost_comparison is None:
+    elif phrasing_only:
         return _finalize(
             classification="VERIFIED_EQUIVALENT_ALTERNATIVE",
             attribution="PRESENTATION",
@@ -1057,12 +1086,12 @@ def apply_verified_b7b_step_edit(
         )
     else:
         cls = "VERIFIED_EQUIVALENT_ALTERNATIVE"
-        attr = "PRESENTATION" if phrasing_only else "MODEL2"
+        attr = "MODEL2"
         meth_equiv = True
         diag_code = "EQUIVALENT_CONSTRUCTION_METHOD"
 
-    elig_auto = bool(val_ok and student_safe and cls in ("VERIFIED_CORRECTION", "VERIFIED_EQUIVALENT_ALTERNATIVE", "VERIFIED_VALID_NON_PREFERRED"))
-    pref_elig_auto = bool(val_ok and student_safe and cls in ("VERIFIED_CORRECTION", "VERIFIED_VALID_NON_PREFERRED"))
+    elig_auto = bool(val_ok and student_safe and cls in ("VERIFIED_CORRECTION", "VERIFIED_EQUIVALENT_ALTERNATIVE"))
+    pref_elig_auto = bool(val_ok and student_safe and cls == "VERIFIED_CORRECTION")
     return _finalize(
         classification=cls,
         attribution=attr,

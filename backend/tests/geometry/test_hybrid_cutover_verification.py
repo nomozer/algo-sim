@@ -264,7 +264,7 @@ def test_default_analyze_route_call_graph_and_retired_legacy_absence(monkeypatch
 
 def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """Covers all 11 `POST /api/analyze` scenarios (`§V.B`), two-way cache isolation, and `off` rejection (`§VI`)."""
-    from tests.geometry.test_final_backend_product_completion import _c26_row
+    from tests.geometry.test_solid_families_end_to_end import _c26_row
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)

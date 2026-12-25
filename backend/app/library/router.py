@@ -16,7 +16,7 @@ from app.accounts.router import (
     _client_ip,
     _consume_auth_rate_limit,
     enforce_not_in_maintenance,
-    get_caller,
+    depends_caller,
 )
 
 from .service import (
@@ -82,7 +82,7 @@ def api_list_saved_simulations(
     limit: int = Query(default=100, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     q: str | None = Query(default=None, max_length=120),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """List saved simulations belonging strictly to the authenticated caller."""
     user = caller.require_user()
@@ -103,7 +103,7 @@ def api_list_saved_simulations(
 def api_get_saved_status(
     source_kind: str = Query(..., alias="sourceKind", min_length=1, max_length=24),
     source_ref: str = Query(..., alias="sourceRef", min_length=1, max_length=128),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Check whether the given simulation source is saved in caller's Personal Library."""
     user = caller.require_user()
@@ -128,7 +128,7 @@ async def _read_save_body(request: Request) -> bytes:
 def api_save_simulation(
     request: Request,
     raw_bytes: bytes = Depends(_read_save_body),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Save a public sample, owned history simulation, or active shared simulation into Personal Library."""
     user = caller.require_user()
@@ -183,7 +183,7 @@ def api_save_simulation(
 
 
 @router.get("/saved/{saved_id}/open")
-def api_open_saved_simulation(saved_id: int, caller: Caller = Depends(get_caller)):
+def api_open_saved_simulation(saved_id: int, caller: Caller = depends_caller()):
     """Open or resolve a saved simulation while re-verifying ownership & share revocation."""
     user = caller.require_user()
     from app.ai.response_projection import resolve_audience_for_user
@@ -201,7 +201,7 @@ def api_delete_saved_by_source(
     request: Request,
     source_kind: str = Query(..., alias="sourceKind", min_length=1, max_length=24),
     source_ref: str = Query(..., alias="sourceRef", min_length=1, max_length=128),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Unsave a simulation identified by `(sourceKind, sourceRef)`."""
     user = caller.require_user()
@@ -221,7 +221,7 @@ def api_delete_saved_by_source(
 
 @router.delete("/saved/{saved_id}")
 def api_delete_saved_simulation(
-    saved_id: int, request: Request, caller: Caller = Depends(get_caller)
+    saved_id: int, request: Request, caller: Caller = depends_caller()
 ):
     """Unsave a saved simulation by its ID."""
     user = caller.require_user()
@@ -238,7 +238,7 @@ def api_delete_saved_simulation(
 def api_get_saved_illustrations_batch(
     request: Request,
     raw_bytes: bytes = Depends(_read_save_body),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Fetch bounded Scene3D payloads for a batch of owned Personal Library cards."""
     user = caller.require_user()

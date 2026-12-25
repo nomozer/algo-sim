@@ -13,8 +13,7 @@ import {
   resolveLocationRoute,
 } from "./AxoErrorExperience";
 import { ErrorBoundary } from "./ErrorBoundary";
-import { describeComposerError } from "./ProblemInput";
-import { SessionCard } from "./SessionCard";
+import { describeComposerError, describeHomeRefusal } from "./ProblemInput";
 import { SimulationWorkspace } from "./SimulationWorkspace";
 
 registerAllSimulations();
@@ -331,29 +330,106 @@ describe("AXO Error Experience & Unbreakable Escape Navigation (§7–§8)", () 
       })?.title,
     ).toBe("Máy chủ trả về lỗi khi phân tích");
 
-    // 7D: SessionCard không crash HomeView/HistoryView khi localStorage chứa bản ghi hình học có scene3d hỏng
-    const brokenEntry = {
-      id: "broken-hist-1",
-      title: "Bản ghi 3D lỗi cấu trúc",
-      originalInput: "Cho hình chóp...",
-      domain: "geometry",
-      createdAt: "2026-11-01T10:00:00Z",
-      envelope: {
-        domain: "geometry",
-        title: "Bản ghi 3D lỗi cấu trúc",
-        scene3d: {
-          free_objects: ["A"],
-          objects: [{ id: "A", type: "point3", xyz: "not_a_tuple_crash" }],
-          events: [{ step_index: 0, action: "INIT" }],
-        },
-      },
-    };
-    const cardHtml = renderToString(
-      <SessionCard
-        item={brokenEntry as unknown as Parameters<typeof SessionCard>[0]["item"]}
-        onOpen={() => {}}
+  });
+
+  it("8. Hoàn thiện 8 tình huống lỗi §5: không trùng tiêu đề/nội dung, không gọi đại số là môn học khác, phân biệt thiếu dữ kiện tính đáp số vs dựng hình, che vết kỹ thuật & giữ nguyên ngữ cảnh", () => {
+    // 8A: AxoErrorExperience không lặp nguyên văn title vào detail
+    const dupCardHtml = renderToString(
+      <AxoErrorExperience
+        kind="network_failure"
+        title="Không thể kết nối tới máy chủ"
+        detail="Không thể kết nối tới máy chủ"
+        onGoHome={() => {}}
       />,
+    ).replace(/<!--.*?-->/g, "");
+    const titleMatches = dupCardHtml.match(/Không thể kết nối tới máy chủ/g) ?? [];
+    expect(titleMatches.length).toBe(1);
+
+    // 8B: Không lộ stack trace, đường dẫn máy chủ hay HTTP code thô qua describeComposerError
+    const leakyServerErr = describeComposerError(
+      'Traceback (most recent call last):\n  File "D:\\Documents\\projects\\algo-sim\\backend\\app\\main.py", line 42\nRuntimeError: secret_token=abc',
+      null,
+      {
+        kind: "http",
+        code: "HTTP_ERROR",
+        status: 500,
+        message:
+          'Traceback (most recent call last):\n  File "D:\\Documents\\projects\\algo-sim\\backend\\app\\main.py", line 42',
+      },
     );
-    expect(cardHtml).toContain("Bản ghi 3D lỗi cấu trúc");
+    expect(leakyServerErr?.description).not.toMatch(/Traceback|D:\\|backend\\app|main\.py|secret_token/i);
+    expect(leakyServerErr?.title).not.toBe(leakyServerErr?.description);
+
+    // 8C: Out-of-scope (ví dụ phương trình bậc hai) không bao giờ gọi là "môn học khác"
+    const oosRefusal = describeHomeRefusal({
+      status: "unsupported",
+      reason: "out_of_scope",
+      learner_reason:
+        "Nội dung này nằm ngoài phạm vi hình học không gian 3D mà Axo hỗ trợ mô phỏng.",
+      failure_category: "out_of_scope",
+      error_code: "OUT_OF_SCOPE",
+    } as any);
+    expect(oosRefusal.title).not.toMatch(/môn học khác/i);
+    expect(oosRefusal.body).not.toMatch(/môn học khác/i);
+    expect(oosRefusal.body).toMatch(/hình học không gian 3D/i);
+
+    // 8D: Thiếu dữ kiện — phân biệt rõ thiếu số đo để TÍNH KẾT QUẢ vs thiếu dữ kiện để DỰNG HÌNH
+    const missingNumeric = describeHomeRefusal({
+      status: "unsupported",
+      reason: "underdetermined",
+      failure_category: "insufficient_specification",
+      refusal_cause: "SOURCE",
+      learner_reason:
+        "Đề bài thiếu chiều cao hoặc độ dài cạnh bên từ đỉnh S nên chưa đủ số đo để tính kết quả số. Bạn có thể bổ sung số đo này rồi gửi lại.",
+      clarification: {
+        schema: "route-d-clarification/1",
+        kind: "missing_data",
+        nlu_class: "MISSING_DATA",
+        question:
+          "Đề bài thiếu chiều cao hoặc độ dài cạnh bên từ đỉnh S nên chưa đủ số đo để tính kết quả số. Bạn có thể bổ sung số đo này rồi gửi lại.",
+      },
+    } as any);
+    expect(missingNumeric.title).toBe("Đề bài thiếu số đo để tính kết quả");
+    expect(missingNumeric.body).toContain("từ đỉnh S");
+    expect(missingNumeric.hint).toBe("");
+
+    const missingSim = describeHomeRefusal({
+      status: "unsupported",
+      reason: "underdetermined",
+      failure_category: "insufficient_specification",
+      refusal_cause: "SOURCE",
+      learner_reason:
+        "Đề bài thiếu độ dài cạnh đáy nên chưa đủ dữ kiện để dựng hình 3D xác định.",
+      clarification: {
+        schema: "route-d-clarification/1",
+        kind: "missing_data",
+        nlu_class: "MISSING_DATA",
+        question:
+          "Đề bài thiếu độ dài cạnh đáy nên chưa đủ dữ kiện để dựng hình 3D xác định.",
+      },
+    } as any);
+    expect(missingSim.title).toBe("Đề bài cần thêm dữ kiện để dựng hình");
+    expect(missingSim.body).toContain("cạnh đáy");
+
+    // 8E: loadUnsupported không tạo mô phỏng rỗng hay mục lịch sử thừa và lưu learner_reason thay vì raw technical reason
+    const historyLenBefore = useAppStore.getState().history.length;
+    useAppStore.getState().loadUnsupported(
+      {
+        status: "unsupported",
+        reason: "internal_code:UNGROUNDED_VALUE:SA=-2",
+        learner_reason: "Số đo độ dài trong đề phải là số dương lớn hơn 0.",
+        failure_category: "geometry_generation_failed",
+        refusal_cause: "SOURCE",
+      },
+      "attempt-neg-len",
+      "Cho hình chóp S.ABC có SA = -2.",
+    );
+    expect(useAppStore.getState().active).toBeNull();
+    expect(useAppStore.getState().history).toHaveLength(historyLenBefore);
+    const procRecord = useAppStore.getState().problemProcessingRecords["attempt-neg-len"];
+    expect(procRecord?.reasonMessage).toBe(
+      "Số đo độ dài trong đề phải là số dương lớn hơn 0.",
+    );
+    expect(procRecord?.reasonMessage).not.toContain("UNGROUNDED_VALUE");
   });
 });

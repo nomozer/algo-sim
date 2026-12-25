@@ -15,7 +15,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
 import collections
 import copy
@@ -68,10 +68,10 @@ import train_and_ablate_multistep_policy as TR  # noqa: E402
 assert str(Path(P.__file__).resolve()).startswith(str(REPO_ROOT)), f"Wrong worktree import: {P.__file__}"
 
 RUN_DIR = resolve_script_out_dir(f"advanced-geometric-construction-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-TMP_ROOT = Path(r"D:\tmp\axo-session2-advanced-construction")
+TMP_ROOT = model2_experiment_dir("advanced-construction")
 CKPT_DIR = TMP_ROOT / "checkpoints"
 DS_OUT = TMP_ROOT / "datasets/agci_train_dev_v4_counterfactual.json"
-MS_DEV_CF_PATH = Path(r"D:\tmp\axo-session2-ms-intel\datasets\ms_dev_counterfactual.json")
+MS_DEV_CF_PATH = model2_experiment_dir("ms-intel") / "datasets/ms_dev_counterfactual.json"
 
 
 def _mine_cands_with_prereq(cur: Any, fr: Any, goals: tuple[GoalSpec, ...]) -> tuple[list[GoalSpec], list[dict[str, Any]]]:

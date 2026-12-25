@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Post-Fix M5 Evaluation: 138 Cases + Independent Oracle + Pedagogical/UI Closure + Regression Suites.
 
-Runs strictly offline (`ALLOW_LIVE_AI=0`, `AXO_MODEL2_ADVISOR_MODE=off`, 0 ports) without mutating
-product code, Session 1 locked files, policy_artifacts, or the read-only baseline directory in D:\tmp.
+Runs strictly offline (`ALLOW_LIVE_AI=0`, `MODEL2_ADVISOR_MODE=off`, 0 ports) without mutating
+product code, Session 1 locked files, policy_artifacts, or the read-only baseline directory.
 """
 from __future__ import annotations
 
@@ -22,23 +22,21 @@ from typing import Any
 sys.dont_write_bytecode = True
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 os.environ["ALLOW_LIVE_AI"] = "0"
-os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
-os.environ["AXO_CONSTRUCTION_EXECUTION"] = "inline"
+os.environ["MODEL2_ADVISOR_MODE"] = "off"
+os.environ["CONSTRUCTION_EXECUTION"] = "inline"
 
 TOOLS_DIR = Path(__file__).resolve().parent
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
-RUN_DIR = _FIXTURES_RUNS_DIR / "planning" / "dynamic-quality-closure"
 WORKTREE = Path(__file__).resolve().parents[6]
 BACKEND_DIR = WORKTREE / "backend"
 for _p in (str(BACKEND_DIR), str(BACKEND_DIR / "scripts" / "eval_tools")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import common_io as CIO  # noqa: E402
+from output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
-BASELINE_TMP_DIR = CIO.resolve_axo_tmp_root("axo-session2-step-quality-audit", repo_root=WORKTREE)
+BASELINE_TMP_DIR = model2_experiment_dir("step-quality-audit")
 CORPUS_42_PATH = BASELINE_TMP_DIR / "corpus" / "additional_42_cases.json"
-WAVE2_EVAL_PATH = Path(os.environ.get("AXO_WAVE2_EVAL_PATH") or "")
+WAVE2_EVAL_PATH = Path(os.environ.get("WAVE2_EVAL_PATH") or "")
 wave2_eval: Any = None
 if WAVE2_EVAL_PATH.is_file():
     spec_w2 = importlib.util.spec_from_file_location("wave2_eval_m5", str(WAVE2_EVAL_PATH))
@@ -745,12 +743,12 @@ def main() -> None:
     b1b_reused = exp_b_results["EXP-B1b_dihedral_BC_midpoint_M"]["reused"]
     circ_sd_reused = exp_b_results["EXP-B1_circumsphere_SD_midpoint_M"]["reused"]
 
-    # Read-only baseline metrics from D:\tmp for exact Before/After comparison
+    # Read-only baseline metrics for exact Before/After comparison
     base_prod = json.loads((BASELINE_TMP_DIR / "PRODUCT_ROUTE_BOUNDARY_AUDIT.json").read_text(encoding="utf-8"))
     base_ped = json.loads((BASELINE_TMP_DIR / "PEDAGOGICAL_QUALITY_SCORECARD.json").read_text(encoding="utf-8"))
     base_math = json.loads((BASELINE_TMP_DIR / "MATHEMATICAL_STEP_CORRECTNESS.json").read_text(encoding="utf-8"))
     auth_inv = json.loads(
-        (WORKTREE / "docs" / "evaluation" / "geometry" / "runs" / "session2-final-evidence-reconciliation" / "AUTHORITATIVE_OPERATOR_INVENTORY.json").read_text(encoding="utf-8")
+        (resolve_script_out_dir("session2-final-evidence-reconciliation") / "AUTHORITATIVE_OPERATOR_INVENTORY.json").read_text(encoding="utf-8")
     )
 
     pos_rows = [r for r in rows if not r["expect_negative"]]
@@ -767,7 +765,7 @@ def main() -> None:
         "schema_version": "dynamic-construction-correctness-closure/1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "allow_live_ai": os.environ["ALLOW_LIVE_AI"],
-        "advisor_mode": os.environ["AXO_MODEL2_ADVISOR_MODE"],
+        "advisor_mode": os.environ["MODEL2_ADVISOR_MODE"],
         "corpus_counts": {"total": len(rows), "hist_96": 96, "new_42": 42, "positive": len(pos_rows), "negative": len(neg_rows)},
         "before_baseline_read_only": {
             "source_dir": str(BASELINE_TMP_DIR),
@@ -862,8 +860,10 @@ def main() -> None:
         "circumsphere_sd_priority_ok": circ_sd_reused,
     }
 
-    (RUN_DIR / "CONSTRUCTION_CORRECTNESS_CLOSURE.json").write_text(json.dumps(closure, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (RUN_DIR / "GEOMETRY_REGRESSION_ACCEPTANCE.json").write_text(json.dumps(regression, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out_dir = resolve_script_out_dir("dynamic-quality-closure")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "CONSTRUCTION_CORRECTNESS_CLOSURE.json").write_text(json.dumps(closure, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out_dir / "GEOMETRY_REGRESSION_ACCEPTANCE.json").write_text(json.dumps(regression, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print(json.dumps({
         "pos_solved": f"{len(solved_pos)}/{len(pos_rows)}",

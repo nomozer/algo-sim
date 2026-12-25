@@ -2591,11 +2591,48 @@ AUXILIARY_RULES = {DINH_NGHIA_DIEM: ("midpoint", "orthogonal_projection_line", "
                    MAT_VUONG_DUONG: ("orthogonal_projection_line", "translate_point", "section"),
                    DINH_CAT_CANH: ("intersect_line_plane", "pyramid"),
                    MAT_RANG_BUOC: ("orthogonal_projection", "translate_point", "section")}
+_POLY_CENTER_NOUN = (
+    r"hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|"
+    r"tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|hình\s+thang(?:\s+(?:vuông|cân))?"
+)
+_POLY_CENTER_OBJ = (
+    rf"(?:(?:{_POLY_CENTER_NOUN}|mặt\s+đáy|đáy|mặt\s+phẳng|mp)(?:\s+\(?{_NHAN}\)?)?"
+    rf"(?:\s+(?:là\s+)?(?:một\s+)?(?:{_POLY_CENTER_NOUN})(?:\s+\(?{_NHAN}\)?)?)?"
+    rf"|\(?{_NHAN}\)?)"
+)
+
+
+def _diem_goi_ten(ten: str = "p") -> str:
+    """A point named by its label, or defined in place: "O", "điểm O", "trung điểm M của SC", "tâm O của đáy". The words
+    of a definition only count together with `_diem_goi_ten_khop`."""
+    return (rf"(?:(?:điểm|đỉnh)\s+|(?P<{ten}_dn>trung\s+điểm|trọng\s+tâm|tâm(?:\s+đối\s+xứng)?)\s+)?"
+            rf"(?<![\w'.])(?P<{ten}>{_L1})(?![\w'])"
+            rf"(?({ten}_dn)\s+của\s+(?P<{ten}_vat>(?:cạnh|đoạn(?:\s+thẳng)?)\s+{_L1}{{2}}|{_POLY_CENTER_OBJ}|{_L1}{{2}})(?![\w']))")
+
+
+def _diem_goi_ten_khop(m: re.Match, ten: str = "p") -> bool:
+    """The definition written in place is exactly the one a call of this run built the point with."""
+    if m.groupdict().get(f"{ten}_dn") is None:
+        return True
+    calls, cum = _GOI_NGUON.get(), m.string[m.start(f"{ten}_dn"):m.end(f"{ten}_vat")]
+    ve = {frozenset(g) for g in (re.findall(_L1, m[f"{ten}_vat"]),) if g}
+    for c in calls:
+        if c.fn not in ("midpoint", "centroid") or c.args.point != m[ten]:
+            continue
+        if m[f"{ten}_dn"].lower().startswith("tâm"):
+            if _tam_da_giac_dung_nguon(c, _DE_NGUON.get(), calls, quote_override=cum):
+                return True
+        elif (c.fn == "midpoint") == m[f"{ten}_dn"].lower().startswith("trung"):
+            if frozenset(c.args.segment if c.fn == "midpoint" else c.args.polygon) in ve:
+                return True
+    return False
+
+
 #: "khoảng cách từ S đến (đường thẳng) BD": điểm và đường gắn vai trong CÙNG một cụm; cách nói khác ⇒ từ chối, không đoán.
 _KHOANG_CACH_DIEM_DUONG = re.compile(
     r"(?:"
-    + _KC + r"\s+từ\s+(?:điểm\s+)?([A-Z][0-9]*'?)\s+(?:đến|tới)\s+(?:(?:đường thẳng|đt)\s+)?([A-Z][0-9]*'?)([A-Z][0-9]*'?)"
-    + r"|(?:(?:" + _KC + r")\s+)?(?-i:d)\s*\(\s*([A-Z][0-9]*'?)\s*[,;]\s*(?:(?:đường thẳng|đt)\s+)?([A-Z][0-9]*'?)([A-Z][0-9]*'?)\s*\)"
+    + _KC + r"\s+từ\s+" + _diem_goi_ten() + r"\s+(?:đến|tới)\s+(?:(?:đường thẳng|đt)\s+)?(?P<x>[A-Z][0-9]*'?)(?P<y>[A-Z][0-9]*'?)"
+    + r"|(?:(?:" + _KC + r")\s+)?(?-i:d)\s*\(\s*(?P<p2>[A-Z][0-9]*'?)\s*[,;]\s*(?:(?:đường thẳng|đt)\s+)?(?P<x2>[A-Z][0-9]*'?)(?P<y2>[A-Z][0-9]*'?)\s*\)"
     + r")(?![\w'])",
     re.IGNORECASE)
 #: Câu hỏi khoảng cách điểm–đường: không gán giá trị ngay sau đường thẳng ("bằng 4", "không bằng 3", "khác 3"; "bằng bao nhiêu" vẫn là câu hỏi).
@@ -2678,7 +2715,7 @@ def _kiem_phu(phu: tuple[dict, ...], calls: tuple[LoiGoi, ...], de: str, nhan: s
             # Đề là thẩm quyền, quote chỉ định vị: cụm và mọi bổ ngữ quanh nó đọc trên đề GỐC (quote khác khoảng trắng hay bỏ
             # bổ ngữ không che được "bình phương / hai lần …"), theo cùng văn phạm đóng của câu hỏi thường (`_hoi_dung_cum`).
             for m in _KHOANG_CACH_DIEM_DUONG.finditer(de):
-                if vt[0] <= m.start() and m.end() <= vt[1] and m[1] == p and [m[2], m[3]] in (dt, dt[::-1]):
+                if vt[0] <= m.start() and m.end() <= vt[1] and m["p"] == p and [m["x"], m["y"]] in (dt, dt[::-1]) and _diem_goi_ten_khop(m):
                     vai.append(_vai_tro_tai(de, m.start()))
                     # The rest of the sentence (before the governing verb) is read by the question-context gate.
                     hoi_that.append(_hoi_dung_cum(de, m.start(), m.end()) and not _GAN_GIA_TRI.match(de[m.end():]))
@@ -3631,7 +3668,8 @@ def _kiem_result_binding(phu, calls, de, nhan, don_vi_de: set[str] = frozenset()
                 if span is None:
                     raise TuChoi('QUOTE_NOT_IN_SOURCE','quote mục tiêu không có trong đề',(ask.id,))
                 matches=[m for m in _KHOANG_CACH_DIEM_DUONG.finditer(de) if span[0]<=m.start() and m.end()<=span[1]
-                         and (m[1] or m[4])==p and [m[2] or m[5],m[3] or m[6]] in (line,line[::-1])]
+                         and (m["p"] or m["p2"])==p and [m["x"] or m["x2"],m["y"] or m["y2"]] in (line,line[::-1])
+                         and _diem_goi_ten_khop(m)]
                 if not matches:
                     raise TuChoi('SOURCE_OBJECT_MISMATCH','mục tiêu điểm/đường không khớp',(ask.id,))
                 for m in matches:
@@ -3793,7 +3831,7 @@ def _cum_hoi(c: LoiGoi, de: str, dau: int, cuoi: int, calls: tuple[LoiGoi, ...])
     khoảng cách từ S đến (ABCD); "thể tích khối chóp M.ABCD" không phải của khối S.ABCD. (đầu, cuối) trong `de`."""
     khoi = _khoi_cua_loi_goi(calls)
     return [(m.start(), m.end()) for mau, buoc in _CUM_HOI.get(c.fn, ())
-            for m in mau.finditer(de, dau, cuoi) if buoc(m, c.args, khoi)]
+            for m in mau.finditer(de, dau, cuoi) if buoc(m, c.args, khoi) and _diem_goi_ten_khop(m)]
 
 
 _SO_DO_PREFIX_RE = re.compile(r"số\s+đo\b", re.IGNORECASE)
@@ -6095,7 +6133,7 @@ _CUM_HOI = {
     "ask_length": [
         (_cum(rf"(?:độ dài(?:\s+của)?\s+)?{_doan_cum('s')}"), lambda m, a, k: set(_doan_nhan(m, "s")) == set(a.segment))],
     "ask_distance_point_plane": [
-        (_cum(rf"{_KC}\s+(?:từ\s+)?(?:(?:điểm|đỉnh)\s+)?(?<![\w'.])(?P<p>{_P1})(?![\w'])\s+(?:đến|tới)\s+{_mat_cum('m')}"),
+        (_cum(rf"{_KC}\s+(?:từ\s+)?{_diem_goi_ten()}\s+(?:đến|tới)\s+{_mat_cum('m')}"),
          lambda m, a, k: m["p"] == a.point and _cung_mat(_mat_cua(m, "m", k), a.plane)),
         (_cum(rf"(?:{_KC}\s+)?(?-i:d)\s*\(\s*(?P<dp>{_P1})\s*[,;]\s*{_mat_cum('dm')}\s*\)"),
          lambda m, a, k: m["dp"] == a.point and _cung_mat(_mat_cua(m, "dm", k), a.plane)),
@@ -8848,17 +8886,6 @@ def _dinh_nghia_diem_dung_nguon(c: LoiGoi, q: str, de: str) -> bool:
         if m[1] == a.point and len(objs) == 1 and len(objs[0]) == len(obj) and set(objs[0]) == set(obj):
             return True
     return False
-
-
-_POLY_CENTER_NOUN = (
-    r"hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác(?:\s+đều)?|"
-    r"tứ\s+giác\s+đều|lục\s+giác\s+đều|đa\s+giác\s+đều|hình\s+thang(?:\s+(?:vuông|cân))?"
-)
-_POLY_CENTER_OBJ = (
-    rf"(?:(?:{_POLY_CENTER_NOUN}|mặt\s+đáy|đáy|mặt\s+phẳng|mp)(?:\s+\(?{_NHAN}\)?)?"
-    rf"(?:\s+(?:là\s+)?(?:một\s+)?(?:{_POLY_CENTER_NOUN})(?:\s+\(?{_NHAN}\)?)?)?"
-    rf"|\(?{_NHAN}\)?)"
-)
 
 
 def _tam_da_giac_dung_nguon(

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { loadSignal } from "./state/load-signal";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   AxoErrorExperience,
@@ -140,6 +141,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         method: "GET",
+        signal: loadSignal(), // a server that never answers must not hold back what waits for the session
       });
       if (seq !== authReconcileSeq) return;
       if (res.status === 401 || res.status === 403) {
@@ -152,7 +154,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
             trialsLeft: null,
           },
           resolved: true,
-          authGate: null,
+          unreachable: false,
           lastVerificationStatus: null,
           error: null,
         });
@@ -167,7 +169,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
       }
       if (!res.ok) {
         if (!useAuthStore.getState().resolved) {
-          useAuthStore.setState({ resolved: true });
+          useAuthStore.setState({ resolved: true, unreachable: true });
         }
         return;
       }
@@ -178,7 +180,7 @@ export async function reconcileAuthSession(force = false): Promise<void> {
       if (seq !== authReconcileSeq) return;
       if (!body || typeof body !== "object") {
         if (!useAuthStore.getState().resolved) {
-          useAuthStore.setState({ resolved: true });
+          useAuthStore.setState({ resolved: true, unreachable: true });
         }
         return;
       }
@@ -195,11 +197,12 @@ export async function reconcileAuthSession(force = false): Promise<void> {
               }
             : (body.entitlement ?? prev.entitlement),
         resolved: true,
+        unreachable: false,
         ...(nextUser === null ? { lastVerificationStatus: null } : {}),
       }));
     } catch {
       if (seq === authReconcileSeq && !useAuthStore.getState().resolved) {
-        useAuthStore.setState({ resolved: true });
+        useAuthStore.setState({ resolved: true, unreachable: true });
       }
     } finally {
       settled = true;
@@ -891,7 +894,6 @@ export default function App() {
       canonicalizeLandingLocation(currentPath);
       return;
     }
-    if (currentPath === targetPath && !sameWorkspaceTabRoute) return;
     const historyState = {
       axoView: view,
       axoTabId: resolvedAxoTabId,
@@ -900,6 +902,14 @@ export default function App() {
       historyId: isDraftActive ? null : activeHistoryId,
     };
     try {
+      if (currentPath === targetPath && !sameWorkspaceTabRoute) {
+        // Bài tải theo nhu cầu đổi địa chỉ TRƯỚC, đổi tab SAU: mục lịch sử còn giữ id tab cũ, và F5 tin
+        // id ấy hơn địa chỉ. Sửa tại chỗ — không thêm mục, không đụng địa chỉ.
+        if (view === "workspace" && activeTabId && prevHistoryState?.axoTabId !== activeTabId) {
+          window.history.replaceState(historyState, "");
+        }
+        return;
+      }
       if (navHistoryMode === "replace" && typeof window.history?.replaceState === "function") {
         window.history.replaceState(historyState, "", targetPath);
       } else {
@@ -1431,7 +1441,7 @@ export default function App() {
         {/* ─── LƯỚI CHẶN TRONG: giữ ĐIỀU HƯỚNG khi nội dung vỡ ──────────────
             Năm miền hỏng — HOME, WORKSPACE, SCENE3D, INSPECTOR, PLAYBACK —
             đều dựng bên trong `<main>`, nên MỘT lưới ở đây phủ cả năm. Đặt
-            hẹp hơn không giữ thêm được gì: với bài hình học, `Scene3DExplorer`
+            hẹp hơn không giữ thêm được gì: với bài hình học, `AxoWorkspaceV62`
             CHÍNH LÀ cả bề mặt workspace (đề bài truyền vào trong nó), nên bọc
             riêng khung 3D vẫn mất đề bài.
 
@@ -1557,7 +1567,7 @@ export default function App() {
  * LƯỚI CHẶN NGOÀI — lưới cuối, và nó cố ý nghèo nàn.
  *
  * Lưới trong (quanh `<main>`) phủ năm miền nội dung. Cái này phủ phần còn lại:
- * thanh trên (`TopNav`), `AuthGate`, `PracticeReporter` — những thứ mà nếu vỡ
+ * thanh trên (`TopNav`) — những thứ mà nếu vỡ
  * thì lưới trong không với tới, và người dùng lại nhìn trang trắng.
  *
  * Vì sao KHÔNG gộp làm một: hai lưới trả lời hai câu khác nhau. Lưới trong nói

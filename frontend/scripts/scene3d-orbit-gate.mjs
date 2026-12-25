@@ -1,13 +1,8 @@
 /**
  * scene3d-orbit-gate.mjs — CỔNG QUAY: đủ 360°, sáu hướng, trục ổn định.
  *
- * ─── VÌ SAO KHÔNG DÙNG LẠI `scene3d-interaction-probe.mjs` ────────────────
- *
- * Probe đo **độ mượt và độ ổn định của trục** trong một cú kéo ngắn. Cổng này
- * hỏi câu khác hẳn: *người học có quay được hết hình không*. Câu ấy cần tư thế
- * camera TUYỆT ĐỐI (phương vị, góc cực), không chỉ cần biến thiên giữa hai
- * khung. Gộp hai câu vào một script thì mỗi lần sửa câu này lại làm số của câu
- * kia mất giá trị.
+ * Câu hỏi: *người học có quay được hết hình không*. Nó cần tư thế camera TUYỆT ĐỐI (phương vị, góc cực), không chỉ
+ * biến thiên giữa hai khung.
  *
  * ─── LẤY TƯ THẾ CAMERA MÀ KHÔNG ĐỤNG MÃ SẢN PHẨM ─────────────────────────
  *
@@ -45,6 +40,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync, readdirSy
 import { execFileSync } from "node:child_process";
 import { join, resolve, extname } from "node:path";
 import { BrowserSession, sleep } from "./browser-runner.mjs";
+import { scriptRunDir } from "./evidence.mjs";
 
 const CO = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, ds) => {
   if (x.startsWith("--")) a.push([x.slice(2), ds[i + 1]?.startsWith("--") ? true : ds[i + 1] ?? true]);
@@ -65,8 +61,7 @@ const FE = join(GOC, "frontend");
 const DIST = CO.dist ? resolve(String(CO.dist)) : join(FE, "dist");
 /** Đo bản dựng ngoài ⇒ `kiemDistMoi` vô nghĩa (nó so với `src/` của kho này). */
 const DIST_NGOAI = Boolean(CO.dist);
-/** v3 ghi vào `scene3d-orbit-gate/v3/` — kết quả v1 ở thư mục cha là lịch sử, không bị ghi đè. */
-const RA = resolve(CO.ra ?? join(FE, "tests", "fixtures", "probes", "scene3d-orbit-gate", "v3"));
+const RA = resolve(CO.ra ?? scriptRunDir("scene3d-orbit-gate"));
 const TAGS = (CO.ca ?? "p1,p6,p7").split(",");
 const TIEM = CO.tiem ? String(CO.tiem) : null;
 
@@ -484,7 +479,7 @@ export async function motCa(sess, fx) {
   const soBuoc = fx.expected_trace_event_count ?? 1;
   for (let i = 0; i < soBuoc + 4; i++) {
     const b = await sess.eval(
-      "(function(){var e=document.querySelector('.geo3d-buoc-so');return e?e.textContent:'';})()");
+      "(function(){var e=document.querySelector('#pa-counter');return e?e.textContent:'';})()");
     const m = /(\d+)\s*\/\s*(\d+)/.exec(b);
     if (m && m[1] === m[2]) break;
     await sess.eval("(function(){var b=document.querySelector('[aria-label=\"Bước sau\"]');"

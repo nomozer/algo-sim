@@ -28,7 +28,7 @@ def corpus(case_id, group='negative'):
 
 
 def proof_only():
-    """The committed derivation of `test_hybrid_safety_readiness.test_proof_only_request_without_certificate_refuses`."""
+    """The committed derivation of `test_object_binding_safety.test_proof_only_request_without_certificate_refuses`."""
     case = HOLD['H07_PROOF_GOAL_NOT_PREMISE_BUT_CHECKED']
     text = case['text']
     for fact in case['b_facts']:
@@ -228,7 +228,7 @@ _NOT_REFUSAL = {
     'CUBE_EDGE_EQUALITY', 'CUBE_FACE_DIAGONAL_TO_SIDE', 'CUBE_FACE_DIAGONAL_TO_EDGE', 'CUBE_HEIGHT_TO_EDGE', 'CUBE_SPACE_DIAGONAL_TO_EDGE', 'EXPLICIT_SIDE',
     'ZERO_DIVISOR', 'UNGROUNDED_SYMBOL', 'NON_POSITIVE_QUANTITY',
     # status/illustrative constants in route_d metadata (not refusal codes)
-    'AXO_SIMULATION_FIRST_MODE', 'GEOMETRIC_TARGET_CONSTRUCTED_AND_VERIFIED', 'GOAL_VISUALIZATION_READY',
+    'SIMULATION_FIRST_MODE', 'GEOMETRIC_TARGET_CONSTRUCTED_AND_VERIFIED', 'GOAL_VISUALIZATION_READY',
     'NOT_ANSWERED', 'SIMULATION_FIRST_ILLUSTRATIVE',
 }
 _ROUTE_D_SOURCES = ('app/simulation/geometry_functions/registry.py', 'app/simulation/geometry_functions/planner.py',

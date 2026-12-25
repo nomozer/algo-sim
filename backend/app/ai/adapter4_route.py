@@ -63,7 +63,7 @@ def run_typed_fact_next_v2_route(raw: Any) -> KetQuaTuyen:
         if r.status == "SERVED" and (sgc := _source_goal_completion(r, source)):
             r.details = {**(r.details or {}), "source_goal_completion": sgc}
         if r.status == "SERVED" and (isinstance(raw, dict) or getattr(raw, "schema_version", None) == "typed-fact-next/2"):
-            # Optional dynamic construction steps (AXO_DYNAMIC_CONSTRUCTION_MODE=experimental; default off ⇒ no-op) on the
+            # Optional dynamic construction steps (DYNAMIC_CONSTRUCTION_MODE=experimental; default off ⇒ no-op) on the
             # SAME verified facts (the validated model on the product path, a dict in tests); attached only when every
             # plan is exactly equivalent to this result. Hybrid stays the authority.
             from app.simulation.construction.integration import verified_construction_for_served_result
@@ -276,6 +276,7 @@ def build_adapter4_response(result: KetQuaTuyen, problem_text: str) -> dict[str,
             adapter=adapter,
             problem_text=problem_text,
             details=result.details if code == result.code else None,
+            engine_reason=result.reason if code == result.code else None,
         )
         return {"schema_version": ROUTE_D_SIMULATION_V4_SCHEMA_VERSION,
                 "envelope": {"status": "unsupported", "reason_code": code, "reason": kind.message,

@@ -190,7 +190,7 @@ def test_captured_run3_replay_serves_no_wrong_math_and_no_negative(monkeypatch: 
                                   ReplayExtractor({c06["problem_text"]: _normalize_transport_payload(row["raw_extraction"])}))
             assert obs_on["status"] != "SERVED" or (obs_on.get("answers") or {}) == {}
 
-    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    monkeypatch.setenv("SIMULATION_FIRST_MODE", "off")
     clear_local_geometry_parser_cache()
     wrong, served_negative, false_refusals = [], [], []
     for study, fn in {"K-1": "k1-live.jsonl", "S-2": "s2-live.jsonl", "R-1": "r1-live.jsonl"}.items():

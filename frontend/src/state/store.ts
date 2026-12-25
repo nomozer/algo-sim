@@ -56,7 +56,6 @@ import {
 import { clearLearnerRecoverySnapshot } from "./learner-recovery-snapshot";
 import { usePersonalLibraryStore } from "./library";
 import {
-  clearServerHistory,
   deleteServerHistoryItem,
   fetchServerHistoryWithStatus,
   HISTORY_SCHEMA_VERSION,
@@ -1424,7 +1423,6 @@ interface AppState {
     opts?: { readonly historyMode?: "push" | "replace" | "none" },
   ) => void;
   removeHistoryItem: (id: string) => void;
-  clearHistory: () => void;
 
   /** Tương tác người học → module.apply (what-if, toggle, tham số...). */
   dispatch: (action: SimAction) => void;
@@ -2122,6 +2120,7 @@ export const useAppStore = create<AppState>((set, get) => {
         }
       }
       historyStore.remove(canonicalId);
+      deletedDuringHistorySync.add(canonicalId);
 
       // Xóa khỏi lịch sử cá nhân KHÔNG xóa Personal Library và KHÔNG thu hồi liên kết chia sẻ.
       // Nếu bài toán đang mở ở bất kỳ tab nào trong Workspace, đóng tab đó để không trỏ tới mục vừa xóa.
@@ -3830,14 +3829,6 @@ export const useAppStore = create<AppState>((set, get) => {
       }
     },
 
-    clearHistory: () => {
-      historyStore.clear();
-      set({ history: [], problemProcessingRecords: {} });
-      if (useAuthStore.getState().user !== null) {
-        void clearServerHistory();
-      }
-    },
-
     loadUnsupported: (u, attemptId, statement) =>
       set((s) => {
         const activeInProgress = Object.values(s.problemProcessingRecords).find(
@@ -3867,7 +3858,7 @@ export const useAppStore = create<AppState>((set, get) => {
             problemStatement: stmt,
             status: "needs_attention",
             reasonCode: u.error_code ?? u.failure_category ?? "UNSUPPORTED",
-            reasonMessage: u.reason ?? null,
+            reasonMessage: u.learner_reason ?? u.clarification?.question ?? u.reason ?? null,
             interruptedByReload: false,
             failureKind: "PROBLEM_ERROR",
             unsupported: u,
@@ -5083,6 +5074,8 @@ registerActiveTabHistorySnapshotResolver((historyId) => {
 });
 
 let serverHistorySyncSeq = 0;
+/** Bài xoá sau khi lượt tải lịch sử hiện tại bắt đầu: phản hồi của lượt ấy có thể còn chứa chúng. */
+const deletedDuringHistorySync = new Set<string>();
 let serverHistoryAbort: AbortController | null = null;
 let crossTabReconcileHandler: (() => void) | null = null;
 let lastAppliedOwnerToken: ClientStateOwnerToken | null = null;
@@ -5101,6 +5094,8 @@ function syncServerHistoryForUser(nextId: number): void {
 
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   serverHistoryAbort = ctl;
+  deletedDuringHistorySync.clear();
+  const known = historyStore.list().map((x) => x.id);
   void fetchServerHistoryWithStatus(ctl?.signal).then((res) => {
     if (syncSeq !== serverHistorySyncSeq || ctl?.signal.aborted) return;
     if (useAuthStore.getState().user?.id !== nextId) return;
@@ -5109,7 +5104,6 @@ function syncServerHistoryForUser(nextId: number): void {
         useAuthStore.setState({
           user: null,
           resolved: true,
-          authGate: null,
           lastVerificationStatus: null,
           error: null,
         });
@@ -5138,7 +5132,7 @@ function syncServerHistoryForUser(nextId: number): void {
       return;
     }
 
-    historyStore.replaceAll?.(res.items);
+    historyStore.replaceAll?.(res.items.filter((x) => !deletedDuringHistorySync.has(x.id)), known);
     const syncedList = historyStore.list();
     const pending = useAppStore.getState().pendingHistoryRoute;
     useAppStore.setState({
@@ -5442,7 +5436,7 @@ export function reconcileHistoryItemInBackground(targetHistoryId: string): Promi
     }
 
     // 3. Bài toán sinh tự động — lịch sử cục bộ của khách (`localStorage`): đối chiếu phiên bản thực tế qua `/api/health`,
-    //    nếu lỗi thời hoặc khác revision cùng `CACHE_VERSION` thì làm mới qua `/api/history/refresh-local` (0 trừ lượt thử khách).
+    //    nếu lỗi thời hoặc khác revision cùng `CACHE_VERSION` thì làm mới qua `/api/history/refresh-local`: không trừ lượt thử, và máy chủ chỉ dựng lại đề nó đã từng giải.
     if (item.domain !== "geometry" || !item.originalInput || item.originalInput.trim().length < 10) {
       return;
     }
@@ -5731,6 +5725,7 @@ export function syncStoreFromStorageKey(changedKey: string | null): void {
 
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
   window.addEventListener("storage", (e: StorageEvent) => {
+    historyStore.forgetRemoved?.(e.key, e.newValue);
     syncStoreFromStorageKey(e.key);
   });
 }

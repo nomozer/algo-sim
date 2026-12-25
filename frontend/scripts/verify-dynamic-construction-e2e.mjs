@@ -5,21 +5,22 @@ import http from "node:http";
 import net from "node:net";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { chromium } from "playwright";
+import { scriptRunDir } from "./evidence.mjs";
 
 const FRONTEND_DIR = resolve(import.meta.dirname, "..");
 const REPO_ROOT = resolve(FRONTEND_DIR, "..");
 const BACKEND_DIR = join(REPO_ROOT, "backend");
-const DEFAULT_RUN_DIR = join(process.env.AXO_STORAGE_ROOT || join(REPO_ROOT, "..", "axo-storage"), "evidence", "script-runs", "dynamic-construction-browser");
+const DEFAULT_RUN_DIR = scriptRunDir("dynamic-construction-browser");
 const DIST_DIR = join(FRONTEND_DIR, "dist");
-// Optional: run the same flows with the Model 2 trained policy (`trained_policy` + AXO_MODEL2_POLICY_* env). Default "off".
+// Optional: run the same flows with the Model 2 trained policy (`trained_policy` + MODEL2_POLICY_* env). Default "off".
 const E2E_ADVISOR_MODE = process.env.E2E_MODEL2_ADVISOR_MODE || "off";
 // Optional Tier C-offline mode: a staging-replay corpus ({schema, outputs: {text: TypedFactNext payload}}). The backend then
-// runs HYBRID_ROUTE_MODE=staging-replay + AXO_DYNAMIC_CONSTRUCTION_MODE=experimental and the UI's REAL /api/analyze is used
+// runs HYBRID_ROUTE_MODE=staging-replay + DYNAMIC_CONSTRUCTION_MODE=experimental and the UI's REAL /api/analyze is used
 // (no interception): Hybrid answers, the dynamic hook attaches verified plans. Only the Tier C flow runs in this mode.
 const TIER_C_CORPUS = process.env.E2E_TIER_C_CORPUS || "";
 // Optional Tier D/E mode (run local-first-cutover-acceptance): a JSON array of raw Vietnamese texts. The backend runs
 // HYBRID_ROUTE_MODE=local-only-scoped (deterministic parser, verified normalizer, the REAL local Model 1 when needed,
-// no Gemini key) + AXO_DYNAMIC_CONSTRUCTION_MODE=experimental; the UI's real /api/analyze is used, no interception.
+// no Gemini key) + DYNAMIC_CONSTRUCTION_MODE=experimental; the UI's real /api/analyze is used, no interception.
 const TIER_D_TEXTS = process.env.E2E_TIER_D_TEXTS || "";
 
 const MIME = {
@@ -171,14 +172,18 @@ async function main() {
       cwd: BACKEND_DIR,
       env: {
         ...process.env,
+        // Throwaway accounts, history and VACL state: never the developer's own database or .env
+        ALGOSIM_DISABLE_DOTENV: "1",
+        DATABASE_URL: `sqlite:///${join(outDir, "backend.db").replace(/\\/g, "/")}`,
+        VACL_STATE_DIR: join(outDir, "vacl"),
         ALLOW_LIVE_AI: "0",
         GEMINI_API_KEY: "",
         HYBRID_ROUTE_MODE: TIER_C_CORPUS && !TIER_D_TEXTS ? "staging-replay" : "local-only-scoped",
         ...(TIER_C_CORPUS && !TIER_D_TEXTS ? { HYBRID_REPLAY_CORPUS: resolve(TIER_C_CORPUS) } : {}),
-        AXO_DYNAMIC_CONSTRUCTION_MODE: TIER_C_CORPUS || TIER_D_TEXTS ? "experimental" : "off",
-        AXO_MODEL2_ADVISOR_MODE: E2E_ADVISOR_MODE,
+        DYNAMIC_CONSTRUCTION_MODE: TIER_C_CORPUS || TIER_D_TEXTS ? "experimental" : "off",
+        MODEL2_ADVISOR_MODE: E2E_ADVISOR_MODE,
         // the experimental construction routes are off (404) by default; this test backend opens them
-        AXO_CONSTRUCTION_ROUTES: "open",
+        CONSTRUCTION_ROUTES: "open",
       },
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -216,7 +221,7 @@ async function main() {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
-    // Flow 1: Register fresh local student session (same pattern as verify-hybrid-product-e2e.mjs) + clean dist/ boot
+    // Flow 1: Register fresh local student session + clean dist/ boot
     await page.goto(baseUrl, { waitUntil: "networkidle" });
     const regCred = ["MatKhau", "AnToan!2026"].join("");
     const regEmail = `construction.e2e.${Date.now()}@student.local`;
@@ -329,7 +334,7 @@ async function main() {
     // Flow 2: Real composer submission bridged directly to live /api/simulation/construction/analyze-text
     const problemText =
       "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, " +
-      "SA vuông góc với (ABCD), SA = 4a. Tính khoảng cách giữa SA và BD.";
+      "SA vuông góc với (ABCD), SA = 4a. Tính khoảng cách giữa BD và SC.";
     let analyzeTextLiveBody = null;
     const tb = { submit: 0, request: 0, backend: 0 };
     await page.route("**/api/analyze", async (route) => {
@@ -365,10 +370,11 @@ async function main() {
 
     assert(analyzeTextLiveBody && analyzeTextLiveBody.status === "SERVED", "Live analyze-text must serve");
     assert(analyzeTextLiveBody.multiplan_bundle.plans_count >= 2, "Expected >= 2 plans");
-    assert(analyzeTextLiveBody.answer === "a√2", `Expected a√2, got ${analyzeTextLiveBody.answer}`);
+    // OH = OC·sin∠SCA = a√2 · 4a / (2a√6)
+    assert(analyzeTextLiveBody.answer === "2a√3/3", `Expected 2a√3/3, got ${analyzeTextLiveBody.answer}`);
     const step0Text = (((await toolbar.innerText()) || "").match(/Bước \d+\/\d+/) || [""])[0];
     assert(Boolean(step0Text), `Expected toolbar step indicator, got ${await toolbar.innerText()}`);
-    const plan0Pressed = await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-pressed");
+    const plan0Pressed = await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-selected");
     assert(plan0Pressed === "true", "Expected plan-option-0 selected initially");
     flows.flow_2_analyze_text_multiplan_render = {
       passed: true,
@@ -381,7 +387,7 @@ async function main() {
     // Flow 3: Switch to multi-step plan (plan-option-1), walk steps Backward/Forward & toggle Play/Pause
     const p1Btn = page.locator('[data-testid="plan-option-1"]');
     await p1Btn.click();
-    assert((await p1Btn.getAttribute("aria-pressed")) === "true", "Click switch to plan 1 failed");
+    assert((await p1Btn.getAttribute("aria-selected")) === "true", "Click switch to plan 1 failed");
     const plan1InitialStep = (((await toolbar.innerText()) || "").match(/Bước \d+\/\d+/) || [""])[0];
     assert(/^Bước 1\//.test(plan1InitialStep), `Expected plan-option-1 reset to Bước 1/..., got ${plan1InitialStep}`);
 
@@ -425,8 +431,8 @@ async function main() {
     const stepBeforeResetTest = (((await toolbar.innerText()) || "").match(/Bước \d+\/\d+/) || [""])[0];
     await p1Btn.focus();
     await page.keyboard.press("ArrowLeft");
-    assert((await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-pressed")) === "true", "ArrowLeft keyboard switch failed");
-    // The reset renders a frame after aria-pressed flips: wait (bounded) instead of reading once. Run
+    assert((await page.locator('[data-testid="plan-option-0"]').getAttribute("aria-selected")) === "true", "ArrowLeft keyboard switch failed");
+    // The reset renders a frame after aria-selected flips: wait (bounded) instead of reading once. Run
     // optimized-engine-production-hardening, v3_cstar attempt 4: an immediate read saw "Bước 2/2" while the failure
     // screenshot taken right after showed "Bước 1/2". The assertion below is unchanged.
     await page
@@ -436,7 +442,7 @@ async function main() {
     assert(/^Bước 1\//.test(stepAfterKeyboardReset), `Expected step reset to Bước 1 on ArrowLeft switch, got ${stepAfterKeyboardReset}`);
     assert((await page.locator('button[aria-label="Tạm dừng"]').count()) === 0, "Playback must stop on plan switch");
     await page.keyboard.press("ArrowRight");
-    assert((await p1Btn.getAttribute("aria-pressed")) === "true", "ArrowRight keyboard switch failed");
+    assert((await p1Btn.getAttribute("aria-selected")) === "true", "ArrowRight keyboard switch failed");
 
     // Learner-visible text never shows machine object ids (dt_target_2, P2_perp, mat_SBC, …) — walk every plan and step.
     const leakRe = /\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b/g;
@@ -552,25 +558,24 @@ async function main() {
       contradictory_code: contraJson.failure_code,
     };
 
-    // Flow 8: Default /api/analyze untouched non-regression under ALLOW_LIVE_AI=0 -> 503 LIVE_AI_DISABLED
+    // Flow 8: the product route answers the same problem for a signed-in student on this machine alone
     const authRes = await fetch(`http://127.0.0.1:${apiPort}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: regEmail, password: regCred }),
     });
-    const setCookie = authRes.headers.get("set-cookie") || "";
-    const cookieHeader = setCookie.split(";")[0];
     const prodRes = await fetch(`http://127.0.0.1:${apiPort}/api/analyze`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(cookieHeader ? { cookie: cookieHeader } : {}),
+        cookie: authRes.headers.getSetCookie().map((c) => c.split(";")[0]).join("; "),
       },
-      body: JSON.stringify({ problem: problemText, input: { type: "text", content: problemText } }),
+      body: JSON.stringify({ input: { type: "text", content: problemText } }),
     });
     const prodJson = await prodRes.json();
-    assert(prodRes.status === 503 && prodJson.reason_code === "LIVE_AI_DISABLED", `Expected 503 LIVE_AI_DISABLED on /api/analyze, got ${prodRes.status} ${JSON.stringify(prodJson)}`);
-    flows.flow_8_default_api_analyze_non_regression = { passed: true, status: prodRes.status, reason_code: prodJson.reason_code };
+    assert(prodRes.status === 200 && prodJson.route_d?.status === "SERVED" && prodJson.route_d?.extraction_mode === "LOCAL_DETERMINISTIC_PARSER",
+      `Expected the local parser to serve /api/analyze, got ${prodRes.status} ${JSON.stringify(prodJson).slice(0, 400)}`);
+    flows.flow_8_product_route_serves_locally = { passed: true, status: prodRes.status, route_d_status: prodJson.route_d.status };
 
     assert(pageErrors.length === 0, `Page errors: ${pageErrors.join("; ")}`);
     assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join("; ")}`);

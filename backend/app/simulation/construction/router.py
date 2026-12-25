@@ -2,13 +2,13 @@
 """FastAPI router for verified Dynamic Construction Planner & Model 2 bounded step selection.
 
 Access (owner decision, run `optimized-engine-final-runtime-closure`): these routes are experimental/test surfaces — the
-product UI does not call them. `AXO_CONSTRUCTION_ROUTES`:
+product UI does not call them. `CONSTRUCTION_ROUTES`:
   `off` (default, also any unknown value) ⇒ 404 before the body is read · `authenticated` ⇒ a logged-in account
   (`accounts.router.get_caller`; guests 401) · `open` ⇒ anyone (tests / E2E only).
 Every route reads its body under `MAX_BODY_BYTES`, validates it, and starts a search only under ONE slot of the shared
 `admission` controller (full ⇒ 503 `CONSTRUCTION_CAPACITY_EXHAUSTED`, nothing runs); the search then runs in a construction
-worker process (`worker_pool`; `AXO_CONSTRUCTION_EXECUTION=inline` keeps it in the threadpool). A client may lower but never raise
-the Model 2 advisor (`model2_advisor.effective_advisor_mode`). `AXO_DYNAMIC_CONSTRUCTION_MODE` is a DIFFERENT flag: it
+worker process (`worker_pool`; `CONSTRUCTION_EXECUTION=inline` keeps it in the threadpool). A client may lower but never raise
+the Model 2 advisor (`model2_advisor.effective_advisor_mode`). `DYNAMIC_CONSTRUCTION_MODE` is a DIFFERENT flag: it
 only controls the `/api/analyze` attachment.
 """
 from __future__ import annotations
@@ -50,7 +50,7 @@ MAX_FACTS = 64
 
 
 def routes_mode() -> str:
-    raw = (os.getenv("AXO_CONSTRUCTION_ROUTES") or "off").strip().lower()
+    raw = (os.getenv("CONSTRUCTION_ROUTES") or "off").strip().lower()
     return raw if raw in ROUTES_MODES else "off"
 
 

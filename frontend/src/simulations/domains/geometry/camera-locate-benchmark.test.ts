@@ -24,7 +24,7 @@ import { withSubEntities } from "./scene3d-subentities";
 const WARMUP_RUNS = 3;
 const BENCHMARK_RUNS = 25;
 const ANIMATION_DURATION_MS = 300;
-const BENCHMARK_OUTPUT_PATH = process.env.AXO_CAMERA_BENCHMARK_OUTPUT;
+const BENCHMARK_OUTPUT_PATH = process.env.CAMERA_BENCHMARK_OUTPUT;
 
 interface TimingStats {
   n: number;

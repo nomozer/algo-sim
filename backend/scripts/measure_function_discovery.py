@@ -23,7 +23,8 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN = ROOT / "docs/evaluation/geometry/runs/goal-directed-function-discovery"
+PLANNING = ROOT / "backend/tests/fixtures/planning"
+RUN = PLANNING / "goal-function-discovery"
 os.environ.setdefault("ALLOW_LIVE_AI", "0")
 
 
@@ -51,8 +52,7 @@ def bundle(out: Path) -> None:
         if "answer_sq" in e:
             e["answer_sq"] = str(e["answer_sq"])
         rows.append({"corpus": "benchmark30", "id": c["id"], "text": c["text"], "facts": c["facts"], "expect": e})
-    rb = json.loads((ROOT / "docs/evaluation/geometry/runs/goal-directed-planner-generalization-audit/"
-                            "next-slice-corpus.json").read_text(encoding="utf-8"))
+    rb = json.loads((PLANNING / "planner-generalization-audit/next-slice-corpus.json").read_text(encoding="utf-8"))
     for split in ("positive", "negative"):
         for c in rb[split]:
             e = ({"expected_squared": str(c["expected_squared"])} if split == "positive"
@@ -256,9 +256,8 @@ def scenes(out: Path, integration: bool = False) -> None:
     corpus = json.loads((RUN / "corpus.json").read_text(encoding="utf-8"))
     cases = {c["id"]: c for split in ("positive", "negative") for c in corpus[split]}
     if integration:
-        runs = ROOT / "docs/evaluation/geometry/runs"
-        rb = json.loads((runs / "goal-directed-planner-generalization-audit/next-slice-corpus.json").read_text(encoding="utf-8"))
-        ge = json.loads((runs / "generalized-goal-entry/corpus.json").read_text(encoding="utf-8"))
+        rb = json.loads((PLANNING / "planner-generalization-audit/next-slice-corpus.json").read_text(encoding="utf-8"))
+        ge = json.loads((PLANNING / "generalized-goal-entry/corpus.json").read_text(encoding="utf-8"))
         cases |= {f"rb:{c['id']}": c for c in rb["positive"]} | {f"ge:{c['id']}": c for c in ge["positive"]}
     rows = []
     for cid, first, after in (INTEGRATION_SCENES if integration else SCENES):

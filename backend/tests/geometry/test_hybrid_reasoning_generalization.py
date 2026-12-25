@@ -2,7 +2,7 @@
 """Run `hybrid-reasoning-generalization`: gaps found by the development matrix (`tools/reasoning_matrix.py` in the run
 directory), each driven through the real offline product path (`run_hybrid_offline`: verbatim quotes → bridge_v2 →
 Source Gate → planner → engine → Adapter /4). Expected values are the case's independent-oracle values
-(`docs/evaluation/geometry/custodian/geometry_oracle.py`, hand rational coordinates) — never product output.
+(`backend/scripts/eval_tools/oracles/geometry_oracle.py`, hand rational coordinates) — never product output.
 
 Fixed here:
 - G1a  a triangle base side from Pythagoras over a right angle stated OUTSIDE the base, or stated as two perpendicular
@@ -16,9 +16,6 @@ G2/G3/G4/G7 (bridge contract — proposal in the run report).
 from __future__ import annotations
 
 import copy
-import subprocess
-
-from scripts.eval_tools.legacy_paths import git_show_at
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -538,57 +535,3 @@ def test_section_iii_4_off_base_intersection_before_trilaterated_third_apex_disc
     assert r.points["S"][2] == Fraction(-12, 5)
     assert r.points["T"][2] == Fraction(-7, 5)
     assert r.answers == {"g1": "√74/2"}
-
-
-def test_section_iii_1_3_5_reconciliation_and_cross_platform_candidate_invariants(tmp_path, monkeypatch):
-    """Phase 0 verification of Dev 72 positive/negative split (62 + 10 == 72), 12 photo benchmark fixtures,
-    G2-G7 namespace registry, and cross-platform candidate hash duplicate entry."""
-    repo_root = Path(__file__).resolve().parents[3]
-    r_tools = repo_root / "backend/scripts/eval_tools/integration/release-stabilization-readiness/tools"
-    if str(r_tools) not in sys.path:
-        sys.path.insert(0, str(r_tools))
-    import reconcile_and_verify_readiness as RVR
-    import freeze_evaluation_candidate as FEC
-
-    prev_rel = "backend/tests/fixtures/runs/independent-geometry-and-vision-evaluation"
-    if not (RVR.PREV_RUN_DIR / "workstream_a_vision_receipt.json").is_file():
-        prev_tmp = tmp_path / "prev_run"
-        prev_tmp.mkdir(parents=True, exist_ok=True)
-        for fname in (
-            "workstream_a_vision_receipt.json",
-            "workstream_b_geometry_receipt.json",
-            "INDEPENDENT_GEOMETRY_AND_VISION_EVALUATION_REPORT.md",
-            "run.json",
-        ):
-            (prev_tmp / fname).write_bytes(git_show_at(repo_root, "ddf319c79", f"{prev_rel}/{fname}"))
-        monkeypatch.setattr(RVR, "PREV_RUN_DIR", prev_tmp)
-
-    rec = RVR.build_evidence_reconciliation()
-    dev72 = rec["reconciled_dev_72_summary"]
-    assert dev72["total_cases"] == 72
-    assert dev72["in_scope_positive_total"] == 62
-    assert dev72["in_scope_supported_positive_total"] == 56
-    assert dev72["served_correct"] == 56
-    assert dev72["negative_total"] == 10
-    assert dev72["correct_refusal"] == 9
-    assert dev72["correct_clarification"] == 1
-    assert dev72["in_scope_positive_total"] + dev72["negative_total"] == dev72["total_cases"]
-
-    hardening = RVR.build_correctness_hardening_receipt()
-    fix12 = hardening["section_v_image_ingestion_hardening"]["benchmark_12_fixtures_reverification"]
-    assert fix12["total_fixtures"] == 12
-    assert len(fix12["per_fixture"]) == 12
-
-    gap_dec = RVR.build_architecture_gap_decisions()
-    ns = gap_dec["gap_namespace_registry"]
-    assert ns["DEV72-G2"]["dev_matrix_72_cases"] == ["PL5", "PA3"]
-    assert ns["DEV72-G3"]["dev_matrix_72_cases"] == ["MG5"]
-    assert ns["DEV72-G4"]["dev_matrix_72_cases"] == ["SE3"]
-    assert ns["DEV72-G6"]["dev_matrix_72_cases"] == ["MG9"]
-    assert ns["DEV72-G7"]["dev_matrix_72_cases"] == ["RE10"]
-
-    files = FEC._measured_system_files()
-    rel_posix = [p.relative_to(FEC.ROOT).as_posix() for p in files]
-    assert len(rel_posix) - len(set(rel_posix)) == 1
-    dups = [p for p in set(rel_posix) if rel_posix.count(p) > 1]
-    assert dups == ["frontend/src/simulations/domains/semantic/semantic_program.schema.json"]

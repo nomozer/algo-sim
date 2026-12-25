@@ -4439,6 +4439,7 @@ export function AxoWorkspaceV62({
                           absorbedIds: absorbedHelperIds,
                           priorStepIds: priorStepIdsForEdit,
                           scene3d: sceneKhung,
+                          problemText: hasAuthenticProblemStatement ? rawDe : "",
                           supersedeInFlight: supersede,
                           expectedCommittedVersion: committedVersionRef.current,
                         });
@@ -4466,22 +4467,14 @@ export function AxoWorkspaceV62({
                           setEditingStepIndex(null);
                           setStepEditError(null);
                           setStepEditRunning(false);
-                          if (res.vacl_ingestion?.active) {
-                            const isConflict = res.vacl_ingestion.curation_status === "CONFLICT_QUARANTINED";
-                            const isAdmitted = Boolean(res.vacl_ingestion.ingested) && res.vacl_ingestion.eligibility_status === "ELIGIBLE";
-                            if (isConflict || isAdmitted) {
-                              useToastStore.getState().showToast({
-                                id: "step-edit-vacl-ingested",
-                                tone: isConflict ? "info" : "success",
-                                title: isConflict
-                                  ? "Đã cập nhật bước dựng (cách ly phản hồi mâu thuẫn)"
-                                  : "Đã kiểm chứng bước dựng và ghi nhận phản hồi VACL",
-                                description: isConflict
-                                  ? "Phát hiện phản hồi khác chiều trên cùng bước dựng; bản ghi được cách ly kiểm tra và không đưa trực tiếp vào huấn luyện."
-                                  : `Chế độ VACL: ${res.vacl_ingestion.vacl_mode} (model đang phục vụ vẫn được bảo vệ).`,
-                                durationMs: 4200,
-                              });
-                            }
+                          if (res.vacl_ingestion?.active && res.vacl_ingestion.ingested && res.vacl_ingestion.eligibility_status === "ELIGIBLE") {
+                            useToastStore.getState().showToast({
+                              id: "step-edit-vacl-ingested",
+                              tone: "success",
+                              title: "Đã kiểm chứng bước dựng và ghi nhận phản hồi VACL",
+                              description: `Chế độ VACL: ${res.vacl_ingestion.vacl_mode} (model đang phục vụ vẫn được bảo vệ).`,
+                              durationMs: 4200,
+                            });
                           }
                           if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
                             window.requestAnimationFrame(() => {
@@ -4935,12 +4928,12 @@ export const NHAN_LOAI_VAN_DE: Record<string, string> = {
   visual_obligation_uncovered: "hình chưa dựng ra vật mà đề yêu cầu nhìn thấy",
   pipeline_stage_incomplete: "chưa dựng đủ các bước",
   multiple_operations_not_supported: "đề hỏi nhiều việc cùng lúc",
-  gate_out_of_scope: "đề thuộc môn học khác",
+  gate_out_of_scope: "ngoài phạm vi hình học không gian 3D",
   gate_not_simulation_suitable: "đề không có gì để mô phỏng",
   insufficient_specification: "đề chưa đủ dữ kiện",
   semantic_incomplete: "đề chưa được biểu diễn trọn vẹn",
   geometry_generation_failed: "chưa dựng được chương trình mô phỏng",
-  out_of_scope: "đề thuộc môn học khác",
+  out_of_scope: "ngoài phạm vi hình học không gian 3D",
   not_simulation_suitable: "đề không có gì để mô phỏng",
   capability_gap: "hệ chưa mô phỏng chính xác được cơ chế này",
   /* HFOI-F5: KHÔNG nói "chạy được" — lời từ chối loại này có thể dừng TRƯỚC khi dựng (preview: đối chiếu nguồn,
@@ -5083,7 +5076,7 @@ export function UnsupportedNotice({
        thế). Một lời hứa ngầm vẫn là lời hứa. */
     : ngoaiBaoDong ? "NGOÀI PHẠM VI DỰNG HÌNH"
     : geometryGenFailed ? "CHƯA DỰNG ĐƯỢC MÔ PHỎNG"
-    : outOfScope ? "THUỘC MÔN HỌC KHÁC"
+    : outOfScope ? "NGOÀI PHẠM VI HÌNH HỌC KHÔNG GIAN"
     : notSimulatable ? "BÀI NÀY KHÔNG CẦN MÔ PHỎNG"
     : "NGOÀI DANH MỤC MÔ PHỎNG";
   const hint = insufficient

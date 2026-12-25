@@ -357,6 +357,16 @@ describe("AXO V9.4.20.1 — Seamless Workspace Tab Closing & Draft Lifecycle", (
         await page.waitForSelector("#composer-input, #home-problem-input", { timeout: 5000 });
         expect(await page.locator("#composer-input, #home-problem-input").first().inputValue()).toBe("");
         expect(await page.locator(".file-preview-card").count()).toBe(0);
+
+        // 5. A guest who came straight to a sample (never through /app) gets the input box too, not the landing page
+        await page.locator("#left-sidebar .sb-problem-item").first().click();
+        await page.waitForURL(/\/simulation\//, { timeout: 5000 });
+        await page.evaluate(() =>
+          (window as unknown as { __axoStore: typeof useAppStore }).__axoStore.getState().setGuestEnteredApp(false),
+        );
+        await page.locator("#nav-item-new-problem").click();
+        await page.waitForSelector("#composer-input, #home-problem-input", { timeout: 5000 });
+        expect(await page.locator("#view-landing").count()).toBe(0);
         expect(pageErrors).toEqual([]);
       } finally {
         await browser.close();

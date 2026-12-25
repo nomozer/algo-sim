@@ -25,16 +25,16 @@ from app.persistence.step_edit_models import (
 from app.simulation import step_edit_router
 from tests.conftest_classroom import api, new_client, register  # noqa: F401
 from tests.step_edit_auth_helper import step_editor_auth_headers
-from tests.test_database_safety_closure import (
+from tests.test_database_migration_safety import (
     LEGACY_TABLES,
     _seed_populated_classroom_graph,
     _stage_alembic_workspace,
     _table_digest,
 )
 from tests.test_postgres_integration import pg_container  # noqa: F401
-from tests.test_pre_merge_release_acceptance import _load_sample
+from tests.test_schema_drift_and_editor_state import _load_sample
 from tests.frozen_circumsphere_sample import with_frozen_circumsphere  # C178: bài 11 ba mặt phẳng, đóng băng
-from tests.test_pre_merge_risk_closure import (
+from tests.test_schema_stamp_and_semantic_identity import (
     _assert_scene_identity_invariants,
     _run_alembic,
     _run_preflight,
@@ -42,8 +42,6 @@ from tests.test_pre_merge_risk_closure import (
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
-SEED_CLASSROOM_SCRIPT = BACKEND_DIR / "scripts" / "seed_classroom_fixture.py"
-ACCEPT_LIVE_CLASSROOM_SCRIPT = REPO_ROOT / "frontend" / "scripts" / "accept-live-classroom.mjs"
 
 # Exhaustive 18 retired Classroom / Live Session HTTP endpoints under V1 Option B
 RETIRED_CLASSROOM_ENDPOINTS: tuple[tuple[str, str, dict | None], ...] = (
@@ -118,51 +116,6 @@ def test_option_b_all_18_classroom_endpoints_404_and_zero_openapi_leaks(api):  #
             resp = client.request(method, path, json=payload)
             assert resp.status_code == 404, f"{role_name} {method} {path} returned {resp.status_code}: {resp.text}"
             assert resp.json() == {"detail": "Not Found"}, f"{role_name} {method} {path} body={resp.text}"
-
-
-def test_option_b_retired_cli_scripts_fail_closed():
-    """Retired Classroom scripts exit 0 on --help and fail closed (exit 2) without mutating DBs or docs."""
-    py_help = subprocess.run(
-        [sys.executable, "-X", "utf8", str(SEED_CLASSROOM_SCRIPT), "--help"],
-        cwd=BACKEND_DIR,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    assert py_help.returncode == 0
-
-    py_json = subprocess.run(
-        [sys.executable, "-X", "utf8", str(SEED_CLASSROOM_SCRIPT), "--json"],
-        cwd=BACKEND_DIR,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    assert py_json.returncode == 2
-    assert json.loads(py_json.stdout)["status"] == "CLASSROOM_FEATURE_RETIRED"
-
-    node_help = subprocess.run(
-        ["node", str(ACCEPT_LIVE_CLASSROOM_SCRIPT), "--help"],
-        cwd=REPO_ROOT / "frontend",
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    assert node_help.returncode == 0
-
-    node_json = subprocess.run(
-        ["node", str(ACCEPT_LIVE_CLASSROOM_SCRIPT), "--json"],
-        cwd=REPO_ROOT / "frontend",
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    assert node_json.returncode == 2
-    assert json.loads(node_json.stdout)["status"] == "CLASSROOM_FEATURE_RETIRED"
 
 
 def test_step_editor_end_to_end_pipeline_persistence_and_conflicts(tmp_path: Path, monkeypatch):

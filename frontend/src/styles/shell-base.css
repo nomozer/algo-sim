@@ -940,9 +940,28 @@ html::-webkit-scrollbar {
   }
 }
 
+/* Loading takes the whole content area, so its message is centred where the content will be. */
+.app-single:has(> .route-loading) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+}
+
+/* Until the sidebar has loaded, its reserved slot is an empty strip: cover it and centre in the window.
+   Up to 1024px the slot has no width, so there is nothing to cover. */
+@media (min-width: 1025px) {
+  .app-root:has(> .axo-left-sidebar-slot:empty) .route-loading {
+    position: fixed;
+    inset: 0;
+    background: var(--canvas);
+  }
+}
+
 .route-loading {
   width: 100%;
-  min-height: min(60vh, 420px);
   display: flex;
   align-items: center;
   justify-content: center;

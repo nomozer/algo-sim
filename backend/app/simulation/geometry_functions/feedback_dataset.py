@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from app.persistence.db import _now
 from app.persistence.step_edit_models import (
     STEP_FEEDBACK_SCHEMA_VERSION,
+    StepEditRevisionRecord,
     VerifiedStepFeedbackRecord,
 )
 from app.simulation.geometry_functions.step_editor import (
@@ -121,15 +122,53 @@ def _is_verified_validation_and_execution(
     )
 
 
+_POINT_NAME_RE = re.compile(r"[A-Z]\d*'*")
+
+
+def problem_names_object(problem_text: str, name: str) -> bool:
+    """Whether the problem statement itself names an object; with no statement or no name the answer is yes (fail closed)."""
+    text, wanted = (
+        unicodedata.normalize("NFKC", s or "").replace("′", "'").replace("’", "'").strip() for s in (problem_text, name)
+    )
+    wanted = wanted.strip("() ")
+    if not text or not wanted:
+        return True
+    if not _POINT_NAME_RE.fullmatch(wanted):
+        return wanted in text
+    # "M" is named by "MN" or "(MBC)" but not by the word "Mặt"
+    runs = re.findall(r"(?<!\w)[A-Z][A-Z0-9']*(?!\w)", text)
+    return any(wanted in _POINT_NAME_RE.findall(run) for run in runs)
+
+
+def _changes_the_problem(exe: dict[str, Any], val: dict[str, Any]) -> bool:
+    """Whether a stored edit altered the original problem rather than the way of building it."""
+    semantic_class = exe.get("edit_semantic_class")
+    eq = exe.get("equivalence_info") if isinstance(exe.get("equivalence_info"), dict) else {}
+    if semantic_class == "METHOD_EQUIVALENT_VALID" and eq.get("alternative_auxiliary_ids"):
+        return False
+    return (
+        semantic_class == "PREMISE_MUTATING_EXPLORATORY"
+        or eq.get("geometrically_equivalent") is False
+        or str(eq.get("change_classification") or val.get("change_classification") or "") == "GEOMETRY_MUTATED"
+    )
+
+
 def classify_edit_semantic_class(
     *,
     validation_result: dict[str, Any] | None,
     execution_result: dict[str, Any] | None,
     equivalence_info: dict[str, Any] | None = None,
     explicit_class: str | None = None,
+    problem_defines_target: bool = True,
 ) -> tuple[str, str, str]:
-    """Classify an attempted edit into (edit_semantic_class, acceptance_status, dataset_eligibility)."""
+    """Classify an attempted edit into (edit_semantic_class, acceptance_status, dataset_eligibility).
+
+    A helper swapped for another one with the same result counts as a valid method only when the caller has established that
+    the problem does not define that helper.
+    """
     passed = _is_verified_validation_and_execution(validation_result, execution_result)
+    if not passed and explicit_class == "REDUNDANT_OR_NON_MINIMAL_VALID":
+        return explicit_class, "PENDING_VERIFICATION", "INELIGIBLE"  # a report of a redundant step, which changes no scene
     if not passed:
         cls = explicit_class if explicit_class in EDIT_SEMANTIC_CLASSES else "GEOMETRICALLY_INVALID_REFUSED"
         return cls, "REJECTED", "INELIGIBLE"
@@ -142,7 +181,8 @@ def classify_edit_semantic_class(
     )
     cls_hint = str(eq.get("change_classification") or val.get("change_classification") or "")
     is_equiv = eq.get("geometrically_equivalent")
-    if is_equiv is False or cls_hint == "GEOMETRY_MUTATED":
+    is_free_helper = bool(eq.get("alternative_auxiliary_ids")) and not problem_defines_target
+    if (is_equiv is False or cls_hint == "GEOMETRY_MUTATED") and not is_free_helper:
         return (
             "PREMISE_MUTATING_EXPLORATORY",
             "EXPLORATORY_PREMISE_MUTATED",
@@ -173,16 +213,20 @@ def record_step_feedback_attempt(
     execution_result: dict[str, Any],
     equivalence_info: dict[str, Any] | None = None,
     edit_semantic_class: str | None = None,
+    problem_text: str = "",
 ) -> VerifiedStepFeedbackRecord:
     """Persist structured feedback with strict premise-mutation isolation."""
     exe_payload = dict(execution_result or {})
     if equivalence_info is not None and "equivalence_info" not in exe_payload:
         exe_payload["equivalence_info"] = equivalence_info
+    names = {str(o.get("id")): str(o.get("notation") or o.get("label") or "") for o in ((before_scene or {}).get("objects") or ())}
+    swapped_ids = (exe_payload.get("equivalence_info") or {}).get("alternative_auxiliary_ids") or ()
     sem_cls, acceptance, eligibility = classify_edit_semantic_class(
         validation_result=validation_result,
         execution_result=exe_payload,
         equivalence_info=equivalence_info,
         explicit_class=edit_semantic_class,
+        problem_defines_target=any(problem_names_object(problem_text, names.get(oid, "")) for oid in swapped_ids),
     )
     exe_payload["edit_semantic_class"] = sem_cls
     row = VerifiedStepFeedbackRecord(
@@ -236,19 +280,21 @@ def approve_step_feedback(
     val = json.loads(row.validation_result_json or "{}")
     exe = json.loads(row.execution_result_json or "{}")
     geom_ok = _is_verified_validation_and_execution(val, exe)
-    eq = exe.get("equivalence_info") if isinstance(exe.get("equivalence_info"), dict) else {}
     premise_mutated = (
         row.user_acceptance_status == "EXPLORATORY_PREMISE_MUTATED"
         or row.dataset_eligibility == "INELIGIBLE_PREMISE_MUTATED"
-        or exe.get("edit_semantic_class") == "PREMISE_MUTATING_EXPLORATORY"
-        or eq.get("geometrically_equivalent") is False
-        or str(eq.get("change_classification") or val.get("change_classification") or "") == "GEOMETRY_MUTATED"
+        or _changes_the_problem(exe, val)
     )
 
     if approved and not geom_ok:
         raise ValueError(
             "CANNOT_APPROVE_FAILED_GEOMETRY: Không thể duyệt bản sửa bước chưa vượt qua kiểm chứng hình học."
         )
+
+    if approved and db.scalar(
+        select(StepEditRevisionRecord.error_code).where(StepEditRevisionRecord.revision_id == row.revision_id)
+    ) == "EDIT_CANCELLED":
+        raise ValueError("CANNOT_APPROVE_CANCELLED_EDIT: Giáo viên đã hủy bản sửa bước này nên không thể duyệt.")
 
     if row.dataset_eligibility == "CONFLICT_QUARANTINED" and approved:
         raise ValueError(
@@ -310,14 +356,7 @@ def export_step_feedback_dataset(db: Session) -> dict[str, Any]:
     def _is_premise_mutated_row(r: VerifiedStepFeedbackRecord) -> bool:
         if r.dataset_eligibility == "INELIGIBLE_PREMISE_MUTATED" or r.user_acceptance_status == "EXPLORATORY_PREMISE_MUTATED":
             return True
-        exe_d = json.loads(r.execution_result_json or "{}")
-        val_d = json.loads(r.validation_result_json or "{}")
-        eq_d = exe_d.get("equivalence_info") if isinstance(exe_d.get("equivalence_info"), dict) else {}
-        return (
-            exe_d.get("edit_semantic_class") == "PREMISE_MUTATING_EXPLORATORY"
-            or eq_d.get("geometrically_equivalent") is False
-            or str(eq_d.get("change_classification") or val_d.get("change_classification") or "") == "GEOMETRY_MUTATED"
-        )
+        return _changes_the_problem(json.loads(r.execution_result_json or "{}"), json.loads(r.validation_result_json or "{}"))
 
     eligible_rows = [
         r

@@ -39,9 +39,6 @@ for _p in (str(BACKEND), str(BACKEND / "scripts")):
 
 from gold_ratio_ab import _bam, _ca  # noqa: E402  (TÁI DÙNG, không chép)
 
-RA = (BACKEND.parent / "docs" / "evaluation" / "geometry"
-      / "minimal-card-fresh-confirmation")
-
 #: Hai đề, chưa xuất hiện trong bất kỳ phép đo A/B nào trước đây.
 CORPUS = [
     _ca("f1", "ti_so_chia_doan_truc_tiep",

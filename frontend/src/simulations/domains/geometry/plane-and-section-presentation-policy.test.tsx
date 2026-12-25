@@ -10,9 +10,10 @@ import {
   stepCount,
   toVec3,
   type Scene3D,
+  type SceneObject,
   type Vec3,
 } from "./scene3d-model";
-import { auditSceneRepresentationConsistency } from "./scene3d-representation-consistency";
+import { auditSceneRepresentationConsistency } from "./__tests__/scene3d-representation-consistency";
 import {
   compactPlaneAnchorPoints,
   computeBoundedStudiedPlanePolygon,
@@ -21,7 +22,7 @@ import {
   resolvePlaneSectionVisibility,
 } from "./scene3d-semantic-policy";
 import { buildObject3D } from "./scene3d-view";
-import { Scene3DExplorer } from "./Scene3DExplorer";
+import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 
 function extractScene(id: string): Scene3D {
   const s = GEOMETRY_SAMPLES.find((x) => x.id === id);
@@ -200,15 +201,63 @@ describe("AXO V9.4.14 — Geometry Visualization Simplification & Pedagogical Co
       surface_role: "AUXILIARY_PLANE" as const,
       coincides_with_solid_face: false,
     };
-    const withTwoPlanes = {
-      objects: [...dihedralScene.objects.filter((o) => o.type === "point3" || o.type === "solid"), study, independentPlane],
-    };
+    const twoPlanes = [...dihedralScene.objects.filter((o) => o.type === "point3" || o.type === "solid"), study, independentPlane];
+    const intersection = {
+      id: "giao_tuyen", type: "line3", origin: "derived", depends: [study.id, independentPlane.id],
+      point: ["0", "0", "2"], direction: ["1", "0", "0"],
+    } as unknown as SceneObject;
+    const withTwoPlanes = { objects: [...twoPlanes, intersection] };
     for (const pl of [study, independentPlane]) {
       const dec = resolveAdaptivePlaneVisualization(withTwoPlanes, pl, withTwoPlanes.objects);
       expect(dec.mode, `${pl.id}: ${dec.reason}`).toBe("COMPACT_PLANE_PATCH");
       expect(dec.patchVertices).toHaveLength(4);
       expect(maxDiagonal(dec.patchVertices)).toBeLessThan(10.0);
     }
+
+    // Two planes whose intersection line is never constructed: the studied plane stays its defining triangle.
+    const noLine = resolveAdaptivePlaneVisualization({ objects: twoPlanes }, study, twoPlanes);
+    expect(noLine.patchVertices).toHaveLength(3);
+  });
+
+  it("a plane through three vertices is drawn as their triangle unless it cuts a section or meets another plane outside it", () => {
+    const P = (id: string, xyz: string[]) => ({ id, type: "point3", render: "point_marker", origin: "given", depends: [], xyz }) as unknown as SceneObject;
+    const at = { A: ["0", "0", "0"], B: ["4", "0", "0"], C: ["4", "4", "0"], D: ["0", "4", "0"], S: ["0", "0", "4"] };
+    // The backend gives every plane the role CUTTING_PLANE; only a section object says that it really cuts the solid.
+    const plane = (id: string, depends: string[], point: string[], normal: string[]) =>
+      ({ id, type: "plane3", render: "surface", origin: "derived", surface_role: "CUTTING_PLANE", depends, point, normal }) as unknown as SceneObject;
+    const sbd = plane("mp_SBD", ["S", "B", "D"], at.S, ["1", "1", "1"]);
+    const day = plane("mp_ABCD", ["A", "B", "C"], at.A, ["0", "0", "1"]);
+    const solid = {
+      id: "solid_main", type: "solid", render: "mesh", origin: "given", depends: ["A", "B", "C", "D", "S"], vertex_ids: ["A", "B", "C", "D", "S"],
+      vertices: [at.A, at.B, at.C, at.D, at.S], faces: [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]],
+    } as unknown as SceneObject;
+    const base = [...Object.entries(at).map(([id, xyz]) => P(id, xyz)), solid, sbd, day];
+    const giaoTuyen = { id: "bd", type: "line3", origin: "derived", depends: [sbd.id, day.id], point: at.B, direction: ["-1", "1", "0"] } as unknown as SceneObject;
+    for (const objects of [base, [...base, giaoTuyen]]) {
+      const dec = resolveAdaptivePlaneVisualization({ objects }, sbd, objects);
+      expect(dec.patchVertices, dec.reason).toHaveLength(3);
+      expect(maxDiagonal(dec.patchVertices)).toBeLessThan(5.7);
+    }
+    const section = { id: "td", type: "section", origin: "derived", render: "polygon", depends: ["solid_main", sbd.id], polygon: [at.S, at.B, at.D], closed: true } as unknown as SceneObject;
+    expect(resolveAdaptivePlaneVisualization({ objects: [...base, section] }, sbd, base).reason).toBe("section_collar_patch");
+  });
+
+  it("an auxiliary plane given by a line and a direction hugs the points built on it", () => {
+    const P = (id: string, xyz: string[]) => ({ id, type: "point3", render: "point_marker", origin: "given", depends: [], xyz }) as unknown as SceneObject;
+    const at = { A: ["0", "0", "0"], B: ["4", "0", "0"], C: ["4", "4", "0"], D: ["0", "4", "0"], S: ["0", "0", "6"], M: ["2", "0", "0"], N: ["2", "4", "0"], K: ["2", "0", "3"] };
+    // (α) ⊥ AB through M: contains M, N and K, and no other named point.
+    const alpha = { id: "pl_alpha", type: "plane3", render: "plane_patch", origin: "derived", depends: ["ln_A_B"], point: at.M, normal: ["1", "0", "0"] } as unknown as SceneObject;
+    const base = { id: "day", type: "plane3", render: "plane_patch", origin: "given", depends: ["A", "B", "C"], point: at.A, normal: ["0", "0", "1"] } as unknown as SceneObject;
+    const solid = {
+      id: "solid_main", type: "solid", render: "mesh", origin: "given", depends: ["A", "B", "C", "D", "S"], vertex_ids: ["A", "B", "C", "D", "S"],
+      vertices: [at.A, at.B, at.C, at.D, at.S], faces: [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]],
+    } as unknown as SceneObject;
+    const objects = [...Object.entries(at).map(([id, xyz]) => P(id, xyz)), solid, base, alpha];
+    const dec = resolveAdaptivePlaneVisualization({ objects }, alpha, objects);
+    expect(dec.reason).toBe("auxiliary_plane_around_its_points");
+    // M, N, K span a 4 × 3 triangle (diagonal 5): the patch adds a margin, not a sheet as large as the solid (8.2).
+    expect(maxDiagonal(dec.patchVertices)).toBeLessThan(7);
+    for (const v of dec.patchVertices) expect(distToPlane(v, [2, 0, 0], [1, 0, 0])).toBeLessThan(1e-6);
   });
 
   it("Curved Solids & Sphere Tangent/Secant: MODE B COMPACT_PLANE_PATCH with tight cut/tangent footprint", () => {
@@ -408,8 +457,8 @@ describe("AXO V9.4.14 — Geometry Visualization Simplification & Pedagogical Co
       expect(JSON.stringify(raw)).toBe(beforeJson);
     }
 
-    // Confirm no user-facing plane mode switcher or dropdown was added to Scene3DExplorer
-    const explorerHtml = renderToString(<Scene3DExplorer scene={extractScene("chop-thiet-dien-ba-diem")} />);
+    // Confirm no user-facing plane mode switcher or dropdown was added to the workspace
+    const explorerHtml = renderToString(<AxoWorkspaceV62 scene={extractScene("chop-thiet-dien-ba-diem")} />);
     expect(explorerHtml).not.toMatch(/MINIMAL_GEOMETRY|COMPACT_PLANE_PATCH|CONTROLLED_EXTENDED_PATCH/);
     expect(explorerHtml).not.toMatch(/Chế độ mặt phẳng|Plane Mode/i);
   });

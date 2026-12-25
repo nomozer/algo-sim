@@ -35,12 +35,7 @@ from app.ai import typed_fact_next_extraction as TFE  # noqa: E402
 from app.ai.local_slm_runtime import shutdown_global_local_slm_runtimes  # noqa: E402
 
 MANIFEST_162 = (
-    REPO_ROOT
-    / "docs"
-    / "evaluation"
-    / "geometry"
-    / "runs"
-    / "production-runtime-default-cutover"
+    BACKEND_DIR / "tests" / "fixtures" / "integration" / "production-runtime-cutover"
     / "TARGETED_LIVE_ACCEPTANCE_MANIFEST.json"
 )
 
@@ -570,15 +565,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
-    prev_dc = os.environ.get("AXO_DYNAMIC_CONSTRUCTION_MODE")
-    os.environ["AXO_DYNAMIC_CONSTRUCTION_MODE"] = "off"
+    prev_dc = os.environ.get("DYNAMIC_CONSTRUCTION_MODE")
+    os.environ["DYNAMIC_CONSTRUCTION_MODE"] = "off"
     try:
         return build_and_verify(out_path=Path(args.out))
     finally:
         if prev_dc is None:
-            os.environ.pop("AXO_DYNAMIC_CONSTRUCTION_MODE", None)
+            os.environ.pop("DYNAMIC_CONSTRUCTION_MODE", None)
         else:
-            os.environ["AXO_DYNAMIC_CONSTRUCTION_MODE"] = prev_dc
+            os.environ["DYNAMIC_CONSTRUCTION_MODE"] = prev_dc
         shutdown_global_local_slm_runtimes()
 
 

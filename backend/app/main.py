@@ -25,7 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.persistence.db import (
     SessionLocal,
@@ -81,7 +81,7 @@ from app.accounts.router import (
     _peer_is_trusted_proxy,
     check_analyze_quota_and_maintenance,
     effective_guest_trial_limit,
-    get_caller,
+    depends_caller,
     SESSION_REQUIRED,
     finalize_analysis_usage,
     issue_guest_session,
@@ -1268,34 +1268,34 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       unit similarity representative policy `UNIT_SIMILARITY_REPRESENTATIVE` for unitless similarity-determined
 #       `SIMULATE_ONLY` solids (§17), explicit geometric construction of derived polygon center `O` without
 #       `LAYOUT_DERIVED` (§19), and missing-data `route-d-clarification/1` surfacing across parser & SLM refusals
-#       (§6.G); `150:route-d` rows MISS (`tests/geometry/test_v13_similarity_and_provenance.py`).
+#       (§6.G); `150:route-d` rows MISS (`tests/geometry/test_unit_similarity_and_center_provenance.py`).
 # 152 — 2026-11-21 (axo-hybrid-local-model1-finalization-test-consolidation, T3 gate fix): tighten `_VAT_MO_PHONG` to
 #       role-verified segment terms only so calling diagonals edges returns `REFUSED` (`test_route_d_student_language`),
 #       and restore clause-level `cent` GBNF rule emission in `local-slm-extractor/6` when `c_segs` is empty
-#       (`test_slm_v9_language_closure_and_security`); `151:route-d` rows MISS.
+#       (`test_slm_normalizer_composition_and_security`); `151:route-d` rows MISS.
 # 153 — 2026-11-21 (local-model1-recovery-offline-vision): local domain and source-role parsing,
 #       underdetermined-prism clarification, and OCR/document source provenance changed.
 # 154 — 2026-11-21 (local-model1-recovery-offline-vision, takeover): "⟂" (U+27C2) is read as "⊥" by
 #       `normalize_problem_text`; the Source Gate closed grammar reads "trong đó" as a data lead, a sentence opening with a
 #       request for a quantity of the solid itself ("Tính thể tích khối chóp … biết / có …") and a locative solid after the
 #       asked object. A sentence that bound no role before may now bind one ⇒ `153:route-d` rows MISS
-#       (`tests/geometry/test_model1_residual_phrasings.py::test_v14_cache_policy_isolates_cache_153_rows`).
+#       (`tests/geometry/test_model1_phrase_families.py::test_v14_cache_policy_isolates_cache_153_rows`).
 # 155 — 2026-11-21 (grounded-geometry-language-recovery): `slm-verified-normalizer` composition rules `VN12`–`VN17`
 #       (pairwise perpendicular edges from a vertex / three right angles, one segment with length and perpendicularity,
 #       named altitude, ordered list-value alignment, prism height form, bare drawing request, question-first sentence
 #       reordered premises-first) and the Source Gate reading "không đôi một / cùng … vuông góc" as a negation. A
 #       `154:route-d` row may hold a scene served from a negated pairwise perpendicularity ⇒ MISS
-#       (`tests/geometry/test_model1_residual_phrasings.py::test_v15_cache_policy_isolates_cache_154_rows`).
+#       (`tests/geometry/test_model1_phrase_families.py::test_v15_cache_policy_isolates_cache_154_rows`).
 # 156 — 2026-11-21 (semantic-grounding-slm-recovery): two-layer semantic rewrite safety checks against original source
 #       spans, deferring incomplete non-base `perpendicular_line_plane` checks in `engine._mot_buoc` (B18), reading bare
 #       prism height + 3-vertex unnamed right prism base (E02), polite `"Hãy cho biết …"` questions (G08), exam header
 #       prefixes (`"Đề bài: / Yêu cầu:"`), and `local-slm-extractor/6` dense clause splitting / carrier grammar / 3-pair
-#       closure ⇒ MISS (`tests/geometry/test_model1_residual_phrasings.py::test_cache_156_policy_isolates_cache_155_rows`).
+#       closure ⇒ MISS (`tests/geometry/test_model1_phrase_families.py::test_cache_156_policy_isolates_cache_155_rows`).
 # 157 — 2026-11-21 (semantic-grounding-slm-recovery, T3 alignment): restore 4 Source Gate (`registry.py`) invariants:
 #       remove imperative `đừng/chớ` from `_KHONG_KHANG_DINH` so `_LOAI_TRU_YEU_CAU` returns `NEGATED_CLAUSE`; scope
 #       `liệu` in `_HOI_QUAN_HE` with `(?![^,;:?]*\?)` so endswith(`?`) remains load-bearing; check `ambiguous_base`
 #       before `SOURCE_OBJECT_MISMATCH` in `_kiem_mat_chung`; move `"trong không gian,"` lead strip from `_GIAN_DAN`
-#       into `_kiem_vung_tien_de` ⇒ MISS (`tests/geometry/test_model1_residual_phrasings.py::test_cache_157_policy_isolates_cache_156_rows`).
+#       into `_kiem_vung_tien_de` ⇒ MISS (`tests/geometry/test_model1_phrase_families.py::test_cache_157_policy_isolates_cache_156_rows`).
 # 158 — 2026-11-21 (model1-integration-readiness, routing integrity): `local_geometry_parser.py` reads "Độ dài XY = v"
 #       as a premise (the length-goal rule no longer fires on an assignment) and the pairwise-perpendicular synonym
 #       "… vuông góc (với nhau) từng đôi (một)"; texts the SLM served are now served by the parser ⇒ the extraction
@@ -1305,7 +1305,7 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       `runtime_identity` (P1), add sanitized wire diagnostics in `typed_fact_next_extraction.py` (P2), generalize
 #       cube-from-diagonal derivation in Planner/Kernel (P3), and complete `/api/analyze` dynamic construction hook
 #       with unified unit `'1'` handling (P4, dormant default off); row `158:route-d` MISS
-#       (`tests/geometry/test_coordinated_integration_contracts.py`, `tests/geometry/test_cube_from_diagonal.py`).
+#       (`tests/geometry/test_dynamic_cache_identity_and_plan_attachment.py`, `tests/geometry/test_cube_from_diagonal.py`).
 # 160 — 2026-11-28 (local-first-cutover-acceptance, owner decision): verified normalizer v3 reads elliptical classroom
 #       forms and the scope gate reads through whitespace / a bare cube (Model 1 semantic fingerprint changes);
 #       construction learner names replace ids ending in a prime (`construction-scene3d-bridge/3`); row `159:route-d`
@@ -1315,7 +1315,7 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       before any provider fallback, construction coverage, Model 2 `trained_policy` reaches the `/api/analyze` hook;
 #       row `160:route-d` MISS (`tests/test_cache_semantic_grounding_v4_invalidation.py`).
 # 162 — 2026-11-29 (production-runtime-default-cutover, owner Stage 2 independent cutover): Phase C grounding closure
-#       + Phase E `_cached_regex` parser parity + `AXO_DYNAMIC_CONSTRUCTION_MODE="experimental"` Optimized M0 process-worker
+#       + Phase E `_cached_regex` parser parity + `DYNAMIC_CONSTRUCTION_MODE="experimental"` Optimized M0 process-worker
 #       source default cutover (`HYBRID_ROUTE_MODE="live"` retained pending `typed-fact-next/2` curved/sphere fix);
 #       rows `161:route-d` / `161:route-d:dyn:*` MISS (`tests/test_cache_candidate_162_invalidation.py`).
 # 163 — 2026-11-30 (local-native-default-adoption, Candidate 163): switch `HYBRID_ROUTE_MODE` source default from
@@ -1328,7 +1328,7 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       rows `163:route-d` / `163:route-d:dyn:*` MISS (`tests/test_cache_candidate_164_invalidation.py`).
 # 165 — 2026-12-01 (local-native-finalization-learned-policy-adoption, Candidate 165): complete active Gemini runtime
 #       removal (`gemini.py` removed, legacy live modes HTTP 503), offline-first zero-CDN frontend closure, and Step 21
-#       Owner-approved Option 1 (`Arm_C_Runtime_Adaptive_V5`) selective default (`AXO_MODEL2_ADVISOR_MODE=trained_policy`,
+#       Owner-approved Option 1 (`Arm_C_Runtime_Adaptive_V5`) selective default (`MODEL2_ADVISOR_MODE=trained_policy`,
 #       V5 pin `bd190eae...479abb`, `first_plan_only=1`, `stall_expansions=24`, `share_operator_results=1`);
 #       rows `164:route-d*` MISS (`tests/test_cache_candidate_165_invalidation.py`).
 # 166 — 2026-12-01 (candidate-166-freeze-final-release-gate, Candidate 166): integrated release candidate unifying
@@ -1380,7 +1380,12 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 # 181 — 2026-12-18 (system-closure-c178, not frozen): a section's intersection point appears with the first trace that
 #       uses it (one trace per step), a dihedral's foot and rays ⊥ edge get their own steps, stated base angles carry a
 #       Gram-verified arc, and the Source Gate reads three more servable wordings; rows `180:route-d*` MISS.
-CACHE_VERSION = "183"
+# 184 — 2026-12-23 (v1.0.0 review): every plan of a line–line angle ends with the angle drawn, perpendicularity is argued
+#       from known facts only, axial sections and lone spheres are worded by what is drawn; rows `183:route-d*` MISS.
+# 185 — 2026-12-24 (final cleanup): feet of perpendiculars are located in more solids, solids, edges and planes keep the
+#       problem's names, points defined inside the question are read, and no main object hangs on a helper; rows
+#       `184:route-d*` MISS.
+CACHE_VERSION = "185"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.
@@ -1670,7 +1675,7 @@ def diagnostics_runtime(request: Request):
 def diagnostics_semantic(
     request_id: str | None = None,
     n: int = 5,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Chuỗi sự kiện của các lượt phân tích gần nhất — CHỈ QUẢN TRỊ VIÊN (fail-closed)."""
     try:
@@ -1836,7 +1841,7 @@ def _ngoai_pham_vi(text: str) -> dict | None:
 #: + recorded extraction + Route D surface), a namespace the normalized `LLM_ONLY` key never produces; this tag makes the
 #: isolation two-way: an `LLM_ONLY` lookup wants `CACHE_VERSION[:fp]`, a Route D lookup wants this, so neither reads the
 #: other's row. Bumping `CACHE_VERSION` retires Route D rows too.
-#: A process that attaches dynamic construction plans (`AXO_DYNAMIC_CONSTRUCTION_MODE=experimental`, read at startup) caches
+#: A process that attaches dynamic construction plans (`DYNAMIC_CONSTRUCTION_MODE=experimental`, read at startup) caches
 #: envelopes carrying them: its suffix keeps those rows apart. Off (default) ⇒ suffix `""` ⇒ unchanged `"<CACHE_VERSION>:route-d"`.
 from app.simulation.construction.integration import dynamic_cache_policy_suffix as _dynamic_cache_policy_suffix  # noqa: E402
 
@@ -1894,23 +1899,25 @@ def _hybrid_infra_error(code: str, local: dict | None = None, *, local_only: boo
     chưa đọc được thay vì chỉ "live AI bị khoá"; phân loại vẫn là INFRASTRUCTURE_FAILURE, mã máy ở `local_understanding`."""
     headers = {"Cache-Control": "no-store"}
     if code in ("HYBRID_DEADLINE_EXCEEDED", "LOCAL_SLM_TIMEOUT"):
-        status, msg = 504, "Quá trình trích xuất và dựng hình vượt quá thời gian cho phép. Em hãy thử gửi lại đề bài."
+        status, msg = 504, "Quá trình trích xuất và dựng hình trên máy chủ vượt quá thời gian cho phép. Em hãy thử gửi lại đề bài."
     elif code == "LIVE_AI_DISABLED":
-        status, msg = 503, "Hệ thống vận hành hoàn toàn cục bộ (local-native); các chế độ AI đám mây đã được gỡ bỏ."
+        status, msg = 503, "Máy chủ vận hành bằng mô hình xử lý nội bộ; các chế độ AI đám mây đã ngừng sử dụng."
     elif code == "INVALID_HYBRID_ROUTE_MODE":
-        status, msg = 503, "Chế độ định tuyến Hybrid không hợp lệ hoặc đã ngừng hỗ trợ (chế độ mặc định hiện hành là local-only-scoped)."
+        status, msg = 503, "Cấu hình tuyến xử lý trên máy chủ chưa hợp lệ hoặc đã ngừng hỗ trợ. Vui lòng thử lại sau."
     elif code == "LOCAL_ONLY_GENERAL_NOT_APPROVED":
-        status, msg = 503, "Chế độ cục bộ mở rộng toàn phần chưa được kích hoạt trên máy chủ."
+        status, msg = 503, "Chế độ xử lý nội bộ mở rộng chưa được kích hoạt trên máy chủ."
     elif code == "LOCAL_ONLY_CLOUD_VISION_DISABLED":
-        status, msg = 503, "Chế độ chạy hoàn toàn trên máy không gửi ảnh tới dịch vụ đọc ảnh đám mây. Em hãy gõ đề hoặc tải tệp DOCX/PDF có chữ."
+        status, msg = 503, "Máy chủ hiện xử lý nội bộ và không gửi ảnh tới dịch vụ đọc ảnh đám mây. Em hãy gõ đề hoặc tải tệp DOCX/PDF có chữ."
     elif code == "STAGING_CORPUS_UNAVAILABLE":
-        status, msg = 503, "Kho dữ liệu phát lại Hybrid (staging) chưa sẵn sàng trên máy chủ. Vui lòng kiểm tra cấu hình hoặc thử lại sau."
-    elif code in ("MODEL_RUNTIME_UNAVAILABLE", "MODEL_CHECKSUM_MISMATCH", "LOCAL_SLM_BUSY", "LOCAL_SLM_PROCESS_CRASHED", "INVALID_LOCAL_SLM_MODEL"):
-        status, msg = 503, "Mô hình ngôn ngữ cục bộ (Local SLM) chưa sẵn sàng hoặc đang quá tải trên máy chủ. Vui lòng kiểm tra provisioning hoặc thử lại sau."
+        status, msg = 503, "Kho dữ liệu phát lại kiểm thử chưa sẵn sàng trên máy chủ. Vui lòng kiểm tra cấu hình hoặc thử lại sau."
+    elif code == "LOCAL_SLM_BUSY":
+        status, msg = 503, "Máy chủ đang xử lý nhiều yêu cầu phân tích cùng lúc nên tạm thời quá tải. Em hãy thử gửi lại sau vài giây."
+    elif code in ("MODEL_RUNTIME_UNAVAILABLE", "MODEL_CHECKSUM_MISMATCH", "LOCAL_SLM_PROCESS_CRASHED", "INVALID_LOCAL_SLM_MODEL"):
+        status, msg = 503, "Bộ đọc đề trên máy chủ tạm thời chưa sẵn sàng. Em vẫn có thể xem các bài mô phỏng mẫu hoặc thử lại sau."
     elif code in _HYBRID_PROVIDER_502_CODES:
-        status, msg = 502, "Bộ trích xuất đề bài gặp sự cố kết nối nội bộ hoặc phản hồi chưa hợp lệ. Em hãy thử gửi lại sau ít phút."
+        status, msg = 502, "Bộ trích xuất đề bài trên máy chủ gặp sự cố kết nối nội bộ hoặc phản hồi chưa hợp lệ. Em hãy thử gửi lại sau ít phút."
     else:
-        status, msg = 503, "Hệ thống gặp sự cố kỹ thuật tạm thời khi xử lý đề bài. Em hãy thử gửi lại sau."
+        status, msg = 503, "Máy chủ gặp sự cố kỹ thuật tạm thời khi xử lý đề bài. Em hãy thử gửi lại sau."
     content: dict[str, Any] = {
         "error": msg,
         "reason_code": code,
@@ -1955,7 +1962,7 @@ async def _analyze_hybrid_route(
     if mode not in HYBRID_ROUTE_MODES:
         return _hybrid_infra_error("INVALID_HYBRID_ROUTE_MODE")
     is_local_only = mode in LOCAL_ONLY_HYBRID_MODES
-    if mode == "local-only-general" and os.getenv("AXO_ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
+    if mode == "local-only-general" and os.getenv("ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
         return _hybrid_infra_error("LOCAL_ONLY_GENERAL_NOT_APPROVED", local_only=True)
 
     from starlette.concurrency import run_in_threadpool
@@ -2046,16 +2053,22 @@ async def _analyze_hybrid_route(
             if plan.cache_key is not None and response["route_d"]["status"] == "SERVED":
                 if _dynamic_construction_deferred(response):
                     return ("served_deferred", response, None)
-                with record_stage("S13_cache_store"):
+                def _store_result() -> None:
                     with SessionLocal() as session:
                         try:
                             _store_route_d(session, plan.cache_key, text, response)
                             bump_metric(session, "compose_new_count")
                             session.commit()
-                        except IntegrityError:
+                        except SQLAlchemyError:  # the answer is already verified: a missed cache write must not lose it
                             session.rollback()
+
+                with record_stage("S13_cache_store"):
+                    await run_in_threadpool(_store_result)  # may wait for a lock
                 return ("served", response, None)
-            return ("refused", response, None)
+            from app.ai.hybrid_preview import refine_refusal_response_for_learner
+
+            refined = refine_refusal_response_for_learner(response, text, result.receipt)
+            return ("refused", refined, None)
 
         if plan.cache_key is not None:
             sf_key = (
@@ -2297,7 +2310,7 @@ async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
             },
         )
 
-    if che_do_hybrid == "local-only-general" and os.getenv("AXO_ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
+    if che_do_hybrid == "local-only-general" and os.getenv("ALLOW_GENERAL_LOCAL_CUTOVER") != "1":
         return _hybrid_infra_error("LOCAL_ONLY_GENERAL_NOT_APPROVED", local_only=True)
 
     api_key = None
@@ -2416,7 +2429,7 @@ async def input_prepare(
             status_code=429,
             headers={"Cache-Control": "no-store"},
             content={
-                "error": "Máy đang đọc một tệp ảnh khác. Em thử lại sau vài giây nhé.",
+                "error": "Máy chủ đang xử lý một tệp ảnh khác. Em thử lại sau vài giây nhé.",
                 "reason_code": VisionBusy.code,
             },
         )

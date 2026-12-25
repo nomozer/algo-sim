@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Scene3DExplorer } from "./Scene3DExplorer";
 import { hopLeScene3D, type Scene3D } from "./scene3d-model";
 
 /**
@@ -63,37 +61,6 @@ describe("biên nhận fail-closed", () => {
     ["free_objects không phải mảng", { objects: [{}], events: [{}], free_objects: 0 }],
   ])("hình dạng lạ (%s) ⇒ TỪ CHỐI", (_ten, x) => {
     expect(hopLeScene3D(x)).toBe(false);
-  });
-});
-
-// ══ ④ XƯỞNG ════════════════════════════════════════════════════════════
-describe("xưởng — hợp đồng, không phải bài đọc", () => {
-  it("tự có nhãn, KHÔNG mở đầu bằng một khối văn bản", () => {
-    const html = renderToString(<Scene3DExplorer scene={scene()} />);
-    expect(html).not.toContain("<h3");
-    expect(html).not.toContain("kiểm chứng");
-  });
-
-  it("dựng luôn trình phát bên trong", () => {
-    expect(renderToString(<Scene3DExplorer scene={scene()} />))
-      .toContain("Bước trước");
-  });
-
-  it("canvas đứng TRƯỚC mọi bảng chữ trong thứ tự đọc", () => {
-    const html = renderToString(<Scene3DExplorer scene={scene()} />);
-    const iCanvas = html.indexOf("geo3d-canvas");
-    // W05: lối vào cây «Thành phần» là menu «Khám phá» của hàng trên.
-    const iThanhPhan = html.indexOf("Khám phá");
-    expect(iCanvas).toBeGreaterThan(-1);
-    expect(html).not.toContain("geo3d-ngan");
-    expect(iThanhPhan).toBeGreaterThan(-1);
-  });
-
-  it("đề bài KHÔNG đổ ra màn hình, chỉ có nút gọi", () => {
-    const de = "Cho hình chóp S.ABCD có đáy là hình vuông cạnh a.";
-    const html = renderToString(<Scene3DExplorer scene={scene()} de={de} />);
-    expect(html).toContain("Đề bài");
-    expect(html).not.toContain(de);
   });
 });
 

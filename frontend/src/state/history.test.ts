@@ -14,6 +14,7 @@ import {
   upsertServerHistory,
   type StorageLike,
 } from "./history";
+import { sampleMetaById } from "../data/sample-catalog-meta";
 import { resolveCanonicalPublicSampleIdForHistoryItem } from "./workspace-tab-identity";
 import type { SimulationEnvelope } from "../simulations/types";
 import { normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
@@ -60,6 +61,80 @@ const NET_CONFIG = {
   destination: "srv",
   notes: null,
 };
+
+describe("a full localStorage (a solved problem weighs up to 200 KB)", () => {
+  /** Same limit as a browser: a write beyond the quota throws and changes nothing. */
+  const smallStorage = (quota: number) => {
+    const s = memoryStorage(), write = s.setItem;
+    s.setItem = (k, v) => {
+      const used = [...s.raw].reduce((n, [key, value]) => n + (key === k ? 0 : key.length + value.length), 0);
+      if (used + k.length + v.length > quota) throw new DOMException("full", "QuotaExceededError");
+      write(k, v);
+    };
+    return s;
+  };
+  const heavy = (n: number) => envelope("network.packet_routing", { ...NET_CONFIG, notes: "x".repeat(200_000) }, `Bài ${n}`);
+  const ids = (s: ReturnType<typeof createHistoryStore>) => s.list().map((x) => x.id);
+
+  for (const [name, quota] of [["the history budget (Safari: 2.6 million characters)", 2_600_000], ["the browser quota", 1_000_000]] as const) {
+    it(`${name}: the newest problems survive a reload, none is lost before it`, () => {
+      const storage = smallStorage(quota);
+      const store = createHistoryStore(storage);
+      const added = Array.from({ length: HISTORY_MAX_ITEMS }, (_, i) => store.record(heavy(i), `đề ${i}`, `bai-${i}`).id);
+      expect(ids(store)).toEqual([...added].reverse());
+      const reloaded = ids(createHistoryStore(storage));
+      expect(reloaded.length).toBeGreaterThan(3);
+      expect(reloaded).toEqual([...added].reverse().slice(0, reloaded.length));
+      expect(() => storage.setItem("algosim.draft.v1", "đề đang gõ")).not.toThrow();
+      if (quota > 2_000_000) expect(() => storage.setItem("algosim.open_tabs", "x".repeat(300_000))).not.toThrow();
+    });
+  }
+
+  it("the newest problem is written even when the server's clock runs ahead of this device", () => {
+    const storage = smallStorage(1_000_000);
+    const store = createHistoryStore(storage);
+    const ahead = createHistoryStore(memoryStorage());
+    for (let i = 0; i < 8; i++) ahead.record(heavy(i), `đề ${i}`, `cu-${i}`);
+    store.replaceAll?.(ahead.list().map((x) => ({ ...x, lastViewedAt: x.lastViewedAt + 3_600_000 })));
+    store.record(heavy(9), "đề vừa giải", "vua-giai");
+    expect(ids(createHistoryStore(storage))).toContain("vua-giai");
+  });
+
+  it("a problem deleted in another tab does not come back from this tab's memory", () => {
+    const storage = smallStorage(1_000_000);
+    const [here, there] = [createHistoryStore(storage), createHistoryStore(storage)];
+    const writes: [string, string][] = [];
+    const server = createHistoryStore(memoryStorage());
+    for (let i = 0; i < 8; i++) server.record(heavy(i), `đề ${i}`, `bai-${i}`);
+    for (const tab of [here, there]) tab.replaceAll?.(server.list());
+    expect(ids(createHistoryStore(storage)), "only in memory").not.toContain("bai-0");
+    const set = storage.setItem;
+    storage.setItem = (k, v) => { set(k, v); writes.push([k, v]); };
+    here.remove("bai-0");
+    for (const [k, v] of writes) there.forgetRemoved?.(k, v); // what the browser's `storage` event carries
+    expect(ids(there)).not.toContain("bai-0");
+    expect(ids(there)).toContain("bai-1");
+  });
+
+  it("the list of the server replaces a full local one: its newest problem is kept, removed ones are gone", () => {
+    const storage = smallStorage(5_200_000);
+    const store = createHistoryStore(storage);
+    for (let i = 0; i < HISTORY_MAX_ITEMS; i++) store.record(heavy(i), `đề ${i}`, `cu-${i}`);
+    const other = createHistoryStore(memoryStorage());
+    for (let i = 0; i < HISTORY_MAX_ITEMS; i++) other.record(heavy(i), `đề ${i}`, `moi-${i}`);
+    store.replaceAll?.(other.list());
+    expect(ids(store)).toEqual(ids(other));
+    expect(ids(createHistoryStore(storage))[0]).toBe(`moi-${HISTORY_MAX_ITEMS - 1}`);
+    const asked = ids(store);
+    store.record(heavy(99), "đề vừa giải", "vua-giai");
+    store.replaceAll?.(other.list(), asked);
+    expect(ids(store), "solved while the list was on its way").toContain("vua-giai");
+    store.remove("moi-0");
+    expect(ids(store)).not.toContain("moi-0");
+    store.clear();
+    expect(ids(store)).toEqual([]);
+  });
+});
 
 describe("record + list", () => {
   it("(11) mô phỏng validate thành công → tạo history item đủ trường", () => {
@@ -492,6 +567,16 @@ describe("Safe lazy refresh for outdated historical simulations (§VIII)", () =>
         envelope: legacySampleEnv,
       }),
     ).toBeNull();
+
+    // A saved copy of an unlisted sample is that sample when the row says so (own id or bundle key), so it gets the
+    // current bundled scene too; a learner's own submission of the same wording stays the learner's.
+    const coneText = sampleMetaById("non-thiet-dien-truc")!.problemText;
+    const cone = { title: "Thiết diện qua trục của hình nón", envelope: { ...envelope("generic.semantic_program", { spec_version: "1.0" }, "Thiết diện qua trục của hình nón"), problem_statement: coneText } };
+    expect(resolveCanonicalPublicSampleIdForHistoryItem({ ...cone, id: "h_other", sampleId: "non-thiet-dien-truc", originalInput: null })).toBe("non-thiet-dien-truc");
+    expect(resolveCanonicalPublicSampleIdForHistoryItem({ ...cone, id: "hzcl43p", sampleId: null, originalInput: null })).toBe("non-thiet-dien-truc");
+    expect(resolveCanonicalPublicSampleIdForHistoryItem({ ...cone, id: "hzcl43p", sampleId: null, originalInput: coneText })).toBeNull();
+    const reworded = { ...cone, envelope: { ...cone.envelope, problem_statement: "Hình nón của em, em viết đề khác." } };
+    expect(resolveCanonicalPublicSampleIdForHistoryItem({ ...reworded, id: "hzcl43p", sampleId: null, originalInput: null })).toBeNull();
 
     // sampleId persists cleanly across put() -> list() -> updateInPlace()
     const store = createHistoryStore(memoryStorage());

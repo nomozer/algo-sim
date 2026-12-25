@@ -24,8 +24,7 @@ from app.simulation.geometry import Plane3, Vec3
 from app.simulation.geometry import measure as M
 from app.simulation.geometry import section as SEC
 
-_ORACLE = (Path(__file__).resolve().parents[3] / "docs" / "evaluation" /
-           "geometry" / "custodian" / "geometry_oracle.py")
+_ORACLE = Path(__file__).resolve().parents[2] / "scripts" / "eval_tools" / "oracles" / "geometry_oracle.py"
 
 
 @pytest.fixture(scope="module")

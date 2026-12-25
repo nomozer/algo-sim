@@ -33,6 +33,7 @@ from app.ai.local_slm_runtime import (  # noqa: E402
     read_active_local_slm_model_key,
     resolve_local_slm_cache_dir,
 )
+from scripts.eval_tools.output_paths import model1_training_dir, model2_training_dir  # noqa: E402
 from app.simulation.construction.policy import (  # noqa: E402
     POLICY_ARTIFACT_SCHEMA,
     POLICY_FEATURE_SCHEMA,
@@ -107,20 +108,6 @@ def _head_sha() -> str:
     ).stdout.strip() or "unknown"
 
 
-def _resolve_base_hf_local_dir(cache: Path) -> dict[str, Any]:
-    """Resolve base Hugging Face checkpoint directory cleanly across modern (`base_hf/Qwen3-0.6B`) and legacy layouts."""
-    qwen_subdir = cache / "base_hf" / "Qwen3-0.6B"
-    flat_dir = cache / "base_hf"
-    legacy_dir = cache / "adapters" / "base_hf"
-
-    for cand in (qwen_subdir, flat_dir):
-        if cand.is_dir() and ((cand / "config.json").is_file() or (cand / "model.safetensors").is_file()):
-            return {"path": str(cand), "status": "PRESENT"}
-    if legacy_dir.exists():
-        return {"path": str(legacy_dir), "status": "PRESENT"}
-    return {"path": str(qwen_subdir), "status": "MISSING"}
-
-
 def collect_inventory(*, cache_dir: str | Path | None = None, verify_hashes: bool = True) -> dict[str, Any]:
     cache = resolve_local_slm_cache_dir(cache_dir)
     active_m1 = read_active_local_slm_model_key(cache) or V9_LOCAL_SLM_MODEL_KEY
@@ -148,23 +135,25 @@ def collect_inventory(*, cache_dir: str | Path | None = None, verify_hashes: boo
     m1_runtime_bin = _file_record(win_exe, compute_hash=verify_hashes)
 
     # Model 1 training artifacts (LoRA adapters, checkpoints, datasets, base HF)
+    train = model1_training_dir()
+    base_hf = train / "base_hf" / "Qwen3-0.6B"
     m1_training = {
-        "base_hf_local_dir": _resolve_base_hf_local_dir(cache),
-        "v7_lora_best": _file_record(cache / "adapters" / "qwen3-0.6b-axo-v7-lora" / "best" / "adapter_model.safetensors", compute_hash=verify_hashes),
-        "v7_trainer_state": _file_record(cache / "adapters" / "qwen3-0.6b-axo-v7-lora" / "trainer_state.pt", compute_hash=verify_hashes),
-        "v7_f16_gguf": _file_record(cache / "gguf_build" / "Qwen3-0.6B-AxoV7-F16.gguf", compute_hash=verify_hashes),
-        "v9_lora_best": _file_record(cache / "adapters" / "qwen3-0.6b-axo-v9-lora" / "best" / "adapter_model.safetensors", compute_hash=verify_hashes),
-        "v9_trainer_state": _file_record(cache / "adapters" / "qwen3-0.6b-axo-v9-lora" / "trainer_state.pt", compute_hash=verify_hashes),
-        "v9_f16_gguf": _file_record(cache / "gguf_build" / "Qwen3-0.6B-AxoV9-F16.gguf", compute_hash=verify_hashes),
-        "v7_train_jsonl": _file_record(cache / "training" / "datasets" / "train.jsonl", compute_hash=verify_hashes),
-        "v7_val_jsonl": _file_record(cache / "training" / "datasets" / "val.jsonl", compute_hash=verify_hashes),
-        "v9_train_jsonl": _file_record(cache / "training" / "datasets_v9" / "train_v9.jsonl", compute_hash=verify_hashes),
-        "v9_val_jsonl": _file_record(cache / "training" / "datasets_v9" / "val_v9.jsonl", compute_hash=verify_hashes),
-        "convert_script": _file_record(cache / "training" / "tools" / "convert_hf_to_gguf_b12470.py", compute_hash=verify_hashes),
+        "base_hf_local_dir": {"path": str(base_hf), "status": "PRESENT" if (base_hf / "config.json").is_file() else "MISSING"},
+        "v7_lora_best": _file_record(train / "adapters" / "qwen3-0.6b-axo-v7-lora" / "best" / "adapter_model.safetensors", compute_hash=verify_hashes),
+        "v7_trainer_state": _file_record(train / "adapters" / "qwen3-0.6b-axo-v7-lora" / "trainer_state.pt", compute_hash=verify_hashes),
+        "v7_f16_gguf": _file_record(train / "gguf_build" / "Qwen3-0.6B-AxoV7-F16.gguf", compute_hash=verify_hashes),
+        "v9_lora_best": _file_record(train / "adapters" / "qwen3-0.6b-axo-v9-lora" / "best" / "adapter_model.safetensors", compute_hash=verify_hashes),
+        "v9_trainer_state": _file_record(train / "adapters" / "qwen3-0.6b-axo-v9-lora" / "trainer_state.pt", compute_hash=verify_hashes),
+        "v9_f16_gguf": _file_record(train / "gguf_build" / "Qwen3-0.6B-AxoV9-F16.gguf", compute_hash=verify_hashes),
+        "v7_train_jsonl": _file_record(train / "datasets" / "train.jsonl", compute_hash=verify_hashes),
+        "v7_val_jsonl": _file_record(train / "datasets" / "val.jsonl", compute_hash=verify_hashes),
+        "v9_train_jsonl": _file_record(train / "datasets_v9" / "train_v9.jsonl", compute_hash=verify_hashes),
+        "v9_val_jsonl": _file_record(train / "datasets_v9" / "val_v9.jsonl", compute_hash=verify_hashes),
+        "convert_script": _file_record(train / "tools" / "convert_hf_to_gguf_b12470.py", compute_hash=verify_hashes),
     }
 
     # Model 2 shipped policy (V5) + preserved legacy V3_S1 + research artifacts V1-V4 + V5 store + datasets
-    m2_root = cache / "model2-policy"
+    m2_root = model2_training_dir()
     m2_shipped = _file_record(MODEL2_SHIPPED_POLICY, base_dir=REPO_ROOT, compute_hash=verify_hashes)
     m2_legacy_v3_s1 = _file_record(MODEL2_LEGACY_V3_S1_POLICY, base_dir=REPO_ROOT, compute_hash=verify_hashes)
     m2_models: dict[str, Any] = {}
@@ -311,7 +300,7 @@ def build_unified_manifest(inv: dict[str, Any]) -> dict[str, Any]:
         "dataset_sha256": shipped_art.get("training_dataset_sha256"),
         "training_config": shipped_art.get("training_config") or m2_v5_reg.get("selected_candidate"),
         "source_commit": head,
-        "runtime_requirements": {"engine": "DynamicConstructionPlanner", "env_flag": "AXO_MODEL2_ADVISOR_MODE=trained_policy"},
+        "runtime_requirements": {"engine": "DynamicConstructionPlanner", "env_flag": "MODEL2_ADVISOR_MODE=trained_policy"},
         "schema_compatibility": shipped_art.get("feature_schema") or POLICY_FEATURE_SCHEMA,
         "operator_contract": shipped_art.get("operator_contract"),
         "evaluation_status": m2_v5_reg.get("decision") or "PIN_V5_OPT_IN_KEEP_M0_OPTIMIZED_DEFAULT_OFF",
@@ -384,7 +373,7 @@ def build_unified_manifest(inv: dict[str, Any]) -> dict[str, Any]:
         "storage_architecture": "file_storage_weights + sidecar_manifests + env_selection (no_db_migration)",
         "active_model_authority": {
             "model1": f"env LOCAL_SLM_MODEL or {m1_dir / 'active_model.json'} (strictly non-auto-activating)",
-            "model2": "env AXO_MODEL2_ADVISOR_MODE (default='off'; opt-in='trained_policy' with pinned AXO_MODEL2_POLICY_PATH + AXO_MODEL2_POLICY_SHA256)",
+            "model2": "env MODEL2_ADVISOR_MODE (default='off'; opt-in='trained_policy' with pinned MODEL2_POLICY_PATH + MODEL2_POLICY_SHA256)",
         },
         "models": entries,
     }
@@ -436,7 +425,7 @@ def verify_backup_restore(*, cache_dir: str | Path | None = None) -> dict[str, A
         (backup_dir / "backup_manifest.json").write_text(json.dumps(bundle_manifest, indent=2), encoding="utf-8")
 
         # 5-6. Restore into isolated clean directory & verify SHA-256
-        restored_cache = restore_dir / "axo-slm"
+        restored_cache = restore_dir / "model1"
         (restored_cache / "models" / V9_LOCAL_SLM_MODEL_KEY).mkdir(parents=True)
         (restored_cache / "models" / FINETUNED_LOCAL_SLM_MODEL_KEY).mkdir(parents=True)
         # Reuse existing runtime dir on Windows read-only if needed for loader smoke

@@ -203,61 +203,6 @@ def test_bam_he_thong_MUON_dung_ham_cua_cong_dong_bang(SH):
     assert SH._bam_he_thong() == fz.measured_system_hash()
 
 
-def test_runner_TU_CHOI_chay_held_out_khi_he_da_doi(monkeypatch, tmp_path):
-    R = _nap("run_geometry_dev_evaluation")
-    seal = tmp_path / "HOLDOUT_SEAL.json"
-    cases = [_bai()]
-    SH = _nap("seal_geometry_holdout")
-    seal.write_text(json.dumps({
-        "seed": 7, "nguon_seed": "GVHD", "niem_phong_luc": "2026-08-25T00:00:00Z",
-        "seal_hash": SH._bam(cases),
-        "measured_system_hash": "0" * 64, "measured_system_files": 1,
-    }, ensure_ascii=False), encoding="utf-8")
-    monkeypatch.setattr(R, "HOLDOUT_SEAL", seal)
-
-    with pytest.raises(R.DungSach) as e:
-        R._kiem_con_dau(cases)
-    assert "HỆ ĐÃ ĐỔI SAU KHI NIÊM PHONG" in str(e.value)
-
-
-def test_runner_TU_CHOI_khi_TAP_DE_bi_doi(monkeypatch, tmp_path):
-    R = _nap("run_geometry_dev_evaluation")
-    SH = _nap("seal_geometry_holdout")
-    seal = tmp_path / "HOLDOUT_SEAL.json"
-    seal.write_text(json.dumps({
-        "seal_hash": SH._bam([_bai()]),
-        "measured_system_hash": SH._bam_he_thong()[0],
-    }, ensure_ascii=False), encoding="utf-8")
-    monkeypatch.setattr(R, "HOLDOUT_SEAL", seal)
-
-    with pytest.raises(R.DungSach) as e:
-        R._kiem_con_dau([_bai(case_id="da_bi_doi")])
-    assert "TẬP ĐỀ LỆCH CON DẤU" in str(e.value)
-
-
-def test_khong_co_con_dau_thi_KHONG_chay_duoc(monkeypatch, tmp_path):
-    R = _nap("run_geometry_dev_evaluation")
-    monkeypatch.setattr(R, "HOLDOUT_SEAL", tmp_path / "khong-co.json")
-    with pytest.raises(R.DungSach):
-        R._kiem_con_dau([_bai()])
-
-
-# ══ NGÂN SÁCH DẪN THEO SỐ BÀI ════════════════════════════════════════════
-def test_tran_n10_van_dung_60_80_nhu_da_duyet():
-    """20 bài cần trần gấp đôi, nhưng trần ĐÃ DUYỆT cho DEV không được đổi một
-    đơn vị — nếu không thì "cùng ngân sách" trong báo cáo là sai."""
-    R = _nap("run_geometry_dev_evaluation")
-    assert R.TRAN_LOGIC_MOI_CASE * 10 == 60
-    assert R.TRAN_HTTP_MOI_CASE * 10 == 80
-    assert R.TRAN_LOGIC_MOI_CASE * 20 == 120
-
-
-def test_ket_qua_held_out_KHONG_ghi_de_len_dev_results():
-    """Ghi đè `dev-results/` là mất một baseline không lấy lại được."""
-    R = _nap("run_geometry_dev_evaluation")
-    assert R.HOLDOUT.parent.name == "holdout"
-
-
 # ══ KHUÔN POOL ═══════════════════════════════════════════════════════════
 def test_khuon_pool_ton_tai_va_KHONG_the_dung_lam_pool_that(SH):
     """Khuôn phải đọc được, và phải KHÔNG rút được — nếu ai đó đổi tên nó thành

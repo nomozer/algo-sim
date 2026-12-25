@@ -21,8 +21,6 @@ import time
 import tracemalloc
 from typing import Any
 
-_FIXTURES_RUNS_DIR = Path(__file__).resolve().parents[6] / "backend" / "tests" / "fixtures"
-RUN_DIR = _FIXTURES_RUNS_DIR / "planning" / "autonomous-composition"
 ROOT = Path(__file__).resolve().parents[6]
 BACKEND = ROOT / "backend"
 for p in (
@@ -38,6 +36,7 @@ os.environ["ALLOW_LIVE_AI"] = "0"
 os.environ["GEMINI_API_KEY"] = ""
 os.environ.pop("HYBRID_ROUTE_MODE", None)
 
+from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
 import reasoning_matrix as RM  # noqa: E402
 import run_s2_student_language_pilot as S2R  # noqa: E402
 import test_planner_autonomous_composition as TP  # noqa: E402
@@ -462,7 +461,8 @@ def main() -> int:
         "focused_suite_results": suite_checks,
         "all_focused_suites_passed": all(x["returncode"] == 0 for x in suite_checks),
     }
-    out_path = RUN_DIR / "NOVEL_COMPOSITION_EVALUATION.json"
+    out_path = resolve_script_out_dir("autonomous-composition") / "NOVEL_COMPOSITION_EVALUATION.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "rm_pos": f"{rm_eval['positive_served']}/{rm_eval['positive_total']}",

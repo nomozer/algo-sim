@@ -36,7 +36,7 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 
 1. **Đọc đề tiếng Việt có kiểm chứng nguồn:** Model 1 (`local-only-scoped` mặc định phát hành) trích xuất JSON `TypedFactNext /2` kèm trích dẫn nguyên văn → `bridge_v2` → `registry.kiem_nguon` → `planner.py /26` → `engine.py /24` (`Fraction`/`Radical`/Gram) → `adapter4_route.py /4` + `construction_continuity.py`.
 2. **Fail-closed tất định:** Cổng tĩnh, grounding nguồn, phủ nghĩa vụ, hậu điều kiện, chứng chỉ giả định đều fail-closed; ngoài khả năng hoặc thiếu dữ kiện thì báo rõ chặng dừng (`route-d-clarification/1`, `capability_gap`, `GATE_OUT_OF_SCOPE`).
-3. **Renderer là consumer của trạng thái đã kiểm chứng (`3D` chính · `2D` minh họa):** `Scene3D` (3D) là công cụ mô phỏng quá trình dựng hình không gian duy nhất trên không gian mô phỏng (`SimulationWorkspace.tsx`, không còn nút chuyển đổi 2D/3D trên thanh công cụ và không có nhánh mô phỏng 2D song song); `IllustrationRenderer` / `IllustrationSurface` (2D) phục vụ minh họa/thumbnail chỉ-đọc cho thẻ thư viện (`LibraryView` / `SamplePreview`), dùng chung bảng màu và ký hiệu. Camera, cô lập, chọn đối tượng, xoay nhìn và tua bước thuộc về renderer, không sửa state toán học.
+3. **Renderer là consumer của trạng thái đã kiểm chứng (`3D` chính · `2D` minh họa):** `Scene3D` (3D) là công cụ mô phỏng quá trình dựng hình không gian duy nhất trên không gian mô phỏng (`SimulationWorkspace.tsx`, không còn nút chuyển đổi 2D/3D trên thanh công cụ và không có nhánh mô phỏng 2D song song); `IllustrationRenderer` / `IllustrationSurface` (2D) phục vụ minh họa/thumbnail chỉ-đọc cho thẻ thư viện (`LibraryView` / `CatalogSamplePreview`), dùng chung bảng màu và ký hiệu. Camera, cô lập, chọn đối tượng, xoay nhìn và tua bước thuộc về renderer, không sửa state toán học.
 4. **Học sinh được tách khỏi đáp số ở Mode A:** `response_projection.py` loại đáp số cuối khỏi lượt mở đầu/chia sẻ; Mode B, giáo viên và kiểm thử tự động tuân thủ RBAC và `0` external AI call mặc định (`backend/conftest.py`, `frontend/src/test-setup.ts`).
 5. **Bảo mật & Xuất bản:** Không commit secrets, token, traceback thô hay đường dẫn cá nhân; luôn xác minh bằng `backend/scripts/check_publication_safety.py`, `backend/tests/test_finalization_hygiene.py`, `backend/tests/geometry/test_docs_information_architecture.py`.
 
@@ -60,7 +60,7 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 3. Cập nhật trực tiếp tại chỗ (**Update in Place · Single Source of Truth**): [`CURRENT_STATE.md`](CURRENT_STATE.md) giữ tóm tắt chuyển giao hiện hành (không tạo `CURRENT_STATE_V2.md` hay bản sao theo ngày), còn số liệu/hợp đồng chi tiết cập nhật thẳng tại `architecture/`, `development/`, `reference/` (kể cả `reference/changelog.md`), `evaluation/`, `frontend/`, `deployment/`, `OPEN_ISSUES.md`.
 4. Không tạo `REPORT.md`, `HANDOFF.md`, `run.json` hay thư mục `runs/` mới cho công việc thường ngày; bằng chứng kỹ thuật thô đặt dưới `<storage_root>`.
 5. Xóa bỏ tài liệu/nội dung cũ ngay khi đã hợp nhất xong vào nguồn chuẩn (không tạo thư mục `archive/` mới) và bảo toàn bằng chứng nghiên cứu còn hiệu lực (**Evidence Preservation**). Giữ phân tách 3 gốc lưu trữ: `algo-sim/` (sản phẩm, kiểm thử, công cụ đánh giá tái sử dụng, tài liệu kỹ thuật sống và mốc tái lập đóng băng), `research-paper/` (bài báo và khóa luận 3 chương), và `<storage_root>/` (model, dataset, bằng chứng thực nghiệm); cấm đưa lại `docs/research` hay bản nháp khóa luận lỗi thời vào kho sản phẩm.
-6. Chạy `audit_docs_information_architecture.py` (gồm `audit_docs_hygiene` và `audit_runtime_docs_decoupling` chặn `.pyc` lạc, thư mục rỗng, thư mục con mới dưới `runs/`, blob > 1 MiB, `REPORT*`/`HANDOFF*`/`run.json`/`BROWSER_EVIDENCE.json` phát sinh mới và đọc/import fixture từ `docs/evaluation/geometry/runs/` hay probe cũ trong code/test; đồng thời báo cáo trung thực `filesystem_clean` tách biệt với vệ sinh Git khi còn tàn dư khóa ACL hệ điều hành trên đĩa), hygiene tests và `check_publication_safety.py`.
+6. Chạy `audit_docs_information_architecture.py` (gồm `audit_docs_hygiene` và `audit_runtime_docs_decoupling` chặn `.pyc` lạc, thư mục rỗng, thư mục con mới dưới `runs/`, blob > 1 MiB, `REPORT*`/`HANDOFF*`/`run.json`/`BROWSER_EVIDENCE.json` phát sinh mới và đọc/import fixture từ `docs/evaluation/geometry/runs/` hay probe cũ trong code/test; `docs/` trên đĩa phải trùng với Git, kể cả tệp bị ignore rule che và thư mục không đọc được, không có danh sách miễn trừ), hygiene tests và `check_publication_safety.py`.
 7. Báo cáo kết quả trực tiếp trong hội thoại.
 
 ### 4.2. Graphify Code Intelligence (Thay thế chỉ mục thủ công)
@@ -76,6 +76,26 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 ---
 
 ## 5. Chuẩn Kỹ Thuật Bền Vững (`Permanent Engineering Contract`)
+
+### 5.1. Bảy câu hỏi trước khi tạo hoặc thay đổi một thành phần
+
+Áp dụng cho module, hàm dùng chung, script, bảng cấu hình, biến môi trường, test và tài liệu. Không trả lời được câu 1, 2 hoặc 7 thì chưa làm.
+
+1. Thành phần này đã tồn tại chưa? (tra Graphify và `git grep` trước)
+2. Vì sao phải tạo mới thay vì tái sử dụng hoặc mở rộng cái đang có?
+3. Nó dùng được bao lâu?
+4. Nhóm bài toán hoặc tính năng khác có dùng lại được không?
+5. Khi đổi model, thuật toán hoặc môi trường triển khai, có phải viết lại không?
+6. Chi phí bảo trì là gì?
+7. Khi không còn cần, gỡ bỏ bằng cách nào?
+
+Bảy nguyên tắc đi kèm: **Reuse-First** (mục 8) · **Single Source of Truth** (§3.1, §4.1) · **KISS** và **YAGNI** (làm bản đơn giản nhất đáp ứng yêu cầu hiện có, không dựng sẵn cho nhu cầu giả định) · **Separation of Concerns** (sửa ở tầng sở hữu theo §3.1) · **Lifecycle Management** · **Regression Prevention** (mục 4).
+
+- **Vòng đời thành phần tạm:** phần chỉ phục vụ chuyển đổi hoặc kiểm thử tạm phải ghi ngay tại chỗ nó phục vụ gì và bị gỡ khi nào (ví dụ `adopt_renamed_settings` gỡ ở v1.1.0). Container, volume, thư mục và tài khoản do test tạo ra phải được chính test đó dọn, kể cả khi test hỏng.
+- **Test theo hành vi, không theo đợt làm việc:** không tạo test riêng cho từng Candidate khi một test hồi quy tổng quát khoá được cùng lớp lỗi.
+- **Tên cấu hình theo chức năng:** Axo là tên sản phẩm, không dùng làm tiền tố cho biến môi trường, module hay hàm.
+
+### 5.2. Quy tắc thường trực
 
 1. **Root Cause First & Quality Before Completion:** Khi có lỗi, truy vết toàn bộ pipeline từ hiểu đề → lập kế hoạch → chuyển đổi bước dựng → trình bày 3D (và phần minh họa 2D nếu bị ảnh hưởng) → UI để sửa tận gốc tại tầng chịu trách nhiệm; không đánh đổi tính đúng và chất lượng trình bày để đóng nhanh.
 2. **Example Generalization:** Mọi ví dụ, đề toán, Case ID hay ảnh Owner gửi chỉ là đại diện cho một nhóm lỗi tổng quát; phải chủ động tìm biến thể, đổi tên, đa mục tiêu và phản ví dụ cùng cơ chế.

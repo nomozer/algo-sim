@@ -58,8 +58,8 @@ class _StubR2Runtime:
 def _clean_env_and_cache(monkeypatch):
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.setenv("ALGOSIM_DISABLE_DOTENV", "1")
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "off")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
     get_shared_local_slm_extraction_cache().clear()
     yield
     get_shared_local_slm_extraction_cache().clear()

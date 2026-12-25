@@ -94,9 +94,9 @@ PUBLIC_SAMPLE_CATALOG: tuple[PublicSampleMeta, ...] = (
         slug="sphere-tangent-plane-contact",
         title="Mặt phẳng tiếp diện (P) tiếp xúc với mặt cầu (S) tại tiếp điểm A",
         sim_id="generic.semantic_program",
-        history_id="h1od6wer",
+        history_id="h16kz7y5",
         solid_family="sphere",
-        step_count=6,
+        step_count=5,
     ),
     PublicSampleMeta(
         id="hinh-non-cat-song-song-day",

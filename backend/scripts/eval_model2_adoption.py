@@ -2,7 +2,7 @@
 """Phase F — Execute Preregistered 3-Arm Model 2 V5 Default Adoption & Multi-Plan Preservation Evaluation.
 
 Evaluates strictly per `MODEL2_DEFAULT_ADOPTION_PREREGISTRATION.md`:
-  Arm A: M0 (`AXO_MODEL2_ADVISOR_MODE=off`)
+  Arm A: M0 (`MODEL2_ADVISOR_MODE=off`)
   Arm B: V5 Full (`trained_policy`, `first_plan_only=0`, `stall_expansions=0`, `share_operator_results=0`)
   Arm C: Runtime-Adaptive V5 (`trained_policy`, `first_plan_only=1`, `stall_expansions=24`, `share_operator_results=1`)
 
@@ -41,7 +41,7 @@ from typing import Any
 os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
 os.environ["ALLOW_LIVE_AI"] = "0"
 os.environ["GEMINI_API_KEY"] = ""
-os.environ["AXO_CONSTRUCTION_SEARCH_ENGINE"] = "optimized"
+os.environ["CONSTRUCTION_SEARCH_ENGINE"] = "optimized"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
@@ -133,37 +133,37 @@ def _sign_p(improved: int, regressed: int) -> float | None:
 
 def _set_arm_env(arm: str) -> str:
     for k in (
-        "AXO_MODEL2_ADVISOR_MODE",
-        "AXO_MODEL2_POLICY_PATH",
-        "AXO_MODEL2_POLICY_SHA256",
-        "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY",
-        "AXO_MODEL2_POLICY_STALL_EXPANSIONS",
-        "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS",
+        "MODEL2_ADVISOR_MODE",
+        "MODEL2_POLICY_PATH",
+        "MODEL2_POLICY_SHA256",
+        "MODEL2_POLICY_FIRST_PLAN_ONLY",
+        "MODEL2_POLICY_STALL_EXPANSIONS",
+        "MODEL2_POLICY_SHARE_OPERATOR_RESULTS",
     ):
         os.environ.pop(k, None)
     if arm == "Arm_A_M0":
-        os.environ["AXO_MODEL2_ADVISOR_MODE"] = "off"
+        os.environ["MODEL2_ADVISOR_MODE"] = "off"
         return effective_advisor_mode("off")
-    os.environ["AXO_MODEL2_ADVISOR_MODE"] = "trained_policy"
-    os.environ["AXO_MODEL2_POLICY_PATH"] = str(V5_ABS_PATH)
-    os.environ["AXO_MODEL2_POLICY_SHA256"] = V5_SHA256
+    os.environ["MODEL2_ADVISOR_MODE"] = "trained_policy"
+    os.environ["MODEL2_POLICY_PATH"] = str(V5_ABS_PATH)
+    os.environ["MODEL2_POLICY_SHA256"] = V5_SHA256
     if arm == "Arm_B_V5_Full":
-        os.environ["AXO_MODEL2_POLICY_FIRST_PLAN_ONLY"] = "0"
-        os.environ["AXO_MODEL2_POLICY_STALL_EXPANSIONS"] = "0"
-        os.environ["AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS"] = "0"
+        os.environ["MODEL2_POLICY_FIRST_PLAN_ONLY"] = "0"
+        os.environ["MODEL2_POLICY_STALL_EXPANSIONS"] = "0"
+        os.environ["MODEL2_POLICY_SHARE_OPERATOR_RESULTS"] = "0"
     elif arm == "Arm_C_Runtime_Adaptive_V5":
-        os.environ["AXO_MODEL2_POLICY_FIRST_PLAN_ONLY"] = "1"
-        os.environ["AXO_MODEL2_POLICY_STALL_EXPANSIONS"] = "24"
-        os.environ["AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS"] = "1"
+        os.environ["MODEL2_POLICY_FIRST_PLAN_ONLY"] = "1"
+        os.environ["MODEL2_POLICY_STALL_EXPANSIONS"] = "24"
+        os.environ["MODEL2_POLICY_SHARE_OPERATOR_RESULTS"] = "1"
     else:
         raise ValueError(arm)
     return effective_advisor_mode("trained_policy")
 
 
 def _verify_unconfigured_fail_closed(sample_case: dict[str, Any]) -> dict[str, Any]:
-    os.environ["AXO_MODEL2_ADVISOR_MODE"] = "trained_policy"
-    os.environ["AXO_MODEL2_POLICY_PATH"] = ""
-    os.environ.pop("AXO_MODEL2_POLICY_SHA256", None)
+    os.environ["MODEL2_ADVISOR_MODE"] = "trained_policy"
+    os.environ["MODEL2_POLICY_PATH"] = ""
+    os.environ.pop("MODEL2_POLICY_SHA256", None)
     dp = DynamicConstructionPlanner(mode="v2")
     fr = sample_case["frame"]
     goals = sample_case["goal_specs"]
@@ -171,8 +171,8 @@ def _verify_unconfigured_fail_closed(sample_case: dict[str, Any]) -> dict[str, A
     m2 = res_unconf.telemetry.get("model2_policy") or {}
     res_m0 = plan_for_advisor_mode(dp, effective_advisor_mode("off"), frame=fr, goal_specs=goals, budget=SearchBudget(max_plans=3))
 
-    os.environ["AXO_MODEL2_POLICY_PATH"] = str(V5_ABS_PATH)
-    os.environ["AXO_MODEL2_POLICY_SHA256"] = "0" * 64
+    os.environ["MODEL2_POLICY_PATH"] = str(V5_ABS_PATH)
+    os.environ["MODEL2_POLICY_SHA256"] = "0" * 64
     res_bad_sha = plan_for_advisor_mode(dp, effective_advisor_mode("trained_policy"), frame=fr, goal_specs=goals, budget=SearchBudget(max_plans=3))
     m2_bad = res_bad_sha.telemetry.get("model2_policy") or {}
 
@@ -624,7 +624,7 @@ def main(argv: list[str] | None = None) -> int:
         rerun_doc = {
             "schema_version": "axo-bridged-d144-lfa12-rerun/1",
             "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "search_engine": os.environ["AXO_CONSTRUCTION_SEARCH_ENGINE"],
+            "search_engine": os.environ["CONSTRUCTION_SEARCH_ENGINE"],
             "v5_artifact_sha256": V5_SHA256,
             "bridged_count": len(bridged_items),
             "bridge_skipped": bridge_skipped,
@@ -768,7 +768,7 @@ def main(argv: list[str] | None = None) -> int:
         "preregistration_doc": "MODEL2_DEFAULT_ADOPTION_PREREGISTRATION.md",
         "prospective_75_sha256": hashlib.sha256(PROSP75_PATH.read_bytes()).hexdigest(),
         "v5_artifact_sha256": V5_SHA256,
-        "search_engine": os.environ["AXO_CONSTRUCTION_SEARCH_ENGINE"],
+        "search_engine": os.environ["CONSTRUCTION_SEARCH_ENGINE"],
         "budget": SearchBudget(max_plans=3).to_dict(),
         "external_ai_calls": 0,
         "unconfigured_fail_closed_verification": unconf_check,

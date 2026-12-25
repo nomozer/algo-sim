@@ -451,6 +451,20 @@ def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # 
     assert reopen_post.json()["item"]["refreshEligible"] is True
     assert reopen_post.json()["item"]["cacheVersion"] == "166"
 
+    # C0. A problem this server never solved is not redone for free: neither the record nor the versions the client
+    #     sends count as proof, for a signed-in user or for a guest.
+    from app.persistence.db import SimulationCache
+
+    never_solved = client.post(f"/api/history/{legacy_key}/refresh")
+    assert never_solved.status_code == 200
+    assert (never_solved.json()["status"], never_solved.json()["reason"]) == ("preserved_legacy", "NOT_SOLVED_BEFORE")
+    with router_mod.SessionLocal() as db:
+        assert db.query(SimulationCache).count() == 0
+        # The row an older release left behind when it solved the problem, under a key this release no longer computes.
+        db.add(SimulationCache(key="0" * 64, problem_text=real_prompt, simulation_id="generic.semantic_program",
+                               envelope_json="{}", dsl_version="1.0", policy_version="166:route-d"))
+        db.commit()
+
     # C. Lazy refresh upgrades legacy_key IN PLACE with 0 quota charge
     with router_mod.SessionLocal() as db:
         meta_before = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == uid)).scalar_one_or_none()
@@ -595,6 +609,24 @@ def test_legacy_history_safe_lazy_refresh_and_protections(api, monkeypatch):  # 
     assert guest_body["cacheVersion"] == CACHE_VERSION
     assert guest_body["policyVersion"] == _effective_route_d_cache_policy()
     assert isinstance(guest_body["envelope"]["scene3d"]["objects"], list)
+    # A new problem sent straight to the refresh address is not analysed (`/api/analyze` counts the trial).
+    with router_mod.SessionLocal() as db:
+        cached_before = db.query(SimulationCache).count()
+    guest_new = guest_client.post(
+        "/api/history/refresh-local",
+        json={
+            "historyKey": "a_guest_new_01",
+            "originalInput": "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 5a. Tính thể tích khối lập phương ABCD.A'B'C'D'.",
+            "legacySimulationId": "generic.semantic_program",
+            "legacyCacheVersion": "160",
+            "legacyPolicyVersion": "160:route-d",
+        },
+    )
+    assert guest_new.status_code == 200
+    assert (guest_new.json()["status"], guest_new.json()["reason"]) == ("preserved_legacy", "NOT_SOLVED_BEFORE")
+    assert "envelope" not in guest_new.json()
+    with router_mod.SessionLocal() as db:
+        assert db.query(SimulationCache).count() == cached_before
     # Guest failure preserves legacy safely
     guest_fail = guest_client.post(
         "/api/history/refresh-local",

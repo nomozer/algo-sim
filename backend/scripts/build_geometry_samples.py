@@ -516,7 +516,23 @@ DU_KIEN: dict[str, tuple[tuple[str, str, tuple[Any, ...]], ...]] = {
 }
 
 
+#: ĐỘ DÀI ĐỀ CHO chưa là đại lượng của chương trình: `(chủ thể, kí hiệu, nhãn, chữ hiện, bình phương)`. Không khai ở
+#: đây thì cảnh mất dữ kiện ở cả hình lẫn đề. `enrich_scene3d_symbols_and_givens` đối chiếu bình phương với toạ độ.
+_CANH_CHOP = ((("A", "B"), "AB", "Cạnh đáy AB", "2", 4), (("S", "A"), "SA", "Cạnh bên SA", "4", 16))
+DO_DAI_DE_CHO: dict[str, tuple[tuple[tuple[str, ...], str, str, str, int], ...]] = {
+    **{ma: _CANH_CHOP for ma in _CHOP_SA_VUONG_DAY},
+    "cau-the-tich": ((("I", "A"), "IA", "Bán kính IA", "3", 9),),
+    "tru-truc-xien": (
+        (("O", "O_prime"), "OO′", "Trục OO′", "3", 9), (("O", "A"), "OA", "Bán kính đáy OA", "√5", 5),
+    ),
+    "non-duong-sinh": ((("S", "O"), "SO", "Chiều cao SO", "4", 16), (("O", "A"), "OA", "Bán kính đáy OA", "3", 9)),
+    "non-thiet-dien-truc": ((("S", "O"), "SO", "Chiều cao SO", "4", 16), (("non",), "R", "Bán kính đáy", "3", 9)),
+}
+
+
 def build_all_geometry_samples() -> list[dict[str, Any]]:
+    from scripts.scene_symbol_enrichment import enrich_scene3d_symbols_and_givens
+
     from app.simulation.semantic_program.contract import SemanticProgramSpec
     from app.simulation.semantic_program.formation import hoan_thien_dung_hinh
     from app.simulation.semantic_program.interpreter import (
@@ -582,6 +598,16 @@ def build_all_geometry_samples() -> list[dict[str, Any]]:
         canh = build_scene3d(build_simulation_state(spec, ket, hop_dong))
         if not canh["objects"]:
             raise ValueError(f"{ma} không dựng ra cảnh 3D nào")
+        if ma in DO_DAI_DE_CHO:
+            # Chỉ lấy độ dài đề cho: dấu góc vuông/đoạn bằng nhau sẽ chứng nhận luôn hình dạng đáy, mà chương trình
+            # của các bài này không khai tiền đề ấy.
+            canh["certified_given_dimensions"] = enrich_scene3d_symbols_and_givens(
+                {"objects": canh["objects"]},
+                given_dimensions=[
+                    {"subjectIds": list(ids), "notation": ky_hieu, "label": nhan, "valueDisplay": chu, "verify_dist_sq": sq}
+                    for ids, ky_hieu, nhan, chu, sq in DO_DAI_DE_CHO[ma]
+                ],
+            )["certified_given_dimensions"]
         env["scene3d"] = canh
         # Cùng một luật với `pipeline._envelope_tu_route_sinh`: có cảnh 3D ⇒
         # envelope khai miền HÌNH HỌC. Lặp lại ở đây chứ không gọi lại hàm kia

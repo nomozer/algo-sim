@@ -43,7 +43,7 @@ from .objects import (
     canonical_sphere_key,
     vec3_to_rational_list,
 )
-from .operators import GoalSpec
+from .operators import GoalSpec, execute_operator
 
 
 
@@ -81,6 +81,21 @@ class InitialGeometryFrame:
     error_detail: str | None = None
     spheres: Mapping[str, SphereWitness] = field(default_factory=dict)
     curved_solids: Mapping[str, CurvedSolidWitness] = field(default_factory=dict)
+
+
+def stated_objects(frame: InitialGeometryFrame) -> dict[str, Any]:
+    """The objects of the frame and those the statement defines from them (midpoint, centroid, intersection …), exact."""
+    objs: dict[str, Any] = {**frame.points, **frame.lines, **frame.segments, **frame.planes}
+    for item in frame.pending_constructions:
+        try:  # an input may be one object or a list of them; one not stated here leaves the object undefined
+            args = {k: [objs[r] for r in v] if isinstance(v, (list, tuple)) else objs[v] for k, v in item.input_refs.items()}
+            out = execute_operator(item.operator_id, args, dict(item.params), frame.chart_metric)
+        except Exception:
+            continue
+        outs = out.get("outputs") or {}
+        if len(outs) == 1:
+            objs[item.output_label] = next(iter(outs.values()))
+    return objs
 
 
 @dataclass(frozen=True)
@@ -427,7 +442,8 @@ def _build_curved_initial_frame(
             rim_point=rim_pt,
             vertex_count=0,
             sphere_kind="given",
-            source_symbol=raw_sph_sym,
+            # A sphere the problem does not name is keyed by its centre; "(I) tâm I" is not a name.
+            source_symbol=raw_sph_sym if raw_sph_sym != center_lbl else None,
         )
 
     for cp in solid_spec.get("curved_planes") or ():

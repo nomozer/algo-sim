@@ -6,32 +6,34 @@ import type { Scene3D } from "../../simulations/domains/geometry/scene3d-model";
 import { CatalogSamplePreview } from "../CatalogSamplePreview";
 import { HomeView } from "../HomeView";
 import { LibraryView } from "../LibraryView";
-import { SamplePreview } from "../SamplePreview";
-import { stepCountOfEnvelope } from "../SessionCard";
+import { stepCountOfEnvelopeLite } from "../../data/sample-catalog-meta";
+import {
+  SAMPLE_ILLUSTRATION_MAPPING,
+  deriveIllustrationSpecFromScene3D,
+  detectFamilyFromScene3D,
+  resolveGeometryIllustration,
+  resolveTemplateFromIllustrationSpec,
+  verifyCatalogIllustrationConsistency,
+} from "./__tests__/scene-illustration-oracle";
+import {
+  GEOMETRY_FAMILY_ICONS,
+  GeometryFamilyIcon,
+  normalizeGeometryFamily,
+  type GeometryFamilyId,
+} from "./family-icons";
 import {
   Cone2D,
   Cube2D,
   Cylinder2D,
-  GEOMETRY_FAMILY_ICONS,
-  GEOMETRY_TEMPLATES,
-  GeometryFamilyIcon,
   PerpendicularMarker2D,
   Plane2D,
   Prism2D,
   Pyramid2D,
-  SAMPLE_ILLUSTRATION_MAPPING,
   Section2D,
   Segment2D,
   Sphere2D,
-  deriveIllustrationSpecFromScene3D,
-  detectFamilyFromScene3D,
-  normalizeGeometryFamily,
-  resolveGeometryIllustration,
-  resolveTemplateFromIllustrationSpec,
-  verifyCatalogIllustrationConsistency,
-  type GeometryFamilyId,
-  type GeometryTemplateId,
-} from "./index";
+} from "./primitives";
+import { GEOMETRY_TEMPLATES, type GeometryTemplateId } from "./templates";
 
 describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Composable Templates + Safe Fallback)", () => {
   it("1. Family Icon Registry (Tier A): đủ 4 họ hình học + neutral, chuẩn viewBox 24x24 và không chứa chữ/nhãn điểm", () => {
@@ -115,7 +117,7 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
 
       // Chế độ generic: render đầy đủ hình học, tuyệt đối không sinh thẻ <text> chưa xác minh
       const genericSvg = renderToString(
-        <SamplePreview templateId={id} forceGeneric={true} />,
+        <CatalogSamplePreview templateId={id} forceGeneric={true} />,
       );
       expect(genericSvg).toContain('viewBox="0 0 180 110"');
       expect(genericSvg).toContain(`data-thumb-template="${id}"`);
@@ -126,13 +128,13 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
 
     // Kiểm tra 2 template đa khối (hình chóp nội tiếp mặt cầu & hình nón nội tiếp hình trụ) dùng chung các component 2D
     const pyrSphereSvg = renderToString(
-      <SamplePreview templateId="pyramid.circumscribed-sphere" forceGeneric={true} />,
+      <CatalogSamplePreview templateId="pyramid.circumscribed-sphere" forceGeneric={true} />,
     );
     expect(pyrSphereSvg).toContain('data-geo2d-comp="sphere"');
     expect(pyrSphereSvg).toContain('data-geo2d-comp="pyramid"');
 
     const coneCylSvg = renderToString(
-      <SamplePreview templateId="cone.inscribed-cylinder" forceGeneric={true} />,
+      <CatalogSamplePreview templateId="cone.inscribed-cylinder" forceGeneric={true} />,
     );
     expect(coneCylSvg).toContain('data-geo2d-comp="cylinder"');
     expect(coneCylSvg).toContain('data-geo2d-comp="cone"');
@@ -167,7 +169,7 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
 
     for (const [sampleId, expected] of Object.entries(SAMPLE_ILLUSTRATION_MAPPING)) {
       const html = renderToString(
-        <SamplePreview sampleId={sampleId} category={expected.categoryVi} />,
+        <CatalogSamplePreview sampleId={sampleId} category={expected.categoryVi} />,
       );
       expect(html).toContain(`data-thumb-id="${sampleId}"`);
       expect(html).toContain(`data-thumb-template="${expected.templateId}"`);
@@ -217,7 +219,7 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
       expect(resolved.labels).toBeUndefined();
 
       const svgHtml = renderToString(
-        <SamplePreview sampleId="de-toan-moi-chua-xac-minh" category={category} />,
+        <CatalogSamplePreview sampleId="de-toan-moi-chua-xac-minh" category={category} />,
       );
       expect(svgHtml).toContain(`data-thumb-family="${expectedFamily}"`);
       expect(svgHtml).toContain('data-thumb-mode="family-icon"');
@@ -228,7 +230,7 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
 
     // 5b. Khi không biết cả dạng bài lẫn họ hình học -> fallback trung tính (neutral)
     const neutralSvg = renderToString(
-      <SamplePreview sampleId="khong-ro-de-toan" category="" />,
+      <CatalogSamplePreview sampleId="khong-ro-de-toan" category="" />,
     );
     expect(neutralSvg).toContain('data-thumb-family="neutral"');
     expect(neutralSvg).toContain('data-thumb-mode="fallback-neutral"');
@@ -288,14 +290,14 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
       "lang-tru-tam-giac-thiet-dien": 11,
       "mat-cau-cat-mat-phang": 5,
       "oxyz-giao-diem-duong-mat": 6,
-      "mat-phang-tiep-xuc-mat-cau": 6,
+      "mat-phang-tiep-xuc-mat-cau": 5, // Bỏ đoạn IB: đề chỉ cần IA, AB, AC và d(I, (P)).
       "hinh-non-cat-song-song-day": 10,
       "chop-mat-cau-ngoai-tiep": 10,
     };
 
     for (const entry of publicCatalog()) {
       expect(
-        stepCountOfEnvelope(entry.envelope),
+        stepCountOfEnvelopeLite(entry.envelope),
         `stepCount mismatch for ${entry.id}`,
       ).toBe(expectedSteps[entry.id]);
     }

@@ -294,19 +294,6 @@ export function cameraErrorMessage(err: unknown): string {
   }
 }
 
-export function cameraErrorTitle(errMessage: string): string {
-  if (/Không tìm thấy máy ảnh/i.test(errMessage)) {
-    return "Không tìm thấy máy ảnh";
-  }
-  if (/từ chối|quyền/i.test(errMessage)) {
-    return "Chưa có quyền truy cập máy ảnh";
-  }
-  if (/không hỗ trợ/i.test(errMessage)) {
-    return "Trình duyệt không hỗ trợ chụp trực tiếp";
-  }
-  return "Không thể mở máy ảnh";
-}
-
 /**
  * Phân loại thiết bị thuần hàm (`phone` | `tablet` | `desktop` | `unknown`) từ các tín hiệu trình duyệt (§2, §3):
  * - Tuyệt đối không dùng kích thước viewport (`window.innerWidth`/`innerHeight`) hay tỷ lệ thu phóng (`devicePixelRatio`).
@@ -412,10 +399,6 @@ export function readBrowserCameraDeviceSignals(): CameraDeviceSignals {
     maxTouchPoints: nav.maxTouchPoints,
     anyCoarsePointer,
   };
-}
-
-export function detectShowCameraEntry(): boolean {
-  return shouldShowCameraEntry(readBrowserCameraDeviceSignals());
 }
 
 /** Nhận diện thiết bị di động / tablet theo tín hiệu năng lực thiết bị + UA, không phụ thuộc riêng bề rộng cửa sổ. */
@@ -528,14 +511,6 @@ export function nextCameraTarget(
     return { kind: "facing", facing: nextFacing };
   }
   return { kind: "default" };
-}
-
-export function browserCameraSupport(): CameraSupport {
-  const md = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
-  return cameraSupport({
-    isSecureContext: typeof window !== "undefined" ? window.isSecureContext : undefined,
-    hasGetUserMedia: typeof md?.getUserMedia === "function",
-  });
 }
 
 function browserSupportErrorInfo(): CameraErrorInfo | null {

@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass
 import hashlib
 import http.client
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -22,6 +23,7 @@ import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
 import threading
 import time
 from typing import Any
@@ -33,6 +35,7 @@ if os.name == "nt":
     import ctypes
     from ctypes import wintypes
 
+_log = logging.getLogger("algosim.model1")
 
 LOCAL_SLM_RUNTIME_VERSION = "local-slm-runtime/3"
 LOCAL_SLM_RUNTIME_V9_VERSION = "local-slm-runtime/4"
@@ -543,18 +546,29 @@ class LocalSlmRuntimeError(RuntimeError):
 ACTIVE_MODEL_STATE_FILENAME = "active_model.json"
 
 
+def _logged(error: LocalSlmRuntimeError) -> LocalSlmRuntimeError:
+    """The HTTP answer carries only the reason code; the operator finds the file or setting to fix in the server log."""
+    _log.warning("Model 1 is not available: %s", error.detail)
+    return error
+
+
 def read_active_local_slm_model_key(cache_dir: str | Path | None = None) -> str | None:
+    """The model `active_model.json` selects, or None without that file. A file that is there must be right."""
     path = resolve_local_slm_cache_dir(cache_dir) / ACTIVE_MODEL_STATE_FILENAME
     if not path.is_file():
         return None
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return None
-    candidate = str(payload.get("model_key") or "").strip().lower() if isinstance(payload, dict) else ""
-    if candidate in LOCAL_SLM_MODELS:
-        return candidate
-    return None
+        spec = LOCAL_SLM_MODELS[str(payload["model_key"]).strip().lower()]
+        if payload["sha256"] != spec.sha256:
+            raise ValueError(f"sha256 does not belong to {spec.model_key}")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise _logged(LocalSlmRuntimeError(
+            "INVALID_LOCAL_SLM_MODEL",
+            f"{path} does not select a known model ({type(exc).__name__}: {exc}). "
+            "Write it again with scripts/provision_local_slm.py --activate v9.",
+        )) from exc
+    return spec.model_key
 
 
 def write_active_local_slm_model_key(
@@ -658,7 +672,10 @@ def resolve_local_slm_model_spec(model_key: str | None = None) -> LocalSlmModelS
     return spec
 
 
-from app.runtime_paths import resolve_local_slm_cache_dir  # noqa: F401
+from app.runtime_paths import MODEL1_ROOT_HINT, resolve_local_slm_cache_dir  # noqa: F401
+
+#: Server logs go to the system temp folder: the Model 1 folder may be a read-only mount.
+SERVER_LOG_DIR_NAME = "axo-model1-logs"
 
 
 def _env_pos_float(var_name: str, default: float) -> float:
@@ -913,7 +930,7 @@ def _finalize_extracted_runtime(tmp_dir: Path, runtime_dir: Path, runtime_spec: 
         "size_bytes": runtime_spec.size_bytes,
         "sha256": runtime_spec.sha256,
         "license": runtime_spec.license,
-        "server_rel_path": str(server_exe.relative_to(tmp_dir)),
+        "server_rel_path": server_exe.relative_to(tmp_dir).as_posix(),
     }
     (tmp_dir / ".provision_manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False),
@@ -1044,7 +1061,8 @@ def _verify_runtime_dir(runtime_dir: Path, runtime_spec: LlamaCppRuntimeSpec) ->
         return None
     rel = str(manifest.get("server_rel_path") or runtime_spec.server_binary_name)
     server_exe = (runtime_dir / rel).resolve()
-    if not server_exe.is_file():
+    # A Linux runtime unpacked on Windows has no execute permission: unpack it again from the verified archive
+    if not server_exe.is_file() or (os.name != "nt" and not os.access(server_exe, os.X_OK)):
         return None
     return server_exe
 
@@ -1165,6 +1183,26 @@ def ensure_local_slm_provisioned(
     model_spec = resolve_local_slm_model_spec(model_key)
     runtime_spec = resolve_llama_cpp_runtime_spec(platform_name)
     root_dir = resolve_local_slm_cache_dir(cache_dir)
+    try:
+        return _provision(model_spec, runtime_spec, root_dir, allow_download=allow_download, force_rehash=force_rehash)
+    except LocalSlmRuntimeError as exc:
+        _logged(exc)
+        raise
+    except OSError as exc:
+        raise _logged(LocalSlmRuntimeError(
+            "MODEL_RUNTIME_UNAVAILABLE",
+            f"Cannot prepare Model 1 in {root_dir}: {exc}. A read-only folder must already hold the unpacked runtime.",
+        )) from exc
+
+
+def _provision(
+    model_spec: LocalSlmModelSpec,
+    runtime_spec: LlamaCppRuntimeSpec,
+    root_dir: Path,
+    *,
+    allow_download: bool,
+    force_rehash: bool,
+) -> ProvisionedLocalSlm:
 
     override_server_bin = str(os.getenv("LOCAL_SLM_SERVER_BIN") or "").strip()
     downloaded_runtime = False
@@ -1196,7 +1234,7 @@ def ensure_local_slm_provisioned(
                 if not allow_download:
                     raise LocalSlmRuntimeError(
                         "MODEL_RUNTIME_UNAVAILABLE",
-                        f"Local SLM runtime {runtime_spec.release_tag} ({runtime_spec.platform_key}) is not provisioned in {runtime_dir}.",
+                        f"Local SLM runtime {runtime_spec.release_tag} ({runtime_spec.platform_key}) is not provisioned in {runtime_dir}. {MODEL1_ROOT_HINT}",
                     )
                 _download_verified_file(
                     url=runtime_spec.url,
@@ -1211,6 +1249,8 @@ def ensure_local_slm_provisioned(
     override_model_path = str(os.getenv("LOCAL_SLM_MODEL_PATH") or "").strip()
     if override_model_path:
         model_path = Path(override_model_path).expanduser().resolve()
+        if not model_path.is_file():
+            raise LocalSlmRuntimeError("MODEL_RUNTIME_UNAVAILABLE", f"LOCAL_SLM_MODEL_PATH names no file: {model_path}")
         _verify_model_file(model_path, model_spec, force_rehash=force_rehash)
     else:
         model_path = root_dir / "models" / model_spec.model_key / model_spec.filename
@@ -1235,7 +1275,7 @@ def ensure_local_slm_provisioned(
                 if not allow_download or not dl_urls:
                     raise LocalSlmRuntimeError(
                         "MODEL_RUNTIME_UNAVAILABLE",
-                        f"Local SLM model {model_spec.model_key} is not provisioned at {model_path}.",
+                        f"Local SLM model {model_spec.model_key} is not provisioned at {model_path}. {MODEL1_ROOT_HINT}",
                     )
                 last_exc: Exception | None = None
                 for dl_url in dl_urls:
@@ -1725,9 +1765,9 @@ class LocalSlmRuntime:
             restarted = True
 
         port = _pick_ephemeral_port()
-        log_dir = self.cache_dir / "logs"
-        log_path = log_dir / f"llama-server-{spec.model_key}-{os.getpid()}.log"
         try:
+            log_dir = Path(tempfile.gettempdir()) / SERVER_LOG_DIR_NAME
+            log_path = log_dir / f"llama-server-{spec.model_key}-{os.getpid()}.log"
             log_dir.mkdir(parents=True, exist_ok=True)
             log_fh = log_path.open("wb")
         except OSError as exc:
@@ -1931,10 +1971,12 @@ class LocalSlmRuntime:
                     status_code=504,
                 )
 
-        eff_profile = resolve_runtime_profile()
-        deadline_admission = eff_profile in ("p2", "p3", "p4") and os.getenv("LOCAL_SLM_DEADLINE_ADMISSION", "1").strip() != "0"
+        # Work that cannot end before its deadline is refused, not started: a timeout stops llama-server, and everybody
+        # behind it then waits for the model to load again.
+        deadline_admission = os.getenv("LOCAL_SLM_DEADLINE_ADMISSION", "1").strip() != "0"
 
         with self._queue_lock:
+            had_queue = self._pending_count > 0
             if self._pending_count >= eff_max_queue:
                 raise LocalSlmRuntimeError(
                     "LOCAL_SLM_BUSY",
@@ -1949,9 +1991,10 @@ class LocalSlmRuntime:
             ):
                 slots = max(1, self.parallel_slots)
                 batches_ahead = (self._pending_count + slots - 1) // slots
-                est_wait_and_margin_s = (float(batches_ahead) + 0.5) * (float(self._ema_infer_ms) / 1000.0)
+                # Everything ahead of it, then its own answer.
+                est_finish_s = (batches_ahead + 1) * (float(self._ema_infer_ms) / 1000.0)
                 rem_now = deadline_monotonic - time.perf_counter()
-                if rem_now <= est_wait_and_margin_s:
+                if rem_now <= est_finish_s:
                     raise LocalSlmRuntimeError(
                         "LOCAL_SLM_BUSY",
                         (
@@ -1991,6 +2034,15 @@ class LocalSlmRuntime:
                         "LOCAL_SLM_TIMEOUT",
                         f"Local SLM request deadline exhausted after queue wait ({queue_wait_ms:.1f} ms).",
                         status_code=504,
+                    )
+                # Only after a real wait: an idle server always tries, so one slow answer cannot lock everybody out.
+                ema_ms = self._ema_infer_ms
+                if deadline_admission and had_queue and ema_ms is not None and rem_after_acq * 1000.0 <= ema_ms:
+                    raise LocalSlmRuntimeError(
+                        "LOCAL_SLM_BUSY",
+                        f"Local SLM queue wait ({queue_wait_ms:.1f} ms) left too little time for one inference "
+                        f"(ema_ms={ema_ms:.0f}, rem_s={rem_after_acq:.2f}).",
+                        status_code=503,
                     )
                 eff_req_timeout = min(eff_timeout, rem_after_acq)
             infer_res = self._run_single_inference(

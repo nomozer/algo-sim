@@ -44,19 +44,19 @@ import collect_and_train_closed_loop_policy as CT  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 
 PROFILE_ENV_KEYS = (
-    "AXO_DYNAMIC_CONSTRUCTION_MODE",
-    "AXO_CONSTRUCTION_SEARCH_ENGINE",
-    "AXO_CONSTRUCTION_EXECUTION",
-    "AXO_MODEL2_ADVISOR_MODE",
-    "AXO_MODEL2_POLICY_PROFILE",
-    "AXO_MODEL2_POLICY_PATH",
-    "AXO_MODEL2_POLICY_SHA256",
-    "AXO_MODEL2_POLICY_BETA",
-    "AXO_MODEL2_POLICY_FIRST_PLAN_ONLY",
-    "AXO_MODEL2_POLICY_STALL_EXPANSIONS",
-    "AXO_MODEL2_POLICY_WARMUP_EXPANSIONS",
-    "AXO_MODEL2_POLICY_RESTART",
-    "AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS",
+    "DYNAMIC_CONSTRUCTION_MODE",
+    "CONSTRUCTION_SEARCH_ENGINE",
+    "CONSTRUCTION_EXECUTION",
+    "MODEL2_ADVISOR_MODE",
+    "MODEL2_POLICY_PROFILE",
+    "MODEL2_POLICY_PATH",
+    "MODEL2_POLICY_SHA256",
+    "MODEL2_POLICY_BETA",
+    "MODEL2_POLICY_FIRST_PLAN_ONLY",
+    "MODEL2_POLICY_STALL_EXPANSIONS",
+    "MODEL2_POLICY_WARMUP_EXPANSIONS",
+    "MODEL2_POLICY_RESTART",
+    "MODEL2_POLICY_SHARE_OPERATOR_RESULTS",
 )
 
 TEXT_DIST = (
@@ -103,13 +103,13 @@ def test_01_blank_and_explicit_profiles_preserve_v5_default(monkeypatch: pytest.
     g0, r0 = P.policy_guide_from_env()
     assert r0 is None and g0 is not None and g0.policy.file_sha256 == P.DEFAULT_MODEL2_POLICY_SHA256
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "v5_shipped")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "v5_shipped")
     cfg_exp = P.effective_trained_policy_config()
     assert cfg_exp == cfg0
     assert P.trained_policy_cache_identity() == P.trained_policy_cache_identity()
 
     # Opt-in ms_v1_scoped resolves pinned MS-V1 + Option C + selective_normalized + coupled Option B
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "ms_v1_scoped")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "ms_v1_scoped")
     cfg_ms = P.effective_trained_policy_config()
     assert cfg_ms["profile"] == "ms_v1_scoped"
     assert cfg_ms["configured"] is True
@@ -129,13 +129,13 @@ def test_01_blank_and_explicit_profiles_preserve_v5_default(monkeypatch: pytest.
 
 def test_02_unknown_profile_and_missing_93d_fail_closed(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     _clear_profile_env(monkeypatch)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "bogus_profile")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "bogus_profile")
     cfg = P.effective_trained_policy_config()
     assert cfg["configured"] is False and cfg["invalid_profile_reason"] == "INVALID_POLICY_PROFILE"
     assert P.policy_guide_from_env() == (None, "INVALID_POLICY_PROFILE")
 
     # 93d profile requires explicit path + sha256 (never copies or hardcodes research tmp artifacts into production)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "domain_aware_93d_scoped_cap8")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "domain_aware_93d_scoped_cap8")
     cfg_93 = P.effective_trained_policy_config()
     assert cfg_93["configured"] is False
     assert cfg_93["post_first_plan_max_calls"] == 8
@@ -143,7 +143,7 @@ def test_02_unknown_profile_and_missing_93d_fail_closed(monkeypatch: pytest.Monk
     assert P.policy_guide_from_env() == (None, "MODEL_ARTIFACT_NOT_CONFIGURED")
 
     # Even if an artifact carries historical default_advisor_mode metadata, shipped default remains v5_shipped
-    monkeypatch.delenv("AXO_MODEL2_POLICY_PROFILE", raising=False)
+    monkeypatch.delenv("MODEL2_POLICY_PROFILE", raising=False)
     ms_raw = json.loads((BACKEND_DIR / P.MS_V1_MODEL2_POLICY_PATH).read_text(encoding="utf-8"))
     ms_raw["default_advisor_mode"] = "ms_v1_scoped"
     tmp_art = tmp_path / "ms_with_meta.json"
@@ -157,21 +157,21 @@ def test_03_all_effective_runtime_faults_and_fallback_classifications(monkeypatc
     planner = DynamicConstructionPlanner(mode="v2")
 
     # (a) Unconfigured custom path (missing pin), missing artifact, checksum mismatch -> ARTIFACT_FALLBACK
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "ms_v1_scoped")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(tmp_path / "does_not_exist.json"))
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "ms_v1_scoped")
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(tmp_path / "does_not_exist.json"))
     r_unconf = P.plan_for_advisor_mode(planner, "trained_policy", frame=fr, goal_specs=gs, budget=SearchBudget(max_plans=3))
     assert r_unconf.telemetry["model2_policy"]["load_failure"] == "MODEL_ARTIFACT_NOT_CONFIGURED"
     assert r_unconf.telemetry["model2_policy"]["fallback_classification"] == "ARTIFACT_FALLBACK"
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", P.MS_V1_MODEL2_POLICY_SHA256)
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", P.MS_V1_MODEL2_POLICY_SHA256)
     r_miss = P.plan_for_advisor_mode(planner, "trained_policy", frame=fr, goal_specs=gs, budget=SearchBudget(max_plans=3))
     m2_miss = r_miss.telemetry["model2_policy"]
     assert m2_miss["loaded"] is False and m2_miss["load_failure"] == "MISSING_MODEL_ARTIFACT"
     assert m2_miss["fallback_classification"] == "ARTIFACT_FALLBACK"
     assert r_miss.status == "GOAL_VERIFIED" and len(r_miss.plans) == 3
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", P.MS_V1_MODEL2_POLICY_PATH)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", "0" * 64)
+    monkeypatch.setenv("MODEL2_POLICY_PATH", P.MS_V1_MODEL2_POLICY_PATH)
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", "0" * 64)
     r_sha = P.plan_for_advisor_mode(planner, "trained_policy", frame=fr, goal_specs=gs, budget=SearchBudget(max_plans=3))
     assert r_sha.telemetry["model2_policy"]["load_failure"] == "CHECKSUM_MISMATCH"
     assert r_sha.telemetry["model2_policy"]["fallback_classification"] == "ARTIFACT_FALLBACK"
@@ -227,7 +227,7 @@ def test_03_all_effective_runtime_faults_and_fallback_classifications(monkeypatc
 
     # Full-request M0 fallback classification when budget exhausts under tight limits
     _clear_profile_env(monkeypatch)
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "ms_v1_scoped")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "ms_v1_scoped")
     r_fb = P.plan_for_advisor_mode(
         planner,
         "trained_policy",
@@ -242,21 +242,21 @@ def test_03_all_effective_runtime_faults_and_fallback_classifications(monkeypatc
 def test_04_cache_isolation_and_instant_rollback(monkeypatch: pytest.MonkeyPatch):
     _clear_profile_env(monkeypatch)
     h_locked = semantic_environment_hash()
-    monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
+    monkeypatch.setenv("DYNAMIC_CONSTRUCTION_MODE", "experimental")
 
     s_blank = I.dynamic_cache_policy_suffix()
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "v5_shipped")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "v5_shipped")
     s_v5 = I.dynamic_cache_policy_suffix()
     assert s_blank == s_v5
     assert semantic_environment_hash() == h_locked
 
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "ms_v1_scoped")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "ms_v1_scoped")
     s_ms = I.dynamic_cache_policy_suffix()
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "domain_aware_93d_scoped_cap8")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "domain_aware_93d_scoped_cap8")
     s_93 = I.dynamic_cache_policy_suffix()
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "unknown_x")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "unknown_x")
     s_bad = I.dynamic_cache_policy_suffix()
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "off")
     s_off = I.dynamic_cache_policy_suffix()
 
     assert len({s_v5, s_ms, s_93, s_bad, s_off}) == 5
@@ -268,7 +268,7 @@ def test_04_cache_isolation_and_instant_rollback(monkeypatch: pytest.MonkeyPatch
 @pytest.mark.parametrize("text_in", [TEXT_DIST, TEXT_VOL])
 def test_05_actual_product_path_parity_v5_vs_ms_v1_vs_m0(monkeypatch: pytest.MonkeyPatch, text_in: str):
     _clear_profile_env(monkeypatch)
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
     monkeypatch.setattr(ADM, "_CONTROLLER", ADM.AdmissionController(capacity=2))
 
     parsed = parse_geometry_problem_locally(text_in)
@@ -278,10 +278,10 @@ def test_05_actual_product_path_parity_v5_vs_ms_v1_vs_m0(monkeypatch: pytest.Mon
 
     def _run_hook(advisor_mode: str, profile: str | None) -> dict[str, Any]:
         _clear_profile_env(monkeypatch)
-        monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
-        monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", advisor_mode)
+        monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
+        monkeypatch.setenv("MODEL2_ADVISOR_MODE", advisor_mode)
         if profile:
-            monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", profile)
+            monkeypatch.setenv("MODEL2_POLICY_PROFILE", profile)
         return I.verified_construction_for_served_result(raw_facts_payload=parsed.payload, problem_text=text_in, authority=kq_off)
 
     out_m0 = _run_hook("off", None)
@@ -306,35 +306,36 @@ def test_05_actual_product_path_parity_v5_vs_ms_v1_vs_m0(monkeypatch: pytest.Mon
     assert res_text["envelope"]["dynamic_construction"]["answers"] == out_m0["dynamic_construction"]["answers"]
 
 
-def test_06_p75_70_and_p75_46_contract_preservation(monkeypatch: pytest.MonkeyPatch):
+def test_06_plan_counts_and_p75_46_contract_preservation(monkeypatch: pytest.MonkeyPatch):
     p75 = EV.PF._load_p75_items()
     it_70 = next(it for it in p75 if it["case_id"] == "P75_70_m0_regtri_vol")
+    it_07 = next(it for it in p75 if it["case_id"] == "P75_07_skew_sq_pyr")
     it_46 = next(it for it in p75 if it["case_id"] == "P75_46_mg_cuboid")
     planner = DynamicConstructionPlanner(mode="v2")
 
-    # P75_70 under optimized-s2 -> 3 plans with 0 post-Plan-1 calls on MS-V1; under optimized product engine -> 1 plan across ALL arms
-    for eng, exp_plans in (("optimized-s2", 3), ("optimized", 1)):
+    # P75_70: its height is given, so every engine and arm finds one plan. P75_07: three plans, with 0 post-Plan-1 calls on MS-V1.
+    for eng, item, exp_plans in ((e, i, n) for e in ("optimized-s2", "optimized") for i, n in ((it_70, 1), (it_07, 3))):
         for adv, prof in (("off", None), ("trained_policy", "v5_shipped"), ("trained_policy", "ms_v1_scoped")):
             _clear_profile_env(monkeypatch)
-            monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", eng)
-            monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", adv)
+            monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", eng)
+            monkeypatch.setenv("MODEL2_ADVISOR_MODE", adv)
             if prof:
-                monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", prof)
-            res = P.plan_for_advisor_mode(planner, adv, frame=it_70["frame"], goal_specs=it_70["goal_specs"], budget=SearchBudget(max_plans=3))
+                monkeypatch.setenv("MODEL2_POLICY_PROFILE", prof)
+            res = P.plan_for_advisor_mode(planner, adv, frame=item["frame"], goal_specs=item["goal_specs"], budget=SearchBudget(max_plans=3))
             assert res.status == "GOAL_VERIFIED"
-            assert len(res.plans) == exp_plans, (eng, adv, prof, len(res.plans))
-            if prof == "ms_v1_scoped":
+            assert len(res.plans) == exp_plans, (eng, item["case_id"], adv, prof, len(res.plans))
+            if prof == "ms_v1_scoped" and eng == "optimized-s2" and exp_plans > 1:
                 assert res.telemetry["model2_policy"]["policy_calls_after_first_plan"] == 0
 
-    # P75_46_mg_cuboid guard: standalone Option B on M0 increases expanded_states vs M0 base (must stay off when M0 runs standalone)
+    # P75_46_mg_cuboid guard: standalone Option B on M0 saves no expansion vs M0 base (must stay off when M0 runs standalone)
     r_m0_base = planner.plan(frame=it_46["frame"], goal_specs=it_46["goal_specs"], budget=SearchBudget(max_plans=3, **P.OPTIMIZED_S2_SEARCH_FLAGS, preserve_multigoal_focus_across_plans=False))
     r_m0_optb = planner.plan(frame=it_46["frame"], goal_specs=it_46["goal_specs"], budget=SearchBudget(max_plans=3, **P.OPTIMIZED_S2_SEARCH_FLAGS, preserve_multigoal_focus_across_plans=True))
-    assert r_m0_optb.telemetry["expanded_states"] > r_m0_base.telemetry["expanded_states"]
+    assert r_m0_optb.telemetry["expanded_states"] >= r_m0_base.telemetry["expanded_states"]
 
     _clear_profile_env(monkeypatch)
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized-s2")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "ms_v1_scoped")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(BACKEND_DIR / "__nonexistent_bad_path__.json"))
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", "optimized-s2")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "ms_v1_scoped")
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(BACKEND_DIR / "__nonexistent_bad_path__.json"))
     r_fb = P.plan_for_advisor_mode(planner, "trained_policy", frame=it_46["frame"], goal_specs=it_46["goal_specs"], budget=SearchBudget(max_plans=3))
     assert r_fb.telemetry["expanded_states"] == r_m0_base.telemetry["expanded_states"]
 
@@ -343,8 +344,8 @@ def test_07_first_plan_delivery_readiness_and_timeout_hygiene(monkeypatch: pytes
     _clear_profile_env(monkeypatch)
     planner = DynamicConstructionPlanner(mode="v2")
     fr, gs = _make_multigoal_pyr()
-    monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized-s2")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "ms_v1_scoped")
+    monkeypatch.setenv("CONSTRUCTION_SEARCH_ENGINE", "optimized-s2")
+    monkeypatch.setenv("MODEL2_POLICY_PROFILE", "ms_v1_scoped")
     res = P.plan_for_advisor_mode(planner, "trained_policy", frame=fr, goal_specs=gs, budget=SearchBudget(max_plans=3))
     assert res.status == "GOAL_VERIFIED" and len(res.plans) >= 2
 

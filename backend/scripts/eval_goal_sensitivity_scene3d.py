@@ -11,7 +11,7 @@ Verifies without `APPROVED_BY_USER` or external AI calls:
 2. All 11 Scene3D / PresentationStepGraph invariants (§XXVIII) across all Goal Sensitivity cases + all solved
    `Prospective-75` + `S2_48` scenes (`strict_node_replay=True` L0–L4 verification).
 
-Writes `docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/CONSTRUCTION_STEP_QUALITY_REPORT.json`.
+Writes `CONSTRUCTION_STEP_QUALITY_REPORT.json` in the storage run folder `local-native-finalization-learned-policy-adoption`.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from typing import Any
 os.environ["ALGOSIM_DISABLE_DOTENV"] = "1"
 os.environ["ALLOW_LIVE_AI"] = "0"
 os.environ["GEMINI_API_KEY"] = ""
-os.environ["AXO_CONSTRUCTION_SEARCH_ENGINE"] = "optimized"
+os.environ["CONSTRUCTION_SEARCH_ENGINE"] = "optimized"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"

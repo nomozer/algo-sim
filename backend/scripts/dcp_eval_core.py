@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import math
-from pathlib import Path
+import os
+from pathlib import Path, PureWindowsPath
 import statistics
 from typing import Any
 
@@ -21,9 +22,27 @@ def sha256_file(path: str | Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def locked_checkpoint_file(manifest_entry: dict[str, Any]) -> Path:
+    """Where the checkpoint of a locked manifest entry is now: shipped with the backend, or in the research store.
+
+    The manifest's own `path` records where the file was when it was locked (a worktree or `D:\\tmp` since removed), so
+    only its name is used; the bytes are identified by `file_sha256`.
+    """
+    name = PureWindowsPath(str(manifest_entry["path"])).name
+    places = [Path(P.__file__).parent / "policy_artifacts" / name]
+    if root := os.environ.get("STORAGE_ROOT"):
+        for pattern in ("training/model2/experiments/*/checkpoints", "research/SS2/session-data/*/checkpoints"):
+            places += sorted(d / name for d in Path(root).glob(pattern))
+    want = str(manifest_entry["file_sha256"])
+    found = next((p for p in places if p.is_file() and sha256_file(p) == want), None)
+    if found is None:
+        raise P.PolicyLoadError("MISSING_MODEL_ARTIFACT", f"{name} ({want[:12]}) is in no known checkpoint folder")
+    return found
+
+
 def load_locked_policy(manifest_entry: dict[str, Any]) -> P.ConstructionPolicy:
     """Load policy strictly verified against locked manifest hashes (never self-hashing)."""
-    path = Path(str(manifest_entry["path"]))
+    path = locked_checkpoint_file(manifest_entry)
     exp_file_sha = str(manifest_entry["file_sha256"])
     exp_weights_sha = str(manifest_entry["weights_sha256"])
     exp_model_id = manifest_entry.get("model_id")

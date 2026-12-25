@@ -254,7 +254,8 @@ def test_j2_metamorphic_label_scale_and_reflection_invariance() -> None:
         pr_m, sc_m = _compile_case(fr_m, gs_m)
         rep = validate_student_presentation_output(sc_m, fr_m, pr_m.best_plan.proof_graph)
         assert rep["valid"] is True and rep["check_count"] == 19 and all(rep["semantic_checks"].values()), rep
-        bun_m = PA.compile_multiplan_scene3d_bundle(fr_m, pr_m.plans)
+        # As every product route calls it: two of these plans draw the same figure step by step and are offered once.
+        bun_m = PA.compile_multiplan_scene3d_bundle(fr_m, pr_m.plans, deduplicate_isomorphic=True)
         sb_m = PA.project_student_facing_construction_bundle(bun_m)
         chk_m = PA.validate_projected_student_bundle(sb_m, target_answers=dict(pr_m.best_plan.answers or {}), given_texts=(fr_m.problem_text,))
         assert chk_m["valid"] is True, chk_m

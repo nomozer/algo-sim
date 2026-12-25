@@ -8,12 +8,13 @@ silent fallback: a Hybrid refusal is returned as a refusal and `LLM_ONLY` never 
 """
 from __future__ import annotations
 
+import asyncio
 import json
 from copy import deepcopy
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, InternalError, OperationalError, TimeoutError as PoolTimeout
 
 from app import main as main_module
 from app.ai import hybrid_offline as H
@@ -203,12 +204,18 @@ def test_a_stored_row_that_is_not_a_served_response_is_a_miss_and_is_replaced(en
     assert _post(raw["problem_text"]).headers["x-algosim-cache"] == "hit"
 
 
-def test_a_concurrent_writer_conflict_still_returns_the_verified_result(env, monkeypatch):
+@pytest.mark.parametrize("failure", [IntegrityError("INSERT", {}, Exception("UNIQUE constraint failed")),
+                                     OperationalError("INSERT", {}, Exception("database is locked")),
+                                     InternalError("INSERT", {}, Exception("read-only transaction")),
+                                     PoolTimeout("QueuePool limit reached")])
+def test_a_failed_cache_write_still_returns_the_verified_result(env, monkeypatch, failure):
     raw, _ = env
     real_commit = main_module._store_route_d
 
     def racing(*a, **k):
-        raise IntegrityError("INSERT", {}, Exception("UNIQUE constraint failed"))
+        with pytest.raises(RuntimeError):  # a write that waits for the lock must not stop every other request
+            asyncio.get_running_loop()
+        raise failure
 
     monkeypatch.setattr(main_module, "_store_route_d", racing)
     r = _post(raw["problem_text"])

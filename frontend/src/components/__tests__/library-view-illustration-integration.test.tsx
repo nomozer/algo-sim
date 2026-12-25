@@ -186,11 +186,11 @@ describe("LibraryView + Illustration Mode Batch Integration", () => {
             return new Response("{}", { status: 404 });
           };
 
-          useAuthStore.setState({ user: STUDENT, resolved: true, authGate: null });
+          useAuthStore.setState({ user: STUDENT, resolved: true });
           usePersonalLibraryStore.setState({ status: "idle", hasFetched: false, items: [] });
 
           window.__logoutUser = () => {
-            useAuthStore.setState({ user: null, resolved: true, authGate: null });
+            useAuthStore.setState({ user: null, resolved: true });
           };
           window.__readStoreStats = () => ({
             batchOwner: useLibraryIllustrationStore.getState().ownerUserId,

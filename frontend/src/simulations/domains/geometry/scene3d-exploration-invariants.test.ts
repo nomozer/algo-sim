@@ -6,6 +6,7 @@ import circumsphereFixtureRaw from "./scene3d-circumsphere-fixture.json";
 import regressionFixturesRaw from "./scene3d-regression-archetypes-fixtures.json";
 import { toNumber, toVec3, type Scene3D, type SceneObject, type Vec3 } from "./scene3d-model";
 import { isEditableCapability } from "./pick-target";
+import { buildPedagogicalConstructionPlan } from "./scene3d-semantic-policy";
 import { withSubEntities } from "./scene3d-subentities";
 import {
   analyzeSceneExplorationCapabilities,
@@ -822,12 +823,11 @@ describe("Scene3D Exploration Mathematical Invariants (15 Invariants)", () => {
     expect(JSON.stringify(pyr)).toBe(snapBefore);
   });
 
-  it("Invariant 16: Incremental vs Full Rebuild Equivalence (coords, witnesses, veKhongGian, markers, tooltips, relations & 6->5->6 topology transitions)", async () => {
+  it("Invariant 16: Incremental vs Full Rebuild Equivalence (coords, witnesses, veKhongGian, markers, tooltips & 6->5->6 topology transitions)", async () => {
     const {
       verifySceneMathematicalConsistency,
       resolveCertifiedRightAngleMarkers,
       buildVerifiedObjectTooltip,
-      resolveVerifiedObjectRelations,
     } = await import("./scene3d-semantic-policy");
     const { veKhongGian } = await import("./scene3d-chart");
 
@@ -868,9 +868,6 @@ describe("Scene3D Exploration Mathematical Invariants (15 Invariants)", () => {
       for (const targetId of sampleObjectIds) {
         expect(buildVerifiedObjectTooltip(incScene, targetId, incScene.events.length), `${label} tooltip:${targetId}`).toEqual(
           buildVerifiedObjectTooltip(fullScene, targetId, fullScene.events.length),
-        );
-        expect(resolveVerifiedObjectRelations(incScene, targetId, incScene.events.length), `${label} rels:${targetId}`).toEqual(
-          resolveVerifiedObjectRelations(fullScene, targetId, fullScene.events.length),
         );
       }
     };
@@ -1047,5 +1044,36 @@ describe("Scene3D Exploration Mathematical Invariants (15 Invariants)", () => {
         assertGlobalSceneInvariants(r.scene!, `cone-clamped:${JSON.stringify(edgeOv)}`);
       }
     }
+  });
+
+  it("[real_system_fixture] a perpendicular foot known only by its coordinates follows the drag, and the steps stay the same", () => {
+    const base = getSampleScene("mp-vuong-goc-duong"); // d(S, (α)), H is not a point of the scene
+    const steps = (sc: Scene3D) => buildPedagogicalConstructionPlan(withSubEntities(sc)).steps.map((s) => `${s.anchor}:${s.title}`);
+    const before = steps(getSampleScene("mp-vuong-goc-duong"));
+    expect(before.at(-1)).toContain("SH ⊥ (α)");
+    for (const ov of [{ S: 3 }, { S: 1 }, { B: 0.7 }, { D: 1.5 }] as ExplorationOverrides[]) {
+      const r = evaluateExplorationScene(base, canonicalizeExplorationOverrides(base, {}, Object.keys(ov)[0]!, Object.values(ov)[0]!));
+      expect(r.ok).toBe(true);
+      const by = new Map(r.scene!.objects.map((o) => [o.id, o]));
+      const w = by.get("kc")!.perpendicular_witness;
+      expect(w, JSON.stringify(ov)).toBeTruthy();
+      const [S, H, C, P] = [by.get("S")!.xyz!, w!.foot!, by.get("C")!.xyz!, by.get("mpb")!.point!].map((v) => toVec3(v));
+      const n = sub(S!, C!); // (α) ⊥ SC
+      expect(Math.abs(dot(sub(H!, P!), n))).toBeLessThan(COS_TOL);
+      for (const [x, y, z] of [[1, 2, 0], [2, 0, 1], [0, 1, 2]] as const) { // SH ∥ SC
+        const h = sub(S!, H!);
+        expect(Math.abs(h[y] * n[z] - h[z] * n[y]), `axis ${x}`).toBeLessThan(COS_TOL);
+      }
+      expect(steps(r.scene!)).toEqual(before);
+    }
+  });
+
+  it("a step list that belongs to another event list is not laid over the scene", () => {
+    const raw = getSampleScene("mp-vuong-goc-duong");
+    const planned = buildPedagogicalConstructionPlan(withSubEntities(getSampleScene("mp-vuong-goc-duong"))).scene;
+    expect(planned.formation!.steps.length).toBeGreaterThan(raw.events.length);
+    raw.formation = planned.formation;
+    delete raw.objects.find((o) => o.id === "kc")!.annotation; // no perpendicular any more ⇒ no "Hạ SH" event
+    expect(buildPedagogicalConstructionPlan(withSubEntities(raw)).steps.length).toBeGreaterThan(0);
   });
 });

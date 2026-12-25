@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import OrderedDict
 import hashlib
 import json
+import logging
 import os
 import re
 import threading
@@ -15,7 +16,7 @@ from typing import Any
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 from sqlalchemy.orm import Session
 
@@ -40,16 +41,19 @@ from app.simulation.geometry_functions.feedback_dataset import (
 from app.ai.step_edit_route import execute_step_edit
 from app.simulation.geometry_functions.step_editor import (
     StepEditRefusal,
+    is_step_deletion_request,
     parse_vietnamese_construction_step,
 )
 from app.simulation.construction.vacl import resolve_vacl_mode
 from app.simulation.construction.vacl.runtime import (
+    actor_digests,
     get_vacl_runtime,
     off_mode_ingestion_result,
     off_mode_status_snapshot,
 )
 
 router = APIRouter(prefix="/api/simulation", tags=["simulation-step-edit"])
+_log = logging.getLogger("algosim.vacl")
 
 _SESSION_LOCKS_GUARD = threading.Lock()
 _SESSION_LOCKS: OrderedDict[tuple[str, str], threading.RLock] = OrderedDict()
@@ -196,6 +200,97 @@ def _scene_objects_digest(scene: dict[str, Any] | None) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
+def _formation_step_text(scene: dict[str, Any] | None, target_id: str) -> str:
+    """Text the plan itself gave to the step that creates `target_id`."""
+    for step in ((scene or {}).get("formation") or {}).get("steps") or ():
+        if target_id in (step.get("created_ids") or ()):
+            return str(step.get("learner_text") or "")
+    return ""
+
+
+def _step_intent(text: str) -> dict[str, Any]:
+    try:
+        return parse_vietnamese_construction_step(text).to_dict()
+    except StepEditRefusal:
+        return {"raw_text": text}
+
+
+def _withdraw_from_vacl(feedback_id: str, reason: str) -> None:
+    """Best effort: what is missed here is withdrawn before the next training cycle."""
+    if resolve_vacl_mode() == "off":
+        return
+    try:
+        get_vacl_runtime().revoke_feedback(feedback_id, reason=reason)
+    except Exception:
+        _log.warning("VACL withdrawal (%s) postponed to the next cycle", reason, exc_info=True)
+
+
+def _withdraw_from_vacl_only(feedback_id: str, actor: User) -> bool:
+    """Withdraw feedback sent straight to VACL, which has no row in the main database; only its sender or an admin may."""
+    if resolve_vacl_mode() == "off":
+        return False
+    runtime = get_vacl_runtime()
+    sender = next((row[2] for row in runtime.curator.standing_feedback() if row[0] == feedback_id), None)
+    if sender is None or not (actor.role == "admin" or sender in actor_digests(str(actor.id))):
+        return False
+    return runtime.revoke_feedback(feedback_id, reason="REVIEW_REJECTED")
+
+
+def forget_actors_in_vacl(actor_ids: list[str]) -> None:
+    """Called once accounts are deleted; a storage problem here must not bring them back."""
+    if resolve_vacl_mode() == "off":
+        return
+    try:
+        get_vacl_runtime().withdraw_actors(actor_ids)
+    except Exception:
+        _log.warning("VACL withdrawal of deleted accounts postponed to the next cycle", exc_info=True)
+
+
+def _withdraw_feedback_that_no_longer_stands(db: Session) -> None:
+    """Undone, rejected, replaced and deleted edits must not be trained on, even if VACL was off at the time.
+
+    Teachers go on saving while this runs. An edit reaches the main database before VACL, so VACL is read first:
+    everything it lists must then be found.
+    """
+    runtime = get_vacl_runtime()
+    standing = runtime.curator.standing_feedback()
+    db.rollback()  # nothing is pending; the second check of a cycle needs a fresh view
+    fb, rev = VerifiedStepFeedbackRecord, StepEditRevisionRecord
+    step = (rev.owner_scope, rev.session_id, rev.step_id)
+    known = {
+        row[0]: row[1:]
+        for row in db.execute(
+            select(fb.feedback_id, fb.user_acceptance_status, rev.execution_status, rev.version_number, *step).join(
+                rev, rev.revision_id == fb.revision_id
+            )
+        )
+    }
+    newest = {
+        tuple(row[:3]): row[3]
+        for row in db.execute(
+            select(*step, func.max(rev.version_number)).where(rev.execution_status == "COMMITTED").group_by(*step)
+        )
+    }
+    accounts = set().union(*(actor_digests(str(user_id)) for user_id in db.scalars(select(User.id))))
+    reasons: dict[str, str] = {}
+    for feedback_id, source_kind, actor in standing:
+        if source_kind != "live_step_edit_router":
+            if actor not in accounts:  # deleted, or recorded under another signing secret
+                reasons[feedback_id] = "SENDER_UNKNOWN"
+        elif feedback_id not in known:  # its account was deleted
+            reasons[feedback_id] = "FEEDBACK_DELETED"
+        else:
+            accepted, executed, version, *edited_step = known[feedback_id]
+            if executed != "COMMITTED" and accepted != "PENDING_VERIFICATION":  # a report changes no scene
+                reasons[feedback_id] = "EDIT_CANCELLED"
+            elif accepted == "REJECTED":
+                reasons[feedback_id] = "REVIEW_REJECTED"
+            elif newest.get(tuple(edited_step), version) > version:
+                reasons[feedback_id] = "SUPERSEDED_IN_SESSION"
+    if reasons:
+        runtime.withdraw(reasons)
+
+
 def _require_step_editor_actor(
     db: Session,
     session_cookie: str | None,
@@ -275,6 +370,8 @@ class StepEditRequest(BaseModel):
     absorbed_ids: list[str] = Field(default_factory=list, max_length=256)
     prior_step_ids: list[str] = Field(default_factory=list, max_length=256)
     scene3d: dict[str, Any]
+    #: The statement the scene was built from. Only the server's own re-verification ever reads it.
+    problem_text: str = Field(default="", max_length=20000)
     client_request_id: str | None = Field(default=None, max_length=80)
     client_seq: int | None = Field(default=None, ge=1)
     expected_committed_version: int | None = Field(default=None, ge=0)
@@ -311,7 +408,6 @@ class VaclB7bEditFeedbackRequest(BaseModel):
     raw_facts_payload: dict[str, Any]
     step_id: str | None = Field(default=None, max_length=80)
     edited_instruction: str = Field(..., min_length=1, max_length=4000)
-    structural_family: str = Field(default="polyhedral", max_length=64)
     revision_id: str = Field(default="rev-1", max_length=64)
     client_payload: dict[str, Any] | None = None
 
@@ -345,7 +441,7 @@ class VaclB7bEditFeedbackRequest(BaseModel):
 
 
 class VaclCycleRunRequest(BaseModel):
-    epochs: int = Field(default=4, ge=1, le=20)
+    epochs: int = Field(default=40, ge=1, le=200)
     lr: float = Field(default=0.012, gt=0.0, le=0.5)
     anchor_lambda: float = Field(default=0.02, ge=0.0, le=10.0)
     feedback_upweight: float = Field(default=2.0, gt=0.0, le=20.0)
@@ -355,6 +451,12 @@ class VaclCycleRunRequest(BaseModel):
 class VaclRollbackRequest(BaseModel):
     trigger_code: str = Field(default="VERIFICATION_REGRESSION", max_length=64)
     detail: str = Field(default="Admin-triggered controlled VACL rollback.", max_length=500)
+
+
+def _name_objects(message: str, scene: dict[str, Any]) -> str:
+    """The message with every quoted object id replaced by the name the teacher sees in the figure."""
+    names = {str(o.get("id")): str(o.get("notation") or o.get("label") or "") for o in scene.get("objects") or () if isinstance(o, dict)}
+    return re.sub(r"'([^']+)'", lambda m: f"«{names[m[1]]}»" if names.get(m[1]) else m[0], message)
 
 
 def _assert_verified_step_edit_result(result: dict[str, Any]) -> None:
@@ -555,10 +657,9 @@ def _execute_locked_step_edit(
     revision_id = f"rev-{uuid.uuid4().hex[:16]}"
     problem_group_key = canonical_problem_group_key(working_scene, req.problem_key or session_row.problem_key)
 
-    try:
-        prev_intent_dict = parse_vietnamese_construction_step(req.previous_instruction).to_dict()
-    except StepEditRefusal:
-        prev_intent_dict = {"raw_text": req.previous_instruction}
+    prev_intent_dict = _step_intent(req.previous_instruction)
+    # What the step really was before the edit; the client's own wording of it is not trusted for learning
+    scene_step_text = _formation_step_text(working_scene, req.step_id)
 
     try:
         result = execute_step_edit(
@@ -584,6 +685,7 @@ def _execute_locked_step_edit(
             failed_stage = "kernel"
             learner_error = str(exc) or "Không thể dựng hình với dữ kiện đã chỉnh."
             details = {}
+        learner_error = _name_objects(learner_error, req.scene3d)
 
         if _is_request_cancelled(owner_scope, req.session_id, req.client_request_id):
             db.rollback()
@@ -632,6 +734,7 @@ def _execute_locked_step_edit(
             registry_operations=[],
             validation_result={"passed": False, "error_code": error_code, "failed_stage": failed_stage},
             execution_result={"status": "rolled_back", "error_code": error_code, "learner_error": learner_error},
+            edit_semantic_class="REDUNDANT_OR_NON_MINIMAL_VALID" if is_step_deletion_request(req.edited_instruction) else None,
         )
         db.commit()
         if resolve_vacl_mode() == "off":
@@ -655,6 +758,10 @@ def _execute_locked_step_edit(
                     learner_error=learner_error,
                     before_scene_digest=before_digest,
                     target_ids=list(req.target_ids),
+                    problem_text=req.problem_text,
+                    scene_step_text=scene_step_text,
+                    previous_intent=_step_intent(scene_step_text),
+                    has_earlier_edits=bool(existing_overrides),
                 )
             except Exception:
                 vacl_ing = {
@@ -664,7 +771,6 @@ def _execute_locked_step_edit(
                     "recorded_for_diagnostics": False,
                     "curation_status": "VACL_STORAGE_UNAVAILABLE",
                     "reason": "VACL_STORAGE_UNAVAILABLE",
-                    "conflicting_feedback_ids": [],
                 }
         if req.client_seq is not None:
             seq_key = (owner_scope, req.session_id)
@@ -775,6 +881,7 @@ def _execute_locked_step_edit(
             "after_scene_digest": result["after_scene_digest"],
         },
         equivalence_info=result.get("equivalence_info"),
+        problem_text=req.problem_text,
     )
     fb_exe = json.loads(fb.execution_result_json or "{}")
     edit_semantic_class = fb_exe.get("edit_semantic_class", "METHOD_EQUIVALENT_VALID")
@@ -826,6 +933,11 @@ def _execute_locked_step_edit(
                 after_scene_digest=result["after_scene_digest"],
                 registry_operations=list(result.get("registry_operations") or ()),
                 target_ids=list(req.target_ids),
+                problem_text=req.problem_text,
+                scene_step_text=scene_step_text,
+                previous_intent=_step_intent(scene_step_text),
+                edited_intent=result["normalized_intent"],
+                has_earlier_edits=bool(existing_overrides),
             )
         except Exception:
             vacl_ing = {
@@ -835,30 +947,13 @@ def _execute_locked_step_edit(
                 "recorded_for_diagnostics": False,
                 "curation_status": "VACL_STORAGE_UNAVAILABLE",
                 "reason": "VACL_STORAGE_UNAVAILABLE",
-                "conflicting_feedback_ids": [],
             }
 
-    conflict_ids = list(vacl_ing.get("conflicting_feedback_ids") or ())
     fb_id_out = fb.feedback_id
     fb_status_out = fb.user_acceptance_status
-    fb_elig_out = "CONFLICT_QUARANTINED" if conflict_ids else fb.dataset_eligibility
+    fb_elig_out = fb.dataset_eligibility
     try:
         head_meta["vacl_ingestion"] = vacl_ing
-        if conflict_ids:
-            fb.dataset_eligibility = "CONFLICT_QUARANTINED"
-            head_meta["dataset_eligibility"] = "CONFLICT_QUARANTINED"
-            prior_rows = (
-                db.execute(
-                    select(VerifiedStepFeedbackRecord).where(
-                        VerifiedStepFeedbackRecord.feedback_id.in_(conflict_ids)
-                    )
-                )
-                .scalars()
-                .all()
-            )
-            for pr in prior_rows:
-                pr.dataset_eligibility = "CONFLICT_QUARANTINED"
-                pr.updated_at = _now()
         dep_to_persist["_head_response_meta"] = head_meta
         session_row.dependency_graph_json = json.dumps(dep_to_persist, ensure_ascii=False, sort_keys=True)
         db.commit()
@@ -1180,11 +1275,8 @@ def cancel_construction_step_edit(
                         fb_row.user_acceptance_status = "REJECTED"
                         fb_row.dataset_eligibility = "INELIGIBLE"
                 db.commit()
-                if head_fb_id and resolve_vacl_mode() != "off":
-                    try:
-                        get_vacl_runtime().revoke_feedback(str(head_fb_id), reason="EDIT_CANCELLED")
-                    except Exception:
-                        pass
+                if head_fb_id:
+                    _withdraw_from_vacl(str(head_fb_id), "EDIT_CANCELLED")
                 rolled_back_commit = True
             else:
                 already_committed = True
@@ -1194,6 +1286,14 @@ def cancel_construction_step_edit(
             already_committed = True
             cancelled_result = False
             noop_reason = "SUPERSEDED_BY_NEWER_COMMIT"
+        elif req_rev is not None:  # refused: nothing to roll back, but a report that the step is redundant still teaches
+            report = db.execute(
+                select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.revision_id == req_rev.revision_id)
+            ).scalar_one_or_none()
+            if report is not None:
+                report.user_acceptance_status, report.dataset_eligibility = "REJECTED", "INELIGIBLE"
+                db.commit()
+                _withdraw_from_vacl(report.feedback_id, "EDIT_CANCELLED")
 
         if not cancelled_result:
             with _SESSION_LOCKS_GUARD:
@@ -1344,11 +1444,15 @@ def approve_feedback_endpoint(
             promote_to_training=req.promote_to_training,
         )
         db.commit()
-        return res
     except KeyError:
-        raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi phản hồi bước dựng.")
+        if req.approved or not _withdraw_from_vacl_only(feedback_id, actor):
+            raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi phản hồi bước dựng.")
+        return {"feedback_id": feedback_id, "user_acceptance_status": "REJECTED", "dataset_eligibility": "INELIGIBLE"}
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    if not req.approved:
+        _withdraw_from_vacl(feedback_id, "REVIEW_REJECTED")
+    return res
 
 
 @router.get("/feedback/status")
@@ -1448,7 +1552,6 @@ def vacl_b7b_edit_feedback_endpoint(
         edited_instruction=req.edited_instruction,
         actor_role=actor.role,
         actor_id=str(actor.id),
-        structural_family=req.structural_family,
         revision_id=req.revision_id,
         client_payload=req.client_payload,
     )
@@ -1473,6 +1576,7 @@ def vacl_run_cycle_endpoint(
     if resolve_vacl_mode() == "off":
         raise HTTPException(status_code=503, detail="VACL đang ở trạng thái tắt (VACL_MODE=off).")
     res = get_vacl_runtime().run_improvement_cycle(
+        recheck_feedback=lambda: _withdraw_feedback_that_no_longer_stands(db),
         epochs=req.epochs,
         lr=req.lr,
         anchor_lambda=req.anchor_lambda,

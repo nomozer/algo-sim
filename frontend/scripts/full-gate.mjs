@@ -150,7 +150,7 @@ const GATES = [
 
 if (IS_MAIN) {
   console.log("T3 FULL PRODUCT GATE\n");
-  const baseParent = process.env.AXO_PYTEST_BASETEMP?.trim() || tmpdir();
+  const baseParent = process.env.PYTEST_BASETEMP?.trim() || tmpdir();
   mkdirSync(baseParent, { recursive: true });
   const pytestBaseTemp = mkdtempSync(join(baseParent, "axo-t3-pytest-"));
   const results = [];

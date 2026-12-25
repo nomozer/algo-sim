@@ -146,14 +146,54 @@ _FALLBACK = RefusalClass("FALLBACK", "geometry_generation_failed", "UNKNOWN",
                          "Hệ chưa dựng được hình đã kiểm chứng cho đề này, nên không hiển thị hình.")
 
 
-def _de_ghi_do_dai_khong_duong(problem_text: str) -> bool:
-    """The SERVER's own reader finds a length ≤ 0 in the premises of the text. The extracted value alone proves nothing:
-    `doc_so` refuses 0 before the source gate compares the value with its quote (review of this run)."""
+_NEG_SEGMENT_LEN_RE = re.compile(
+    r"(?<![A-Za-z0-9\\(.])([A-Z][0-9]?(?:'|′)?[A-Z][0-9]?(?:'|′)?)\s*=\s*[-−]\s*\d+(?:[.,]\d+)?(?=\s*(?:[.,;)\n]|$|(?:cm|dm|mm|m|a)\b|và\b|nhưng\b))",
+)
+_NEG_NAMED_MEASURE_RE = re.compile(
+    r"\b(cạnh\s+đáy|cạnh\s+bên|cạnh|chiều\s+cao|bán\s+kính|đường\s+sinh|đường\s+kính)\s*(?:bằng|=)\s*[-−]\s*\d+(?:[.,]\d+)?(?=\s*(?:[.,;)\n]|$|(?:cm|dm|mm|m|a)\b|và\b|nhưng\b))",
+    re.IGNORECASE,
+)
+_PRECEDING_DOT_PRODUCT_RE = re.compile(r"\b[A-Z][0-9]?(?:'|′)?[A-Z][0-9]?(?:'|′)?\s*\.$")
+_PRECEDING_VECTOR_RE = re.compile(r"(?:vectơ|vector|\\vec|\\overrightarrow)\s*$", re.IGNORECASE)
+_BINARY_OP_CHARS = frozenset("+-−*·×/^=")
+
+
+def _de_ghi_do_dai_khong_duong_subjects(problem_text: str) -> list[str]:
+    """Return subject labels when the server's own reader finds an explicit length ≤ 0 in the source premises
+    (goal clause masked). Never fires on coordinates, vectors, length-difference/sum/dot-product equations,
+    or positive measurements."""
+    if not problem_text:
+        return []
     from types import SimpleNamespace
 
     from app.simulation.semantic_program.refusal_cause import do_dai_de_ghi_khong_duong
+    from app.simulation.semantic_program.shape_constraint import che_muc_tieu
 
-    return bool(problem_text) and do_dai_de_ghi_khong_duong(SimpleNamespace(problem_text=problem_text)) is not None
+    found = do_dai_de_ghi_khong_duong(SimpleNamespace(problem_text=problem_text))
+    subjects: list[str] = list(found.get("reason_subjects") or []) if isinstance(found, dict) else []
+    premises_only = che_muc_tieu(problem_text)
+    for m in _NEG_SEGMENT_LEN_RE.finditer(premises_only):
+        preceding = premises_only[:m.start()].rstrip()
+        if preceding and (
+            preceding[-1] in _BINARY_OP_CHARS
+            or _PRECEDING_DOT_PRODUCT_RE.search(preceding)
+            or _PRECEDING_VECTOR_RE.search(preceding)
+        ):
+            continue
+        tok = m.group(1)
+        if tok not in subjects:
+            subjects.append(tok)
+    for m in _NEG_NAMED_MEASURE_RE.finditer(premises_only):
+        tok = re.sub(r"\s+", " ", m.group(1).strip().lower())
+        if tok not in subjects:
+            subjects.append(tok)
+    return subjects
+
+
+def _de_ghi_do_dai_khong_duong(problem_text: str) -> bool:
+    """The SERVER's own reader finds a length ≤ 0 in the premises of the text. The extracted value alone proves nothing:
+    `doc_so` refuses 0 before the source gate compares the value with its quote (review of this run)."""
+    return bool(_de_ghi_do_dai_khong_duong_subjects(problem_text))
 
 
 _MSG_DEDUCTION_CAPABILITY_GAP = (
@@ -169,10 +209,111 @@ _MSG_PROVED_UNDERDETERMINED_SOURCE = (
     "thỏa mọi giả thiết nhưng cho kết quả khác nhau). Em hãy kiểm tra và bổ sung số đo còn thiếu trong đề rồi gửi lại."
 )
 
+_SAFE_LABEL_RE = re.compile(r"^[A-Za-z][A-Za-z0-9'′.]{0,16}$")
+
+
+def _extract_missing_item_from_evidence(
+    code: str,
+    *,
+    engine_reason: str | None = None,
+    det_audit: dict | None = None,
+) -> str | None:
+    """Extract a concise, deterministic Vietnamese missing-item phrase strictly from verified engine/audit evidence.
+    Never invents or infers a measurement value; returns None when evidence is non-specific."""
+    raw = str(engine_reason or "").strip()
+    if raw:
+        # Strip leading internal call id prefix such as "c3: "
+        cleaned = re.sub(r"^[a-z]\d+\s*:\s*", "", raw)
+        m = re.search(r"chưa có dữ kiện cho chiều cao của\s+([A-Za-z][A-Za-z0-9'′]{0,8})", cleaned)
+        if m and _SAFE_LABEL_RE.fullmatch(m.group(1)):
+            return f"chiều cao của đỉnh {m.group(1)}"
+        if "chưa có dữ kiện xác định chiều cao" in cleaned:
+            return "chiều cao của khối hình"
+        m = re.search(r"lăng trụ\s+([A-Za-z0-9'′.]{2,16})\s+chưa có chiều cao hay cạnh bên", cleaned)
+        if m and _SAFE_LABEL_RE.fullmatch(m.group(1)):
+            return f"chiều cao hoặc độ dài cạnh bên của lăng trụ {m.group(1)}"
+        if "chưa có chiều cao hay cạnh bên" in cleaned:
+            return "chiều cao hoặc độ dài cạnh bên của lăng trụ"
+        if "thiếu bán kính" in cleaned:
+            return "bán kính đáy của khối tròn xoay"
+        if "thiếu chiều cao" in cleaned:
+            return "chiều cao (hoặc đường sinh) của khối tròn xoay"
+        if "đáy tam giác chưa xác định đủ ba cạnh" in cleaned:
+            return "đủ số đo các cạnh (hoặc cạnh và góc) của mặt đáy tam giác"
+        if "hình thang đáy thiếu tỉ số" in cleaned or "hình thang cân thiếu độ dài hai đáy" in cleaned:
+            return "độ dài (hoặc tỉ số) hai đáy song song của hình thang"
+        if "hình thang cân thiếu cạnh bên" in cleaned:
+            return "cạnh bên, đường chéo hoặc góc ở đáy của hình thang cân"
+        if "đáy hình thang vuông" in cleaned and "chưa biết" in cleaned:
+            return "số đo các cạnh còn thiếu của mặt đáy hình thang vuông"
+        m = re.search(r"chưa biết\s+([A-Z][A-Z0-9'′]{1,5})\s+và\s+([A-Z][A-Z0-9'′]{1,5})", cleaned)
+        if m:
+            return f"độ dài {m.group(1)} hoặc {m.group(2)}"
+
+    det = det_audit if isinstance(det_audit, dict) else {}
+    witness = str(det.get("witness_kind") or "")
+    models = det.get("counterexample_models") if isinstance(det.get("counterexample_models"), list) else []
+    trials = [str(item.get("trial") or "") for item in models if isinstance(item, dict)]
+
+    if code == "PLANE_NOT_UNIQUE":
+        return "điều kiện xác định duy nhất mặt phẳng (ví dụ 3 điểm không thẳng hàng hoặc điểm kèm quan hệ song song/vuông góc)"
+    if code in ("UNDERDETERMINED_POINT", "FOOT_NOT_DETERMINED"):
+        return "vị trí chân đường cao (hình chiếu của đỉnh lên đáy) hoặc quan hệ xác định điểm"
+    if witness == "HOMOTHETY_SCALE_DEGREE_POSITIVE":
+        return "ít nhất một kích thước độ dài làm chuẩn tỉ lệ (ví dụ cạnh đáy hoặc chiều cao)"
+    if trials:
+        if all("h2=" in t and "scale=" not in t and "shape" not in t and "tilt=" not in t for t in trials):
+            return "chiều cao của khối hình (hoặc độ dài cạnh bên xác định chiều cao)"
+        if any("tilt=" in t for t in trials):
+            return "vị trí chân đường cao hoặc góc nghiêng của cạnh bên"
+        if any("shape" in t for t in trials):
+            return "số đo cạnh hoặc góc xác định hình dạng mặt đáy"
+    if "Khối tròn xoay độc lập còn thiếu" in str(det.get("scope_note") or ""):
+        return "bán kính đáy hoặc chiều cao/đường sinh của khối tròn xoay"
+    if "Đề chỉ khai báo tên khối đa diện" in str(det.get("scope_note") or ""):
+        return "hình dạng mặt đáy, số đo kích thước và vị trí đường cao của khối"
+    return None
+
+
+def describe_proved_underdetermined_message(
+    code: str,
+    *,
+    engine_reason: str | None = None,
+    det_audit: dict | None = None,
+) -> str:
+    """Build a learner-facing missing-data refusal that specifies deterministic missing evidence and distinguishes
+    missing data for a numeric result vs missing data for building the 3D simulation."""
+    missing_item = _extract_missing_item_from_evidence(code, engine_reason=engine_reason, det_audit=det_audit)
+    det = det_audit if isinstance(det_audit, dict) else {}
+    pos_goals = det.get("positive_degree_goal_ids")
+    is_numeric_only_gap = (
+        code == "MISSING_DIMENSION"
+        and isinstance(pos_goals, list)
+        and len(pos_goals) > 0
+    )
+    if is_numeric_only_gap:
+        if missing_item:
+            return (
+                f"Đề bài còn thiếu dữ kiện để tính kết quả số chính xác: cần bổ sung {missing_item} "
+                "(các giả thiết hiện có chưa cố định duy nhất đáp số). Hệ thống không tự thêm hay suy đoán "
+                "số đo thay em — em hãy bổ sung dữ kiện này rồi gửi lại."
+            )
+        return (
+            "Đề bài còn thiếu số đo để tính kết quả số chính xác (tồn tại nhiều hình hợp lệ thỏa mọi giả thiết "
+            "nhưng cho đáp số khác nhau). Hệ thống không tự thêm số liệu thay em — em hãy bổ sung số đo còn thiếu rồi gửi lại."
+        )
+    if missing_item:
+        return (
+            f"Đề bài chưa đủ dữ kiện hình học để dựng mô hình 3D duy nhất: cần bổ sung {missing_item}. "
+            "Hệ thống không tự đoán dữ kiện thay em — em hãy bổ sung điều kiện còn thiếu rồi gửi lại."
+        )
+    return _MSG_PROVED_UNDERDETERMINED_SOURCE
+
 
 def classify_refusal(code: str, planner: dict | None = None, *, adapter: bool = False,
                      problem_text: str = "", details: dict | None = None,
-                     local_complete: bool = False) -> RefusalClass:
+                     local_complete: bool = False,
+                     engine_reason: str | None = None) -> RefusalClass:
     """Group of a refusal from structured data only (never the `reason` prose). `adapter=True`: the preview's own check on
     a SERVED result raised it, so the code describes the system's output (a non-Euclidean chart there is a tampered scene,
     not contradictory givens). A `NEGATED_CLAUSE` that carries a negated observation was constructed and has no
@@ -196,7 +337,8 @@ def classify_refusal(code: str, planner: dict | None = None, *, adapter: bool = 
             )
             return RefusalClass("CAPABILITY", "capability_gap", "UNKNOWN", msg)
         if det.get("status") == "PROVED_UNDERDETERMINED" and local_complete:
-            return RefusalClass("MISSING_DATA", "insufficient_specification", "SOURCE", _MSG_PROVED_UNDERDETERMINED_SOURCE)
+            msg = describe_proved_underdetermined_message(code, engine_reason=engine_reason, det_audit=det)
+            return RefusalClass("MISSING_DATA", "insufficient_specification", "SOURCE", msg)
     group = next(((name, category, message) for name, category, codes, message in _NHOM if code in codes), None)
     if group is None:
         return _FALLBACK
@@ -206,10 +348,107 @@ def classify_refusal(code: str, planner: dict | None = None, *, adapter: bool = 
             {"status": "unsupported", "reason_code": code, "failure_category": category, "refusal_cause": "SOURCE"}))
     if local_complete and not adapter:
         if code == "PLANE_NOT_UNIQUE":
-            return RefusalClass("MISSING_DATA", "insufficient_specification", "SOURCE", _MSG_PROVED_UNDERDETERMINED_SOURCE)
+            msg = describe_proved_underdetermined_message(code, engine_reason=engine_reason, det_audit=det)
+            return RefusalClass("MISSING_DATA", "insufficient_specification", "SOURCE", msg)
         if name == "INVALID_DATA":
             return RefusalClass(name, category, "SOURCE", message)
     return RefusalClass(name, category, "UNKNOWN", message)
+
+
+def refine_refusal_response_for_learner(
+    response: dict[str, Any],
+    problem_text: str,
+    receipt: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """API-boundary presentation refinement for refused `/4` responses (zero impact on SERVED scenes or cache).
+
+    - Upgrades raw `status="refused"` extraction/grounding refusals (e.g. non-positive length `SA = -2` rejected at
+      grounding) into valid `status="unsupported"` learner envelopes with accurate `failure_category`/`refusal_cause`.
+    - Enriches `SOURCE`-certified `insufficient_specification` refusals and `route-d-clarification/1` questions with
+      deterministic missing-item evidence distinguishing missing data for numeric result vs building the 3D simulation.
+    """
+    if not isinstance(response, dict):
+        return response
+    rd = response.get("route_d")
+    env = response.get("envelope")
+    if not isinstance(rd, dict) or rd.get("status") != "REFUSED" or not isinstance(env, dict):
+        return response
+
+    out = deepcopy(response)
+    out_rd = out["route_d"]
+    out_env = out["envelope"]
+    ref = out_rd.get("refusal") if isinstance(out_rd.get("refusal"), dict) else {}
+    rec = receipt if isinstance(receipt, dict) else {}
+    ref_code = str(ref.get("code") or ref.get("reason_code") or out_env.get("reason_code") or "").strip()
+    det_audit = out_rd.get("determinacy_audit") or rec.get("determinacy_audit")
+    engine_reason = rec.get("engine_refusal_reason") or ref.get("detail")
+
+    # 1. Raw `status="refused"` envelope without learner wording, or grounding refusal caused by an explicit
+    #    non-positive length in the source problem text (e.g. `SA = -2` rejected as `UNGROUNDED_VALUE`)
+    non_pos_subjects = _de_ghi_do_dai_khong_duong_subjects(problem_text)
+    explicit_non_pos_grounding = (
+        ref_code in ("UNGROUNDED_VALUE", "EXTRACTION_FAILED", "INVALID_EXPRESSION")
+        and bool(non_pos_subjects)
+    )
+    if out_env.get("status") == "refused" or not out_env.get("learner_reason") or explicit_non_pos_grounding:
+        eff_code = "NON_POSITIVE_LENGTH" if non_pos_subjects else (ref_code or "EXTRACTION_FAILED")
+        kind = classify_refusal(
+            eff_code,
+            out_rd.get("planner") if isinstance(out_rd.get("planner"), dict) else None,
+            problem_text=problem_text,
+            details={"determinacy_audit": det_audit} if isinstance(det_audit, dict) else None,
+            local_complete=bool(eff_code == "NON_POSITIVE_LENGTH"),
+            engine_reason=engine_reason if isinstance(engine_reason, str) else None,
+        )
+        msg = kind.message
+        if eff_code == "NON_POSITIVE_LENGTH" and non_pos_subjects:
+            msg = learner_reason(
+                {
+                    "status": "unsupported",
+                    "reason_code": "NON_POSITIVE_LENGTH",
+                    "failure_category": "geometry_generation_failed",
+                    "refusal_cause": "SOURCE",
+                    "reason_subjects": non_pos_subjects,
+                }
+            )
+        out_env["status"] = "unsupported"
+        out_env["reason_code"] = eff_code
+        out_env["reason"] = msg
+        out_env["learner_reason"] = msg
+        out_env["failure_category"] = kind.failure_category
+        out_env["refusal_cause"] = kind.refusal_cause
+        if non_pos_subjects:
+            out_env["reason_subjects"] = non_pos_subjects
+        if isinstance(ref, dict):
+            ref["code"] = eff_code
+            ref["reason_code"] = eff_code
+            out_rd["refusal"] = ref
+        return out
+
+    # 2. Certified missing-data refusal: supply specific deterministic missing item & numeric-vs-simulation wording
+    if (
+        out_env.get("failure_category") == "insufficient_specification"
+        and out_env.get("refusal_cause") == "SOURCE"
+        and ref_code in ("MISSING_DIMENSION", "UNDERDETERMINED_POINT", "FOOT_NOT_DETERMINED", "PLANE_NOT_UNIQUE", "FIGURE_NOT_UNIQUE")
+    ):
+        specific = describe_proved_underdetermined_message(
+            ref_code,
+            engine_reason=engine_reason if isinstance(engine_reason, str) else None,
+            det_audit=det_audit if isinstance(det_audit, dict) else None,
+        )
+        out_env["reason"] = specific
+        out_env["learner_reason"] = specific
+        clar = out_rd.get("clarification")
+        if isinstance(clar, dict) and clar.get("kind") != "unsupported":
+            clar["question"] = specific
+        if isinstance(ref, dict):
+            if "clarification_question" in ref:
+                ref["clarification_question"] = specific
+            ref_clar = ref.get("clarification")
+            if isinstance(ref_clar, dict) and ref_clar.get("kind") != "unsupported":
+                ref_clar["question"] = specific
+            out_rd["refusal"] = ref
+    return out
 
 
 def _refusal(code: str, policy, planner: dict | None = None, *, adapter: bool = False,

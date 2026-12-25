@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useStat
 import { useAppStore } from "../state/store";
 import { BRAND_NAME, displayBrand } from "../branding";
 import { prefetchSimulationWorkspaceChunks } from "../utils/simulation-prefetch";
-import { useAuthStore } from "../state/auth";
+import { useAuthStore, whenSessionKnown } from "../state/auth";
 import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 import {
   registerDraftAttachmentsClearHandler,
@@ -105,7 +105,30 @@ function normalizeDisplayBrand(text: string): string {
 
 function isSafeFallbackReason(text: string): boolean {
   if (!text) return false;
-  return !/Traceback|ValidationError|pydantic|_[a-z0-9]+_[a-z0-9]+/i.test(text);
+  return !/Traceback|ValidationError|pydantic|SQLAlchemy|File\s+"|\/srv\/|\/app\/|[A-Za-z]:\\|\bHTTP\s*[45]\d{2}\b|_[a-z0-9]+_[a-z0-9]+/i.test(
+    text,
+  );
+}
+
+function sanitizeLearnerCopy(raw: string, fallback: string): string {
+  const cleaned = normalizeDisplayBrand(raw);
+  if (!cleaned || !isSafeFallbackReason(cleaned)) return fallback;
+  if (/^(?:bad gateway|gateway timeout|service unavailable|internal server error|not found)$/i.test(cleaned)) {
+    return fallback;
+  }
+  return cleaned;
+}
+
+function dedupeBannerDescription(title: string, description: string, fallback: string): string {
+  const cleanTitle = title.trim().replace(/[.!?:…]+$/u, "").toLowerCase();
+  const cleanDesc = description.trim();
+  if (!cleanDesc) return fallback;
+  const normDesc = cleanDesc.replace(/[.!?:…]+$/u, "").toLowerCase();
+  if (normDesc === cleanTitle) return fallback;
+  const escaped = title.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const stripped = cleanDesc.replace(new RegExp(`^${escaped}[.!?:—–-]*\\s*`, "iu"), "").trim();
+  if (!stripped) return fallback;
+  return stripped !== cleanDesc ? stripped : cleanDesc;
 }
 
 export interface HomeRefusalPresentation {
@@ -133,10 +156,19 @@ export function describeHomeRefusal(
   const question = clar?.question;
   if (clar && question && clar.kind !== "unsupported") {
     const missing = clar.nlu_class === "MISSING_DATA";
+    const bodyText = normalizeDisplayBrand(question);
+    const isNumericOnly = missing && /tính kết quả số|đáp số/i.test(bodyText);
+    const alreadyHasGuidance = /bổ sung|gửi lại|thử lại/i.test(bodyText);
     return {
-      title: missing ? "Đề bài cần thêm dữ kiện để dựng hình" : "Đề bài có chỗ cần viết rõ hơn",
-      body: normalizeDisplayBrand(question),
-      hint: "Bạn có thể bổ sung hoặc viết rõ phần đó ngay trên ô nhập rồi nhấn Dựng hình.",
+      title: isNumericOnly
+        ? "Đề bài thiếu số đo để tính kết quả"
+        : missing
+          ? "Đề bài cần thêm dữ kiện để dựng hình"
+          : "Đề bài có chỗ cần viết rõ hơn",
+      body: bodyText,
+      hint: alreadyHasGuidance
+        ? ""
+        : "Bạn có thể bổ sung hoặc viết rõ phần đó ngay trên ô nhập rồi nhấn Dựng hình.",
     };
   }
 
@@ -163,13 +195,22 @@ export function describeHomeRefusal(
     (cause === "SOURCE" &&
       (INCONSISTENT_PREMISE_CODES.has(code) || SOURCE_CONFLICT_CODES.has(code)));
 
+  const rawLearner = typeof unsupported.learner_reason === "string"
+    ? normalizeDisplayBrand(unsupported.learner_reason)
+    : "";
+  const rawReason = typeof unsupported.reason === "string"
+    ? normalizeDisplayBrand(unsupported.reason)
+    : "";
+
   let title = "Đề bài chưa được hỗ trợ";
   let hint = "Bạn có thể thử các bài về thiết diện, khoảng cách, góc hoặc thể tích.";
 
   if (isOutOfScope) {
     title = "Đề bài chưa được hỗ trợ";
   } else if (isMissingPremise) {
-    title = "Đề bài chưa đủ dữ kiện để dựng hình";
+    title = /tính kết quả số/i.test(rawLearner)
+      ? "Đề bài thiếu số đo để tính kết quả"
+      : "Đề bài chưa đủ dữ kiện để dựng hình";
     hint = "Bạn có thể bổ sung dữ kiện còn thiếu ngay trên ô nhập rồi nhấn Dựng hình.";
   } else if (isUnverifiedInsufficient) {
     title = "Hệ thống chưa xác định được duy nhất hình";
@@ -183,17 +224,10 @@ export function describeHomeRefusal(
     title = `${BRAND_NAME} chưa hỗ trợ phép dựng này`;
   }
 
-  const rawLearner = typeof unsupported.learner_reason === "string"
-    ? normalizeDisplayBrand(unsupported.learner_reason)
-    : "";
-  const rawReason = typeof unsupported.reason === "string"
-    ? normalizeDisplayBrand(unsupported.reason)
-    : "";
-
   const body =
     rawLearner ||
     (isOutOfScope
-      ? `${BRAND_NAME} hiện hỗ trợ mô phỏng hình học không gian. Bạn có thể thử các bài về thiết diện, khoảng cách, góc hoặc thể tích.`
+      ? `${BRAND_NAME} hiện hỗ trợ mô phỏng hình học không gian 3D. Bạn có thể thử các bài về thiết diện, khoảng cách, góc hoặc thể tích.`
       : (isSafeFallbackReason(rawReason) ? rawReason : "") ||
         (isMissingPremise
           ? "Đề bài còn thiếu dữ kiện cần thiết để xác định hình không gian duy nhất."
@@ -224,13 +258,19 @@ export function describeComposerError(
           description:
             "Thiết bị đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng rồi nhấn Dựng hình lại. Nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
         };
-      case "TIMEOUT":
+      case "TIMEOUT": {
+        const timeoutFallback =
+          "Máy chủ phản hồi chậm hơn dự kiến. Nội dung đề và tệp đính kèm vẫn được giữ nguyên để thử lại.";
+        const timeoutMsg = sanitizeLearnerCopy(clientFailure.message, timeoutFallback);
+        const timeoutDesc = /vẫn được giữ nguyên/i.test(timeoutMsg)
+          ? timeoutMsg
+          : `${timeoutMsg.replace(/\.+$/u, "")}. Nội dung đề và tệp đính kèm vẫn được giữ nguyên để thử lại.`;
         return {
           tone: "error",
           title: "Yêu cầu quá thời gian chờ",
-          description:
-            "Máy chủ phản hồi chậm hơn dự kiến. Nội dung đề và tệp đính kèm vẫn được giữ nguyên để thử lại.",
+          description: dedupeBannerDescription("Yêu cầu quá thời gian chờ", timeoutDesc, timeoutFallback),
         };
+      }
       case "AUTH_REQUIRED":
         return {
           tone: "error",
@@ -242,25 +282,42 @@ export function describeComposerError(
         return {
           tone: "error",
           title: "Tài khoản chưa thể thực hiện thao tác này",
-          description: normalizeDisplayBrand(clientFailure.message),
+          description: sanitizeLearnerCopy(
+            clientFailure.message,
+            "Tài khoản hiện chưa được phép thực hiện thao tác này.",
+          ),
         };
       case "QUOTA_EXCEEDED":
         return {
           tone: "info",
           title: "Đã dùng hết hạn mức dựng hình hôm nay",
-          description: normalizeDisplayBrand(clientFailure.message),
+          description: sanitizeLearnerCopy(
+            clientFailure.message,
+            "Bạn đã dùng hết hạn mức dựng hình trong ngày. Bạn vẫn có thể mở bài mẫu trong Thư viện hoặc Lịch sử.",
+          ),
         };
-      case "MAINTENANCE_MODE":
+      case "MAINTENANCE_MODE": {
+        const maintTitle = "Hệ thống đang bảo trì";
+        const maintFallback =
+          "Chức năng phân tích tạm dừng trong lúc bảo trì định kỳ. Nội dung đề và tệp đính kèm vẫn được giữ nguyên — em hãy thử lại sau ít phút.";
+        const rawMaint = sanitizeLearnerCopy(clientFailure.message, maintFallback);
+        const isGenericMaint = /^Hệ thống đang (?:trong chế độ )?bảo trì/i.test(rawMaint);
         return {
           tone: "info",
-          title: "Hệ thống đang bảo trì",
-          description: normalizeDisplayBrand(clientFailure.message),
+          title: maintTitle,
+          description: isGenericMaint
+            ? maintFallback
+            : dedupeBannerDescription(maintTitle, rawMaint, maintFallback),
         };
+      }
       case "ACCOUNT_LOCKED":
         return {
           tone: "error",
           title: "Tài khoản đang tạm khóa",
-          description: normalizeDisplayBrand(clientFailure.message),
+          description: sanitizeLearnerCopy(
+            clientFailure.message,
+            "Tài khoản hiện đang tạm khóa. Vui lòng liên hệ Quản trị viên để được hỗ trợ.",
+          ),
         };
       case "NETWORK_UNREACHABLE":
         if (isAiAvailable(health)) {
@@ -268,71 +325,129 @@ export function describeComposerError(
             tone: "error",
             title: "Không kết nối được máy chủ",
             description:
-              "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau. Nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
+              "Tạm thời chưa thể kết nối tới dịch vụ phân tích. Vui lòng thử lại sau — nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
           };
         }
         return {
           tone: "info",
           title: "Dịch vụ phân tích đề hiện chưa sẵn sàng",
           description:
-            "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau hoặc mở các mô hình mẫu bên dưới.",
+            "Tạm thời chưa thể dựng hình. Nội dung đề và tệp đính kèm vẫn được giữ nguyên để thử lại sau, hoặc em có thể mở các mô hình mẫu bên dưới.",
         };
-      case "SERVICE_UNAVAILABLE":
+      case "SERVICE_UNAVAILABLE": {
         if (clientFailure.learnerDetail) {
+          const title =
+            clientFailure.localUnderstanding?.rewriteMayHelp === false
+              ? "Đề bài dùng dữ kiện hệ thống chưa hỗ trợ xử lý cục bộ"
+              : "Hệ thống chưa hiểu hết đề bài";
           return {
             tone: "info",
-            title:
-              clientFailure.localUnderstanding?.rewriteMayHelp === false
-                ? "Đề bài dùng dữ kiện hệ thống chưa hỗ trợ xử lý cục bộ"
-                : "Hệ thống chưa hiểu hết đề bài",
-            description: normalizeDisplayBrand(clientFailure.learnerDetail),
+            title,
+            description: sanitizeLearnerCopy(
+              clientFailure.learnerDetail,
+              "Hệ thống chưa đọc hết được nội dung đề bài hiện tại.",
+            ),
           };
         }
-        // Local-only server: its 503 message is already learner Vietnamese (model missing / busy / vision off), not a cloud-key issue.
-        const isLocalOnlyReason = Boolean(
-          clientFailure.reasonCode &&
-            (clientFailure.reasonCode === "LOCAL_ONLY_CLOUD_VISION_DISABLED" ||
-              clientFailure.reasonCode.startsWith("LOCAL_")),
-        );
-        if ((health !== null && health !== "loading" && health.localOnlyMode) || isLocalOnlyReason) {
+        const rc = (clientFailure.reasonCode || "").toUpperCase();
+        if (rc === "LOCAL_SLM_BUSY" || rc === "INGESTION_BUSY") {
+          const busyTitle = "Máy chủ phân tích đang bận";
+          const busyFallback =
+            "Máy chủ đang xử lý nhiều yêu cầu cùng lúc nên tạm thời quá tải. Nội dung đề và tệp đính kèm vẫn được giữ nguyên — em hãy thử lại sau vài giây.";
+          const rawBusy = sanitizeLearnerCopy(clientFailure.message, busyFallback);
           return {
             tone: "info",
-            title: "Bộ đọc đề trên máy chưa sẵn sàng",
-            description: normalizeDisplayBrand(clientFailure.message),
+            title: busyTitle,
+            description: dedupeBannerDescription(busyTitle, rawBusy, busyFallback),
           };
         }
-        if (clientFailure.reasonCode === "BACKEND_ENDPOINT_UNAVAILABLE" || clientFailure.status === 502) {
+        if (rc === "LOCAL_SLM_WARMING_UP") {
+          return {
+            tone: "info",
+            title: "Máy chủ đang khởi động bộ đọc đề",
+            description:
+              "Máy chủ đang nạp mô hình phân tích đề. Nội dung đề và tệp đính kèm vẫn được giữ nguyên — em hãy thử lại sau giây lát.",
+          };
+        }
+        if (rc === "LOCAL_ONLY_CLOUD_VISION_DISABLED") {
+          return {
+            tone: "info",
+            title: "Chưa hỗ trợ đọc ảnh trực tiếp",
+            description:
+              "Máy chủ hiện xử lý nội bộ và không gửi ảnh tới dịch vụ đọc ảnh bên ngoài. Em hãy nhập đề bằng chữ hoặc tải tệp PDF/DOCX có sẵn văn bản.",
+          };
+        }
+        if (
+          rc === "BACKEND_ENDPOINT_UNAVAILABLE" ||
+          rc === "LOCAL_SLM_RESPONSE_INVALID" ||
+          clientFailure.status === 502
+        ) {
           return {
             tone: "info",
             title: "Tạm thời chưa thể dựng hình",
             description:
-              "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau. Nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
+              "Cổng kết nối hoặc dịch vụ phân tích trên máy chủ đang gián đoạn tạm thời. Vui lòng thử lại sau — nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
+          };
+        }
+        const isModelUnreadyReason =
+          rc === "MODEL_RUNTIME_UNAVAILABLE" ||
+          rc === "MODEL_CHECKSUM_MISMATCH" ||
+          rc === "INVALID_LOCAL_SLM_MODEL" ||
+          rc === "LOCAL_ONLY_GENERAL_NOT_APPROVED" ||
+          rc === "LOCAL_SLM_PROCESS_CRASHED";
+        const isLocalOnlyUnready =
+          isModelUnreadyReason ||
+          (health !== null &&
+            health !== "loading" &&
+            Boolean(health.localOnlyMode) &&
+            (health.localSlmReady === false || rc.startsWith("LOCAL_")));
+        if (isLocalOnlyUnready) {
+          const unreadyTitle = "Bộ đọc đề trên máy chủ chưa sẵn sàng";
+          const unreadyFallback =
+            "Mô hình đọc đề trên máy chủ tạm thời chưa sẵn sàng. Em vẫn có thể xem các bài mô phỏng mẫu hoặc thử lại sau.";
+          const rawUnready = sanitizeLearnerCopy(clientFailure.message, unreadyFallback);
+          return {
+            tone: "info",
+            title: unreadyTitle,
+            description: dedupeBannerDescription(unreadyTitle, rawUnready, unreadyFallback),
           };
         }
         return {
           tone: "info",
           title: "Dịch vụ phân tích đề hiện chưa sẵn sàng",
           description:
-            "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau hoặc mở các mô hình mẫu bên dưới.",
+            "Dịch vụ phân tích trên máy chủ đang tạm gián đoạn. Nội dung đề và tệp đính kèm vẫn được giữ nguyên để thử lại sau, hoặc em có thể mở các mô hình mẫu bên dưới.",
         };
+      }
       case "INVALID_INPUT":
         return {
           tone: "info",
           title: "Chưa đủ thông tin đề bài",
-          description: normalizeDisplayBrand(clientFailure.message),
+          description: sanitizeLearnerCopy(
+            clientFailure.message,
+            "Nội dung đề bài chưa đủ thông tin để phân tích. Em hãy kiểm tra lại rồi gửi lại.",
+          ),
         };
       case "NOT_FOUND":
         return {
           tone: "error",
           title: "Không tìm thấy tài nguyên yêu cầu",
-          description: normalizeDisplayBrand(clientFailure.message),
+          description: sanitizeLearnerCopy(
+            clientFailure.message,
+            "Tài nguyên yêu cầu hiện không tồn tại hoặc đã bị gỡ bỏ.",
+          ),
         };
-      case "HTTP_ERROR":
+      case "HTTP_ERROR": {
+        const httpTitle = "Máy chủ trả về lỗi khi phân tích";
+        const httpFallback =
+          "Máy chủ gặp sự cố tạm thời khi xử lý yêu cầu. Nội dung đề và tệp đính kèm vẫn được giữ nguyên để thử lại.";
+        const rawHttp = sanitizeLearnerCopy(clientFailure.message, httpFallback);
         return {
           tone: "error",
-          title: "Máy chủ trả về lỗi khi phân tích",
-          description: normalizeDisplayBrand(clientFailure.message),
+          title: httpTitle,
+          description: dedupeBannerDescription(httpTitle, rawHttp, httpFallback),
         };
+      }
     }
   }
 
@@ -417,6 +532,8 @@ export interface RunComposerSubmitOptions {
   canSubmit: boolean;
   lockRef: { current: boolean };
   abortRef?: { current: AbortController | null };
+  /** Resolves when the account behind this send is known. */
+  sessionReady?: Promise<void>;
   requestIdRef?: { current: string | null };
   extractedBatchRef?: { current: string | null };
   problemText: string;
@@ -603,6 +720,7 @@ export async function runComposerSubmit({
   canSubmit,
   lockRef,
   abortRef,
+  sessionReady,
   requestIdRef,
   extractedBatchRef,
   problemText,
@@ -654,6 +772,18 @@ export async function runComposerSubmit({
 
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   if (abortRef) abortRef.current = ctl;
+  if (sessionReady) {
+    // Before the session is known everyone looks like a guest: sent now, the request would be dropped as soon as the account appears.
+    useAppStore.getState().setAnalyzing(true);
+    await Promise.race([sessionReady, new Promise((stop) => ctl?.signal.addEventListener("abort", stop, { once: true }))]);
+    if (ctl?.signal.aborted) {
+      if (!abortRef || abortRef.current === ctl) {
+        useAppStore.getState().setAnalyzing(false);
+        lockRef.current = false;
+      }
+      return;
+    }
+  }
   const submitUserId = useAuthStore.getState().user?.id ?? null;
   const isStaleAuthOwner = () => (useAuthStore.getState().user?.id ?? null) !== submitUserId;
   const unsubAuthOwner = useAuthStore.subscribe((st) => {
@@ -846,8 +976,11 @@ export async function runComposerSubmit({
       const unsupportedRes = result as AnalysisUnsupported;
       store.loadUnsupported(unsupportedRes, attemptId, finalProblemText);
       const refusalView = describeHomeRefusal(unsupportedRes);
+      const bodyHasActionGuidance = /bổ sung|gửi lại|thử một bài|kiểm tra lại/i.test(refusalView.body);
       const description =
-        refusalView.hint && !refusalView.body.includes(refusalView.hint)
+        refusalView.hint &&
+        !bodyHasActionGuidance &&
+        !refusalView.body.includes(refusalView.hint)
           ? `${refusalView.body} ${refusalView.hint}`
           : refusalView.body;
       useToastStore.getState().showToast({
@@ -1880,6 +2013,7 @@ export function ProblemInput({
       canSubmit: Boolean(opts?.overridePreparedText) || canSubmit,
       lockRef: submittingRef,
       abortRef: analyzeAbortRef,
+      sessionReady: whenSessionKnown(),
       requestIdRef: activePrepareRequestIdRef,
       extractedBatchRef,
       problemText,

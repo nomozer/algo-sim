@@ -2,6 +2,82 @@
 
 Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`../evaluation/results.md`](../evaluation/results.md); candidate verification identities live in [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).
 
+## v1.0.0 Release Candidate Consolidation & Docker Gate E Closure (`2026-12-25`, `HEAD 28ef96dfa`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Infrastructure & identifier standardization (`80efc0ae9`):** standardized Compose project, default PostgreSQL user/database (`algosim`), backend image (`algosim-backend`), frontend package (`algosim-frontend`), container runtime path (`/opt/algosim/model1`), Nginx config path (`/etc/nginx/conf.d/algosim.conf`), and canonical `VACL_STATE_DIR` in `backend/.env.example` (preserving product brand `Axo`, `hoclieu.tech`, legacy `AXO_*` v1.1.0 bridge, and historical model/schema identifiers). Added `ALGOSIM_DIAGNOSTICS_TOKEN` and container-side `$POSTGRES_DB_NAME` pass-through in `docker-compose.prod.yml`, plus full §12 production runbook covering safe volume/compose migration and Vercel auto-deploy safeguards (`docs/deployment/production.md`).
+- **Scene3D endpoint right-angle grounding & line tooltips (`b5b5e843f`):** added generalized signed arm detection (`coDoanTheoHuongCoDau` & `canFlipU`) across inline, witness, certified-overlay, and exploration-patch paths so multi-mark corner vertices never butterfly-flip into empty space while interior midpoint hinges preserve clean separation; kept distinct non-coplanar `dihedral_ray_perp_edge` marks and fixed `line3`/`segment3` perpendicular tooltips (`AB ⊥ BC` without plane parentheses).
+- **Error wording, missing-data diagnosis & Admin load-state fidelity (`b6889e7d5`):** replaced inaccurate out-of-scope `"bài thuộc môn học khác"` and device-misleading `"trên máy"` copy with accurate 3D-geometry scope and `"trên máy chủ"` / `"Máy chủ đang vận hành..."` copy; guarded illustrative-only `SERVED` UX descriptors; added deterministic missing-data specificity (distinguishing numeric vs 3D-simulation gaps) and `NON_POSITIVE_LENGTH` (`SOURCE`) diagnosis (guarded against differences/dot-products/vectors); sanitized `502`/`503`/`504` HTML and deduplicated banners while preserving prompt text and PDF attachments with zero history pollution; separated all Admin Dashboard load states (`loading`, real-`0` `ready`, `query_failed`, `disconnected`, `service_unavailable`, `dbConnected=false`, and `401`/`403` `auth_error`) using `—` placeholders with zero fake `0`s.
+- **Atomic retired-classroom FK cleanup on account deletion (`29910e5f1`):** fixed `_delete_user_records()` (`backend/app/accounts/router.py`) to atomically clean child records across all `5` retained retired classroom tables (`practice_sessions`, `classroom_sessions`, `assignments` including cross-teacher rows, `class_memberships`, `classrooms`) in strict FK order before deleting `users`, deferring in-memory session/meta purge until post-commit.
+- **Function-scoped `get_caller()` pre-response commits (`28ef96dfa`):** fixed a real PostgreSQL 16 + Uvicorn + FastAPI `0.165.2` read-your-own-writes race caught during Docker Linux Gate E (`POST /api/shares` `201` → immediate `GET /api/shares/{id}` `404`) by switching all `44/44` `get_caller` injection sites (`accounts/router.py`, `library/router.py`, `sharing/router.py`, `main.py`) to canonical `depends_caller()` (`Depends(get_caller, scope="function")`) and dialect-agnostic commit in `sharing/router.py`, guarded by AST + compiled-route + real-Uvicorn TCP SQLite & PG16 regression tests.
+- **Qualification (`28ef96dfa` + unchanged-subsystem `b6889e7d5`):** **REAL Docker Linux `4c/4G` Gate E `14/14 PASS`** (`algosim-backend:28ef96dfa`, `postgres:16-alpine` `16.16`, peak `859.2 MiB`/`60.8 MiB`, `6` served `8.93 RPM` vs `8` early `503 LOCAL_SLM_BUSY`, `0` `504`s, real Linux `pg_dump -Fc`/`pg_restore` `25/25` tables `100%` SHA-256 parity, rollback switchover, real `axo → algosim` fail-closed + migrated parity), fresh PG16 `24/24`, targeted SQLite `316/316`, Vitest `172/172` + clean prod build (`test_hooks: false`), focused live browser `12/12` (all `7` Admin states & immediate `/s/` share `200`), frozen research PASS, `0` publication-safety violations (`4,128` blobs / `282` commits), plus inherited unchanged-subsystem `b6889e7d5` full suites (`15,664` backend, `2,535/2,535` Vitest, `27/27` Node, Orbit Gate `3/3 ĐẠT`, pooled `370/370`, planner `170/170`, `11/11` perf PASS `142.86 FPS`; [`../evaluation/results.md`](../evaluation/results.md)).
+
+## Release Acceptance (`2026-12-25`, `HEAD a1190c9c7`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Marks:** each right angle, midpoint and parallel pair that a step relies on is shown on the figure, on the stroke the learner sees. An asked right angle gets its square; no answer is written.
+- **3D view:** the first view avoids more overlapping strokes and bases seen square-on. It changed for `8` of `115` checked plans and for none of the samples.
+- **Size labels:** a given length that moved away from the open display panel comes back when the panel closes. Before, it stayed missing until the next step or turn.
+- **Tests:** a step-editor test waits for the cancel instead of pausing 80 ms.
+- **Qualification:** [`../evaluation/results.md`](../evaluation/results.md).
+
+## Quality & Release Closure (`2026-12-25`, `HEAD a79d3563e`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **PDF:** read with `pypdfium2` (Apache-2.0/BSD) instead of `PyMuPDF` (AGPL). The words are the same on every Vietnamese page compared. A page that unpacks to an unreasonable size is refused early.
+- **Construction steps:** the second ray of a dihedral angle ends on an edge of the solid, the insphere centre of a prism is the midpoint of a drawn axis, and a projection is said once.
+- **3D view:** the first view keeps points, constructed segments and given lengths apart. A plane patch passes through the vertices it contains. Two edges of the solid whose distance is asked are coloured from the step that uses them.
+- **Bundled samples:** nine samples never carried the lengths of their statement, so the figure could not show them. They do now, and saved copies of any bundled sample are refreshed when they are opened.
+- **Model 1:** a request that cannot finish within the time limit is refused at once and can be repeated, instead of waiting 45 seconds.
+- **Server settings:** learning from teacher edits stays off on the server until the Owner turns it on.
+- **Repository:** the retired run folders are gone from disk, together with the exemption list, Git attributes and scripts that served them. Only the sealed `hybrid-independent-h1/` remains.
+- **Qualification:** [`../evaluation/results.md`](../evaluation/results.md).
+
+## Geometry Quality (`2026-12-24`, `HEAD fa65f9fce`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Construction steps:** the two feet of a common perpendicular are dropped one after the other or placed by a ratio, never both at once. Feet, legs and planes that several questions share are drawn once. A step that considers a plane shows it, and a step that adds nothing is gone. An altitude is marked against the base that is drawn. Two plans that draw the same construction are offered once, and a plan that cannot say where the feet of a common perpendicular are is offered only when there is no other.
+- **3D view:** the first view avoids directions in which two constructed segments fall on each other. A plane that nothing cuts is a compact patch, and a joined segment ends at its own ends. The arms of an angle and an asked distance take their colour at the step that uses them.
+- **Qualification:** backend `15,608` PASS, PostgreSQL 16 `22/22`, Vitest `2,510/2,510`, Node `27/27`, Orbit Gate `3/3`, Gate E `117/117`, pooled `370/370`, planner `170/170`, frozen research PASS ([`../evaluation/results.md`](../evaluation/results.md)).
+
+## Repository and Test Cleanup (`2026-12-24`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Removed:** 16 superseded audit files of the photo-problem runs, the unused capability matrix, the pilot, scorer and telemetry scripts that nothing calls, their tests, and fixtures that no test or script reads. All of it stays in Git history (`7eb64efed`).
+- **Test files are named by what they check:** 56 backend and 13 frontend files lost their campaign names. The tests inside are unchanged.
+
+## Final Cleanup (`2026-12-24`, `HEAD 7eb64efed`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Construction steps:** the planner can move a point along a parallel, so every distance in the known list now shows where the foot of the perpendicular is, also for `d(SC, BD)`, `d(AB, SC)`, parallel planes of a cube and trapezoid bases. Solids, edges and planes keep the names of the problem. A figure that uses almost every letter gets numbered names, and an object that two plans share is drawn once. A perpendicular that follows from symmetry says so.
+- **3D view:** an object the problem gives never depends on a helper point. One such scene (two side faces perpendicular to the base) was refused by the view; the backend now checks the same rule.
+- **Reading problems:** a point may be defined inside the question ("khoảng cách từ tâm O của đáy đến …", "trung điểm M của SC").
+- **Busy server:** a learner who arrives while both construction searches are taken waits up to 3 seconds for a slot instead of getting the plainer steps.
+- **Step editor:** a refusal names objects as the figure does.
+- **Interface:** the loading message is centred, and a server that does not answer, answers with an error or sends something else than data is reported with a way to retry. The library no longer looks empty or signed out in that case.
+- **Quota:** refreshing history only rebuilds problems this server has solved, so a guest can no longer get new problems solved through it.
+- **Repository:** the geometry oracle and the live-acceptance harness moved from `docs/` to `backend/scripts/eval_tools/` and `frontend/scripts/`. [Resource hygiene](../development/storage.md) before, during and after every task is now a rule, and the docs audit reports leftovers in the checkout.
+
+- **Qualification:** backend `15,759` PASS / `0` failed, PostgreSQL 16 `22/22`, Vitest `2,504/2,504`, Node `27/27`, Orbit Gate `3/3`, Gate E `117/117`, pooled `370/370`, planner `170/170`, frozen research PASS ([`../evaluation/results.md`](../evaluation/results.md)).
+
+## Final System Review (`2026-12-23`, `HEAD a6d0192dc`, `CACHE_VERSION = 184`, unpushed / unfrozen)
+
+- **Construction steps:** a perpendicular to a plane says where its foot is when the planner can locate it. A step argues only from what is already known, so plans that proved the given height again are gone, and a step that only joins two points says why the segment is perpendicular ("AB = SA and M is the midpoint of SB, so AM ⊥ SB"). The given height is always drawn, also when the question does not use its foot. The asked angle or distance is what the steps are about: the tangent-plane sample no longer draws the unused `IB`.
+- **Notation:** edges and faces are named the textbook way, or as the question spells them. Givens read `R = 5`, `SO = 4`, `OO' = 8` in the sidebar and on the figure, and stay there on the last step.
+- **3D view:** the first view avoids directions in which a vertex seems to lie on an edge it is not on (S, A and B in a pyramid with SA perpendicular to the base), and an auxiliary plane stays within the height of its figure.
+- **VACL:** a teacher's correction now teaches the construction choice itself, including a missing or an unneeded step. A candidate is judged only on lessons it was not taught. A withdrawn or cancelled report also removes the models trained on it. A teacher can add a point, a segment or a midpoint, and the figure is redrawn.
+- **Resizing:** dragging no longer stops with an error when a perpendicular foot is not a named point, and "height 4" is written on the height only.
+- **Interface:** on touch screens the three dots in the sidebar are replaced by holding a problem; tapping opens it, moving cancels. Right-click, pen and keyboard reach the same menu.
+- **History and accounts:** opening a shared link counts only against the per-address limit, so a class can open one link at the same time. A problem deleted while the history is loading stays deleted. A full browser storage keeps the newest problems and drops the oldest, a late answer to the session check no longer signs the reader out, and a solved problem is returned even when its cache row cannot be written.
+- **Settings:** every name lost its `AXO_` prefix. The backend still reads the old names and logs what to change; `docker compose` does not, so rename them in the shell and in the `.env` file next to the compose file. The bridge goes away in v1.1.0. Without `STORAGE_ROOT` or `LOCAL_SLM_CACHE_DIR`, Model 1 is now read from `~/.cache/algo-sim/model1` instead of `~/.cache/axo/model1`.
+- **Build and deployment:** `backend/constraints.txt` pins every Python package for the image and for CI. The runbook commands for rollback, backup, restore and the first administrator were corrected. PostgreSQL tests delete their data volume, also after a killed run.
+- **Removed:** the retired app shell and `#view-history`, the second VACL orchestrator, and modules, scripts and checks without a production caller.
+- **Qualification:** backend `15,721` PASS / `0` failed, PostgreSQL 16 `22/22 PASS`, Vitest `2,497/2,497`, Node `27/27`, Orbit Gate `3/3`, Gate E `117/117`, pooled `370/370`, frozen research PASS ([`../evaluation/results.md`](../evaluation/results.md)).
+
+## System Consolidation & Deployment Readiness (`2026-12-23`, `HEAD 11a2d562b`, `CACHE_VERSION = 183`, unpushed / unfrozen)
+
+- **One storage root:** models, datasets, training runs and evidence live under one storage root (`STORAGE_ROOT`), moved with checksums and recorded in `storage-manifest.json`. The application and every script resolve Model 1 the same way and refuse a missing or damaged model instead of falling back. Scripts no longer write into the repository.
+- **Production stack:** `docker-compose.prod.yml` runs the backend read-only with health checks and resource limits next to PostgreSQL; an Nginx site file and a runbook complete it ([`../deployment/production.md`](../deployment/production.md)). Gate E passed on local Docker within 4 CPU / 4 GB RAM.
+- **VACL feedback:** feedback survives restarts, can be withdrawn, keeps two valid methods side by side, and refuses forged, replayed or excessive submissions. The mode stays `isolated_test`; the last measured cycle was rejected and the shipped policy kept.
+- **Step editing:** after a teacher changes a step, equal-length ticks, right-angle signs, relations and the steps at which objects appear or disappear are recomputed or removed. Before, `365` of `1,272` accepted edits kept a statement that was no longer true.
+- **Workspace:** a reload stays on the problem in the address, and a guest no longer loses the input box after the trial problem.
+- **Tooling:** browser checks follow the current interface; `verify-hybrid-product-e2e.mjs`, which drove a removed one, is gone.
+- **Qualification:** backend `15,628` PASS / `0` failed, PostgreSQL 16 `22/22 PASS`, Vitest `2,629/2,629`, Node `120/120`, Orbit Gate `3/3`, pooled `370/370`, frozen research PASS ([`../evaluation/results.md`](../evaluation/results.md)).
+
 ## Final Release Closure & Controlled VACL Activation (`2026-12-21`, `HEAD b74a81eaf` / `1587d4555` README / `68c880bd4` + `f9fe2cd12` VACL, `CACHE_VERSION = 183`, unpushed / unfrozen)
 
 - **Professional root `README.md` standardization (`1587d4555`):** rewrote root `README.md` (`81` lines) as a concise Vietnamese software product guide titled `# Axo` with 5 sections (`Giới thiệu`, `Tính năng chính`, `Cài đặt và khởi chạy`, `Tài liệu`, `Trích dẫn và giấy phép`), verified Windows PowerShell setup/run instructions (`http://127.0.0.1:8000`, `http://localhost:3000`), and zero candidate history, `CACHE_VERSION`, internal architecture codes, obsolete thesis drafts, or AI-agent-only rules.

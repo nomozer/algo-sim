@@ -2758,8 +2758,10 @@ function reconcilePerpendicularWitness(
     };
   }
 
+  const onObj = w.on ? evalById.get(w.on) : undefined;
   const isPlaneRelation =
-    w.relation === "line_perpendicular_plane"
+    onObj?.type === "plane3"
+    || w.relation === "line_perpendicular_plane"
     || w.relation === "line_perp_plane"
     || Boolean(w.plane_directions && w.plane_directions.length >= 2)
     || Boolean(w.plane_vertex_ids && w.plane_vertex_ids.length >= 3);
@@ -2771,8 +2773,14 @@ function reconcilePerpendicularWitness(
 
   const resolvedFootId = w.foot_id ?? findMatchingOrigPointId(safeVec3(w.foot), origById);
   const footObj = resolvedFootId ? evalById.get(resolvedFootId) : undefined;
-  const footF = safeVec3(footObj?.xyz) ?? fallbackFoot ?? null;
-  const footEx = safeFracVec3(footObj?.xyz) ?? (fallbackFoot ? safeFracVec3(vec3ToExact(fallbackFoot)) : null);
+  // A foot known only by its coordinates is not a point of the scene: project again on the moved plane.
+  const planeP0 = onObj?.type === "plane3" ? safeFracVec3(onObj.point) : null;
+  const planeN = onObj?.type === "plane3" ? safeFracVec3(onObj.normal) : null;
+  const projectedFoot = !footObj && !fallbackFoot && fromEx && planeP0 && planeN
+    ? projectPointOntoPlaneFrac(fromEx, planeP0, planeN, chartMetric)
+    : null;
+  const footEx = safeFracVec3(footObj?.xyz) ?? projectedFoot ?? (fallbackFoot ? safeFracVec3(vec3ToExact(fallbackFoot)) : null);
+  const footF = safeVec3(footObj?.xyz) ?? (projectedFoot ? fracVecToFloat(projectedFoot) : fallbackFoot ?? null);
   if (!fromF || !footF || vDist(fromF, footF) <= 1e-5) return undefined;
 
   const vF = vSub(fromF, footF);

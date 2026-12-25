@@ -5,17 +5,19 @@
  * một đại lượng, và luật khả dụng của lớp lời giải (`solutionAt`). Nó không bao giờ suy chủ thể
  * từ tên biến (`AB_length`) và không tự tính giá trị.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import advancedSamplesRaw from "../../../data/advanced-geometry-samples.json";
+import geometrySamplesRaw from "../../../data/geometry-samples.json";
 import {
-  attachHybridViewToScene, certifiedCuttingPlaneDistanceGivens, formatValueWithSymbolicUnit,
+  attachHybridViewToScene, certifiedCuttingPlaneDistanceGivens, certifiedHybridGivenDimensions, formatValueWithSymbolicUnit,
   ghiChuGiaTriDung, phanTichToanHocCuaCanh, registerExactSceneOrigin, registerExplorationOriginScene,
   resolveSceneLengthUnit, type Scene3D,
 } from "./scene3d-model";
 import { canonicalizeExplorationOverrides, evaluateExplorationScene, updateSubEntitiesIncremental } from "./scene3d-exploration";
+import { buildPedagogicalConstructionPlan, resolveStepVisualRoles } from "./scene3d-semantic-policy";
 import { withSubEntities } from "./scene3d-subentities";
 import { MAU_VAI_TRO } from "./scene3d-roles";
-import { mauNhanChung } from "./scene3d-view";
+import { mauNhanChung, theoDoiVungChe } from "./scene3d-view";
 import {
   annotationsAt, annotationAnchor, DEFAULT_ANNOTATION_VIEW, givenQuantitiesSummary, NEO_TOI_DA, placeAnnotationLabels, projectionWitnessesAt,
   witnessesShown,
@@ -829,3 +831,159 @@ describe("nhân chứng hình chiếu (review I1)", () => {
     expect(badMetricTexts).not.toContain("SA = 4");
   });
 });
+
+describe("số đo đề cho: một nguồn cho thanh bên và hình, không biến mất giữa chừng", () => {
+  /** Nón/trụ của một đề mới: engine đặt tên tâm, đỉnh; đề chỉ cho số đo. */
+  const curvedScene = (kind: "cone" | "cylinder", provenance: Record<string, unknown>[], extra: unknown[] = []): Scene3D => {
+    const top = kind === "cone" ? "S" : "O'";
+    const axis = kind === "cone" ? "SO" : "OO'";
+    const sc = {
+      free_objects: [],
+      objects: [
+        { ...P("O", ["0", "0", "0"]), origin: "given" },
+        { ...P(top, ["0", "0", "4"]), origin: "given" },
+        { id: "circle_base_bottom", label: "Đường tròn đáy", notation: "(O)", type: "circle3", render: "circle", origin: "given", producer: null, depends: ["O"], center: ["0", "0", "0"], normal: ["0", "0", "1"], radius_sq: "9", surface_role: "BASE_REGION" },
+        { id: "axis", label: `Trục ${axis}`, notation: axis, type: "segment3", render: "segment", origin: "given", producer: null, depends: ["O", top], endpoint_ids: ["O", top], endpoints: [["0", "0", "0"], ["0", "0", "4"]] },
+        { id: "csolid_main", label: "Khối", notation: "Khối", type: "curved_solid", curved_kind: kind, render: "curved_solid", origin: "given", producer: null, depends: ["O", top], anchor: ["0", "0", "0"], apex_or_top: ["0", "0", "4"], radius_sq: "9", height_sq: "16" },
+        ...extra,
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: null, objects: ["O", top], depends: [], explanation: "" },
+        { step_index: 1, action: "CREATE", object: "circle_base_bottom", depends: ["O"], explanation: "" },
+        { step_index: 2, action: "CREATE", object: "axis", depends: ["O", top], explanation: "" },
+        { step_index: 3, action: "CREATE", object: "csolid_main", depends: ["O", top], explanation: "" },
+        ...extra.map((o, i) => ({ step_index: 4 + i, action: "CREATE", object: (o as { id: string }).id, depends: [], explanation: "" })),
+      ],
+    } as unknown as Scene3D;
+    attachHybridViewToScene(sc, { source_provenance: provenance } as Parameters<typeof attachHybridViewToScene>[1]);
+    return sc;
+  };
+  const onCanvas = (sc: Scene3D, step: number) => annotationsAt(sc, step, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text).sort();
+  const curved = (kind: string, radius: string, height: string, quote: string) =>
+    ({ id: "s1", fn: "curved_solid", verified: true, args: { kind, center: null, top: null, radius, height }, quotes: [quote] });
+
+  it("nón và trụ của đề mới: chiều cao nằm trên trục, bán kính nằm trên đáy, ở mọi bước sau khi dựng", () => {
+    for (const [kind, h] of [["cone", "SO = 4"], ["cylinder", "OO' = 4"]] as const) {
+      const sc = curvedScene(kind, [curved(kind, "3", "4", "có bán kính đáy bằng 3 và chiều cao bằng 4")]);
+      expect(onCanvas(sc, 1)).toEqual(["R = 3"]);
+      for (const step of [2, 3]) {
+        expect(onCanvas(sc, step), `${kind} bước ${step}`).toEqual(["R = 3", h].sort());
+        const dock = givenQuantitiesSummary(sc, step);
+        expect(dock.map((g) => g.text).sort()).toEqual(["R = 3", h].sort());
+        expect(dock.every((g) => g.status === "on_canvas")).toBe(true);
+      }
+    }
+  });
+
+  it("dùng đúng ký hiệu của đề khi đề đặt tên bán kính và chiều cao", () => {
+    const sc = curvedScene("cone", [curved("cone", "3a", "4a", "có bán kính đáy r = 3a và chiều cao h = 4a")]);
+    expect(onCanvas(sc, 3)).toEqual(["h = 4a", "r = 3a"]);
+    expect(givenQuantitiesSummary(sc, 3).map((g) => g.text).sort()).toEqual(["h = 4a", "r = 3a"]);
+  });
+
+  it("khoảng cách từ trục đến mặt phẳng cắt nằm trên đoạn vuông góc đã dựng", () => {
+    const sc = curvedScene(
+      "cylinder",
+      [
+        curved("cylinder", "3", "4", "bán kính đáy bằng 3 và chiều cao bằng 4"),
+        { id: "td", fn: "curved_section", verified: true, args: { kind: "parallel_to_axis_at_distance", plane: "α", distance: "2" }, quotes: ["cách trục một khoảng bằng 2"] },
+      ],
+      [
+        { id: "pl_α", label: "(α)", notation: "(α)", type: "plane3", render: "surface", origin: "given", producer: null, depends: [], point: ["2", "0", "0"], normal: ["1", "0", "0"] },
+        { ...P("H", ["2", "0", "0"]), origin: "derived", producer: "foot" },
+        { id: "OH", label: "OH", notation: "OH", type: "segment3", render: "segment", origin: "derived", producer: "seg", depends: ["O", "H"], endpoint_ids: ["O", "H"], endpoints: [["0", "0", "0"], ["2", "0", "0"]], perpendicular_witness: { from: "O", foot: ["2", "0", "0"], foot_id: "H", on: "pl_α", marker: { u: ["0", "1", "0"], v: ["1", "0", "0"] } } },
+      ],
+    );
+    expect(onCanvas(sc, 6)).toContain("d(OO', (α)) = 2");
+    expect(givenQuantitiesSummary(sc, 6).filter((g) => g.text.includes("(α)")).map((g) => `${g.text}|${g.status}`)).toEqual(["d(OO', (α)) = 2|on_canvas"]);
+  });
+
+  it("\"chiều cao bằng 4\" chỉ ghi trên đường cao, không ghi trên đường vuông góc do Planner dựng trước đó", () => {
+    const seg = (id: string, a: string, b: string, extra: Record<string, unknown>) =>
+      ({ id, label: id, notation: id, type: "segment3", render: "segment", origin: "derived", producer: null, depends: [a, b], endpoint_ids: [a, b], ...extra });
+    const scene = (altitude: Record<string, unknown> | null): Scene3D => {
+      const sc = {
+        free_objects: [],
+        objects: [
+          P("A", ["0", "0", "0"]), P("M", ["3", "3", "0"]), P("O", ["2", "2", "0"]), P("S", ["2", "2", "4"]),
+          { id: "chop", label: "S.ABC", type: "solid", render: "mesh", origin: "given", producer: null, depends: [], vertices: [], faces: [] },
+          seg("AM", "A", "M", { perpendicular_witness: { from: "A", foot_id: "M", rule: "dynamic_planner_orthogonal_projection" } }),
+          ...(altitude ? [seg("SO", "S", "O", altitude)] : []),
+        ],
+        events: [],
+      } as unknown as Scene3D;
+      attachHybridViewToScene(sc, {
+        source_provenance: [{ id: "h", fn: "height", verified: true, args: { value: "4" }, quotes: ["chiều cao bằng 4"] }],
+      } as Parameters<typeof attachHybridViewToScene>[1]);
+      return sc;
+    };
+    const given = (sc: Scene3D) => certifiedHybridGivenDimensions(sc).map((g) => `${g.notation} = ${g.valueDisplay}`);
+    expect(given(scene({ formation_roles: ["CONSTRUCT_HEIGHT"] }))).toEqual(["SO = 4"]);
+    expect(given(scene({ perpendicular_witness: { from: "S", foot_id: "O", rule: "given_solid_altitude" } }))).toEqual(["SO = 4"]);
+    expect(given(scene(null))).toEqual(["h = 4"]);
+  });
+
+  it("22 bài thư viện: nhãn dữ kiện đã lên hình thì còn trên hình tới bước cuối", () => {
+    const all = [...(advancedSamplesRaw as unknown as { samples: LibSample[] }).samples, ...(geometrySamplesRaw as unknown as { samples: LibSample[] }).samples];
+    expect(all).toHaveLength(22);
+    const lost: string[] = [];
+    for (const s of all) {
+      const plan = buildPedagogicalConstructionPlan(withSubEntities(structuredClone(s.envelope.scene3d)));
+      const seen = new Set<string>();
+      plan.steps.forEach((st, i) => {
+        const roles = resolveStepVisualRoles(plan.scene, st.anchor, { auxiliaryShown: false, selectedId: null });
+        const hidden = new Set([...roles].filter(([, r]) => !r.visible).map(([id]) => id));
+        const now = new Set(annotationsAt(plan.scene, st.anchor, DEFAULT_ANNOTATION_VIEW, null, hidden).filter((a) => a.role === "given").map((a) => a.text));
+        for (const t of seen) if (!now.has(t)) lost.push(`${s.id} bước ${i + 1}: ${t}`);
+        for (const t of now) seen.add(t);
+      });
+    }
+    expect(lost).toEqual([]);
+  });
+
+  it("22 bài thư viện: mọi độ dài nêu ở câu dữ kiện đều có nhãn trên hình ở bước cuối, tắt nhãn thì vẫn còn trong đề", () => {
+    const missing: string[] = [];
+    for (const s of [...(advancedSamplesRaw as unknown as { samples: LibSample[] }).samples, ...(geometrySamplesRaw as unknown as { samples: LibSample[] }).samples]) {
+      const premise = s.problemText.split(/\. /u)[0]!;
+      const stated = new Set([...premise.matchAll(/(?:=|bằng|cạnh|bán kính)\s+(√?[1-9]\d*)(?![\d;/])/gu)].map((m) => m[1]!));
+      if (s.id !== "oxyz-giao-diem-duong-mat") expect(stated.size, s.id).toBeGreaterThan(0); // đề cho toạ độ, không cho độ dài
+      const raw = structuredClone(s.envelope.scene3d);
+      const sub = registerExactSceneOrigin(withSubEntities(raw), raw);
+      const plan = buildPedagogicalConstructionPlan(sub);
+      const last = plan.steps.at(-1)!.anchor;
+      const labels = (hideGiven: boolean) => annotationsAt(plan.scene, last, { ...DEFAULT_ANNOTATION_VIEW, hideGiven }, null)
+        .filter((a) => a.role === "given").map((a) => a.text);
+      const values = new Set(labels(false).map((t) => t.split(" = ")[1]));
+      const dock = new Set(givenQuantitiesSummary(plan.scene, last).map((g) => g.text.split(" = ")[1]));
+      expect(labels(true), s.id).toEqual([]);
+      for (const v of stated) if (!values.has(v) || !dock.has(v)) missing.push(`${s.id}: ${v}`);
+    }
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("nhãn được xếp lại khi lớp phủ đổi cỡ hoặc bị kéo đi", () => {
+  it("bảng «Hiển thị» mở rồi đóng, thanh công cụ bị kéo: mỗi lần đều gọi lại; gỡ thì thôi", () => {
+    const fired: Record<string, () => void> = {};
+    const watched: Record<string, unknown[]> = { size: [], move: [] };
+    const observer = (kind: "size" | "move") => class {
+      constructor(cb: () => void) { fired[kind] = cb; }
+      observe(el: unknown) { watched[kind].push(el); }
+      disconnect() { watched[kind] = []; }
+    };
+    vi.stubGlobal("ResizeObserver", observer("size"));
+    vi.stubGlobal("MutationObserver", observer("move"));
+    try {
+      const toolbar = {}, playback = {};
+      const relayout = vi.fn();
+      const stop = theoDoiVungChe({ querySelectorAll: () => [toolbar, playback] } as unknown as ParentNode, relayout);
+      expect(watched).toEqual({ size: [toolbar, playback], move: [toolbar, playback] });
+      fired.size(); fired.move();
+      expect(relayout).toHaveBeenCalledTimes(2);
+      stop();
+      expect(watched).toEqual({ size: [], move: [] });
+    } finally { vi.unstubAllGlobals(); }
+  });
+});
+
+interface LibSample { id: string; problemText: string; envelope: { scene3d: Scene3D } }

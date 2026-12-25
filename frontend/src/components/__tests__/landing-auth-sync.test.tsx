@@ -91,7 +91,7 @@ describe("AXO Landing Page V1.2.1 — Auth & Navigation Sync", () => {
     }
     resetAuthReconcileForTests();
     clearIntendedDestination();
-    useAuthStore.setState({ user: null, resolved: false, error: null, authGate: null });
+    useAuthStore.setState({ user: null, resolved: false, error: null });
     useAppStore.getState().reset();
     syncStoresForSSR();
   });

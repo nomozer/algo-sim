@@ -89,29 +89,6 @@ export const IconHistory = (p: IconProps) => (
   </Svg>
 );
 
-export const IconBell = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-    <path d="M13.73 21a2 2 0 01-3.46 0" />
-  </Svg>
-);
-
-export const IconUser = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </Svg>
-);
-
-export const IconUsers = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
-    <circle cx="9" cy="7" r="4" />
-    <path d="M22 21v-2a4 4 0 00-3-3.87" />
-    <path d="M16 3.13a4 4 0 010 7.75" />
-  </Svg>
-);
-
 export const IconLogout = (p: IconProps) => (
   <Svg {...p}>
     <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
@@ -133,21 +110,6 @@ export const IconPlus = (p: IconProps) => (
   </Svg>
 );
 
-export const IconEye = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
-    <circle cx="12" cy="12" r="3" />
-  </Svg>
-);
-
-export const IconEyeOff = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M17.94 17.94A10.07 10.07 0 0112 19c-6.5 0-10-7-10-7a18.45 18.45 0 015.06-5.94" />
-    <path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a18.5 18.5 0 01-2.16 3.19" />
-    <path d="M1 1l22 22" />
-  </Svg>
-);
-
 export const IconSettings = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="3" />
@@ -157,34 +119,9 @@ export const IconSettings = (p: IconProps) => (
 
 /* ── Ô nhập ─────────────────────────────────────────────────────────────── */
 
-/**
- * Tải tệp — KẸP GIẤY, không phải dấu `+`.
- * `+` là icon của "thêm gì đó / mở menu" (Manus dùng nó cho một menu nhiều mục).
- * Nút này chỉ làm ĐÚNG MỘT việc: gửi tệp đề. Kẹp giấy nói đúng việc đó.
- */
-export const IconAttach = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a1.5 1.5 0 01-2-2L16 8" />
-  </Svg>
-);
-
 export const IconSend = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 19V5M6 11l6-6 6 6" />
-  </Svg>
-);
-
-export const IconArrowRight = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </Svg>
-);
-
-export const IconUpload = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-    <path d="M17 8l-5-5-5 5" />
-    <path d="M12 3v12" />
   </Svg>
 );
 
@@ -288,36 +225,7 @@ export const IconClose = (p: IconProps) => (
   </Svg>
 );
 
-export const IconSearch = (p: IconProps) => (
-  <Svg {...p}>
-    <circle cx="11" cy="11" r="7" />
-    <path d="M20 20l-3.5-3.5" />
-  </Svg>
-);
-
 /* ── Ngữ nghĩa của sản phẩm ─────────────────────────────────────────────── */
-
-/** Hỏi AI — bong bóng hội thoại. AI là TRỢ THỦ, không phải xương sống (R0). */
-export const IconAsk = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-  </Svg>
-);
-
-/** Nhánh thử nghiệm what-if — ống nghiệm. */
-export const IconExperiment = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M9 3h6M10 3v6L5 19a2 2 0 002 2h10a2 2 0 002-2l-5-10V3" />
-  </Svg>
-);
-
-/** Dự đoán bước tiếp theo — bóng đèn. Thay emoji 🔮. */
-export const IconPredict = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M9 18h6M10 21h4" />
-    <path d="M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z" />
-  </Svg>
-);
 
 /** Đúng — dùng cho phán quyết dự đoán (thay ký tự ✓). */
 export const IconCheck = (p: IconProps) => (
@@ -326,34 +234,11 @@ export const IconCheck = (p: IconProps) => (
   </Svg>
 );
 
-/** Sai — thay ký tự ✗. */
-export const IconCross = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M18 6L6 18M6 6l12 12" />
-  </Svg>
-);
-
 /** Không kết luận được (unsupported_to_verify) — thay ký tự •. */
 export const IconInfo = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 11v5M12 7.5v.01" />
-  </Svg>
-);
-
-/** W17 · công tắc "Số đo" — thước kẻ chéo có vạch: số liệu đặt NGAY TRÊN hình. */
-export const IconRuler = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M3.5 15.5l12-12 5 5-12 12z" />
-    <path d="M7.5 11.5l2 2M10.5 8.5l2 2M13.5 5.5l2 2" />
-  </Svg>
-);
-
-/** W17 · công tắc "Kết quả" — lá cờ cắm đích: đáp số của đề. */
-export const IconFlag = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M5 21V4" />
-    <path d="M5 4h12l-2.5 4.5L17 13H5" />
   </Svg>
 );
 

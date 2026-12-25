@@ -16,7 +16,7 @@
  *     lời giải).
  * Không hàm nào tính GIÁ TRỊ hay dựng hình: chữ của nhãn là ký hiệu + giá trị payload.
  */
-import type { CanonicalMathProvenance, ExactVec3, QuantityAnnotation, QuantityProvenance, Scene3D, SceneObject, Vec3 } from "./scene3d-model";
+import type { BaseRightAngleMark, CanonicalMathProvenance, EqualSegmentMark, ExactVec3, QuantityAnnotation, QuantityProvenance, Scene3D, SceneObject, Vec3 } from "./scene3d-model";
 import {
   certifiedCuttingPlaneDistanceGivens,
   certifiedHybridGivenDimensions,
@@ -35,6 +35,7 @@ import {
   toVec3,
 } from "./scene3d-model";
 import { tangNhanManh } from "./interaction-state";
+import { implicitMidpointHostSegmentsAt } from "./scene3d-auxiliary";
 import { nhanChungVuongGocHopLe } from "./scene3d-witness-gate";
 
 export { classifyQuantityProvenance, type QuantityProvenance };
@@ -837,77 +838,6 @@ function canvasSpatialAnnotationKey(
   return base;
 }
 
-function activeCompletedPolyhedralSectionEdgeKeys(
-  scene: Scene3D,
-  k: number,
-  vatCoMat: readonly SceneObject[],
-): Set<string> | null {
-  if (!scene.objects.some((x) => x.type === "solid")) return null;
-  const progressById = new Map(
-    (scene.formation?.steps[k]?.geometry_progress ?? []).map((gp) => [gp.object_id, gp]),
-  );
-  const completedSections = vatCoMat.filter((c) => {
-    const isPolySection =
-      c.type === "section"
-      || (
-        c.type === "polygon3"
-        && (c.surface_role === "SECTION_REGION" || (c.formation_roles ?? []).includes("PRODUCE_SECTION_RESULT"))
-      );
-    if (!isPolySection) return false;
-    const prog = progressById.get(c.id);
-    const closedNow = prog ? prog.closed : c.closed !== false;
-    const filledNow = prog ? prog.fill_visible : c.fill_visible !== false;
-    return closedNow && filledNow;
-  });
-  if (completedSections.length === 0) return null;
-  const theoId = new Map(scene.objects.map((o) => [o.id, o]));
-  const namedPoints = scene.objects
-    .filter((o) => o.type === "point3" && !o.parent && Boolean(o.xyz))
-    .map((o) => ({ id: o.id, v: toVec3(o.xyz!) }));
-  const matchPointIdAt = (raw: readonly string[]): string | null => {
-    const p = toVec3(raw as [string, string, string]);
-    const hits = namedPoints.filter(
-      (cand) => Math.hypot(cand.v[0] - p[0], cand.v[1] - p[1], cand.v[2] - p[2]) <= 1e-4,
-    );
-    return hits.length === 1 ? hits[0]!.id : null;
-  };
-  const edgeKeys = new Set<string>();
-  for (const sec of completedSections) {
-    if (sec.endpoint_entities && sec.endpoint_entities.length >= 2) {
-      const ents = sec.endpoint_entities;
-      for (let i = 0; i < ents.length; i += 1) {
-        const u = ents[i]?.entity_id;
-        const v = ents[(i + 1) % ents.length]?.entity_id;
-        if (u && v && u !== v && theoId.get(u)?.type === "point3" && theoId.get(v)?.type === "point3") {
-          edgeKeys.add(capDiem(u, v));
-        }
-      }
-    }
-    if (sec.steps && sec.steps.length > 0) {
-      for (const st of sec.steps) {
-        const u = matchPointIdAt(st.a);
-        const v = matchPointIdAt(st.b);
-        if (u && v && u !== v) edgeKeys.add(capDiem(u, v));
-      }
-    }
-    let cyclicIds: (string | null)[] = [];
-    if (sec.vertex_ids && sec.vertex_ids.length >= 3) {
-      cyclicIds = sec.vertex_ids.map((id) => (theoId.get(id)?.type === "point3" ? id : null));
-    } else {
-      const polyCoords = sec.polygon ?? sec.vertices ?? [];
-      if (polyCoords.length >= 3) {
-        cyclicIds = polyCoords.map((pt) => matchPointIdAt(pt));
-      }
-    }
-    for (let i = 0; i < cyclicIds.length; i += 1) {
-      const u = cyclicIds[i];
-      const v = cyclicIds[(i + 1) % cyclicIds.length];
-      if (u && v && u !== v) edgeKeys.add(capDiem(u, v));
-    }
-  }
-  return edgeKeys;
-}
-
 function rankAnnotationDuplicate(entry: AnnotationEntry): number {
   const roleRank = entry.role === "given" ? 300 : entry.role === "intermediate" ? 200 : 100;
   const kindBonus = entry.kind === "distance" ? 4 : 0;
@@ -969,8 +899,6 @@ export function annotationsAt(
     if (candHidden && !prevHidden) return false;
     return rankAnnotationDuplicate(candidate) > rankAnnotationDuplicate(prev);
   };
-  const completedPolySectionEdges =
-    !view.showAll && chon === null ? activeCompletedPolyhedralSectionEdgeKeys(scene, k, vatCoMat) : null;
   const bySubjectKey = new Map<string, AnnotationEntry>();
   for (const o of scene.objects) {
     if (o.type !== "quantity" || o.annotation?.same_as) continue;
@@ -1009,18 +937,7 @@ export function annotationsAt(
       && !lienQuan
       && ownerSolidId !== null
       && coMat.has(ownerSolidId)
-      && a.anchor !== "segment"
-    ) {
-      continue;
-    }
-    if (
-      vai === "given"
-      && !view.showAll
-      && !lienQuan
-      && completedPolySectionEdges !== null
-      && a.anchor === "segment"
-      && a.subject_ids.length === 2
-      && !completedPolySectionEdges.has(capDiem(a.subject_ids[0], a.subject_ids[1]))
+      && a.anchor === "solid"
     ) {
       continue;
     }
@@ -1083,28 +1000,44 @@ export function annotationsAt(
       if (!Number.isFinite(origD) || !Number.isFinite(curD)) return false;
       return Math.abs(curD - origD) <= 1e-3 * Math.max(1, origD);
     };
-    for (const hd of certifiedHybridGivenDimensions(scene)) {
-      if (hd.subjectIds.length !== 2 || hd.anchor === "solid") continue;
-      const [u, v] = hd.subjectIds;
-      if (!coMat.has(u) || !coMat.has(v) || !doan.has(capDiem(u, v))) continue;
-      if (!segmentLengthUnchangedInExploration(u, v)) continue;
-      const lienQuan = chon !== null && (chon === u || chon === v);
-      if (
-        !view.showAll
-        && !lienQuan
-        && completedPolySectionEdges !== null
-        && !completedPolySectionEdges.has(capDiem(u, v))
-      ) {
-        continue;
+    const exactOrigin = exactSceneOriginOf(scene);
+    const exactById = new Map(exactOrigin.objects.map((x) => [x.id, x]));
+    /** Bán kính đề cho: đặt trên đoạn bán kính đang vẽ, chưa có thì trên đường tròn đáy. */
+    const viTriBanKinh = (subjId: string): { ids: string[]; anchor: "segment" | "region" } | null => {
+      for (const cs of scene.objects) {
+        if (cs.type !== "curved_solid") continue;
+        const rSq = parseExactRational((exactById.get(cs.id) ?? cs).radius_sq);
+        const baseId = findCurvedBaseCircleId(cs, rSq, coMat, theoId, exactById);
+        if (cs.id !== subjId && baseId !== subjId) continue;
+        const cu = explorationOrig ? exactSceneOriginOf(explorationOrig).objects.find((x) => x.id === cs.id) : null;
+        if (cu && !sameExactRational(parseExactRational(cu.radius_sq), rSq)) return null;
+        const eps = findCurvedRadiusSegmentEndpoints(cs, rSq, coMat, doan, theoId, exactById, exactOrigin.chart_metric);
+        if (eps && coMat.has(eps[0]) && coMat.has(eps[1]) && doan.has(capDiem(eps[0], eps[1]))) return { ids: eps, anchor: "segment" };
+        return baseId ? { ids: [baseId], anchor: "region" } : null;
       }
+      return null;
+    };
+    for (const hd of certifiedHybridGivenDimensions(scene)) {
+      let viTri: { ids: string[]; anchor: "segment" | "region" } | null = null;
+      if (hd.subjectIds.length === 1 && /^r$/iu.test(hd.notation)) {
+        viTri = viTriBanKinh(hd.subjectIds[0]);
+      } else if (hd.subjectIds.length === 2 && hd.anchor !== "solid") {
+        const [u, v] = hd.subjectIds;
+        if (coMat.has(u) && coMat.has(v) && doan.has(capDiem(u, v)) && segmentLengthUnchangedInExploration(u, v)) {
+          viTri = { ids: [u, v], anchor: "segment" };
+        }
+      }
+      if (!viTri) continue;
+      const lienQuan = chon !== null && viTri.ids.includes(chon);
+      const kind = hd.kind ?? "length";
       const entry: AnnotationEntry = {
         id: hd.id,
-        kind: "length",
+        kind,
         role: "given",
         provenance: "GIVEN",
-        subject_ids: [u, v],
-        anchor: "segment",
-        text: `${hd.notation} = ${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, "length")}`,
+        subject_ids: viTri.ids,
+        anchor: viTri.anchor,
+        text: `${hd.notation} = ${hd.valueDisplay}${ghiChuGiaTriDung(scene, hd.valueDisplay, kind)}`,
         priority: 1 + (lienQuan ? 10 : 0),
         related: lienQuan,
       };
@@ -1625,6 +1558,32 @@ export function isCoplanarOrRedundantRightAngleMarker(
   return false;
 }
 
+/** Ô vuông của `base_right_angles` có thừa không. Góc vuông mà bước này đang hỏi chỉ thừa khi đã có đúng ô ấy; mọi góc
+ *  khác theo giới hạn chung hai dấu tại một điểm. */
+export function baseRightAngleIsRedundant(
+  scene: Pick<Scene3D, "formation">, bra: BaseRightAngleMark, drawn: readonly { foot: Vec3; u: Vec3; v: Vec3 }[],
+): boolean {
+  const thua = (cac: typeof drawn): boolean => isCoplanarOrRedundantRightAngleMarker(toVec3(bra.at), toVec3(bra.u), toVec3(bra.v), cac);
+  return scene.formation?.steps?.[bra.step_index]?.angle_witness_meta?.vertex_id === bra.vertex_id
+    ? drawn.some((d) => thua([d]))
+    : thua(drawn);
+}
+
+/** Các vạch "hai đoạn bằng nhau" của một trung điểm: nhóm vạch giữa nửa đầu rồi nhóm giữa nửa sau. Nửa độ dài (`scale`) và
+ *  khoảng cách vạch theo đường kính hình (`dkHinh`) để hai vạch luôn tách nhau, ở hình cạnh 1 cũng như cạnh 200. Phương
+ *  vạch do `capNhatDauSongSong` đặt theo góc nhìn. Rỗng khi suy biến. */
+export function equalSegmentTicks(esm: EqualSegmentMark, dkHinh: number): { center: Vec3; dirUnit: Vec3; scale: number }[] {
+  const pA = toVec3(esm.point_a), pM = toVec3(esm.midpoint), pB = toVec3(esm.point_b);
+  const u = _unitVec3Ann([pB[0] - pA[0], pB[1] - pA[1], pB[2] - pA[2]]);
+  if (!u) return [];
+  const soVach = Math.min(3, Math.max(1, Math.round(esm.tick_count || 1)));
+  return ([[pA, pM], [pM, pB]] as const).flatMap(([p, q]) =>
+    Array.from({ length: soVach }, (_, i) => {
+      const doc = (i - (soVach - 1) / 2) * 0.017 * dkHinh;
+      return { center: [0, 1, 2].map((j) => (p[j]! + q[j]!) / 2 + u[j]! * doc) as Vec3, dirUnit: u, scale: 0.018 * dkHinh };
+    }));
+}
+
 /**
  * Lọc danh sách ký hiệu hai đoạn bằng nhau qua trung điểm (`equal_segment_marks`), bảo đảm cả
  * trung điểm và đoạn mang (toàn đoạn `[A, B]` hoặc cả hai nửa `[A, M]` & `[M, B]`) thực sự đang hiển thị.
@@ -1633,14 +1592,24 @@ export function resolveVisibleEqualSegmentMarks(
   scene: Pick<Scene3D, "objects" | "equal_segment_marks" | "formation" | "semantic_presentation_contract">,
   visibleObjects: readonly SceneObject[],
   stepIndex: number,
+  vienMatPhang: readonly [Vec3, Vec3][] = [],
 ): NonNullable<Scene3D["equal_segment_marks"]> {
   const marks = scene.equal_segment_marks;
   if (!Array.isArray(marks) || marks.length === 0) return [];
   const byId = new Map(scene.objects.map((o) => [o.id, o]));
   const visIds = new Set(visibleObjects.map((o) => o.id));
-  const carriers: [Vec3, Vec3][] = [];
+  // The renderer draws the host stroke of a midpoint whose two ends no object joins; it carries the ticks like any segment.
+  // Where the scene has that segment and has put it away, the ticks went with it.
+  const joined = scene.objects.filter((o) => o.type === "segment3").map((o) => _endpointPairOfLinearAnn(o, byId));
+  const carriers: [Vec3, Vec3][] = implicitMidpointHostSegmentsAt(visibleObjects)
+    .filter((h) => !joined.some((p) => p?.includes(h.aId) && p.includes(h.bId)))
+    .map((h) => [h.a, h.b]);
+  carriers.push(...vienMatPhang);
   for (const vo of visibleObjects) {
-    if (vo.type === "segment3") {
+    if (vo.type === "line3" && vo.point && vo.direction) {
+      const p = toVec3(vo.point), d = _unitVec3Ann(toVec3(vo.direction));
+      if (d) carriers.push([-1e3, 1e3].map((k) => [p[0] + k * d[0], p[1] + k * d[1], p[2] + k * d[2]]) as [Vec3, Vec3]);
+    } else if (vo.type === "segment3") {
       const p = _endpointPairOfLinearAnn(vo, byId);
       const pa = p?.[0] ? byId.get(p[0])?.xyz : (vo.point_a ?? vo.endpoints?.[0]);
       const pb = p?.[1] ? byId.get(p[1])?.xyz : (vo.point_b ?? vo.endpoints?.[1]);

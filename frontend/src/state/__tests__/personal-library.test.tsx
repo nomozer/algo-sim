@@ -23,18 +23,17 @@ const globalCss = readFileSync(path.join(frontendDir, "src/styles/global.css"), 
 describe("Personal Library Store & LibraryView Đã lưu Tabs (Stage X)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    useAuthStore.setState({ user: null, resolved: true, authGate: null });
+    useAuthStore.setState({ user: null, resolved: true });
     usePersonalLibraryStore.getState().resetLibraryState();
   });
 
-  it("routes guest Save to dedicated /login page without opening AuthGate modal, persists pending save, and clears on cancel", async () => {
+  it("routes guest Save to dedicated /login page, persists pending save, and clears on cancel", async () => {
     const out = await usePersonalLibraryStore.getState().toggleSaveSimulation({
       sourceKind: "shared_link",
       sourceRef: "share-xyz-123",
       title: "Mô phỏng giáo viên",
     });
     expect(out.status).toBe("auth_required");
-    expect(useAuthStore.getState().authGate).toBeNull();
     expect(useAppStore.getState().view).toBe("login");
     expect(usePersonalLibraryStore.getState().pendingAuthSave?.sourceRef).toBe("share-xyz-123");
 
@@ -176,7 +175,7 @@ describe("Personal Library Store & LibraryView Đã lưu Tabs (Stage X)", () => 
             return new Response("{}", { status: 404 });
           };
 
-          useAuthStore.setState({ user: STUDENT, resolved: true, authGate: null });
+          useAuthStore.setState({ user: STUDENT, resolved: true });
           usePersonalLibraryStore.setState({ status: "ready", items: [] });
 
           const rootEl = document.getElementById("root");

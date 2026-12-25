@@ -16,6 +16,7 @@ from typing import Any, Callable, Iterator
 import uuid
 
 from .. import policy as P
+from ..planner import SearchBudget
 from .schema import EffectiveVACLCacheIdentity, canonical_sha256
 
 ROLLBACK_TRIGGER_CODES: tuple[str, ...] = (
@@ -28,6 +29,7 @@ ROLLBACK_TRIGGER_CODES: tuple[str, ...] = (
     "LATENCY_BREACH",
     "INTERRUPTED_PROMOTION_RECOVERY",
     "CORRUPTED_ACTIVE_POINTER",
+    "TRAINING_FEEDBACK_WITHDRAWN",
 )
 
 
@@ -76,7 +78,7 @@ def build_effective_vacl_cache_identity(
     norm_sha = canonical_sha256(art.get("normalization") or {})
     budgets = dict(search_budgets or {
         "max_plans": 3,
-        "max_depth": 8,
+        "max_depth": SearchBudget.max_depth,
         "max_expanded_states": 250,
         "max_candidate_operators": 600,
         "max_wall_clock_ms": 2500.0,
@@ -268,6 +270,16 @@ class IsolatedModelRegistry:
             self._write_pointer_atomic(state_row, self._entry_dict(conn, base_id))
             conn.commit()
             return state_row
+
+    def active_lineage(self) -> list[dict[str, Any]]:
+        """The active model and every model it was trained from, up to the research baseline, which is left out."""
+        with self._connect() as conn:
+            state = conn.execute("SELECT active_entry_id, research_baseline_entry_id FROM registry_state WHERE id = 1").fetchone()
+            entry_id, lineage = state["active_entry_id"], []
+            while entry_id and entry_id != state["research_baseline_entry_id"]:
+                lineage.append(self._entry_dict(conn, entry_id))
+                entry_id = lineage[-1]["parent_model_entry_id"]
+        return lineage
 
     def status_snapshot(self) -> dict[str, Any]:
         with self._connect() as conn:
@@ -593,6 +605,9 @@ class IsolatedModelRegistry:
             for pin in self._active_pins.values():
                 if str(Path(pin["artifact_path"]).resolve()) == target:
                     return False
+        # A withdrawn lesson is looked up in every ancestor's file; a missing one counts as withdrawn and rolls back.
+        if any(str(Path(e["artifact_path"]).resolve()) == target for e in self.active_lineage()):
+            return False
         with self._connect() as conn:
             st = dict(conn.execute("SELECT * FROM registry_state WHERE id = 1").fetchone())
             protected_ids = {x for x in (st["research_baseline_entry_id"], st["active_entry_id"], st.get("previous_qualified_entry_id"), st.get("shadow_entry_id")) if x}

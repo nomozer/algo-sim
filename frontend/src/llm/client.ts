@@ -1,3 +1,4 @@
+import { loadSignal } from "../state/load-signal";
 import type { AnalysisUnsupported } from "../core/types";
 import { HYBRID_SIMULATION_SCHEMA, docPhanHoiHybrid } from "../simulations/domains/geometry/hybrid-preview-adapter";
 import type { SimulationEnvelope } from "../simulations/types";
@@ -167,10 +168,10 @@ function classifyHttpFailureCode(
     return "QUOTA_EXCEEDED";
   }
   if (status === 423 || rawCode === "ACCOUNT_LOCKED") return "ACCOUNT_LOCKED";
-  if (rawCode === "LOCAL_SLM_TIMEOUT") return "HTTP_ERROR";
   if (
     status === 504 ||
     status === 408 ||
+    rawCode === "LOCAL_SLM_TIMEOUT" ||
     rawCode === "HYBRID_DEADLINE_EXCEEDED" ||
     rawCode === "INGESTION_TIMEOUT" ||
     rawCode === "TIMEOUT"
@@ -278,11 +279,26 @@ async function postJson<T>(
     const code = classifyHttpFailureCode(res.status, rec, url);
     const isBackendEndpointMissing = res.status === 404 && code === "SERVICE_UNAVAILABLE";
     const rawMsg = rec?.error ?? rec?.detail;
+    const isRawGatewayOrTechMsg = (text: string): boolean =>
+      /^(?:bad gateway|gateway timeout|service unavailable|internal server error|not found|unauthorized|forbidden|http\s+\d{3})$/i.test(
+        text.trim(),
+      ) ||
+      /Traceback|File\s+"|\/srv\/|\/app\/|[A-Za-z]:\\|ValidationError|pydantic|SQLAlchemy|Exception:/i.test(
+        text,
+      );
+    const fallbackStatusMsg =
+      res.status === 504 || res.status === 408
+        ? "Máy chủ phản hồi quá thời gian chờ. Em hãy thử gửi lại sau ít phút."
+        : res.status === 502
+          ? "Cổng kết nối tới máy chủ phân tích đang gián đoạn tạm thời. Em hãy thử lại sau ít phút."
+          : res.status === 503
+            ? "Dịch vụ phân tích trên máy chủ tạm thời chưa sẵn sàng. Em hãy thử lại sau ít phút."
+            : "Máy chủ gặp sự cố tạm thời khi xử lý yêu cầu. Em hãy thử lại sau ít phút.";
     const msg = isBackendEndpointMissing
       ? "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau."
-      : typeof rawMsg === "string" && rawMsg.trim().length > 0
-        ? rawMsg
-        : `Máy chủ trả lỗi HTTP ${res.status}.`;
+      : typeof rawMsg === "string" && rawMsg.trim().length > 0 && !isRawGatewayOrTechMsg(rawMsg)
+        ? rawMsg.trim()
+        : fallbackStatusMsg;
     const luRaw =
       rec?.local_understanding && typeof rec.local_understanding === "object"
         ? (rec.local_understanding as Record<string, unknown>)
@@ -444,7 +460,7 @@ export async function fetchHealth(
   }
   const pending: Promise<ServerHealth | null> = (async (): Promise<ServerHealth | null> => {
     try {
-      const res = await fetch("/api/health", { credentials: "include" });
+      const res = await fetch("/api/health", { credentials: "include", signal: loadSignal() });
       if (!res.ok) {
         cachedHealthValue = null;
         cachedHealthExpiresAt = 0;

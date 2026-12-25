@@ -106,7 +106,7 @@ if (arg('--mathematical-corpus', null)) {
   for (const row of corpus) {
     await check(`mathematical authority ${row.id}: composer, attempt, history, reload, no answer surface`, async () => {
       await page.route('**/api/analyze', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(row.response) }));
-      await page.goto(`${url}/`); await page.waitForSelector('#home-problem-input');
+      await page.goto(`${url}/app`); await page.waitForSelector('#home-problem-input');
       await page.locator('#home-problem-input').fill(row.input.problem_text);
       await page.waitForFunction(() => !document.querySelector('#btn-composer-send')?.hasAttribute('disabled'));
       await page.locator('#btn-composer-send').click();
@@ -224,7 +224,7 @@ await check('real composer: two independent sends of the same statement ⇒ two 
   });
   const records = () => page.evaluate(() => (Object.keys(localStorage).filter((k) => k.startsWith('algosim.history.v1:')).map((k) => JSON.parse(localStorage.getItem(k)))).map((x) => ({ id: x.id, input: x.originalInput })));
   const send = async () => {
-    await page.goto(`${url}/`); await page.waitForSelector('#home-problem-input');
+    await page.goto(`${url}/app`); await page.waitForSelector('#home-problem-input');
     await page.locator('#home-problem-input').fill(hybridRow.problem_text);
     await page.waitForFunction(() => !document.querySelector('#btn-composer-send')?.hasAttribute('disabled'));
     const before = analyzeCalls;
@@ -252,7 +252,7 @@ await check('real composer: two independent sends of the same statement ⇒ two 
 });
 
 for (const id of ['cau-cat-mat-phang', 'thiet-dien-chop', 'non-thiet-dien-truc']) {
-  await check(`deep-frozen Scene3D survives every interaction (${id}): render, steps, play/replay, orbit, zoom, select, hide, isolate, restore, dock, switch, history`, async () => {
+  await check(`deep-frozen Scene3D survives every interaction (${id}): render, steps, play/replay, orbit, zoom, select, switch, history`, async () => {
     const before = pageErrors.length;
     const envJson = await page.evaluate(([e, typed]) => {
       // Đóng băng sâu: mọi phép ghi vào dữ liệu cảnh có thẩm quyền sẽ ném TypeError (module ESM chạy strict mode).
@@ -275,14 +275,9 @@ for (const id of ['cau-cat-mat-phang', 'thiet-dien-chop', 'non-thiet-dien-truc']
     await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await page.mouse.down();
     await page.mouse.move(c.x + c.width / 2 + 180, c.y + c.height / 2 - 60, { steps: 10 }); await page.mouse.up();
     await page.mouse.wheel(0, -240); await page.mouse.wheel(0, 240); await idle();
-    await page.locator('[data-entity-chip]').first().click();
-    for (const btn of ['#btn-card-hide', '#btn-restore-hidden-objects', '#btn-card-isolate', '#btn-restore-hidden-objects', '#btn-clear-pick']) {
-      const b = page.locator(btn).first();
-      if (await b.count() && await b.isVisible()) { await b.click(); await page.waitForTimeout(120); }
-      else if (btn === '#btn-card-isolate' || btn === '#btn-card-hide') await page.locator('[data-entity-chip]').first().click().catch(() => {});
-    }
-    const collapse = page.locator('#btn-collapse-dock');
-    if (await collapse.count() && await collapse.isVisible()) { await collapse.click(); await page.waitForTimeout(150); await page.locator('#btn-reopen-dock-capsule').click().catch(() => {}); }
+    const chip = page.locator('[data-entity-chip]').first(), picked = await chip.getAttribute('data-entity-chip');
+    await chip.click();
+    await page.waitForFunction((id) => window.__geo3d_selected_id === id, picked, { timeout: 5000 });
     await loadSample('tru-thiet-dien-tron');
     await store((s, x) => s.reopenFromHistory(x), recordId); await idle();
     const after = await page.evaluate(() => JSON.stringify(window.__frozenEnv.scene3d));
@@ -523,13 +518,11 @@ for (const id of ['thiet-dien-chop', 'non-thiet-dien-truc', 'cau-cat-mat-phang']
       await measure('drag', async () => { for (let i = 1; i <= 20; i++) await dp.mouse.move(a.x + 4 * i, a.y); });
       await measure('release', () => dp.mouse.up());
       await measure('step', () => dp.locator('#dock-steps-ul [data-step="0"]').click());
-      await measure('dock-collapse', () => dp.locator('#btn-collapse-dock').click());
-      await dp.locator('#btn-reopen-dock-capsule').click();
       const hoverRows = rows.filter(r => ['pointer-enter', 'hover-A-to-B', 'pointer-leave'].includes(r.phase));
       assert.ok(hoverRows.every(r => r.c === 0 && r.d === 0), `hover allocated/disposed GPU objects: ${JSON.stringify(hoverRows)}`);
       assert.ok(hoverRows.every(r => r.contexts === 1), 'extra WebGL context');
       if (hoverRows.every(r => r.builds !== null)) assert.equal(new Set(hoverRows.map(r => r.builds)).size, 1, 'hover rebuilt geometry');
-      assert.ok(rows.filter(r => ['start-drag-hovered', 'drag', 'release', 'dock-collapse'].includes(r.phase)).every(r => r.d === 0), 'drag/dock disposed GPU resources');
+      assert.ok(rows.filter(r => ['start-drag-hovered', 'drag', 'release'].includes(r.phase)).every(r => r.d === 0), 'drag disposed GPU resources');
       return rows;
     } finally { await dp.close(); }
   });

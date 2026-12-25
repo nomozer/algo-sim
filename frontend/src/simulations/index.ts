@@ -16,7 +16,7 @@ let registered = false;
  * target ở backend. Git history là bản lưu — không dựng `domains/legacy/`.
  *
  * ⚠️ `geometry` KHÔNG có mặt ở đây, và đó là ĐÚNG: mặt 3D không đi qua
- * registry. `SimulationWorkspace` gắn `Scene3DExplorer` thẳng khi envelope
+ * registry. `SimulationWorkspace` gắn `AxoWorkspaceV62` thẳng khi envelope
  * mang một `scene3d` hợp lệ. `semantic` mới là thứ đăng ký
  * `generic.semantic_program` — `simulation_id` DUY NHẤT sản phẩm phát ra.
  *

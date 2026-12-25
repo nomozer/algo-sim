@@ -367,7 +367,7 @@ def test_source_gate_bridge_and_controlled_integration_modes():
 
 
 def test_model2_security_gates_and_fastapi_endpoints(monkeypatch):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")  # experimental routes are off (404) by default
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")  # experimental routes are off (404) by default
     dp = DynamicConstructionPlanner(mode="v2")
     frame = _right_tri_pyramid_frame(case_id="m2_sec")
     res = dp.plan(
@@ -479,7 +479,7 @@ def test_model2_security_gates_and_fastapi_endpoints(monkeypatch):
 
 
 def test_analyze_text_dynamic_construction_endpoint(monkeypatch):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")  # experimental routes are off (404) by default
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")  # experimental routes are off (404) by default
     from app.simulation.construction.model2_advisor import resolve_model2_advisor_mode
 
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")

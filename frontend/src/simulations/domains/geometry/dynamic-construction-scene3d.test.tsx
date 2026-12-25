@@ -6,7 +6,7 @@ import type { Scene3D } from "./scene3d-model";
 import { geometryStepList, hopLeScene3D, objectsAt } from "./scene3d-model";
 import { veKhongGian } from "./scene3d-chart";
 import { entitiesPresentAt, withSubEntities } from "./scene3d-subentities";
-import { Scene3DExplorer } from "./Scene3DExplorer";
+import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import { ConstructionPlanSwitcher } from "../../../components/ConstructionPlanSwitcher";
 import {
   extractValidAlternativePlans,
@@ -61,10 +61,10 @@ describe("AXO SESSION 2 — Dynamic Construction Planner Multi-Plan Scene3D Inte
     }
   });
 
-  it("renders ConstructionPlanSwitcher inside Scene3DExplorer ONLY when >= 2 verified plans exist", () => {
+  it("renders ConstructionPlanSwitcher inside the workspace ONLY when >= 2 verified plans exist", () => {
     const bundle = RAW_FIXTURES.dist_point_plane;
     const htmlMulti = renderToString(
-      <Scene3DExplorer scene={bundle.plans[0].scene3d as Scene3D} alternativePlans={bundle.plans} />,
+      <AxoWorkspaceV62 scene={bundle.plans[0].scene3d as Scene3D} alternativePlans={bundle.plans} />,
     );
     expect(htmlMulti).toContain('data-testid="construction-plan-switcher"');
     expect(htmlMulti).toContain('data-testid="plan-option-0"');
@@ -74,7 +74,7 @@ describe("AXO SESSION 2 — Dynamic Construction Planner Multi-Plan Scene3D Inte
     expect(hasInternalLeakToken(htmlMulti)).toBe(false);
 
     const htmlSingle = renderToString(
-      <Scene3DExplorer scene={bundle.plans[0].scene3d as Scene3D} alternativePlans={[bundle.plans[0]]} />,
+      <AxoWorkspaceV62 scene={bundle.plans[0].scene3d as Scene3D} alternativePlans={[bundle.plans[0]]} />,
     );
     expect(htmlSingle).not.toContain('data-testid="construction-plan-switcher"');
 
@@ -126,14 +126,7 @@ describe("AXO SESSION 2 — Dynamic Construction Planner Multi-Plan Scene3D Inte
     expect(extractValidAlternativePlans(badParity)).toEqual([]);
   });
 
-  it("preserves single InteractionState authority in Scene3DExplorer and mounts switcher in SimulationWorkspace", () => {
-    const explorerSrc = readFileSync(join(__dirname, "Scene3DExplorer.tsx"), "utf-8");
-    const cleanExplorer = explorerSrc
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/^\s*\/\/.*$/gm, "");
-    expect((cleanExplorer.match(/useState<InteractionState>/g) ?? []).length).toBe(1);
-    expect((cleanExplorer.match(/selected_id:/g) ?? []).length).toBe(0);
-
+  it("mounts the switcher in SimulationWorkspace as an accessible tab list", () => {
     const workspaceSrc = readFileSync(join(__dirname, "../../../components/SimulationWorkspace.tsx"), "utf-8");
     expect(workspaceSrc).toContain("ConstructionPlanSwitcher");
     expect(workspaceSrc).toContain("extractValidAlternativePlans");

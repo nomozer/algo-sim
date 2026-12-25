@@ -25,7 +25,6 @@ import json
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
-RA = BACKEND.parent / "backend" / "tests" / "fixtures" / "probes" / "divide-segment-ratio-ab"
 
 
 def _bam(o) -> str:

@@ -17,15 +17,23 @@ from __future__ import annotations
 
 import base64
 import binascii
+import contextlib
+import ctypes
 import io
+import itertools
+import math
 import posixpath
 import re
+import statistics
+import threading
 import unicodedata
 import zipfile
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Literal
 
-import pymupdf as fitz
+import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
 from lxml import etree
 
 from app.ingestion.image import (
@@ -48,7 +56,11 @@ MAX_DOCX_MEDIA_COUNT = 32
 MAX_OMML_DEPTH = 64
 _ALLOWED_ZIP_COMPRESSION_METHODS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
 _ZIP_READ_CHUNK_BYTES = 65_536
+# A full page of small print holds under 10,000 characters. A few KB of PDF can unpack to millions of them.
+MAX_PDF_PAGE_CHARS = 40_000
+MAX_PDF_PAGE_MARKS = 2_000
 PDF_SCAN_RENDER_DPI = 200
+_PDFIUM_LOCK = threading.Lock()  # PDFium is not thread-safe: every call into it, closing included, holds this lock
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 PDF_MIME = "application/pdf"
@@ -788,24 +800,125 @@ def _is_running_page_furniture(line: str, y0: float, y1: float, page_h: float) -
     )
 
 
-def extract_pdf_structured(raw: bytes, *, target_page: int | None = None) -> PdfExtractionResult:
-    """Đọc cấu trúc PDF theo từng trang, phân biệt text-layer sạch với trang scan (§10.B, §10.C)."""
-    sniff_input_file_kind(raw, PDF_MIME, "input.pdf")
-
+@contextlib.contextmanager
+def _pdf_document(raw: bytes) -> Iterator[pdfium.PdfDocument]:
+    """Mở PDF, giữ khoá PDFium suốt lúc dùng, và đổi mọi lỗi của PDFium thành lời từ chối có mã."""
     try:
-        doc = fitz.open(stream=raw, filetype="pdf")
-    except Exception as err:  # noqa: BLE001
+        with _PDFIUM_LOCK, contextlib.closing(pdfium.PdfDocument(raw)) as doc:
+            yield doc
+    except pdfium.PdfiumError as err:
+        if err.err_code == pdfium_c.FPDF_ERR_PASSWORD:
+            raise InputPrepareRejected(
+                "PDF_ENCRYPTED",
+                "Tệp PDF đang đặt mật khẩu bảo vệ. Em hãy mở khoá tệp hoặc chụp ảnh phần đề bài.",
+            ) from err
         raise InputPrepareRejected(
             "FILE_CORRUPT", "Không mở được tệp PDF (tệp bị hỏng hoặc sai cấu trúc)."
         ) from err
 
-    try:
-        if doc.needs_pass or doc.is_encrypted:
-            raise InputPrepareRejected(
-                "PDF_ENCRYPTED",
-                "Tệp PDF đang đặt mật khẩu bảo vệ. Em hãy mở khoá tệp hoặc chụp ảnh phần đề bài.",
+
+_PdfTextBox = tuple[float, float, float, float, str]  # x0, y0, x1, y1, chữ; gốc ở góc trên trái theo chiều đọc
+
+
+def _pdf_page_lines(page: pdfium.PdfPage) -> tuple[list[_PdfTextBox], float]:
+    """Các dòng chữ của trang theo thứ tự trong tệp, dựng từ vị trí từng ký tự, và bề cao trang theo chiều đọc.
+
+    Chỗ ngắt dòng do PDFium tự đoán không dùng được: trang có nhãn hình rải rác làm nó xuống dòng giữa hai từ."""
+    left, bottom, right, top = page.get_cropbox()
+    lines: list[_PdfTextBox] = []
+    box = pdfium_c.FS_RECTF()
+    spaced = False
+    with contextlib.closing(page.get_textpage()) as textpage:
+        count = min(textpage.count_chars(), MAX_PDF_PAGE_CHARS)
+        angles = [pdfium_c.FPDFText_GetCharAngle(textpage, i) for i in range(0, count, count // 64 + 1)]
+        turn = statistics.mode(round(a / (math.pi / 2)) % 4 for a in angles) if angles else 0  # số góc vuông chữ bị xoay
+        for i in range(count):
+            code = pdfium_c.FPDFText_GetUnicode(textpage, i)
+            if pdfium_c.FPDFText_IsHyphen(textpage, i) == 1:
+                code = 0x2D
+            elif code == 0 or pdfium_c.FPDFText_HasUnicodeMapError(textpage, i) == 1:
+                code = 0xFFFD
+            if chr(code).isspace():
+                spaced = spaced or code not in (10, 13)
+                continue
+            if not pdfium_c.FPDFText_GetLooseCharBox(textpage, i, box):
+                continue
+            x0, x1, y0, y1 = (
+                (box.left - left, box.right - left, top - box.top, top - box.bottom),
+                (top - box.top, top - box.bottom, right - box.right, right - box.left),
+                (right - box.right, right - box.left, box.bottom - bottom, box.top - bottom),
+                (box.bottom - bottom, box.top - bottom, box.left - left, box.right - left),
+            )[turn]
+            if lines:
+                lx0, ly0, lx1, ly1, text = lines[-1]
+                em = min(y1 - y0, ly1 - ly0)
+                # Chỉ số trên/dưới vẫn chồng quá nửa lên dòng; dấu thanh rời nằm lùi lại trên chữ trước nó.
+                if min(y1, ly1) - max(y0, ly0) > em * 0.5 and -em <= x0 - lx1 <= em * 2:
+                    gap = " " if spaced or x0 - lx1 > em * 0.17 else ""
+                    lines[-1] = (min(lx0, x0), min(ly0, y0), max(lx1, x1), max(ly1, y1), text + gap + chr(code))
+                    spaced = False
+                    continue
+            lines.append((x0, y0, x1, y1, chr(code)))
+            spaced = False
+    # PDFium trả ký hiệu ngoài BMP (vd chữ nghiêng toán học) thành hai nửa UTF-16.
+    return [
+        (*ln[:4], ln[4].encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")) for ln in lines
+    ], (right - left if turn % 2 else top - bottom)
+
+
+def _pdf_text_blocks(page: pdfium.PdfPage) -> tuple[list[_PdfTextBox], float]:
+    """Gộp các dòng liền nhau của cùng một đoạn, rồi xếp các đoạn từ trên xuống, từ trái sang; kèm bề cao trang."""
+    lines, page_h = _pdf_page_lines(page)
+    blocks: list[_PdfTextBox] = []
+    prev_y0 = prev_y1 = 0.0
+    for x0, y0, x1, y1, text in lines:
+        if blocks:
+            bx0, by0, bx1, by1, btext = blocks[-1]
+            slack = min(y1 - y0, prev_y1 - prev_y0) * 0.5
+        # "Bài 2: …" luôn mở một đoạn mới, dù soạn sát ngay dưới bài trước.
+        if blocks and abs(y0 - prev_y1) <= slack and x0 <= bx1 and bx0 <= x1 and not _PROB_HEADING_RE.match(text):
+            blocks[-1] = (min(bx0, x0), by0, max(bx1, x1), max(by1, y1), f"{btext}\n{text}")
+        else:
+            blocks.append((x0, y0, x1, y1, text))
+        prev_y0, prev_y1 = y0, y1
+    return sorted(blocks, key=lambda b: (round(b[1] / 6.0), b[0])), page_h
+
+
+def _pdf_figure_marks(page: pdfium.PdfPage) -> tuple[int, int]:
+    """Đếm ảnh và nét vẽ nhìn thấy được trên trang (một hình chữ nhật hoặc một đường cong tính là một nét)."""
+    images = strokes = 0
+    fill, stroke, x, y = ctypes.c_int(), ctypes.c_int(), ctypes.c_float(), ctypes.c_float()
+    for obj in itertools.islice(page.get_objects(max_depth=8), MAX_PDF_PAGE_CHARS):
+        if strokes >= MAX_PDF_PAGE_MARKS:
+            break
+        if obj.type == pdfium_c.FPDF_PAGEOBJ_IMAGE:
+            images += 1
+        elif obj.type == pdfium_c.FPDF_PAGEOBJ_PATH:
+            if not pdfium_c.FPDFPath_GetDrawMode(obj, fill, stroke) or not (fill.value or stroke.value):
+                continue
+            count = min(pdfium_c.FPDFPath_CountSegments(obj), MAX_PDF_PAGE_MARKS)
+            segments = [pdfium_c.FPDFPath_GetPathSegment(obj, i) for i in range(count)]
+            kinds = [pdfium_c.FPDFPathSegment_GetType(s) for s in segments]
+            straight = kinds.count(pdfium_c.FPDF_SEGMENT_LINETO)
+            curves = kinds.count(pdfium_c.FPDF_SEGMENT_BEZIERTO) // 3
+            corners = []
+            for segment in segments[:5]:
+                pdfium_c.FPDFPathSegment_GetPoint(segment, x, y)
+                corners.append((x.value, y.value))
+            # Khung và ô bảng: bốn cạnh, cạnh nào cũng song song với mép trang.
+            rectangle = straight in (3, 4) and not curves and all(
+                min(abs(a[0] - b[0]), abs(a[1] - b[1])) < 1e-3 for a, b in zip(corners, corners[1:])
             )
-        page_count = doc.page_count
+            strokes += 1 if rectangle else max(1, straight + curves)
+    return images, strokes
+
+
+def extract_pdf_structured(raw: bytes, *, target_page: int | None = None) -> PdfExtractionResult:
+    """Đọc cấu trúc PDF theo từng trang, phân biệt text-layer sạch với trang scan (§10.B, §10.C)."""
+    sniff_input_file_kind(raw, PDF_MIME, "input.pdf")
+
+    with _pdf_document(raw) as doc:
+        page_count = len(doc)
         if page_count <= 0:
             raise InputPrepareRejected("FILE_CORRUPT", "Tệp PDF không có trang nào.")
         if page_count > MAX_PDF_PAGES:
@@ -824,29 +937,20 @@ def extract_pdf_structured(raw: bytes, *, target_page: int | None = None) -> Pdf
         pages_out: list[PdfPageContent] = []
 
         for idx in indices:
-            page = doc.load_page(idx)
-            rect = page.rect
-            page_h = float(rect.height)
-            raw_blocks = page.get_text("blocks")
-            text_blocks = sorted(
-                [b for b in raw_blocks if len(b) >= 7 and b[6] == 0],
-                key=lambda b: (round(float(b[1]) / 6.0), float(b[0])),
-            )
+            with contextlib.closing(doc[idx]) as page:
+                blocks, page_h = _pdf_text_blocks(page)
+                img_count, draw_count = _pdf_figure_marks(page)
             cleaned_lines: list[str] = []
-            for b in text_blocks:
-                btxt = _clean_text(str(b[4] or ""))
-                line = " ".join(btxt.split())
+            for _x0, y0, _x1, y1, btxt in blocks:
+                line = " ".join(_clean_text(btxt).split())
                 if not line:
                     continue
-                if _is_running_page_furniture(line, float(b[1]), float(b[3]), page_h):
+                if _is_running_page_furniture(line, y0, y1, page_h):
                     continue
                 cleaned_lines.append(line)
 
             joined = "\n".join(cleaned_lines).strip()
             garbled = _is_garbled_pdf_text(joined)
-            img_count = len(page.get_images(full=False))
-            drawings = page.get_drawings()
-            draw_count = sum(max(1, len(d.get("items", ()))) for d in drawings)
             has_fig = img_count > 0 or draw_count >= 4
 
             if len(joined) >= 20 and not garbled:
@@ -873,34 +977,23 @@ def extract_pdf_structured(raw: bytes, *, target_page: int | None = None) -> Pdf
             pages=tuple(pages_out),
             inspected_pages=tuple(i + 1 for i in indices),
         )
-    finally:
-        doc.close()
 
 
 def render_pdf_page_normalized(raw: bytes, page_number: int) -> NormalizedImage:
     """Chỉ rasterize ĐÚNG MỘT trang PDF cần thiết sang `NormalizedImage` (200 DPI, chặn trần cạnh)."""
-    try:
-        doc = fitz.open(stream=raw, filetype="pdf")
-    except Exception as err:  # noqa: BLE001
-        raise InputPrepareRejected("FILE_CORRUPT", "Không mở được tệp PDF.") from err
-
-    try:
-        if page_number < 1 or page_number > doc.page_count:
+    with _pdf_document(raw) as doc:
+        if page_number < 1 or page_number > len(doc):
             raise InputPrepareRejected(
                 "PDF_PAGE_OUT_OF_RANGE",
-                f"Trang {page_number} nằm ngoài phạm vi tệp PDF ({doc.page_count} trang).",
+                f"Trang {page_number} nằm ngoài phạm vi tệp PDF ({len(doc)} trang).",
             )
-        page = doc.load_page(page_number - 1)
-        zoom = PDF_SCAN_RENDER_DPI / 72.0
-        max_dim = max(float(page.rect.width), float(page.rect.height), 1.0)
-        if max_dim * zoom > 2600.0:
-            zoom = 2600.0 / max_dim
-        pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
-        png_bytes = pix.tobytes("png")
-    finally:
-        doc.close()
+        png = io.BytesIO()
+        with contextlib.closing(doc[page_number - 1]) as page:
+            zoom = min(PDF_SCAN_RENDER_DPI / 72.0, 2600.0 / max(*page.get_size(), 1.0))
+            with contextlib.closing(page.render(scale=zoom)) as bitmap:
+                bitmap.to_pil().save(png, "PNG")
 
-    return normalize_image(png_bytes, "image/png")
+    return normalize_image(png.getvalue(), "image/png")
 
 
 _PROB_HEADING_RE = re.compile(

@@ -18,6 +18,7 @@ Design invariants:
 from __future__ import annotations
 
 import atexit
+from dataclasses import replace
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -27,16 +28,19 @@ import re
 import shutil
 import tempfile
 import threading
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, Callable
 import uuid
 
 from .. import policy as P
 from ..bridge import bridge_verified_facts_to_construction_input
 from ..planner import DynamicConstructionPlanner, SearchBudget
+from app.simulation.geometry_functions.step_editor import is_step_deletion_request
 from . import VACL_CORE_VERSION, resolve_vacl_mode
 from .curator import VACLCuratorStore
 from .edit_bridge import (
     _PRIVILEGE_ESCALATION_KEYS,
+    _classify_refusal,
     _compute_frame_group_key,
     apply_verified_b7b_step_edit,
     build_edit_context_from_plan_result,
@@ -52,9 +56,11 @@ from .schema import (
     AUTHORIZED_TRAINING_ROLES,
     FORBIDDEN_CLIENT_ASSERTION_FIELDS,
     LearningEligibilityReceipt,
+    PreferenceSampleRecord,
     RawFeedbackEvent,
     VerifiedCorrectionRecord,
     canonical_sha256,
+    construction_method_key,
     contains_pii,
     issue_trusted_actor_context,
     normalize_vi_text_key,
@@ -96,7 +102,7 @@ def resolve_vacl_state_dir(explicit_dir: Path | str | None = None) -> Path:
     global _PYTEST_CLEANUP_REGISTERED
     if explicit_dir is not None and str(explicit_dir).strip():
         return Path(explicit_dir).resolve()
-    env_dir = (os.environ.get("AXO_VACL_STATE_DIR") or "").strip()
+    env_dir = (os.environ.get("VACL_STATE_DIR") or "").strip()
     if env_dir:
         return Path(env_dir).resolve()
     pytest_node = (os.environ.get("PYTEST_CURRENT_TEST") or "").strip()
@@ -173,7 +179,6 @@ def off_mode_ingestion_result() -> dict[str, Any]:
         "recorded_for_diagnostics": False,
         "curation_status": "VACL_MODE_OFF",
         "reason": "VACL_MODE_OFF",
-        "conflicting_feedback_ids": [],
     }
 
 
@@ -194,6 +199,7 @@ def off_mode_status_snapshot() -> dict[str, Any]:
         "feedback_intake": {
             "eligible_samples": 0,
             "eligible_receipts": 0,
+            "live_edits_awaiting_extraction": 0,
             "unique_problem_groups": 0,
             "unique_families": 0,
             "unique_sources": 0,
@@ -224,12 +230,63 @@ def off_mode_status_snapshot() -> dict[str, Any]:
     }
 
 
+def actor_digests(actor_id: str) -> set[str]:
+    """The pseudonyms one account can have: its role may have changed since it sent something."""
+    return {source_actor_digest(role, str(actor_id)) for role in AUTHORIZED_TRAINING_ROLES}
+
+
+def _method_identity(intent: dict[str, Any] | None, text: str) -> str:
+    """The parsed construction, or the wording itself when the step was not parsed."""
+    return construction_method_key(intent) or f"text:{normalize_vi_text_key(text)}"
+
+
+def _structural_family(verified_facts: dict[str, Any]) -> str:
+    """Training weighs a family down as it fills up, so its name comes from facts the Source Gate checked."""
+    return str(((verified_facts.get("solids") or [{}])[0]).get("solid_type") or "polyhedral")
+
+
 def _file_sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
         for chunk in iter(lambda: fh.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _lesson(sample: PreferenceSampleRecord) -> frozenset[tuple[float, ...]]:
+    """All that Model 2 sees of a sample: its two feature vectors."""
+    return frozenset((tuple(sample.preferred_features_98), tuple(sample.comparison_features_98)))
+
+
+def _judges_candidates(sample: PreferenceSampleRecord) -> bool:
+    """One lesson in five judges candidates. Its own content decides, so lessons that arrive later do not move it."""
+    return int(canonical_sha256(sorted(_lesson(sample))), 16) % 5 == 0
+
+
+def _held_out_feedback(samples: list[PreferenceSampleRecord]) -> list[dict[str, Any]]:
+    """The lessons kept out of training: whether a candidate chooses as teachers do shows only on those it was not taught.
+
+    Samples of one problem, or with the same content, belong together. Otherwise a problem copied under other lengths would
+    be taught in one copy and judged in the other.
+    """
+    groups: list[tuple[set[Any], list[int]]] = []
+    for i, sample in enumerate(samples):
+        marks, own = {sample.problem_group_key, _lesson(sample)}, [i]
+        for joined in [g for g in groups if g[0] & marks]:
+            groups.remove(joined)
+            marks, own = marks | joined[0], own + joined[1]
+        groups.append((marks, own))
+    held = []
+    for _, own in sorted(groups, key=lambda g: min(g[1])):
+        if not _judges_candidates(samples[min(own)]):
+            continue
+        pairs = sorted({(tuple(samples[i].preferred_features_98), tuple(samples[i].comparison_features_98)) for i in own})
+        held.append({
+            "sample_ids": [samples[i].sample_id for i in own],
+            "candidates": [{"features_98": features} for pair in pairs for features in pair],
+            "preference_pairs": [{"pref_idx": 2 * i, "other_idx": 2 * i + 1} for i in range(len(pairs))],
+        })
+    return held
 
 
 def _builtin_disjoint_eval_cohorts(
@@ -486,35 +543,32 @@ class VACLRuntimeService:
         return q
 
     def revoke_feedback(self, feedback_id: str, *, reason: str = "EDIT_CANCELLED") -> bool:
-        """Revoke eligibility of a previously ingested live feedback row (e.g., on `/steps/cancel`)."""
-        if not feedback_id:
-            return False
+        """Withdraw one submission: the teacher undid it, a reviewer rejected it, or its account is gone."""
+        return bool(self.withdraw({feedback_id: reason}))
+
+    def withdraw(self, reasons: dict[str, str]) -> int:
         with self._lock:
-            with self.curator._connect() as conn:
-                row = conn.execute(
-                    "SELECT payload_json FROM eligibility_receipts WHERE feedback_id = ?",
-                    (feedback_id,),
-                ).fetchone()
-                if row is None:
-                    return False
-                try:
-                    payload = json.loads(row["payload_json"] or "{}")
-                except Exception:
-                    payload = {}
-                payload["eligible"] = False
-                payload["eligibility_status"] = "INELIGIBLE"
-                payload["exclusion_reason"] = reason
-                payload["preference_training_eligible"] = False
-                conn.execute(
-                    "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'INELIGIBLE', exclusion_reason = ?, payload_json = ? WHERE feedback_id = ?",
-                    (reason, json.dumps(payload, ensure_ascii=False), feedback_id),
-                )
-                conn.execute(
-                    "UPDATE preference_samples SET curation_status = 'INELIGIBLE', exclusion_reason = ? WHERE feedback_id = ?",
-                    (reason, feedback_id),
-                )
-                conn.commit()
+            return self.curator.withdraw_feedback(reasons)
+
+    def withdraw_actors(self, actor_ids: list[str]) -> None:
+        """Withdraw everything deleted accounts sent, on either intake path."""
+        digests = set().union(*map(actor_digests, actor_ids))
+        self.withdraw({row[0]: "ACCOUNT_DELETED" for row in self.curator.standing_feedback() if row[2] in digests})
+
+    def _drop_models_trained_on_withdrawn_feedback(self) -> None:
+        """What a withdrawn edit taught must neither stay active nor be passed on to the next model."""
+        standing = {row[0] for row in self.curator.standing_feedback()}
+
+        def learned_from_withdrawn(entry: dict[str, Any]) -> bool:
+            try:
+                artifact = json.loads(Path(entry["artifact_path"]).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
                 return True
+            snapshot = self.curator.get_snapshot(str(artifact.get("snapshot_id")))
+            return snapshot is None or not standing.issuperset(snapshot.eligible_feedback_ids)  # unknown lessons may be withdrawn ones
+
+        while any(map(learned_from_withdrawn, self.registry.active_lineage())):
+            self.rollback_active(trigger_code="TRAINING_FEEDBACK_WITHDRAWN", detail="Feedback this model learned from was withdrawn.")
 
     def ingest_live_step_edit(
         self,
@@ -538,9 +592,18 @@ class VACLRuntimeService:
         registry_operations: list[str] | None = None,
         target_ids: list[str] | None = None,
         problem_text: str = "",
+        scene_step_text: str = "",
+        previous_intent: dict[str, Any] | None = None,
+        edited_intent: dict[str, Any] | None = None,
+        has_earlier_edits: bool = False,
         explicit_mode: str | None = None,
     ) -> dict[str, Any]:
-        """Bridge a live `/api/simulation/steps/edit` outcome into VACLCuratorStore with server verification & conflict quarantine."""
+        """Record a live `/api/simulation/steps/edit` outcome after server verification.
+
+        Every valid edit is kept, whatever other teachers chose for the same step. An eligible edit is stored with its
+        problem text; `extract_pending_live_samples` turns it into training samples when a cycle runs, so the teacher's
+        request never waits for it. `previous_intent` is the step as the scene states it, not as the client claims.
+        """
         mode = resolve_vacl_mode(explicit_mode)
         if mode == "off":
             return off_mode_ingestion_result()
@@ -572,7 +635,6 @@ class VACLRuntimeService:
                 "eligibility_status": "EXCLUDED_PROTECTED",
                 "curation_status": "NOT_TRAINING_ELIGIBLE",
                 "reason": prot_hit,
-                "conflicting_feedback_ids": [],
                 "negative_fixture_recorded": False,
             }
 
@@ -609,13 +671,21 @@ class VACLRuntimeService:
         active_model_id = f"{active_row['model_id']}@{active_row['model_version']}"
         active_w_sha = str(active_row["weights_sha256"])
 
-        if not validation_passed:
-            cls = "VERIFIED_INVALID"
-            attribution = "KERNEL_VERIFIER"
+        if is_step_deletion_request(edited_instruction):  # nothing to rebuild; whether the goal can do without the step is checked at extraction
+            cls = "REDUNDANT_STEP_REPORT"
+            attribution = "MODEL2"
+            eligible = effective_perm
+            elig_status = "ELIGIBLE" if effective_perm else "INELIGIBLE"
+            excl_reason: str | None = None if effective_perm else ("PRIVACY_PII_REJECTED" if has_pii else "UNAUTHORIZED_ROLE")
+            neg_eligible = False
+            pref_eligible = effective_perm
+        elif not validation_passed:
+            # A sentence the editor cannot read says nothing about its mathematics: only a proven mistake is a negative
+            cls, attribution = _classify_refusal(error_code or "", learner_error or "", student_proposal=None)
             eligible = False
-            elig_status = "DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY"
-            excl_reason: str | None = error_code or "VERIFIED_INVALID"
-            neg_eligible = True
+            neg_eligible = cls == "VERIFIED_INVALID"
+            elig_status = "DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY" if neg_eligible else "INELIGIBLE"
+            excl_reason = error_code or cls
             pref_eligible = False
         elif not premise_preserved or edit_semantic_class == "PREMISE_MUTATING_EXPLORATORY":
             cls = "GEOMETRY_MUTATED"
@@ -626,11 +696,7 @@ class VACLRuntimeService:
             neg_eligible = False
             pref_eligible = False
         else:
-            cls = (
-                "VERIFIED_CORRECTION"
-                if edit_semantic_class == "METHOD_EQUIVALENT_VALID"
-                else "VERIFIED_VALID_NON_PREFERRED"
-            )
+            cls = "VERIFIED_CORRECTION"
             attribution = "MODEL2"
             eligible = effective_perm
             elig_status = "ELIGIBLE" if effective_perm else "INELIGIBLE"
@@ -639,6 +705,8 @@ class VACLRuntimeService:
             pref_eligible = effective_perm
 
         cur_ops = sorted(str(op) for op in (registry_operations or ()))
+        before_method = _method_identity(previous_intent, previous_instruction)
+        after_method = _method_identity(edited_intent, edited_instruction)
         ver_no_sig = VerifiedCorrectionRecord(
             verification_id=ver_id,
             feedback_id=feedback_id,
@@ -659,7 +727,12 @@ class VACLRuntimeService:
             scene3d_sha256=after_scene_digest or before_scene_digest or "",
             pre_action_state_sig=None,
             original_action={"step_id": step_id, "target_ids": list(target_ids or ()), "operations": []},
-            proposed_action={"edited_instruction": edited_instruction, "registry_operations": cur_ops},
+            proposed_action={
+                "edited_instruction": edited_instruction,
+                "registry_operations": cur_ops,
+                "before_method": before_method,
+                "after_method": after_method,
+            },
             diagnostic_code=error_code,
             diagnostic_detail=learner_error or ("verified_live_step_edit" if validation_passed else "step_edit_refused"),
             active_model_id=active_model_id,
@@ -671,62 +744,33 @@ class VACLRuntimeService:
             **{**ver_no_sig.to_dict(), "server_receipt_sig": sign_server_receipt(ver_no_sig.signing_payload())}
         )
 
-        # Detect live cross-actor geometric/operational contradictions ONLY AFTER passing RBAC, PII,
-        # protected-problem, and actor rate-limit checks so rejected/PII/spam events can never poison priors.
-        conflicting_fb_ids: list[str] = []
-        norm_new = normalize_vi_text_key(edited_instruction)
+        # How the edit relates to other teachers is information only. Whether two of them contradict each other is decided
+        # on the samples the server extracts itself, never on what a client says the step used to be.
+        relations: set[str] = set()
         with self._lock:
-            can_check_conflict = (
-                validation_passed
-                and premise_preserved
-                and effective_perm
-                and bool(norm_new)
-                and bool(after_scene_digest)
-            )
-            if can_check_conflict:
+            if validation_passed and premise_preserved and effective_perm:
                 with self.curator._connect() as conn:
-                    actor_cnt = conn.execute(
-                        "SELECT COUNT(*) FROM raw_feedback_events WHERE actor_digest = ?",
-                        (actor_dig,),
-                    ).fetchone()[0]
-                    if int(actor_cnt) < self.curator.max_submissions_per_source_window:
-                        priors = conn.execute(
-                            """
-                            SELECT r.feedback_id, r.actor_digest, e.eligibility_status, v.payload_json AS ver_payload
-                            FROM raw_feedback_events r
-                            JOIN eligibility_receipts e ON e.feedback_id = r.feedback_id
-                            JOIN verified_correction_records v ON v.feedback_id = r.feedback_id
-                            WHERE r.problem_group_key = ? AND r.step_id = ?
-                              AND e.eligibility_status IN ('ELIGIBLE', 'CONFLICT_QUARANTINED')
-                              AND r.feedback_id != ?
-                            """,
-                            (problem_group_key, step_id, feedback_id),
-                        ).fetchall()
-                        for pr in priors:
-                            prior_actor = str(pr["actor_digest"] or "")
-                            if prior_actor == actor_dig:
-                                continue
-                            try:
-                                pv = json.loads(pr["ver_payload"] or "{}")
-                            except Exception:
-                                pv = {}
-                            prior_after_digest = str(pv.get("scene3d_sha256") or "")
-                            prior_ops = sorted(
-                                str(op)
-                                for op in ((pv.get("proposed_action") or {}).get("registry_operations") or ())
-                            )
-                            # True geometric/operational divergence (not mere lexical paraphrase of identical geometry)
-                            geom_diverges = bool(prior_after_digest and after_scene_digest and prior_after_digest != after_scene_digest)
-                            ops_diverge = bool(prior_ops and cur_ops and prior_ops != cur_ops)
-                            if geom_diverges or ops_diverge:
-                                conflicting_fb_ids.append(str(pr["feedback_id"]))
-
-            if conflicting_fb_ids:
-                cls = "CONFLICT_QUARANTINED"
-                eligible = False
-                elig_status = "CONFLICT_QUARANTINED"
-                excl_reason = f"CONFLICTING_STEP_CORRECTION:{','.join(conflicting_fb_ids)}"
-                pref_eligible = False
+                    priors = conn.execute(
+                        """
+                        SELECT v.payload_json FROM raw_feedback_events r
+                        JOIN eligibility_receipts e ON e.feedback_id = r.feedback_id
+                        JOIN verified_correction_records v ON v.feedback_id = r.feedback_id
+                        WHERE r.problem_group_key = ? AND r.step_id = ? AND r.actor_digest != ? AND e.eligible = 1
+                        """,
+                        (problem_group_key, step_id, actor_dig),
+                    ).fetchall()
+                for (payload,) in priors:
+                    prior = json.loads(payload or "{}").get("proposed_action") or {}
+                    prior_before, prior_after = prior.get("before_method"), prior.get("after_method")
+                    if prior_after == after_method:
+                        relations.add("EQUIVALENT_PHRASING")
+                    elif prior_after == before_method and prior_before == after_method:
+                        relations.add("OPPOSITE_CHOICE")
+                    elif prior_after:
+                        relations.add("ALTERNATIVE_VALID_METHOD")
+            relation = next(
+                (r for r in ("OPPOSITE_CHOICE", "EQUIVALENT_PHRASING", "ALTERNATIVE_VALID_METHOD") if r in relations), None
+            )
 
             rcp_no_sig = LearningEligibilityReceipt(
                 receipt_id=rcp_id,
@@ -735,14 +779,10 @@ class VACLRuntimeService:
                 classification=cls,
                 eligible=eligible,
                 eligibility_status=elig_status,
-                eligibility_reasons=(
-                    ("live_step_conflict_quarantined",)
-                    if conflicting_fb_ids
-                    else (("verified_live_step_edit",) if eligible else (excl_reason or cls,))
-                ),
+                eligibility_reasons=("verified_live_step_edit",) if eligible else (excl_reason or cls,),
                 exclusion_reason=excl_reason,
                 duplicate_of_feedback_id=None,
-                quarantine_reason=excl_reason if conflicting_fb_ids else None,
+                quarantine_reason=None,
                 manual_admin_approval_required=False,
                 decided_by="vacl_live_runtime_gate",
                 server_receipt_sig="",
@@ -756,7 +796,7 @@ class VACLRuntimeService:
             )
 
             neg_fixtures: list[dict[str, Any]] = []
-            if not validation_passed and not has_pii:
+            if neg_eligible and not has_pii:
                 neg_fixtures.append({
                     "fixture_id": f"negfix_{uuid.uuid4().hex[:14]}",
                     "feedback_id": feedback_id,
@@ -768,6 +808,17 @@ class VACLRuntimeService:
                     "created_at_utc": now_utc,
                 })
 
+            extraction_reason = (
+                "FEEDBACK_NOT_ELIGIBLE"
+                if not eligible
+                else "PROBLEM_TEXT_MISSING"
+                if not problem_text.strip()
+                else "PROBLEM_TEXT_HAS_PII"
+                if contains_pii({"problem": problem_text})[0]
+                else "EARLIER_EDIT_IN_SESSION"
+                if has_earlier_edits
+                else None
+            )
             ing = self.curator.ingest_feedback_and_samples(
                 raw_event=raw_event,
                 verified_record=ver_rec,
@@ -775,107 +826,124 @@ class VACLRuntimeService:
                 preference_samples=[],
                 negative_fixtures=neg_fixtures,
                 problem_text=problem_text,
+                live_source=(problem_text, scene_step_text) if extraction_reason is None else None,
             )
-
-            # Atomically quarantine conflicting prior receipts & any linked preference_samples ONLY if incoming event
-            # passed curator RBAC/PII/protected/rate-limit checks (not rejected before raw write).
             cur_status = str(ing.get("curation_status") or "")
             cur_reason = ing.get("reason")
-            if conflicting_fb_ids and cur_reason not in (
-                "PRIVACY_PII_REJECTED",
-                "RATE_LIMIT_EXCEEDED",
-                "UNAUTHORIZED_TRAINING_ROLE",
-                "STUDENT_TRAINING_DISABLED",
-            ):
-                with self.curator._connect() as conn:
-                    for cf_id in conflicting_fb_ids:
-                        p_row = conn.execute(
-                            "SELECT payload_json FROM eligibility_receipts WHERE feedback_id = ?",
-                            (cf_id,),
-                        ).fetchone()
-                        p_json = {}
-                        if p_row is not None:
-                            try:
-                                p_json = json.loads(p_row["payload_json"] or "{}")
-                            except Exception:
-                                p_json = {}
-                        p_json["eligible"] = False
-                        p_json["eligibility_status"] = "CONFLICT_QUARANTINED"
-                        p_json["exclusion_reason"] = f"CONFLICTING_STEP_CORRECTION:{feedback_id}"
-                        p_json["preference_training_eligible"] = False
-                        conn.execute(
-                            "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'CONFLICT_QUARANTINED', exclusion_reason = ?, payload_json = ? WHERE feedback_id = ?",
-                            (f"CONFLICTING_STEP_CORRECTION:{feedback_id}", json.dumps(p_json, ensure_ascii=False), cf_id),
-                        )
-                        conn.execute(
-                            "UPDATE preference_samples SET curation_status = 'CONFLICT_QUARANTINED', exclusion_reason = ? WHERE feedback_id = ?",
-                            (f"CONFLICTING_STEP_CORRECTION:{feedback_id}", cf_id),
-                        )
-                    # Keep incoming feedback_id's own receipt aligned even when lexical paraphrase similarity >= 0.90
-                    in_row = conn.execute(
-                        "SELECT payload_json FROM eligibility_receipts WHERE feedback_id = ?",
-                        (feedback_id,),
-                    ).fetchone()
-                    if in_row is not None:
-                        try:
-                            in_json = json.loads(in_row["payload_json"] or "{}")
-                        except Exception:
-                            in_json = {}
-                        in_json["eligible"] = False
-                        in_json["eligibility_status"] = "CONFLICT_QUARANTINED"
-                        in_json["exclusion_reason"] = excl_reason
-                        in_json["preference_training_eligible"] = False
-                        conn.execute(
-                            "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'CONFLICT_QUARANTINED', exclusion_reason = ?, payload_json = ? WHERE feedback_id = ?",
-                            (excl_reason, json.dumps(in_json, ensure_ascii=False), feedback_id),
-                        )
-                    self.curator._quarantine(
-                        conn,
-                        feedback_id=feedback_id,
-                        reason_code="CONFLICT_QUARANTINED",
-                        detail=f"Conflicting verified step geometries on ({problem_group_key}, {step_id}) vs {conflicting_fb_ids}",
-                        payload={
-                            "feedback_id": feedback_id,
-                            "conflicting_feedback_ids": conflicting_fb_ids,
-                            "problem_group_key": problem_group_key,
-                            "step_id": step_id,
-                        },
-                    )
-                    conn.commit()
-                ing = {
-                    **ing,
-                    "accepted": False,
-                    "curation_status": "CONFLICT_QUARANTINED",
-                    "reason": "CONFLICTING_STEP_CORRECTION",
-                }
-                cur_status = "CONFLICT_QUARANTINED"
-                cur_reason = "CONFLICTING_STEP_CORRECTION"
-            else:
-                conflicting_fb_ids = []
-
-            admitted = (
-                elig_status == "ELIGIBLE"
-                and cur_status in ("ELIGIBLE_ADMITTED", "VERIFIED_CORRECTION", "VERIFIED_VALID_NON_PREFERRED")
-                and cur_reason is None
-            )
-            recorded_diag = bool(neg_fixtures) or cur_status in ("VERIFIED_CORRECTION", "VERIFIED_INVALID", "CONFLICT_QUARANTINED")
+            admitted = eligible and cur_reason is None
+            if cur_reason is not None:
+                extraction_reason = "FEEDBACK_NOT_ELIGIBLE"
             return {
                 "active": True,
                 "vacl_mode": mode,
                 "ingested": admitted,
-                "recorded_for_diagnostics": recorded_diag,
+                "recorded_for_diagnostics": cur_reason is None,
                 "feedback_id": feedback_id,
                 "verification_id": ver_id,
                 "receipt_id": rcp_id,
                 "classification": cls,
-                "eligibility_status": (
-                    "INELIGIBLE" if cur_status == "DUPLICATE_FEEDBACK" else elig_status
-                ),
+                "eligibility_status": elig_status if cur_reason is None else "INELIGIBLE",
                 "curation_status": cur_status,
                 "reason": cur_reason,
-                "conflicting_feedback_ids": conflicting_fb_ids,
+                "relation_to_prior": relation,
+                "training_extraction": "PENDING" if extraction_reason is None else "DIAGNOSTIC_ONLY",
+                "training_extraction_reason": extraction_reason,
                 "negative_fixture_recorded": bool(neg_fixtures),
             }
+
+    def extract_pending_live_samples(self) -> dict[str, int]:
+        """Turn queued live edits into 98D preference samples by re-verifying each one on the server's own plan.
+
+        An edit whose extraction breaks down gets one more try in the next cycle.
+        """
+        counts = {"extracted": 0, "diagnostic_only": 0}
+        verified: dict[tuple[str, ...], tuple[list[PreferenceSampleRecord], str]] = {}
+        for row in self.curator.pending_live_edits():
+            edited = json.loads(row["raw_payload"])["proposed_instruction"]
+            same_edit = (row["problem_id"], row["problem_text"], row["step_id"], row["step_text"], edited)
+            if same_edit not in verified:
+                try:
+                    verified[same_edit] = self._live_edit_samples(row, edited)
+                except Exception as exc:  # one unusable record must not block every later cycle
+                    verified[same_edit] = [], f"EXTRACTION_FAILED:{type(exc).__name__}"
+            samples, detail = verified[same_edit]
+            if detail.startswith("EXTRACTION_FAILED") and not row["extraction_detail"]:
+                self.curator.postpone_live_edit(row["feedback_id"], detail)
+                continue
+            own = [
+                replace(
+                    sample,
+                    sample_id=f"ps_{uuid.uuid4().hex[:16]}",
+                    feedback_id=row["feedback_id"],
+                    verification_id=row["verification_id"],
+                    eligibility_receipt_id=row["receipt_id"],
+                    source_actor_digest=row["actor_digest"],
+                )
+                for sample in samples
+            ]
+            with self._lock:
+                stored = self.curator.settle_live_edit(row["feedback_id"], own, detail)
+            counts["extracted" if stored else "diagnostic_only"] += 1
+        return counts
+
+    def _live_edit_samples(self, row: dict[str, Any], edited: str) -> tuple[list[PreferenceSampleRecord], str]:
+        from app.ai.local_geometry_parser import parse_geometry_problem_locally
+
+        text = row["problem_text"]
+        parsed = parse_geometry_problem_locally(text)
+        if parsed.payload is None:
+            return [], f"PROBLEM_NOT_PARSED:{parsed.status}"
+        bridged = bridge_verified_facts_to_construction_input(
+            case_id=row["problem_id"], problem_text=text, raw_facts_payload=parsed.payload
+        )
+        if not bridged.accepted or bridged.frame is None or not bridged.goal_specs:
+            return [], bridged.source_gate_code or "SOURCE_GATE_REFUSED"
+        protected = self.curator.is_protected_problem(
+            problem_id=row["problem_id"],
+            problem_text=text,
+            problem_group_key=_compute_frame_group_key(bridged.frame, bridged.goal_specs),
+        )
+        if protected is not None:
+            return [], protected
+        planned = DynamicConstructionPlanner(mode="v2").plan(
+            frame=bridged.frame, goal_specs=bridged.goal_specs, budget=SearchBudget(max_plans=3)
+        )
+        active = self.registry.status_snapshot()["active"]
+        original_step = normalize_vi_text_key(row["step_text"])
+        for plan in planned.plans if planned.status == "GOAL_VERIFIED" else ():
+            ctx = build_edit_context_from_plan_result(
+                problem_id=row["problem_id"],
+                problem_text=text,
+                structural_family=_structural_family(parsed.payload),
+                frame=bridged.frame,
+                goal_specs=bridged.goal_specs,
+                plan_result=SimpleNamespace(status=planned.status, best_plan=plan),
+                active_model_id=f"{active['model_id']}@{active['model_version']}",
+                active_weights_sha256=str(active["weights_sha256"]),
+            )
+            step = next(
+                (s for s in (ctx.scene3d.get("formation") or {}).get("steps") or () if row["step_id"] in (s.get("created_ids") or ())),
+                None,
+            )
+            if step is None or normalize_vi_text_key(str(step.get("learner_text") or "")) != original_step:
+                continue
+            outcome = apply_verified_b7b_step_edit(
+                ctx,
+                step_id=str(step["step_id"]),
+                edited_instruction=edited,
+                actor_role=row["actor_role"],
+                actor_id=row["feedback_id"],
+                revision_id=ctx.revision_id,
+                training_permission=True,
+                source_kind="live_step_edit_router",
+                auth_context=issue_trusted_actor_context(row["actor_role"], row["feedback_id"]),
+                require_auth_context=True,
+            )
+            policy = P.load_policy_artifact(active["artifact_path"], expected_sha256=active["artifact_sha256"])
+            found = extract_98d_preference_samples(ctx, outcome, policy_for_scores=policy)
+            samples = found["preference_samples"]
+            return samples, "" if samples else str(found.get("excluded_reason") or outcome.verified_record.diagnostic_code or "")
+        return [], "STEP_NOT_IN_MODEL2_PLAN"
 
     def ingest_verified_b7b_edit(
         self,
@@ -887,17 +955,14 @@ class VACLRuntimeService:
         edited_instruction: str,
         actor_role: str,
         actor_id: str,
-        structural_family: str = "polyhedral",
         revision_id: str = "rev-1",
         client_payload: dict[str, Any] | None = None,
         explicit_mode: str | None = None,
-        _server_method_cost_comparison: str | None = None,
     ) -> dict[str, Any]:
         """Run full B7b verification + genuine 98D preference extraction (`candidate_features_v5_batch`) + curation.
 
-        `method_cost_comparison` is NEVER accepted from external clients; phrasing-only edits are automatically
-        excluded (`PHRASING_ONLY_NOT_MODEL2_PREFERENCE`), while genuine verified geometric alternatives produce
-        authentic 98D preference pairs.
+        Phrasing-only edits are excluded (`PHRASING_ONLY_NOT_MODEL2_PREFERENCE`); verified changes of construction and
+        reports of a redundant step give 98D preference pairs.
         """
         mode = resolve_vacl_mode(explicit_mode)
         if mode == "off":
@@ -1006,7 +1071,7 @@ class VACLRuntimeService:
         ctx = build_edit_context_from_plan_result(
             problem_id=problem_id,
             problem_text=problem_text,
-            structural_family=structural_family,
+            structural_family=_structural_family(raw_facts_payload),
             frame=bridge_res.frame,
             goal_specs=bridge_res.goal_specs,
             plan_result=plan_res,
@@ -1040,7 +1105,6 @@ class VACLRuntimeService:
             source_kind="vacl_b7b_runtime_api",
             client_payload=client_payload,
             protected_evaluation_match=None,
-            method_cost_comparison=_server_method_cost_comparison,
             auth_context=auth_ctx,
             require_auth_context=True,
         )
@@ -1083,7 +1147,7 @@ class VACLRuntimeService:
         regression_items: list[dict[str, Any]] | None = None,
         independent_preference_groups: list[dict[str, Any]] | None = None,
         amocl_replay_path: Path | None = None,
-        epochs: int = 4,
+        epochs: int = 40,  # with 4 the weights move but no choice of the model does
         lr: float = 0.012,
         anchor_lambda: float = 0.02,
         feedback_upweight: float = 2.0,
@@ -1091,16 +1155,22 @@ class VACLRuntimeService:
         eval_policy: PreregisteredEvaluationPolicy | None = None,
         explicit_mode: str | None = None,
         host_contended: bool = True,
+        recheck_feedback: Callable[[], None] = lambda: None,
     ) -> dict[str, Any]:
         """Train a 98D candidate on verified curated feedback, evaluate vs champion on disjoint cohorts, and promote ONLY if all gates pass.
 
         Uses `_cycle_lock` so training & multi-family evaluation never block concurrent live teacher step edits.
+        `recheck_feedback` withdraws what no longer stands in the main database; it runs before training and again before
+        the decision, because teachers go on editing meanwhile.
         """
         mode = resolve_vacl_mode(explicit_mode)
         if mode == "off":
             return {"executed": False, "vacl_mode": "off", "reason": "VACL_MODE_OFF"}
 
         with self._cycle_lock:
+            recheck_feedback()
+            self._drop_models_trained_on_withdrawn_feedback()
+            self.extract_pending_live_samples()
             with self._lock:
                 samples = self.curator.list_eligible_samples()
                 if not samples:
@@ -1140,6 +1210,22 @@ class VACLRuntimeService:
                         "reason": "SNAPSHOT_EMPTY_AFTER_CAPS",
                         "snapshot_id": snap.snapshot_id,
                     }
+                last = self._read_last_cycle() or {}
+                if last.get("promoted_in_isolated_registry") and set(last["eligible_sample_ids"]) == set(snap.eligible_sample_ids):
+                    return {
+                        "executed": False,
+                        "vacl_mode": mode,
+                        "reason": "NO_NEW_FEEDBACK_SINCE_PROMOTION",
+                        "snapshot_id": snap.snapshot_id,
+                    }
+
+            if independent_preference_groups is None:
+                independent_preference_groups = _held_out_feedback(fb_samples)
+                kept_out = {sample_id for g in independent_preference_groups for sample_id in g["sample_ids"]}
+                if len(kept_out) < len(fb_samples):
+                    fb_samples = [s for s in fb_samples if s.sample_id not in kept_out]
+                else:  # the first lessons of all: they teach, and nothing judges yet
+                    independent_preference_groups = []
 
             # Evaluate strictly on disjoint cohorts (excluded by BOTH case_id and structural group key; never H-1)
             if independent_items is None or regression_items is None:
@@ -1198,8 +1284,20 @@ class VACLRuntimeService:
                 host_contended=host_contended,
             )
 
+            recheck_feedback()
             with self._lock:
                 promoted = False
+                # Teachers and the admin were free to act while the candidate was trained and evaluated
+                standing = {sample.sample_id for sample in self.curator.list_eligible_samples()}
+                moved = (
+                    "FEEDBACK_CHANGED_DURING_CYCLE"
+                    if not standing.issuperset(snap.eligible_sample_ids)
+                    else "STALE_GENERATION"
+                    if int(self.registry.status_snapshot()["generation"]) != int(reg_snap["generation"])
+                    else None
+                )
+                if moved is not None:
+                    eval_rcp = {**eval_rcp, "promote_eligible": False, "decision": "REJECTED", "rejection_reason": moved}
                 if eval_rcp["promote_eligible"] and allow_promote:
                     lifecycle_decision = self.registry.promote_candidate(
                         candidate_entry_id=cand_entry["model_entry_id"],
@@ -1217,6 +1315,10 @@ class VACLRuntimeService:
                         eval_receipt=eval_rcp,
                     )
                     persist_rejection_receipt(eval_rcp, self.state_dir / "rejections", max_retained=ep.max_retained_rejections)
+                    models = sorted((self.state_dir / "candidates").glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+                    for old in models[ep.max_retained_rejections:]:
+                        if self.registry.can_delete_artifact(old):
+                            old.unlink(missing_ok=True)
 
                 out = {
                     "executed": True,
@@ -1226,7 +1328,7 @@ class VACLRuntimeService:
                     "eligible_sample_ids": list(snap.eligible_sample_ids),
                     "candidate_entry_id": cand_entry["model_entry_id"],
                     "weights_changed": tr_rcp.weights_sha256 != str(active_row["weights_sha256"]),
-                    "train_receipt": tr_rcp.to_dict(),
+                    "train_receipt": {**tr_rcp.to_dict(), "artifact_path": Path(tr_rcp.artifact_path).name},
                     "eval_receipt": eval_rcp,
                     "verified_improvement_achieved": bool(eval_rcp["promote_eligible"]),
                     "promoted_in_isolated_registry": promoted,
@@ -1273,7 +1375,11 @@ class VACLRuntimeService:
                     "SELECT COUNT(*) FROM eligibility_receipts WHERE eligible = 1 AND eligibility_status = 'ELIGIBLE'"
                 ).fetchone()[0]
             )
-        pool_with_receipts = {**pool, "eligible_receipts": eligible_receipts_count}
+        pool_with_receipts = {
+            **pool,
+            "eligible_receipts": eligible_receipts_count,
+            "live_edits_awaiting_extraction": len(self.curator.pending_live_edits()),
+        }
         reg = self.registry.status_snapshot()
         last_cycle = self._read_last_cycle()
         active_id = reg["active_entry_id"]

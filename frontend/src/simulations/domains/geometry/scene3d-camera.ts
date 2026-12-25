@@ -208,6 +208,21 @@ function khoangDiemDoan3(p: Diem3, a: Diem3, b: Diem3): number {
   return Math.hypot(...tru(p, [a[0] + t * ab[0], a[1] + t * ab[1], a[2] + t * ab[2]]));
 }
 
+/** Khoảng hở đỉnh ↔ cạnh nhỏ nhất trên hình chiếu `uv` (đơn vị: bán kính `R` của hình). */
+function khoangHoDinhCanh(diem: Diem3[], canh: [number, number][], uv: number[][], R: number): number {
+  let ho = Infinity;
+  for (let i = 0; i < uv.length; i++) {
+    for (const [a, b] of canh) {
+      if (a === i || b === i) continue;
+      // Điểm NẰM TRÊN cạnh trong không gian (đỉnh thiết diện, trung điểm): hình
+      // chiếu nào cũng đặt nó lên cạnh — đó là sự thật hình học, không phải chồng nhãn.
+      if (khoangDiemDoan3(diem[i], diem[a], diem[b]) < 1e-6 * R) continue;
+      ho = Math.min(ho, khoangDiemDoan(uv[i], uv[a], uv[b]));
+    }
+  }
+  return ho;
+}
+
 /** Đo một hướng nhìn. `canh`/`mat` là chỉ số vào `diem`. */
 export function danhGiaGocNhin(
   diem: Diem3[], canh: [number, number][], mat: number[][], huong: Diem3,
@@ -219,16 +234,7 @@ export function danhGiaGocNhin(
       khoangDinhMin = Math.min(khoangDinhMin, Math.hypot(uv[i][0] - uv[j][0], uv[i][1] - uv[j][1]));
     }
   }
-  let khoangDinhCanhMin = Infinity;
-  for (let i = 0; i < uv.length; i++) {
-    for (const [a, b] of canh) {
-      if (a === i || b === i) continue;
-      // Điểm NẰM TRÊN cạnh trong không gian (đỉnh thiết diện, trung điểm): hình
-      // chiếu nào cũng đặt nó lên cạnh — đó là sự thật hình học, không phải chồng nhãn.
-      if (khoangDiemDoan3(diem[i], diem[a], diem[b]) < 1e-6 * R) continue;
-      khoangDinhCanhMin = Math.min(khoangDinhCanhMin, khoangDiemDoan(uv[i], uv[a], uv[b]));
-    }
-  }
+  const khoangDinhCanhMin = khoangHoDinhCanh(diem, canh, uv, R);
   let matNghiengMin = Infinity;
   for (const f of mat) {
     if (f.length < 3) continue;
@@ -290,6 +296,18 @@ export interface TuyChonHuongNhin {
   matCap?: [Diem3, Diem3][];
   /** Cảnh có khối tròn xoay (nón/trụ) kết hợp mặt/tam giác trọng tâm — tránh hướng nhìn trùng khít đường sinh biên làm cạnh thiết diện đè lên đường bao khối. */
   coKhoiCong?: boolean;
+  /** Các đoạn dựng thêm (đường phụ, đoạn kết quả) và mọi góc [đỉnh chung, đầu này, đầu kia] của hai đoạn chung đầu mút có
+   *  mặt chúng: không để góc nhìn làm hai đoạn đè lên nhau (OH trên SO) hay làm một đoạn co lại thành điểm. */
+  doanDung?: {
+    doan: Diem3[];
+    goc: [Diem3, Diem3, Diem3][];
+    /** [điểm, hai đầu một đoạn không chứa điểm ấy], ít nhất một trong hai là vật dựng thêm: điểm không được trông như nằm trên đoạn. */
+    ho?: [Diem3, Diem3, Diem3][];
+    /** Điểm neo các nhãn số đo của đề: hai nhãn không được đè lên nhau. */
+    nhan?: Diem3[];
+  };
+  /** Góc [đỉnh chung, đầu này, đầu kia] của mọi cặp đoạn khác đang vẽ (đường cao của đề với cạnh bên): không được chập. */
+  gocVe?: [Diem3, Diem3, Diem3][];
   /** Mặt phẳng tiếp xúc mặt cầu: ưu tiên góc nhìn nghiêng tiếp tuyến để tiếp điểm nằm sát vành cầu và các điểm phụ trên mặt phẳng nằm ngoài đĩa cầu. */
   matTiepDienCau?: {
     tamCau: Diem3;
@@ -378,6 +396,21 @@ function uocLuongCameraPhoiCanh(diem: Diem3[], d: Diem3): Diem3 {
     if (kn) return kn.viTri;
   }
   return [d[0] * 10, d[1] * 10, d[2] * 10];
+}
+
+/** CAMERA PHỐI CẢNH có thấy một đỉnh nằm đè lên cạnh không chứa nó hay không (chóp SA ⊥ đáy: S, A, B thẳng hàng).
+ *  `datNguong` đo bằng phép chiếu song song nên bỏ lọt. Chỉ hạ hạng hướng bị đè: hướng đang được chọn mà không đè
+ *  thì vẫn được chọn. */
+function dinhDeCanhPhoiCanh(diem: Diem3[], canh: [number, number][], huong: Diem3, cam: Diem3): boolean {
+  const { d, R, uv, sau } = chieu(diem, huong);
+  const tam = diem.reduce<Diem3>((s, p) => [s[0] + p[0] / diem.length, s[1] + p[1] / diem.length,
+    s[2] + p[2] / diem.length], [0, 0, 0]);
+  const xa = tich(tru(cam, tam), d) / R;
+  const phai = chuan(Math.abs(d[2]) > 0.999 ? cheo([0, 1, 0], d) : cheo([0, 0, 1], d));
+  const len = cheo(d, phai);
+  const [x0, y0] = [tich(tru(cam, tam), phai) / R, tich(tru(cam, tam), len) / R];
+  const uvPhoiCanh = uv.map(([x, y], i) => [((x - x0) * xa) / (xa - sau[i]), ((y - y0) * xa) / (xa - sau[i])]);
+  return khoangHoDinhCanh(diem, canh, uvPhoiCanh, R) < NGUONG_GOC_NHIN.khoangDinhCanhMin / 3;
 }
 
 function kiemMoPhoiCanhNapDaDien(camEst: Diem3, matCap: readonly [Diem3, Diem3][]): boolean {
@@ -488,6 +521,75 @@ function diemTiepDienCau(
   return { hopLe, thuong: tong / matTiepDienCau.length };
 }
 
+/** Hình ảnh của các đoạn dựng thêm: góc nhỏ nhất giữa hai đoạn chung đầu mút (sin, đo theo tia nhìn từ `cam` vì ở rìa
+ *  hình phối cảnh lệch hẳn phép chiếu song song), tỉ lệ co nhỏ nhất của một đoạn, và khoảng hở phối cảnh nhỏ nhất của
+ *  một điểm với đoạn không chứa nó, của hai nhãn số đo (bề ngang chia 2.5 vì nhãn rộng hơn cao chừng ấy) — đơn vị:
+ *  chiều cao khung nhìn 40° của `uocLuongCameraPhoiCanh`. */
+export function doRoDoanDung(
+  huong: Diem3, cam: Diem3, doanDung: NonNullable<TuyChonHuongNhin["doanDung"]>,
+): { sinGocMin: number; tiLeCoMin: number; khoangHoMin: number; khoangNhanMin: number } {
+  const d = chuan(huong);
+  const phai = chuan(Math.abs(d[2]) > 0.999 ? cheo([0, 1, 0], d) : cheo([0, 0, 1], d));
+  const len = cheo(d, phai);
+  const caoKhung = 2 * Math.tan((20 * Math.PI) / 180);
+  const manHinh = (p: Diem3) => {
+    const v = tru(p, cam);
+    const xa = Math.max(1e-6, -tich(v, d)) * caoKhung;
+    return [tich(v, phai) / xa, tich(v, len) / xa];
+  };
+  const khoangHoMin = Math.min(1, ...(doanDung.ho ?? []).map(([p, a, b]) => khoangDiemDoan(manHinh(p), manHinh(a), manHinh(b))));
+  const nhan = (doanDung.nhan ?? []).map(manHinh);
+  const khoangNhanMin = Math.min(1, ...nhan.flatMap((p, i) =>
+    nhan.slice(i + 1).map((q) => Math.max(Math.abs(p[0] - q[0]) / 2.5, Math.abs(p[1] - q[1])))));
+  const chieuVec = (v: Diem3, tia = d): Diem3 => { const k = tich(v, tia); return [v[0] - k * tia[0], v[1] - k * tia[1], v[2] - k * tia[2]]; };
+  let sinGocMin = 1;
+  let tiLeCoMin = 1;
+  for (const v of doanDung.doan) tiLeCoMin = Math.min(tiLeCoMin, Math.hypot(...chieuVec(v)) / (Math.hypot(...v) || 1));
+  for (const [o, p, q] of doanDung.goc) {
+    const tia = chuan(tru(cam, o));
+    const [a, b] = [chieuVec(tru(p, o), tia), chieuVec(tru(q, o), tia)];
+    sinGocMin = Math.min(sinGocMin, Math.hypot(...cheo(a, b)) / (Math.hypot(...a) * Math.hypot(...b) || 1));
+  }
+  return { sinGocMin, tiLeCoMin, khoangHoMin, khoangNhanMin };
+}
+
+/** Mỗi số đo của `doRoDoanDung`: mức đọc thoải mái (dưới mức này điểm chấm giảm dần) và mức coi như đã chập. Khoảng hở
+ *  0.03 là một nhãn điểm (≈18px trên khung cao 600px); nhãn số đo cao chừng 0.04, đè nhau thì xấu chứ không sai hình
+ *  nên không có mức chập. */
+const MUC_DOC_DOAN_DUNG = {
+  sinGocMin: { thoaiMai: Math.sin((16 * Math.PI) / 180), chap: Math.sin((5 * Math.PI) / 180) },
+  tiLeCoMin: { thoaiMai: 0.4, chap: 0.15 },
+  khoangHoMin: { thoaiMai: 0.045, chap: 0.01 },
+  khoangNhanMin: { thoaiMai: 0.065, chap: 0 },
+} as const;
+
+/** `chap`: hai đoạn dựng gần như trùng nhau, một đoạn gần như thành điểm, hay một điểm trông như nằm trên đoạn không
+ *  chứa nó — thua mọi hướng đạt các ngưỡng cơ bản. `kem`: có số đo dưới ba phần tư mức thoải mái — chỉ thua hướng đọc
+ *  rõ hơn cùng hạng hoặc kém một hạng (cảnh nào cũng kém thì mức thoải mái không quyết định gì). */
+function phatGocNhinDoanDung(huong: Diem3, cam: Diem3, tuyChon: TuyChonHuongNhin | undefined): { chap: boolean; kem: boolean; phat: number } {
+  const doanDung = tuyChon?.doanDung;
+  const canhChap = doRoDoanDung(huong, cam, { doan: [], goc: tuyChon?.gocVe ?? [] }).sinGocMin < MUC_DOC_DOAN_DUNG.sinGocMin.chap;
+  if (!doanDung) return { chap: canhChap, kem: false, phat: 0 };
+  const do_ = doRoDoanDung(huong, cam, doanDung);
+  const khoa = ["sinGocMin", "tiLeCoMin", "khoangHoMin", "khoangNhanMin"] as const;
+  return {
+    kem: khoa.some((k) => do_[k] < 0.75 * MUC_DOC_DOAN_DUNG[k].thoaiMai),
+    chap: canhChap || khoa.some((k) => do_[k] < MUC_DOC_DOAN_DUNG[k].chap),
+    phat: khoa.reduce((s, k) => s + 1.5 * Math.max(0, 1 - do_[k] / MUC_DOC_DOAN_DUNG[k].thoaiMai), 0),
+  };
+}
+
+/** Nhìn thẳng góc vào một cạnh của đáy tứ giác nằm ngang (lệch dưới 8°): đáy hiện thành hình thang cân, cạnh trước cạnh
+ *  sau song song khung và trung điểm cạnh sau rơi lên trục khối — hình SGK luôn xoay lệch để đáy thành hình bình hành. */
+function nhinChinhDien(diem: Diem3[], mat: number[][], huong: Diem3): boolean {
+  const ngang = Math.hypot(huong[0], huong[1]);
+  return ngang > 1e-9 && mat.some((f) => f.length === 4 && f.every((i) => Math.abs(diem[i][2] - diem[f[0]][2]) < 1e-6)
+    && f.some((i, k) => {
+      const c = tru(diem[f[(k + 1) % 4]], diem[i]);
+      return Math.abs(c[0] * huong[0] + c[1] * huong[1]) < Math.sin((8 * Math.PI) / 180) * Math.hypot(...c) * ngang;
+    }));
+}
+
 /** Hướng nhìn tốt nhất trên lưới. Đạt ngưỡng trước; trong số đạt, cân diện
  *  tích, khoảng hở và độ sâu, trừ một chút cho việc xa hướng quen thuộc cũ để
  *  hình giữ tư thế sách giáo khoa. Không hướng nào đạt ⇒ hướng điểm cao nhất. */
@@ -506,10 +608,12 @@ export function chonHuongNhin(
   if (!coTuyChon) {
     let tot: { huong: Diem3; diem: number; dat: boolean } | null = null;
     for (const { huong, q } of cac) {
-      const dat = datNguong(q, tran);
+      const camEst = uocLuongCameraPhoiCanh(diem, chuan(huong));
+      const { chap, phat } = phatGocNhinDoanDung(huong, camEst, tuyChon);
+      const dat = !chap && datNguong(q, tran) && !dinhDeCanhPhoiCanh(diem, canh, huong, camEst);
       const diemSo = q.dienTichBao / (tran.dienTichBao || 1) + 2 * Math.min(q.khoangDinhCanhMin, 0.2)
         + Math.min(q.khoangDinhMin, 0.38) + 0.5 * q.doSau / (tran.doSau || 1)
-        - LUC_KEO_SGK * (1 - tich(huong, quen));
+        - phat - LUC_KEO_SGK * (1 - tich(huong, quen));
       if (!tot || (dat && !tot.dat) || (dat === tot.dat && diemSo > tot.diem)) {
         tot = { huong, diem: diemSo, dat };
       }
@@ -524,22 +628,24 @@ export function chonHuongNhin(
     const truInfo = diemTachDayTru(huong, camEst, capDayTru);
     const tiepDienInfo = diemTiepDienCau(huong, matTiepDienCau);
     const napMo = kiemMoPhoiCanhNapDaDien(camEst, matCap);
-    const datKhongDetNap = truInfo.hopLe && napMo && tiepDienInfo.hopLe;
+    const datKhongDetNap = truInfo.hopLe && napMo && tiepDienInfo.hopLe
+      && !dinhDeCanhPhoiCanh(diem, canh, huong, camEst);
     const datCoBan = datNguong(q, tran) && datKhongDetNap;
     const datMo = (!mo.coMatDung || mo.minNghieng >= 0.55) && (!mo.coMatDay || mo.minDay >= 0.34) && tiepDienInfo.hopLe;
-    return { huong, q, mo, truInfo, tiepDienInfo, datKhongDetNap, datCoBan, datDayDu: datCoBan && datMo };
+    return { huong, camEst, q, mo, truInfo, tiepDienInfo, datKhongDetNap, datCoBan, datDayDu: datCoBan && datMo };
   });
   const coUngVienMo = danhSach.some((x) => x.datDayDu);
   const coUngVienCoBan = danhSach.some((x) => x.datCoBan);
 
   let tot: { huong: Diem3; diem: number; hang: number } | null = null;
   for (const item of danhSach) {
-    const { huong, q, mo, truInfo, tiepDienInfo, datKhongDetNap, datCoBan, datDayDu } = item;
-    const hang = coUngVienMo
+    const { huong, camEst, q, mo, truInfo, tiepDienInfo, datKhongDetNap, datCoBan, datDayDu } = item;
+    const { chap, kem, phat: phatDoanDung } = phatGocNhinDoanDung(huong, camEst, tuyChon);
+    const hang = (chap ? -2 : kem || nhinChinhDien(diem, mat, huong) ? -1 : 0) + (coUngVienMo
       ? (datDayDu ? 3 : datCoBan ? 2 : datKhongDetNap ? 1 : 0)
       : coUngVienCoBan
         ? (datCoBan ? 2 : datKhongDetNap ? 1 : 0)
-        : (datKhongDetNap ? 1 : 0);
+        : (datKhongDetNap ? 1 : 0));
     const lucKeo = mo.coMatDung || matTiepDienCau.length > 0 ? 0.55 : LUC_KEO_SGK;
     const phatCoCanh = typeof q.tiLeCoCanhMin === "number" && q.tiLeCoCanhMin < 0.30
       ? 1.35 * ((0.30 - q.tiLeCoCanhMin) / 0.30)
@@ -552,6 +658,7 @@ export function chonHuongNhin(
       + (capDayTru.length > 0 ? 0.45 * truInfo.thuong : 0)
       + (matTiepDienCau.length > 0 ? 2.4 * tiepDienInfo.thuong : 0)
       - phatCoCanh
+      - phatDoanDung
       - lucKeo * (1 - tich(huong, quen));
     if (!tot || hang > tot.hang || (hang === tot.hang && diemSo > tot.diem)) {
       tot = { huong, diem: diemSo, hang };

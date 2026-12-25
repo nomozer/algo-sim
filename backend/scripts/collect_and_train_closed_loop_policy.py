@@ -3,7 +3,7 @@
 
 Executes strictly on development cohorts (zero access to held-out eval or fresh eval sets):
 1. D1: Audits historical training experience (`ms_dev_counterfactual.json`, V6 `ranking_groups.json`).
-2. F3: Builds and validates `cl_dev_ext` (`D:\\tmp\\axo-session2-closed-loop\\datasets\\cl_dev_ext.json`)
+2. F3: Builds and validates `cl_dev_ext` (`<storage>/training/model2/experiments/closed-loop/datasets/cl_dev_ext.json`)
        covering rare/under-represented domains (H1 sphere-plane, H2 cone/cylinder sections,
        H3 polyhedron insphere, intersections, projections, multi-goal prerequisite sharing).
 3. D2-D5: Collects deduplicated stratified on-policy decision states across frozen policies
@@ -15,7 +15,7 @@ Executes strictly on development cohorts (zero access to held-out eval or fresh 
        83d vs Domain-Aware Compact vs 141d, Linear vs MLP-16, Correction Control, collision/invariance checks,
        and common-solved multi-goal reuse analysis -> `RUN_DIR/MODEL2_CLOSED_LOOP_LEARNING_RESULTS.json`.
 5. Selects and freezes the best strictly dev-validated closed-loop research checkpoint into
-   `D:\\tmp\\axo-session2-closed-loop\\checkpoints\\` (and if strictly beating MS-V1/L3 on closed-loop dev,
+   `<storage>/training/model2/experiments/closed-loop/checkpoints/` (and if strictly beating MS-V1/L3 on closed-loop dev,
    saves an opt-in research artifact `axo-construction-policy-cl-v1-candidate.json` without modifying V5/V6/MS-V1).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
 import collections
 from datetime import datetime, timezone
@@ -70,14 +70,14 @@ from app.simulation.geometry import exact as E  # noqa: E402
 from app.simulation.geometry import metric as M  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"closed-loop-construction-policy-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-TMP_ROOT = Path(r"D:\tmp\axo-session2-closed-loop")
+TMP_ROOT = model2_experiment_dir("closed-loop")
 DATASETS_DIR = TMP_ROOT / "datasets"
 CKPT_DIR = TMP_ROOT / "checkpoints"
 
-MS_SPLITS_PATH = Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json")
-MS_DEV_DS_PATH = Path(r"D:\tmp\axo-session2-ms-intel\datasets\ms_dev_counterfactual.json")
-V6_PROBLEMS_PATH = Path(r"D:\tmp\axo-session2-model2-experience-learning\dataset\structured_problems.json")
-V6_RG_PATH = Path(r"D:\tmp\axo-session2-model2-experience-learning\dataset\ranking_groups.json")
+MS_SPLITS_PATH = model2_experiment_dir("ms-intel") / "splits/ms_splits.json"
+MS_DEV_DS_PATH = model2_experiment_dir("ms-intel") / "datasets/ms_dev_counterfactual.json"
+V6_PROBLEMS_PATH = model2_experiment_dir("model2-experience-learning") / "dataset/structured_problems.json"
+V6_RG_PATH = model2_experiment_dir("model2-experience-learning") / "dataset/ranking_groups.json"
 
 V5_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
 V6_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json"

@@ -20,7 +20,7 @@ os.environ["ALLOW_LIVE_AI"] = "0"
 
 @pytest.fixture(autouse=True)
 def _force_m0_off_for_session2_baseline_suite(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "off")
 
 from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
@@ -450,9 +450,9 @@ def test_k3_all_11_safety_faults_fail_closed_to_deterministic_m0(monkeypatch, tm
     assert e6.value.code == "CORRUPTED_WEIGHTS"
 
     # 7. INVALID_POLICY_BETA
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(good_path))
-    monkeypatch.setenv("AXO_MODEL2_POLICY_SHA256", hashlib.sha256(good_path.read_bytes()).hexdigest())
-    monkeypatch.setenv("AXO_MODEL2_POLICY_BETA", "-1.5")
+    monkeypatch.setenv("MODEL2_POLICY_PATH", str(good_path))
+    monkeypatch.setenv("MODEL2_POLICY_SHA256", hashlib.sha256(good_path.read_bytes()).hexdigest())
+    monkeypatch.setenv("MODEL2_POLICY_BETA", "-1.5")
     g7, r7 = P.policy_guide_from_env()
     assert g7 is None and r7 == "INVALID_POLICY_BETA"
 

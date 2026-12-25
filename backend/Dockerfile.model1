@@ -7,24 +7,24 @@
 # The 397 MB GGUF is NOT in the image or in Git: mount it read-only and point LOCAL_SLM_MODEL_PATH at it; the runtime
 # verifies its size and SHA-256 before the first inference.
 #
-#   docker build -t axo-backend:base backend
-#   docker build -f backend/Dockerfile.model1 --build-arg BASE_IMAGE=axo-backend:base \
-#       --build-context llama=<dir holding llama-b12470-bin-ubuntu-x64.tar.gz> -t axo-backend:model1 backend
-#   docker run -v <dir with Qwen3-0.6B-AxoV9-Q4_K_M.gguf>:/models:ro ... axo-backend:model1
+#   docker build -t algosim-backend:base backend
+#   docker build -f backend/Dockerfile.model1 --build-arg BASE_IMAGE=algosim-backend:base \
+#       --build-context llama=<dir holding llama-b12470-bin-ubuntu-x64.tar.gz> -t algosim-backend:model1 backend
+#   docker run -v <dir with Qwen3-0.6B-AxoV9-Q4_K_M.gguf>:/models:ro ... algosim-backend:model1
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
 USER root
 # libgomp1 is already installed in the base backend image (`backend/Dockerfile`).
-ENV LOCAL_SLM_CACHE_DIR=/opt/axo-slm
-COPY --from=llama llama-b12470-bin-ubuntu-x64.tar.gz /opt/axo-slm/archives/llama-b12470-bin-ubuntu-x64.tar.gz
-RUN echo "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261  /opt/axo-slm/archives/llama-b12470-bin-ubuntu-x64.tar.gz" | sha256sum -c - \
- && chown -R app:app /opt/axo-slm
+ENV LOCAL_SLM_CACHE_DIR=/opt/algosim/model1
+COPY --from=llama llama-b12470-bin-ubuntu-x64.tar.gz /opt/algosim/model1/archives/llama-b12470-bin-ubuntu-x64.tar.gz
+RUN echo "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261  /opt/algosim/model1/archives/llama-b12470-bin-ubuntu-x64.tar.gz" | sha256sum -c - \
+ && chown -R app:app /opt/algosim/model1
 
 USER app
 # Extract with the product code (same checks as a runtime provision) and fail the build if the server cannot start.
 RUN python -c "from pathlib import Path; from app.ai import local_slm_runtime as R; s = R.resolve_llama_cpp_runtime_spec('linux'); \
-exe = R._safe_extract_runtime_archive(Path('/opt/axo-slm/archives') / s.asset_name, Path('/opt/axo-slm/runtime') / f'llama.cpp-{s.release_tag}-{s.platform_key}', s); print(exe)" \
- && /opt/axo-slm/runtime/llama.cpp-b12470-ubuntu-x64/llama-b12470/llama-server --version
+exe = R._safe_extract_runtime_archive(Path('/opt/algosim/model1/archives') / s.asset_name, Path('/opt/algosim/model1/runtime') / f'llama.cpp-{s.release_tag}-{s.platform_key}', s); print(exe)" \
+ && /opt/algosim/model1/runtime/llama.cpp-b12470-ubuntu-x64/llama-b12470/llama-server --version
 
 ENV LOCAL_SLM_MODEL_PATH=/models/Qwen3-0.6B-AxoV9-Q4_K_M.gguf

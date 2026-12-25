@@ -278,11 +278,11 @@ class TestSimulationSharingContract:
         assert ver_read.status_code == 422
         assert ver_read.json()["errorCode"] == "UNSUPPORTED_SNAPSHOT_SCHEMA"
 
-        # Rate limiting check
+        # Rate limiting check: a class behind one school address opens the same link, so only the per-address limit counts
         monkeypatch.setenv("AUTH_RATE_LIMIT_MAX_ATTEMPTS", "2")
+        monkeypatch.setenv("AUTH_RATE_LIMIT_IP_MAX_ATTEMPTS", "40")
         accounts_router._AUTH_RATE_BUCKETS.clear()
-        assert client.get(f"/api/shares/{sid}").status_code in (404, 422, 200)
-        assert client.get(f"/api/shares/{sid}").status_code in (404, 422, 200)
+        assert [client.get(f"/api/shares/{sid}").status_code for _ in range(40)] == [422] * 40
         rl_res = client.get(f"/api/shares/{sid}")
         assert rl_res.status_code == 429
         assert "Retry-After" in rl_res.headers
@@ -875,3 +875,266 @@ class TestSimulationSharingContract:
         ), public_snap["scene3d"]["events"]
         assert isinstance(public_snap.get("alternativePlans"), list) and len(public_snap["alternativePlans"]) == 2
 
+
+def test_all_get_caller_dependencies_enforce_function_scope_ast_and_runtime():
+    """Every `get_caller` dependency across `backend/app/` must use `scope="function"` so post-yield
+    `db.commit()` completes strictly BEFORE Uvicorn sends HTTP response headers."""
+    import ast
+    from pathlib import Path
+    from fastapi.routing import APIRoute
+    import app.main as main_mod
+
+    app_root = Path(__file__).resolve().parent.parent / "app"
+    bare_sites: list[str] = []
+    for py_file in sorted(app_root.rglob("*.py")):
+        tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            fn_name = (
+                node.func.id
+                if isinstance(node.func, ast.Name)
+                else (node.func.attr if isinstance(node.func, ast.Attribute) else "")
+            )
+            if fn_name != "Depends" or not node.args:
+                continue
+            arg0 = node.args[0]
+            dep_name = (
+                arg0.id
+                if isinstance(arg0, ast.Name)
+                else (arg0.attr if isinstance(arg0, ast.Attribute) else "")
+            )
+            if dep_name != "get_caller":
+                continue
+            scope_kw = next((kw for kw in node.keywords if kw.arg == "scope"), None)
+            is_function_scope = (
+                scope_kw is not None
+                and isinstance(scope_kw.value, ast.Constant)
+                and scope_kw.value.value == "function"
+            )
+            if not is_function_scope:
+                bare_sites.append(f"{py_file.relative_to(app_root)}:{node.lineno}")
+    assert bare_sites == [], f"Found bare Depends(get_caller) without scope='function': {bare_sites}"
+
+    # Runtime verification on compiled FastAPI route dependants
+    checked_routes: list[str] = []
+    bad_routes: list[tuple[str, object]] = []
+
+    def _walk_deps(route_label: str, dependant) -> None:
+        for dep in getattr(dependant, "dependencies", ()) or ():
+            if dep.call is accounts_router.get_caller:
+                checked_routes.append(route_label)
+                if getattr(dep, "scope", None) != "function":
+                    bad_routes.append((route_label, getattr(dep, "scope", None)))
+            _walk_deps(route_label, dep)
+
+    def _walk_routes(routes) -> None:
+        for route in routes:
+            if isinstance(route, APIRoute):
+                _walk_deps(f"{sorted(route.methods)} {route.path}", route.dependant)
+            sub_router = getattr(route, "original_router", None)
+            if sub_router is not None and hasattr(sub_router, "routes"):
+                _walk_routes(sub_router.routes)
+            elif hasattr(route, "routes") and route.routes:
+                _walk_routes(route.routes)
+
+    _walk_routes(main_mod.app.routes)
+
+    assert len(checked_routes) >= 44, f"Expected >=44 get_caller routes, found {len(checked_routes)}"
+    assert bad_routes == [], f"Routes with non-function get_caller scope: {bad_routes}"
+
+
+class _LoopbackHttpClient:
+    """Minimal real-TCP HTTP/1.1 keep-alive client over `http.client` (avoids TestClient & offline httpx hook)."""
+
+    def __init__(self, port: int, cookies: dict[str, str] | None = None, timeout: float = 10.0) -> None:
+        self._port = port
+        self._cookies = dict(cookies or {})
+        self._timeout = timeout
+        self._conn = None
+
+    def __enter__(self):
+        import http.client
+
+        self._conn = http.client.HTTPConnection("127.0.0.1", self._port, timeout=self._timeout)
+        return self
+
+    def __exit__(self, *args):
+        if self._conn is not None:
+            self._conn.close()
+            self._conn = None
+
+    def request(self, method: str, path: str, json_body: dict | None = None) -> tuple[int, str]:
+        headers: dict[str, str] = {"Connection": "keep-alive"}
+        if self._cookies:
+            headers["Cookie"] = "; ".join(f"{k}={v}" for k, v in self._cookies.items())
+        body_bytes = None
+        if json_body is not None:
+            body_bytes = json.dumps(json_body).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+            headers["Content-Length"] = str(len(body_bytes))
+        assert self._conn is not None
+        self._conn.request(method, path, body=body_bytes, headers=headers)
+        resp = self._conn.getresponse()
+        raw = resp.read().decode("utf-8", errors="replace")
+        status = resp.status
+        if resp.will_close or status >= 500:
+            self._conn.close()
+            import http.client
+
+            self._conn = http.client.HTTPConnection("127.0.0.1", self._port, timeout=self._timeout)
+        return status, raw
+
+
+def _run_ephemeral_uvicorn(asgi_app):
+    """Context manager running real Uvicorn on an ephemeral 127.0.0.1 TCP port (not TestClient)."""
+    import contextlib
+    import socket
+    import threading
+    import time
+    import uvicorn
+
+    @contextlib.contextmanager
+    def _cm():
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        sock.listen(64)
+
+        config = uvicorn.Config(asgi_app, host="127.0.0.1", port=port, log_level="warning")
+        server = uvicorn.Server(config)
+        server.install_signal_handlers = lambda: None
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        thread.start()
+        try:
+            deadline = time.monotonic() + 10.0
+            while not server.started:
+                if time.monotonic() > deadline:
+                    raise RuntimeError("Ephemeral uvicorn failed to start within 10s")
+                time.sleep(0.02)
+            yield port
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10.0)
+            try:
+                sock.close()
+            except OSError:
+                pass
+
+    return _cm()
+
+
+def test_real_uvicorn_tcp_read_your_own_writes_commit_before_response_and_commit_failure_returns_500(
+    api, monkeypatch
+):
+    """Real Uvicorn over TCP (not TestClient): proves get_caller() commits strictly BEFORE HTTP headers
+    are transmitted, immediate read-your-own-writes succeed, and a teardown commit failure returns 500
+    (never 200/201) with clean rollback."""
+    import time
+    import app.main as main_mod
+
+    # Register & login a verified user via existing api fixture
+    with new_client(api) as c_owner:
+        r_reg = register(c_owner, email="uv.owner@example.test", name="UV Owner")
+        assert r_reg.status_code == 200, r_reg.text
+        uid = int(r_reg.json()["user"]["id"])
+        with accounts_router.SessionLocal() as db:
+            from app.accounts import tokens as account_tokens
+            from app.persistence.classroom_models import User
+
+            u = db.get(User, uid)
+            assert u is not None
+            account_tokens.mark_email_verified(db, u, method="test")
+            db.commit()
+        assert login(c_owner, email="uv.owner@example.test").status_code == 200
+        owner_cookies = dict(c_owner.cookies)
+
+    orig_session_factory = accounts_router.SessionLocal
+    events: list[str] = []
+    slow_commit = {"enabled": False}
+    fail_next_commit = {"enabled": False, "rolled_back": False}
+
+    class _TrackedSession:
+        def __init__(self, inner):
+            self._inner = inner
+
+        def commit(self):
+            if fail_next_commit["enabled"]:
+                fail_next_commit["enabled"] = False
+                raise RuntimeError("simulated_teardown_commit_failure")
+            if slow_commit["enabled"]:
+                time.sleep(0.12)
+            res = self._inner.commit()
+            if slow_commit["enabled"]:
+                events.append("commit_finished")
+            return res
+
+        def rollback(self):
+            fail_next_commit["rolled_back"] = True
+            return self._inner.rollback()
+
+        def __getattr__(self, item):
+            return getattr(self._inner, item)
+
+        def __enter__(self):
+            self._inner.__enter__()
+            return self
+
+        def __exit__(self, *args):
+            return self._inner.__exit__(*args)
+
+    def _wrapped_session_local():
+        return _TrackedSession(orig_session_factory())
+
+    monkeypatch.setattr(accounts_router, "SessionLocal", _wrapped_session_local)
+
+    with _run_ephemeral_uvicorn(main_mod.app) as port:
+        with _LoopbackHttpClient(port, owner_cookies) as owner, _LoopbackHttpClient(port) as guest:
+            # 1. POST /api/shares -> immediate GET /api/shares/{id} returns 200
+            st, raw = owner.request(
+                "POST",
+                "/api/shares",
+                {"sourceKey": "sample:uv-tcp-1", "snapshot": _sample_snapshot(title="Uvicorn TCP Share")},
+            )
+            assert st == 201, raw
+            share_id = json.loads(raw)["shareId"]
+            st_g, raw_g = guest.request("GET", f"/api/shares/{share_id}")
+            assert st_g == 200, raw_g
+
+            # 2. POST /api/library/saved -> immediate GET /api/library/saved includes canonical saved item
+            st_s, raw_s = owner.request(
+                "POST",
+                "/api/library/saved",
+                {"sourceKind": "public_sample", "sourceRef": "chop-thiet-dien-ba-diem"},
+            )
+            assert st_s == 201, raw_s
+            saved_item = json.loads(raw_s)["item"]
+            saved_id = int(saved_item["id"])
+            saved_ref = saved_item["sourceRef"]
+            st_l, raw_l = owner.request("GET", "/api/library/saved")
+            assert st_l == 200, raw_l
+            assert any(i["sourceRef"] == saved_ref for i in json.loads(raw_l)["items"]), raw_l
+
+            # 3. Slow teardown commit on DELETE /api/shares/{id}: commit MUST finish BEFORE HTTP response arrives
+            events.clear()
+            slow_commit["enabled"] = True
+            st_d, raw_d = owner.request("DELETE", f"/api/shares/{share_id}")
+            events.append("response_received")
+            slow_commit["enabled"] = False
+            assert st_d == 200, raw_d
+            assert events == ["commit_finished", "response_received"], (
+                f"Expected teardown commit BEFORE response transmission, got {events}"
+            )
+            st_gone, _ = guest.request("GET", f"/api/shares/{share_id}")
+            assert st_gone == 410
+
+            # 4. Teardown commit failure on DELETE /api/library/saved/{id} MUST return 500 (never 200) and roll back cleanly
+            fail_next_commit["enabled"] = True
+            fail_next_commit["rolled_back"] = False
+            st_err, raw_err = owner.request("DELETE", f"/api/library/saved/{saved_id}")
+            assert st_err == 500, f"Expected 500 on commit failure, got {st_err}: {raw_err}"
+            assert fail_next_commit["rolled_back"] is True
+            st_l2, raw_l2 = owner.request("GET", "/api/library/saved")
+            assert st_l2 == 200, raw_l2
+            assert any(i["sourceRef"] == saved_ref for i in json.loads(raw_l2)["items"]), raw_l2

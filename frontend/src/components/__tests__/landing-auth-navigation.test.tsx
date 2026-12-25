@@ -102,7 +102,7 @@ describe("AXO Landing — Auth & Navigation Streamlining", () => {
     }
     resetAuthReconcileForTests();
     clearIntendedDestination();
-    useAuthStore.setState({ user: null, resolved: false, error: null, authGate: null });
+    useAuthStore.setState({ user: null, resolved: false, error: null });
     useAppStore.getState().reset();
     syncStoresForSSR();
   });
@@ -285,11 +285,7 @@ describe("AXO Landing — Auth & Navigation Streamlining", () => {
     ).toBe(true);
     expect(useAppStore.getState().pendingOpenShareDialog).toBe(true);
 
-    // 4. App shell no longer renders LazyAuthGate popup modal
-    const appSrc = fs.readFileSync(path.resolve(__dirname, "../../App.tsx"), "utf8");
-    expect(appSrc).not.toContain("<LazyAuthGate");
-
-    // 5. ?returnTo Open Redirect rejection vs safe internal path via syncLocationRoute
+    // 4. ?returnTo Open Redirect rejection vs safe internal path via syncLocationRoute
     clearIntendedDestination();
     useAppStore.getState().syncLocationRoute("/login", "", "?returnTo=https://evil.example/steal");
     expect(peekIntendedDestination()).toBeNull();

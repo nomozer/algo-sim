@@ -56,7 +56,7 @@ def _fake_infer_result(
 
 
 def _write_temp_v10r_spec(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Write test-scoped V10R model_spec.json under tmp_path without modifying host C:\\tmp\\axo-slm."""
+    """Write test-scoped V10R model_spec.json under tmp_path without touching the machine's own Model 1 folder."""
     monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(tmp_path))
     mdir = tmp_path / "models" / LSR.V10R_EXPERIMENTAL_MODEL_KEY
     mdir.mkdir(parents=True, exist_ok=True)

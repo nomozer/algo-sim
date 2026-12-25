@@ -8,7 +8,7 @@
     evaluate   policy-guided search vs M0 on a split (first-plan expansions, tight-budget success, answer invariance)
     corrections  V1 failure attribution on a split + verified corrective groups
 
-Data (problems, experience, datasets, models) lives under --out (default %LOCALAPPDATA%/axo-slm/model2-policy);
+Data (problems, experience, datasets, models) lives under --out (default <storage_root>/training/model2);
 only manifests / reports are written into the run directory.  Re-running any step is deterministic.
 """
 from __future__ import annotations
@@ -38,8 +38,9 @@ from app.simulation.construction.operators import GoalSpec  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
 from app.simulation.construction.state import PendingConstruction, build_initial_frame  # noqa: E402
 from app.simulation.geometry import exact as E  # noqa: E402
+from scripts.eval_tools.output_paths import model2_training_dir  # noqa: E402
 
-DEFAULT_OUT = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "axo-slm" / "model2-policy"
+DEFAULT_OUT = model2_training_dir()
 PROBLEM_SCHEMA = "construction-policy-problem/1"
 DATASET_SCHEMA = "construction-policy-dataset/1"
 LABEL_BUDGET = SearchBudget(max_depth=8, max_expanded_states=120, max_graph_nodes=96, max_candidate_operators=900, max_wall_clock_ms=1e9, max_memory_mb=512.0, max_plans=6)
@@ -1093,10 +1094,10 @@ def cmd_report(args: argparse.Namespace) -> None:
     def w(name: str, obj: Any) -> None:
         txt = json.dumps(obj, indent=1, ensure_ascii=False)
         for raw in (str(out.resolve()), str(out)):  # never publish the local user path
-            txt = txt.replace(json.dumps(raw)[1:-1], "%LOCALAPPDATA%/axo-slm/model2-policy")
+            txt = txt.replace(json.dumps(raw)[1:-1], "<storage_root>/training/model2")
         (run / name).write_text(txt + "\n", encoding="utf-8")
 
-    common = {"measurement_class": "INTERNAL_PROSPECTIVE", "external_ai_calls": 0, "allow_live_ai": "0", "generator": "backend/scripts/construction_policy_pipeline.py", "data_root": "%LOCALAPPDATA%/axo-slm/model2-policy (outside git)"}
+    common = {"measurement_class": "INTERNAL_PROSPECTIVE", "external_ai_calls": 0, "allow_live_ai": "0", "generator": "backend/scripts/construction_policy_pipeline.py", "data_root": "<storage_root>/training/model2 (outside git)"}
     stats = {n: build_dataset_stats(out, n) for n in ("train_v1", "dev_v1", "test_labels")}
     w("VERIFIED_TRAINING_DATASET_MANIFEST.json", {**common, "schema_version": "verified-training-dataset-manifest/1", "problems_manifest": j(out / "problems" / "MANIFEST.json"), "label_budget": LABEL_BUDGET.to_dict(), "label_rule": "PREFERRED_VERIFIED iff child is an ancestor of an L0–L4 kernel-verified solution state in the (union) bounded search tree; cost_to_go = bounded-search distance, not a proven optimum", "datasets": stats, "merged": {n: {"sha256": sha(out / "datasets" / f"{n}.json")} for n in ("train_v2", "train_v2_datactl")}})
     w("DATASET_LEAKAGE_AND_QUALITY_AUDIT.json", {**common, **j(ev / "leakage_audit.json"), "shared_state_signature_note": "PlannerSearchState.canonical_state_signature hashes affine chart coordinates only; the engine charts every tetrahedron/prism in the same affine frame and puts the shape in the Gram metric, so different families can share signatures without sharing a problem. Features are metric-blind as well.", "quality": {n: {k: s[k] for k in ("independent_problems", "structural_fingerprints", "states", "rankable_states", "candidate_actions", "label_counts", "taxonomy_problem_counts")} for n, s in stats.items()}})
@@ -1120,7 +1121,7 @@ def cmd_report(args: argparse.Namespace) -> None:
     exposed = {a: {k: v["summary"] for k, v in j(ev / f"exposed_{a}.json")["suites"].items()} for a in ("m0", "v1", "v2") if (ev / f"exposed_{a}.json").exists()}
     w("ERROR_DRIVEN_LEARNING_COMPARISON.json", {**common, "question": "Does training on verified corrections of V1's own dev failures improve unseen-family search over V1 and M0?", "dev_in_sample_for_v2": True, "test_split": "frozen prospective, triangle-based families never trained on", "guided_search": {s: {a: summ[s][a] for a in ("m0", "v1", "v2", "v2_datactl") if a in summ[s]} for s in summ}, "isolated": j(ev / "isolated.json"), "catastrophic_forgetting_check": {"exposed_suites": exposed, "train_family_note": "exposed /1, /2, prospective_s2 pass counts are the regression set"}})
     w("DYNAMIC_MULTISTEP_PLANNING_BENCHMARK.json", {**common, "tasks": {"A_next_action_isolated": "isolated.json top1/top2 on labelled states", "C_invalid_action": "invalid_ranked_first (isolated) + kernel rejection (search)", "D_multistep_completion": "first_plan_solved / full_budget_solved", "E_recovery_from_wrong_actions": "arm v2_negated (negated V2 weights) with deterministic fallback", "F_unseen_families": "test split", "G_auxiliary_efficiency": "aux_mean / plan_steps_mean", "H_search_budget": "first_plan_expansions + tight_budget_solved", "I_fallback": "full_budget_deterministic_fallbacks + raw_policy counts"}, "arms_not_run_in_search": {"M5_feature_ranker": "NOT_APPLICABLE — interface ranks finished plans / presentation steps (model2_advisor.PedagogicalFeatureRankerAdvisor); no search-time candidate interface", "Needle3_cactus": "NOT_RUN_IN_SEARCH — same presentation-step interface; measured 311.6 ms warm per decision (MODEL2_FAIR_COMPARISON.json) × mean 2.5–3 decisions/plan + 1 per expansion would dominate latency", "Needle3_finetuned": "NOT_RUN — NEEDLE3_TRAINING_FEASIBILITY = UNSUPPORTED_OR_NOT_VERIFIED"}, "guided_search": summ, "exposed_suites": exposed, "beta": 0.5})
-    w("MODEL2_VERSION_REGISTRY.json", {"schema_version": "model2-version-registry/1", "promotion_status": {"v1": "SUPERSEDED_BY_V2", "v2": args.v2_status, "v2_ctg": "ABLATION_NOT_A_CANDIDATE", "v2_datactl": "ABLATION_NOT_A_CANDIDATE", "v2_negated": "TEST_FIXTURE_NEVER_A_CANDIDATE"}, "rollback": "unset AXO_MODEL2_POLICY_PATH / set AXO_MODEL2_ADVISOR_MODE=off (deterministic planner); V1 artifact retained, never overwritten", "reproduction": ["construction_policy_pipeline.py generate --seed 20261126 --per-family 40", "collect --split train|dev|test", "dataset --name train_v1 --sources train__m0 (dev_v1, test_labels likewise)", "train --dataset train_v1 --val dev_v1 --version v1", "evaluate --split dev --arm models/v1.json --beta 0.5 ; collect --split dev --arm models/v1.json --beta 0.5", "corrections --split dev --model models/v1.json --eval-tag v1_b0.5 --sources dev__m0 dev__v1 --name corrections_v1", "merge --name train_v2 --parts train_v1 corrections_v1", "train --dataset train_v2 --version v2 --parent v1 --hidden 0 --lr 0.003"], "models": reg})
+    w("MODEL2_VERSION_REGISTRY.json", {"schema_version": "model2-version-registry/1", "promotion_status": {"v1": "SUPERSEDED_BY_V2", "v2": args.v2_status, "v2_ctg": "ABLATION_NOT_A_CANDIDATE", "v2_datactl": "ABLATION_NOT_A_CANDIDATE", "v2_negated": "TEST_FIXTURE_NEVER_A_CANDIDATE"}, "rollback": "unset MODEL2_POLICY_PATH / set MODEL2_ADVISOR_MODE=off (deterministic planner); V1 artifact retained, never overwritten", "reproduction": ["construction_policy_pipeline.py generate --seed 20261126 --per-family 40", "collect --split train|dev|test", "dataset --name train_v1 --sources train__m0 (dev_v1, test_labels likewise)", "train --dataset train_v1 --val dev_v1 --version v1", "evaluate --split dev --arm models/v1.json --beta 0.5 ; collect --split dev --arm models/v1.json --beta 0.5", "corrections --split dev --model models/v1.json --eval-tag v1_b0.5 --sources dev__m0 dev__v1 --name corrections_v1", "merge --name train_v2 --parts train_v1 corrections_v1", "train --dataset train_v2 --version v2 --parent v1 --hidden 0 --lr 0.003"], "models": reg})
     print("wrote reports to", run)
 
 

@@ -74,7 +74,7 @@ const openTab = async (name) => {
   const p = await ctx.newPage();
   p.on('pageerror', (e) => pageErrors.push(`${name}: ${e.message}`));
   await p.route('**/api/analyze', (r) => r.continue({ headers: { ...r.request().headers(), 'x-test-tab': name } }));
-  await p.goto(`${url}/`);
+  await p.goto(`${url}/app`);
   await p.waitForFunction(() => !!window.__ALGO_SIM_STORE__);
   return p;
 };
@@ -116,7 +116,7 @@ const plain = (s) => s.replace(/\s+/g, ' ').trim();
 
 /** Real composer send; resolves when the tab shows the new attempt. */
 const send = async (p, f) => {
-  if (!(await p.locator('#home-problem-input').count())) { await p.goto(`${url}/`); }
+  if (!(await p.locator('#home-problem-input').count())) { await p.goto(`${url}/app`); }
   await p.waitForSelector('#home-problem-input');
   const before = await p.evaluate(() => window.__ALGO_SIM_STORE__.getState().activeHistoryId);
   await p.locator('#home-problem-input').fill(f.problem_text);
@@ -236,7 +236,8 @@ await check('5. A and B navigate and reopen different records, Back/Forward per 
   }
   await assertOwn(A, ra); await assertOwn(B, rb);
   await A.goto(`${url}/library`); await A.goBack();
-  await A.waitForFunction((x) => window.__ALGO_SIM_STORE__.getState().activeHistoryId === x, ra, { timeout: 15000 });
+  // goBack() can resolve before the page has run its scripts: the store may not exist yet.
+  await A.waitForFunction((x) => window.__ALGO_SIM_STORE__?.getState().activeHistoryId === x, ra, { timeout: 15000 });
   await A.waitForSelector('#dock-steps-ul [data-step]'); await idle(A);
   await assertOwn(A, ra); await assertOwn(B, rb);
   return { ra, rb };

@@ -43,24 +43,24 @@ def test_unified_manifest_contains_all_22_fields() -> None:
         assert REQUIRED_22_FIELDS <= set(entry.keys())
 
 
-def test_base_hf_local_dir_detection_and_missing_trainer_state_honesty(tmp_path: Path) -> None:
-    """Phase C regression: detect `base_hf/Qwen3-0.6B` accurately while keeping absent `v9_trainer_state.pt` MISSING."""
-    empty_cache = tmp_path / "empty_cache"
-    empty_cache.mkdir()
-    inv_missing = MMA.collect_inventory(cache_dir=empty_cache, verify_hashes=False)
-    assert inv_missing["model1"]["training_artifacts"]["base_hf_local_dir"] == {
-        "path": str(empty_cache / "base_hf" / "Qwen3-0.6B"),
-        "status": "MISSING",
-    }
+def test_inventory_reads_training_material_from_the_storage_root(monkeypatch, tmp_path: Path) -> None:
+    """Serving files live in `models/model1`, training files in `training/`; what is absent is reported MISSING."""
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path))
+    monkeypatch.delenv("LOCAL_SLM_CACHE_DIR", raising=False)
+    training, hf_dir = tmp_path / "training", tmp_path / "training" / "model1" / "base_hf" / "Qwen3-0.6B"
+    inv_missing = MMA.collect_inventory(verify_hashes=False)
+    assert inv_missing["model1"]["training_artifacts"]["base_hf_local_dir"] == {"path": str(hf_dir), "status": "MISSING"}
     assert inv_missing["model1"]["training_artifacts"]["v9_trainer_state"]["status"] == "MISSING"
 
-    present_cache = tmp_path / "present_cache"
-    hf_dir = present_cache / "base_hf" / "Qwen3-0.6B"
     hf_dir.mkdir(parents=True)
     (hf_dir / "config.json").write_text('{"model_type": "qwen3"}\n', encoding="utf-8")
-    inv_present = MMA.collect_inventory(cache_dir=present_cache, verify_hashes=False)
-    assert inv_present["model1"]["training_artifacts"]["base_hf_local_dir"] == {
-        "path": str(hf_dir),
-        "status": "PRESENT",
-    }
+    (training / "model1" / "datasets_v9").mkdir()
+    (training / "model1" / "datasets_v9" / "train_v9.jsonl").write_text("{}\n", encoding="utf-8")
+    (training / "model2" / "models").mkdir(parents=True)
+    (training / "model2" / "models" / "v1.json").write_text('{"model_version": "v1"}', encoding="utf-8")
+    inv_present = MMA.collect_inventory(verify_hashes=False)
+    assert inv_present["model1"]["cache_dir"] == str(tmp_path / "models" / "model1")
+    assert inv_present["model1"]["training_artifacts"]["base_hf_local_dir"] == {"path": str(hf_dir), "status": "PRESENT"}
+    assert inv_present["model1"]["training_artifacts"]["v9_train_jsonl"]["status"] == "PRESENT"
     assert inv_present["model1"]["training_artifacts"]["v9_trainer_state"]["status"] == "MISSING"
+    assert set(inv_present["model2"]["models_v1_to_v4"]) == {"v1"}

@@ -20,11 +20,8 @@ import {
   nextGeometryStep,
   objectsAt,
   prevGeometryStep,
-  quantityChoices,
   solutionAt,
 } from "./scene3d-model";
-import { Scene3DPlayer } from "./scene3d-playback";
-import { Scene3DExplorer } from "./Scene3DExplorer";
 import { Scene3DWorkspace } from "./scene3d-view";
 
 const FIXTURES = fileURLToPath(new URL(
@@ -109,20 +106,6 @@ describe("tua tiến/lùi và dừng ở bước hình học cuối", () => {
     }
     expect(prevGeometryStep(s, k)).toBe(k);
   });
-
-  it.each(FAMILIES)("%s: thanh bước của trình phát đếm bước DỰNG, không đếm bước tính", (f) => {
-    const s = canh(f);
-    const html = renderToString(<Scene3DPlayer scene={s} />);
-    const max = Number(/type="range"[^>]*max="(\d+)"/.exec(html)?.[1]
-      ?? /max="(\d+)"[^>]*type="range"/.exec(html)?.[1]);
-    expect(max).toBe(buocDungDocLap(s) - 1);
-  });
-
-  it.each(FAMILIES)("%s: dòng Bước ở đáy xưởng nói số bước DỰNG", (f) => {
-    const s = canh(f);
-    const html = renderToString(<Scene3DExplorer scene={s} />);
-    expect(html).toContain(`Bước 1/${buocDungDocLap(s)}`);
-  });
 });
 
 describe("lớp lời giải giữ công thức và nguồn", () => {
@@ -150,16 +133,6 @@ describe("lớp lời giải giữ công thức và nguồn", () => {
   it("lời giải ĐỒNG BỘ với bước dựng: bước đầu chưa có kết quả", () => {
     const s = canh("triangular_pyramid");
     expect(solutionAt(s, geometryAnchor(s, 0)).results).toEqual([]);
-  });
-
-  it("không còn bảng lời giải dưới thanh bước — đáp số MỘT mục ở «Đại lượng», công thức ở ô soi", () => {
-    // W18 §16.6 thu gọn lời giải; W05 gỡ hẳn thẻ ấy: nó lặp tập `quantityChoices` mà bảng «Đại lượng» liệt kê.
-    const s = canh("triangular_pyramid");
-    const html = renderToString(<Scene3DPlayer scene={s} initialStep={s.events.length - 1} />);
-    expect(html).not.toContain("V = 1/3 × S(ABC) × SA = 10");
-    expect(html).not.toContain("Các bước tính");
-    const q = quantityChoices(s, geometryAnchor(s, s.events.length - 1));
-    expect([...q.results, ...q.steps, ...q.givens].filter((id) => id === "the_tich_khoi_chop")).toHaveLength(1);
   });
 
   it("khung 3D không còn dải số đo nổi trên hình", () => {

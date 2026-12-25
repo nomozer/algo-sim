@@ -28,7 +28,7 @@ def gate(monkeypatch):
 def planner_calls(monkeypatch):
     # counts calls by patching the route implementations IN THIS PROCESS ⇒ inline execution (the process pool is
     # covered by test_construction_worker_pool.py)
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")
     calls = []
     real = R._plan_impl, R._analyze_text_impl
 
@@ -44,9 +44,9 @@ def _plan_body():
 @pytest.mark.parametrize("value", [None, "off", "OFF ", "bogus"])
 def test_routes_are_404_by_default_before_reading_the_body(monkeypatch, gate, planner_calls, value):
     if value is None:
-        monkeypatch.delenv("AXO_CONSTRUCTION_ROUTES", raising=False)
+        monkeypatch.delenv("CONSTRUCTION_ROUTES", raising=False)
     else:
-        monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", value)
+        monkeypatch.setenv("CONSTRUCTION_ROUTES", value)
     c = TestClient(app)
     for path in ROUTES:
         r = c.post(path, content=b"{not json at all", headers={"content-type": "application/json"})
@@ -55,7 +55,7 @@ def test_routes_are_404_by_default_before_reading_the_body(monkeypatch, gate, pl
 
 
 def test_authenticated_mode_refuses_guests_and_serves_accounts(monkeypatch, gate, planner_calls):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "authenticated")
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "authenticated")
     guest = TestClient(app)
     r = guest.post(ROUTES[1], json={"problem_text": TEXT})
     assert r.status_code == 401 and r.json()["reason_code"] == "AUTHENTICATION_REQUIRED" and planner_calls == []
@@ -72,13 +72,13 @@ def test_authenticated_mode_refuses_guests_and_serves_accounts(monkeypatch, gate
     (("{\"problem_text\": \"x\", \"pad\": " + "[" * 40 + "]" * 40 + "}").encode(), 422),
 ], ids=["oversized_body", "not_an_object", "too_deep"])
 def test_input_limits_refuse_before_any_work(monkeypatch, gate, planner_calls, body, code):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")
     r = TestClient(app).post(ROUTES[0], content=body, headers={"content-type": "application/json"})
     assert r.status_code == code and planner_calls == [] and gate.snapshot()["accepted"] == 0
 
 
 def test_fact_count_text_length_and_plan_count_are_bounded(monkeypatch, gate, planner_calls):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")
     c = TestClient(app)
     body = _plan_body()
     too_many = {**body, "raw_facts_payload": {**body["raw_facts_payload"], "facts": [{}] * (R.MAX_FACTS + 1)}}
@@ -89,8 +89,8 @@ def test_fact_count_text_length_and_plan_count_are_bounded(monkeypatch, gate, pl
 
 
 def test_client_cannot_escalate_the_model2_advisor(monkeypatch, gate):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")
-    monkeypatch.delenv("AXO_MODEL2_ADVISOR_MODE", raising=False)
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")
+    monkeypatch.delenv("MODEL2_ADVISOR_MODE", raising=False)
     assert M2.resolve_model2_advisor_mode(None) == "trained_policy"
     # Default server mode (trained_policy): client may pick off/feature_ranker/trained_policy, never needle3 or local_llm.
     assert M2.effective_advisor_mode("needle3") == "trained_policy"
@@ -99,7 +99,7 @@ def test_client_cannot_escalate_the_model2_advisor(monkeypatch, gate):
     assert M2.effective_advisor_mode("feature_ranker") == "feature_ranker"
 
     # Explicit server rollback (`off`): a client cannot escalate to needle3, local_llm, or trained_policy.
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "off")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "off")
     made = []
     real = M2.create_model2_advisor
     monkeypatch.setattr(R, "create_model2_advisor", lambda mode=None, **k: (made.append(mode), real("off"))[1])
@@ -109,12 +109,12 @@ def test_client_cannot_escalate_the_model2_advisor(monkeypatch, gate):
         assert r.status_code == 200, r.text
     assert all(m in ("off", "feature_ranker") for m in made), made  # Needle 3 / local LLM never started
     assert M2.effective_advisor_mode("feature_ranker") == "feature_ranker"  # deterministic: always allowed
-    monkeypatch.setenv("AXO_MODEL2_ADVISOR_MODE", "needle3")
+    monkeypatch.setenv("MODEL2_ADVISOR_MODE", "needle3")
     assert M2.effective_advisor_mode("needle3") == "needle3" and M2.effective_advisor_mode("local_llm") == "needle3"
 
 
 def test_full_capacity_is_503_without_running_the_planner_and_light_routes_still_answer(monkeypatch, gate, planner_calls):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")
     c = TestClient(app)
     held = gate.try_acquire()
     r = c.post(ROUTES[1], json={"problem_text": TEXT})
@@ -129,8 +129,8 @@ def test_full_capacity_is_503_without_running_the_planner_and_light_routes_still
 
 
 def test_a_failing_search_returns_its_slot(monkeypatch, gate):
-    monkeypatch.setenv("AXO_CONSTRUCTION_ROUTES", "open")
-    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")  # in-process fault injection
+    monkeypatch.setenv("CONSTRUCTION_ROUTES", "open")
+    monkeypatch.setenv("CONSTRUCTION_EXECUTION", "inline")  # in-process fault injection
 
     def boom(req):
         raise RuntimeError("kernel exception")

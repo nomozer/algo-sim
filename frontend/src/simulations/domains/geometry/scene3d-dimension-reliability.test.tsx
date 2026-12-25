@@ -234,8 +234,9 @@ describe("AXO Master Frontend §3–§4: Universal Given-Dimension Reliability &
     for (const q of cauVolScene.objects.filter((o) => o.type === "quantity")) {
       expect(classifyQuantityProvenance(q)).toBe("CERTIFIED_DERIVED");
     }
+    // Only IA = 3, which the problem states, is a given; R and V never appear.
     for (const st of cauVolPlan.steps) {
-      expect(annotationsAt(cauVolScene, st.anchor, DEFAULT_ANNOTATION_VIEW, null)).toEqual([]);
+      expect(annotationsAt(cauVolScene, st.anchor, DEFAULT_ANNOTATION_VIEW, null).map((a) => a.text)).toEqual(["IA = 3"]);
     }
   });
 
@@ -583,7 +584,8 @@ describe("AXO Master Frontend §3–§4: Universal Given-Dimension Reliability &
     ).toEqual(["AA′ = 5", "AB = 6"]);
 
     // Pure geometry problem with ZERO given dimensions -> no #dock-given-params clutter, empty annotations
-    const pureGeoSample = GEOMETRY_SAMPLES.find((s) => s.id === "thiet-dien-chop")!;
+    // (the statement gives coordinates only; `thiet-dien-chop` states AB = 2 and SA = 4, so it cannot stand for this case)
+    const pureGeoSample = GEOMETRY_SAMPLES.find((s) => s.id === "oxyz-giao-diem-duong-mat")!;
     const pureGeoScene = (pureGeoSample.envelope as unknown as { scene3d: Scene3D }).scene3d;
     const pureHtml = renderToString(
       <AxoWorkspaceV62 scene={pureGeoScene} de={pureGeoSample.problemText} tieuDe="Thiết diện hình chóp" />,

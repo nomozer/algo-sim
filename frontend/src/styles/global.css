@@ -2945,13 +2945,6 @@ html {
   gap: var(--sp-sm);
 }
 
-/* M9-UX4: Lịch sử dùng CHUNG SessionCard với Home — `.history-row*` đã gỡ. */
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-xs);
-}
-
 /* Hàng mẫu trong panel: tranh nhỏ + tiêu đề 2 dòng (trước đây tiêu đề dài xuống
    3 dòng làm mỗi hàng cao ngoằng, 12 mẫu đẩy panel dài vô tận). */
 .page {
@@ -4417,12 +4410,6 @@ html {
 }
 
 /* ── Cửa đăng nhập/đăng ký ───────────────────────────────────────────────── */
-.auth-overlay {
-  position: fixed; inset: 0; z-index: 60;
-  display: flex; align-items: center; justify-content: center;
-  padding: var(--sp-lg);
-  background: rgba(0, 0, 0, 0.32);
-}
 .auth-card {
   width: 100%; max-width: 400px;
   background: var(--surface); border: 1px solid var(--hairline);
@@ -4431,11 +4418,6 @@ html {
 }
 .auth-head { display: flex; align-items: center; justify-content: space-between; }
 .auth-title { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.3px; }
-.auth-close {
-  width: 30px; height: 30px; border: 0; background: none; cursor: pointer;
-  font-size: 20px; line-height: 1; color: var(--ink-quiet); border-radius: var(--rounded-sm);
-}
-.auth-close:hover { background: var(--canvas-soft); color: var(--ink); }
 .auth-form { display: grid; gap: var(--sp-sm); margin-top: var(--sp-md); }
 .auth-field { display: grid; gap: 4px; font-size: 13px; color: var(--ink-secondary); }
 .auth-field input {
@@ -4444,22 +4426,6 @@ html {
   background: var(--surface); color: var(--ink);
 }
 .auth-field input:focus-visible { outline: 2px solid var(--primary); outline-offset: -1px; }
-.auth-hint { color: var(--ink-quiet); font-size: 12px; }
-.auth-roles {
-  border: 0; margin: 0; padding: 0; display: flex; gap: var(--sp-md);
-  align-items: center; flex-wrap: wrap;
-}
-.auth-roles legend { font-size: 13px; color: var(--ink-secondary); padding: 0 0 4px; }
-.auth-role { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
-.auth-error { margin: 0; color: var(--accent-orange-deep); font-size: 13px; }
-.auth-submit { width: 100%; justify-content: center; }
-.auth-swap {
-  margin: var(--sp-md) 0 0; font-size: 13px; color: var(--ink-muted); text-align: center;
-}
-.link-button {
-  border: 0; background: none; padding: 0; cursor: pointer;
-  color: var(--primary); font-size: inherit; text-decoration: underline;
-}
 
 /* ── Trang lớp học / bài thực hành ───────────────────────────────────────── */
 .page-stack { display: grid; gap: var(--sp-lg); }
@@ -4627,9 +4593,7 @@ html {
      chiếm phần lớn tầm nhìn; `min()` giữ nó không tràn ở màn thấp. */
   position: relative;
   width: 100%;
-  /* W4: `--geo3d-cao-khung` do trình phát đo (`caoKhungKhaDung`) — phần cửa sổ dưới đỉnh canvas trừ thanh điều
-     khiển, để thanh nằm sát đáy vùng nhìn. Giá trị `min()` chỉ là dự phòng trước lần đo đầu (SSR, test). */
-  height: var(--geo3d-cao-khung, min(62vh, 660px));
+  height: min(62vh, 660px);
   min-height: 320px;
   border: 1px solid var(--hairline);
   border-radius: var(--rounded-lg);
@@ -4893,344 +4857,13 @@ html {
   color: var(--ink-quiet);
 }
 
-/* ── XƯỞNG: khung 3D là màn hình, chữ gọi ra khi cần ──────────────────── */
-.geo3d-xuong {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-sm);
-}
-
-.geo3d-thanh {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-sm);
-}
-
 /* W05 · hàng trên: tên bài là tiêu đề trang (một dòng, cắt bằng dấu ba chấm — đủ chữ ở `title`), nút quay lại và
    các nút nhóm cùng kiểu nút tiện ích của DESIGN.md (bo 8 px, viền hairline, một màu nhấn khi đang mở). */
-/* `min-width: 4rem`, không 0 (classroom-band-fit): trên hàng một dòng, nút nhóm + dải lớp từng ép tên bài về 0 px. */
-.geo3d-ten-bai {
-  flex: 1 1 12rem;
-  min-width: 4rem;
-  margin: 0;
-  overflow: hidden;
-  color: var(--ink);
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.geo3d-thanh-nut {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-xs);
-}
-
-.geo3d-quay-lai,
-.geo3d-menu-nut {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px var(--sp-sm);
-  border: 1px solid var(--hairline);
-  border-radius: var(--rounded-md);
-  background: var(--canvas);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-/* Nút quay lại giữ trọn chữ một dòng: co nó lại thì «Bài thực hành» xuống ba dòng, hàng trên cao 77 px. */
-.geo3d-quay-lai {
-  flex: none;
-  white-space: nowrap;
-}
-
-.geo3d-quay-lai:hover,
-.geo3d-menu-nut:hover {
-  border-color: var(--ink-faint);
-}
-
-.geo3d-quay-lai:focus-visible,
-.geo3d-menu-nut:focus-visible,
-.geo3d-menu-muc:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.geo3d-menu-nut.la-mo {
-  border-color: var(--primary);
-  background: var(--accent-sky-tint);
-  color: var(--secondary);
-}
-
-/* Menu nhóm: hộp nổi dưới nút, trên canvas và trên bảng nổi (z 3) — không đẩy bố cục, không bị cắt. */
-.geo3d-menu {
-  position: relative;
-}
-
-.geo3d-menu-hop {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 20;
-  display: grid;
-  min-width: 13rem;
-  max-width: min(18rem, calc(100vw - 2 * var(--sp-md)));
-  padding: var(--sp-xxs);
-  border: 1px solid var(--hairline);
-  border-radius: var(--rounded-md);
-  background: var(--canvas);
-  box-shadow: var(--shadow-elevated);
-}
-
-.geo3d-menu-muc {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-xs);
-  min-height: 36px;
-  padding: 6px var(--sp-sm);
-  border: 0;
-  border-radius: var(--rounded-sm);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.875rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.geo3d-menu-muc:hover {
-  background: var(--canvas-soft);
-}
-
-.geo3d-menu-dau {
-  display: inline-flex;
-  width: 14px;
-  color: var(--primary);
-}
-
-.geo3d-chu-giai-hop {
-  display: grid;
-  gap: var(--sp-xxs);
-  margin-top: var(--sp-xxs);
-  padding: var(--sp-xs) var(--sp-sm);
-  border-top: 1px solid var(--hairline);
-}
-
-.geo3d-chu-giai-ten {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-/* Trên màn cảm ứng (hoặc khổ hẹp): vùng chạm 44 px (UI UX Pro Max · touch-target). */
-@media (pointer: coarse), (max-width: 48rem) {
-  .geo3d-quay-lai,
-  .geo3d-menu-nut,
-  .geo3d-menu-muc {
-    min-height: 44px;
-  }
-}
 
 /* SÂN KHẤU — mọi lớp phủ neo vào đây, nên chúng phủ LÊN hình chứ không đẩy
    hình co lại. Đó là khác biệt giữa một xưởng và một trang có sidebar. */
 .geo3d-san {
   position: relative;
-}
-
-.geo3d-noi {
-  position: absolute;
-  top: var(--sp-sm);
-  left: var(--sp-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-xs);
-}
-
-.geo3d-noi-nut {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px var(--sp-sm);
-  border: 1px solid var(--hairline);
-  border-radius: var(--rounded-md);
-  /* Nền gần đặc, không phải kính mờ: chữ phải đọc được trên bất kỳ chỗ nào
-     của hình, và `backdrop-filter` chỉ để trang trí thì không đáng cái giá. */
-  background: color-mix(in srgb, var(--canvas) 92%, transparent);
-  color: var(--ink);
-  font-size: 0.875rem;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-}
-
-.geo3d-noi-nut:hover:not(:disabled) {
-  border-color: var(--ink-faint);
-}
-
-.geo3d-noi-nut:disabled {
-  color: var(--ink-quiet);
-  cursor: not-allowed;
-}
-
-/* Ô SOI — chỉ có mặt khi đang chọn một vật. W4: một `BangNoi` như mọi bảng thông tin (khung, nổi, kéo, kẹp ở
-   `.geo3d-bang-noi`); ở đây chỉ còn bề rộng và thân. */
-.geo3d-bang-noi.geo3d-soi {
-  width: min(19rem, calc(100% - 2 * var(--sp-md)));
-}
-
-.geo3d-soi-than {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-sm);
-  padding: var(--sp-sm) var(--sp-md) var(--sp-md);
-}
-
-/* Tên vật là tiêu đề bảng — nhấn hơn tiêu đề bảng thường một bậc, vẫn cùng chiều cao đầu bảng. */
-.geo3d-bang-noi-tieu.geo3d-soi-ten {
-  color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.25;
-  overflow-wrap: break-word;
-}
-
-.geo3d-soi-vai,
-.geo3d-soi-thuoc {
-  margin: 2px 0 0;
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-  line-height: 1.4;
-  overflow-wrap: break-word;
-}
-
-.geo3d-soi-thuoc {
-  margin: 0;
-}
-
-.geo3d-soi-cong-thuc,
-.geo3d-phan-tich-cong-thuc {
-  margin: 0;
-  padding: var(--sp-xs) var(--sp-sm);
-  border-radius: var(--rounded-sm);
-  background: var(--canvas-soft);
-  color: var(--ink);
-  font-family: var(--font-family);
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-.geo3d-soi-dong {
-  flex: 0 0 auto;
-  display: inline-flex;
-  padding: 2px;
-  border: 0;
-  border-radius: var(--rounded-sm);
-  background: none;
-  color: var(--ink-muted);
-  cursor: pointer;
-}
-
-.geo3d-soi-dong:hover {
-  color: var(--ink);
-}
-
-.geo3d-soi-nut {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-xs);
-}
-
-/* THIẾT DIỆN — cùng lưới với khối chi tiết kỹ thuật, nhưng KHÔNG phải nó:
-   khối này hiện cho MỌI học sinh (số đỉnh, chu trình, cắt khối nào), còn
-   `.geo3d-soi-ky-thuat` chỉ mở khi bật «Chi tiết». Gộp hai khối là hoặc giấu
-   đáp án của bài đi, hoặc đổ tên hàm ra trước mặt học sinh lớp 11. */
-.geo3d-soi-thiet-dien,
-.geo3d-soi-nguon {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 2px var(--sp-sm);
-  margin: 0;
-  padding-top: var(--sp-sm);
-  border-top: 1px solid var(--hairline);
-  font-size: 0.8125rem;
-}
-
-.geo3d-soi-thiet-dien dt,
-.geo3d-soi-nguon dt {
-  color: var(--ink-muted);
-}
-
-/* W18 §16.6: nguồn số của đại lượng đang chọn — cũng là nội dung bài, không phải chú thích máy. */
-.geo3d-soi-thiet-dien dd,
-.geo3d-soi-nguon dd {
-  margin: 0;
-  min-width: 0;
-  /* Đậm hơn `--ink-secondary` của khối kỹ thuật: đây là ĐÁP ÁN của bài, không
-     phải chú thích bên lề. */
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.geo3d-soi-ky-thuat {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 2px var(--sp-sm);
-  margin: 0;
-  padding-top: var(--sp-sm);
-  border-top: 1px solid var(--hairline);
-  font-size: 0.8125rem;
-}
-
-.geo3d-soi-ky-thuat dt {
-  color: var(--ink-muted);
-}
-
-.geo3d-soi-ky-thuat dd {
-  margin: 0;
-  min-width: 0;
-  color: var(--ink-secondary);
-  overflow-wrap: anywhere;
-}
-
-/* BẢNG THÔNG TIN Xem đề / Thành phần / Đại lượng — W4: mỗi bảng một `BangNoi` (khung, nổi, kéo, kẹp, thứ tự lớp ở
-   `.geo3d-bang-noi`); thay một ngăn phủ mép phải toàn chiều cao. Ở đây chỉ còn bề rộng và thân. */
-.geo3d-bang-noi.geo3d-ngan {
-  width: min(20rem, calc(100% - 2 * var(--sp-md)));
-}
-
-.geo3d-ngan-than {
-  padding: var(--sp-sm) var(--sp-md) var(--sp-md);
-}
-
-.geo3d-de {
-  margin: 0;
-  color: var(--ink-secondary);
-  line-height: 1.6;
-}
-
-/* W4: «Bước n/N» ở thanh điều khiển (dòng đáy xưởng đã gỡ) — số không nhảy bề rộng khi đổi bước. */
-.geo3d-buoc-so {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* W4: mô tả đầy đủ của bước đang xem, ngay dưới mục của nó trong bảng «Các bước dựng». */
-.geo3d-cac-buoc-mo-ta {
-  margin: var(--sp-xs) 0 0;
-  padding-left: var(--sp-sm);
-  color: var(--ink-secondary);
-  font-size: 0.875rem;
-  line-height: 1.5;
 }
 
 /* W4: «Vì sao» của bước đang xem — quan hệ backend đã kiểm chính xác, tách khỏi lời kể. */
@@ -5257,42 +4890,7 @@ html {
 
 @media (max-width: 48rem) {
   .geo3d-canvas {
-    height: var(--geo3d-cao-khung, min(52vh, 420px));
-  }
-
-  /* W05: bốn nút nhóm thành lưới 2 × 2 trọn bề rộng (không còn một nút lẻ trên dòng riêng), và hộp menu neo vào CẢ
-     hàng nút thay vì vào nút của nó — nút ở cột trái từng đẩy hộp `right: 0` ra ngoài mép trái (đo W05, 390 px). */
-  .geo3d-thanh-nut {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-  }
-
-  .geo3d-menu {
-    position: static;
-  }
-
-  .geo3d-thanh-nut > button,
-  .geo3d-menu-nut {
-    justify-content: center;
-    width: 100%;
-  }
-
-  .geo3d-menu-hop {
-    left: 0;
-    right: 0;
-    max-width: none;
-  }
-
-  /* Khổ hẹp: ô soi và MỌI bảng thông tin CHẢY DƯỚI sân khấu (`.geo3d-bang-noi` tĩnh, khối «Các bước dựng» dưới).
-     Nổi góc phải thì nó che gần hết hình; neo đáy sân khấu (bản trước) thì nó che đúng dòng đáp số đang chọn và nút
-     "Xem lại" — sân khấu chứa cả số đo lẫn điều khiển (ảnh w10, 390×844). W4: ngăn cũng thôi phủ lên hình. */
-  .geo3d-bang-noi.geo3d-soi,
-  .geo3d-bang-noi.geo3d-ngan {
-    position: static;
-    width: auto;
-    margin-top: var(--sp-sm);
+    height: min(52vh, 420px);
   }
 
   /* Hai nút nổi vào dòng chảy PHÍA TRÊN khung: ở khổ hẹp, góc trên-trái nơi
@@ -5301,14 +4899,6 @@ html {
   .geo3d-san {
     display: flex;
     flex-direction: column;
-  }
-
-  .geo3d-noi {
-    position: static;
-    order: -1;
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin-bottom: var(--sp-sm);
   }
 }
 
@@ -5324,87 +4914,7 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* W05 · E: thẻ LỜI GIẢI dưới thanh bước (W12, `.geo3d-loi-giai`/`.geo3d-lg-*`) ĐÃ GỠ — nó lặp đúng tập đại lượng
-   của bảng «Đại lượng». Vai trò trong chuỗi nhân quả quanh vật đang chọn (W10) nay tô ở MỤC của bảng ấy: nền nhạt +
-   vạch trái cùng màu, cùng token với khung 3D (`--geo3d-vai-tro-*`) — hai kênh, không một. */
-.geo3d-dai-luong .geo3d-tree-item {
-  display: grid;
-  gap: 1px;
-  border-left: 3px solid transparent;
-  /* Dòng không bấm được là <div>, dòng bấm được là <button> (cỡ chữ UA): cùng một cỡ cho cả hai. */
-  font-size: 0.8125rem;
-}
-
-.geo3d-dai-luong-ten {
-  color: var(--ink-muted);
-  font-size: 0.8125rem;
-}
-
-.geo3d-dai-luong-so {
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.geo3d-dai-luong .geo3d-tree-item.la-chon {
-  border-left-color: var(--geo3d-vai-tro-dich);
-}
-
-.geo3d-dai-luong .geo3d-tree-item.la-so-lieu {
-  background: color-mix(in srgb, var(--geo3d-vai-tro-du-kien-so) 12%, transparent);
-  border-left-color: var(--geo3d-vai-tro-du-kien-so);
-}
-
-.geo3d-dai-luong .geo3d-tree-item.la-trung-gian {
-  background: color-mix(in srgb, var(--geo3d-vai-tro-trung-gian) 14%, transparent);
-  border-left-color: var(--geo3d-vai-tro-trung-gian);
-}
-
-.geo3d-dai-luong .geo3d-tree-item.la-boi-canh {
-  border-left-color: var(--geo3d-vai-tro-boi-canh);
-}
-
-/* Ngoài chuỗi nhân quả của vật đang chọn: lùi xuống, không biến mất (w10). */
-.geo3d-dai-luong .geo3d-tree-item.la-diu {
-  color: var(--ink-quiet);
-}
-
 /* Chú giải màu — W05: sống trong menu «Hiển thị» (`.geo3d-chu-giai-hop`), không còn khối thường trực. */
-.geo3d-chu-giai {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-xxs) var(--sp-md);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ink-muted);
-  font-size: 0.8125rem;
-}
-
-.geo3d-chu-giai-muc {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.geo3d-chu-giai-muc::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: var(--geo3d-vai-tro-boi-canh);
-}
-
-.geo3d-chu-giai-muc.la-chon::before {
-  background: var(--geo3d-vai-tro-dich);
-}
-
-.geo3d-chu-giai-muc.la-so-lieu::before {
-  background: var(--geo3d-vai-tro-du-kien-so);
-}
-
-.geo3d-chu-giai-muc.la-trung-gian::before {
-  background: var(--geo3d-vai-tro-trung-gian);
-}
 
 .geo3d-fallback {
   margin: 0;
@@ -5414,156 +4924,6 @@ html {
   background: var(--canvas-soft);
   color: var(--ink-secondary);
   line-height: 1.55;
-}
-
-/* ── Điều khiển PHÁT LẠI (Phase 5E) ───────────────────────────────────────
- *
- * Điều khiển ở đây chỉ đổi MỘT SỐ NGUYÊN: bước đang xem. Không có nút nào tạo
- * hình, và đó là khác biệt giữa hệ này với một phần mềm vẽ hình — nên bố cục
- * cũng không cần một thanh công cụ, chỉ cần một hàng nhỏ dưới khung.
- */
-.geo3d-player {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-sm);
-}
-
-.geo3d-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-sm);
-}
-
-.geo3d-btn {
-  /* regular-triangular-pyramid-w01 · D3: icon và chữ căn giữa theo trục dọc, cách nhau một khe cố định — cùng hệ
-     với nút nổi `.geo3d-noi-nut` (6 px). Trước đó icon SVG ngồi trên đường chuẩn chữ, khe tuỳ dấu cách trong JSX. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: var(--sp-xs) var(--sp-md);
-  border: 1px solid var(--hairline);
-  border-radius: var(--rounded-md);
-  background: var(--canvas);
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.geo3d-btn:disabled {
-  /* Mờ đi bằng MÀU CHỮ, không bằng `opacity`: hạ opacity kéo cả viền xuống
-     dưới ngưỡng tương phản, và W13-A11Y vừa dọn đúng lớp lỗi ấy.
-     `--ink-quiet` chứ KHÔNG `--ink-faint`: token faint dành cho NÉT VẼ (dưới
-     3:1), và guard tương phản của W13 bắt đúng chỗ này khi tôi dùng nhầm. */
-  color: var(--ink-quiet);
-  cursor: not-allowed;
-}
-
-.geo3d-scrub {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-xs);
-  flex: 1 1 12rem;
-  min-width: 8rem;
-}
-
-.geo3d-scrub-label {
-  color: var(--ink-muted);
-}
-
-.geo3d-scrub input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* ── CÂY THÀNH PHẦN (Scene3DExplorer, bảng nổi «Thành phần») ─────────────── */
-.geo3d-tree,
-.geo3d-tree ul {
-  margin: 0;
-  padding-left: var(--sp-sm);
-  list-style: none;
-}
-
-.geo3d-tree-cat {
-  margin-top: var(--sp-xs);
-}
-
-/* W4: nhóm là `<details>` thu gọn mặc định — tiêu đề nhóm là đích bấm thật (bàn phím: Enter/Space). */
-.geo3d-tree-catname {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-xs);
-  min-height: 32px;
-  padding: 0 var(--sp-xs);
-  border-radius: var(--rounded-sm);
-  color: var(--ink-muted);
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-
-.geo3d-tree-catname:hover {
-  background: var(--surface);
-}
-
-/* `display: flex` trên `<summary>` xoá dấu tam giác mặc định ⇒ tự vẽ mũi tên: nhóm đóng chỉ phải, mở chỉ xuống. */
-.geo3d-tree-catname::-webkit-details-marker {
-  display: none;
-}
-
-.geo3d-tree-catname::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform 120ms ease-out;
-}
-
-.geo3d-tree-cat[open] > .geo3d-tree-catname::before {
-  transform: rotate(45deg);
-}
-
-.geo3d-tree-dem {
-  color: var(--ink-quiet);
-  font-variant-numeric: tabular-nums;
-}
-
-.geo3d-tree-item {
-  display: flex;
-  gap: var(--sp-xs);
-  align-items: baseline;
-  width: 100%;
-  padding: 2px var(--sp-xs);
-  border: 1px solid transparent;
-  border-radius: var(--rounded-sm);
-  background: none;
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-}
-
-.geo3d-tree-item:hover {
-  background: var(--surface);
-}
-
-/* Vật ĐANG CHỌN: viền + nền, không chỉ màu chữ — cây và khung nhìn phải chỉ
-   về cùng một thứ, và một sắc chữ khác nhẹ thì mắt không nối được hai bên. */
-.geo3d-tree-item.la-chon {
-  border-color: var(--primary);
-  background: var(--accent-sky-tint);
-}
-
-.geo3d-tree-item.la-nguon {
-  border-color: var(--accent-orange);
-  background: color-mix(in srgb, var(--accent-orange) 16%, transparent);
-}
-
-/* Nhãn của vật, chiếm phần rộng của nút. */
-.geo3d-tree-nhan {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -5596,16 +4956,6 @@ html {
   align-items: stretch;
 }
 
-.app-layout.la-canh-3d > .panel-center > .geo3d-xuong {
-  width: 100%;
-  /* Trần bề rộng. Không phải con số tuỳ ý: ở 1600px khả dụng nó cho khung 3D
-     khoảng 83% bề rộng khi ô soi đóng, và khoảng 73/27 giữa hình và ô soi khi
-     mở — đúng dải mà một xưởng làm việc cần. Bỏ trần thì màn siêu rộng kéo
-     hình thành một dải ngang dẹt, và mắt phải quét chứ không nhìn. */
-  max-width: 1320px;
-  margin-inline: auto;
-}
-
 /* ── W05 · CHẾ ĐỘ TẬP TRUNG: mô phỏng lấp trang ──────────────────────────
    Vỏ không dựng `nav-bar` (57 px) khi cảnh là 3D (`App`, lớp `la-tap-trung` trên gốc), nên lưới nội dung cao
    đúng khung nhìn, lề mảnh, và xưởng nhận TRỌN bề rộng (bỏ trần 1320 px — brief W05: "lấp đầy trang"). Chiều cao
@@ -5630,10 +4980,6 @@ html {
   padding-bottom: 0;
 }
 
-.app-root.la-tap-trung .app-layout.la-canh-3d > .panel-center > .geo3d-xuong {
-  max-width: none;
-}
-
 /* ── 2 · SÂN KHẤU MỘT KHUNG ─────────────────────────────────────────────
    W4 (H-W2-3) gỡ lưới hai cột HÌNH | Ô SOI: chọn một vật dành một cột cho ô soi, khung 3D co lại và camera đổi tỉ
    lệ giữa lúc người học đang nhìn. Ô soi nay là bảng nổi như mọi bảng thông tin (`BangNoi`): nó tự tránh nút nổi
@@ -5643,120 +4989,7 @@ html {
      `68vh` chỉ tính riêng canvas, nên cảnh có ba readout dài từng đẩy cả hai
      nút phát lại xuống dưới viewport 1440×900. 58vh vẫn giữ canvas là bề mặt
      chính nhưng đóng được toàn bộ vòng tương tác trong một màn hình. */
-  .geo3d-canvas { height: var(--geo3d-cao-khung, min(58vh, 620px)); }
-}
-
-/* ── BẢNG NỔI — MỌI BẢNG THÔNG TIN (W2 · B «Các bước dựng»; W4 · ô soi, Xem đề, Thành phần, Đại lượng) ─────────
-   `scene3d-floating-panel.tsx`: desktop nổi trên vùng mô phỏng, kéo bằng tiêu đề — không chiếm cột, mở/đóng/chọn
-   không đổi cỡ canvas; thứ tự lớp do host đặt (bảng vừa dùng lên trên). Khổ hẹp (≤ 48rem): trong dòng chảy dưới hình
-   và điều khiển, thu gọn được, không kéo (không tranh thao tác với orbit), không phủ lên khung hay nút phát. Nội dung
-   cuộn bên trong (cuộn của người học ở đây, không kéo cả trang). */
-.geo3d-player {
-  position: relative;
-}
-
-.geo3d-bang-noi {
-  position: absolute;
-  top: var(--sp-md);
-  right: var(--sp-md);
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  width: min(17rem, calc(100% - 2 * var(--sp-md)));
-  max-height: min(52vh, 560px);
-  border: 1px solid var(--hairline);
-  border-radius: var(--rounded-md);
-  background: var(--canvas);
-  box-shadow: var(--shadow-elevated);
-}
-
-.geo3d-bang-noi-dau {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: var(--sp-xs) var(--sp-xs) var(--sp-xs) var(--sp-sm);
-  border-bottom: 1px solid var(--hairline);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.geo3d-bang-noi-dau:active {
-  cursor: grabbing;
-}
-
-.geo3d-bang-noi-dau:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-
-.geo3d-bang-noi-dong {
-  flex-shrink: 0;
-}
-
-.geo3d-bang-noi-tieu {
-  flex: 1;
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.geo3d-bang-noi.la-thu-gon .geo3d-bang-noi-gon svg {
-  transform: rotate(-90deg);
-}
-
-.geo3d-bang-noi-than {
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.geo3d-cac-buoc {
-  padding: var(--sp-xs);
-}
-
-.geo3d-cac-buoc-mo {
-  margin-left: auto;
-}
-
-@media (max-width: 48rem) {
-  .geo3d-bang-noi {
-    position: static;
-    width: auto;
-    max-height: 40vh;
-    box-shadow: none;
-  }
-  .geo3d-bang-noi-dau {
-    cursor: default;
-    touch-action: auto;
-  }
-  .geo3d-bang-noi-ve {
-    display: none;
-  }
-}
-
-/* W4: nút đầu bảng đủ lớn cho ngón tay (44 px) ở khổ hẹp và trên màn hình cảm ứng; trên chuột giữ gọn. */
-@media (max-width: 48rem), (pointer: coarse) {
-  .geo3d-bang-noi-dau .geo3d-soi-dong {
-    min-width: 44px;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* cây «Thành phần»: tiêu đề nhóm và mục đều là đích chạm */
-  .geo3d-tree-catname,
-  .geo3d-tree-item {
-    min-height: 44px;
-    align-items: center;
-  }
-}
-
-/* phone-landscape-layout · khổ hẹp: khe ngang của ba nút phát hẹp lại để chúng chung MỘT hàng ở 360 px (trước: ba hàng
-   điều khiển, thanh phát rơi dưới nếp gấp ở 360×640). Đặt sau luật gốc `.geo3d-btn` để thắng thứ tự. */
-@media (max-width: 48rem) {
-  .geo3d-btn {
-    padding-inline: var(--sp-sm);
-  }
+  .geo3d-canvas { height: min(58vh, 620px); }
 }
 
 /* ── phone-landscape-layout: ĐIỆN THOẠI NGANG / MÀN RẤT THẤP (ngang, cao ≤ 30rem) ───────────────────────────────
@@ -5767,168 +5000,13 @@ html {
    hẹp — bảng nổi (xếp dưới hình là dưới nếp gấp), nút nhóm một hàng cạnh tên bài, nút nổi ở góc canvas (hình nằm giữa
    một khung rộng). Cùng điều kiện với `scene3d-playback.NGANG_THAP`. */
 @media (orientation: landscape) and (max-height: 30rem) {
-  .geo3d-player {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 10rem;
-    align-items: start;
-  }
-
-  /* Khe 4 px trong cột: cột ~260 px kể cả hai nút xem — vừa cả khi thanh trình duyệt ăn bớt chiều cao (844×340). */
-  .geo3d-controls {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: var(--sp-xs);
-  }
-
-  .geo3d-controls .geo3d-scrub {
-    flex: none;
-    min-width: 0;
-  }
-
-  .geo3d-cac-buoc-mo {
-    margin-left: 0;
-  }
-
-  /* Nhóm công cụ không co, không xuống dòng: hàng trên một dòng từng ép nó còn bề rộng một nút ⇒ bốn nút xếp dọc. */
-  .geo3d-thanh-nut {
-    display: flex;
-    flex: none;
-    flex-wrap: nowrap;
-    width: auto;
-  }
-
-  .geo3d-thanh-nut > button,
-  .geo3d-menu-nut {
-    width: auto;
-  }
 
   /* Hàng trên MỘT dòng: xuống dòng ở 640 px (máy 360×640 xoay ngang) đẩy cột điều khiển dưới mép 360 px. Tên bài co
      lại và cắt bằng dấu ba chấm (đủ chữ ở `title`). */
-  .geo3d-thanh {
-    flex-wrap: nowrap;
-  }
-
-  .geo3d-ten-bai {
-    flex: 1 1 0;
-  }
 
   .geo3d-san {
     display: block;
   }
-
-  /* Hai nút nổi ở ĐẦU cột điều khiển, không phủ lên canvas — trên canvas ngang hẹp (467 px ở 667×375) góc trên-trái
-     là chỗ hình rộng chạm tới (cùng lẽ bản sửa w10 cho khổ hẹp). Đầu cột, không đáy: ở 667×375 canvas ở sàn 320 px
-     dài hơn phần khả dụng, đáy cột rơi dưới mép. Thanh điều khiển chừa đúng chỗ của hai nút: 2 × 31 px + hai khe 4 px. */
-  .geo3d-noi {
-    position: absolute;
-    inset: 0 0 auto auto;
-    width: 10rem;
-    flex-direction: column;
-    align-items: stretch;
-    margin-bottom: 0;
-  }
-
-  .geo3d-player .geo3d-controls {
-    margin-top: 4.375rem;
-  }
-
-  .geo3d-bang-noi {
-    position: absolute;
-    width: min(17rem, calc(100% - 2 * var(--sp-md)));
-    max-height: min(52vh, 560px);
-    box-shadow: var(--shadow-elevated);
-  }
-
-  .geo3d-bang-noi.geo3d-soi {
-    position: absolute;
-    width: min(19rem, calc(100% - 2 * var(--sp-md)));
-    margin-top: 0;
-  }
-
-  .geo3d-bang-noi.geo3d-ngan {
-    position: absolute;
-    width: min(20rem, calc(100% - 2 * var(--sp-md)));
-    margin-top: 0;
-  }
-
-  .geo3d-bang-noi-dau {
-    cursor: grab;
-    touch-action: none;
-  }
-
-  .geo3d-bang-noi-ve {
-    display: inline-flex;
-  }
-}
-
-.geo3d-cac-buoc-ds {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.geo3d-cac-buoc-nut {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-xs);
-  width: 100%;
-  padding: 6px var(--sp-sm);
-  border: 1px solid transparent;
-  border-radius: var(--rounded-md);
-  background: none;
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-}
-
-.geo3d-cac-buoc-nut:hover {
-  border-color: var(--hairline);
-}
-
-.geo3d-cac-buoc-nut[aria-current="step"] {
-  border-color: var(--primary);
-  background: var(--accent-sky-tint);
-  color: var(--secondary);
-}
-
-.geo3d-cac-buoc-so {
-  min-width: 1.5em;
-  color: var(--ink-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.geo3d-cac-buoc-chu {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.geo3d-cac-buoc-mo.la-mo {
-  border-color: var(--primary);
-  background: var(--accent-sky-tint);
-  color: var(--secondary);
-}
-
-.geo3d-dai-luong {
-  display: grid;
-  gap: var(--sp-sm);
-}
-
-.geo3d-dai-luong-muc {
-  margin: 0 0 var(--sp-xs);
-  color: var(--ink-secondary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.geo3d-dai-luong-ds {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 
@@ -6018,62 +5096,6 @@ html {
 .refusal-facts dd {
   margin: 0;
   color: var(--ink-secondary);
-}
-
-/* W2 · D: nhóm bước con trong «Các bước dựng» (AC, BD rồi giao điểm O) — `<details>` gốc, thu gọn được. */
-.geo3d-cac-buoc-nhom-dau {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-xs);
-  padding: 6px var(--sp-sm);
-  color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.geo3d-cac-buoc-nhom-dau .geo3d-cac-buoc-so {
-  margin-left: auto;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.geo3d-cac-buoc-con {
-  padding-left: var(--sp-md);
-}
-
-/* SIMULATION-FIRST UX (P2 #3): Vùng hướng dẫn quan sát ngắn gọn giữa hàng trên và sân khấu 3D — không che hình,
-   không bóp canvas ngang, và tự được `caoKhungKhaDung` tính vào chiều cao còn lại của khung nhìn. */
-.geo3d-huong-dan {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-xxs) var(--sp-md);
-  padding: 6px var(--sp-sm);
-  border: 1px solid var(--hairline);
-  border-radius: var(--rounded-md);
-  background: var(--canvas-soft);
-  color: var(--ink-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-.geo3d-huong-dan-buoc {
-  font-weight: 600;
-  color: var(--ink);
-  min-width: 0;
-}
-
-.geo3d-huong-dan-goi-y {
-  color: var(--ink-muted);
-  font-size: 0.75rem;
-}
-
-@media (orientation: landscape) and (max-height: 30rem) {
-  .geo3d-huong-dan {
-    display: none;
-  }
 }
 
 
@@ -7492,90 +6514,6 @@ html {
 }
 
 /* ── Tiếp tục học trên Trang chủ (.resume-home-card — P4.3) ──────────────── */
-.resume-home-card {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 11px;
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  transition: border-color 0.12s ease;
-}
-
-.resume-home-card:hover {
-  border-color: var(--ink-faint);
-}
-
-.resume-home-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.resume-mini-thumb {
-  width: 56px;
-  height: 52px;
-  border-radius: 8px;
-  background: var(--canvas-soft);
-  border: 1px solid var(--hairline);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.resume-mini-thumb svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.resume-info {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.resume-title {
-  font-size: 13.2px;
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.resume-meta-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 11.8px;
-  color: var(--ink-muted);
-  flex-wrap: wrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.progress-track {
-  width: 110px;
-  height: 5px;
-  border-radius: var(--rounded-full);
-  background: var(--hairline);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.progress-fill {
-  height: 100%;
-  background: var(--primary);
-  border-radius: var(--rounded-full);
-}
 
 .btn-resume-session {
   border: 1px solid var(--ink-faint);
@@ -8375,151 +7313,6 @@ html {
 }
 
 /* ── Lịch sử học chuẩn Axo V2.7 (#view-history & #history-clear-modal — P6) ─ */
-.btn-clear-history-quiet {
-  border: 1px solid #d5d2cc;
-  background: transparent;
-  color: var(--ink-muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 5px 11px;
-  border-radius: 7px;
-  cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
-}
-
-.btn-clear-history-quiet:hover:not(:disabled) {
-  background: #FEF2F2;
-  border-color: #FCA5A5;
-  color: #B91C1C;
-}
-
-.btn-clear-history-quiet:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.history-card {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 11px;
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  transition: border-color 0.12s ease;
-}
-
-.history-card:hover {
-  border-color: var(--ink-faint);
-}
-
-.history-card .resume-home-left {
-  align-self: center;
-  padding-right: 12px;
-}
-
-.history-card .resume-title {
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.36;
-}
-
-.history-card-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  margin-top: 0;
-  margin-right: 34px;
-}
-
-.btn-history-item-remove {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 2;
-  width: 30px;
-  height: 30px;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ink-quiet);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
-}
-
-.btn-history-item-remove:hover:not(:disabled) {
-  background: var(--canvas-soft);
-  border-color: var(--hairline);
-  color: var(--accent-orange-deep);
-}
-
-.btn-history-item-remove:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-  background: var(--canvas-soft);
-  color: var(--ink);
-}
-
-.btn-history-item-remove:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.history-delete-error-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(221, 91, 0, 0.35);
-  background: rgba(255, 247, 237, 0.96);
-  color: var(--accent-orange-deep);
-  font-size: 12.8px;
-  font-weight: 500;
-}
-
-.history-error-dismiss {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
-  color: var(--accent-orange-deep);
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.history-error-dismiss:hover {
-  background: rgba(221, 91, 0, 0.12);
-}
-
-.history-delete-target-title {
-  color: var(--ink);
-  font-weight: 700;
-}
 
 .axo-modal-backdrop {
   position: fixed;
@@ -8548,38 +7341,9 @@ html {
   text-align: left;
 }
 
-.axo-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--hairline);
-}
-
 .axo-modal-title {
   font-size: 14.5px;
   font-weight: 700;
-  color: var(--ink);
-}
-
-.axo-modal-close {
-  width: 26px;
-  height: 26px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.axo-modal-close:hover {
-  background: var(--canvas-soft);
   color: var(--ink);
 }
 
@@ -8607,72 +7371,6 @@ html {
   border-top: 1px solid var(--hairline);
   background: var(--canvas-soft);
   flex-shrink: 0;
-}
-
-.axo-modal-btn-cancel {
-  height: var(--axo-btn-md-h);
-  min-height: var(--axo-btn-md-h);
-  padding: 0 15px;
-  border: 1px solid var(--ink-faint);
-  background: var(--surface);
-  color: var(--ink-secondary);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  border-radius: var(--rounded-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  box-sizing: border-box;
-  cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-}
-
-.axo-modal-btn-cancel:hover:not(:disabled) {
-  background: var(--canvas-soft);
-  color: var(--ink);
-}
-
-.axo-modal-btn-cancel:focus-visible,
-.axo-modal-btn-danger:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.axo-modal-btn-cancel:disabled,
-.axo-modal-btn-danger:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.axo-modal-btn-danger {
-  height: var(--axo-btn-md-h);
-  min-height: var(--axo-btn-md-h);
-  padding: 0 15px;
-  border: 1px solid #c62828;
-  background: #c62828;
-  color: var(--on-primary);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  border-radius: var(--rounded-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  box-sizing: border-box;
-  cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
-}
-
-.axo-modal-btn-danger:hover:not(:disabled) {
-  background: #a81f1f;
-  border-color: #a81f1f;
 }
 
 /* ── Dải tệp đính kèm trong Composer (P5.4 · Task 1 §7) ──────────────────── */
@@ -9894,12 +8592,6 @@ html {
     height: 76px;
   }
 
-  .resume-home-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
   .btn-resume-session {
     width: 100%;
     justify-content: center;
@@ -9934,31 +8626,6 @@ html {
   .lib-cards-grid {
     grid-template-columns: 1fr;
     gap: 10px;
-  }
-
-  .history-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .history-card .resume-home-left {
-    align-self: stretch;
-    padding-right: 36px;
-  }
-
-  .history-card-actions {
-    width: 100%;
-    justify-content: stretch;
-    margin-top: 0;
-    margin-right: 0;
-  }
-
-  .btn-history-item-remove {
-    width: 32px;
-    height: 32px;
-    top: 8px;
-    right: 8px;
   }
 }
 
@@ -12175,16 +10842,6 @@ body:has(.app-root.la-tap-trung) {
   }
 }
 
-@media (max-height: 460px) {
-  .tb-popover {
-    max-height: calc(100dvh - 132px);
-  }
-
-  .geo-custom-floating-pop {
-    max-height: calc(100dvh - 132px);
-  }
-}
-
 /* Floating Draggable Popover "Tùy chỉnh hình" (#tb-geo-custom-pop) — Phase C.2 P3 & Phase D P0 */
 .geo-custom-floating-pop {
   position: absolute;
@@ -12461,6 +11118,24 @@ body:has(.app-root.la-tap-trung) {
   .tb-popover {
     width: min(244px, calc(100vw - 24px));
     max-height: min(256px, calc(50dvh - 108px));
+  }
+}
+
+/* Short window (phone held sideways): the whole panel scrolls, so its list never shrinks to nothing. */
+@media (max-height: 460px) {
+  .tb-popover {
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+  }
+
+  /* It no longer scrolls itself, so a swipe on it must reach the panel. */
+  .tb-popover .tb-pop-body-scroll {
+    flex-shrink: 0;
+    overscroll-behavior: auto;
+  }
+
+  .axo-body.is-sheet-mode[data-sheet-snap="partial"] .tb-popover {
+    max-height: calc(45dvh - 74px);
   }
 }
 
@@ -16135,6 +14810,12 @@ body:has(.app-root.la-tap-trung) {
   background: #fdf3f0;
   color: #8f2d14;
   font-size: 13px;
+}
+
+.admin-load-error-banner.is-loading {
+  border-color: var(--hairline);
+  background: var(--canvas-soft);
+  color: var(--ink-muted);
 }
 
 .admin-load-error-copy {
@@ -20135,8 +18816,6 @@ body:has(.app-root.la-tap-trung) {
   .quota-modal-input-row .quota-num-input,
   .admin-accounts-search-col .auth-input,
   .btn-admin-filter-trigger,
-  .axo-modal-btn-cancel,
-  .axo-modal-btn-danger,
   .btn-detail-actions-trigger,
   .sys-foot-btn,
   .bulk-modal-foot .btn-admin-sm {
@@ -21051,15 +19730,6 @@ body:has(.app-root.la-tap-trung) {
   line-height: 1.4;
 }
 
-.resume-home-card {
-  padding: 14px 16px;
-  border-radius: 12px;
-}
-
-.resume-title {
-  font-size: 14px;
-}
-
 .resume-meta {
   font-size: 12.5px;
 }
@@ -21117,12 +19787,6 @@ body:has(.app-root.la-tap-trung) {
   line-height: 1.48;
 }
 
-.history-card {
-  padding: 14px 16px;
-  border-radius: 12px;
-}
-
-.history-card .resume-title,
 .hist-title {
   font-size: 14.5px;
 }
@@ -21936,7 +20600,6 @@ html::-webkit-scrollbar {
 .composer-error-retry:focus:not(:focus-visible),
 .btn-lib-cat-dropdown:focus:not(:focus-visible),
 .cat-option-item:focus:not(:focus-visible),
-.axo-modal-close:focus:not(:focus-visible),
 .step-row:focus:not(:focus-visible),
 .dock-entity-chip:focus:not(:focus-visible),
 .pa-btn:focus:not(:focus-visible),
@@ -21960,7 +20623,6 @@ html::-webkit-scrollbar {
 .composer-error-retry:focus-visible,
 .btn-lib-cat-dropdown:focus-visible,
 .cat-option-item:focus-visible,
-.axo-modal-close:focus-visible,
 .step-row:focus-visible,
 .dock-entity-chip:focus-visible,
 .pa-btn:focus-visible,
@@ -24192,17 +22854,29 @@ html::-webkit-scrollbar {
   }
 }
 
-@media (hover: none), (pointer: coarse), (max-width: 767px) {
-  .sb-item-trailing {
-    position: relative;
-    right: auto;
-    top: auto;
-    transform: none;
-    pointer-events: auto;
+/* Touch: the row gives its whole width to the name and is held to open the menu. The button stays for keyboards and
+   screen readers and shows only while it has focus. */
+@media (hover: none), (pointer: coarse) {
+  .sb-problem-item {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .sb-item-more-btn {
-    opacity: 0.85;
+  .sb-item-trailing:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sb-item-trailing:not(:focus-within) .sb-item-more-btn {
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
   }
 }
 
@@ -25811,40 +24485,6 @@ html::-webkit-scrollbar {
   box-sizing: border-box;
 }
 
-.geo3d-quay-lai-nhan {
-  display: inline;
-}
-
-
-/* ── Route / Chunk Loading Fallback (Phase 10.2) ───────────────────────── */
-.route-loading {
-  width: 100%;
-  min-height: min(60vh, 420px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.route-loading-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: var(--rounded-md);
-  border: 1px solid var(--hairline);
-  background: var(--surface);
-  color: var(--ink-secondary);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.route-loading-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--rounded-full);
-  background: var(--primary);
-}
 
 .admin-db-infra-panel {
   display: flex;

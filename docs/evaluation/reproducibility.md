@@ -5,7 +5,7 @@
 ## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
 
 <!-- Sync-locked by backend/tests/test_current_state_identity.py -->
-- **Product `CACHE_VERSION`:** `"183"` (`backend/app/main.py`, `frontend/vite.config.ts`; local `main` product HEAD `b74a81eaf`, README guide `1587d4555`, controlled `VACL_MODE = "isolated_test"` active with immutable `v5_shipped`/`Rel98`, not yet frozen — the last frozen candidate, `177`, used `"180"`)
+- **Product `CACHE_VERSION`:** `"185"` (`backend/app/main.py`, `frontend/vite.config.ts`; Final Product RC `28ef96dfa` on `chore/system-consolidation-release`, chain `80efc0ae9 → b5b5e843f → b6889e7d5 → af287e8cf → 29910e5f1 → 28ef96dfa`, controlled `VACL_MODE = "isolated_test"` active with immutable `v5_shipped`/`Rel98`, not yet frozen — the last frozen candidate, `177`, used `"180"`)
 - **Registry Counts:** `len(_CHU_KY) = 12`, `len(_KIEU_DUNG) = 9`, `len(_KIEU_DO) = 7` (`app.simulation.semantic_program.ir_static_check`)
 
 | Candidate | Role | Commit / Tag | `CACHE_VERSION` | `measured_system` Hash | `cache_identity.lock.json` Hash |
@@ -23,6 +23,8 @@
 
 The frozen Candidate 177 cache lock is `4644c0f144de43315c448fdad40801f16b21d68bd7e9372de693053291f8b1ab` (`backend/cache_identity.lock.json` LF SHA-256 `5247984f222dbf986502310623869741487c585384a0bfb7e38526c155c24fd7`; `tree_hash = f35e00d7ffb23e716d0f5ac71de4ac4f49a3a004c74e88cfa3bd26ea18705dce`); its evidence (CHECKPOINT, gate logs, live every-step traces, contact sheets, orbit gate) lives under `<storage_root>/evidence/system-integrity-consolidation-c177/`. Candidate 176's lock was `54dd0d413bb4829b5fd92cd004dd03c7f0970e67ddb6414372746937611632b0` (LF SHA-256 `509c844865c65fdd8a377b5f91df47a7860b2a26ea2307d2272876a9f283a4b7`; `tree_hash = f77d2c6b082af7b05b764815a7f664383632949c4923a210443d3189ecc0dcd5`). Candidate 176 runtime evidence, gate logs, live every-step QA and contact sheets live under `<storage_root>/evidence/live-construction-integrity-c176/`; Candidate 175 evidence stays under `<storage_root>/evidence/construction-integrity-closure-c175/`.
 
+**Re-verified on Final Product RC `28ef96dfa` (`2026-12-25`):** `freeze_evaluation_candidate.py --verify-historical` (`C177` `ab71b942d`, `188` files, `9/9` checks `true`, `mismatches=[]`), `run_historical_freeze_verification.py` (isolated `C166` + `C177` PASS on `b6889e7d5`, `0` diff in measured freeze files through `28ef96dfa`), `research-candidate-168` (`0d12515989a7863344449bf13f0c8af72acb1098`), shipped `v5_shipped` (`bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb`), frozen `Rel98` (`a5523217…` / `efc30dde…`), active Model 1 GGUF (`73f1484b…`), `lock_cache_identity.py --verify` (`CACHE_VERSION 185 · 6aa84adf43dc4531…`), and sealed `H-1` (`opened = 0`, `NOT_MEASURED`) all confirmed intact. RC & Docker Linux Gate E (`14/14 PASS`) evidence lives under `<storage_root>/evidence/release-finalization-v1/`.
+
 Archived manifests live under [`semantic-benchmark/archive/`](semantic-benchmark/archive/).
 
 Run the historical spot-check and classroom acceptance scripts from their measured revisions. Their archived inputs and report IDs describe those revisions. Current script names, run instructions and output locations are in the [testing guide](../development/testing.md).
@@ -30,9 +32,15 @@ Run the historical spot-check and classroom acceptance scripts from their measur
 ## 2. Verification Commands (Read-Only)
 
 ```bash
-# Verify current Candidate freeze against working tree & git history:
-backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify --json
+# Run the freeze-bound tests at the frozen commits C166 and C177 (read from Git into a temporary folder, no worktree):
+backend/.venv/Scripts/python.exe backend/scripts/run_historical_freeze_verification.py
+
+# Check the sealed candidate record against Git history:
 backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify-historical --json
+
+# Compare the working tree with the sealed candidate. This passes only at the freeze commit; on `main` or a later branch
+# it reports the product changes made since then, which is not a failure of the frozen result.
+backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify --json
 
 # Verify cache identity lock against live surface hashes & local active_model.json:
 backend/.venv/Scripts/python.exe backend/scripts/lock_cache_identity.py --verify

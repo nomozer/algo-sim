@@ -137,7 +137,7 @@ async def ingest_to_text(
         except ImageRejected as err:
             raise IngestError(str(err)) from err
         raise IngestError(
-            "Chế độ chạy hoàn toàn trên máy không gửi ảnh tới dịch vụ đọc ảnh đám mây. Em hãy gõ đề hoặc tải tệp DOCX/PDF có chữ."
+            "Máy chủ hiện xử lý nội bộ và không gửi ảnh tới dịch vụ đọc ảnh đám mây. Em hãy gõ đề hoặc tải tệp DOCX/PDF có chữ."
         )
 
     raise IngestError(f'Loại đầu vào "{input_type}" không được hỗ trợ.')

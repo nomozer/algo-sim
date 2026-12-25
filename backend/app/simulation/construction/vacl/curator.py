@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import datetime, timezone
-from difflib import SequenceMatcher
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sqlite3
@@ -26,20 +25,12 @@ from .schema import (
 )
 
 
-def _paraphrase_similarity(a: str, b: str) -> float:
-    na, nb = normalize_vi_text_key(a), normalize_vi_text_key(b)
-    if not na or not nb:
-        return 0.0
-    if na == nb:
-        return 1.0
-    ta, tb = set(na.split()), set(nb.split())
-    jacc = len(ta & tb) / max(1, len(ta | tb))
-    seq = SequenceMatcher(None, na, nb).ratio()
-    return 0.5 * (jacc + seq)
-
-
 class VACLCuratorStore:
-    """Durable SQLite store managing immutable feedback records, quarantine, protection & snapshots."""
+    """Durable SQLite store managing immutable feedback records, quarantine, protection & snapshots.
+
+    Every submission is kept with its own verdict. Which samples count is derived from the feedback that still stands
+    (`_settle_samples`), so one teacher can neither shadow nor silence another, and a withdrawal undoes its effects.
+    """
 
     def __init__(
         self,
@@ -49,6 +40,8 @@ class VACLCuratorStore:
         protected_text_hashes: set[str] | frozenset[str] = frozenset(),
         protected_group_keys: set[str] | frozenset[str] = frozenset(),
         max_submissions_per_source_window: int = 25,
+        max_events_per_source_window: int = 250,
+        submission_window_hours: float = 24.0,
         max_source_share_in_snapshot: float = 0.50,
     ) -> None:
         self.db_path = Path(db_path)
@@ -57,6 +50,8 @@ class VACLCuratorStore:
         self.protected_text_hashes = set(protected_text_hashes)
         self.protected_group_keys = set(protected_group_keys)
         self.max_submissions_per_source_window = int(max_submissions_per_source_window)
+        self.max_events_per_source_window = int(max_events_per_source_window)
+        self.submission_window_hours = float(submission_window_hours)
         self.max_source_share_in_snapshot = float(max_source_share_in_snapshot)
         self._init_schema()
 
@@ -141,15 +136,43 @@ class VACLCuratorStore:
                     payload_json TEXT NOT NULL,
                     created_at_utc TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS live_edit_sources (
+                    feedback_id TEXT PRIMARY KEY,
+                    problem_text TEXT NOT NULL,
+                    step_text TEXT NOT NULL,
+                    extraction_status TEXT NOT NULL,
+                    extraction_detail TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS training_snapshots (
                     snapshot_id TEXT PRIMARY KEY,
                     dataset_sha256 TEXT NOT NULL,
                     payload_json TEXT NOT NULL,
                     created_at_utc TEXT NOT NULL
                 );
+                CREATE INDEX IF NOT EXISTS ix_verified_feedback ON verified_correction_records (feedback_id);
+                CREATE INDEX IF NOT EXISTS ix_receipts_feedback ON eligibility_receipts (feedback_id);
+                CREATE INDEX IF NOT EXISTS ix_samples_feedback ON preference_samples (feedback_id);
+                CREATE INDEX IF NOT EXISTS ix_samples_group ON preference_samples (problem_group_key);
                 """
             )
             conn.commit()
+
+    def _over_limit(self, conn: sqlite3.Connection, actor_digest: str, *, eligible: bool) -> str | None:
+        """Why one source must wait: too much accepted feedback that still stands, or too many events of any kind."""
+        since = (datetime.now(timezone.utc) - timedelta(hours=self.submission_window_hours)).isoformat()
+        events, standing = conn.execute(
+            """
+            SELECT COUNT(*), COUNT(DISTINCT CASE WHEN e.eligible = 1 THEN r.normalized_submission_sha256 END)
+            FROM raw_feedback_events r LEFT JOIN eligibility_receipts e ON e.feedback_id = r.feedback_id
+            WHERE r.actor_digest = ? AND r.created_at_utc >= ?
+            """,
+            (actor_digest, since),
+        ).fetchone()
+        if events >= self.max_events_per_source_window:
+            return f"actor_events={events}"
+        if eligible and standing >= self.max_submissions_per_source_window:
+            return f"actor_submissions={standing}"
+        return None
 
     def is_protected_problem(self, *, problem_id: str, problem_text: str, problem_group_key: str) -> str | None:
         if problem_id in self.protected_case_ids:
@@ -185,8 +208,13 @@ class VACLCuratorStore:
         negative_fixtures: list[dict[str, Any]] | None = None,
         problem_text: str = "",
         raw_extra_payload: dict[str, Any] | None = None,
+        live_source: tuple[str, str] | None = None,
     ) -> dict[str, Any]:
-        """Validate receipts, deduplicate, guard poisoning/privacy/protected data, and store atomically."""
+        """Validate receipts, guard poisoning/privacy/protected data, and store atomically.
+
+        `live_source` is the problem text and the plan's own step text of a live edit; they wait here, in the same
+        transaction, until the next training cycle extracts its samples.
+        """
         now = datetime.now(timezone.utc).isoformat()
         with self._connect() as conn:
             # 0. Defense-in-depth Teacher/Admin-only RBAC guard (student & unauthorized roles quarantined before any write)
@@ -244,61 +272,25 @@ class VACLCuratorStore:
                 conn.commit()
                 return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": prot, "quarantine": q}
 
-            # 4. Rate limit per actor digest
-            actor_cnt = conn.execute(
-                "SELECT COUNT(*) FROM raw_feedback_events WHERE actor_digest = ?",
-                (raw_event.actor_digest,),
-            ).fetchone()[0]
-            if int(actor_cnt) >= self.max_submissions_per_source_window:
-                q = self._quarantine(conn, feedback_id=raw_event.feedback_id, reason_code="RATE_LIMIT_EXCEEDED", detail=f"actor_submissions={actor_cnt}", payload={"actor_digest": raw_event.actor_digest})
+            # 4. The same submission delivered twice is one submission
+            if conn.execute("SELECT 1 FROM raw_feedback_events WHERE feedback_id = ?", (raw_event.feedback_id,)).fetchone():
+                return {"accepted": False, "curation_status": "DUPLICATE_FEEDBACK", "reason": "DUPLICATE_FEEDBACK"}
+
+            # 5. Rate limit per actor digest
+            usable = eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible
+            over_limit = self._over_limit(conn, raw_event.actor_digest, eligible=usable)
+            if over_limit is not None:  # one note per source, renewed: whoever floods the store must not fill it with notes either
+                conn.execute(
+                    "INSERT OR REPLACE INTO quarantined_records (quarantine_id, feedback_id, reason_code, detail, payload_json, created_at_utc) VALUES (?, ?, 'RATE_LIMIT_EXCEEDED', ?, ?, ?)",
+                    (f"quar_rate_{raw_event.actor_digest}", raw_event.feedback_id, over_limit, json.dumps({"actor_digest": raw_event.actor_digest}), now),
+                )
                 conn.commit()
-                return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": "RATE_LIMIT_EXCEEDED", "quarantine": q}
+                return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": "RATE_LIMIT_EXCEEDED"}
 
-            # 5. Multi-level deduplication (exact hash, same-user+group+step, same-revision+text, paraphrase)
-            dup_row = conn.execute(
-                "SELECT feedback_id FROM raw_feedback_events WHERE normalized_submission_sha256 = ?",
-                (raw_event.normalized_submission_sha256,),
-            ).fetchone()
-            if dup_row is None:
-                dup_row = conn.execute(
-                    "SELECT feedback_id FROM raw_feedback_events WHERE problem_id = ? AND revision_id = ? AND step_id = ? AND actor_digest = ?",
-                    (raw_event.problem_id, raw_event.revision_id, raw_event.step_id, raw_event.actor_digest),
-                ).fetchone()
-            norm_txt = normalize_vi_text_key(raw_event.proposed_instruction)
-            is_duplicate = dup_row is not None
-            dup_of = str(dup_row[0]) if dup_row is not None else None
-            if not is_duplicate:
-                prior_texts = conn.execute(
-                    "SELECT feedback_id, normalized_text FROM raw_feedback_events WHERE problem_group_key = ? AND step_id = ?",
-                    (raw_event.problem_group_key, raw_event.step_id),
-                ).fetchall()
-                for pr in prior_texts:
-                    if _paraphrase_similarity(norm_txt, str(pr[1])) >= 0.90:
-                        is_duplicate = True
-                        dup_of = str(pr[0])
-                        break
-
-            # Detect preference conflict before duplicate suppression so contradicting claims are quarantined, not masked as harmless duplicates.
-            has_preference_conflict = False
-            for ps in preference_samples:
-                rev_act_key = canonical_sha256({
-                    "group": ps.problem_group_key,
-                    "state": ps.state_sig,
-                    "pref": ps.comparison_action_id,
-                    "comp": ps.preferred_action_id,
-                })[:24]
-                if conn.execute(
-                    "SELECT 1 FROM preference_samples WHERE canonical_action_key = ? AND curation_status = 'ELIGIBLE'",
-                    (rev_act_key,),
-                ).fetchone() is not None:
-                    has_preference_conflict = True
-                    break
-
-            suppress_as_duplicate = is_duplicate and not has_preference_conflict
-
-            # Insert immutable raw + verified + eligibility logs
+            # Insert immutable raw + verified + eligibility logs. The signed receipt in `payload_json` never changes; the
+            # columns beside it carry the current state.
             conn.execute(
-                "INSERT OR IGNORE INTO raw_feedback_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO raw_feedback_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     raw_event.feedback_id,
                     raw_event.problem_id,
@@ -309,7 +301,7 @@ class VACLCuratorStore:
                     raw_event.source_kind,
                     raw_event.step_id,
                     raw_event.normalized_submission_sha256,
-                    norm_txt,
+                    normalize_vi_text_key(raw_event.proposed_instruction),
                     1 if raw_event.training_permission else 0,
                     json.dumps(raw_event.to_dict(), ensure_ascii=False),
                     raw_event.created_at_utc,
@@ -335,13 +327,9 @@ class VACLCuratorStore:
                     eligibility_receipt.feedback_id,
                     eligibility_receipt.verification_id,
                     eligibility_receipt.classification,
-                    1 if (eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible and not suppress_as_duplicate and not has_preference_conflict) else 0,
-                    "INELIGIBLE" if (suppress_as_duplicate or has_preference_conflict) else eligibility_receipt.eligibility_status,
-                    (
-                        "CONFLICT_QUARANTINED"
-                        if has_preference_conflict
-                        else (f"DUPLICATE_FEEDBACK:{dup_of}" if suppress_as_duplicate else eligibility_receipt.exclusion_reason)
-                    ),
+                    1 if usable else 0,
+                    eligibility_receipt.eligibility_status,
+                    eligibility_receipt.exclusion_reason,
                     eligibility_receipt.server_receipt_sig,
                     json.dumps(eligibility_receipt.to_dict(), ensure_ascii=False),
                     eligibility_receipt.decided_at_utc,
@@ -354,93 +342,25 @@ class VACLCuratorStore:
                     (nf["fixture_id"], raw_event.feedback_id, raw_event.problem_group_key, json.dumps(nf, ensure_ascii=False), now),
                 )
 
-            if suppress_as_duplicate:
-                conn.commit()
-                return {
-                    "accepted": False,
-                    "curation_status": "DUPLICATE_FEEDBACK",
-                    "reason": "DUPLICATE_FEEDBACK",
-                    "duplicate_of_feedback_id": dup_of,
-                }
-
-            admitted_ids: list[str] = []
-            quarantined_ids: list[str] = []
-            for ps in preference_samples:
-                # Reject schema mismatch or tampered feature length / non-finite numbers
-                if ps.feature_schema != P.POLICY_FEATURE_SCHEMA_V5 or len(ps.preferred_features_98) != 98 or len(ps.comparison_features_98) != 98 or not ps.training_permission:
-                    q = self._quarantine(conn, feedback_id=ps.feedback_id, reason_code="SCHEMA_OR_PERMISSION_REJECTED", detail=f"schema={ps.feature_schema}, perm={ps.training_permission}", payload={"sample_id": ps.sample_id})
-                    quarantined_ids.append(q["quarantine_id"])
-                    continue
-
-                canon_act_key = canonical_sha256({
-                    "group": ps.problem_group_key,
-                    "state": ps.state_sig,
-                    "pref": ps.preferred_action_id,
-                    "comp": ps.comparison_action_id,
-                })[:24]
-                rev_act_key = canonical_sha256({
-                    "group": ps.problem_group_key,
-                    "state": ps.state_sig,
-                    "pref": ps.comparison_action_id,
-                    "comp": ps.preferred_action_id,
-                })[:24]
-
-                # Conflict detection: opposite strict preference on exact same canonical `(group, state, action_a, action_b)`
-                conflict_row = conn.execute(
-                    "SELECT sample_id FROM preference_samples WHERE canonical_action_key = ? AND curation_status = 'ELIGIBLE'",
-                    (rev_act_key,),
-                ).fetchone()
-                if conflict_row is not None:
-                    # Quarantine both conflicting preference claims!
-                    conn.execute(
-                        "UPDATE preference_samples SET curation_status = 'CONFLICT_QUARANTINED', exclusion_reason = ? WHERE sample_id = ?",
-                        (f"CONFLICT_WITH:{ps.sample_id}", str(conflict_row[0])),
-                    )
-                    q = self._quarantine(
-                        conn,
-                        feedback_id=ps.feedback_id,
-                        reason_code="CONFLICT_QUARANTINED",
-                        detail=f"Contradicts existing sample {conflict_row[0]} on same (state_sig, action_pair)",
-                        payload={"sample_id": ps.sample_id, "conflicting_sample_id": conflict_row[0]},
-                    )
-                    quarantined_ids.append(q["quarantine_id"])
-                    continue
-
-                # Action-pair deduplication inside group
-                same_act_row = conn.execute(
-                    "SELECT sample_id FROM preference_samples WHERE canonical_action_key = ? AND curation_status = 'ELIGIBLE'",
-                    (canon_act_key,),
-                ).fetchone()
-                if same_act_row is not None:
-                    continue
-
+            if live_source is not None:
                 conn.execute(
-                    "INSERT INTO preference_samples VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (
-                        ps.sample_id,
-                        ps.feedback_id,
-                        ps.problem_id,
-                        ps.problem_group_key,
-                        ps.structural_family,
-                        ps.state_sig,
-                        ps.preferred_action_id,
-                        ps.comparison_action_id,
-                        canon_act_key,
-                        ps.preference_semantic,
-                        ps.source_actor_digest,
-                        1 if ps.training_permission else 0,
-                        "ELIGIBLE" if (eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible) else "INELIGIBLE",
-                        eligibility_receipt.exclusion_reason,
-                        json.dumps(ps.to_dict(), ensure_ascii=False),
-                        ps.created_at_utc,
-                    ),
+                    "INSERT INTO live_edit_sources VALUES (?, ?, ?, 'PENDING', '')", (raw_event.feedback_id, *live_source)
                 )
-                if eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible:
-                    admitted_ids.append(ps.sample_id)
 
+            quarantined_ids = self._store_samples(conn, preference_samples)
+            current = self._sample_states(conn, raw_event.feedback_id)
             conn.commit()
-            status = "CONFLICT_QUARANTINED" if (quarantined_ids and not admitted_ids) else (
-                "ELIGIBLE_ADMITTED" if admitted_ids else ("NEGATIVE_FIXTURE_ONLY" if negative_fixtures else verified_record.classification)
+            admitted_ids = [sample_id for sample_id, status in current.items() if status == "ELIGIBLE"]
+            status = (
+                "ELIGIBLE_ADMITTED"
+                if admitted_ids
+                else "CONFLICT_QUARANTINED"
+                if quarantined_ids or "CONFLICT_QUARANTINED" in current.values()
+                else "DUPLICATE_FEEDBACK"
+                if "DUPLICATE_FEEDBACK" in current.values()
+                else "NEGATIVE_FIXTURE_ONLY"
+                if negative_fixtures
+                else verified_record.classification
             )
             return {
                 "accepted": bool(admitted_ids),
@@ -448,6 +368,173 @@ class VACLCuratorStore:
                 "admitted_sample_ids": admitted_ids,
                 "quarantined_ids": quarantined_ids,
             }
+
+    def _sample_states(self, conn: sqlite3.Connection, feedback_id: str) -> dict[str, str]:
+        return {
+            str(row[0]): str(row[1])
+            for row in conn.execute(
+                "SELECT sample_id, curation_status FROM preference_samples WHERE feedback_id = ? ORDER BY rowid", (feedback_id,)
+            )
+        }
+
+    def _settle_samples(self, conn: sqlite3.Connection, groups: set[str]) -> None:
+        """Derive which samples of these problems count from the feedback that still stands: one per action pair, none
+        while two contradict."""
+        rows = [
+            row
+            for group in sorted(groups)
+            for row in conn.execute(
+                """
+                SELECT s.sample_id, s.feedback_id, s.problem_group_key, s.state_sig, s.preferred_action_id, s.comparison_action_id,
+                       s.curation_status, e.eligible, e.exclusion_reason
+                FROM preference_samples s JOIN eligibility_receipts e ON e.feedback_id = s.feedback_id
+                WHERE s.problem_group_key = ? ORDER BY s.rowid
+                """,
+                (group,),
+            )
+        ]
+        first: dict[tuple[str, ...], str] = {}
+        for row in rows:
+            if row["eligible"]:
+                first.setdefault(tuple(row)[2:6], row["sample_id"])
+        for row in rows:
+            group, state, preferred, comparison = tuple(row)[2:6]
+            opposite = first.get((group, state, comparison, preferred))
+            holder = first.get((group, state, preferred, comparison))
+            if not row["eligible"]:
+                status, reason = "INELIGIBLE", row["exclusion_reason"]
+            elif opposite is not None:
+                status, reason = "CONFLICT_QUARANTINED", f"CONFLICT_WITH:{opposite}"
+            elif holder != row["sample_id"]:
+                status, reason = "DUPLICATE_FEEDBACK", f"DUPLICATE_OF:{holder}"
+            else:
+                status, reason = "ELIGIBLE", None
+            if status == row["curation_status"]:
+                continue
+            conn.execute(
+                "UPDATE preference_samples SET curation_status = ?, exclusion_reason = ? WHERE sample_id = ?",
+                (status, reason, row["sample_id"]),
+            )
+            if status == "CONFLICT_QUARANTINED":
+                self._quarantine(
+                    conn,
+                    feedback_id=row["feedback_id"],
+                    reason_code=status,
+                    detail=f"Contradicts sample {opposite} on the same (state_sig, action_pair)",
+                    payload={"sample_id": row["sample_id"], "conflicting_sample_id": opposite},
+                )
+
+    def withdraw_feedback(self, reasons: dict[str, str]) -> int:
+        """Take submissions out, each for its own reason: their samples, the conflicts and duplicates they caused, and
+        their stored problem texts. Returns how many were found."""
+        found, groups = 0, set()
+        with self._connect() as conn:
+            for feedback_id, reason in reasons.items():
+                found += conn.execute(
+                    "UPDATE eligibility_receipts SET eligible = 0, eligibility_status = 'INELIGIBLE', exclusion_reason = ? WHERE feedback_id = ?",
+                    (reason, feedback_id),
+                ).rowcount
+                conn.execute(
+                    "UPDATE live_edit_sources SET problem_text = '', extraction_status = 'WITHDRAWN', extraction_detail = ? WHERE feedback_id = ?",
+                    (reason, feedback_id),
+                )
+                groups.update(
+                    row[0]
+                    for row in conn.execute("SELECT problem_group_key FROM preference_samples WHERE feedback_id = ?", (feedback_id,))
+                )
+            self._settle_samples(conn, groups)
+            conn.commit()
+        return found
+
+    def standing_feedback(self) -> list[tuple[str, str, str]]:
+        """Feedback that training may still use: (feedback_id, source_kind, actor_digest)."""
+        with self._connect() as conn:
+            return [
+                tuple(row)
+                for row in conn.execute(
+                    "SELECT r.feedback_id, r.source_kind, r.actor_digest FROM raw_feedback_events r "
+                    "JOIN eligibility_receipts e ON e.feedback_id = r.feedback_id WHERE e.eligible = 1 ORDER BY r.rowid"
+                )
+            ]
+
+    def _store_samples(self, conn: sqlite3.Connection, preference_samples: list[PreferenceSampleRecord]) -> list[str]:
+        """Store verified samples and settle which ones count; returns the quarantine ids of malformed ones."""
+        quarantined_ids: list[str] = []
+        for ps in preference_samples:
+            # Reject schema mismatch or tampered feature length / non-finite numbers
+            if ps.feature_schema != P.POLICY_FEATURE_SCHEMA_V5 or len(ps.preferred_features_98) != 98 or len(ps.comparison_features_98) != 98 or not ps.training_permission:
+                q = self._quarantine(conn, feedback_id=ps.feedback_id, reason_code="SCHEMA_OR_PERMISSION_REJECTED", detail=f"schema={ps.feature_schema}, perm={ps.training_permission}", payload={"sample_id": ps.sample_id})
+                quarantined_ids.append(q["quarantine_id"])
+                continue
+
+            canon_act_key = canonical_sha256({
+                "group": ps.problem_group_key,
+                "state": ps.state_sig,
+                "pref": ps.preferred_action_id,
+                "comp": ps.comparison_action_id,
+            })[:24]
+            conn.execute(
+                "INSERT INTO preference_samples VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    ps.sample_id,
+                    ps.feedback_id,
+                    ps.problem_id,
+                    ps.problem_group_key,
+                    ps.structural_family,
+                    ps.state_sig,
+                    ps.preferred_action_id,
+                    ps.comparison_action_id,
+                    canon_act_key,
+                    ps.preference_semantic,
+                    ps.source_actor_digest,
+                    1 if ps.training_permission else 0,
+                    "INELIGIBLE",
+                    None,
+                    json.dumps(ps.to_dict(), ensure_ascii=False),
+                    ps.created_at_utc,
+                ),
+            )
+        self._settle_samples(conn, {ps.problem_group_key for ps in preference_samples})
+        return quarantined_ids
+
+    def pending_live_edits(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            return [dict(row) for row in conn.execute(
+                """
+                SELECT s.feedback_id, s.problem_text, s.step_text, s.extraction_detail, r.problem_id, r.step_id, r.actor_role, r.actor_digest,
+                       r.payload_json AS raw_payload, v.verification_id, e.receipt_id
+                FROM live_edit_sources s
+                JOIN raw_feedback_events r ON r.feedback_id = s.feedback_id
+                JOIN verified_correction_records v ON v.feedback_id = s.feedback_id
+                JOIN eligibility_receipts e ON e.feedback_id = s.feedback_id
+                WHERE s.extraction_status = 'PENDING' AND e.eligible = 1 AND e.eligibility_status = 'ELIGIBLE'
+                ORDER BY r.created_at_utc, s.feedback_id
+                """
+            ).fetchall()]
+
+    def postpone_live_edit(self, feedback_id: str, detail: str) -> None:
+        """Keep a queued edit whose extraction failed for the next cycle."""
+        with self._connect() as conn:
+            conn.execute("UPDATE live_edit_sources SET extraction_detail = ? WHERE feedback_id = ? AND extraction_status = 'PENDING'", (detail, feedback_id))
+            conn.commit()
+
+    def settle_live_edit(self, feedback_id: str, samples: list[PreferenceSampleRecord], detail: str) -> bool:
+        """Close a queued live edit and drop its problem text; samples are kept only while the feedback is still eligible."""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT 1 FROM eligibility_receipts WHERE feedback_id = ? AND eligible = 1 AND eligibility_status = 'ELIGIBLE'",
+                (feedback_id,),
+            ).fetchone()
+            if row is None:
+                return False
+            self._store_samples(conn, samples)
+            stored = bool(self._sample_states(conn, feedback_id))
+            conn.execute(
+                "UPDATE live_edit_sources SET problem_text = '', extraction_status = ?, extraction_detail = ? WHERE feedback_id = ?",
+                ("EXTRACTED" if stored else "DIAGNOSTIC_ONLY", detail, feedback_id),
+            )
+            conn.commit()
+        return stored
 
     def list_eligible_samples(self) -> list[PreferenceSampleRecord]:
         with self._connect() as conn:

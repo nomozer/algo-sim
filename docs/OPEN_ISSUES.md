@@ -1,50 +1,65 @@
-# OPEN_ISSUES.md — Danh Mục Vấn Đề Kỹ Thuật & Giới Hạn Đang Mở
+# OPEN_ISSUES.md — Danh Mục Vấn Đề Đang Mở & Phân Loại Phát Hành (`v1.0.0`)
 
-> Chỉ chứa **các vấn đề thực sự đang mở, giới hạn năng lực đã xác nhận và điều kiện phát hành ngoài phạm vi kỹ thuật cục bộ** của AlgoSim (`main`). Lịch sử các hạng mục đã đóng nằm trong Git, [`reference/changelog.md`](reference/changelog.md), [`CURRENT_STATE.md`](CURRENT_STATE.md) và [`evaluation/results.md`](evaluation/results.md).
-
----
-
-## 1. Vấn Đề Kỹ Thuật Đang Mở (Nhỏ / Không Chặn Nghiệm Thu Sản Phẩm Cục Bộ)
-
-### ISSUE-EVAL-FROZEN-CANDIDATE-IDENTITY — Kiểm thử danh tính Candidate `177` đóng băng
-- `6` kiểm thử thuần so sánh `HEAD == C177` (`tree_hash` / `product_commit_sha` / `CACHE_VERSION = 180` / `test_schema_khong_troi`) đã được tách sạch khỏi `pytest` mặc định qua marker `@pytest.mark.candidate_freeze` (`backend/pytest.ini`) và tích hợp chạy trực tiếp trên commit đóng băng thật `db8a9d873` trong `backend/scripts/run_historical_freeze_verification.py` (`100%` PASS). Toàn bộ kiểm thử chống giả mạo và kiểm thử sản phẩm sống vẫn chạy trong `pytest` mặc định (`15,545` PASS + `22` PG16 = `15,567` PASS, `0` failed). Chỉ cập nhật manifest `EVALUATION_CANDIDATE.json` khi Owner phê duyệt đợt đóng băng Candidate mới.
-
-### ISSUE-EVAL-VACL-STEP-EDITOR — Vận hành VACL có kiểm soát (`isolated_test`) & chưa xác nhận hiệu quả nghiên cứu học liên tục
-- `VACL_MODE` mặc định đã được kích hoạt có kiểm soát ở chế độ `"isolated_test"` (`off` là kill-switch không ghi đĩa; giá trị lạ fail-closed về `"off"`): phản hồi giáo viên qua `/api/simulation/steps/edit` và `/api/simulation/vacl/feedback/b7b-edit` được kiểm chứng server-side, cách ly xung đột hình học thực giữa nhiều giáo viên (`CONFLICT_QUARANTINED`), chặn xóa bước còn phụ thuộc (`422 MISSING_DEPENDENCY`), loại trừ bước sửa thuần diễn đạt (`PHRASING_ONLY_EQUIVALENT`), trích xuất 98D thật, huấn luyện và đối sánh Champion-vs-Challenger trên tập đa họ độc lập, kèm rollback nguyên tử (`POST /api/simulation/vacl/rollback`) — đồng thời bảo toàn nguyên vẹn `v5_shipped` đang phục vụ, `Rel98` đóng băng và `H-1` niêm phong.
-- Phân tách rõ 5 trạng thái: **đã kích hoạt (`isolated_test`)** và **tiếp nhận phản hồi thành công** đã được chứng minh; **chưa đạt cải thiện định lượng đủ cổng promote trên dữ liệu giáo viên thực quy mô lớn**, **chưa promote vào runtime production**, và **hiệu quả nghiên cứu học liên tục vẫn ở trạng thái `CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`**.
-
-### ISSUE-EVAL-READER-CAPABILITY-BOUNDARY — Biên năng lực đọc đề, toán tử & tập nghiệm chính xác (`7` ca còn lại)
-- Kiểm toán nguyên nhân gốc xác nhận `0/7` ca `FAIL_CLOSED_ON_SERVABLE` còn lại là lỗi trong năng lực đã hỗ trợ:
-  - Từ chối đúng (thiếu dữ kiện / vô tỉ / ngoài metric): `FRESH_C172_01` (không định nghĩa `O` trong `[M, GH, O]`), `FRESH_C176_HO_03` (`arctan 3` vô tỉ theo độ), `FRESH_C172_05` (ngoài metric).
-  - Ngoài phạm vi bộ toán tử / cầu nối hiện hành (fail-closed có kiểm soát): `FRESH_C176_DEV_14` (chu vi thiết diện `ask_section_perimeter`), `FRESH_C176_DEV_13` (điểm `K` chưa xác định vị trí kết hợp tiếp diện mặt cầu trừu tượng), `FRESH_C177_HO_07` (bài toán ngược `section_radius → distance`), mặt phẳng `Oxyz` chỉ cho bằng phương trình không qua 3 điểm (`C174_OXYZ_LINE_PLANE`), mặt phẳng cắt trụ vuông góc trục không nêu vị trí, tiếp diện mặt cầu độc lập với mặt phẳng 1 ký tự `(P)`, yêu cầu chỉ `"Dựng mặt cầu ngoại tiếp..."` thiếu tỉ lệ kích thước, thiết diện trụ có nửa dây vô tỉ (`√(R² − d²) ∉ ℚ`), mặt cầu nội tiếp có `SM/OM ∉ ℚ`, góc nhị diện có hướng tù `(90°, 180°]`, `max_depth = 8`, mệnh đề điều kiện `"Nếu … thì …"`, và OCR ảnh (tách ngoài v1.0.0; `.docx`/`.pdf` lớp văn bản hoạt động bình thường).
-
-### ISSUE-OPS-WINDOWS-ACL-LEGACY-DIRS — Thư mục/tệp lịch sử khóa ACL Windows (`WinError 5`)
-- Dưới `docs/evaluation/geometry/runs/` (ngoài `hybrid-independent-h1/` có `3` tệp tracked được bảo toàn), còn `18` thư mục run cũ trên đĩa chứa `27` thư mục lá rỗng, `4` `.pyc` cũ (`composite-geometry`, `goal-directed-function-discovery`, `hybrid-semantic-grounding-reliability`, `sphere-sample-source-authority`) và `42` tệp JSON preview v174 untracked/gitignored trong `system-finalization/fixtures-hybrid-preview-v174/` (cộng `backend/.tmp/pytest-05045731f8a046b9ba317bc970ecca11/` ngoài `docs/`). Toàn bộ có `0` tệp tracked trong Git và `0` caller trong code/test, nhưng bị khóa xóa (`WinError 5`) do chủ sở hữu NTFS là `<host>\CodexSandboxOffline` trong khi phiên người dùng thường chỉ thừa kế `BUILTIN\Users: (RX,W)` (thiếu quyền `Delete`/`Modify`).
-- `backend/scripts/audit_docs_information_architecture.py` báo cáo trung thực tách biệt: vệ sinh Git (`valid = True`) vs trạng thái đĩa thực (`filesystem_clean = False` kèm trường `acl_locked_leftovers`), không dùng allowlist để che giấu tàn dư hệ điều hành và không chạy `takeown`. Cần Owner xóa sạch các thư mục khóa nêu trên bằng PowerShell quyền Administrator (`BUILTIN\Administrators` có `FullControl`) sau đó gỡ allowlist ACL tương ứng.
+> Chỉ chứa **các vấn đề thực sự đang mở, giới hạn đã xác nhận và điều kiện phát hành ngoài phạm vi kỹ thuật cục bộ** của AlgoSim (`chore/system-consolidation-release`, Final Product RC `28ef96dfa`), phân nhóm rõ theo `RELEASE_BLOCKER` / `ACCEPTABLE_KNOWN_LIMITATION` / `POST_V1_BACKLOG`. Các hạng mục đã đóng trên RC `28ef96dfa` (`80efc0ae9` chuẩn hóa định danh `algosim`, `b5b5e843f` sửa dấu góc vuông đầu mút `n03`/tooltip đường thẳng, `b6889e7d5` sửa lời báo lỗi §5 & trạng thái Admin §6, `29910e5f1` dọn khóa ngoại 5 bảng classroom cũ trong `_delete_user_records()`, `28ef96dfa` chuẩn hóa `depends_caller()` `scope="function"` khắc phục lỗi commit sau phản hồi trên FastAPI `0.165.2`/Uvicorn/PG16, **Docker Linux `4c/4G` Gate E `14/14 PASS`**, và đồng bộ máy chủ `:8000` lên RC `28ef96dfa` bằng bản sao cô lập) được ghi tại [`reference/changelog.md`](reference/changelog.md), [`CURRENT_STATE.md`](CURRENT_STATE.md) và [`evaluation/results.md`](evaluation/results.md).
 
 ---
 
-## 2. Điều Kiện Nghiên Cứu, Pháp Lý, Hạ Tầng & Phát Hành (Chờ Điều Kiện Bên Ngoài / Quyết Định Owner)
+## 1. `RELEASE_BLOCKER` — Chặn Phát Hành Công Khai `v1.0.0` (Chỉ Còn Mục Ngoài / Cần Owner)
 
-### ISSUE-OPS-THIRD-PARTY-LICENSE-AUDIT — Giấy phép `LICENSE`, `pymupdf` (AGPL-3.0), Bản quyền ngữ liệu SGK & `3` Module Test-Coupled
-- Kho chưa tạo tệp `LICENSE` tự động do cần quyết định Owner trên 2 ràng buộc pháp lý đã kiểm toán đầy đủ:
-  1. **`pymupdf` `1.28.2` (`Dual Licensed: AGPL-3.0 / Artifex Commercial`):** dùng trong `backend/app/ingestion/document_reader.py` (`extract_pdf_structured`: `fitz.open`, `page.rect`, `get_text("blocks")`, `get_images`, `get_drawings`; `render_pdf_page_normalized`: `get_pixmap`) cùng `evaluate_unified_input_corpus.py` và 2 bài test. Các thư viện backend còn lại gồm `psycopg2-binary 2.9.13` (`LGPL with exceptions`, copyleft yếu, tương thích khi dùng nguyên trạng), `certifi` (`MPL-2.0`, copyleft yếu cấp tệp), còn lại và toàn bộ `frontend/package.json` (`pdfjs-dist` Apache-2.0, `react`/`three`/`zustand` MIT) đều permissive. Lưu ý kỹ thuật: thay `pymupdf` sang permissive cần đồng thời một thư viện đọc chữ/layout/đồ họa (`pypdf`/`pdfplumber`) và một thư viện raster (`pypdfium2` Apache-2.0/BSD) vì `pypdf` không có `get_drawings()` và `get_pixmap()`.
-  2. **Ngữ liệu đề bài SGK Toán 11–12** trong `docs/evaluation/` thuộc bản quyền NXB Giáo dục Việt Nam — bắt buộc tách ngoài mọi giấy phép mã nguồn mở.
-  - **3 phương án trình Owner chọn:** (A) Phát hành mã nguồn theo **AGPL-3.0** + tách riêng điều khoản dữ liệu SGK; (B) Mua **giấy phép thương mại Artifex** cho PyMuPDF + chọn giấy phép mã độc quyền/MIT/Apache-2.0 + tách dữ liệu SGK; (C) Phê duyệt lộ trình thay `pymupdf` bằng `pypdf` + `pypdfium2` trước phát hành để dùng giấy phép permissive (**MIT / Apache-2.0**) + tách dữ liệu SGK.
-- **`3` module zero-prod-caller còn giữ lại có chứng cứ (không tự xóa để tránh làm yếu kiểm thử):**
-  - `frontend/src/simulations/domains/geometry/scene3d-representation-consistency.ts` (`1,826` dòng): oracle kiểm tra tính nhất quán biểu diễn dành riêng cho kiểm thử, được import bởi `4` bộ Vitest (`geometry-rendering-integrity`, `plane-and-section-invariants`, `plane-and-section-presentation-policy`, `step-continuity-and-scene-invariants`).
-  - `backend/app/simulation/semantic_program/section_provenance.py` (`246` dòng): kiểm chứng hợp đồng provenance `polygon3 → section`, được import bởi `backend/tests/geometry/scene3d_test_helper.py` và `test_section_provenance_normalization.py`.
-  - `frontend/src/components/HistoryView.tsx` (`334` dòng): không mount trực tiếp trên `App.tsx` nhưng đang được kiểm thử bởi `3` bộ kiểm thử bảo mật/điều hướng (`navigation-account-and-history.test.tsx`, `workspace-secondary-views.test.tsx`, `product-security-reliability-hardening.test.tsx`); giữ ổn định trừ khi Owner phê duyệt gỡ thành phần `#view-history` và chuyển các bài test sang luồng lịch sử hợp nhất.
+### ISSUE-OPS-PRODUCTION-DEPLOY — Bảo Vệ GitHub `main` & Hạ Tầng Production `v1.0.0`
+- `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`). *(Docker Linux `4c/4G` Gate E trên `algosim-backend:28ef96dfa` đã **ĐẠT `14/14`**; cho đợt đồng bộ nhánh phát triển `main`, Owner đã xác nhận kiểm soát auto-deploy trên Vercel Dashboard để giữ `https://hoclieu.tech` nguyên tại `4ad07ee63` / `cache_version = "169"` — [`evaluation/results.md`](evaluation/results.md).)*
+- **Bảo vệ nhánh `main` trên GitHub:** kho `nomozer/algo-sim` ở trạng thái công khai (`private: false`, `license: null`), nhánh `main` chưa bật bảo vệ (`protected: false`); cần bật GitHub Branch Protection trên `main` và xác nhận quy trình promote Vercel có kiểm soát trước khi phát hành `v1.0.0` ([`deployment/production.md`](deployment/production.md) §4).
+- **Hạ tầng & nghiệm thu staging còn thiếu (cho phát hành `v1.0.0` tương lai):** máy chủ Linux (4 vCPU / 4 GB), DNS (`api.hoclieu.tech`), chứng chỉ TLS, đích sao lưu ngoài máy chủ, bộ secret production, kiểm tra thực tế địa chỉ IP khách sau lớp rewrite `/api/*` của Vercel để rate-limit không gộp cả trang, xác nhận `VACL_MODE = off` khi mở server, nâng `frontend/package.json` `0.1.0 → 1.0.0`, và gắn tag `v1.0.0`.
 
-### ISSUE-RESEARCH-H1-SEALED — Kiểm định độc lập `H-1` (`NOT_MEASURED`)
+### ISSUE-OPS-THIRD-PARTY-LICENSE-AUDIT — Giấy Phép Gốc `LICENSE` & Bản Quyền Ngữ Liệu SGK
+- `pymupdf` (AGPL-3.0) đã được loại bỏ hoàn toàn khỏi `backend/app/`, `backend/requirements.txt` và image production (thay bằng `pypdfium2` Apache-2.0/BSD-3-Clause từ `1049db214`; chỉ còn trong `requirements-dev.txt` để sinh PDF kiểm thử).
+- Còn hai quyết định bắt buộc của Owner trước khi mở kho/phát hành công khai:
+  1. Chọn và thêm tệp **`LICENSE`** gốc (hiện `LICENSE` chưa tồn tại; `license: null` trên GitHub; không thư viện runtime nào ép AGPL).
+  2. Tách/xác minh quyền công bố **ngữ liệu đề bài SGK Toán 11–12** (bản quyền NXB Giáo dục Việt Nam) trong `docs/evaluation/` khỏi giấy phép mã nguồn mở.
+- *Lưu ý:* đây là phân tích kỹ thuật, không phải tư vấn pháp lý.
+
+### ISSUE-OPS-CREDENTIAL-REVOCATION-AND-DEV-DB — Quản Trị Khóa Cục Bộ & `backend/algosim.db`
+- **Kiểm toán an toàn công bố & khóa cũ:** `check_publication_safety.py` đạt `0` vi phạm trên cả `--head` (`1,835` file) và `--range 4ad07ee63..HEAD` (`4,134` blob, `283` commit); `.secrets/` và `backend/.env` bị gitignore và vắng mặt hoàn toàn trong lịch sử Git. Cho đợt đồng bộ nhánh phát triển `main`, Owner đã xác nhận xử lý/kiểm tra an toàn khóa GCP cũ; trước khi mở phát hành `v1.0.0` cần giữ rà soát lại mọi khóa đám mây cũ trong `backend/.env` cục bộ không còn sử dụng.
+- **CSDL dev cục bộ `backend/algosim.db`:** được giữ nguyên tuyệt đối không sửa đổi (`49` tài khoản gồm `46` tài khoản kiểm thử `@algosim.test` + `3` tài khoản khác, `0` admin — `ADMIN_NOT_CREATED`, chưa đóng dấu Alembic `alembicRevision = null`). Lỗi xóa tài khoản bị chặn khóa ngoại 5 bảng classroom cũ trong `_delete_user_records()` đã được khắc phục nguyên tử ở `29910e5f1` (đã kiểm chứng trên SQLite, PG 16.6 và Docker Linux Gate E); chỉ còn quyết định của Owner về việc dọn `46` tài khoản `@algosim.test` trên tệp `backend/algosim.db` cục bộ (bản sao lưu xác minh toàn vẹn sẵn tại `<storage_root>/archive/algosim-local-sqlite-20261225.db`, [`development/storage.md`](development/storage.md) §5).
+
+---
+
+## 2. `ACCEPTABLE_KNOWN_LIMITATION` — Giới Hạn Đã Xác Nhận (Không Chặn Nghiệm Thu Cục Bộ)
+
+### ISSUE-EVAL-FROZEN-CANDIDATE-IDENTITY — Kiểm Thử Danh Tính Candidate `177` Đóng Băng
+- `6` kiểm thử thuần so sánh `HEAD == C177` (`tree_hash` / `product_commit_sha` / `CACHE_VERSION = 180` / `test_schema_khong_troi`) tách sạch qua `@pytest.mark.candidate_freeze` (`backend/pytest.ini`) và chạy trực tiếp trên snapshot đóng băng thật `db8a9d873` trong `run_historical_freeze_verification.py` (`100%` PASS trên `b6889e7d5`). Chỉ cập nhật `EVALUATION_CANDIDATE.json` khi Owner phê duyệt đợt đóng băng mới.
+
+### ISSUE-EVAL-VACL-STEP-EDITOR — VACL Chạy Có Kiểm Soát (`isolated_test`); Hiệu Quả Học Liên Tục Chưa Xác Nhận
+- Năm trạng thái tách bạch: **đã kích hoạt** — có (`isolated_test` mặc định trong mã; `docker-compose.prod.yml` đặt `off`) · **tiếp nhận phản hồi** — có · **cải thiện có kiểm soát** — `7/7` hình thử trên `a6d0192dc`, chưa vượt cổng sản phẩm (`min_pref_groups = 10`) · **promote (cô lập / production)** — chưa / chưa · **hiệu quả nghiên cứu** — `CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`. Khảo sát `48,047` lượt sửa bước (`11,890` chấp nhận + `36,157` từ chối, `0` phát biểu sai) chứng minh tính toàn vẹn hình học, không chứng minh hiệu quả học tập.
+- Giới hạn đã biết của trình sửa bước & kho phản hồi: sửa bước nằm trước thiết diện trực tiếp/nhân chứng khối tròn xoay hoặc điểm ngoài mặt/đường đã đặt tên bị từ chối bằng `UNSUPPORTED_DOWNSTREAM_RECOMPUTE`; bản sửa tạo góc vuông mới không tự thêm dấu vuông góc mới (dấu cũ sai được gỡ); chưa hỗ trợ bằng chữ việc đổi thứ tự bước, xóa thẳng bước, nối nhiều đoạn trong một câu, bỏ-đặt điểm cùng lúc hay "trực tâm"; duyệt phản hồi/chạy chu kỳ mới có qua API; đổi `ALGOSIM_VACL_SECRET` làm rút phần phản hồi không còn khớp chữ ký người gửi.
+
+### ISSUE-EVAL-CONSTRUCTION-STEP-LIMITS — Giới Hạn Hiển Thị & Cách Diễn Đạt Chuỗi Bước Dựng
+Đáp số và hình học của các dạng sau đều đúng (lỗi dấu góc vuông đầu mút `n03` và tooltip đường thẳng đã được khắc phục tổng quát ở `b5b5e843f`); phần còn lại là giới hạn trình bày/cách viết đã biết:
+- Tên mặt phẳng phụ do phép dựng sinh có thể theo thứ tự điểm dựng (`(DAK)`, `(BCO)`). Góc cho sẵn hiển thị ở bảng thông số, chưa ghi trên hình; bước tia phân giác giải thích hai góc bằng nhau bằng lời, chưa vẽ cung bằng nhau.
+- Góc nhìn đầu tiên của `115` phương án kiểm thử có `35` phương án chứa hai đoạn lệch dưới `12°` (chủ yếu hai cạnh bên chóp lục giác `SB`/`SF` `4,7°`) và `3` phương án nhỏ hơn `42%` khung do chừa chỗ cho đường song song bước sau; xoay hình thấy rõ, tọa độ chính xác. Ở vài hình nhỏ nhãn độ dài có thể sát vạch bằng nhau hoặc hai ô góc vuông chung đỉnh sát nhau.
+- Khoảng cách từ điểm đến cạnh của khối chưa tô màu "đang xét" lên cạnh khối; hai cách viết `"chiều cao SO = 3, với O là tâm của đáy"` và `"Một hình chóp tứ giác đều có tên S.MNPQ, …"` bị từ chối `UNGROUNDED_VALUE` (viết `"Cho hình chóp tứ giác đều S.MNPQ …"` chạy bình thường); `"khoảng cách từ tâm của đáy đến …"` không đặt tên tâm bị từ chối.
+
+### ISSUE-EVAL-READER-CAPABILITY-BOUNDARY — Biên Năng Lực Đọc Đề, Toán Tử & Tập Nghiệm Chính Xác (`7` Ca Còn Lại)
+- Kiểm toán gốc xác nhận `0/7` ca `FAIL_CLOSED_ON_SERVABLE` là lỗi trong năng lực đã hỗ trợ:
+  - Từ chối đúng (thiếu dữ kiện / vô tỉ / ngoài metric): `FRESH_C172_01`, `FRESH_C176_HO_03` (`arctan 3`), `FRESH_C172_05`.
+  - Ngoài phạm vi bộ toán tử / cầu nối hiện hành (fail-closed có kiểm soát): `FRESH_C176_DEV_14` (chu vi thiết diện), `FRESH_C176_DEV_13` (tiếp diện mặt cầu điểm `K` chưa cố định), `FRESH_C177_HO_07` (bài toán ngược `section_radius → distance`), mặt phẳng `Oxyz` chỉ cho phương trình không qua 3 điểm (`C174_OXYZ_LINE_PLANE`), mặt phẳng cắt trụ vuông góc trục không nêu vị trí, tiếp diện mặt cầu 1 ký tự `(P)`, yêu cầu chỉ `"Dựng mặt cầu ngoại tiếp..."` thiếu tỉ lệ kích thước, thiết diện trụ có `√(R² − d²) ∉ ℚ`, mặt cầu nội tiếp `SM/OM ∉ ℚ`, góc nhị diện có hướng tù `(90°, 180°]`, mệnh đề `"Nếu … thì …"`, hình nón gọi tên đỉnh/tâm đáy riêng trong câu quan hệ (`CURVED_RELATION_UNSUPPORTED`), nón cho đường sinh kèm diện tích (`BRIDGE_UNSUPPORTED_CURVED`), giao tuyến `(SAC) ∩ (SBD)` thiếu kích thước (`MISSING_DIMENSION`), câu trung điểm gộp (`AMBIGUOUS_FACT`), và OCR ảnh (tách ngoài `v1.0.0`).
+
+### ISSUE-OPS-OLD-STORAGE-COPIES — Bản Sao Lưu Ngoài Thiết Bị & Ghi Nhận Sự Cố Cũ (`NOT_RECOVERABLE`)
+- Toàn bộ tài sản chia sẻ nằm gọn trong `<storage_root>` (`22.134 GiB`, rev `19`). `20/20` Git bundle đã kiểm toàn vẹn (`0` hỏng), gồm **`8` bundle nghiên cứu lớn (`24.221 GB`)** trong `.superpowers/archives/`: giữ nguyên cho tới khi Owner chép sang thiết bị khác và kiểm khôi phục (ổ `C:` và `D:` cùng nằm trên `Disk 0`).
+- Docker giữ volume `0b7ce6185fc0…` (CSDL `algosim` có tài khoản thật) và `algo-sim_pgdata`; không tự xóa.
+- **Ghi nhận trung thực `NOT_RECOVERABLE`:** tệp `a-edge.json` của `fa65f9fce` bị ghi đè ngày `2026-12-25` (`0` bản sao, chỉ còn log `a.txt`); sự cố xóa `41` CSDL thử nghiệm trước đây không có gói khôi phục (`RECOVERY_EVIDENCE = NONE`). Các thư mục khóa quyền ACL trên máy (`5` thư mục `.superpowers`, `%TEMP%\algosim-pg16-*`/`algosim-test-*`) giữ nguyên, không tự nâng quyền Admin ([`development/storage.md`](development/storage.md) §5).
+
+---
+
+## 3. `POST_V1_BACKLOG` — Đánh Giá Khoa Học Độc Lập & Tối Ưu Sau `v1.0.0`
+
+### ISSUE-RESEARCH-H1-SEALED — Kiểm Định Độc Lập `H-1` (`NOT_MEASURED`)
 - Tập `94` mẫu VMMU giữ niêm phong tuyệt đối (`opened = 0`); bảo toàn nguyên vẹn `research-candidate-168`, `C168`–`C177`, `SS1`/`SS2`, `RQ1`/`RQ2`.
 
-### ISSUE-RESEARCH-LEARNING-EFFECTIVENESS — Đánh giá hiệu quả học tập trên lớp & nghiên cứu học liên tục
-- Nghiệm thu kỹ thuật không đồng nghĩa xác nhận hiệu quả học tập trên lớp hay hiệu quả nghiên cứu của học liên tục (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED` ngay cả khi `VACL_MODE = "isolated_test"` đã được kích hoạt có kiểm soát); `3` template C21 trong `backend/tests/fixtures/integration/hybrid-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
+### ISSUE-RESEARCH-LEARNING-EFFECTIVENESS — Hiệu Quả Học Tập Trên Lớp & Nghiên Cứu Học Liên Tục
+- Nghiệm thu kỹ thuật `28ef96dfa` không thay thế đánh giá hiệu quả học tập trên lớp hay hiệu quả học liên tục (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`); `3` template C21 trong `backend/tests/fixtures/integration/hybrid-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
 
-### ISSUE-OPS-DOCKER-GATE-E — Cổng Docker Linux `4c/4G` (`Gate E`)
-- **PostgreSQL 16 thực (`Gate C`)** đạt **`22/22 PASS`** (`293.93 s`, Alembic `d3f8b2a1c6e4`) trực tiếp dưới cấu hình mới `VACL_MODE = "isolated_test"` (tái xác minh `2/2 PASS` PG16 step-editor sau bản siết chặt `b74a81eaf`).
-- **Docker Linux `4c/4G` (`Gate E`)** ở trạng thái **`BLOCKED`** do dịch vụ Windows `com.docker.service` ở trạng thái `Stopped` (`StartType: Manual`, `0` tiến trình Docker, pipe `dockerDesktopLinuxEngine` không tồn tại); không giả lập từ PG16 cục bộ; cần Owner bật Docker Desktop trước khi gắn tag `v1.0.0`.
-
-### ISSUE-OPS-PRODUCTION-DEPLOY — Triển khai Production Backend & Phát hành `v1.0.0`
-- `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`): frontend Vercel đã kiểm chứng (`https://hoclieu.tech`), nhưng chưa triển khai backend VPS/PostgreSQL 16/Nginx-TLS và chưa `push`/`merge`/`tag` `v1.0.0`. Thư mục cục bộ ngoài Git `.superpowers/` (~`45.7 GB`, đang chứa nhị phân `pgsql16`) giữ nguyên theo quản trị máy cá nhân.
+### ISSUE-OPS-POST-V1-CLEANUP — Dọn Cầu Tương Thích `v1.1.0`, Đổi Slug Repo & Tối Ưu Lịch Sử
+- Gỡ cầu tương thích biến `AXO_*` (`backend/app/__init__.py::adopt_renamed_settings` và test tương ứng) tại `v1.1.0` sau khi môi trường chuyển hết sang tên chuẩn.
+- Đổi slug kho GitHub `nomozer/algo-sim` → `nomozer/algosim` (nếu Owner chọn) và cập nhật remote.
+- Cân nhắc trả danh sách tóm tắt nhẹ cho `GET /api/history` (`30` bài hiện nặng `2.58–2.69 MiB` JSON, API p50 `143.7 ms` / UI p50 `496.6 ms` trên RC `b6889e7d5`) và tích hợp pipeline OCR ảnh độc lập sau `v1.0.0`.

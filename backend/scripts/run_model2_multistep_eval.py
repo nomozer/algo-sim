@@ -14,7 +14,7 @@ from pathlib import Path
 import sys as _sys_ep
 if str(Path(__file__).resolve().parent) not in _sys_ep.path:
     _sys_ep.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_tools.output_paths import resolve_script_out_dir  # noqa: E402
+from eval_tools.output_paths import model2_experiment_dir, resolve_script_out_dir  # noqa: E402
 
 import argparse
 import collections
@@ -53,7 +53,7 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 from app.simulation.construction.verifier import verify_full_proof_and_scene  # noqa: E402
 
 RUN_DIR = resolve_script_out_dir(f"learnable-multi-step-construction-intelligence", repo_root=REPO_ROOT if "REPO_ROOT" in globals() else ROOT if "ROOT" in globals() else Path(__file__).resolve().parents[2])
-SPLITS_PATH = Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json")
+SPLITS_PATH = model2_experiment_dir("ms-intel") / "splits/ms_splits.json"
 # Pre-registered INPUTS (frozen manifests) live with the test fixtures; RUN_DIR is for this script's outputs only.
 FIXTURE_DIR = REPO_ROOT / "backend/tests/fixtures/planning/multistep-construction-intelligence"
 SPLIT_MANIFEST_PATH = FIXTURE_DIR / "manifests/ms_split_manifest.json"

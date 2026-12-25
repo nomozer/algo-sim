@@ -34,8 +34,8 @@ from app.simulation.geometry_functions import planner, registry  # noqa: E402
 from app.simulation.geometry_functions.registry import TuChoi  # noqa: E402
 from app.simulation.geometry_functions.typed_fact_next import parse_typed_fact_next_v2  # noqa: E402
 from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2  # noqa: E402
-from build_local_first_acceptance_manifest import eval_answer_numeric  # noqa: E402
-from slm_math_evaluator_v2 import compare_math_expressions  # noqa: E402
+from scripts.build_local_first_acceptance_manifest import eval_answer_numeric  # noqa: E402
+from scripts.slm_math_evaluator_v2 import compare_math_expressions  # noqa: E402
 
 
 def _eval_answer_numeric_with_cos2(expr: str) -> float:
@@ -811,7 +811,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-json", default="")
     args = ap.parse_args(argv)
 
-    os.environ.setdefault("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
+    os.environ.setdefault("DYNAMIC_CONSTRUCTION_MODE", "off")
     _self_verify_scorer()
     print("[4TIER] Self-verification PASSED (cube strict<1.0, entailed==1.0, hallucination rejected).")
 

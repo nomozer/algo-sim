@@ -4,7 +4,7 @@
 Zero live external AI calls. Supports:
 - `Model2Observation` / `validate_model2_action` (`model2-action-interface/1`)
 - `Model2StrategyProposal` / `validate_strategy_proposal` (`model2-strategy-proposal/1`)
-- `AXO_MODEL2_ADVISOR_MODE = "off" | "feature_ranker" | "local_llm" | "needle3" | "trained_policy"` (default `"trained_policy"` = `Arm_C_Runtime_Adaptive_V5`, fail-closed to `"off"` M0)
+- `MODEL2_ADVISOR_MODE = "off" | "feature_ranker" | "local_llm" | "needle3" | "trained_policy"` (default `"trained_policy"` = `Arm_C_Runtime_Adaptive_V5`, fail-closed to `"off"` M0)
 - `DeterministicStrategyAdvisor` (M0), `PedagogicalFeatureRankerAdvisor` (M5), `LocalLlamaModel2Advisor` (CPU loopback `llama-server.exe`), `PolicyGuide` (`trained_policy`)
 """
 from __future__ import annotations
@@ -54,7 +54,7 @@ DEFAULT_MODEL2_ADVISOR_MODE: AdvisorMode = "trained_policy"
 
 def resolve_model2_advisor_mode(explicit_mode: str | None = None) -> AdvisorMode:
     if explicit_mode is None:
-        env_raw = os.environ.get("AXO_MODEL2_ADVISOR_MODE")
+        env_raw = os.environ.get("MODEL2_ADVISOR_MODE")
         raw = DEFAULT_MODEL2_ADVISOR_MODE if env_raw is None else env_raw.strip().lower()
     else:
         raw = explicit_mode.strip().lower()
@@ -70,7 +70,7 @@ CLIENT_SELECTABLE_ADVISOR_MODES = frozenset({"off", "feature_ranker"})
 def effective_advisor_mode(requested: str | None) -> AdvisorMode:
     """The advisor a REQUEST actually gets. A client may lower it (`off`, `feature_ranker`) but never raise it: a
     model-backed mode (`local_llm` → backend HTTP, `needle3` → model subprocess, `trained_policy` → artifact load) runs
-    only when it is the server's own `AXO_MODEL2_ADVISOR_MODE`. Anything else falls back to the server mode."""
+    only when it is the server's own `MODEL2_ADVISOR_MODE`. Anything else falls back to the server mode."""
     server = resolve_model2_advisor_mode(None)
     if requested is None:
         return server
@@ -863,19 +863,19 @@ class Needle3Model2Advisor:
         transport: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> None:
         self.python_executable = str(
-            python_executable or os.environ.get("AXO_NEEDLE3_PYTHON") or _default_needle3_python()
+            python_executable or os.environ.get("NEEDLE3_PYTHON") or _default_needle3_python()
         )
         self.weights_path = str(
-            weights_path or os.environ.get("AXO_NEEDLE3_WEIGHTS") or _default_needle3_weights()
+            weights_path or os.environ.get("NEEDLE3_WEIGHTS") or _default_needle3_weights()
         )
         self.worker_script_path = str(
             worker_script_path or (Path(__file__).resolve().with_name("needle3_worker.py"))
         )
         self.expected_sha256 = expected_sha256
-        self.threads = int(threads or os.environ.get("AXO_NEEDLE3_THREADS") or "6")
-        self.timeout_s = float(timeout_s if timeout_s is not None else (os.environ.get("AXO_NEEDLE3_TIMEOUT_S") or "5.0"))
+        self.threads = int(threads or os.environ.get("NEEDLE3_THREADS") or "6")
+        self.timeout_s = float(timeout_s if timeout_s is not None else (os.environ.get("NEEDLE3_TIMEOUT_S") or "5.0"))
         self.min_confidence = float(
-            min_confidence if min_confidence is not None else (os.environ.get("AXO_NEEDLE3_MIN_CONFIDENCE") or "0.08")
+            min_confidence if min_confidence is not None else (os.environ.get("NEEDLE3_MIN_CONFIDENCE") or "0.08")
         )
         self._transport = transport
         self._proc: subprocess.Popen[str] | None = None
@@ -1344,7 +1344,7 @@ def create_model2_advisor(explicit_mode: str | None = None, *, llama_base_url: s
     if mode == "feature_ranker":
         return PedagogicalFeatureRankerAdvisor()
     if mode == "local_llm":
-        url = llama_base_url or os.environ.get("AXO_MODEL2_LLAMA_URL", "http://127.0.0.1:18089")
+        url = llama_base_url or os.environ.get("MODEL2_LLAMA_URL", "http://127.0.0.1:18089")
         return LocalLlamaModel2Advisor(base_url=url)
     if mode == "needle3":
         return Needle3Model2Advisor()

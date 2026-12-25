@@ -75,7 +75,7 @@ from .verifier import (
 class SearchBudget:
     """Hard resource bounds enforced at every expansion step."""
 
-    max_depth: int = 8
+    max_depth: int = 9  # a plan that locates its foot takes up to nine moves when no edge of the plane lies in the base
     max_expanded_states: int = 250
     max_graph_nodes: int = 96
     max_candidate_operators: int = 600
@@ -1767,8 +1767,8 @@ def _generate_candidates(
                 )
                 for n in state.nodes
             )
+            existing_pl_foot: str | None = None
             if not has_aux_foot_in_pl:
-                existing_pl_foot: str | None = None
                 with M.using(frame.chart_metric):
                     pt_v = pts[pt_target_id]
                     pl_v = pls[pl_target_id]
@@ -1802,33 +1802,39 @@ def _generate_candidates(
                     }
                 )
             with M.using(frame.chart_metric):
-                edges_in_pl = [
+                # Level lines first: a foot in the base is the one the learner can compute with. A foot that is already a
+                # point of the figure needs no edge: whatever is built on one would rest on the perpendicular to be proven.
+                edges_in_pl = [] if existing_pl_foot else [
                     lid
-                    for lid, lval in sorted(lns.items())
+                    for lid, lval in sorted(lns.items(), key=lambda kv: (kv[1].direction.z != 0, kv[0]))
                     if ("line_in_plane", (state.objects[lid].canonical_geom_key, plk)) in state.relations
                     and MS.distance_sq_point_line(pts[pt_target_id], lval) > 0
                 ]
+            usable_edge = usable_level_edge = False
+            plane_is_level = pls[pl_target_id].normal.x == 0 == pls[pl_target_id].normal.y
             for edge_id in edges_in_pl[:6]:
                 edge_k = state.objects[edge_id].canonical_geom_key
                 edge_ln = lns[edge_id]
-                third_pts = [
-                    pid
-                    for pid, pval in sorted(pts.items())
-                    if pid != pt_target_id
-                    and pls[pl_target_id].signed_eval(pval) == 0
-                    and ("point_on_line", (canonical_point_key(pval), edge_k)) not in state.relations
-                ]
+                with M.using(frame.chart_metric):
+                    third_pts = [
+                        pid
+                        for pid, pval in sorted(pts.items())
+                        if pid != pt_target_id
+                        and pls[pl_target_id].signed_eval(pval) == 0
+                        and ("point_on_line", (canonical_point_key(pval), edge_k)) not in state.relations
+                        and M.dot(pval - pts[pt_target_id], edge_ln.direction) == 0
+                    ]
                 for third_id in third_pts[:2]:
-                    with M.using(frame.chart_metric):
-                        alt_vec = pts[third_id] - pts[pt_target_id]
-                        if alt_vec.is_zero() or M.dot(alt_vec, edge_ln.direction) != 0:
-                            continue
+                    usable_edge = True
+                    usable_level_edge = usable_level_edge or edge_ln.direction.z == 0
                     feet_on_edge = [
                         r[1][2]
                         for r in state.relations
                         if r[0] == "perp_point_line_witness" and r[1][0] == pk and r[1][1] == edge_k
                     ]
                     if not feet_on_edge:
+                        if has_aux_foot_in_pl and usable_level_edge and not plane_is_level:
+                            continue  # the method needs one foot, and the base offers it; a second only multiplies the search
                         candidates.append(
                             {
                                 "operator_id": "op.project_point_to_line",
@@ -1846,7 +1852,21 @@ def _generate_candidates(
                             continue
                         aux_pl_id = _resolve_object_by_ref(state, [third_id, pt_target_id, m_id], "plane3", pts=pts, key_cache=key_cache)
                         slant_id = _resolve_object_by_ref(state, [third_id, m_id], "line3", pts=pts, key_cache=key_cache)
-                        vert_id = _resolve_object_by_ref(state, [third_id, pt_target_id], "line3", pts=pts, key_cache=key_cache)
+                        # BC ⊥ SA is known because SA ⊥ (ABCD) ⊃ BC; BC ⊥ SM would only follow from the claim being proven.
+                        aux_n = (pts[third_id] - pts[m_id]).cross(pts[pt_target_id] - pts[m_id])
+                        vert_id = next(
+                            (
+                                lid for lid, lval in sorted(lns.items())
+                                if (lval.point - pts[m_id]).dot(aux_n) == 0 and lval.direction.dot(aux_n) == 0
+                                and not (pts[pt_target_id] - pts[m_id]).cross(lval.direction).is_zero()
+                                and any(
+                                    rk == "perp_line_plane" and rops[0] == state.objects[lid].canonical_geom_key
+                                    and ("line_in_plane", (edge_k, rops[1])) in state.relations
+                                    for rk, rops in state.relations
+                                )
+                            ),
+                            None,
+                        ) or _resolve_object_by_ref(state, [third_id, pt_target_id], "line3", pts=pts, key_cache=key_cache)
                         am_id = _resolve_object_by_ref(state, [pt_target_id, m_id], "line3", pts=pts, key_cache=key_cache)
                         if aux_pl_id is None:
                             candidates.append(
@@ -1944,6 +1964,35 @@ def _generate_candidates(
                                                 "extra_dep_nids": (req_rel_nid,) if req_rel_nid else (),
                                             }
                                         )
+
+            if not usable_edge and not has_aux_foot_in_pl and existing_pl_foot is None:
+                # No drawn line serves, so join two points of the plane instead (the diagonal BD of the base).
+                src = pts[pt_target_id]
+                in_pl = [p for p, v in sorted(pts.items()) if v != src and pls[pl_target_id].signed_eval(v) == 0]
+                with M.using(frame.chart_metric):
+                    joins = [
+                        (a, b)
+                        for a, b in itertools.combinations(in_pl, 2)
+                        if _resolve_object_by_ref(state, [a, b], "line3", pts=pts, key_cache=key_cache) is None
+                        and any(
+                            M.dot(pts[t] - src, pts[b] - pts[a]) == 0
+                            and not (pts[t] - pts[a]).cross(pts[b] - pts[a]).is_zero()
+                            for t in in_pl
+                        )
+                    ]
+                if joins:
+                    a, b = min(joins, key=lambda ab: pts[ab[0]].z + pts[ab[1]].z)
+                    candidates.append(
+                        {
+                            "operator_id": "op.line_through_points",
+                            "inputs": {"a": a, "b": b},
+                            "params": {},
+                            "overrides": {"line": f"ln_{a}_{b}"},
+                            "pending_id": None,
+                            "origin": "AUXILIARY_CONSTRUCTION",
+                            "hint": f"Nối {a}{b} trong {pl_target_id}",
+                        }
+                    )
 
     # 3b. Point-to-line projection + Three-Perpendiculars 2-step alternative
     if gk == "distance_point_line":
@@ -2150,44 +2199,46 @@ def _generate_candidates(
             else:
                 k1, k2 = state.objects[target_ln1_id].canonical_geom_key, state.objects[target_ln2_id].canonical_geom_key
 
-                def _anchor_rank(pid: str) -> tuple[int, int, int, str]:
+                def _anchor_rank(pid: str, other: E.Line3) -> tuple[int, int, int, int, int, str]:
                     obj = state.objects.get(pid)
                     ck = obj.canonical_geom_key if obj else ""
                     perp_c = sum(1 for rk, rops in state.relations if ck in rops and rk.startswith("perp_"))
                     tot_c = sum(1 for _, rops in state.relations if ck in rops)
                     not_given = 0 if (obj and obj.origin == "GIVEN_OBJECT") else 1
-                    return (not_given, -perp_c, -tot_c, pid)
+                    # The parallel through this point already joins two known points (AB ∥ CD): nothing new to draw.
+                    new_line = 0 if any(
+                        q != pid and (qv - pts[pid]).cross(other.direction).is_zero() for q, qv in pts.items()
+                    ) else 1
+                    # Next best: the parallel stays in a plane of the figure (through C, parallel to BD, inside the base).
+                    off_plane = 0 if any(
+                        pl.signed_eval(pts[pid]) == 0 and pl.signed_eval(other.point) == 0
+                        and pl.signed_eval(other.point + other.direction) == 0 for pl in pls.values()
+                    ) else 1
+                    return (new_line, off_plane, not_given, -perp_c, -tot_c, pid)
 
-                for pid in sorted(pts, key=_anchor_rank):
-                    pval = pts[pid]
-                    if ("point_on_line", (canonical_point_key(pval), k1)) in state.relations:
-                        candidates.append(
-                            {
-                                "operator_id": "op.line_parallel_through_point",
-                                "inputs": {"point": pid, "line": target_ln2_id},
-                                "params": {},
-                                "overrides": {"line": f"par_{target_ln2_id}_{pid}"},
-                                "pending_id": None,
-                                "origin": "AUXILIARY_CONSTRUCTION",
-                                "hint": f"Qua {pid} ∈ {target_ln1_id} dựng đường thẳng song song với {target_ln2_id}",
-                            }
-                        )
-                        break
-                for pid in sorted(pts, key=_anchor_rank):
-                    pval = pts[pid]
-                    if ("point_on_line", (canonical_point_key(pval), k2)) in state.relations:
-                        candidates.append(
-                            {
-                                "operator_id": "op.line_parallel_through_point",
-                                "inputs": {"point": pid, "line": target_ln1_id},
-                                "params": {},
-                                "overrides": {"line": f"par_{target_ln1_id}_{pid}"},
-                                "pending_id": None,
-                                "origin": "AUXILIARY_CONSTRUCTION",
-                                "hint": f"Qua {pid} ∈ {target_ln2_id} dựng đường thẳng song song với {target_ln1_id}",
-                            }
-                        )
-                        break
+                anchored: list[tuple[tuple[int, int], str, str, str]] = []
+                for on_id, on_key, par_id in ((target_ln1_id, k1, target_ln2_id), (target_ln2_id, k2, target_ln1_id)):
+                    ranks = [
+                        _anchor_rank(pid, lns[par_id]) for pid, pval in pts.items()
+                        if ("point_on_line", (canonical_point_key(pval), on_key)) in state.relations
+                    ]
+                    if ranks:
+                        best = min(ranks)
+                        anchored.append((best[:2], best[-1], on_id, par_id))
+                # When an existing edge is already the parallel, drawing a new one is only a longer way round.
+                anchored = [x for x in anchored if x[0][0] == min(y[0][0] for y in anchored)]
+                for _, pid, on_id, par_id in sorted(anchored, key=lambda x: x[0]):
+                    candidates.append(
+                        {
+                            "operator_id": "op.line_parallel_through_point",
+                            "inputs": {"point": pid, "line": par_id},
+                            "params": {},
+                            "overrides": {"line": f"par_{par_id}_{pid}"},
+                            "pending_id": None,
+                            "origin": "AUXILIARY_CONSTRUCTION",
+                            "hint": f"Qua {pid} ∈ {on_id} dựng đường thẳng song song với {par_id}",
+                        }
+                    )
 
     # 3d. Dihedral / plane-plane angle
     if gk == "angle_plane_plane" and target_pl1_id and target_pl2_id:
@@ -2661,6 +2712,16 @@ def unlocated_spatial_feet(pg: ConstructionProofGraph, frame: InitialGeometryFra
             continue
         n += 1
     return n
+
+
+def _feet_off_the_base(pg: ConstructionProofGraph) -> int:
+    """Feet dropped on slanted lines; between plans that cost the same, the one that works in the base comes first."""
+    lines = (
+        pg.objects[i].exact_value
+        for node in pg.nodes if node.producing_operation_id == "op.project_point_to_line"
+        for i in node.input_object_ids if i in pg.objects and pg.objects[i].object_kind == "line3"
+    )
+    return sum(line.direction.z != 0 for line in lines)
 
 
 def _plan_footprint(pg: ConstructionProofGraph) -> str:
@@ -4512,7 +4573,9 @@ class DynamicConstructionPlanner:
             # Every collected plan already passed L0–L4 (correctness is a filter, not a score). Among them a plan that
             # leaves a spatial foot unlocated ranks after one that locates it; the cost tuple orders the rest.
             unlocated = {id(item[1]): unlocated_spatial_feet(item[1], frame) for item in collected_solutions}
-            collected_solutions.sort(key=lambda item: (unlocated[id(item[1])], item[0]))
+            collected_solutions.sort(
+                key=lambda item: (unlocated[id(item[1])], item[0][:-1], _feet_off_the_base(item[1]), item[0][-1])
+            )
             ranked_list = [
                 RankedPlan(
                     rank=idx + 1,

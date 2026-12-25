@@ -8,7 +8,7 @@ import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
 import { verifySceneMathematicalConsistency } from "../simulations/domains/geometry/scene3d-semantic-policy";
 import { registerStepEditsClearHandler } from "./auth-navigation-context";
 
-export const CLIENT_SESSION_HEADER = "X-Axo-Client-Session";
+const CLIENT_SESSION_HEADER = "X-Axo-Client-Session";
 
 const CLIENT_TOKEN_STORAGE_KEY = "axo:client-session-id:v1";
 const STEP_STATE_STORAGE_PREFIX = "axo:step-edits:v1:";
@@ -80,26 +80,7 @@ export interface VaclIngestionMetadata {
   curation_status?: string;
   reason?: string | null;
   recorded_for_diagnostics?: boolean;
-  conflicting_feedback_ids?: string[];
   negative_fixture_recorded?: boolean;
-}
-
-export interface VaclRuntimeStatus {
-  vacl_core_version: string;
-  vacl_mode: string;
-  supported_modes: string[];
-  states: {
-    vacl_activated: boolean;
-    feedback_accepted_successfully: boolean;
-    verified_improvement_achieved: boolean;
-    candidate_promoted_to_isolated_registry: boolean;
-    candidate_promoted_to_production_runtime: boolean;
-    continual_learning_research_confirmed: boolean;
-  };
-  feedback_intake: Record<string, unknown>;
-  improvement_cycle: Record<string, unknown>;
-  runtime_promotion: Record<string, unknown>;
-  research_effectiveness: Record<string, unknown>;
 }
 
 export interface StepEditSubmitSuccess {
@@ -259,9 +240,9 @@ function notifyServerCancelStepEdit(
   sessionId: string,
   clientRequestId: string,
   options?: { onlyIfUncommitted?: boolean; signal?: AbortSignal },
-): Promise<void> {
+): Promise<boolean> {
   if (typeof fetch !== "function" || !sessionId || !clientRequestId) {
-    return Promise.resolve();
+    return Promise.resolve(false);
   }
   try {
     return fetch("/api/simulation/steps/cancel", {
@@ -279,12 +260,38 @@ function notifyServerCancelStepEdit(
         only_if_uncommitted: Boolean(options?.onlyIfUncommitted),
       }),
     })
-      .then(() => undefined)
-      .catch(() => undefined);
+      .then(async (res) => Boolean(res?.ok) && (await res.json())?.cancelled === true)
+      .catch(() => false);
   } catch {
     // Best-effort cancellation notification; abort signal also fires synchronously
-    return Promise.resolve();
+    return Promise.resolve(false);
   }
+}
+
+/** The screen keeps the original scene, so the server must too: otherwise the next edit is refused as stale and
+ * reopening the problem shows the changed one. */
+async function isolatePremiseMutation(
+  sessionId: string,
+  clientRequestId: string,
+  committedOnServer: boolean,
+  serverSeq: unknown,
+): Promise<StepEditSubmitRefusal> {
+  const undone =
+    !committedOnServer
+    || (await notifyServerCancelStepEdit(sessionId, clientRequestId))
+    || (await notifyServerCancelStepEdit(sessionId, clientRequestId));
+  const syncedSeq = syncServerClientSeqWatermark(sessionId, serverSeq);
+  return {
+    status: "rolled_back",
+    error_code: "PREMISE_MUTATED_ISOLATED",
+    failed_stage: "premise_guard",
+    learner_error:
+      "Chỉnh sửa này làm thay đổi giả thiết bài toán ban đầu nên được cô lập thử nghiệm, không ghi đè mô hình chuẩn và không đưa vào dữ liệu huấn luyện."
+      + (undone ? "" : " Bản thử nghiệm chưa hoàn tác được trên máy chủ: hãy kiểm tra kết nối và mở lại bài trước khi sửa tiếp."),
+    draft_preserved: true,
+    local_abort: false,
+    ...(syncedSeq > 0 ? { latest_client_seq: syncedSeq } : {}),
+  };
 }
 
 export function cancelInFlightStepEdit(sessionId: string): boolean {
@@ -307,7 +314,7 @@ function fnv1aHex(input: string): string {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-export function getOrCreateClientSessionToken(): string {
+function getOrCreateClientSessionToken(): string {
   try {
     const existing = window.localStorage.getItem(CLIENT_TOKEN_STORAGE_KEY);
     if (existing && existing.trim().length >= 8) {
@@ -458,6 +465,8 @@ export async function submitConstructionStepEdit(params: {
   absorbedIds: string[];
   priorStepIds?: string[];
   scene3d: Scene3D;
+  /** The problem statement; without it the server treats every edited object as given by the problem. */
+  problemText?: string;
   timeoutMs?: number;
   supersedeInFlight?: boolean;
   clientRequestId?: string;
@@ -534,6 +543,7 @@ export async function submitConstructionStepEdit(params: {
         absorbed_ids: params.absorbedIds,
         prior_step_ids: params.priorStepIds ?? [],
         scene3d: params.scene3d,
+        problem_text: params.problemText ?? "",
         client_request_id: clientRequestId,
         client_seq: seq,
         ...(typeof params.expectedCommittedVersion === "number"
@@ -577,17 +587,7 @@ export async function submitConstructionStepEdit(params: {
       ),
     );
     if (isPremiseMutated) {
-      const syncedPremiseSeq = syncServerClientSeqWatermark(sessionId, rawData?.latest_client_seq);
-      return {
-        status: "rolled_back",
-        error_code: "PREMISE_MUTATED_ISOLATED",
-        failed_stage: "premise_guard",
-        learner_error:
-          "Chỉnh sửa này làm thay đổi giả thiết bài toán ban đầu nên được cô lập thử nghiệm, không ghi đè mô hình chuẩn và không đưa vào dữ liệu huấn luyện.",
-        draft_preserved: true,
-        local_abort: false,
-        ...(syncedPremiseSeq > 0 ? { latest_client_seq: syncedPremiseSeq } : {}),
-      };
+      return await isolatePremiseMutation(sessionId, clientRequestId, rawData?.status === "committed", rawData?.latest_client_seq);
     }
     if (res.ok && data?.status === "committed" && data?.scene3d) {
       if (!isVerifiedStepEditCommitResponse(data)) {
@@ -690,6 +690,13 @@ export async function submitConstructionStepEdit(params: {
             && isVerifiedRebuildScene(sData.committed_scene)
           ) {
             pendingRetryKeys.delete(sessionId);
+            const revisions: StepEditRevisionItem[] = Array.isArray(sData.revisions) ? sData.revisions : [];
+            const feedbackItems: StepEditFeedbackItem[] = Array.isArray(sData.feedback_items) ? sData.feedback_items : [];
+            const savedRevision = revisions.filter((r) => r.execution_status === "COMMITTED").at(-1)?.revision_id;
+            const savedFeedback = feedbackItems.find((f) => f.revision_id === savedRevision);
+            if (savedFeedback?.user_acceptance_status === "EXPLORATORY_PREMISE_MUTATED") {
+              return await isolatePremiseMutation(sessionId, clientRequestId, true, sData.latest_client_seq);
+            }
             const recScene = markVerifiedStepEditedScene(sData.committed_scene as Scene3D);
             const recVer =
               typeof sData.committed_version === "number" && sData.committed_version > 0
@@ -700,10 +707,10 @@ export async function submitConstructionStepEdit(params: {
               mode: "POST_COMMIT_RECOVERED",
               equivalence_info: null,
               session_id: sessionId,
-              revision_id: "recovered-from-state",
-              feedback_id: "recovered-from-state",
-              feedback_status: "GEOMETRY_VERIFIED",
-              dataset_eligibility: "ELIGIBLE",
+              revision_id: savedRevision ?? "",
+              feedback_id: savedFeedback?.feedback_id ?? "",
+              feedback_status: savedFeedback?.user_acceptance_status ?? "GEOMETRY_VERIFIED",
+              dataset_eligibility: savedFeedback?.dataset_eligibility ?? "INELIGIBLE",
               version_number: recVer,
               committed_version: recVer,
               primary_target_id: params.stepId,
@@ -737,8 +744,8 @@ export async function submitConstructionStepEdit(params: {
               committedScene: recScene,
               stepOverrides: recResult.step_overrides,
               dependencySummary: recResult.dependency_summary,
-              revisions: Array.isArray(sData.revisions) ? sData.revisions : [],
-              feedbackItems: Array.isArray(sData.feedback_items) ? sData.feedback_items : [],
+              revisions,
+              feedbackItems,
               updatedAt: Date.now(),
             });
             return recResult;
@@ -805,45 +812,3 @@ export function clearAllPersistedStepEditStates(): void {
 }
 
 registerStepEditsClearHandler(clearAllPersistedStepEditStates);
-
-export async function approveVerifiedStepFeedback(
-  feedbackId: string,
-  approved: boolean,
-  reviewerNote?: string,
-  promoteToTraining: boolean = false,
-): Promise<boolean> {
-  if (!feedbackId) return false;
-  try {
-    const res = await fetch(`/api/simulation/feedback/${encodeURIComponent(feedbackId)}/approve`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        [CLIENT_SESSION_HEADER]: getOrCreateClientSessionToken(),
-      },
-      body: JSON.stringify({
-        approved,
-        promote_to_training: approved && promoteToTraining,
-        reviewer_note: reviewerNote ?? null,
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-export async function fetchVaclStatus(signal?: AbortSignal): Promise<VaclRuntimeStatus | null> {
-  try {
-    const res = await fetch("/api/simulation/vacl/status", {
-      method: "GET",
-      credentials: "include",
-      signal,
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as VaclRuntimeStatus;
-    return data && typeof data.vacl_mode === "string" ? data : null;
-  } catch {
-    return null;
-  }
-}
