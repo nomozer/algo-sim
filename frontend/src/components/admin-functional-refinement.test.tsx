@@ -9,6 +9,7 @@ import {
   formatActivationInviteLabel,
   getBulkConfirmModalSpec,
   getConfirmModalSpec,
+  resolveAdminDataLoadState,
   resolveAdminDotsActionScope,
   sanitizeCsvFormulaCell,
   type AdminUserItem,
@@ -497,5 +498,158 @@ describe("AdminWorkspaceView — Functional Refinement & Honesty Gates", () => {
     expect(lines).toHaveLength(3);
     expect(lines[1]).toContain('2,"\'=1+1","bad-email","\'+THPT A","Email không hợp lệ"');
     expect(lines[2]).toContain('5,"Server Rejected","dup@example.test","THPT B","\'=HTTP_409_EMAIL_EXISTS"');
+  });
+
+  it("distinguishes all 5 Admin Dashboard states (§6): loading, ready with real 0 accounts, query_failed, disconnected, service_unavailable — never renders fake 0 while unavailable", () => {
+    // 1. State classifier matrix
+    expect(
+      resolveAdminDataLoadState({
+        overviewLoaded: false,
+        overviewLoading: true,
+        overviewError: null,
+        overviewFailureKind: null,
+        dbConnected: null,
+      }),
+    ).toMatchObject({ state: "loading", isInitialLoading: true, dataUnavailable: true });
+
+    expect(
+      resolveAdminDataLoadState({
+        overviewLoaded: true,
+        overviewLoading: false,
+        overviewError: null,
+        overviewFailureKind: null,
+        dbConnected: true,
+      }),
+    ).toMatchObject({ state: "ready", isInitialLoading: false, dataUnavailable: false });
+
+    expect(
+      resolveAdminDataLoadState({
+        overviewLoaded: false,
+        overviewLoading: false,
+        overviewError: "Không thể kết nối tới máy chủ quản trị.",
+        overviewFailureKind: "disconnected",
+        dbConnected: null,
+      }),
+    ).toMatchObject({
+      state: "disconnected",
+      dataUnavailable: true,
+      bannerTitle: "Mất kết nối tới máy chủ quản trị",
+    });
+
+    expect(
+      resolveAdminDataLoadState({
+        overviewLoaded: false,
+        overviewLoading: false,
+        overviewError: "Dịch vụ tạm gián đoạn.",
+        overviewFailureKind: "service_unavailable",
+        dbConnected: null,
+      }),
+    ).toMatchObject({
+      state: "service_unavailable",
+      dataUnavailable: true,
+      bannerTitle: "Dịch vụ quản trị tạm thời không khả dụng",
+    });
+
+    expect(
+      resolveAdminDataLoadState({
+        overviewLoaded: false,
+        overviewLoading: false,
+        overviewError: "Lỗi truy vấn CSDL.",
+        overviewFailureKind: "query_failed",
+        dbConnected: null,
+      }),
+    ).toMatchObject({
+      state: "query_failed",
+      dataUnavailable: true,
+      bannerTitle: "Truy vấn dữ liệu quản trị thất bại",
+    });
+
+    expect(
+      resolveAdminDataLoadState({
+        overviewLoaded: true,
+        overviewLoading: false,
+        overviewError: null,
+        overviewFailureKind: null,
+        dbConnected: false,
+      }),
+    ).toMatchObject({
+      state: "query_failed",
+      bannerTitle: "Truy vấn cơ sở dữ liệu gặp lỗi",
+    });
+
+    // 2. Initial loading render (no fixture): ZERO fake "0" KPIs or "(0)" links; shows loading banner & "—"
+    const loadingOverviewHtml = renderToString(<AdminWorkspaceView initialTab="overview" />).replace(
+      /<!--.*?-->/g,
+      "",
+    );
+    expect(loadingOverviewHtml).toContain('data-admin-load-state="loading"');
+    expect(loadingOverviewHtml).toContain('id="admin-loading-banner"');
+    expect(loadingOverviewHtml).toContain("Đang tải dữ liệu quản trị từ máy chủ...");
+    expect(loadingOverviewHtml).toContain("Xem tất cả tài khoản (—)");
+    expect(loadingOverviewHtml).not.toContain("Xem tất cả tài khoản (0)");
+    expect(loadingOverviewHtml).not.toContain('<div class="admin-kpi-val">0</div>');
+    expect(loadingOverviewHtml).not.toContain("Chưa cài đặt trọng số mô hình cục bộ trên máy chủ");
+    expect(loadingOverviewHtml).toContain('id="settings-quota-loading"');
+
+    // 3. Successful query with REAL 0 accounts: explicitly shows real 0 + truthful empty copy (not filter-mismatch copy)
+    const zeroAccountsOverviewHtml = renderToString(
+      <AdminWorkspaceView
+        initialTab="overview"
+        initialUsersFixture={[]}
+        initialOverviewFixture={{
+          dbConnected: true,
+          databaseDialect: "sqlite",
+          analysesToday: 0,
+          totalAnalyses: 0,
+          succeededRequests: 0,
+          analyses7d: 0,
+          runtimeDiagnostics: {
+            hybridRouteMode: "local-only-scoped",
+            localOnlyMode: true,
+            localParserAvailable: true,
+            localSlmProvisioned: true,
+            localSlmLoaded: true,
+            localSlmModel: "qwen3-0.6b-axo-v9-q4_k_m",
+            engineVersion: "geometry-function-engine/24",
+          },
+        }}
+      />,
+    ).replace(/<!--.*?-->/g, "");
+    expect(zeroAccountsOverviewHtml).toContain('data-admin-load-state="ready"');
+    expect(zeroAccountsOverviewHtml).toContain('<div class="admin-kpi-val">0</div>');
+    expect(zeroAccountsOverviewHtml).toContain("Xem tất cả tài khoản (0)");
+
+    const zeroAccountsTabHtml = renderToString(
+      <AdminWorkspaceView
+        initialTab="accounts"
+        initialUsersFixture={[]}
+        initialOverviewFixture={{ dbConnected: true, databaseDialect: "sqlite" }}
+      />,
+    ).replace(/<!--.*?-->/g, "");
+    expect(zeroAccountsTabHtml).toContain("Chưa có tài khoản nào trong hệ thống.");
+    expect(zeroAccountsTabHtml).not.toContain("Không tìm thấy tài khoản nào phù hợp với bộ lọc hiện tại.");
+
+    // 4. Local-only mode with unprovisioned SLM does NOT falsely claim "Hoạt động (Cục bộ)"
+    const missingSlmHtml = renderToString(
+      <AdminWorkspaceView
+        initialTab="overview"
+        initialUsersFixture={makeSampleUsers()}
+        initialOverviewFixture={{
+          dbConnected: true,
+          databaseDialect: "sqlite",
+          localSlmReady: false,
+          runtimeDiagnostics: {
+            hybridRouteMode: "local-only-scoped",
+            localOnlyMode: true,
+            localParserAvailable: true,
+            localSlmProvisioned: false,
+            localSlmLoaded: false,
+            engineVersion: "geometry-function-engine/24",
+          },
+        }}
+      />,
+    ).replace(/<!--.*?-->/g, "");
+    expect(missingSlmHtml).toContain("Thiếu mô hình đọc đề");
+    expect(missingSlmHtml).not.toContain("Hoạt động (Cục bộ)");
   });
 });

@@ -1899,23 +1899,25 @@ def _hybrid_infra_error(code: str, local: dict | None = None, *, local_only: boo
     chưa đọc được thay vì chỉ "live AI bị khoá"; phân loại vẫn là INFRASTRUCTURE_FAILURE, mã máy ở `local_understanding`."""
     headers = {"Cache-Control": "no-store"}
     if code in ("HYBRID_DEADLINE_EXCEEDED", "LOCAL_SLM_TIMEOUT"):
-        status, msg = 504, "Quá trình trích xuất và dựng hình vượt quá thời gian cho phép. Em hãy thử gửi lại đề bài."
+        status, msg = 504, "Quá trình trích xuất và dựng hình trên máy chủ vượt quá thời gian cho phép. Em hãy thử gửi lại đề bài."
     elif code == "LIVE_AI_DISABLED":
-        status, msg = 503, "Hệ thống vận hành hoàn toàn cục bộ (local-native); các chế độ AI đám mây đã được gỡ bỏ."
+        status, msg = 503, "Máy chủ vận hành bằng mô hình xử lý nội bộ; các chế độ AI đám mây đã ngừng sử dụng."
     elif code == "INVALID_HYBRID_ROUTE_MODE":
-        status, msg = 503, "Chế độ định tuyến Hybrid không hợp lệ hoặc đã ngừng hỗ trợ (chế độ mặc định hiện hành là local-only-scoped)."
+        status, msg = 503, "Cấu hình tuyến xử lý trên máy chủ chưa hợp lệ hoặc đã ngừng hỗ trợ. Vui lòng thử lại sau."
     elif code == "LOCAL_ONLY_GENERAL_NOT_APPROVED":
-        status, msg = 503, "Chế độ cục bộ mở rộng toàn phần chưa được kích hoạt trên máy chủ."
+        status, msg = 503, "Chế độ xử lý nội bộ mở rộng chưa được kích hoạt trên máy chủ."
     elif code == "LOCAL_ONLY_CLOUD_VISION_DISABLED":
-        status, msg = 503, "Chế độ chạy hoàn toàn trên máy không gửi ảnh tới dịch vụ đọc ảnh đám mây. Em hãy gõ đề hoặc tải tệp DOCX/PDF có chữ."
+        status, msg = 503, "Máy chủ hiện xử lý nội bộ và không gửi ảnh tới dịch vụ đọc ảnh đám mây. Em hãy gõ đề hoặc tải tệp DOCX/PDF có chữ."
     elif code == "STAGING_CORPUS_UNAVAILABLE":
-        status, msg = 503, "Kho dữ liệu phát lại Hybrid (staging) chưa sẵn sàng trên máy chủ. Vui lòng kiểm tra cấu hình hoặc thử lại sau."
-    elif code in ("MODEL_RUNTIME_UNAVAILABLE", "MODEL_CHECKSUM_MISMATCH", "LOCAL_SLM_BUSY", "LOCAL_SLM_PROCESS_CRASHED", "INVALID_LOCAL_SLM_MODEL"):
-        status, msg = 503, "Mô hình ngôn ngữ cục bộ (Local SLM) chưa sẵn sàng hoặc đang quá tải trên máy chủ. Vui lòng kiểm tra provisioning hoặc thử lại sau."
+        status, msg = 503, "Kho dữ liệu phát lại kiểm thử chưa sẵn sàng trên máy chủ. Vui lòng kiểm tra cấu hình hoặc thử lại sau."
+    elif code == "LOCAL_SLM_BUSY":
+        status, msg = 503, "Máy chủ đang xử lý nhiều yêu cầu phân tích cùng lúc nên tạm thời quá tải. Em hãy thử gửi lại sau vài giây."
+    elif code in ("MODEL_RUNTIME_UNAVAILABLE", "MODEL_CHECKSUM_MISMATCH", "LOCAL_SLM_PROCESS_CRASHED", "INVALID_LOCAL_SLM_MODEL"):
+        status, msg = 503, "Bộ đọc đề trên máy chủ tạm thời chưa sẵn sàng. Em vẫn có thể xem các bài mô phỏng mẫu hoặc thử lại sau."
     elif code in _HYBRID_PROVIDER_502_CODES:
-        status, msg = 502, "Bộ trích xuất đề bài gặp sự cố kết nối nội bộ hoặc phản hồi chưa hợp lệ. Em hãy thử gửi lại sau ít phút."
+        status, msg = 502, "Bộ trích xuất đề bài trên máy chủ gặp sự cố kết nối nội bộ hoặc phản hồi chưa hợp lệ. Em hãy thử gửi lại sau ít phút."
     else:
-        status, msg = 503, "Hệ thống gặp sự cố kỹ thuật tạm thời khi xử lý đề bài. Em hãy thử gửi lại sau."
+        status, msg = 503, "Máy chủ gặp sự cố kỹ thuật tạm thời khi xử lý đề bài. Em hãy thử gửi lại sau."
     content: dict[str, Any] = {
         "error": msg,
         "reason_code": code,
@@ -2063,7 +2065,10 @@ async def _analyze_hybrid_route(
                 with record_stage("S13_cache_store"):
                     await run_in_threadpool(_store_result)  # may wait for a lock
                 return ("served", response, None)
-            return ("refused", response, None)
+            from app.ai.hybrid_preview import refine_refusal_response_for_learner
+
+            refined = refine_refusal_response_for_learner(response, text, result.receipt)
+            return ("refused", refined, None)
 
         if plan.cache_key is not None:
             sf_key = (
@@ -2424,7 +2429,7 @@ async def input_prepare(
             status_code=429,
             headers={"Cache-Control": "no-store"},
             content={
-                "error": "Máy đang đọc một tệp ảnh khác. Em thử lại sau vài giây nhé.",
+                "error": "Máy chủ đang xử lý một tệp ảnh khác. Em thử lại sau vài giây nhé.",
                 "reason_code": VisionBusy.code,
             },
         )

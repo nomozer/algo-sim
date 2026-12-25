@@ -3858,7 +3858,7 @@ export const useAppStore = create<AppState>((set, get) => {
             problemStatement: stmt,
             status: "needs_attention",
             reasonCode: u.error_code ?? u.failure_category ?? "UNSUPPORTED",
-            reasonMessage: u.reason ?? null,
+            reasonMessage: u.learner_reason ?? u.clarification?.question ?? u.reason ?? null,
             interruptedByReload: false,
             failureKind: "PROBLEM_ERROR",
             unsupported: u,

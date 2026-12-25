@@ -219,13 +219,19 @@ def _run_hybrid_offline(problem_text: str, extractor: Extractor, policy: RoutePo
         det_audit = result.details.get('determinacy_audit') if isinstance(result.details, dict) else None
         if isinstance(det_audit, dict):
             receipt['determinacy_audit'] = deepcopy(det_audit)
+        if result.reason:
+            receipt['engine_refusal_reason'] = str(result.reason)
         technical = (result.code or '').endswith('_INTERNAL_ERROR') or result.code in {
             'ENGINE_EXECUTION_FAILED', 'ENGINE_SELF_CHECK_FAILED', 'ENGINE_IR_INVALID', 'SCENE_BUILD_FAILED',
             'SECTION_CONSTRUCTION_INTERNAL_FAILURE'}
         receipt.update(
             failure_stage='deterministic_route',
             failure_kind='TECHNICAL_FAILURE' if technical else classify_refusal(
-                result.code or '', result.planner, problem_text=source, details=result.details
+                result.code or '',
+                result.planner,
+                problem_text=source,
+                details=result.details,
+                engine_reason=result.reason,
             ).group,
         )
     stopped = interruption('adapter4')
@@ -648,55 +654,64 @@ def build_local_ai_ux_descriptor(*, status_code: int, body: Mapping[str, Any], l
     if body.get('warming_up') or reason_code == 'LOCAL_SLM_WARMING_UP':
         return {
             'ux_state': 'WARMING_UP_MODEL',
-            'learner_title': 'Đang khởi động bộ đọc đề ngoại tuyến',
-            'learner_message': 'Hệ thống đang nạp mô hình trên máy. Em vui lòng đợi trong giây lát rồi thử lại.',
+            'learner_title': 'Máy chủ đang khởi động bộ đọc đề',
+            'learner_message': 'Máy chủ đang nạp mô hình phân tích đề. Em vui lòng đợi trong giây lát rồi thử lại.',
         }
     if reason_code == 'LOCAL_ONLY_CLOUD_VISION_DISABLED':
         return {
             'ux_state': 'CLOUD_OCR_DISABLED_OFFLINE',
-            'learner_title': 'Chế độ ngoại tuyến không đọc ảnh trực tuyến',
-            'learner_message': 'Chế độ hiện tại không gửi ảnh lên mạng. Em hãy nhập trực tiếp đề bài bằng chữ hoặc tải tệp PDF/DOCX có lớp văn bản.',
+            'learner_title': 'Máy chủ chưa bật nhận dạng ảnh trực tiếp',
+            'learner_message': 'Máy chủ hiện xử lý nội bộ và không gửi ảnh tới dịch vụ đọc ảnh bên ngoài. Em hãy nhập trực tiếp đề bài bằng chữ hoặc tải tệp PDF/DOCX có lớp văn bản.',
         }
     if reason_code in (
         'MODEL_RUNTIME_UNAVAILABLE', 'MODEL_CHECKSUM_MISMATCH', 'INVALID_LOCAL_SLM_MODEL', 'LOCAL_ONLY_GENERAL_NOT_APPROVED',
     ):
         return {
             'ux_state': 'MODEL_NOT_PROVISIONED',
-            'learner_title': 'Bộ đọc đề ngoại tuyến chưa sẵn sàng',
-            'learner_message': 'Mô hình xử lý trên máy chưa được cài đặt đầy đủ hoặc chưa bật. Em vẫn có thể xem các bài mô phỏng mẫu.',
+            'learner_title': 'Bộ đọc đề trên máy chủ chưa sẵn sàng',
+            'learner_message': 'Mô hình đọc đề trên máy chủ chưa được cài đặt đầy đủ hoặc chưa sẵn sàng. Em vẫn có thể xem các bài mô phỏng mẫu hoặc thử lại sau.',
         }
-    if status_code in (502, 503, 504) or reason_code in (
-        'LOCAL_SLM_BUSY', 'LOCAL_SLM_TIMEOUT', 'LOCAL_SLM_PROCESS_CRASHED',
-        'LOCAL_SLM_RESPONSE_INVALID', 'HYBRID_DEADLINE_EXCEEDED', 'ROUTE_INTERNAL_ERROR',
+    if reason_code in ('LOCAL_SLM_TIMEOUT', 'HYBRID_DEADLINE_EXCEEDED') or status_code == 504:
+        return {
+            'ux_state': 'RUNTIME_BUSY_OR_TIMEOUT',
+            'learner_title': 'Yêu cầu quá thời gian chờ',
+            'learner_message': 'Quá trình phân tích đề trên máy chủ mất nhiều thời gian hơn dự kiến. Nội dung đề vẫn được giữ nguyên — em hãy thử gửi lại sau vài giây.',
+        }
+    if reason_code in ('LOCAL_SLM_BUSY', 'INGESTION_BUSY'):
+        return {
+            'ux_state': 'RUNTIME_BUSY_OR_TIMEOUT',
+            'learner_title': 'Máy chủ phân tích đang bận',
+            'learner_message': 'Máy chủ đang xử lý nhiều yêu cầu cùng lúc nên tạm thời quá tải. Nội dung đề vẫn được giữ nguyên — em hãy nhấn thử lại sau vài giây.',
+        }
+    if status_code in (502, 503) or reason_code in (
+        'LOCAL_SLM_PROCESS_CRASHED', 'LOCAL_SLM_RESPONSE_INVALID', 'ROUTE_INTERNAL_ERROR',
     ):
         return {
             'ux_state': 'RUNTIME_BUSY_OR_TIMEOUT',
-            'learner_title': 'Hệ thống xử lý trên máy đang bận',
-            'learner_message': 'Quá trình phân tích đề mất nhiều thời gian hơn dự kiến hoặc đang có nhiều lượt xử lý cùng lúc. Em hãy nhấn thử lại sau vài giây.',
+            'learner_title': 'Máy chủ phân tích tạm gián đoạn',
+            'learner_message': 'Dịch vụ phân tích đề trên máy chủ tạm thời gặp sự cố. Nội dung đề vẫn được giữ nguyên — em hãy thử gửi lại sau ít phút.',
         }
 
     route_d = body.get('route_d') if isinstance(body.get('route_d'), Mapping) else {}
     envelope = body.get('envelope') if isinstance(body.get('envelope'), Mapping) else {}
     rd_status = str(route_d.get('status') or '')
     if status_code == 200 and rd_status == 'SERVED':
+        scene_cfg = route_d.get('scene_configuration') if isinstance(route_d.get('scene_configuration'), Mapping) else {}
+        if scene_cfg.get('numeric_answer_determined') is False:
+            return {
+                'ux_state': 'SERVED_OFFLINE_VERIFIED',
+                'learner_title': 'Đã dựng mô phỏng minh họa (chưa đủ số đo để tính đáp số)',
+                'learner_message': 'Đã dựng mô hình 3D minh họa trên máy chủ từ các quan hệ hình học trong đề; do đề thiếu số đo nên hệ không tự thêm dữ kiện và không đưa ra đáp số.',
+            }
         return {
             'ux_state': 'SERVED_OFFLINE_VERIFIED',
             'learner_title': 'Đã dựng hình và kiểm chứng thành công',
-            'learner_message': 'Hình không gian 3D và đáp số chính xác đã sẵn sàng từ quá trình xử lý ngay trên máy.',
+            'learner_message': 'Mô hình hình học không gian 3D và kết quả đã kiểm chứng trên máy chủ đã sẵn sàng.',
         }
 
     refusal = route_d.get('refusal') if isinstance(route_d.get('refusal'), Mapping) else {}
     rc = str(refusal.get('reason_code') or refusal.get('code') or reason_code or envelope.get('reason_code') or '').strip()
     fcat = str(body.get('failure_category') or envelope.get('failure_category') or '').strip()
-
-    if body.get('status') == 'unsupported' or fcat in ('out_of_scope', 'capability_gap') or rc in (
-        'OUT_OF_SCOPE', 'GATE_OUT_OF_SCOPE', 'CURVED_WORDING_UNSUPPORTED', 'UNSUPPORTED_CAPABILITY', 'EXACT_DOMAIN_EXCEEDED',
-    ) or rc.startswith('BRIDGE_UNSUPPORTED'):
-        return {
-            'ux_state': 'OUT_OF_SUPPORTED_SCOPE',
-            'learner_title': 'Đề bài nằm ngoài phạm vi hỗ trợ hiện tại',
-            'learner_message': 'Hệ thống hiện tập trung dựng và giải hình học không gian khối đa diện bậc trung học phổ thông với các phép đo được hỗ trợ.',
-        }
 
     if fcat == 'geometry_generation_failed' or rc in (
         'INCONSISTENT_FACTS', 'NON_POSITIVE_LENGTH', 'DEGENERATE_SOLID', 'COLLINEAR_POINTS',
@@ -713,17 +728,27 @@ def build_local_ai_ux_descriptor(*, status_code: int, body: Mapping[str, Any], l
         'MISSING_DIMENSION', 'UNDERDETERMINED_POINT', 'PLANE_NOT_UNIQUE',
         'FOOT_NOT_DETERMINED', 'FACT_INCOMPLETE', 'SECTION_NOT_CLOSED_ON_LATERAL_EDGES',
     ):
+        env_msg = str(envelope.get('learner_reason') or '').strip()
         return {
             'ux_state': 'MISSING_GEOMETRY_DATA',
-            'learner_title': 'Đề bài còn thiếu dữ kiện để dựng hình duy nhất',
-            'learner_message': 'Hệ thống chưa đủ độ dài, góc hoặc vị trí điểm cố định để xác định hình không gian. Em hãy bổ sung phần giả thiết còn thiếu.',
+            'learner_title': 'Đề bài còn thiếu dữ kiện',
+            'learner_message': env_msg or 'Hệ thống chưa đủ độ dài, góc hoặc vị trí điểm cố định để xác định hình không gian hoặc tính kết quả chính xác. Em hãy bổ sung phần giả thiết còn thiếu.',
+        }
+
+    if body.get('status') == 'unsupported' or fcat in ('out_of_scope', 'capability_gap') or rc in (
+        'OUT_OF_SCOPE', 'GATE_OUT_OF_SCOPE', 'CURVED_WORDING_UNSUPPORTED', 'UNSUPPORTED_CAPABILITY', 'EXACT_DOMAIN_EXCEEDED',
+    ) or rc.startswith('BRIDGE_UNSUPPORTED'):
+        return {
+            'ux_state': 'OUT_OF_SUPPORTED_SCOPE',
+            'learner_title': 'Đề bài nằm ngoài phạm vi hỗ trợ hiện tại',
+            'learner_message': 'Hệ thống hiện tập trung mô phỏng hình học không gian 3D bậc trung học phổ thông (khối đa diện, hình cầu, hình trụ, hình nón) với các phép dựng và phép đo được hỗ trợ.',
         }
 
     if status_code == 200 and 'ok' in body and 'route_d' not in body:
         return {
             'ux_state': 'READY_OFFLINE',
-            'learner_title': 'Sẵn sàng dựng hình ngoại tuyến',
-            'learner_message': 'Hệ thống đang chạy bằng mô hình trên máy, không cần khóa kết nối đám mây.',
+            'learner_title': 'Sẵn sàng dựng hình',
+            'learner_message': 'Máy chủ đang vận hành bằng mô hình xử lý nội bộ, không gửi dữ liệu sang dịch vụ AI đám mây.',
         }
 
     return {

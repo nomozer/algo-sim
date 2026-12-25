@@ -49,11 +49,11 @@ _MSG_INCOMPLETE = (
 # (Lịch sử, bài giáo viên đã giao), nên tuyên bố "chỉ hình học" sẽ là nói dối
 # theo hướng ngược lại.
 _MSG_OUT_OF_SCOPE = (
-    "Bài này thuộc môn học khác, không nằm trong phần {brand} mô phỏng. Hệ "
-    "thống nói thẳng thay vì dựng một hình vẽ trông giống mô phỏng nhưng không "
-    "dựa trên cơ chế nào. {brand} tập trung vào hình học không gian — bạn thử "
-    "một bài về giao tuyến, thiết diện, quan hệ song song – vuông góc, khoảng "
-    "cách hoặc thể tích nhé."
+    "Nội dung này nằm ngoài phạm vi hình học không gian 3D mà {brand} hỗ trợ "
+    "mô phỏng. Hệ thống từ chối trung thực thay vì dựng một hình vẽ không dựa "
+    "trên cơ chế hình học. Bạn có thể thử một bài hình học không gian về giao "
+    "tuyến, thiết diện, quan hệ song song – vuông góc, góc, khoảng cách, thể "
+    "tích hoặc khối tròn xoay (cầu, trụ, nón)."
 )
 # TÁCH KHỎI `_MSG_NOT_IN_CATALOG` có chủ đích: chủ đề này CÓ trong chương trình,
 # chỉ là nó không có cơ chế để mô phỏng. Nói "chưa có trong danh mục" ở đây làm

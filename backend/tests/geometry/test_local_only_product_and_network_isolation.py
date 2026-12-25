@@ -275,4 +275,26 @@ def test_all_10_vietnamese_ux_states_clean():
         combined = f"{desc['learner_title']} {desc['learner_message']}"
         for bad in forbidden:
             assert bad not in combined, f"Leaked {bad!r} into UX state {expected_state}: {combined}"
+        # Never mislead learners that inference runs on their own device ("trên máy" without "trên máy chủ")
+        assert "ngay trên máy" not in combined.lower(), f"Misleading device wording in {expected_state}: {combined}"
+        assert "mô hình trên máy." not in combined.lower(), f"Misleading device wording in {expected_state}: {combined}"
+        assert "xử lý trên máy " not in combined.lower(), f"Misleading device wording in {expected_state}: {combined}"
+        assert desc["learner_title"].strip().lower() != desc["learner_message"].strip().lower()
     assert len(seen_states) == 10
+
+    # Illustrative simulation without numeric answer must NEVER claim exact numeric answer is ready
+    illus = HO.build_local_ai_ux_descriptor(
+        status_code=200,
+        body={"route_d": {"status": "SERVED", "scene_configuration": {"numeric_answer_determined": False}}},
+        local_only=True,
+    )
+    assert illus["ux_state"] == "SERVED_OFFLINE_VERIFIED"
+    assert "không đưa ra đáp số" in illus["learner_message"]
+    assert "đáp số chính xác đã sẵn sàng" not in illus["learner_message"]
+
+    # Busy vs Timeout yield distinct server-side titles
+    busy = HO.build_local_ai_ux_descriptor(status_code=503, body={"reason_code": "LOCAL_SLM_BUSY"}, local_only=True)
+    tout = HO.build_local_ai_ux_descriptor(status_code=504, body={"reason_code": "LOCAL_SLM_TIMEOUT"}, local_only=True)
+    assert busy["learner_title"] != tout["learner_title"]
+    assert "quá tải" in busy["learner_message"]
+    assert "thời gian" in tout["learner_message"]

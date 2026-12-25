@@ -73,15 +73,16 @@ describe("UnsupportedNotice hiển thị thông điệp học sinh", () => {
     expect(out).toContain("NGOÀI DANH MỤC MÔ PHỎNG");
   });
 
-  it("đề môn khác → 'THUỘC MÔN HỌC KHÁC', KHÔNG hứa mở rộng danh mục", () => {
+  it("đề ngoài phạm vi hình học không gian (vd phương trình bậc hai) → 'NGOÀI PHẠM VI HÌNH HỌC KHÔNG GIAN', KHÔNG gọi là 'môn học khác' và KHÔNG hứa mở rộng danh mục", () => {
     const out = html({
       reason: "kỹ thuật",
-      learner_reason: "Bài này thuộc môn học khác.",
+      learner_reason: "Nội dung này nằm ngoài phạm vi hình học không gian 3D mà Axo hỗ trợ mô phỏng.",
       failure_category: "out_of_scope",
     });
-    expect(out).toContain("THUỘC MÔN HỌC KHÁC");
+    expect(out).toContain("NGOÀI PHẠM VI HÌNH HỌC KHÔNG GIAN");
+    expect(out).not.toContain("THUỘC MÔN HỌC KHÁC");
+    expect(out).not.toContain("môn học khác");
     expect(out).not.toContain("NGOÀI DANH MỤC");
-    // Lời hứa sai: hệ sẽ không bao giờ thêm hoá học vào danh mục.
     expect(out).not.toContain("mở rộng dần");
   });
 

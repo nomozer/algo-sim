@@ -4928,12 +4928,12 @@ export const NHAN_LOAI_VAN_DE: Record<string, string> = {
   visual_obligation_uncovered: "hình chưa dựng ra vật mà đề yêu cầu nhìn thấy",
   pipeline_stage_incomplete: "chưa dựng đủ các bước",
   multiple_operations_not_supported: "đề hỏi nhiều việc cùng lúc",
-  gate_out_of_scope: "đề thuộc môn học khác",
+  gate_out_of_scope: "ngoài phạm vi hình học không gian 3D",
   gate_not_simulation_suitable: "đề không có gì để mô phỏng",
   insufficient_specification: "đề chưa đủ dữ kiện",
   semantic_incomplete: "đề chưa được biểu diễn trọn vẹn",
   geometry_generation_failed: "chưa dựng được chương trình mô phỏng",
-  out_of_scope: "đề thuộc môn học khác",
+  out_of_scope: "ngoài phạm vi hình học không gian 3D",
   not_simulation_suitable: "đề không có gì để mô phỏng",
   capability_gap: "hệ chưa mô phỏng chính xác được cơ chế này",
   /* HFOI-F5: KHÔNG nói "chạy được" — lời từ chối loại này có thể dừng TRƯỚC khi dựng (preview: đối chiếu nguồn,
@@ -5076,7 +5076,7 @@ export function UnsupportedNotice({
        thế). Một lời hứa ngầm vẫn là lời hứa. */
     : ngoaiBaoDong ? "NGOÀI PHẠM VI DỰNG HÌNH"
     : geometryGenFailed ? "CHƯA DỰNG ĐƯỢC MÔ PHỎNG"
-    : outOfScope ? "THUỘC MÔN HỌC KHÁC"
+    : outOfScope ? "NGOÀI PHẠM VI HÌNH HỌC KHÔNG GIAN"
     : notSimulatable ? "BÀI NÀY KHÔNG CẦN MÔ PHỎNG"
     : "NGOÀI DANH MỤC MÔ PHỎNG";
   const hint = insufficient

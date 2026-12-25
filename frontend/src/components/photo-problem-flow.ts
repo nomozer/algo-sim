@@ -288,7 +288,7 @@ export function canConfirmAssistText(state: UnifiedAssistState): boolean {
 export function photoReadErrorMessage(err: unknown): string | null {
   if ((err as { name?: string } | null)?.name === "AbortError") return null;
   if (err instanceof SimulationApiError) {
-    if (err.reasonCode === "LIVE_AI_DISABLED") {
+    if (err.reasonCode === "LIVE_AI_DISABLED" || err.reasonCode === "LOCAL_ONLY_CLOUD_VISION_DISABLED") {
       return "Chức năng trích xuất ảnh trực tiếp đang tạm tắt trên máy chủ. Em gõ đề vào ô nhập, hoặc đính kèm tệp PDF/DOCX có sẵn văn bản.";
     }
     if (err.reasonCode === "MISSING_API_KEY" || (err.status === 503 && !err.reasonCode)) {

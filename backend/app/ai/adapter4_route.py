@@ -276,6 +276,7 @@ def build_adapter4_response(result: KetQuaTuyen, problem_text: str) -> dict[str,
             adapter=adapter,
             problem_text=problem_text,
             details=result.details if code == result.code else None,
+            engine_reason=result.reason if code == result.code else None,
         )
         return {"schema_version": ROUTE_D_SIMULATION_V4_SCHEMA_VERSION,
                 "envelope": {"status": "unsupported", "reason_code": code, "reason": kind.message,

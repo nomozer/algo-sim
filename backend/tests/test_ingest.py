@@ -198,7 +198,7 @@ def test_image_hong_bi_reject_TRUOC_khi_can_key():
 
 
 def test_image_thieu_key_bao_hieu_need_key():
-    with pytest.raises(IngestError, match="hoàn toàn trên máy"):
+    with pytest.raises(IngestError, match="xử lý nội bộ"):
         _run(ingest_to_text("image", _png_b64(), "a.png", "image/png", None))
 
 
@@ -207,7 +207,7 @@ def test_image_phien_dich_thanh_text(monkeypatch):
     from app.ingestion import image_extraction
     from app.ingestion.image import decode_image_base64, normalize_image
 
-    with pytest.raises(IngestError, match="hoàn toàn trên máy"):
+    with pytest.raises(IngestError, match="xử lý nội bộ"):
         _run(ingest_to_text("image", _png_b64(), "de.png", "image/png", "khoa-gia"))
 
     goi = _gia_provider(monkeypatch, _ban_ghi())

@@ -75,20 +75,15 @@ def test_M20W3_ba_hang_muc_tu_choi_cho_BA_thong_diep_khac_nhau():
     for cat, msg in msgs.items():
         assert _sach(msg), f"{cat} lộ token kỹ thuật: {msg}"
 
-    assert "môn học khác" in msgs["out_of_scope"]
+    assert "ngoài phạm vi hình học không gian" in msgs["out_of_scope"].lower()
+    assert "môn học khác" not in msgs["out_of_scope"].lower()
     # Lời hứa "danh mục sẽ được mở rộng" KHÔNG được xuất hiện ở hai ca này.
     assert "mở rộng" not in msgs["out_of_scope"]
     assert "mở rộng" not in msgs["not_simulation_suitable"]
-    # Thứ PHẢI đúng là SỰ PHÂN BIỆT giữa hai lời từ chối, không phải chữ của
-    # đề cũ. Bản trước ghim nguyên câu "thuộc chương trình Tin học", nên dọn
-    # phạm vi sản phẩm làm nó đỏ dù ý định vẫn nguyên vẹn.
+    # Thứ PHẢI đúng là SỰ PHÂN BIỆT giữa hai lời từ chối:
     #
-    #   out_of_scope            — SAI CHỦ ĐỀ  ⇒ được nói "môn học khác"
+    #   out_of_scope            — NGOÀI PHẠM VI HÌNH HỌC KHÔNG GIAN (vd phương trình đại số hay môn khác)
     #   not_simulation_suitable — ĐÚNG chủ đề, nhưng không có cơ chế để diễn
-    #
-    # Lẫn hai cái này là bug thật: học sinh sẽ đi tìm bài khác trong khi bài
-    # của em vốn đúng chủ đề (đúng lỗi `tests/geometry/test_refusal_truthful.py`
-    # ghi lại ở lượt smoke 2026-08-25).
     assert "môn học khác" not in msgs["not_simulation_suitable"], \
         "lời từ chối đổ lỗi cho đề bài cái lỗi thuộc về hệ"
     assert "đúng chủ đề" in msgs["not_simulation_suitable"], \
@@ -222,3 +217,111 @@ def test_tu_choi_khong_phan_xu_mang_nguyen_nhan_UNKNOWN_khong_phai_SOURCE():
     có thể hợp lệ. Nơi từ chối không phân xử ⇒ `UNKNOWN`; nguyên nhân đã có thì giữ nguyên."""
     assert attach_learner_reason(_tu_choi(error_code="semantic_program_invalid"))["refusal_cause"] == "UNKNOWN"
     assert attach_learner_reason(_tu_choi(refusal_cause="CONSTRUCTION"))["refusal_cause"] == "CONSTRUCTION"
+
+
+def test_quadratic_equation_out_of_scope_never_calls_it_another_subject():
+    res = _analyze("Giải phương trình bậc hai x^2 - 5x + 6 = 0.")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["status"] == "unsupported"
+    assert body["failure_category"] == "out_of_scope"
+    combined = f"{body.get('learner_reason', '')} {body.get('local_ai_ux', {}).get('learner_message', '')}".lower()
+    assert "môn học khác" not in combined
+    assert "hình học không gian" in combined
+    assert _sach(body["learner_reason"])
+
+
+def test_missing_data_specifies_deterministic_item_and_distinguishes_numeric_vs_simulation():
+    from app.ai.hybrid_preview import describe_proved_underdetermined_message
+
+    numeric_msg = describe_proved_underdetermined_message(
+        "MISSING_DIMENSION",
+        engine_reason="chưa có dữ kiện cho chiều cao của S",
+        det_audit={
+            "status": "PROVED_UNDERDETERMINED",
+            "witness_kind": "TWO_VALID_REALIZATIONS_DIVERGE",
+            "positive_degree_goal_ids": ["q1"],
+            "counterexample_models": [{"trial": "h2=1"}, {"trial": "h2=4"}],
+        },
+    )
+    assert "chiều cao của đỉnh S" in numeric_msg
+    assert "tính kết quả số chính xác" in numeric_msg
+    assert "không tự thêm" in numeric_msg
+    assert _sach(numeric_msg)
+
+    sim_msg = describe_proved_underdetermined_message(
+        "UNDERDETERMINED_POINT",
+        engine_reason="",
+        det_audit={
+            "status": "PROVED_UNDERDETERMINED",
+            "witness_kind": "EXPLICIT_FREE_LOCUS_ZERO_UNCONSUMED_FACTS",
+            "positive_degree_goal_ids": [],
+        },
+    )
+    assert "dựng mô hình 3D duy nhất" in sim_msg
+    assert "chân đường cao" in sim_msg
+    assert _sach(sim_msg)
+
+    plane_msg = describe_proved_underdetermined_message(
+        "PLANE_NOT_UNIQUE",
+        engine_reason="",
+        det_audit={"status": "PROVED_UNDERDETERMINED", "positive_degree_goal_ids": []},
+    )
+    assert "dựng mô hình 3D duy nhất" in plane_msg
+    assert "mặt phẳng" in plane_msg
+    assert _sach(plane_msg)
+
+
+def test_refine_refusal_upgrades_ungrounded_non_positive_length_to_source_invalid_data():
+    """Live grounding refusal on `SA = -2` (`UNGROUNDED_VALUE`) upgrades cleanly to `NON_POSITIVE_LENGTH` (SOURCE)."""
+    from app.ai.hybrid_preview import refine_refusal_response_for_learner
+
+    raw_resp = {
+        "schema_version": "hybrid-route-d-simulation/4",
+        "route_d": {
+            "status": "REFUSED",
+            "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+            "refusal": {"code": "UNGROUNDED_VALUE", "reason_code": "UNGROUNDED_VALUE"},
+        },
+        "envelope": {
+            "status": "unsupported",
+            "reason_code": "UNGROUNDED_VALUE",
+            "reason": "Hệ chưa đối chiếu được đầy đủ dữ kiện với đề bài nên tạm dừng dựng hình.",
+            "learner_reason": "Hệ chưa đối chiếu được đầy đủ dữ kiện với đề bài nên tạm dừng dựng hình.",
+            "failure_category": "verification_gap",
+            "refusal_cause": "UNKNOWN",
+        },
+    }
+    refined = refine_refusal_response_for_learner(
+        raw_resp,
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với đáy và SA = -2. Tính thể tích.",
+    )
+    env = refined["envelope"]
+    assert env["status"] == "unsupported"
+    assert env["reason_code"] == "NON_POSITIVE_LENGTH"
+    assert env["refusal_cause"] == "SOURCE"
+    assert env["failure_category"] == "geometry_generation_failed"
+    assert "SA" in env["learner_reason"]
+    assert "bằng 0 hoặc âm" in env["learner_reason"]
+    assert _sach(env["learner_reason"])
+
+
+def test_non_positive_length_detector_ignores_differences_dot_products_vectors_and_word_prefixes():
+    """Guard against false positives in `_de_ghi_do_dai_khong_duong_subjects` on valid math equations."""
+    from app.ai.hybrid_preview import _de_ghi_do_dai_khong_duong_subjects
+
+    # False-positive cases MUST return empty list
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho hình chóp S.ABCD có SA - SB = -2, AB = 4.") == []
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho tứ diện ABCD có AB·AC = -2.") == []
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho tứ diện ABCD có AB.AC = -2.") == []
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho tứ diện ABCD có AB . AC = -2.") == []
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho hình chóp S.ABCD có AB + AC = -2.") == []
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho vectơ AB = -2.") == []
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho điểm A(-2; 0; 1) và B(3; 1; 0).") == []
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho hình chóp S.ABCD có SA = -2 mặt phẳng.") == []
+
+    # True-positive cases MUST still fire accurately
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho hình chóp S.ABCD. SA = -2.") == ["SA"]
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho hình chóp S.ABCD có SA = -2 cm và AB = 4.") == ["SA"]
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho hình chóp S.ABCD có SA = -2a.") == ["SA"]
+    assert _de_ghi_do_dai_khong_duong_subjects("Cho hình nón có chiều cao bằng -3 m.") == ["chiều cao"]

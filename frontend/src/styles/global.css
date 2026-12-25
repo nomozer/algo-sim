@@ -14812,6 +14812,12 @@ body:has(.app-root.la-tap-trung) {
   font-size: 13px;
 }
 
+.admin-load-error-banner.is-loading {
+  border-color: var(--hairline);
+  background: var(--canvas-soft);
+  color: var(--ink-muted);
+}
+
 .admin-load-error-copy {
   display: flex;
   flex-direction: column;

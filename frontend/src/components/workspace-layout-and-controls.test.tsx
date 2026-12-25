@@ -326,7 +326,20 @@ describe("Admin Workspace Overview, RBAC, Analytics & Sidebar Brand Controls", (
     });
     syncStoreForSSR();
 
-    const overviewHtml = renderToString(<AdminWorkspaceView initialTab="overview" />);
+    const emptyLoadedOverview = {
+      dbConnected: true,
+      analysesToday: 0,
+      totalAnalyses: 0,
+      succeededRequests: 0,
+      analyses7d: 0,
+    };
+    const overviewHtml = renderToString(
+      <AdminWorkspaceView
+        initialTab="overview"
+        initialUsersFixture={[]}
+        initialOverviewFixture={emptyLoadedOverview}
+      />,
+    );
     expect(overviewHtml).toContain('id="admin-shell"');
     expect(overviewHtml).toContain("Trạng thái hệ thống");
     expect(overviewHtml).toContain("0/0 yêu cầu");
@@ -335,7 +348,13 @@ describe("Admin Workspace Overview, RBAC, Analytics & Sidebar Brand Controls", (
     expect(overviewHtml).not.toContain("3.000.000");
     expect(overviewHtml).toContain('aria-hidden="true"');
 
-    const analyticsHtml = renderToString(<AdminWorkspaceView initialTab="analytics" />);
+    const analyticsHtml = renderToString(
+      <AdminWorkspaceView
+        initialTab="analytics"
+        initialUsersFixture={[]}
+        initialOverviewFixture={emptyLoadedOverview}
+      />,
+    );
     expect(analyticsHtml).toContain("Chưa có dữ liệu");
     expect(analyticsHtml).toContain("Chưa có hoạt động phân tích trong 7 ngày qua.");
     expect(analyticsHtml).not.toContain("0%");
@@ -404,8 +423,21 @@ describe("Admin Workspace Overview, RBAC, Analytics & Sidebar Brand Controls", (
     });
     syncStoreForSSR();
 
-    // 1. Trạng thái rỗng (0 lượt phân tích): Overview 4 KPI cards gọn gàng, Analytics 4 KPI cards gồm Token tiêu thụ (7 ngày)
-    const emptyOverviewHtml = renderToString(<AdminWorkspaceView initialTab="overview" />);
+    // 1. Trạng thái rỗng đã tải thật từ máy chủ (0 lượt phân tích): Overview 4 KPI cards gọn gàng, Analytics 4 KPI cards gồm Token tiêu thụ (7 ngày)
+    const emptyLoadedFixture = {
+      dbConnected: true,
+      analysesToday: 0,
+      totalAnalyses: 0,
+      succeededRequests: 0,
+      analyses7d: 0,
+    };
+    const emptyOverviewHtml = renderToString(
+      <AdminWorkspaceView
+        initialTab="overview"
+        initialUsersFixture={[]}
+        initialOverviewFixture={emptyLoadedFixture}
+      />,
+    );
     expect((emptyOverviewHtml.match(/class="admin-kpi-card"/g) ?? []).length).toBe(4);
     expect(emptyOverviewHtml).toContain('id="admin-overview-kpi-grid"');
     expect(emptyOverviewHtml).toContain('id="btn-admin-account-menu"');
@@ -414,7 +446,13 @@ describe("Admin Workspace Overview, RBAC, Analytics & Sidebar Brand Controls", (
     expect(emptyOverviewHtml).not.toContain("Ngân sách tháng (VND)");
     expect(emptyOverviewHtml).not.toContain("req/phút");
 
-    const emptyAnalyticsHtml = renderToString(<AdminWorkspaceView initialTab="analytics" />);
+    const emptyAnalyticsHtml = renderToString(
+      <AdminWorkspaceView
+        initialTab="analytics"
+        initialUsersFixture={[]}
+        initialOverviewFixture={emptyLoadedFixture}
+      />,
+    );
     expect(emptyAnalyticsHtml).not.toContain('id="admin-analytics-config-strip"');
     expect(emptyAnalyticsHtml).not.toContain("Model cấu hình");
     expect(emptyAnalyticsHtml).not.toContain("Hạn mức vai trò");
