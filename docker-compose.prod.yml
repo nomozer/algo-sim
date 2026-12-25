@@ -1,25 +1,28 @@
 # Production stack for one Linux server (4 vCPU / 4 GB): backend with Model 1, and PostgreSQL 16.
 # Nginx and TLS run on the host in front of it (docs/deployment/nginx.conf). Runbook: docs/deployment/production.md.
 #
-#   docker compose -f docker-compose.prod.yml --env-file /srv/axo/axo.env up -d
+#   docker compose -f docker-compose.prod.yml --env-file /srv/algosim/algosim.env up -d
 #
 # This file is used on its own, never merged with docker-compose.yml, which is for development.
 # Required values have no default: a missing one stops the start instead of running with a guess.
-name: axo
+# Changing `name` or `POSTGRES_USER`/`POSTGRES_DB` on a host with existing volumes (`axo_pgdata`/`algo-sim_pgdata`)
+# requires logical pg_dump/pg_restore migration (docs/deployment/production.md §5) — never initialize an empty DB silently.
+name: algosim
 
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: axo
-      POSTGRES_DB: axo
+      POSTGRES_USER: algosim
+      POSTGRES_DB: algosim
+      POSTGRES_DB_NAME: ${POSTGRES_DB_NAME:-algosim}
       # Letters and digits only, because it is also part of DATABASE_URL: openssl rand -hex 32
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U axo -d axo"]
+      test: ["CMD-SHELL", "pg_isready -U algosim -d ${POSTGRES_DB_NAME:-algosim}"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -47,9 +50,10 @@ services:
     environment:
       ALGOSIM_ENV: production
       ALGOSIM_PUBLIC_APP_URL: ${ALGOSIM_PUBLIC_APP_URL:?set ALGOSIM_PUBLIC_APP_URL to the https frontend origin}
-      DATABASE_URL: postgresql+psycopg2://axo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB_NAME:-axo}
+      DATABASE_URL: postgresql+psycopg2://algosim:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB_NAME:-algosim}
       ALGOSIM_OTP_SECRET: ${ALGOSIM_OTP_SECRET:?set ALGOSIM_OTP_SECRET}
       ALGOSIM_VACL_SECRET: ${ALGOSIM_VACL_SECRET:?set ALGOSIM_VACL_SECRET}
+      ALGOSIM_DIAGNOSTICS_TOKEN: ${ALGOSIM_DIAGNOSTICS_TOKEN:-}
       COOKIE_SECURE: "1"
       # Host Nginx reaches the container through the bridge gateway below; nobody else may set a client address.
       TRUST_PROXY_HEADERS: "1"

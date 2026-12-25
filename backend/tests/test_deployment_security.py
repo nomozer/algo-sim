@@ -739,3 +739,62 @@ def test_nginx_forwards_what_the_backend_needs_and_lets_its_largest_upload_throu
     assert "gzip on;" in conf and "gzip_types application/json;" in conf and "gzip_proxied any;" in conf
 
 
+def test_standardized_technical_identifiers_across_deployment_files():
+    """Lock §3 technical identifiers: Compose/PG user/DB `algosim`, images `algosim-*`, brand `Axo` preserved."""
+    import json
+    import yaml
+
+    dev_stack = yaml.safe_load((_REPO / "docker-compose.yml").read_text(encoding="utf-8"))
+    prod_stack = _production_stack()
+    assert dev_stack["name"] == "algosim"
+    assert prod_stack["name"] == "algosim"
+    for stack in (dev_stack, prod_stack):
+        assert stack["services"]["db"]["environment"]["POSTGRES_USER"] == "algosim"
+        assert stack["services"]["db"]["environment"]["POSTGRES_DB"] == "algosim"
+        assert "postgresql+psycopg2://algosim:" in stack["services"]["backend"]["environment"]["DATABASE_URL"]
+    assert "algosim_restore" not in prod_stack["services"]["backend"]["environment"]["DATABASE_URL"]
+    assert "${POSTGRES_DB_NAME:-algosim}" in prod_stack["services"]["backend"]["environment"]["DATABASE_URL"]
+    assert prod_stack["services"]["db"]["environment"]["POSTGRES_DB_NAME"] == "${POSTGRES_DB_NAME:-algosim}"
+    assert prod_stack["services"]["backend"]["environment"]["ALGOSIM_DIAGNOSTICS_TOKEN"] == "${ALGOSIM_DIAGNOSTICS_TOKEN:-}"
+
+    df_m1 = (_REPO / "backend" / "Dockerfile.model1").read_text(encoding="utf-8")
+    assert "algosim-backend:" in df_m1 and "axo-backend:" not in df_m1
+    assert "/opt/algosim/model1" in df_m1 and "/opt/axo/model1" not in df_m1
+    assert "Qwen3-0.6B-AxoV9-Q4_K_M.gguf" in df_m1
+
+    env_ex = (_REPO / "backend" / ".env.example").read_text(encoding="utf-8")
+    assert "# VACL_STATE_DIR=" in env_ex and "# AXO_VACL_STATE_DIR=" not in env_ex
+
+    pkg = json.loads((_REPO / "frontend" / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((_REPO / "frontend" / "package-lock.json").read_text(encoding="utf-8"))
+    assert pkg["name"] == "algosim-frontend"
+    assert lock["name"] == "algosim-frontend"
+    assert lock["packages"][""]["name"] == "algosim-frontend"
+
+    nginx = (_REPO / "docs" / "deployment" / "nginx.conf").read_text(encoding="utf-8")
+    assert "/etc/nginx/conf.d/algosim.conf" in nginx and "axo.conf" not in nginx
+
+    prod_doc = (_REPO / "docs" / "deployment" / "production.md").read_text(encoding="utf-8")
+    for forbidden in (
+        "axo-backend:",
+        "/srv/axo/",
+        "axo.env",
+        "axo_vacl_state",
+        "axo_restore",
+        "-U axo",
+        'pg_dump -U algosim -d "${POSTGRES_DB_NAME',
+    ):
+        assert forbidden not in prod_doc, f"Stale identifier {forbidden!r} remains in docs/deployment/production.md"
+    for required in (
+        "algosim-backend:",
+        "/srv/algosim/algosim.env",
+        "algosim_vacl_state",
+        "algosim_restore",
+        "VACL_MODE",
+        "build-provenance.json",
+        'sh -c \'pg_dump -U algosim -d "$POSTGRES_DB_NAME" -Fc\'',
+        "pg_restore",
+    ):
+        assert required in prod_doc, f"Missing {required!r} in docs/deployment/production.md"
+
+

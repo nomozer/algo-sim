@@ -8,6 +8,12 @@
 # VÒNG PHÁT TRIỂN (nạp lại mã tại chỗ, chỉ build lại khi ĐẦU VÀO IMAGE đổi, chặn
 # migration chưa duyệt) — một lệnh chuẩn, đọc `docker-compose.dev.yml` kèm:
 #   backend/.venv/Scripts/python.exe backend/scripts/dev_backend.py up
+#
+# Tên project chuẩn `algosim` tạo volume `algosim_pgdata` và `algosim_vacl_state`.
+# Nếu máy đã có volume cũ từ tên thư mục (`algo-sim_pgdata`), kiểm `docker volume ls` và di chuyển dữ liệu
+# theo `docs/deployment/production.md` §5 trước khi chạy `docker compose up -d` để không tạo nhầm DB trống.
+name: algosim
+
 services:
   db:
     image: postgres:16-alpine
