@@ -26,8 +26,9 @@
 Đáp số và hình của các dạng dưới đây đúng; phần còn thiếu là lời dựng hoặc năng lực đọc đề.
 - Tên mặt phẳng phụ do phép dựng tạo ra có thể theo thứ tự điểm dựng, như (DAK), (BCO), (ABO). Mặt có trong đề và mặt của khối được gọi như trong đề.
 - Góc cho sẵn hiện ở bảng thông số, không ghi trên hình.
-- Góc cần tìm bằng 90° không có ký hiệu góc vuông trên hình (quy tắc cũ: hình không lộ đáp số), dù lời dựng đã nói là góc vuông. Chờ Owner chọn.
-- Góc nhìn đầu tiên: trong `115` phương án của bộ kiểm tra còn `2` phương án có hai đoạn dựng cách nhau dưới 12° và `5` phương án có một đoạn dựng bị rút ngắn còn dưới 42% chiều dài. Khoảng một phần sáu số phương án có một mặt của khối bị nhìn gần như nghiêng cạnh, phần lớn là mặt khuất. Xoay hình là thấy rõ; bộ chọn góc nhìn ưu tiên đoạn dựng và nhãn, không đổi vị trí điểm.
+- Bước dựng tia phân giác nói hai góc bằng nhau bằng lời, chưa có cung góc bằng nhau trên hình.
+- Góc nhìn đầu tiên của `115` phương án trong bộ kiểm tra (tính cả cạnh của khối): `35` phương án có hai đoạn cách nhau dưới 12°, gần hết là hai cạnh bên của khối; gần nhất là `SB` và `SF` của hình chóp lục giác, `4,7°`. `3` phương án có khối nhỏ hơn 42% khung hình (góc giữa `SC` và `BD`, `SB` và `AC`), vì khung chừa chỗ cho đường song song dựng ở bước sau để góc nhìn không nhảy giữa các bước. Góc vuông giữa `AB` và `CD` của tứ diện đều bị nhìn gần như nghiêng cạnh. Xoay hình là thấy rõ; hình không bị đổi tọa độ.
+- Ở vài hình nhỏ, nhãn độ dài che một vạch bằng nhau hoặc nằm sát dấu song song, và hai ô góc vuông ở cùng một đỉnh chạm nhau.
 - Khoảng cách từ một điểm đến một cạnh của khối: cạnh ấy không được tô màu "đang xét" (chỉ khoảng cách giữa hai đường mới tô).
 - Lịch sử của một tài khoản đủ `30` bài nặng khoảng `3,5 MB`; máy chủ mất `0,5`–`0,9 s` để lọc đáp án cho học sinh mỗi lần mở trang, và nhiều người mở cùng lúc thì xếp hàng. Muốn nhanh hẳn thì danh sách không nên gửi kèm cả bài.
 - "Khoảng cách từ tâm của đáy đến …" mà không đặt tên cho tâm thì bị từ chối; "tâm O của đáy" trong câu hỏi đã đọc được.
@@ -60,7 +61,7 @@
 
 ### ISSUE-OPS-OLD-STORAGE-COPIES — Bản sao lưu cần một nơi giữ độc lập
 - Dữ liệu nằm hết trong một `<storage_root>`; ứng dụng, script và kiểm thử không đọc nơi nào khác. Các thư mục run cũ, worktree đã nghỉ, tệp tạm và gốc lưu trữ cũ đã xóa ngày 2026-12-24.
-- Còn chờ Owner: tám git bundle trong `.superpowers/archives/` (`24 GB`). Chúng được giữ cho tới khi có một bản sao trên thiết bị khác đã khôi phục thử thành công: `C:` và `D:` là cùng một ổ vật lý. Các bản sao lưu, `sdd/`, `reviews/` và `evidence/` trong `.superpowers/` cũng được giữ.
+- Còn chờ Owner: tám git bundle lớn trong `.superpowers/archives/` (`24 GB`, đã kiểm toàn vẹn ngày 2026-12-25). Chúng được giữ cho tới khi có một bản sao trên thiết bị khác đã khôi phục thử thành công: `C:` và `D:` là cùng một ổ vật lý. Các bản sao lưu, `sdd/`, `reviews/` và `evidence/` trong `.superpowers/` cũng được giữ.
 - Docker: volume `0b7ce6185fc0…` giữ một cơ sở dữ liệu `algosim` cũ có tài khoản người dùng thật; giữ nguyên.
 
 ### ISSUE-OPS-PRODUCTION-DEPLOY — Triển khai backend production và phát hành `v1.0.0`
@@ -69,5 +70,5 @@
 - Trên 4 CPU, Model 1 trả lời kịp khoảng sáu đến tám đề gửi cùng lúc. Đề không thể xong trong 45 giây bị từ chối ngay (`503 LOCAL_SLM_BUSY`, khoảng `1,4 s`, kèm lời mời thử lại, không trừ lượt dùng). Muốn phục vụ nhiều hơn cần thêm CPU; tăng thời gian chờ không giúp gì. Đề mà bộ đọc trên máy tự hiểu được không bị ảnh hưởng.
 - `docker-compose.prod.yml` đặt `VACL_MODE = off`: máy chủ không ghi phản hồi của giáo viên cho tới khi Owner bật.
 - Sản phẩm không còn dùng dịch vụ AI trên mạng: Owner nên thu hồi mọi khóa nhà cung cấp cũ trước khi phát hành.
-- Cơ sở dữ liệu phát triển trên máy này (`backend/algosim.db`) có `46` tài khoản kiểm thử `@algosim.test`. Đã sao lưu; chờ Owner cho phép xóa. Kiểm thử hiện nay dùng cơ sở dữ liệu riêng nên không tạo thêm.
+- Cơ sở dữ liệu phát triển trên máy này (`backend/algosim.db`) có `46` tài khoản kiểm thử `@algosim.test`. `13` tài khoản có hạn mức và các lớp học, bài giao, buổi luyện tập liên kết. Đã sao lưu; chờ Owner cho phép xóa. Kiểm thử hiện nay dùng cơ sở dữ liệu riêng nên không tạo thêm.
 - Chưa `push`, `merge`, `tag` hay phát hành. Số phiên bản trong `frontend/package.json` vẫn là `0.1.0`; nâng lên `1.0.0` khi phát hành.

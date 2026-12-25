@@ -2,6 +2,14 @@
 
 Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`../evaluation/results.md`](../evaluation/results.md); candidate verification identities live in [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).
 
+## Release Acceptance (`2026-12-25`, `HEAD a1190c9c7`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **Marks:** each right angle, midpoint and parallel pair that a step relies on is shown on the figure, on the stroke the learner sees. An asked right angle gets its square; no answer is written.
+- **3D view:** the first view avoids more overlapping strokes and bases seen square-on. It changed for `8` of `115` checked plans and for none of the samples.
+- **Size labels:** a given length that moved away from the open display panel comes back when the panel closes. Before, it stayed missing until the next step or turn.
+- **Tests:** a step-editor test waits for the cancel instead of pausing 80 ms.
+- **Qualification:** [`../evaluation/results.md`](../evaluation/results.md).
+
 ## Quality & Release Closure (`2026-12-25`, `HEAD a79d3563e`, `CACHE_VERSION = 185`, unpushed / unfrozen)
 
 - **PDF:** read with `pypdfium2` (Apache-2.0/BSD) instead of `PyMuPDF` (AGPL). The words are the same on every Vietnamese page compared. A page that unpacks to an unreasonable size is refused early.
