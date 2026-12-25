@@ -81,7 +81,7 @@ from app.accounts.router import (
     _peer_is_trusted_proxy,
     check_analyze_quota_and_maintenance,
     effective_guest_trial_limit,
-    get_caller,
+    depends_caller,
     SESSION_REQUIRED,
     finalize_analysis_usage,
     issue_guest_session,
@@ -1675,7 +1675,7 @@ def diagnostics_runtime(request: Request):
 def diagnostics_semantic(
     request_id: str | None = None,
     n: int = 5,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Chuỗi sự kiện của các lượt phân tích gần nhất — CHỈ QUẢN TRỊ VIÊN (fail-closed)."""
     try:

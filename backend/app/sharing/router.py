@@ -14,7 +14,7 @@ from app.accounts.router import (
     _consume_auth_rate_limit,
     _get_user_meta_row,
     enforce_not_in_maintenance,
-    get_caller,
+    depends_caller,
 )
 
 from .service import (
@@ -65,7 +65,7 @@ def api_list_owner_shares(
     q: str | None = Query(None, max_length=120),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """List authenticated owner's share links (active & revoked) for Personal Library management."""
     user = _require_share_user(caller)
@@ -103,7 +103,7 @@ def api_list_owner_shares(
 @router.get("/state")
 def api_get_share_state(
     source_key: str = Query(..., alias="sourceKey", min_length=1, max_length=128),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Return owner's current sharing state for a simulation without auto-creating a share link."""
     user = _require_share_user(caller)
@@ -123,7 +123,7 @@ async def _read_share_body(request: Request) -> bytes:
 def api_create_share(
     request: Request,
     raw_bytes: bytes = Depends(_read_share_body),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Create or idempotently return an active read-only snapshot share link owned by the caller."""
     user = _require_share_user(caller)
@@ -188,9 +188,9 @@ def api_create_share(
                 edit_session_id=edit_session_id,
                 snapshot=snapshot,
             )
-            bind = caller.db.get_bind()
-            if bind is not None and bind.dialect.name == "sqlite":
-                caller.db.commit()
+            # Commit inside sqlite_owner_share_lock so concurrent SQLite owners observe the new row
+            # before acquiring the Python lock (also commits cleanly before lock release on PG16).
+            caller.db.commit()
     except SnapshotValidationError as exc:
         return _json_response(exc.status_code, {"errorCode": exc.code, "detail": exc.message})
 
@@ -198,7 +198,7 @@ def api_create_share(
 
 
 @router.get("/{share_id}")
-def api_read_public_share(share_id: str, request: Request, caller: Caller = Depends(get_caller)):
+def api_read_public_share(share_id: str, request: Request, caller: Caller = depends_caller()):
     """Public read-only snapshot endpoint. Never returns PII, session data, or runs analyze."""
     # Readers are anonymous, so a whole class behind one school address may open the same link: per-address limit only.
     _consume_auth_rate_limit("share_read", request, None)
@@ -213,7 +213,7 @@ def api_read_public_share(share_id: str, request: Request, caller: Caller = Depe
 
 
 @router.delete("/{share_id}")
-def api_revoke_share(share_id: str, request: Request, caller: Caller = Depends(get_caller)):
+def api_revoke_share(share_id: str, request: Request, caller: Caller = depends_caller()):
     """Revoke an active share link (strictly limited to its authenticated owner)."""
     user = _require_share_user(caller)
     enforce_not_in_maintenance(caller.db, user)

@@ -530,6 +530,17 @@ def get_caller(algosim_session: str | None = Cookie(default=None)):
         db.close()
 
 
+def depends_caller() -> Any:
+    """Canonical FastAPI dependency for `get_caller` with `scope="function"`.
+
+    FastAPI >= 0.121 defaults `yield` dependencies to `scope="request"`, which executes
+    post-`yield` `db.commit()` AFTER Uvicorn has already transmitted the HTTP response.
+    Enforcing `scope="function"` ensures `get_caller()` commits (or rolls back and returns
+    an error) strictly BEFORE response headers/body are sent to the client.
+    """
+    return Depends(get_caller, scope="function")
+
+
 def _revoke_user_sessions(db, user_id: int) -> None:
     """Thu hồi ngay mọi phiên đăng nhập đang mở của tài khoản (kèm cache idempotency)."""
     db.execute(delete(AuthSession).where(AuthSession.user_id == user_id))
@@ -1328,7 +1339,7 @@ class PasswordBody(BaseModel):
 
 
 @router.get("/auth/me")
-def me(request: Request, response: Response, caller: Caller = Depends(get_caller)):
+def me(request: Request, response: Response, caller: Caller = depends_caller()):
     """Danh tính + quyền hiện tại. Luôn 200 — khách cũng là một câu trả lời hợp lệ.
 
     Đây cũng là nơi phiên KHÁCH ra đời, nên đếm lượt dùng thử có chỗ bám ngay từ
@@ -1349,7 +1360,7 @@ def register(
     request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     _consume_auth_rate_limit("register", request, body.email)
     settings = _load_system_settings(caller.db)
@@ -1414,7 +1425,7 @@ def login(
     request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     login_identifier = (body.identifier or body.email or body.username or "").strip()
     _consume_auth_rate_limit("login", request, login_identifier)
@@ -1511,7 +1522,7 @@ def login(
 
 
 @router.post("/auth/logout")
-def logout(request: Request, response: Response, caller: Caller = Depends(get_caller)):
+def logout(request: Request, response: Response, caller: Caller = depends_caller()):
     tok = caller.auth.token if caller.auth else None
     uid = caller.user.id if caller.user else None
     service.end_session(caller.db, tok)
@@ -1536,7 +1547,7 @@ def change_password(
     request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     user = caller.require_user(allow_must_change_password=True)
     enforce_not_in_maintenance(caller.db, user)
@@ -1693,7 +1704,7 @@ def _view_time(db, user_id) -> datetime:
 
 
 @router.get("/history")
-def list_learning_history(caller: Caller = Depends(get_caller)):
+def list_learning_history(caller: Caller = depends_caller()):
     """Danh sách lịch sử tự học của chính người dùng đang đăng nhập."""
     user = caller.require_user()
     rows = (
@@ -1744,7 +1755,7 @@ def list_learning_history(caller: Caller = Depends(get_caller)):
 
 @router.post("/history")
 def upsert_learning_history(
-    body: UpsertHistoryBody, caller: Caller = Depends(get_caller)
+    body: UpsertHistoryBody, caller: Caller = depends_caller()
 ):
     """Ghi hoặc cập nhật một mục lịch sử tự học gắn với tài khoản hiện tại."""
     from app.library.service import lock_user_for_library_mutation, prune_unreferenced_history_lru
@@ -1864,7 +1875,7 @@ def upsert_learning_history(
 async def refresh_local_guest_history(
     body: RefreshLocalHistoryBody,
     request: Request,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Làm mới lười an toàn cho bản ghi lịch sử cục bộ của khách (0 trừ lượt thử khách).
 
@@ -1971,7 +1982,7 @@ async def refresh_local_guest_history(
 @router.post("/history/{history_key}/refresh")
 async def refresh_learning_history_entry(
     history_key: str,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Làm mới lười an toàn một mô phỏng lịch sử đã lỗi thời theo phiên bản dựng hình hiện hành.
 
@@ -2249,7 +2260,7 @@ async def refresh_learning_history_entry(
 def touch_learning_history(
     history_key: str,
     body: TouchHistoryBody,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Cập nhật bước dựng / chế độ xem của một mục lịch sử thuộc người dùng hiện tại."""
     from app.library.service import lock_user_for_library_mutation
@@ -2286,7 +2297,7 @@ def touch_learning_history(
 
 @router.delete("/history/{history_key}")
 def delete_learning_history_item(
-    history_key: str, caller: Caller = Depends(get_caller)
+    history_key: str, caller: Caller = depends_caller()
 ):
     """Xóa một mục khỏi lịch sử tự học cá nhân (DP-2: không xóa Personal Library hay thu hồi share)."""
     from app.library.service import (
@@ -2330,7 +2341,7 @@ def delete_learning_history_item(
 
 
 @router.delete("/history")
-def clear_learning_history(caller: Caller = Depends(get_caller)):
+def clear_learning_history(caller: Caller = depends_caller()):
     """Xóa toàn bộ mục hiển thị khỏi lịch sử tự học cá nhân (bảo toàn Personal Library & active shares)."""
     from app.library.service import (
         has_saved_simulations_table,
@@ -2701,7 +2712,7 @@ def update_profile(
     body: UpdateProfileBody,
     request: Request,
     response: Response,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     user = caller.require_user()
     enforce_not_in_maintenance(caller.db, user)
@@ -2739,7 +2750,7 @@ def forgot_password(
     body: ForgotPasswordBody,
     request: Request,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     enforce_not_in_maintenance(caller.db, caller.user)
     clean_email = service.normalize_email(body.email)
@@ -2816,7 +2827,7 @@ def forgot_password(
 def verify_recovery_code(
     body: VerifyRecoveryCodeBody,
     request: Request,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     """Xác minh mã khôi phục 6 chữ số theo email và cấp `resetToken` ngắn hạn (KHÔNG tạo phiên đăng nhập)."""
     enforce_not_in_maintenance(caller.db, caller.user)
@@ -2884,7 +2895,7 @@ def reset_password(
     request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     enforce_not_in_maintenance(caller.db, caller.user)
     _consume_auth_rate_limit("reset_password", request)
@@ -2989,7 +3000,7 @@ _INVALID_ACTIVATION_TOKEN = (
 
 @router.post("/auth/activate")
 def activate_account(
-    body: ActivateAccountBody, request: Request, caller: Caller = Depends(get_caller)
+    body: ActivateAccountBody, request: Request, caller: Caller = depends_caller()
 ):
     """Kích hoạt tài khoản chờ kích hoạt (tạo từ Admin/Import) bằng token trong thư + đặt mật khẩu lần đầu.
 
@@ -3253,7 +3264,7 @@ def _send_activation_invite_for_user(db, target: User, meta_row: UserAccountMeta
 
 
 @router.post("/auth/verify-email")
-def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depends(get_caller)):
+def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = depends_caller()):
     """Xác minh email bằng token liên kết hoặc mã OTP 6 chữ số trong thư. Chỉ nhận POST."""
     enforce_not_in_maintenance(caller.db, caller.user)
     _ensure_admin_tables(caller.db)
@@ -3381,7 +3392,7 @@ def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depen
 
 @router.post("/auth/verify-email/resend")
 def resend_verification_email(
-    request: Request, background_tasks: BackgroundTasks, caller: Caller = Depends(get_caller)
+    request: Request, background_tasks: BackgroundTasks, caller: Caller = depends_caller()
 ):
     user = caller.require_user()
     enforce_not_in_maintenance(caller.db, user)
@@ -3441,7 +3452,7 @@ def _resolve_alembic_script_head() -> str | None:
 
 
 @router.get("/admin/overview")
-def admin_overview(caller: Caller = Depends(get_caller)):
+def admin_overview(caller: Caller = depends_caller()):
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
     bind = caller.db.get_bind()
@@ -3834,7 +3845,7 @@ def admin_overview(caller: Caller = Depends(get_caller)):
 def admin_update_notification_state(
     event_key: str,
     body: AdminNotificationActionBody,
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
@@ -3858,7 +3869,7 @@ def admin_update_notification_state(
 
 @router.post("/admin/notifications/mark-all-read")
 def admin_mark_all_notifications_read(
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
     body: AdminNotificationMarkAllBody | None = None,
 ):
     admin_user = caller.require_admin()
@@ -3898,7 +3909,7 @@ def admin_mark_all_notifications_read(
 
 
 @router.post("/admin/users")
-def admin_create_user(body: AdminCreateUserBody, caller: Caller = Depends(get_caller)):
+def admin_create_user(body: AdminCreateUserBody, caller: Caller = depends_caller()):
     admin_user = caller.require_admin()
     if body.role == "admin":
         raise HTTPException(
@@ -3970,7 +3981,7 @@ def admin_create_user(body: AdminCreateUserBody, caller: Caller = Depends(get_ca
 
 @router.patch("/admin/users/{user_id}")
 def admin_update_user(
-    user_id: int, body: AdminUpdateUserBody, caller: Caller = Depends(get_caller)
+    user_id: int, body: AdminUpdateUserBody, caller: Caller = depends_caller()
 ):
     admin_user = caller.require_admin()
     u = caller.db.get(User, user_id)
@@ -4300,7 +4311,7 @@ def _purge_deleted_users_in_memory(user_ids: list[int]) -> None:
 
 
 @router.delete("/admin/users/{user_id}")
-def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
+def admin_delete_user(user_id: int, caller: Caller = depends_caller()):
     admin_user = caller.require_admin()
     stmt = select(User).where(User.id == user_id)
     if caller.db.get_bind().dialect.name != "sqlite":
@@ -4333,7 +4344,7 @@ def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
 
 
 @router.post("/admin/users/bulk")
-def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_caller)):
+def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = depends_caller()):
     """Thực thi thao tác hàng loạt có kiểm tra trước toàn bộ đối tượng trong cùng một transaction."""
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
@@ -4506,7 +4517,7 @@ def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_call
 
 @router.post("/admin/users/bulk-activation")
 def admin_bulk_send_activation(
-    body: AdminBulkActivationBody, caller: Caller = Depends(get_caller)
+    body: AdminBulkActivationBody, caller: Caller = depends_caller()
 ):
     """Gửi lời mời kích hoạt cho danh sách tài khoản chờ kích hoạt được chọn (tối đa 50)."""
     admin_user = caller.require_admin()
@@ -4649,7 +4660,7 @@ def admin_bulk_send_activation(
 
 
 @router.post("/admin/users/{user_id}/send-activation")
-def admin_send_user_activation(user_id: int, caller: Caller = Depends(get_caller)):
+def admin_send_user_activation(user_id: int, caller: Caller = depends_caller()):
     """Gửi (hoặc gửi lại) lời mời kích hoạt cho một tài khoản `pending_activation`."""
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
@@ -4730,7 +4741,7 @@ def _parse_budget_vnd(raw_str: str | None, fallback: int) -> int:
 
 @router.put("/admin/settings")
 def admin_update_settings(
-    body: AdminSystemSettingsBody, caller: Caller = Depends(get_caller)
+    body: AdminSystemSettingsBody, caller: Caller = depends_caller()
 ):
     admin_user = caller.require_admin()
     current_settings = _load_system_settings(caller.db)
@@ -4876,7 +4887,7 @@ def admin_update_settings(
 @router.get("/admin/export/users")
 def admin_export_users_csv(
     ids: str | None = Query(default=None),
-    caller: Caller = Depends(get_caller),
+    caller: Caller = depends_caller(),
 ):
     admin_user = caller.require_admin()
     selected_ids: list[int] | None = None
@@ -4971,7 +4982,7 @@ def admin_export_users_csv(
 
 
 @router.get("/admin/export/audit-logs")
-def admin_export_audit_logs_csv(caller: Caller = Depends(get_caller)):
+def admin_export_audit_logs_csv(caller: Caller = depends_caller()):
     admin_user = caller.require_admin()
     existing_logs = _list_audit_logs(caller.db)
     _record_audit_log(

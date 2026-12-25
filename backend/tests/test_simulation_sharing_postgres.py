@@ -192,3 +192,90 @@ def test_pg16_account_isolation_and_status_codes_200_404_410(pg_sharing_app):
         assert rev.status_code == 200, rev.text
         assert guest.get(f"/api/shares/{share_id_a}").status_code == 410
         assert guest.get(f"/api/shares/{share_id_b}").status_code == 200
+
+
+def test_pg16_real_uvicorn_tcp_read_your_own_writes_share_and_library(pg_sharing_app, monkeypatch):
+    """Real Uvicorn over TCP + real PostgreSQL 16.6: reproduces and locks the Docker Gate E Check 11
+    defect (`POST /api/shares` -> immediate `GET /api/shares/{id}` + library save/list + revoke -> 410 +
+    slow-commit ordering before HTTP response transmission)."""
+    import json
+    import time
+    from tests.test_simulation_sharing import _LoopbackHttpClient, _run_ephemeral_uvicorn
+
+    app, TestSession, _engine = pg_sharing_app
+    cookies = _register_and_login_cookies(
+        app,
+        TestSession,
+        email="pg.uvicorn.ryw@example.test",
+        name="PG Uvicorn RYW",
+    )
+
+    events: list[str] = []
+    slow_commit = {"enabled": False}
+
+    class _SlowCommitSession:
+        def __init__(self, inner):
+            self._inner = inner
+
+        def commit(self):
+            if slow_commit["enabled"]:
+                time.sleep(0.12)
+            res = self._inner.commit()
+            if slow_commit["enabled"]:
+                events.append("commit_finished")
+            return res
+
+        def __getattr__(self, item):
+            return getattr(self._inner, item)
+
+        def __enter__(self):
+            self._inner.__enter__()
+            return self
+
+        def __exit__(self, *args):
+            return self._inner.__exit__(*args)
+
+    monkeypatch.setattr(accounts_router, "SessionLocal", lambda: _SlowCommitSession(TestSession()))
+
+    with _run_ephemeral_uvicorn(app) as port:
+        with _LoopbackHttpClient(port, cookies) as owner, _LoopbackHttpClient(port) as guest:
+            # 1. Exact Gate E Check 11 path: POST /api/shares -> immediate GET /api/shares/{id} on PG16 + Uvicorn
+            st_c, raw_c = owner.request(
+                "POST",
+                "/api/shares",
+                {"sourceKey": "sample:pg-uv-1", "snapshot": _sample_snapshot(title="PG16 Uvicorn Share")},
+            )
+            assert st_c == 201, raw_c
+            share_id = json.loads(raw_c)["shareId"]
+            st_r, raw_r = guest.request("GET", f"/api/shares/{share_id}")
+            assert st_r == 200, raw_r
+
+            # 2. Delayed PG16 commit on POST /api/library/saved -> commit MUST complete before response arrives
+            events.clear()
+            slow_commit["enabled"] = True
+            st_s, raw_s = owner.request(
+                "POST",
+                "/api/library/saved",
+                {"sourceKind": "public_sample", "sourceRef": "chop-thiet-dien-ba-diem"},
+            )
+            events.append("response_received")
+            slow_commit["enabled"] = False
+            assert st_s == 201, raw_s
+            assert events == ["commit_finished", "response_received"], (
+                f"PG16 commit must finish BEFORE HTTP response arrives, got {events}"
+            )
+            saved_ref = json.loads(raw_s)["item"]["sourceRef"]
+            st_l, raw_l = owner.request("GET", "/api/library/saved")
+            assert st_l == 200, raw_l
+            assert any(i["sourceRef"] == saved_ref for i in json.loads(raw_l)["items"]), raw_l
+
+            # 3. Revoke share with delayed PG16 commit -> immediate GET MUST see 410 (never stale 200)
+            events.clear()
+            slow_commit["enabled"] = True
+            st_rev, raw_rev = owner.request("DELETE", f"/api/shares/{share_id}")
+            events.append("response_received")
+            slow_commit["enabled"] = False
+            assert st_rev == 200, raw_rev
+            assert events == ["commit_finished", "response_received"]
+            st_gone, _ = guest.request("GET", f"/api/shares/{share_id}")
+            assert st_gone == 410
