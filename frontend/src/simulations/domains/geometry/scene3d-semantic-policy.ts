@@ -5839,7 +5839,9 @@ export function cauTrucSuPham(
     if (o.type === "line3" && o.visual_role === "goal_witness" && o.direction) doan.push(rotateVec(toVec3(o.direction), qHienThi));
   }
   const goc: [Diem3, Diem3, Diem3][] = [];
-  for (const x of doanThem) {
+  // Mọi cặp đoạn chung đầu mút, kể cả đường cao của đề với cạnh bên (AO với AC): chỉ cấm chiếu chập lên nhau.
+  const gocVe: [Diem3, Diem3, Diem3][] = [];
+  for (const x of doanVe) {
     for (const y of doanVe) {
       const chung = [x.a, x.b].find((id) => id === y.a || id === y.b);
       if (!chung || cungDauMut(x, y)) continue;
@@ -5847,7 +5849,7 @@ export function cauTrucSuPham(
       const q = y.a === chung ? y.pB : y.pA;
       const [u, v] = [vecTo(dinh, p), vecTo(dinh, q)];
       const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-      if (Math.hypot(...c) > 0.05 * Math.hypot(...u) * Math.hypot(...v)) goc.push([dinh, p, q]);
+      if (Math.hypot(...c) > 0.05 * Math.hypot(...u) * Math.hypot(...v)) (doanThem.includes(x) ? goc : gocVe).push([dinh, p, q]);
     }
   }
   // Điểm dựng thêm với mọi đoạn, điểm bất kỳ với đoạn dựng thêm; bỏ cặp mà điểm thật sự nằm trên đoạn.
@@ -5879,6 +5881,7 @@ export function cauTrucSuPham(
       coKhoiCong,
       ...(matTiepDienCau.length > 0 ? { matTiepDienCau } : {}),
       ...(doan.length > 0 ? { doanDung: { doan, goc, ho, nhan } } : {}),
+      gocVe,
     },
   };
 }

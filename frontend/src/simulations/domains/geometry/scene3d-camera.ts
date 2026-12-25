@@ -306,6 +306,8 @@ export interface TuyChonHuongNhin {
     /** Điểm neo các nhãn số đo của đề: hai nhãn không được đè lên nhau. */
     nhan?: Diem3[];
   };
+  /** Góc [đỉnh chung, đầu này, đầu kia] của mọi cặp đoạn khác đang vẽ (đường cao của đề với cạnh bên): không được chập. */
+  gocVe?: [Diem3, Diem3, Diem3][];
   /** Mặt phẳng tiếp xúc mặt cầu: ưu tiên góc nhìn nghiêng tiếp tuyến để tiếp điểm nằm sát vành cầu và các điểm phụ trên mặt phẳng nằm ngoài đĩa cầu. */
   matTiepDienCau?: {
     tamCau: Diem3;
@@ -564,15 +566,28 @@ const MUC_DOC_DOAN_DUNG = {
 /** `chap`: hai đoạn dựng gần như trùng nhau, một đoạn gần như thành điểm, hay một điểm trông như nằm trên đoạn không
  *  chứa nó — thua mọi hướng đạt các ngưỡng cơ bản. `kem`: có số đo dưới ba phần tư mức thoải mái — chỉ thua hướng đọc
  *  rõ hơn cùng hạng hoặc kém một hạng (cảnh nào cũng kém thì mức thoải mái không quyết định gì). */
-function phatGocNhinDoanDung(huong: Diem3, cam: Diem3, doanDung: TuyChonHuongNhin["doanDung"]): { chap: boolean; kem: boolean; phat: number } {
-  if (!doanDung) return { chap: false, kem: false, phat: 0 };
+function phatGocNhinDoanDung(huong: Diem3, cam: Diem3, tuyChon: TuyChonHuongNhin | undefined): { chap: boolean; kem: boolean; phat: number } {
+  const doanDung = tuyChon?.doanDung;
+  const canhChap = doRoDoanDung(huong, cam, { doan: [], goc: tuyChon?.gocVe ?? [] }).sinGocMin < MUC_DOC_DOAN_DUNG.sinGocMin.chap;
+  if (!doanDung) return { chap: canhChap, kem: false, phat: 0 };
   const do_ = doRoDoanDung(huong, cam, doanDung);
   const khoa = ["sinGocMin", "tiLeCoMin", "khoangHoMin", "khoangNhanMin"] as const;
   return {
     kem: khoa.some((k) => do_[k] < 0.75 * MUC_DOC_DOAN_DUNG[k].thoaiMai),
-    chap: khoa.some((k) => do_[k] < MUC_DOC_DOAN_DUNG[k].chap),
+    chap: canhChap || khoa.some((k) => do_[k] < MUC_DOC_DOAN_DUNG[k].chap),
     phat: khoa.reduce((s, k) => s + 1.5 * Math.max(0, 1 - do_[k] / MUC_DOC_DOAN_DUNG[k].thoaiMai), 0),
   };
+}
+
+/** Nhìn thẳng góc vào một cạnh của đáy tứ giác nằm ngang (lệch dưới 8°): đáy hiện thành hình thang cân, cạnh trước cạnh
+ *  sau song song khung và trung điểm cạnh sau rơi lên trục khối — hình SGK luôn xoay lệch để đáy thành hình bình hành. */
+function nhinChinhDien(diem: Diem3[], mat: number[][], huong: Diem3): boolean {
+  const ngang = Math.hypot(huong[0], huong[1]);
+  return ngang > 1e-9 && mat.some((f) => f.length === 4 && f.every((i) => Math.abs(diem[i][2] - diem[f[0]][2]) < 1e-6)
+    && f.some((i, k) => {
+      const c = tru(diem[f[(k + 1) % 4]], diem[i]);
+      return Math.abs(c[0] * huong[0] + c[1] * huong[1]) < Math.sin((8 * Math.PI) / 180) * Math.hypot(...c) * ngang;
+    }));
 }
 
 /** Hướng nhìn tốt nhất trên lưới. Đạt ngưỡng trước; trong số đạt, cân diện
@@ -594,7 +609,7 @@ export function chonHuongNhin(
     let tot: { huong: Diem3; diem: number; dat: boolean } | null = null;
     for (const { huong, q } of cac) {
       const camEst = uocLuongCameraPhoiCanh(diem, chuan(huong));
-      const { chap, phat } = phatGocNhinDoanDung(huong, camEst, tuyChon?.doanDung);
+      const { chap, phat } = phatGocNhinDoanDung(huong, camEst, tuyChon);
       const dat = !chap && datNguong(q, tran) && !dinhDeCanhPhoiCanh(diem, canh, huong, camEst);
       const diemSo = q.dienTichBao / (tran.dienTichBao || 1) + 2 * Math.min(q.khoangDinhCanhMin, 0.2)
         + Math.min(q.khoangDinhMin, 0.38) + 0.5 * q.doSau / (tran.doSau || 1)
@@ -625,8 +640,8 @@ export function chonHuongNhin(
   let tot: { huong: Diem3; diem: number; hang: number } | null = null;
   for (const item of danhSach) {
     const { huong, camEst, q, mo, truInfo, tiepDienInfo, datKhongDetNap, datCoBan, datDayDu } = item;
-    const { chap, kem, phat: phatDoanDung } = phatGocNhinDoanDung(huong, camEst, tuyChon?.doanDung);
-    const hang = (chap ? -2 : kem ? -1 : 0) + (coUngVienMo
+    const { chap, kem, phat: phatDoanDung } = phatGocNhinDoanDung(huong, camEst, tuyChon);
+    const hang = (chap ? -2 : kem || nhinChinhDien(diem, mat, huong) ? -1 : 0) + (coUngVienMo
       ? (datDayDu ? 3 : datCoBan ? 2 : datKhongDetNap ? 1 : 0)
       : coUngVienCoBan
         ? (datCoBan ? 2 : datKhongDetNap ? 1 : 0)

@@ -440,6 +440,33 @@ describe("tỉ lệ hình chiếu cao/rộng (mobile-canvas-fit, D5)", () => {
     expect(doRoDoanDung(moi, cam(moi), doanDung).khoangNhanMin).toBeGreaterThan(0.048);
   });
 
+  describe("khối chóp S.ABCD đáy vuông, SA ⊥ đáy", () => {
+    const A: Diem3 = [0, 0, 0], B: Diem3 = [4, 0, 0], C: Diem3 = [4, 4, 0], D: Diem3 = [0, 4, 0], S: Diem3 = [0, 0, 4];
+    const canh: [number, number][] = [[0, 1], [1, 2], [2, 3], [0, 3], [0, 4], [1, 4], [2, 4], [3, 4]];
+
+    it("một đoạn đang vẽ không phải cạnh khối thì không bị che sau cạnh bên", () => {
+      const diem = [A, B, C, D, S], mat = [[0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]];
+      const cam = (h: Diem3) => khungNhinSuPham(diem, [], [], 40, 1.25, h, { tiLeDoc: 0.67 })!.viTri;
+      // X nằm đúng sau trung điểm SC theo tia nhìn mặc định: nhìn như cũ thì SX đè lên SC.
+      const mat0 = cam(chonHuongNhin(diem, canh, mat)), giua: Diem3 = [2, 2, 2];
+      const tia = giua.map((x, i) => x - mat0[i]!), X = giua.map((x, i) => x + tia[i]! / Math.hypot(...tia)) as Diem3;
+      const gocVe: [Diem3, Diem3, Diem3][] = [[S, X, C]];
+      const huong = chonHuongNhin(diem, canh, mat, { gocVe });
+      expect(doRoDoanDung(huong, cam(huong), { doan: [], goc: gocVe }).sinGocMin).toBeGreaterThan(Math.sin((5 * Math.PI) / 180));
+    });
+
+    it("đáy không hiện chính diện: không cạnh đáy nào song song với khung hình", () => {
+      // Khoảng cách từ A đến (SBD): K là trung điểm SD, H là chân đường vuông góc.
+      const K: Diem3 = [0, 2, 2], H: Diem3 = [1.333, 1.333, 1.333];
+      const huong = chonHuongNhin([A, B, C, D, S, K, H], canh, [[0, 1, 2, 3]], {
+        matTrongTam: [[0, 0, 1], [0, 0.707, -0.707]],
+        doanDung: { doan: [], goc: [[B, K, A], [B, K, S], [A, H, D]], ho: [[K, S, A], [K, S, C]] },
+      });
+      const lech = Math.min(Math.abs(huong[0]), Math.abs(huong[1])) / Math.hypot(huong[0], huong[1]);
+      expect(lech).toBeGreaterThan(Math.sin((8 * Math.PI) / 180));
+    });
+  });
+
   it("cauTrucSuPham đưa đoạn dựng thêm và các cặp đoạn chung đầu mút cho việc chọn góc nhìn, bỏ cạnh trùng", () => {
     const P = (id: string, xyz: string[]) => ({ id, type: "point3", render: "point_marker", origin: "given", depends: [], xyz }) as unknown as SceneObject;
     const D = (a: string, b: string, origin: string) =>
@@ -453,6 +480,8 @@ describe("tỉ lệ hình chiếu cao/rộng (mobile-canvas-fit, D5)", () => {
     // OM–SO, OM–OH, OH–SO, OH–OM; đoạn dựng trùng cạnh SO có sẵn không tính.
     expect(doanDung.goc.length).toBeGreaterThanOrEqual(3);
     expect(cauTrucSuPham(objects.slice(0, 5)).tuyChon.doanDung).toBeUndefined();
+    // Hai đoạn của đề chung đầu mút S (đường cao và một đoạn khác): không phải đoạn dựng, nhưng cũng không được chập.
+    expect(cauTrucSuPham([...objects.slice(0, 5), D("S", "M", "given")]).tuyChon.gocVe).toContainEqual([[0, 0, 4], [0, 0, 0], [2, 0, 0]]);
     // Đường thẳng của đề đi qua hai đỉnh (BC') cũng là một nét nối hai đỉnh ấy: không được nằm đè lên cạnh kề nó.
     const duong = { id: "dt_SM", type: "line3", render: "line", origin: "derived", depends: ["S", "M"], point: ["0", "0", "4"], direction: ["1", "0", "-2"] } as unknown as SceneObject;
     const coDuong = cauTrucSuPham([...objects.slice(0, 5), duong]).tuyChon.doanDung!;
