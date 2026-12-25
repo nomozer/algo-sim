@@ -78,4 +78,4 @@ Hướng dẫn cài đặt trên Linux/macOS và khởi chạy bằng Docker Com
 ## 5. Trích dẫn và giấy phép
 
 - **Trích dẫn:** Thông tin trích dẫn chuẩn nằm tại [`CITATION.cff`](CITATION.cff).
-- **Giấy phép:** Tệp `LICENSE` chính thức đang chờ xác nhận phương án phát hành đối với thư viện xử lý PDF (`PyMuPDF`) và điều khoản tách riêng ngữ liệu đề bài tham khảo; chi tiết xem tại [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md).
+- **Giấy phép:** Tệp `LICENSE` chính thức đang chờ chủ dự án chọn giấy phép và xác nhận quyền công bố ngữ liệu đề bài tham khảo; chi tiết xem tại [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md).

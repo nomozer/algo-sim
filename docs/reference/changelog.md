@@ -2,6 +2,17 @@
 
 Notable milestones of **AlgoSim** on the path to v1.0.0 acceptance. Current qualification metrics live in [`../evaluation/results.md`](../evaluation/results.md); candidate verification identities live in [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).
 
+## Quality & Release Closure (`2026-12-25`, `HEAD a79d3563e`, `CACHE_VERSION = 185`, unpushed / unfrozen)
+
+- **PDF:** read with `pypdfium2` (Apache-2.0/BSD) instead of `PyMuPDF` (AGPL). The words are the same on every Vietnamese page compared. A page that unpacks to an unreasonable size is refused early.
+- **Construction steps:** the second ray of a dihedral angle ends on an edge of the solid, the insphere centre of a prism is the midpoint of a drawn axis, and a projection is said once.
+- **3D view:** the first view keeps points, constructed segments and given lengths apart. A plane patch passes through the vertices it contains. Two edges of the solid whose distance is asked are coloured from the step that uses them.
+- **Bundled samples:** nine samples never carried the lengths of their statement, so the figure could not show them. They do now, and saved copies of any bundled sample are refreshed when they are opened.
+- **Model 1:** a request that cannot finish within the time limit is refused at once and can be repeated, instead of waiting 45 seconds.
+- **Server settings:** learning from teacher edits stays off on the server until the Owner turns it on.
+- **Repository:** the retired run folders are gone from disk, together with the exemption list, Git attributes and scripts that served them. Only the sealed `hybrid-independent-h1/` remains.
+- **Qualification:** [`../evaluation/results.md`](../evaluation/results.md).
+
 ## Geometry Quality (`2026-12-24`, `HEAD fa65f9fce`, `CACHE_VERSION = 185`, unpushed / unfrozen)
 
 - **Construction steps:** the two feet of a common perpendicular are dropped one after the other or placed by a ratio, never both at once. Feet, legs and planes that several questions share are drawn once. A step that considers a plane shows it, and a step that adds nothing is gone. An altitude is marked against the base that is drawn. Two plans that draw the same construction are offered once, and a plan that cannot say where the feet of a common perpendicular are is offered only when there is no other.

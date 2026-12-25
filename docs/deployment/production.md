@@ -108,7 +108,7 @@ Then set `POSTGRES_DB_NAME=axo_restore` and the old `BACKEND_IMAGE` in `axo.env`
 
 If Model 1 cannot start, problems that need it get HTTP 503 and the parser keeps answering the rest. `docker compose logs backend` then has a line that starts with `Model 1 is not available:` and names the file or setting to fix. No cloud model is used instead.
 
-One server answers Model 1 problems one after another, so many of them at once wait in a queue. On 4 CPUs each one takes about 4.6 to 5.5 seconds: eight sent together were all answered within 37 to 44 seconds, so about eight fit in the time limit. A busier or slower server fits fewer. Problems the parser reads by itself are not held up. A request that waits longer than 45 seconds gets HTTP 504 with `LOCAL_SLM_TIMEOUT`, and a full queue gets HTTP 503 with `LOCAL_SLM_BUSY`.
+One server answers Model 1 problems one after another, so many of them at once wait in a queue. On 4 CPUs each one takes about 4.6 to 5.5 seconds: six to eight sent together fit in the 45-second limit. A busier or slower server fits fewer. A request that cannot finish in time is refused at once with HTTP 503 and `LOCAL_SLM_BUSY`, costs no turn, and can be sent again a few seconds later; the requests already accepted are not disturbed. HTTP 504 with `LOCAL_SLM_TIMEOUT` is left for a single answer that takes longer than the limit. A longer limit does not serve more people; more CPUs do. Problems the parser reads by itself are not held up.
 
 ## 7. Before the production backend opens
 

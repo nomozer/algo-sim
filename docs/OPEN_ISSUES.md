@@ -27,8 +27,11 @@
 - Tên mặt phẳng phụ do phép dựng tạo ra có thể theo thứ tự điểm dựng, như (DAK), (BCO), (ABO). Mặt có trong đề và mặt của khối được gọi như trong đề.
 - Góc cho sẵn hiện ở bảng thông số, không ghi trên hình.
 - Góc cần tìm bằng 90° không có ký hiệu góc vuông trên hình (quy tắc cũ: hình không lộ đáp số), dù lời dựng đã nói là góc vuông. Chờ Owner chọn.
-- Ở phương án 2 của hai bài lập phương trong bộ kiểm tra, góc nhìn đầu tiên để đoạn dựng AK gần trùng cạnh AD (lệch 6,8°). Xoay hình là tách ra; nới ngưỡng của bộ chọn góc nhìn sẽ hết nhưng cần duyệt.
+- Góc nhìn đầu tiên: trong `115` phương án của bộ kiểm tra còn `2` phương án có hai đoạn dựng cách nhau dưới 12° và `5` phương án có một đoạn dựng bị rút ngắn còn dưới 42% chiều dài. Khoảng một phần sáu số phương án có một mặt của khối bị nhìn gần như nghiêng cạnh, phần lớn là mặt khuất. Xoay hình là thấy rõ; bộ chọn góc nhìn ưu tiên đoạn dựng và nhãn, không đổi vị trí điểm.
+- Khoảng cách từ một điểm đến một cạnh của khối: cạnh ấy không được tô màu "đang xét" (chỉ khoảng cách giữa hai đường mới tô).
+- Lịch sử của một tài khoản đủ `30` bài nặng khoảng `3,5 MB`; máy chủ mất `0,5`–`0,9 s` để lọc đáp án cho học sinh mỗi lần mở trang, và nhiều người mở cùng lúc thì xếp hàng. Muốn nhanh hẳn thì danh sách không nên gửi kèm cả bài.
 - "Khoảng cách từ tâm của đáy đến …" mà không đặt tên cho tâm thì bị từ chối; "tâm O của đáy" trong câu hỏi đã đọc được.
+- Hai cách viết bị từ chối dù đề đủ dữ kiện: "chiều cao SO = 3, với O là tâm của đáy" và "Một hình chóp tứ giác đều có tên S.MNPQ, …" (`UNGROUNDED_VALUE`). Viết "Cho hình chóp tứ giác đều S.MNPQ …" thì giải được.
 - `11` dạng đề trong bộ kiểm tra bị từ chối có kiểm soát: hình nón và hình trụ gọi tên đỉnh, tâm đáy (`2`); hình nón hỏi hai đại lượng trong một câu; mặt phẳng song song đáy cắt hình nón; mặt cầu cho bằng tâm và một điểm; mặt cầu tiếp xúc (ABC) tại A (`2`); mặt cầu bị cắt bởi mặt phẳng cách tâm một khoảng cho trước; và ba đề tọa độ `Oxyz`.
 
 ### ISSUE-EVAL-READER-CAPABILITY-BOUNDARY — Biên năng lực đọc đề, toán tử & tập nghiệm chính xác (`7` ca còn lại)
@@ -40,18 +43,11 @@
 
 ## 2. Điều Kiện Nghiên Cứu, Pháp Lý, Hạ Tầng & Phát Hành (Chờ Điều Kiện Bên Ngoài / Quyết Định Owner)
 
-### ISSUE-OPS-THIRD-PARTY-LICENSE-AUDIT — Giấy phép `LICENSE`, `pymupdf` (AGPL-3.0) & Bản quyền ngữ liệu SGK
-- Kho chưa tạo tệp `LICENSE` tự động do cần quyết định Owner trên 2 ràng buộc pháp lý đã kiểm toán đầy đủ:
-  1. **`pymupdf` `1.28.2` (AGPL-3.0 hoặc giấy phép thương mại Artifex).** Sản phẩm dùng nó ở đúng hai hàm của `backend/app/ingestion/document_reader.py`: `extract_pdf_structured` (đọc chữ, vị trí khối chữ, đếm ảnh và nét vẽ của PDF) và `render_pdf_page_normalized` (vẽ một trang thành ảnh). Ngoài ra chỉ có `evaluate_unified_input_corpus.py` và 2 tệp kiểm thử dùng nó để tạo PDF mẫu. Điều kiện của AGPL áp dụng cả khi chỉ mở dịch vụ qua mạng, nên phải quyết định **trước khi mở backend production**, không đợi tới lúc công bố mã.
+### ISSUE-OPS-THIRD-PARTY-LICENSE-AUDIT — Giấy phép của dự án & bản quyền ngữ liệu SGK
+- **Thư viện AGPL đã ra khỏi sản phẩm.** PDF được đọc bằng `pypdfium2` (Apache-2.0/BSD-3-Clause) từ commit `1049db214`. `pymupdf` chỉ còn trong `backend/requirements-dev.txt` để tạo PDF mẫu cho kiểm thử; image production không có nó.
+- Còn hai quyết định của Owner; kho không tự tạo tệp `LICENSE`:
+  1. **Giấy phép của dự án.** Không thư viện nào còn buộc phải chọn AGPL: `psycopg2-binary` (LGPL có ngoại lệ) và `certifi` (MPL-2.0) dùng nguyên trạng; `pdfjs-dist` là Apache-2.0; `react`, `three`, `zustand` là MIT.
   2. **Ngữ liệu đề bài SGK Toán 11–12** trong `docs/evaluation/` thuộc bản quyền NXB Giáo dục Việt Nam: phải tách khỏi mọi giấy phép mã nguồn mở, và cần quyền công bố nếu kho được mở công khai.
-  - Các thư viện còn lại không cản: `psycopg2-binary` (LGPL có ngoại lệ) và `certifi` (MPL-2.0) dùng nguyên trạng; `pdfjs-dist` là Apache-2.0; `react`, `three`, `zustand` là MIT.
-
-  | Phương án | Được | Phải chấp nhận |
-  |---|---|---|
-  | **A.** Phát hành cả sản phẩm theo AGPL-3.0 | Không đổi mã | Người dùng dịch vụ có quyền lấy toàn bộ mã nguồn đang chạy; người khác khó dùng lại trong sản phẩm đóng |
-  | **B.** Mua giấy phép Artifex | Không đổi mã, tự chọn giấy phép | Chi phí theo báo giá của Artifex |
-  | **C.** Thay bằng `pypdfium2` (Apache-2.0/BSD) | Tự chọn MIT hoặc Apache-2.0 | Viết lại hai hàm trên và phần tạo PDF mẫu của kiểm thử. Đã đo thử `5.16.0` ngoài sản phẩm trên 56 trang: trong 44 trang tiếng Việt, 34 trang cho chữ trùng hệt, 10 trang phiếu chấm chỉ khác thứ tự nhãn trong hình; 12 trang bài báo tiếng Anh khác ở gạch nối cuối dòng và số trang. Vẽ trang nhanh hơn 3–6 lần. Ngưỡng đếm nét vẽ phải chỉnh lại; chưa đo trong Docker |
-  | **D.** Tạm tắt nhập PDF | Bỏ hẳn `pymupdf`; nhập chữ và `.docx` không đổi | Mất một cách nhập đề đang hoạt động |
 
   Đây là phân tích kỹ thuật, không phải ý kiến pháp lý.
 - **Module không có nơi gọi trong sản phẩm** đã được phân loại xong; chỉ còn một module giữ lại: `backend/app/simulation/product_capability.py` là sổ khai báo năng lực đã đo bằng chứng (đổi trạng thái một họ hình phải kèm phép đo), do kiểm thử khóa. Oracle nằm trong `__tests__/`, công cụ dựng bài mẫu nằm trong `backend/scripts/`; giao diện 3D cũ, `#view-history` cũ, bộ điều phối VACL thứ hai và các cổng không còn chạy đã gỡ (xem [`reference/changelog.md`](reference/changelog.md)).
@@ -70,6 +66,8 @@
 ### ISSUE-OPS-PRODUCTION-DEPLOY — Triển khai backend production và phát hành `v1.0.0`
 - `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`). Stack Linux đã đạt Gate E trên Docker cục bộ (4 CPU / 4 GB), nhưng chưa có máy chủ, DNS, chứng chỉ hay nơi giữ bản sao lưu. Trình tự nằm ở [`deployment/production.md`](deployment/production.md).
 - Cần kiểm tra trên hạ tầng thật: địa chỉ IP của khách sau lớp rewrite của Vercel (giới hạn theo địa chỉ có thể gộp cả trang). Các lệnh sao lưu, khôi phục và quản trị trong runbook đã chạy nguyên văn trên image cuối với dữ liệu thử.
-- Trên 4 CPU, Model 1 trả lời kịp khoảng bảy đề gửi cùng lúc; đề thứ tám có thể hết 45 giây chờ và nhận `504` kèm lời mời thử lại. Đề mà bộ đọc trên máy tự hiểu được không bị ảnh hưởng.
-- Một cảnh báo mức vừa ở gói chỉ dùng lúc dựng (`semver` `6.3.1`, GHSA-rfgr-cjwv-66j6): `npm audit fix` sửa được. Gói này không có trong bản người dùng tải về.
+- Trên 4 CPU, Model 1 trả lời kịp khoảng sáu đến tám đề gửi cùng lúc. Đề không thể xong trong 45 giây bị từ chối ngay (`503 LOCAL_SLM_BUSY`, khoảng `1,4 s`, kèm lời mời thử lại, không trừ lượt dùng). Muốn phục vụ nhiều hơn cần thêm CPU; tăng thời gian chờ không giúp gì. Đề mà bộ đọc trên máy tự hiểu được không bị ảnh hưởng.
+- `docker-compose.prod.yml` đặt `VACL_MODE = off`: máy chủ không ghi phản hồi của giáo viên cho tới khi Owner bật.
+- Sản phẩm không còn dùng dịch vụ AI trên mạng: Owner nên thu hồi mọi khóa nhà cung cấp cũ trước khi phát hành.
+- Cơ sở dữ liệu phát triển trên máy này (`backend/algosim.db`) có `46` tài khoản kiểm thử `@algosim.test`. Đã sao lưu; chờ Owner cho phép xóa. Kiểm thử hiện nay dùng cơ sở dữ liệu riêng nên không tạo thêm.
 - Chưa `push`, `merge`, `tag` hay phát hành. Số phiên bản trong `frontend/package.json` vẫn là `0.1.0`; nâng lên `1.0.0` khi phát hành.
