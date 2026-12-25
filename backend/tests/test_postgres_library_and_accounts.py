@@ -283,3 +283,184 @@ def test_pg16_admin_overview_db_probe_settings_and_user_quota(pg_sharing_app, mo
             ).status_code
             == 200
         )
+
+
+def test_pg16_account_deletion_retired_classroom_fks_and_rollback_safety(pg_sharing_app, monkeypatch):
+    """Real PostgreSQL 16.6 (alembic upgrade head): deleting student/teacher/bulk with rows in the
+    5 retained retired Classroom tables (ON DELETE NO ACTION) must succeed atomically without touching
+    other users' active v1.0.0 data or classrooms, and rollback must preserve DB + in-memory step-edit state."""
+    import threading
+    from sqlalchemy import text
+    from sqlalchemy.exc import IntegrityError
+    from app.persistence.classroom_models import AnalysisUsageLedger, LearningHistoryEntry
+    from app.persistence.library_models import SavedSimulation
+    from app.persistence.sharing_models import SharedSimulation
+    from app.persistence.step_edit_models import StepEditSessionRecord
+    from app.simulation import step_edit_router
+
+    app, TestSession, _engine = pg_sharing_app
+    admin_pw = "PgDelAdmin-" + secrets.token_hex(8) + "!"
+    with TestSession() as db:
+        service.upsert_or_rotate_admin_credentials(
+            db, password=admin_pw, email="pg.del.admin@example.test", display_name="PG Del Admin", create_if_missing=True
+        )
+        db.commit()
+
+    ta_id, _, _ = _register_user_with_pw(app, TestSession, email="pg.del.ta@example.test", name="PG TA", role="teacher")
+    tb_id, _, _ = _register_user_with_pw(app, TestSession, email="pg.del.tb@example.test", name="PG TB", role="teacher")
+    s1_id, _, _ = _register_user_with_pw(app, TestSession, email="pg.del.s1@example.test", name="PG S1", role="student")
+    s2_id, _, _ = _register_user_with_pw(app, TestSession, email="pg.del.s2@example.test", name="PG S2", role="student")
+    b1_id, _, _ = _register_user_with_pw(app, TestSession, email="pg.del.b1@example.test", name="PG B1", role="teacher")
+    b2_id, _, _ = _register_user_with_pw(app, TestSession, email="pg.del.b2@example.test", name="PG B2", role="student")
+
+    with TestSession() as db:
+        c_ta = db.execute(
+            text(
+                "INSERT INTO classrooms (teacher_id, name, join_code, code_active, archived, created_at) "
+                "VALUES (:t, 'PG 12A', 'PG12AA', true, false, NOW()) RETURNING id"
+            ),
+            {"t": ta_id},
+        ).scalar_one()
+        c_tb = db.execute(
+            text(
+                "INSERT INTO classrooms (teacher_id, name, join_code, code_active, archived, created_at) "
+                "VALUES (:t, 'PG 12B', 'PG12BB', true, false, NOW()) RETURNING id"
+            ),
+            {"t": tb_id},
+        ).scalar_one()
+        c_b1 = db.execute(
+            text(
+                "INSERT INTO classrooms (teacher_id, name, join_code, code_active, archived, created_at) "
+                "VALUES (:t, 'PG 11C', 'PG11CC', true, false, NOW()) RETURNING id"
+            ),
+            {"t": b1_id},
+        ).scalar_one()
+
+        db.execute(
+            text(
+                "INSERT INTO class_memberships (classroom_id, student_id, joined_at) VALUES "
+                "(:ca, :s1, NOW()), (:ca, :s2, NOW()), (:cb, :s2, NOW()), (:cc, :b2, NOW())"
+            ),
+            {"ca": c_ta, "cb": c_tb, "cc": c_b1, "s1": s1_id, "s2": s2_id, "b2": b2_id},
+        )
+        a_ta = db.execute(
+            text(
+                "INSERT INTO assignments (classroom_id, created_by, title, instruction, simulation_id, envelope_json, closed, created_at) "
+                "VALUES (:c, :u, 'PG A', 'Lam', 'geo', '{}', false, NOW()) RETURNING id"
+            ),
+            {"c": c_ta, "u": ta_id},
+        ).scalar_one()
+        a_tb = db.execute(
+            text(
+                "INSERT INTO assignments (classroom_id, created_by, title, instruction, simulation_id, envelope_json, closed, created_at) "
+                "VALUES (:c, :u, 'PG B', 'Lam', 'geo', '{}', false, NOW()) RETURNING id"
+            ),
+            {"c": c_tb, "u": tb_id},
+        ).scalar_one()
+        a_cross = db.execute(
+            text(
+                "INSERT INTO assignments (classroom_id, created_by, title, instruction, simulation_id, envelope_json, closed, created_at) "
+                "VALUES (:c, :u, 'PG Cross', 'Lam', 'geo', '{}', false, NOW()) RETURNING id"
+            ),
+            {"c": c_tb, "u": ta_id},
+        ).scalar_one()
+        a_b1 = db.execute(
+            text(
+                "INSERT INTO assignments (classroom_id, created_by, title, instruction, simulation_id, envelope_json, closed, created_at) "
+                "VALUES (:c, :u, 'PG B1', 'Lam', 'geo', '{}', false, NOW()) RETURNING id"
+            ),
+            {"c": c_b1, "u": b1_id},
+        ).scalar_one()
+
+        db.execute(
+            text(
+                "INSERT INTO practice_sessions (assignment_id, student_id, simulation_id, cursor, step_count, explore_open, "
+                "challenge_open, action_count, commitment_count, completed, started_at, updated_at, help_requested) VALUES "
+                "(:aa, :s1, 'geo', 0, 1, false, false, 0, 0, false, NOW(), NOW(), false), "
+                "(:aa, :s2, 'geo', 0, 1, false, false, 0, 0, false, NOW(), NOW(), false), "
+                "(:ab, :s2, 'geo', 0, 1, false, false, 0, 0, false, NOW(), NOW(), false), "
+                "(:ac, :s2, 'geo', 0, 1, false, false, 0, 0, false, NOW(), NOW(), false), "
+                "(:ad, :b2, 'geo', 0, 1, false, false, 0, 0, false, NOW(), NOW(), false)"
+            ),
+            {"aa": a_ta, "ab": a_tb, "ac": a_cross, "ad": a_b1, "s1": s1_id, "s2": s2_id, "b2": b2_id},
+        )
+        db.execute(
+            text(
+                "INSERT INTO classroom_sessions (classroom_id, teacher_id, round_id, cmd_id, mode, assignment_id, "
+                "simulation_id, current_step, isolated_ids, exploded_groups, sync_cmd_id, active, started_at, updated_at) VALUES "
+                "(:ca, :ta, 'r1', 1, 'live', :aa, 'geo', 0, '[]', '[]', 1, false, NOW(), NOW()), "
+                "(:cb, :tb, 'r2', 1, 'live', :ac, 'geo', 0, '[]', '[]', 1, false, NOW(), NOW()), "
+                "(:cc, :b1, 'r3', 1, 'live', :ad, 'geo', 0, '[]', '[]', 1, false, NOW(), NOW())"
+            ),
+            {"ca": c_ta, "cb": c_tb, "cc": c_b1, "ta": ta_id, "tb": tb_id, "b1": b1_id, "aa": a_ta, "ac": a_cross, "ad": a_b1},
+        )
+        for keep_uid, tag in ((s2_id, "s2"), (tb_id, "tb")):
+            db.add(LearningHistoryEntry(user_id=keep_uid, history_key=f"pg-del-{tag}", title=f"Keep {tag}", simulation_id="geo", envelope_json="{}"))
+            db.add(SavedSimulation(user_id=keep_uid, source_kind="public_sample", source_ref="chop-thiet-dien-ba-diem", title_snapshot=f"Saved {tag}", simulation_id="geo"))
+            db.add(SharedSimulation(share_id=f"pg-sh-{tag}-{secrets.token_hex(4)}", owner_user_id=keep_uid, source_key=f"sample:pg-{tag}", title=f"Share {tag}", snapshot_json="{}", snapshot_sha256="0" * 64))
+            db.add(StepEditSessionRecord(owner_scope=f"user:{keep_uid}", session_id=f"pg-ses-{tag}", problem_key="pk"))
+            db.add(AnalysisUsageLedger(scope=f"user:{keep_uid}", attempt_key=f"pg-att-{tag}", state="charged", usage_date="2026-12-25"))
+        db.commit()
+
+    ta_scope = f"user:{ta_id}"
+    try:
+        with TestClient(app) as adm:
+            assert adm.post("/api/auth/login", json={"email": "pg.del.admin@example.test", "password": admin_pw}).status_code == 200
+
+            # 1. Rollback safety on PG16: simulated IntegrityError rolls back all 5 classroom tables + preserves RAM step-edit state
+            with step_edit_router._SESSION_LOCKS_GUARD:
+                step_edit_router._SESSION_LOCKS[(ta_scope, "pg-s1")] = threading.RLock()
+                step_edit_router._LATEST_CLIENT_SEQ[(ta_scope, "pg-s1")] = 9
+            orig_del = accounts_router._delete_user_records
+
+            def _del_then_fail(db, u):
+                res = orig_del(db, u)
+                raise IntegrityError("DELETE FROM users", {}, Exception("pg_simulated_fail"))
+
+            monkeypatch.setattr(accounts_router, "_delete_user_records", _del_then_fail)
+            assert adm.delete(f"/api/admin/users/{ta_id}").status_code == 409
+            assert (ta_scope, "pg-s1") in step_edit_router._SESSION_LOCKS
+            with TestSession() as db:
+                assert db.get(User, ta_id) is not None
+                assert db.execute(text("SELECT COUNT(*) FROM classrooms WHERE id = :c"), {"c": c_ta}).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM assignments WHERE id = :a"), {"a": a_cross}).scalar_one() == 1
+
+            monkeypatch.setattr(accounts_router, "_delete_user_records", orig_del)
+
+            # 2. Student delete on PG16
+            r_s1 = adm.delete(f"/api/admin/users/{s1_id}")
+            assert r_s1.status_code == 200, r_s1.text
+            with TestSession() as db:
+                assert db.get(User, s1_id) is None
+                assert db.execute(text("SELECT COUNT(*) FROM class_memberships WHERE student_id = :u"), {"u": s1_id}).scalar_one() == 0
+                assert db.execute(text("SELECT COUNT(*) FROM practice_sessions WHERE student_id = :u"), {"u": s1_id}).scalar_one() == 0
+
+            # 3. Teacher A delete on PG16 (including cross-teacher assignment edge) + post-commit RAM purge
+            r_ta = adm.delete(f"/api/admin/users/{ta_id}")
+            assert r_ta.status_code == 200, r_ta.text
+            assert (ta_scope, "pg-s1") not in step_edit_router._SESSION_LOCKS
+            assert (ta_scope, "pg-s1") not in step_edit_router._LATEST_CLIENT_SEQ
+            with TestSession() as db:
+                assert db.get(User, ta_id) is None
+                assert db.execute(text("SELECT COUNT(*) FROM classrooms WHERE id = :c"), {"c": c_ta}).scalar_one() == 0
+                assert db.execute(text("SELECT COUNT(*) FROM assignments WHERE id IN (:a1, :a2)"), {"a1": a_ta, "a2": a_cross}).scalar_one() == 0
+                # Teacher B's classroom, own assignment, and s2/tb active v1.0.0 data MUST survive 100%!
+                assert db.execute(text("SELECT COUNT(*) FROM classrooms WHERE id = :c"), {"c": c_tb}).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM assignments WHERE id = :a"), {"a": a_tb}).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM practice_sessions WHERE assignment_id = :a AND student_id = :s"), {"a": a_tb, "s": s2_id}).scalar_one() == 1
+                for keep_uid in (s2_id, tb_id):
+                    assert db.get(User, keep_uid) is not None
+                    assert db.execute(select(LearningHistoryEntry).where(LearningHistoryEntry.user_id == keep_uid)).scalars().all()
+                    assert db.execute(select(SavedSimulation).where(SavedSimulation.user_id == keep_uid)).scalars().all()
+                    assert db.execute(select(SharedSimulation).where(SharedSimulation.owner_user_id == keep_uid)).scalars().all()
+                    assert db.execute(select(StepEditSessionRecord).where(StepEditSessionRecord.owner_scope == f"user:{keep_uid}")).scalars().all()
+                    assert db.execute(select(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == f"user:{keep_uid}")).scalars().all()
+
+            # 4. Bulk delete on PG16 with retired classroom rows
+            r_bulk = adm.post("/api/admin/users/bulk", json={"action": "delete", "userIds": [b1_id, b2_id]})
+            assert r_bulk.status_code == 200, r_bulk.text
+            with TestSession() as db:
+                assert db.get(User, b1_id) is None and db.get(User, b2_id) is None
+                assert db.execute(text("SELECT COUNT(*) FROM classrooms WHERE id = :c"), {"c": c_b1}).scalar_one() == 0
+    finally:
+        step_edit_router.purge_owner_in_memory_state(ta_scope)

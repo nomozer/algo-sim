@@ -4106,6 +4106,119 @@ def admin_update_user(
     return {"user": _user_public(u, caller.db, include_admin_fields=True)}
 
 
+def _delete_retired_classroom_records(
+    db, uid: int, existing_tables: set[str]
+) -> None:
+    """Atomically remove retired Classroom rows referencing `uid` (leaf→root FK order).
+
+    Alembic revision `f8a2c41d9e05` intentionally retains the five retired Classroom tables
+    (`practice_sessions`, `classroom_sessions`, `assignments`, `class_memberships`,
+    `classrooms`) with `ON DELETE NO ACTION` constraints. Cleaning them inside the same
+    account-deletion transaction prevents HTTP 409 dead-ends on PostgreSQL / FK-ON SQLite
+    and silent FK orphans on FK-OFF SQLite, without touching other users' active v1.0.0 data
+    or other teachers' classrooms.
+    """
+    has_practices = "practice_sessions" in existing_tables
+    has_sessions = "classroom_sessions" in existing_tables
+    has_assignments = "assignments" in existing_tables
+    has_memberships = "class_memberships" in existing_tables
+    has_classrooms = "classrooms" in existing_tables
+    if not (has_practices or has_sessions or has_assignments or has_memberships or has_classrooms):
+        return
+
+    params = {"uid": uid}
+
+    if has_practices:
+        if has_assignments and has_classrooms:
+            db.execute(
+                text(
+                    "DELETE FROM practice_sessions "
+                    "WHERE student_id = :uid "
+                    "OR assignment_id IN ("
+                    "  SELECT id FROM assignments "
+                    "  WHERE created_by = :uid "
+                    "     OR classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+                    ")"
+                ),
+                params,
+            )
+        elif has_assignments:
+            db.execute(
+                text(
+                    "DELETE FROM practice_sessions "
+                    "WHERE student_id = :uid "
+                    "OR assignment_id IN (SELECT id FROM assignments WHERE created_by = :uid)"
+                ),
+                params,
+            )
+        else:
+            db.execute(
+                text("DELETE FROM practice_sessions WHERE student_id = :uid"),
+                params,
+            )
+
+    if has_sessions:
+        clauses = ["teacher_id = :uid"]
+        if has_classrooms:
+            clauses.append(
+                "classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+            )
+        if has_assignments and has_classrooms:
+            clauses.append(
+                "assignment_id IN ("
+                "  SELECT id FROM assignments "
+                "  WHERE created_by = :uid "
+                "     OR classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+                ")"
+            )
+        elif has_assignments:
+            clauses.append(
+                "assignment_id IN (SELECT id FROM assignments WHERE created_by = :uid)"
+            )
+        db.execute(
+            text(f"DELETE FROM classroom_sessions WHERE {' OR '.join(clauses)}"),
+            params,
+        )
+
+    if has_assignments:
+        if has_classrooms:
+            db.execute(
+                text(
+                    "DELETE FROM assignments "
+                    "WHERE created_by = :uid "
+                    "OR classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+                ),
+                params,
+            )
+        else:
+            db.execute(
+                text("DELETE FROM assignments WHERE created_by = :uid"),
+                params,
+            )
+
+    if has_memberships:
+        if has_classrooms:
+            db.execute(
+                text(
+                    "DELETE FROM class_memberships "
+                    "WHERE student_id = :uid "
+                    "OR classroom_id IN (SELECT id FROM classrooms WHERE teacher_id = :uid)"
+                ),
+                params,
+            )
+        else:
+            db.execute(
+                text("DELETE FROM class_memberships WHERE student_id = :uid"),
+                params,
+            )
+
+    if has_classrooms:
+        db.execute(
+            text("DELETE FROM classrooms WHERE teacher_id = :uid"),
+            params,
+        )
+
+
 def _delete_user_records(db, u: User) -> tuple[str, str]:
     """Xóa sạch dữ liệu gắn với một tài khoản (cùng chính sách cho xóa đơn và xóa hàng loạt)."""
     from app.library.service import delete_saved_simulations_for_user
@@ -4115,7 +4228,6 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
         VerifiedStepFeedbackRecord,
     )
     from app.sharing.service import delete_shares_for_user
-    from app.simulation import step_edit_router
 
     target_email = u.email
     target_name = u.display_name
@@ -4128,30 +4240,30 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     delete_shares_for_user(db, uid)
     delete_saved_simulations_for_user(db, uid)
 
-    inspector = sa_inspect(db.get_bind())
-    if inspector.has_table(VerifiedStepFeedbackRecord.__tablename__):
+    existing_tables = set(sa_inspect(db.get_bind()).get_table_names())
+    if VerifiedStepFeedbackRecord.__tablename__ in existing_tables:
         db.execute(
             delete(VerifiedStepFeedbackRecord).where(
                 VerifiedStepFeedbackRecord.owner_scope == user_scope
             )
         )
-    if inspector.has_table(StepEditRevisionRecord.__tablename__):
+    if StepEditRevisionRecord.__tablename__ in existing_tables:
         db.execute(
             delete(StepEditRevisionRecord).where(
                 StepEditRevisionRecord.owner_scope == user_scope
             )
         )
-    if inspector.has_table(StepEditSessionRecord.__tablename__):
+    if StepEditSessionRecord.__tablename__ in existing_tables:
         db.execute(
             delete(StepEditSessionRecord).where(
                 StepEditSessionRecord.owner_scope == user_scope
             )
         )
-    if inspector.has_table(AnalysisUsageLedger.__tablename__):
+    if AnalysisUsageLedger.__tablename__ in existing_tables:
         db.execute(
             delete(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == user_scope)
         )
-    if inspector.has_table(AdminAnalysisTelemetry.__tablename__):
+    if AdminAnalysisTelemetry.__tablename__ in existing_tables:
         db.execute(
             update(AdminAnalysisTelemetry)
             .where(AdminAnalysisTelemetry.user_id == uid)
@@ -4165,7 +4277,7 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     )
     db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
     db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
-    step_edit_router.purge_owner_in_memory_state(user_scope)
+    _delete_retired_classroom_records(db, uid, existing_tables)
     db.delete(u)
     return target_email, target_name
 
@@ -4175,6 +4287,16 @@ def _forget_in_vacl(user_ids: list[int]) -> None:
     from app.simulation import step_edit_router
 
     step_edit_router.forget_actors_in_vacl([str(uid) for uid in user_ids])
+
+
+def _purge_deleted_users_in_memory(user_ids: list[int]) -> None:
+    """Purge per-owner RAM caches and VACL state strictly AFTER the DB commit succeeds."""
+    from app.simulation import step_edit_router
+
+    for uid in user_ids:
+        step_edit_router.purge_owner_in_memory_state(f"user:{uid}")
+        _USER_EXTRA_META.pop(uid, None)
+    _forget_in_vacl(user_ids)
 
 
 @router.delete("/admin/users/{user_id}")
@@ -4191,22 +4313,22 @@ def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
     try:
         target_email, target_name = _delete_user_records(caller.db, u)
         caller.db.flush()
+        _record_audit_log(
+            caller.db,
+            actor=admin_user.email,
+            action="Xóa tài khoản",
+            target=target_email,
+            detail=f"Đã xóa tài khoản {target_name} ({target_email}).",
+            severity="danger",
+        )
+        caller.db.commit()
     except IntegrityError as exc:
         caller.db.rollback()
         raise HTTPException(
             409,
             "Không thể xóa tài khoản vì vẫn còn dữ liệu học tập hoặc bản ghi liên kết trong cơ sở dữ liệu.",
         ) from exc
-    _forget_in_vacl([user_id])
-    _USER_EXTRA_META.pop(user_id, None)
-    _record_audit_log(
-        caller.db,
-        actor=admin_user.email,
-        action="Xóa tài khoản",
-        target=target_email,
-        detail=f"Đã xóa tài khoản {target_name} ({target_email}).",
-        severity="danger",
-    )
+    _purge_deleted_users_in_memory([user_id])
     return {"ok": True}
 
 
@@ -4321,11 +4443,6 @@ def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_call
             "Không thể hoàn tất thao tác hàng loạt vì có tài khoản còn dữ liệu liên kết trong cơ sở dữ liệu. Không tài khoản nào bị thay đổi.",
         ) from exc
 
-    if body.action == "delete":
-        _forget_in_vacl(processed_ids)
-        for uid in processed_ids:
-            _USER_EXTRA_META.pop(uid, None)
-
     preview_emails = ", ".join(processed_emails[:5])
     if len(processed_emails) > 5:
         preview_emails += f" và {len(processed_emails) - 5} tài khoản khác"
@@ -4356,14 +4473,25 @@ def admin_bulk_users(body: AdminBulkUsersBody, caller: Caller = Depends(get_call
         audit_detail = f"Đã xóa vĩnh viễn {len(processed_ids)} tài khoản: {preview_emails}."
         msg = f"Đã xóa {len(processed_ids)} tài khoản."
 
-    _record_audit_log(
-        caller.db,
-        actor=admin_user.email,
-        action=audit_action,
-        target=f"{len(processed_ids)} tài khoản",
-        detail=audit_detail,
-        severity=audit_sev,
-    )
+    try:
+        _record_audit_log(
+            caller.db,
+            actor=admin_user.email,
+            action=audit_action,
+            target=f"{len(processed_ids)} tài khoản",
+            detail=audit_detail,
+            severity=audit_sev,
+        )
+        caller.db.commit()
+    except IntegrityError as exc:
+        caller.db.rollback()
+        raise HTTPException(
+            409,
+            "Không thể hoàn tất thao tác hàng loạt vì có tài khoản còn dữ liệu liên kết trong cơ sở dữ liệu. Không tài khoản nào bị thay đổi.",
+        ) from exc
+
+    if body.action == "delete":
+        _purge_deleted_users_in_memory(processed_ids)
     return {
         "ok": True,
         "action": body.action,

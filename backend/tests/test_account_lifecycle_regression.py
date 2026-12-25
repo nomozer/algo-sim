@@ -642,3 +642,385 @@ class TestPhaseCAuthAndAccountSettingsAcceptance:
                 assert db.execute(select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.owner_scope == scope)).scalars().all() == []
                 assert db.execute(select(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == scope)).scalars().all() == []
                 assert db.execute(select(AdminNotificationState).where(AdminNotificationState.event_key.like(f"teacher_req:{uid}:%"))).scalars().all() == []
+
+
+def _create_retired_classroom_tables(bind) -> None:
+    """Create the 5 retired Classroom tables matching Alembic f32f9b107b77 + a1c7e4b90d52 (ON DELETE NO ACTION)."""
+    from sqlalchemy import text
+
+    stmts = (
+        """
+        CREATE TABLE IF NOT EXISTS classrooms (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            teacher_id INTEGER NOT NULL REFERENCES users(id),
+            name VARCHAR(160) NOT NULL,
+            join_code VARCHAR(12) NOT NULL UNIQUE,
+            code_active BOOLEAN NOT NULL DEFAULT 1,
+            archived BOOLEAN NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS class_memberships (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            classroom_id INTEGER NOT NULL REFERENCES classrooms(id),
+            student_id INTEGER NOT NULL REFERENCES users(id),
+            joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (classroom_id, student_id)
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS assignments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            classroom_id INTEGER NOT NULL REFERENCES classrooms(id),
+            created_by INTEGER NOT NULL REFERENCES users(id),
+            title VARCHAR(200) NOT NULL,
+            instruction TEXT NOT NULL,
+            simulation_id VARCHAR(80) NOT NULL,
+            envelope_json TEXT NOT NULL,
+            closed BOOLEAN NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS practice_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            assignment_id INTEGER NOT NULL REFERENCES assignments(id),
+            student_id INTEGER NOT NULL REFERENCES users(id),
+            simulation_id VARCHAR(80) NOT NULL,
+            cursor INTEGER NOT NULL DEFAULT 0,
+            step_count INTEGER NOT NULL DEFAULT 1,
+            explore_open BOOLEAN NOT NULL DEFAULT 0,
+            challenge_open BOOLEAN NOT NULL DEFAULT 0,
+            action_count INTEGER NOT NULL DEFAULT 0,
+            commitment_count INTEGER NOT NULL DEFAULT 0,
+            completed BOOLEAN NOT NULL DEFAULT 0,
+            started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            selected_id VARCHAR(160),
+            last_action VARCHAR(32),
+            help_requested BOOLEAN NOT NULL DEFAULT 0,
+            help_requested_at DATETIME,
+            UNIQUE (assignment_id, student_id)
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS classroom_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            classroom_id INTEGER NOT NULL UNIQUE REFERENCES classrooms(id),
+            teacher_id INTEGER NOT NULL REFERENCES users(id),
+            round_id VARCHAR(40) NOT NULL,
+            cmd_id INTEGER NOT NULL DEFAULT 1,
+            mode VARCHAR(8) NOT NULL DEFAULT 'live',
+            assignment_id INTEGER REFERENCES assignments(id),
+            simulation_id VARCHAR(80),
+            current_step INTEGER NOT NULL DEFAULT 0,
+            selected_id VARCHAR(160),
+            isolated_ids TEXT NOT NULL DEFAULT '[]',
+            exploded_groups TEXT NOT NULL DEFAULT '[]',
+            sync_cmd_id INTEGER NOT NULL DEFAULT 1,
+            active BOOLEAN NOT NULL DEFAULT 0,
+            started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """,
+    )
+    with bind.begin() as conn:
+        for sql in stmts:
+            conn.execute(text(sql))
+
+
+class TestAccountDeletionRetiredClassroomFkSafety:
+    @pytest.mark.parametrize("fk_enforced", [True, False])
+    def test_delete_student_and_teacher_with_retired_classroom_rows_and_cross_teacher_edges(
+        self, api, fk_enforced: bool
+    ):
+        from sqlalchemy import event, text
+        from app.persistence.classroom_models import AnalysisUsageLedger, LearningHistoryEntry
+        from app.persistence.library_models import SavedSimulation
+        from app.persistence.sharing_models import SharedSimulation
+        from app.persistence.step_edit_models import StepEditSessionRecord, ensure_step_edit_tables
+
+        bind = accounts_router.SessionLocal.kw["bind"]
+        _create_retired_classroom_tables(bind)
+
+        def _set_fk(dbapi_conn, _rec):
+            cur = dbapi_conn.cursor()
+            cur.execute(f"PRAGMA foreign_keys={'ON' if fk_enforced else 'OFF'}")
+            cur.close()
+
+        event.listen(bind, "connect", _set_fk)
+        bind.dispose()
+        try:
+            with accounts_router.SessionLocal() as db:
+                assert db.execute(text("PRAGMA foreign_keys")).scalar_one() == (1 if fk_enforced else 0)
+            _make_admin(email=f"admin-fk-{fk_enforced}@example.test")
+            assert login(api, email=f"admin-fk-{fk_enforced}@example.test").status_code == 200
+
+            # Register Teacher A, Teacher B, Student 1, Student 2 (public signup creates student; promote teachers via DB)
+            ids: dict[str, int] = {}
+            for key, email, role in (
+                ("ta", f"ta.{fk_enforced}@example.test", "teacher"),
+                ("tb", f"tb.{fk_enforced}@example.test", "teacher"),
+                ("s1", f"s1.{fk_enforced}@example.test", "student"),
+                ("s2", f"s2.{fk_enforced}@example.test", "student"),
+            ):
+                with new_client(api) as c:
+                    r = register(c, email=email, name=key.upper(), role="student")
+                    assert r.status_code == 200, r.text
+                    uid = int(r.json()["user"]["id"])
+                    ids[key] = uid
+                if role == "teacher":
+                    with accounts_router.SessionLocal() as db:
+                        u_row = db.get(User, uid)
+                        assert u_row is not None
+                        u_row.role = "teacher"
+                        db.commit()
+
+            # Seed retired classroom graph + cross-teacher assignment edge + active v1.0.0 rows for s2 & tb
+            with accounts_router.SessionLocal() as db:
+                ensure_step_edit_tables(db.get_bind())
+                db.execute(
+                    text(
+                        "INSERT INTO classrooms (id, teacher_id, name, join_code) VALUES "
+                        "(10, :ta, '12A1', 'JOINA1'), (20, :tb, '12B1', 'JOINB1')"
+                    ),
+                    {"ta": ids["ta"], "tb": ids["tb"]},
+                )
+                db.execute(
+                    text(
+                        "INSERT INTO class_memberships (id, classroom_id, student_id) VALUES "
+                        "(10, 10, :s1), (11, 10, :s2), (12, 20, :s2)"
+                    ),
+                    {"s1": ids["s1"], "s2": ids["s2"]},
+                )
+                # Assignment 100 in TA's class by TA; Assignment 200 in TB's class by TB;
+                # Cross-teacher edge: Assignment 201 in TB's class created_by TA!
+                db.execute(
+                    text(
+                        "INSERT INTO assignments (id, classroom_id, created_by, title, instruction, simulation_id, envelope_json) VALUES "
+                        "(100, 10, :ta, 'BT A', 'Lam', 'geo', '{}'), "
+                        "(200, 20, :tb, 'BT B', 'Lam', 'geo', '{}'), "
+                        "(201, 20, :ta, 'BT Cross', 'Lam', 'geo', '{}')"
+                    ),
+                    {"ta": ids["ta"], "tb": ids["tb"]},
+                )
+                db.execute(
+                    text(
+                        "INSERT INTO practice_sessions (id, assignment_id, student_id, simulation_id) VALUES "
+                        "(1000, 100, :s1, 'geo'), (1001, 100, :s2, 'geo'), (1002, 200, :s2, 'geo'), (1003, 201, :s2, 'geo')"
+                    ),
+                    {"s1": ids["s1"], "s2": ids["s2"]},
+                )
+                db.execute(
+                    text(
+                        "INSERT INTO classroom_sessions (id, classroom_id, teacher_id, round_id, assignment_id) VALUES "
+                        "(500, 10, :ta, 'ra', 100), (501, 20, :tb, 'rb', 201)"
+                    ),
+                    {"ta": ids["ta"], "tb": ids["tb"]},
+                )
+                # Active v1.0.0 data for s2 and tb that MUST survive deleting s1 & ta
+                for keep_uid, tag in ((ids["s2"], "s2"), (ids["tb"], "tb")):
+                    db.add(
+                        LearningHistoryEntry(
+                            user_id=keep_uid,
+                            history_key=f"hk-{tag}-{fk_enforced}",
+                            title=f"Keep {tag}",
+                            simulation_id="geo",
+                            envelope_json="{}",
+                        )
+                    )
+                    db.add(
+                        SavedSimulation(
+                            user_id=keep_uid,
+                            source_kind="public_sample",
+                            source_ref="chop-thiet-dien-ba-diem",
+                            title_snapshot=f"Saved {tag}",
+                            simulation_id="geo",
+                        )
+                    )
+                    db.add(
+                        SharedSimulation(
+                            share_id=f"sh-{tag}-{fk_enforced}-{secrets.token_hex(4)}",
+                            owner_user_id=keep_uid,
+                            source_key=f"sample:chop-{tag}",
+                            title=f"Share {tag}",
+                            snapshot_json="{}",
+                            snapshot_sha256="0" * 64,
+                        )
+                    )
+                    db.add(
+                        StepEditSessionRecord(
+                            owner_scope=f"user:{keep_uid}",
+                            session_id=f"ses-{tag}",
+                            problem_key="pk",
+                        )
+                    )
+                    db.add(
+                        AnalysisUsageLedger(
+                            scope=f"user:{keep_uid}",
+                            attempt_key=f"att-{tag}",
+                            state="charged",
+                            usage_date="2026-12-25",
+                        )
+                    )
+                db.commit()
+
+            # 1. Delete Student 1 (s1): succeeds 200, 0 FK orphans, TA's classroom & s2 rows intact
+            r_del_s1 = api.delete(f"/api/admin/users/{ids['s1']}")
+            assert r_del_s1.status_code == 200, r_del_s1.text
+            with accounts_router.SessionLocal() as db:
+                assert db.execute(text("PRAGMA foreign_key_check")).fetchall() == []
+                assert db.execute(text("SELECT COUNT(*) FROM class_memberships WHERE student_id = :u"), {"u": ids["s1"]}).scalar_one() == 0
+                assert db.execute(text("SELECT COUNT(*) FROM practice_sessions WHERE student_id = :u"), {"u": ids["s1"]}).scalar_one() == 0
+                assert db.execute(text("SELECT COUNT(*) FROM classrooms WHERE id = 10")).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM class_memberships WHERE student_id = :u"), {"u": ids["s2"]}).scalar_one() == 2
+
+            # 2. Delete Teacher A (ta): cleans TA's classroom + cross-teacher assignment 201, leaves TB & s2 active data + TB's class/BT B intact
+            r_del_ta = api.delete(f"/api/admin/users/{ids['ta']}")
+            assert r_del_ta.status_code == 200, r_del_ta.text
+            with accounts_router.SessionLocal() as db:
+                assert db.execute(text("PRAGMA foreign_key_check")).fetchall() == []
+                assert db.get(User, ids["ta"]) is None
+                assert db.execute(text("SELECT COUNT(*) FROM classrooms WHERE id = 10")).scalar_one() == 0
+                assert db.execute(text("SELECT COUNT(*) FROM assignments WHERE id IN (100, 201)")).scalar_one() == 0
+                # Teacher B's classroom, own assignment 200, s2's membership in class 20 & practice 1002 MUST survive!
+                assert db.execute(text("SELECT COUNT(*) FROM classrooms WHERE id = 20")).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM assignments WHERE id = 200")).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM class_memberships WHERE classroom_id = 20 AND student_id = :u"), {"u": ids["s2"]}).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM practice_sessions WHERE id = 1002 AND student_id = :u"), {"u": ids["s2"]}).scalar_one() == 1
+                # Active v1.0.0 records for s2 & tb are 100% untouched
+                for keep_uid in (ids["s2"], ids["tb"]):
+                    assert db.get(User, keep_uid) is not None
+                    assert db.execute(select(LearningHistoryEntry).where(LearningHistoryEntry.user_id == keep_uid)).scalars().all()
+                    assert db.execute(select(SavedSimulation).where(SavedSimulation.user_id == keep_uid)).scalars().all()
+                    assert db.execute(select(SharedSimulation).where(SharedSimulation.owner_user_id == keep_uid)).scalars().all()
+                    assert db.execute(select(StepEditSessionRecord).where(StepEditSessionRecord.owner_scope == f"user:{keep_uid}")).scalars().all()
+                    assert db.execute(select(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == f"user:{keep_uid}")).scalars().all()
+        finally:
+            event.remove(bind, "connect", _set_fk)
+            bind.dispose()
+
+    def test_bulk_delete_retired_classroom_users_and_rollback_preserves_in_memory_step_edit_state(
+        self, api, monkeypatch
+    ):
+        import threading
+        from sqlalchemy import event, text
+        from sqlalchemy.exc import IntegrityError
+        from app.simulation import step_edit_router
+
+        bind = accounts_router.SessionLocal.kw["bind"]
+        _create_retired_classroom_tables(bind)
+
+        def _fk_on(dbapi_conn, _rec):
+            cur = dbapi_conn.cursor()
+            cur.execute("PRAGMA foreign_keys=ON")
+            cur.close()
+
+        event.listen(bind, "connect", _fk_on)
+        bind.dispose()
+        t_id: int | None = None
+        try:
+            with accounts_router.SessionLocal() as db:
+                assert db.execute(text("PRAGMA foreign_keys")).scalar_one() == 1
+            _make_admin(email="admin-bulk-fk@example.test")
+            assert login(api, email="admin-bulk-fk@example.test").status_code == 200
+
+            with new_client(api) as ct:
+                r_t = register(ct, email="t.bulk.fk@example.test", name="TBulk", role="student")
+                assert r_t.status_code == 200, r_t.text
+                t_id = int(r_t.json()["user"]["id"])
+            with accounts_router.SessionLocal() as db:
+                t_row = db.get(User, t_id)
+                assert t_row is not None
+                t_row.role = "teacher"
+                db.commit()
+            with new_client(api) as cs:
+                r_s = register(cs, email="s.bulk.fk@example.test", name="SBulk", role="student")
+                assert r_s.status_code == 200, r_s.text
+                s_id = int(r_s.json()["user"]["id"])
+
+            with accounts_router.SessionLocal() as db:
+                db.execute(
+                    text("INSERT INTO classrooms (id, teacher_id, name, join_code) VALUES (30, :t, '11A', 'BLK30')"),
+                    {"t": t_id},
+                )
+                db.execute(
+                    text("INSERT INTO class_memberships (id, classroom_id, student_id) VALUES (30, 30, :s)"),
+                    {"s": s_id},
+                )
+                db.execute(
+                    text(
+                        "INSERT INTO assignments (id, classroom_id, created_by, title, instruction, simulation_id, envelope_json) "
+                        "VALUES (300, 30, :t, 'BT30', 'Lam', 'geo', '{}')"
+                    ),
+                    {"t": t_id},
+                )
+                db.execute(
+                    text("INSERT INTO practice_sessions (id, assignment_id, student_id, simulation_id) VALUES (3000, 300, :s, 'geo')"),
+                    {"s": s_id},
+                )
+                db.execute(
+                    text("INSERT INTO classroom_sessions (id, classroom_id, teacher_id, round_id, assignment_id) VALUES (3001, 30, :t, 'r30', 300)"),
+                    {"t": t_id},
+                )
+                db.commit()
+
+            # Seed in-memory step-edit state for t_id; simulate IntegrityError at flush -> MUST roll back DB AND preserve RAM state!
+            t_scope = f"user:{t_id}"
+            with step_edit_router._SESSION_LOCKS_GUARD:
+                step_edit_router._SESSION_LOCKS[(t_scope, "sess-1")] = threading.RLock()
+                step_edit_router._LATEST_CLIENT_SEQ[(t_scope, "sess-1")] = 7
+
+            orig_delete = accounts_router._delete_user_records
+
+            def _delete_then_boom(db, u):
+                res = orig_delete(db, u)
+                raise IntegrityError("DELETE FROM users", {}, Exception("simulated_commit_fail"))
+
+            monkeypatch.setattr(accounts_router, "_delete_user_records", _delete_then_boom)
+            r_fail = api.delete(f"/api/admin/users/{t_id}")
+            assert r_fail.status_code == 409, r_fail.text
+
+            # All 5 retired classroom tables + user + in-memory step-edit state MUST remain intact after rollback!
+            with accounts_router.SessionLocal() as db:
+                assert db.get(User, t_id) is not None
+                assert db.execute(text("SELECT COUNT(*) FROM classrooms WHERE id = 30")).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM assignments WHERE id = 300")).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM practice_sessions WHERE id = 3000")).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM classroom_sessions WHERE id = 3001")).scalar_one() == 1
+                assert db.execute(text("SELECT COUNT(*) FROM class_memberships WHERE id = 30")).scalar_one() == 1
+            assert (t_scope, "sess-1") in step_edit_router._SESSION_LOCKS
+            assert step_edit_router._LATEST_CLIENT_SEQ.get((t_scope, "sess-1")) == 7
+
+            # Restore real _delete_user_records -> bulk delete succeeds atomically & purges in-memory state post-commit!
+            monkeypatch.setattr(accounts_router, "_delete_user_records", orig_delete)
+            r_bulk = api.post("/api/admin/users/bulk", json={"action": "delete", "userIds": [t_id, s_id]})
+            assert r_bulk.status_code == 200, r_bulk.text
+            with accounts_router.SessionLocal() as db:
+                assert db.execute(text("PRAGMA foreign_key_check")).fetchall() == []
+                assert db.get(User, t_id) is None and db.get(User, s_id) is None
+                for tbl in ("classrooms", "class_memberships", "assignments", "practice_sessions", "classroom_sessions"):
+                    assert db.execute(text(f"SELECT COUNT(*) FROM {tbl}")).scalar_one() == 0
+            assert (t_scope, "sess-1") not in step_edit_router._SESSION_LOCKS
+            assert (t_scope, "sess-1") not in step_edit_router._LATEST_CLIENT_SEQ
+        finally:
+            event.remove(bind, "connect", _fk_on)
+            bind.dispose()
+            if t_id is not None:
+                step_edit_router.purge_owner_in_memory_state(f"user:{t_id}")
+
+    def test_delete_user_succeeds_cleanly_on_19_table_schema_without_classroom_tables(self, api):
+        from sqlalchemy import text
+
+        _make_admin(email="admin-noclass@example.test")
+        assert login(api, email="admin-noclass@example.test").status_code == 200
+        with new_client(api) as c:
+            uid = int(register(c, email="clean19@example.test", name="Clean19", role="student").json()["user"]["id"])
+        # Confirm none of the 5 retired classroom tables exist in default create_all schema
+        with accounts_router.SessionLocal() as db:
+            tbls = {r[0] for r in db.execute(text("SELECT name FROM sqlite_master WHERE type='table'")).fetchall()}
+            assert tbls.isdisjoint({"classrooms", "class_memberships", "assignments", "practice_sessions", "classroom_sessions"})
+        assert api.delete(f"/api/admin/users/{uid}").status_code == 200
+        with accounts_router.SessionLocal() as db:
+            assert db.get(User, uid) is None
