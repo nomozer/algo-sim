@@ -11548,6 +11548,18 @@ export function isStudiedSpatialLineOrSegment(
       }
     }
   }
+  const givenEdge = o.type === "segment3" && isGivenOrigin(o);
+  const exactById = new Map(exactSceneOriginOf(scene).objects.map((x) => [x.id, x]));
+  const own = givenEdge ? exactDirectionOfLinear(o, exactById) : null;
+  /** `id` is this line in the goal `q`. A given edge stays an edge until `q` is on screen; from then on it also stands for
+   *  its line in the question, which a construction may never draw or may have put away by then. */
+  const isAskedIn = (q: SceneObject, id: string): boolean => {
+    if (!givenEdge || step === undefined) return matchingLineIds.has(id);
+    const active = isObjectActiveAtStepByContract(scene as Scene3D, q, step);
+    if (active === false || matchingLineIds.has(id)) return active !== false;
+    const line = active && byId.get(id)?.type === "line3" ? exactDirectionOfLinear(byId.get(id)!, exactById) : null;
+    return Boolean(own && line && vIsZero(vCross(own.dir, line.dir)) && pointLiesOnExactLinear(own.origin, line));
+  };
 
   // 1) Hai đường chéo nhau có nhân chứng đoạn vuông góc chung hoặc đại lượng khoảng cách giữa hai đường
   for (const cand of scene.objects) {
@@ -11560,11 +11572,14 @@ export function isStudiedSpatialLineOrSegment(
     }
     if (cand.type === "quantity" && !hasUncertifiedObjectSource(cand)) {
       const qDeps = [...new Set([...(cand.depends ?? []), ...(cand.annotation?.subject_ids ?? [])])];
-      const lineDeps = qDeps.map((id) => byId.get(id)).filter((d): d is SceneObject => Boolean(d && d.type === "line3"));
+      // Lines of the question that already are edges of the solid are measured on those edges, without a `line3` of their own.
+      const betweenLines = /^distance_(sq_)?((two|skew|parallel)_)?lines$/.test(String(cand.annotation?.goal_kind ?? ""));
+      const lineDeps = qDeps.map((id) => byId.get(id)).filter((d): d is SceneObject =>
+        Boolean(d && (d.type === "line3" || (betweenLines && d.type === "segment3" && isGivenOrigin(d)))));
       if (
         cand.annotation?.kind === "distance"
         && lineDeps.length >= 2
-        && lineDeps.some((ld) => matchingLineIds.has(ld.id))
+        && lineDeps.some((ld) => isAskedIn(cand, ld.id))
       ) {
         return true;
       }
@@ -11574,10 +11589,8 @@ export function isStudiedSpatialLineOrSegment(
       if (
         cand.annotation?.kind === "angle"
         && !planePlaneAngle
-        // A given edge of the solid stays an edge until the angle that uses it is on screen.
-        && (step === undefined || !(o.type === "segment3" && isGivenOrigin(o)) || isObjectActiveAtStepByContract(scene as Scene3D, cand, step) !== false)
         && cand.value !== "0"
-        && qDeps.some((id) => matchingLineIds.has(id))
+        && qDeps.some((id) => isAskedIn(cand, id))
       ) {
         return true;
       }

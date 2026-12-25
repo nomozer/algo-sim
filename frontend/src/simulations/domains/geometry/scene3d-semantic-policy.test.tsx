@@ -1914,6 +1914,49 @@ describe("an angle between two planes studies no carrier edge (LA_06: AB in [S, 
   });
 });
 
+describe("two edges of the solid whose distance is asked are the studied lines", () => {
+  const P = (id: string, xyz: string[]) => ({ id, type: "point3", origin: "given", depends: [], xyz }) as unknown as SceneObject;
+  const E = (a: string, b: string, origin = "given") => ({ id: `edge_${a}_${b}`, type: "segment3", origin, depends: [a, b], endpoint_ids: [a, b] }) as unknown as SceneObject;
+  const goal = (goalKind: string) => ({
+    id: "q", type: "quantity", origin: "derived", value: "2", depends: ["edge_A_B", "edge_C_G", "edge_B_C", "A", "B", "C", "G"],
+    annotation: { kind: "distance", role: "result", goal_kind: goalKind },
+    visibility_lifecycle: { first_step: 2, hide_after_step: null, active_steps: [2], active_windows: [[2, 2]], reappear_steps: [] },
+  }) as unknown as SceneObject;
+  const [ab, cg, bc, other] = [E("A", "B"), E("C", "G"), E("B", "C", "derived"), E("A", "G")];
+  const sceneFor = (goalKind: string) => ({
+    objects: [P("A", ["0", "0", "0"]), P("B", ["2", "0", "0"]), P("C", ["2", "2", "0"]), P("G", ["2", "2", "2"]), ab, cg, bc, other, goal(goalKind)],
+    events: [],
+  }) as unknown as Scene3D;
+  const studied = (kind: string, o: SceneObject, step: number) => {
+    const s = sceneFor(kind);
+    return isStudiedSpatialLineOrSegment(s, o, s.objects.filter((x) => x.type !== "quantity"), step);
+  };
+
+  it("marks both edges at the step that answers the question, not while the solid is being built", () => {
+    for (const edge of [ab, cg]) {
+      expect(studied("distance_skew_lines", edge, 1)).toBe(false);
+      expect(studied("distance_skew_lines", edge, 2)).toBe(true);
+    }
+  });
+
+  it("does not wait for a line of the question that this construction never draws", () => {
+    const line = { id: "ln_A_B", type: "line3", origin: "given", depends: [], point: ["0", "0", "0"], direction: ["1", "0", "0"] } as unknown as SceneObject;
+    const angle = { ...goal("angle_lines"), depends: ["ln_A_B", "edge_C_G"], annotation: { kind: "angle", role: "result", goal_kind: "angle_lines" } } as unknown as SceneObject;
+    const base = sceneFor("angle_lines");
+    const s = { ...base, objects: [...base.objects.filter((o) => o.id !== "q"), line, angle] } as Scene3D;
+    const drawn = s.objects.filter((x) => x.type !== "quantity" && x.id !== "ln_A_B");
+    expect(isStudiedSpatialLineOrSegment(s, ab, drawn, 1)).toBe(false);
+    expect(isStudiedSpatialLineOrSegment(s, ab, drawn, 2)).toBe(true);
+    expect(isStudiedSpatialLineOrSegment(s, other, drawn, 2)).toBe(false);
+  });
+
+  it("leaves the measured segment, every other edge and every other distance alone", () => {
+    expect(studied("distance_skew_lines", bc, 2)).toBe(false);
+    expect(studied("distance_skew_lines", other, 2)).toBe(false);
+    expect(studied("distance_point_plane", ab, 2)).toBe(false);
+  });
+});
+
 describe("explanation evidence stays inside its own step", () => {
   // A construction step followed by a result step of another goal: the coarser timeline merges the two events.
   const P = (id: string, xyz: string[]) => ({ id, type: "point3", producer: "given", depends: [], xyz, origin: "free" }) as unknown as SceneObject;
