@@ -1,27 +1,26 @@
 # OPEN_ISSUES.md — Danh Mục Vấn Đề Đang Mở & Phân Loại Phát Hành (`v1.0.0`)
 
-> Chỉ chứa **các vấn đề thực sự đang mở, giới hạn đã xác nhận và điều kiện phát hành ngoài phạm vi kỹ thuật cục bộ** của AlgoSim (`chore/system-consolidation-release`, RC `b6889e7d5`), phân nhóm rõ theo `RELEASE_BLOCKER` / `ACCEPTABLE_KNOWN_LIMITATION` / `POST_V1_BACKLOG`. Các hạng mục đã đóng trên RC `b6889e7d5` (`80efc0ae9` chuẩn hóa định danh `algosim`, `b5b5e843f` sửa dấu góc vuông đầu mút `n03`/tooltip đường thẳng, `b6889e7d5` sửa lời báo lỗi §5 & 5 trạng thái Admin §6) được ghi tại [`reference/changelog.md`](reference/changelog.md), [`CURRENT_STATE.md`](CURRENT_STATE.md) và [`evaluation/results.md`](evaluation/results.md).
+> Chỉ chứa **các vấn đề thực sự đang mở, giới hạn đã xác nhận và điều kiện phát hành ngoài phạm vi kỹ thuật cục bộ** của AlgoSim (`chore/system-consolidation-release`, Final Product RC `28ef96dfa`), phân nhóm rõ theo `RELEASE_BLOCKER` / `ACCEPTABLE_KNOWN_LIMITATION` / `POST_V1_BACKLOG`. Các hạng mục đã đóng trên RC `28ef96dfa` (`80efc0ae9` chuẩn hóa định danh `algosim`, `b5b5e843f` sửa dấu góc vuông đầu mút `n03`/tooltip đường thẳng, `b6889e7d5` sửa lời báo lỗi §5 & trạng thái Admin §6, `29910e5f1` dọn khóa ngoại 5 bảng classroom cũ trong `_delete_user_records()`, `28ef96dfa` chuẩn hóa `depends_caller()` `scope="function"` khắc phục lỗi commit sau phản hồi trên FastAPI `0.165.2`/Uvicorn/PG16, **Docker Linux `4c/4G` Gate E `14/14 PASS`**, và đồng bộ máy chủ `:8000` lên RC `28ef96dfa` bằng bản sao cô lập) được ghi tại [`reference/changelog.md`](reference/changelog.md), [`CURRENT_STATE.md`](CURRENT_STATE.md) và [`evaluation/results.md`](evaluation/results.md).
 
 ---
 
-## 1. `RELEASE_BLOCKER` — Chặn Phát Hành Công Khai `v1.0.0` (Cần Owner / Hạ Tầng Ngoài)
+## 1. `RELEASE_BLOCKER` — Chặn Phát Hành Công Khai `v1.0.0` (Chỉ Còn Mục Ngoài / Cần Owner)
 
-### ISSUE-OPS-PRODUCTION-DEPLOY — Docker Gate E `BLOCKED`, Bảo Vệ Vercel Auto-Deploy & Hạ Tầng Production
-- `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`).
-- **Docker Linux `4c/4G` Gate E trên RC `b6889e7d5`:** **`BLOCKED`** trên máy Windows hiện tại (`com.docker.service` đang `Stopped`/`Manual`, `dockerDesktopLinuxEngine` không sẵn sàng). Kết quả Gate E cũ trên `a1190c9c7` (`axo-backend`) **không** được kế thừa cho `algosim-backend:b6889e7d5` (`docker-compose.prod.yml` đã đổi sang `name: algosim`, `POSTGRES_USER/DB: algosim`, `ALGOSIM_DIAGNOSTICS_TOKEN`, `$POSTGRES_DB_NAME`); bắt buộc chạy lại Gate E trên host Docker/Linux thật trước khi mở production.
-- **Bảo vệ auto-deploy Vercel trước khi push `origin/main`:** `frontend/vercel.json` không khóa `git.deploymentEnabled`/`ignoreCommand` và CI không có job deploy riêng — Vercel triển khai `https://hoclieu.tech` trực tiếp từ GitHub khi push `origin/main` (hiện vẫn ở `4ad07ee63`, trễ `179+` commit). Bắt buộc bật bảo vệ nhánh `main` / xác nhận cấu hình Vercel trước khi Owner cho phép push ([`deployment/production.md`](deployment/production.md) §4).
+### ISSUE-OPS-PRODUCTION-DEPLOY — Bảo Vệ GitHub `main` / Vercel Auto-Deploy & Hạ Tầng Production
+- `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`). *(Docker Linux `4c/4G` Gate E trên `algosim-backend:28ef96dfa` đã **ĐẠT `14/14`** và đã đóng — [`evaluation/results.md`](evaluation/results.md).)*
+- **Bảo vệ nhánh `main` & auto-deploy Vercel trước khi push `origin/main`:** Kiểm tra thực tế xác nhận kho `nomozer/algo-sim` đang ở trạng thái công khai (`private: false`, `license: null`), nhánh `main` chưa bật bảo vệ (`protected: false`), và `https://hoclieu.tech/build-provenance.json` hiện đang phục vụ `origin/main` `4ad07ee63` (`cache_version = "169"`, `/api/health → 404` do `frontend/vercel.json` chưa có rewrite `/api/*`). `frontend/vercel.json` không khóa `git.deploymentEnabled`/`ignoreCommand` và CI không có job deploy riêng — Vercel triển khai `https://hoclieu.tech` trực tiếp khi push `origin/main`. Bắt buộc bật bảo vệ nhánh `main` / xác nhận cấu hình Vercel trước khi Owner cho phép push ([`deployment/production.md`](deployment/production.md) §4).
 - **Hạ tầng & nghiệm thu staging còn thiếu:** máy chủ Linux (4 vCPU / 4 GB), DNS (`api.hoclieu.tech`), chứng chỉ TLS, đích sao lưu ngoài máy chủ, bộ secret production, kiểm tra thực tế địa chỉ IP khách sau lớp rewrite `/api/*` của Vercel để rate-limit không gộp cả trang, xác nhận `VACL_MODE = off` khi mở server, nâng `frontend/package.json` `0.1.0 → 1.0.0`, merge/push/tag `v1.0.0`.
 
 ### ISSUE-OPS-THIRD-PARTY-LICENSE-AUDIT — Giấy Phép Gốc `LICENSE` & Bản Quyền Ngữ Liệu SGK
 - `pymupdf` (AGPL-3.0) đã được loại bỏ hoàn toàn khỏi `backend/app/`, `backend/requirements.txt` và image production (thay bằng `pypdfium2` Apache-2.0/BSD-3-Clause từ `1049db214`; chỉ còn trong `requirements-dev.txt` để sinh PDF kiểm thử).
 - Còn hai quyết định bắt buộc của Owner trước khi mở kho/phát hành công khai:
-  1. Chọn và thêm tệp **`LICENSE`** gốc (hiện `LICENSE` chưa tồn tại; không thư viện runtime nào ép AGPL).
+  1. Chọn và thêm tệp **`LICENSE`** gốc (hiện `LICENSE` chưa tồn tại; `license: null` trên GitHub; không thư viện runtime nào ép AGPL).
   2. Tách/xác minh quyền công bố **ngữ liệu đề bài SGK Toán 11–12** (bản quyền NXB Giáo dục Việt Nam) trong `docs/evaluation/` khỏi giấy phép mã nguồn mở.
 - *Lưu ý:* đây là phân tích kỹ thuật, không phải tư vấn pháp lý.
 
 ### ISSUE-OPS-CREDENTIAL-REVOCATION-AND-DEV-DB — Thu Hồi Khóa Đám Mây Cũ & Quản Trị `backend/algosim.db`
-- **Thu hồi khóa cũ (máy quét PASS ≠ khóa đã bị thu hồi):** `check_publication_safety.py` đạt `0` vi phạm trên cả `--head` (`1,835` file) và `--range 4ad07ee63..HEAD` (`4,112` blob), nhưng `.secrets/lecture-ai-501210-74c8077e09f6.json` và các khóa dịch vụ AI cũ trong `backend/.env` cục bộ (đều nằm ngoài Git) bắt buộc phải được Owner thu hồi trực tiếp trên bảng điều khiển nhà cung cấp trước khi phát hành.
-- **CSDL dev cục bộ `backend/algosim.db`:** hiện có `49` tài khoản (`46` tài khoản kiểm thử `@algosim.test` + `3` tài khoản khác, **`0` admin — `ADMIN_NOT_CREATED`**), chưa đóng dấu Alembic (`alembicRevision = null`, `migration_preflight --startup` fail-closed `rc=23 UNSTAMPED_EXISTING_DATABASE`). Kế hoạch xóa thử khô (`dry-run`) an toàn cho `46` tài khoản `@algosim.test` (xóa con trước cha qua `5` bảng classroom cũ có khóa ngoại `ON DELETE NO ACTION` mà `_delete_user_records()` không chạm, kèm `2`/`23`/`23` bản ghi mồ côi của ID `50..52` và bản sao lưu đã xác minh toàn vẹn tại `<storage_root>/archive/algosim-local-sqlite-20261225.db`) đã sẵn sàng chờ Owner phê duyệt ([`development/storage.md`](development/storage.md) §5).
+- **Thu hồi khóa cũ (máy quét PASS ≠ khóa đã bị thu hồi):** `check_publication_safety.py` đạt `0` vi phạm trên cả `--head` (`1,835` file) và `--range 4ad07ee63..HEAD` (`4,128` blob, `282` commit), nhưng `.secrets/lecture-ai-501210-74c8077e09f6.json` và các khóa dịch vụ AI cũ trong `backend/.env` cục bộ (đều nằm ngoài Git) bắt buộc phải được Owner thu hồi trực tiếp trên bảng điều khiển nhà cung cấp trước khi phát hành.
+- **CSDL dev cục bộ `backend/algosim.db`:** được giữ nguyên tuyệt đối không sửa đổi (`49` tài khoản gồm `46` tài khoản kiểm thử `@algosim.test` + `3` tài khoản khác, `0` admin — `ADMIN_NOT_CREATED`, chưa đóng dấu Alembic `alembicRevision = null`). Lỗi xóa tài khoản bị chặn khóa ngoại 5 bảng classroom cũ trong `_delete_user_records()` đã được khắc phục nguyên tử ở `29910e5f1` (đã kiểm chứng trên SQLite, PG 16.6 và Docker Linux Gate E); chỉ còn quyết định của Owner về việc dọn `46` tài khoản `@algosim.test` trên tệp `backend/algosim.db` cục bộ (bản sao lưu xác minh toàn vẹn sẵn tại `<storage_root>/archive/algosim-local-sqlite-20261225.db`, [`development/storage.md`](development/storage.md) §5).
 
 ---
 
@@ -58,7 +57,7 @@
 - Tập `94` mẫu VMMU giữ niêm phong tuyệt đối (`opened = 0`); bảo toàn nguyên vẹn `research-candidate-168`, `C168`–`C177`, `SS1`/`SS2`, `RQ1`/`RQ2`.
 
 ### ISSUE-RESEARCH-LEARNING-EFFECTIVENESS — Hiệu Quả Học Tập Trên Lớp & Nghiên Cứu Học Liên Tục
-- Nghiệm thu kỹ thuật `b6889e7d5` không thay thế đánh giá hiệu quả học tập trên lớp hay hiệu quả học liên tục (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`); `3` template C21 trong `backend/tests/fixtures/integration/hybrid-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
+- Nghiệm thu kỹ thuật `28ef96dfa` không thay thế đánh giá hiệu quả học tập trên lớp hay hiệu quả học liên tục (`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`); `3` template C21 trong `backend/tests/fixtures/integration/hybrid-backend-replacement/` giữ `PENDING_OWNER_DECISION`.
 
 ### ISSUE-OPS-POST-V1-CLEANUP — Dọn Cầu Tương Thích `v1.1.0`, Đổi Slug Repo & Tối Ưu Lịch Sử
 - Gỡ cầu tương thích biến `AXO_*` (`backend/app/__init__.py::adopt_renamed_settings` và test tương ứng) tại `v1.1.0` sau khi môi trường chuyển hết sang tên chuẩn.

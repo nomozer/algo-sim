@@ -72,7 +72,7 @@ A clean layout is `/srv/algosim/app` for the checkout, `/srv/algosim/model1` for
 
 ## 4. Frontend Connectivity & Vercel Auto-Deploy Safeguards
 
-- **Auto-deploy verification finding:** `frontend/vercel.json` defines no `git.deploymentEnabled` block and no `ignoreCommand`, and `.github/workflows/ci.yml` runs CI checks only (no GitHub Actions deploy job). Because `https://hoclieu.tech` is connected via Vercel's native GitHub integration (`VERCEL_ENV` / `VERCEL_GIT_COMMIT_SHA` in `frontend/vite.config.ts`), **pushing to `origin/main` triggers an automatic Vercel Production deployment to `https://hoclieu.tech`** unless disabled in Vercel Project Settings. Note that `origin/main` is still at `4ad07ee63` (behind local `main` and release branch).
+- **Auto-deploy & empirical GitHub/Vercel verification finding:** Empirical inspection confirms `nomozer/algo-sim` is currently public (`private: false`, `license: null`), `origin/main` is unprotected (`protected: false`) at `4ad07ee63`, and `https://hoclieu.tech/build-provenance.json` currently serves `4ad07ee63` (`cache_version = "169"`, while `https://hoclieu.tech/api/health` returns `404` because `frontend/vercel.json` defines no `/api/*` rewrite yet). `frontend/vercel.json` defines no `git.deploymentEnabled` block and no `ignoreCommand`, and `.github/workflows/ci.yml` runs CI checks only (no GitHub Actions deploy job). Because `https://hoclieu.tech` is connected via Vercel's native GitHub integration (`VERCEL_ENV` / `VERCEL_GIT_COMMIT_SHA` in `frontend/vite.config.ts`), **pushing to `origin/main` triggers an automatic Vercel Production deployment to `https://hoclieu.tech`** unless disabled in Vercel Project Settings.
 - **Mandatory safeguards against unapproved production deploys:**
   1. Never merge or push to `origin/main` without explicit Owner approval. Enable GitHub Branch Protection on `main` (require PR review + passing `CI` workflow; block direct pushes and force-pushes).
   2. Test frontend changes on a non-`main` branch (Vercel Preview deployment) or configure Vercel **Ignored Build Step** / `"git": { "deploymentEnabled": { "main": false } }` (with Owner approval) and promote deliberately via Vercel Dashboard / `vercel --prod`.
@@ -133,7 +133,9 @@ $C stop backend
 docker run --rm -i -v algosim_vacl_state:/s alpine sh -c 'find /s -mindepth 1 -delete && tar -C /s -xpf -' < "vacl-${STAMP}.tar"
 ```
 
-Set `POSTGRES_DB_NAME=algosim_restore` and the prior `BACKEND_IMAGE` in `/srv/algosim/algosim.env`, run `$C up -d`, and verify health and data before reopening writes. Never run an older backend image against a newer Alembic schema. Subsequent backups use `${POSTGRES_DB_NAME}` (`algosim_restore`) automatically.
+Set `POSTGRES_DB_NAME=algosim_restore` and the prior `BACKEND_IMAGE` in `/srv/algosim/algosim.env`, run `$C up -d`, and verify health and data before reopening writes. Never run an older backend image against a newer Alembic schema (and note PostgreSQL transactionally refuses narrowing `simulation_cache.policy_version` when populated with wide `> 16`-char keys — production rollback always restores the pre-upgrade dump rather than downgrading a live populated DB). Subsequent backups use `${POSTGRES_DB_NAME}` (`algosim_restore`) automatically.
+
+*Verified in Docker Linux `4c/4G` Gate E (`algosim-backend:28ef96dfa`, `postgres:16-alpine` `16.16`):* real `pg_dump -Fc` / `pg_restore` (`25/25` tables `100%` SHA-256 parity + sequence continuity), `POSTGRES_DB_NAME=algosim_restore` switchover, startup/guarded downgrade blocks, and `axo → algosim` fail-closed unmigrated-volume detection plus migrated parity all passed ([Evaluation results](../evaluation/results.md)).
 
 ## 6. Update & Image Rollback
 
