@@ -14,10 +14,10 @@ import lineperpPlaneAxisFixture from "./__fixtures__/line-perpendicular-plane-ax
 import lineperpPlaneFixture from "./__fixtures__/line-perpendicular-plane-witness.fixture.json";
 import { type Scene3D, type SceneObject, type Vec3, objectsAt, toVec3 } from "./scene3d-model";
 import {
-  buildObject3D, chonDauChungNhan, datCoGocVuong, dauChungNhanDaCoChu, dauGocVuong, doanDaVe, doanNhuongCanh, mienCanhTuDo,
+  buildObject3D, chonDauChungNhan, coDoanTheoHuongCoDau, datCoGocVuong, dauChungNhanDaCoChu, dauGocVuong, doanDaVe, doanNhuongCanh, mienCanhTuDo,
   trungDauDuongMatPhang, vatNhanChung,
 } from "./scene3d-view";
-import { resolveCertifiedRightAngleMarkers, resolveVisibleEqualSegmentMarks, vienMatPhangDangVe } from "./scene3d-semantic-policy";
+import { resolveCertifiedRightAngleMarkers, resolveStudentObjectPresentation, resolveVisibleEqualSegmentMarks, vienMatPhangDangVe } from "./scene3d-semantic-policy";
 import { nhanChungVuongGocHopLe } from "./scene3d-witness-gate";
 
 const canh = (id: string): Scene3D =>
@@ -601,5 +601,138 @@ describe("cổng bền: một ký hiệu cho mỗi (chân, quan hệ đường �
     const rootV = new THREE.Group();
     rootV.add(v1, v2);
     expect(datCoGocVuong([rootV], cam, 720)).toBe(1);
+  });
+
+  it("chân tại đầu mút cạnh (không có nét tiếp tục theo -u): tuyệt đối không lật cánh bướm ra khoảng trống và giữ đủ cả hai dấu nhị diện", () => {
+    // 1. Kiểm tra trực tiếp helper định hướng có dấu tại đầu mút vs nội điểm vs điểm nối hai đoạn thẳng hàng
+    const canhYZ: [Vec3, Vec3] = [[5, 0, 0], [5, 7, 0]];
+    expect(coDoanTheoHuongCoDau([5, 0, 0], [0, 1, 0], [canhYZ])).toBe(true);
+    expect(coDoanTheoHuongCoDau([5, 0, 0], [0, -1, 0], [canhYZ])).toBe(false);
+    expect(coDoanTheoHuongCoDau([5, 3.5, 0], [0, 1, 0], [canhYZ])).toBe(true);
+    expect(coDoanTheoHuongCoDau([5, 3.5, 0], [0, -1, 0], [canhYZ])).toBe(true);
+    expect(
+      coDoanTheoHuongCoDau([5, 3.5, 0], [0, -1, 0], [[[5, 0, 0], [5, 3.5, 0]], [[5, 3.5, 0], [5, 7, 0]]]),
+    ).toBe(true);
+
+    // 2. Hình chóp tổng quát P.XYZ vuông tại Y (X=(0,0,0), Y=(5,0,0), Z=(5,7,0), P=(0,0,5)):
+    //    hai tia nhị diện YX ⊥ YZ và YP ⊥ YZ cùng gặp tại ĐẦU MÚT Y của cạnh YZ.
+    const ex3 = (x: number, y: number, z: number): [string, string, string] => [String(x), String(y), String(z)];
+    const pt = (id: string, xyz: [string, string, string]): SceneObject => ({
+      id, type: "point3", render: "point_marker", producer: "given", label: `Điểm ${id}`, notation: id, role: "Điểm",
+      depends: [], display_group: ["given"], xyz, origin: "given",
+    });
+    const lnYZ: SceneObject = {
+      id: "ln_Y_Z", type: "line3", render: "line", producer: "given", label: "YZ", notation: "YZ", role: "YZ",
+      depends: ["Y", "Z"], display_group: ["given", "edge_line_ref"],
+      point: ex3(5, 0, 0), direction: ex3(0, 7, 0), origin: "given",
+    };
+    const segYZ: SceneObject = {
+      id: "edge_Y_Z", type: "segment3", render: "segment", producer: "given", label: "Cạnh YZ", notation: "YZ", role: "Cạnh YZ",
+      depends: ["Y", "Z"], display_group: ["given", "edge"],
+      endpoints: [ex3(5, 0, 0), ex3(5, 7, 0)], endpoint_ids: ["Y", "Z"], origin: "given",
+    };
+    const makePair = (onTarget: string) => {
+      const segXY: SceneObject = {
+        id: "edge_X_Y", type: "segment3", render: "segment", producer: "given", label: "Cạnh XY", notation: "XY", role: "Cạnh XY",
+        depends: ["X", "Y"], display_group: ["given", "edge"],
+        endpoints: [ex3(0, 0, 0), ex3(5, 0, 0)], endpoint_ids: ["X", "Y"], origin: "given",
+        perpendicular_witness: {
+          from: "X", foot_id: "Y", foot: ex3(5, 0, 0), on: onTarget,
+          relation: "line_perp_line", rule: "dihedral_ray_perp_edge",
+          marker: { u: ex3(0, 7, 0), v: ex3(-5, 0, 0) },
+          certificate: "exact-gram-line-plane-orthogonality/1", status: "PROVEN",
+          can_present_as_proven: true, min_step: 3,
+        },
+      };
+      // Cố ý đảo ngược dấu marker.u = [0, -7, 0] để kiểm tra cả cơ chế kéo cạnh về đúng chiều dương +YZ
+      const segPY: SceneObject = {
+        id: "edge_P_Y", type: "segment3", render: "segment", producer: "given", label: "Cạnh PY", notation: "PY", role: "Cạnh PY",
+        depends: ["P", "Y"], display_group: ["given", "edge"],
+        endpoints: [ex3(0, 0, 5), ex3(5, 0, 0)], endpoint_ids: ["P", "Y"], origin: "given",
+        perpendicular_witness: {
+          from: "P", foot_id: "Y", foot: ex3(5, 0, 0), on: onTarget,
+          relation: "line_perp_line", rule: "dihedral_ray_perp_edge",
+          marker: { u: ex3(0, -7, 0), v: ex3(-5, 0, 5) },
+          certificate: "exact-gram-line-plane-orthogonality/1", status: "PROVEN",
+          can_present_as_proven: true, min_step: 3,
+        },
+      };
+      return { segXY, segPY };
+    };
+    const cam = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 200);
+    cam.position.set(14, -4, 9);
+    cam.lookAt(3, 2, 1.5);
+    cam.updateMatrixWorld(true);
+
+    // 2a. Đường nội tuyến `buildObject3D` (`on = edge_Y_Z` đang hiển thị trực tiếp)
+    const { segXY: inXY, segPY: inPY } = makePair("edge_Y_Z");
+    const visInline: SceneObject[] = [
+      pt("X", ex3(0, 0, 0)), pt("Y", ex3(5, 0, 0)), pt("Z", ex3(5, 7, 0)), pt("P", ex3(0, 0, 5)),
+      segYZ, inXY, inPY,
+    ];
+    const sceneInline: Scene3D = {
+      objects: [...visInline, lnYZ],
+      events: [{ step_index: 3, action: "CREATE", object: "edge_P_Y", depends: [], explanation: "", semantic_kind: "GEOMETRY_CONSTRUCTION" }],
+      free_objects: [],
+      formation: { steps: [] },
+    };
+    const rootInline = new THREE.Group();
+    rootInline.add(
+      buildObject3D(inXY, false, 0.18, [[0, 0, 0], [5, 0, 0], [5, 7, 0], [0, 0, 5]], undefined, undefined, undefined, false,
+        "primary", true, true, false, sceneInline, undefined, undefined, undefined, visInline, 3)!,
+      buildObject3D(inPY, false, 0.18, [[0, 0, 0], [5, 0, 0], [5, 7, 0], [0, 0, 5]], undefined, undefined, undefined, false,
+        "primary", true, true, false, sceneInline, undefined, undefined, undefined, visInline, 3)!,
+    );
+    expect(datCoGocVuong([rootInline], cam, 720)).toBe(2);
+    const inlineMarkers: { u: Vec3; canFlipU?: boolean; visible: boolean }[] = [];
+    rootInline.traverse((node) => {
+      const gv = node.userData?.gocVuongDonVi as { u: Vec3; canFlipU?: boolean } | undefined;
+      if (gv) inlineMarkers.push({ u: gv.u, canFlipU: gv.canFlipU, visible: node.visible });
+    });
+    expect(inlineMarkers).toHaveLength(2);
+    for (const mk of inlineMarkers) {
+      expect(mk.visible).toBe(true);
+      expect(mk.canFlipU).toBe(false);
+      expect(mk.u[1]).toBeGreaterThan(0.99);
+    }
+
+    // 2b. Đường lớp chứng nhận (`on = ln_Y_Z` bị thay thế bởi `edge_Y_Z` — giống hệt ca nhị diện tại đỉnh B)
+    const { segXY: certXY, segPY: certPY } = makePair("ln_Y_Z");
+    const visCert: SceneObject[] = [
+      pt("X", ex3(0, 0, 0)), pt("Y", ex3(5, 0, 0)), pt("Z", ex3(5, 7, 0)), pt("P", ex3(0, 0, 5)),
+      segYZ, certXY, certPY,
+    ];
+    const sceneCert: Scene3D = {
+      objects: [...visCert, lnYZ],
+      events: [{ step_index: 3, action: "CREATE", object: "edge_P_Y", depends: [], explanation: "", semantic_kind: "GEOMETRY_CONSTRUCTION" }],
+      free_objects: [],
+      formation: { steps: [] },
+    };
+    const doanVis = doanDaVe(visCert);
+    const certSpecs = chonDauChungNhan(resolveCertifiedRightAngleMarkers(sceneCert, visCert, { stepIndex: 3 }), [], new Set());
+    expect(certSpecs).toHaveLength(2);
+    const rootCert = new THREE.Group();
+    for (const m of certSpecs) {
+      const hasPos = coDoanTheoHuongCoDau(m.foot, m.rayU, doanVis);
+      const hasNeg = coDoanTheoHuongCoDau(m.foot, [-m.rayU[0], -m.rayU[1], -m.rayU[2]], doanVis);
+      const uGrounded: Vec3 = (!hasPos && hasNeg) ? [-m.rayU[0], -m.rayU[1], -m.rayU[2]] : m.rayU;
+      const line = dauGocVuong(m.foot, uGrounded, m.rayV, 0.2, 0.4, 0x0f766e);
+      (line.userData.gocVuongDonVi as { canFlipU?: boolean }).canFlipU = hasPos && hasNeg;
+      rootCert.add(line);
+    }
+    expect(datCoGocVuong([rootCert], cam, 720)).toBe(2);
+    rootCert.traverse((node) => {
+      const gv = node.userData?.gocVuongDonVi as { u: Vec3; canFlipU?: boolean } | undefined;
+      if (gv) {
+        expect(node.visible).toBe(true);
+        expect(gv.canFlipU).toBe(false);
+        expect(gv.u[1]).toBeGreaterThan(0.99);
+      }
+    });
+
+    // 3. Tooltip cho quan hệ đường ⊥ đường không bọc dấu ngoặc mặt phẳng `(YZ)`
+    const tip = resolveStudentObjectPresentation(sceneCert, certXY.id);
+    expect(tip?.description).toContain("XY ⊥ YZ");
+    expect(tip?.description).not.toContain("(YZ)");
   });
 });

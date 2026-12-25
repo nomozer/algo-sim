@@ -21999,15 +21999,15 @@ function resolveStudentObjectPresentationCore(
         });
       }
       const onObj = pw.on ? byId.get(pw.on) : undefined;
+      const isPlaneTarget = onObj?.type === "plane3" || onObj?.type === "polygon3";
       const onSym = onObj
         ? (onObj.type === "plane3"
             ? formatPlaneDisplayNotation(onObj, rawScene)
-            : (onObj.notation ? (onObj.notation.startsWith("(") ? onObj.notation : `(${onObj.notation})`) : shortSym(onObj)))
+            : onObj.type === "polygon3"
+              ? (onObj.notation ? (onObj.notation.startsWith("(") ? onObj.notation : `(${onObj.notation})`) : shortSym(onObj))
+              : (onObj.notation || shortSym(onObj)))
         : "đối tượng đích";
-      const targetPhrase =
-        onObj?.type === "plane3" || onObj?.type === "polygon3"
-          ? `mặt phẳng ${onSym}`
-          : onSym;
+      const targetPhrase = isPlaneTarget ? `mặt phẳng ${onSym}` : onSym;
       return finalizeStudentObjectPresentation({
         title: `Đoạn vuông góc ${sym}`,
         role: "Đoạn vuông góc",
